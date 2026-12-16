@@ -260,15 +260,34 @@ export async function ipadReadingFlows(h) {
     await waitFor(tab, () => !!document.querySelector('#view-logbook > .page-current.bc-dive-detail .bc-desktop-dive-fields'));
     await sleep(1200);
     expect(`${name}: the selected dive #D4E2F2`, { selected: 'rgb(212, 226, 242)' }, await tab.run(selectedColour));
+    // The list 30 % wider in landscape (Christian, 15 December 2026, over tablette-carnet's 340 pt): 442 pt; 320 in portrait.
+    const panes = await tab.run(() => {
+      const list = document.querySelector('#view-logbook > .page-master')?.getBoundingClientRect();
+      const page = [...document.querySelectorAll('#view-logbook > .page.bc-dive-detail')].find((x) => /page-current/.test(x.className))?.getBoundingClientRect();
+      return { list: Math.round(list?.width ?? -1), diveLeft: Math.round(page?.left ?? -1), diveWidth: Math.round(page?.width ?? -1) };
+    });
+    const listWidth = height > width ? 320 : 442;
+    expect(`${name}: the list ${listWidth} pt wide, the dive the rest`, { list: listWidth, diveLeft: listWidth, diveWidth: width - listWidth }, panes);
     await goTab(tab, 'info');
     await scrollDive(tab, 0);
     const d = await tab.run(dive);
     expect(`${name}: the dive in reading style, the header as wide as the pane with the site in 34 pt, the tabs and the sections in one centred column of 640 pt at most, no tab cut`, { reading: true, siteSize: '34px', heroFull: true, column: true, centred: true, tabsCentred: true, tabsCut: false }, d);
     expect(`${name}: no cards, blue capital section titles with their icon, white groups with 12 pt corners, rows of 44 pt and 17 pt labels`, { noCards: true, titlesBlue: true, titlesIcon: true, groups: true, rowsTall: true, labels17: true }, d);
     await snap(tab, `${name}-dive`);
+    // Without « Plongée invalide » (to-do 27) this dive's Informations tab is 86 pt too short in portrait to scroll the tabs
+    // up to the bar: a spacer, removed afterwards, gives the pane the room the check needs.
+    await tab.run(() => {
+      const content = document.querySelector('#view-logbook > .page-current.bc-dive-detail .page-content');
+      const spacer = document.createElement('div');
+      spacer.id = 'bc-e2e-spacer';
+      spacer.style.height = '400px';
+      content?.append(spacer);
+      return 1;
+    });
     await scrollDive(tab, 700);
     expect(`${name}: scrolled, the site's name in the middle of a solid bar, the tabs pinned under it`, { titleShown: true, titleCentred: true, solid: true, tabsPinned: true }, await tab.run(bar));
     await snap(tab, `${name}-dive-scrolled`);
+    await tab.run(() => (document.getElementById('bc-e2e-spacer')?.remove(), 1));
     await scrollDive(tab, 3000);
     await snap(tab, `${name}-dive-end`);
 
@@ -439,7 +458,7 @@ export async function ipadReadingFlows(h) {
   }
 
   // ================================================================================================================
-  console.log('iPhone, 390x844: unchanged (no folded sidebar, no blue header, the year titles with their count)');
+  console.log('iPhone, 390x844: no folded sidebar, the blue band of the phones (6 December 2026), the year titles alone');
   const phone = await openTab(390, 844, true, false, false, { theme: 'ios' });
   await closeOtherTabs?.(phone.targetId);
   await waitFor(phone, () => !!document.querySelector('#view-logbook a[href^="/dives/"]'));
@@ -449,8 +468,9 @@ export async function ipadReadingFlows(h) {
     sidebarButton: !!document.querySelector('.bc-sidebar-button'),
     band: !!document.querySelector('#view-logbook .bc-section-band--band'),
     iosHeader: !!document.querySelector('#view-logbook .bc-section-band--ios'),
-    yearCount: /·/.test(document.querySelector('#view-logbook .bc-logbook--year-title')?.textContent ?? ''),
+    yearOnly: /^\d{4}$/.test(document.querySelector('#view-logbook .bc-logbook--year-title')?.textContent?.trim() ?? ''),
   }));
-  expect('iPhone: no iPad class, no sidebar button, no blue header, « 2026 · 4 plongées »', { ipadClass: false, sidebarButton: false, band: false, iosHeader: true, yearCount: true }, p);
+  // The year title alone, as on Android (Christian, 6 December 2026), no longer « 2026 · 4 plongées ».
+  expect('iPhone: no iPad class, no sidebar button, the blue band, the year alone « 2026 »', { ipadClass: false, sidebarButton: false, band: true, iosHeader: false, yearOnly: true }, p);
   phone.ws.close();
 }

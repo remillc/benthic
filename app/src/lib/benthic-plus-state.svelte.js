@@ -8,6 +8,7 @@ import { deviceStore } from './device-store.js';
 import { createServerApi } from './server-api.js';
 import { serverTransport } from './server-transport.js';
 import { serverUrl } from './server-url.js';
+import { endServerSession, replaceServerSession } from './server-session-end.js';
 import { deliverUnfinished } from './benthic-plus-billing.js';
 import { BENTHIC_PLUS_SUBSCRIBED_KEY, SIGNED_OUT, isSubscribed, resolveBenthicPlusAccount } from './benthic-plus-state.js';
 
@@ -37,8 +38,38 @@ export async function keepFreeSession(session, save = defaultSave) {
   setBenthicPlusAccount({ signedIn: true, email: session.user.email, subscribed: false });
 }
 
+/** The server's API for the saved session's calls. */
+const sessionApi = () => createServerApi({ baseUrl: serverUrl(), transport: serverTransport });
+
+/** The session token this device holds, or null. @returns {Promise<string|null>} */
+export async function savedSessionToken() {
+  try {
+    return (await BenthicCore.serverSessionAccess()).sessionToken || null;
+  } catch {
+    return null;
+  }
+}
+
+/** Ends a session this device drops (never waited long, never fatal). @param {string|null|undefined} token */
+export function endDroppedSession(token) {
+  return endServerSession(sessionApi(), token);
+}
+
+/**
+ * Keeps a new sign-in's session on this device; the session it replaces is ended on the server.
+ * @param {import('./server-api.js').ServerSession} session
+ */
+export async function saveServerSession(session) {
+  await replaceServerSession({ current: savedSessionToken, save: () => writeSession(session), api: sessionApi() }, session.sessionToken);
+}
+
 /** @param {import('./server-api.js').ServerSession} session */
 async function defaultSave(session) {
+  await saveServerSession(session);
+}
+
+/** @param {import('./server-api.js').ServerSession} session */
+async function writeSession(session) {
   await BenthicCore.serverSessionSave({
     email: session.user.email,
     sessionToken: session.sessionToken,

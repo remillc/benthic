@@ -1,11 +1,13 @@
 // @ts-check
 // The join step (docs/account-sync.md, « First sync of a device that already has data »): a device that holds its own
 // equipment, kits, maintenance, certifications and profile meets an account whose `benthic` branch already has data.
-// Nothing is sent before the diver has seen what will happen. Each local item is matched to the server's by its natural
+// The sync runs it by itself, with no question (task 2026-12-07-534; lib/account-sync.js), then « Équipement réuni » says what it
+// did. Each local item is matched to the server's by its natural
 // key; the server's id is kept and the local references (`kits.gearIds`, `dive-equipment.*GearId`, `maintenance.gearId`,
 // `photoId`) are remapped; empty server fields are filled from the device and differing values follow the newer
-// `updatedAt`. Exact matches merge by themselves, doubtful ones are listed (`ambiguous`) for the diver to say « same » or
-// « two ». The result is one commit, « Joindre cet appareil ».
+// `updatedAt`. Exact matches merge by themselves; doubtful ones (`ambiguous`) stay two pieces unless an answer says « same »
+// (JOIN_DEFAULT_CHOICE): a wrong split only duplicates, and the diver can merge from the piece's sheet; a wrong merge mixes two
+// histories unseen. The same for certifications. The result is one commit, « Joindre cet appareil ».
 //
 // Like the engine, no screen code: `core`, `store` and `box` are parameters (tests/app/account-join.test.mjs).
 
@@ -14,12 +16,18 @@ import { repositoryKey } from './server-logbook.js';
 import { sameComputer } from './dc-model.js';
 import { recordKey, undersuitFields, undersuitIdsOf } from './inventory.js';
 import { fromBase64 } from './secret-box.js';
-import { BRANCH, SYNCED_PREFIXES, codeOf, isSyncedPath, workingCopyName } from './account-sync.js';
+import { BRANCH, SYNCED_PREFIXES, codeOf, freshCopy, isSyncedPath } from './account-sync.js';
 import { SETTINGS_PATH, mergeSettingsFile } from './settings-sync.js';
 import { typeKey } from './cylinder-type-files.js';
+import { isAutoPiece } from './auto-pieces.js';
+import { computerKeyOf, dismissedComputerKeys } from './computer-pieces.js';
+import { dismissedKeys, suitNorm } from './suit-pieces.js';
 
 /** The commit message of the join. */
 export const JOIN_MESSAGE = 'Joindre cet appareil';
+
+/** What an ambiguous match becomes without an answer: two pieces (task 2026-12-07-534). */
+export const JOIN_DEFAULT_CHOICE = 'separate';
 
 /** Attempts when the server moves between the plan and the push. */
 const MAX_ATTEMPTS = 3;
@@ -128,13 +136,13 @@ function matchLists(locals, remotes, compare) {
 }
 
 /**
- * What the screen shows and the diver answers.
+ * A doubtful match: the device's item and the account's that may be the same.
  * @typedef {Object} JoinAmbiguity
  * @property {string} key the answer's key: `<local path>|<server path>`
  * @property {'gear'|'kit'|'maintenance'|'certification'} kind
  * @property {Record<string, any>} local the device's item (the opened payload for a sealed one)
  * @property {Record<string, any>} remote the server's
- * @typedef {{ key: string, choice: 'same'|'two' }} JoinResolution
+ * @typedef {{ key: string, choice: 'same'|'separate' }} JoinResolution
  * @typedef {Object} JoinAnalysis
  * @property {'ready'|'nothing'|'DIFFERENT_ACCOUNT'|'noSession'|'offline'|'refused'|'error'} state
  * @property {number} [recognised] items found on both sides (merged by themselves)
@@ -160,7 +168,7 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
   const stamp = () => now().toISOString().replace(/\.\d{3}Z$/, 'Z');
   const author = { ...(authorName ? { authorName } : {}), ...(authorEmail ? { authorEmail } : {}) };
 
-  /** @returns {Promise<{ access: any, accountKey: string, dir: string }|JoinAnalysis>} */
+  /** @returns {Promise<{ access: any, accountKey: string }|JoinAnalysis>} */
   async function session() {
     /** @type {any} */
     let access;
@@ -174,22 +182,17 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
     const syncState = await store.read('meta/sync.json');
     if (syncState?.accountKey && syncState.accountKey !== accountKey) return { state: 'DIFFERENT_ACCOUNT' };
     if (syncState?.accountKey) return { state: 'nothing' };
-    return { access, accountKey, dir: workingCopyName(access.repositoryUrl) };
+    return { access, accountKey };
   }
 
   /**
    * A fresh working copy of the server's branch: its synced files, and the synced paths the account deleted (present in
    * some commit of the branch's history, absent from its head): a device must not bring those back.
-   * @param {any} access @param {string} dir
-   * @returns {Promise<{ files: Map<string, Record<string, any>>, deleted: Set<string> }>}
+   * @param {any} access
+   * @returns {Promise<{ dir: string, files: Map<string, Record<string, any>>, deleted: Set<string> }>}
    */
-  async function freshRemote(access, dir) {
-    try {
-      await core.bgitRemove({ dir });
-    } catch {
-      // No copy to remove.
-    }
-    await core.bgitClone({ dir, username: access.username, token: access.token, branch: BRANCH, url: access.repositoryUrl });
+  async function freshRemote(access) {
+    const dir = await freshCopy(core, store, access);
     const paths = (await core.bgitFiles({ dir })).files.filter(isSyncedPath);
     const texts = paths.length ? (await core.bgitRead({ dir, paths })).texts : [];
     /** @type {Map<string, Record<string, any>>} */
@@ -204,7 +207,7 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
     // An older native core without the call cannot tell: nothing counts as deleted (the former behaviour).
     const deleted = new Set(typeof core.bgitDeletedPaths === 'function' ? (await core.bgitDeletedPaths({ dir, branch: BRANCH, prefixes: SYNCED_PREFIXES })).paths.filter(isSyncedPath) : []);
     for (const path of files.keys()) deleted.delete(path);
-    return { files, deleted };
+    return { dir, files, deleted };
   }
 
   /** The device's synced files. @returns {Promise<Map<string, Record<string, any>>>} */
@@ -241,7 +244,7 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
   const certKey = (p) => [p.kind ?? 'certification', p.agency, p.level, p.number, p.title, p.insurer].map(norm).join('|');
 
   /**
-   * @param {Map<string, Record<string, any>>} allLocal @param {Map<string, Record<string, any>>} remote @param {Map<string, string>} answers key → 'same'|'two'
+   * @param {Map<string, Record<string, any>>} allLocal @param {Map<string, Record<string, any>>} remote @param {Map<string, string>} answers key → 'same'|'separate' (none: JOIN_DEFAULT_CHOICE)
    * @param {{ reseal: boolean }} options
    * @param {Set<string>} [deleted] the paths the account deleted along its history: a local file at one of them is dropped, not added back
    */
@@ -252,7 +255,16 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
     const local = new Map();
     /** @type {Map<string, Record<string, any>>} */
     const deletedByAccount = new Map();
-    for (const [path, file] of allLocal) (deleted.has(path) && !remote.has(path) ? deletedByAccount : local).set(path, file);
+    // The logbook's computers and suits the account's diver deleted (`dismissed-computers/`, `dismissed-suits/`) are not made
+    // again either: an automatic piece (lib/auto-pieces.js) of one of them is dropped like a deleted file. A piece the diver
+    // made or edited stays.
+    const remoteFiles = (/** @type {string} */ prefix) => [...remote].filter(([p]) => p.startsWith(prefix)).map(([, v]) => v);
+    const dismissedComputers = dismissedComputerKeys(remoteFiles('dismissed-computers/'));
+    const dismissedSuits = dismissedKeys(remoteFiles('dismissed-suits/'));
+    const dismissedPiece = (/** @type {string} */ path, /** @type {Record<string, any>} */ file) =>
+      path.startsWith('gear/') && isAutoPiece(file) &&
+      (file.type === 'computer' ? dismissedComputers.has(computerKeyOf(file.computerModel, file.computerSerial ?? '')) : file.suitNames.every((/** @type {string} */ n) => dismissedSuits.has(suitNorm(n))));
+    for (const [path, file] of allLocal) ((deleted.has(path) && !remote.has(path)) || dismissedPiece(path, file) ? deletedByAccount : local).set(path, file);
     const goneIds = (/** @type {string} */ folder) => new Set([...deletedByAccount].filter(([p]) => p.startsWith(`${folder}/`)).map(([p]) => p.slice(folder.length + 1, -'.json'.length)));
     const goneGear = goneIds('gear');
     const goneKits = goneIds('kits');
@@ -300,21 +312,30 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
     const remoteGear = values('gear/', remote);
     for (const [l, r] of pair('gear', 'gear', localGear, remoteGear, comparePieces)) {
       gearMap.set(l.id, r.id);
+      dropLocal.add(pathOf('gear', l));
+      handled.add(pathOf('gear', l));
+      // A piece the app made from the logbook says nothing the diver chose: the account's file stays as it is (a retired
+      // computer stays retired, a name the diver typed stays).
+      if (isAutoPiece(l)) {
+        finalFiles.set(pathOf('gear', r), r);
+        continue;
+      }
       const localNewer = String(l.updatedAt ?? '') > String(r.updatedAt ?? '');
       let merged = fillMerge(r, l, localNewer, new Set(['id', 'createdAt', 'updatedAt', 'format', 'photoId']));
+      // « Remettre en service » is the only way back: a join never turns a retired piece of the account back on.
+      if (r.retired === true) Object.assign(merged, { retired: true, ...(r.retiredOn ? { retiredOn: r.retiredOn } : {}), ...(r.retiredReason ? { retiredReason: r.retiredReason } : {}) });
       if (isEmpty(r.photoId) && l.photoId) merged.photoId = l.photoId;
       else if (l.photoId && l.photoId !== r.photoId) dropLocal.add(`gear-photos/${l.photoId}.json`);
       if (l.createdAt && String(l.createdAt) < String(r.createdAt ?? 'z')) merged.createdAt = l.createdAt;
       merged.updatedAt = equal({ ...merged, updatedAt: '' }, { ...r, updatedAt: '' }) ? r.updatedAt : stamp();
       finalFiles.set(pathOf('gear', r), merged);
-      dropLocal.add(pathOf('gear', l));
-      handled.add(pathOf('gear', l));
     }
     // A piece the account deleted (merged into another, say) is not added back; what pointed to it goes to the account's
     // piece when exactly one of them is the same piece, else the reference is dropped.
     for (const [path, g] of deletedByAccount) {
       if (!path.startsWith('gear/')) continue;
-      const same = remoteGear.filter((r) => comparePieces(g, r) === 'exact');
+      const sameSuit = (/** @type {Record<string, any>} */ r) => g.type === 'suit' && r.type === 'suit' && (g.suitNames ?? []).some((/** @type {string} */ n) => (r.suitNames ?? []).some((/** @type {string} */ m) => suitNorm(m) === suitNorm(n)));
+      const same = remoteGear.filter((r) => comparePieces(g, r) === 'exact' || sameSuit(r));
       if (same.length === 1) gearMap.set(g.id, same[0].id);
       if (g.photoId) dropLocal.add(`gear-photos/${g.photoId}.json`);
     }
@@ -582,7 +603,7 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
       const s = await session();
       if ('state' in s) return s;
       try {
-        const { files: remote, deleted } = await freshRemote(s.access, s.dir);
+        const { files: remote, deleted } = await freshRemote(s.access);
         const local = await localFiles();
         if (!local.size || !remote.size) return { state: 'nothing' };
         const plan = await buildPlan(local, remote, new Map(), { reseal: false }, deleted);
@@ -601,8 +622,8 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
 
     /**
      * Joins: one commit, « Joindre cet appareil », sent to the server; then the device holds the server's ids.
-     * @param {JoinResolution[]} [resolutions] the diver's answers to `ambiguous` (an unanswered one counts as « two »)
-     * @returns {Promise<{ state: 'joined'|'busy'|JoinAnalysis['state'], head?: string|null, recognised?: number, added?: number, error?: string }>}
+     * @param {JoinResolution[]} [resolutions] answers to `ambiguous` (an unanswered one is JOIN_DEFAULT_CHOICE: two pieces)
+     * @returns {Promise<{ state: 'joined'|'busy'|JoinAnalysis['state'], head?: string|null, recognised?: number, added?: number, byKind?: JoinAnalysis['byKind'], kept?: JoinAmbiguity[], error?: string }>}
      */
     async apply(resolutions = []) {
       const s = await session();
@@ -610,7 +631,7 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
       const answers = answersOf(resolutions);
       try {
         for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-          const { files: remote, deleted } = await freshRemote(s.access, s.dir);
+          const { dir, files: remote, deleted } = await freshRemote(s.access);
           const local = await localFiles();
           if (!local.size || !remote.size) return { state: 'nothing' };
           // Before the first push every existing file is pending: whatever happens next, nothing is forgotten.
@@ -621,16 +642,16 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
           const remoteText = (/** @type {string} */ path) => (remote.has(path) ? sortedJson(remote.get(path)) : null);
           const writes = [...plan.finalFiles].filter(([path, v]) => remoteText(path) !== sortedJson(v)).map(([path, v]) => ({ path, text: sortedJson(v) }));
           if (writes.length) {
-            await core.bgitWrite({ dir: s.dir, files: writes });
-            await core.bgitCommit({ dir: s.dir, paths: writes.map((w) => w.path), message: JOIN_MESSAGE, ...author });
+            await core.bgitWrite({ dir, files: writes });
+            await core.bgitCommit({ dir, paths: writes.map((w) => w.path), message: JOIN_MESSAGE, ...author });
             try {
-              await core.bgitPush({ dir: s.dir, username: s.access.username, token: s.access.token, branch: BRANCH });
+              await core.bgitPush({ dir, username: s.access.username, token: s.access.token, branch: BRANCH });
             } catch (e) {
               if (codeOf(e) === 'REJECTED' && attempt < MAX_ATTEMPTS) continue; // the server moved: plan again from its new state
               throw e;
             }
           }
-          const { head } = await core.bgitHead({ dir: s.dir, branch: BRANCH });
+          const { head } = await core.bgitHead({ dir, branch: BRANCH });
 
           // The device now holds what the server holds, under the server's ids.
           /** @type {[string, string|null][]} */ const expected = [];
@@ -652,7 +673,9 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
           const applied = await store.applySyncedIfUnchanged(expected, { writes: localWrites, removes }, acknowledged);
           if (!applied) return { state: 'busy', head };
           await store.write('meta/sync.json', { format: 1, accountKey: s.accountKey, head: head ?? '', syncedAt: stamp(), seeded: true });
-          return { state: 'joined', head, recognised: plan.recognised, added: plan.added };
+          // The doubtful matches left as two pieces, for « Équipement réuni ».
+          const kept = plan.ambiguous.filter((a) => answers.get(a.key) !== 'same');
+          return { state: 'joined', head, recognised: plan.recognised, added: plan.added, byKind: plan.byKind, kept };
         }
         return { state: 'error', error: 'REJECTED' };
       } catch (e) {

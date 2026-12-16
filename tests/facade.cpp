@@ -42,6 +42,16 @@ int main(int argc, char **argv)
 		printf("dives=%d address=[%s]\n", static_cast<int>(divelog.dives.size()), benthic::internal::current_log().c_str());
 		return 0;
 	}
+	// Signing out of Benthic+, the copy kept (keep_open_log): <log> is loaded, then saved as a new log at <dest>.
+	if (argc == 4 && !strcmp(argv[1], "keep")) {
+		if (benthic::list_dives(argv[2], json, error) || benthic::keep_open_log(argv[3], error)) {
+			fprintf(stderr, "%s\n", error.c_str());
+			printf("error=%s\n", error.c_str());
+			return 1;
+		}
+		printf("kept=%d\n", static_cast<int>(divelog.dives.size()));
+		return 0;
+	}
 	if (argc == 3 && !strcmp(argv[1], "list")) {
 		printf("exists=%d\n", benthic::log_exists(argv[2]));
 		if (benthic::list_dives(argv[2], json, error)) {
@@ -171,6 +181,6 @@ int main(int argc, char **argv)
 		return 0;
 	}
 	fprintf(stderr, "usage: %s import <file> <repo[branch]> | list <repo[branch]> | dive <log> <number>"
-		" | settings <log> | filter <log> <fulltext> [type:string_mode:range_mode:negate:data]...\n", argv[0]);
+		" | keep <log> <dest> | settings <log> | filter <log> <fulltext> [type:string_mode:range_mode:negate:data]...\n", argv[0]);
 	return 2;
 }

@@ -20,6 +20,8 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)setXsltDir:(NSString *)dir;
 /** The messages of the cloud log's git work, on the thread doing the work; nil stops them. */
 + (void)setSyncProgress:(nullable void (^)(NSString *message))handler NS_SWIFT_NAME(setSyncProgress(_:));
+/// The pieces of a big file the core reads for an import (done, total); nil stops it.
++ (void)setImportProgress:(nullable void (^)(NSInteger done, NSInteger total))handler NS_SWIFT_NAME(setImportProgress(_:));
 + (void)setCloudTestEmail:(NSString *)email NS_SWIFT_NAME(setCloudTestEmail(_:));
 
 + (BOOL)logExists:(NSString *)repo;
@@ -64,6 +66,8 @@ NS_ASSUME_NONNULL_BEGIN
 /** The versions of the configured logbook (benthic.h, history_call). */
 + (nullable NSString *)history:(NSString *)action args:(NSArray<NSString *> *)args error:(NSError **)error NS_SWIFT_NAME(history(_:args:));
 + (BOOL)cloudSignOut:(BOOL)deleteCopy error:(NSError **)error NS_SWIFT_NAME(cloudSignOut(deleteCopy:));
+/** Signing out of Benthic+, the copy kept: the log in memory saved as a new log without account (benthic.h, keep_open_log). */
++ (BOOL)keepOpenLog:(NSString *)log error:(NSError **)error NS_SWIFT_NAME(keepOpenLog(_:));
 + (nullable NSString *)cloudDeleteAccount:(NSString *)password
 			      keepDivesIn:(NSString *)keepDivesIn
 				    error:(NSError **)error NS_SWIFT_NAME(cloudDeleteAccount(password:keepDivesIn:));
@@ -79,10 +83,12 @@ NS_ASSUME_NONNULL_BEGIN
 + (nullable NSString *)divelogsCheck:(NSString *)user
 			    password:(NSString *)password
 			       error:(NSError **)error NS_SWIFT_NAME(divelogsCheck(user:password:));
+/** `ids`: comma-separated, one batch of the list divelogsCheck gave; empty: every dive. */
 + (nullable NSString *)divelogsDownload:(NSString *)user
 			       password:(NSString *)password
+				    ids:(NSString *)ids
 				outPath:(NSString *)outPath
-				  error:(NSError **)error NS_SWIFT_NAME(divelogsDownload(user:password:outPath:));
+				  error:(NSError **)error NS_SWIFT_NAME(divelogsDownload(user:password:ids:outPath:));
 /** Network only: may run off the core queue. */
 + (nullable NSString *)gitCheck:(NSString *)url
 		       username:(NSString *)username
@@ -124,7 +130,7 @@ NS_ASSUME_NONNULL_BEGIN
 + (nullable NSString *)undo:(BOOL)redo error:(NSError **)error NS_SWIFT_NAME(undo(redo:));
 + (nullable NSString *)syncWithError:(NSError **)error NS_SWIFT_NAME(sync());
 + (BOOL)saveLocalWithError:(NSError **)error NS_SWIFT_NAME(saveLocal());
-+ (NSString *)listLoadedDives:(BOOL)includeInvalid NS_SWIFT_NAME(listLoadedDives(includeInvalid:));
++ (NSString *)listLoadedDives;
 + (NSString *)siteQuery:(NSString *)kind
 		   uuid:(int64_t)uuid
 		    lat:(NSInteger)lat
@@ -205,6 +211,9 @@ NS_ASSUME_NONNULL_BEGIN
 	  anonymize:(BOOL)anonymize
 	       path:(NSString *)path
 	      error:(NSError **)error NS_SWIFT_NAME(exportDives(ids:format:anonymize:path:));
+
+// The file replaced by its raw DEFLATE stream: {"size","compressedSize","crc32","sha256"} as JSON.
++ (nullable NSString *)deflateFile:(NSString *)path error:(NSError **)error NS_SWIFT_NAME(deflateFile(path:));
 
 // Download from a dive computer. Any thread: dcFromBluetoothName, dcBluetoothModels, downloadCancel.
 + (NSString *)dcFromBluetoothName:(NSString *)name NS_SWIFT_NAME(dcFromBluetoothName(_:));

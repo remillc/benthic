@@ -4,6 +4,9 @@
 // calculate_stats_selected() of core/statistics.cpp, run on the dives that meet
 // the criteria. The criteria are marked with the dives' `selected` flag, in
 // memory only (it is never saved), and the flags are put back afterwards.
+// Benthic ignores the "invalid" mark (to-do 27) but Subsurface's statistics
+// skip invalid dives: stats() clears the mark for the calculation and puts it
+// back, so it is never lost.
 //
 // The criteria are values, not Subsurface filter constraints: the statistics
 // count dives "with this suit" or "without a suit", which the filter's text
@@ -225,7 +228,7 @@ std::string groups_json(const std::string &field)
 	std::map<std::string, std::vector<dive *>> groups;
 	for (auto &dp: divelog.dives) {
 		saved.emplace_back(dp.get(), dp->selected);
-		if (!dp->selected || dp->invalid || internal::is_plan_only(*dp))
+		if (!dp->selected || internal::is_plan_only(*dp))
 			continue;
 		std::set<std::string> keys = keys_of(field, *dp);
 		if (keys.empty())
@@ -286,11 +289,16 @@ int stats(const std::string &criteria_json, std::string &json, std::string &erro
 	}
 
 	std::vector<std::pair<dive *, bool>> saved;
+	std::vector<dive *> invalid;
 	int log_dives = 0;
 	for (auto &dp: divelog.dives) {
 		saved.emplace_back(dp.get(), dp->selected);
 		dp->selected = matches(criteria, *dp);
-		if (!dp->invalid && !internal::is_plan_only(*dp))
+		if (dp->invalid) {
+			invalid.push_back(dp.get());
+			dp->invalid = false;
+		}
+		if (!internal::is_plan_only(*dp))
 			log_dives++;
 	}
 
@@ -314,7 +322,7 @@ int stats(const std::string &criteria_json, std::string &json, std::string &erro
 	std::vector<const dive_trip *> trips;
 	const dive_trip *trip = nullptr;
 	for (auto &dp: divelog.dives) {
-		if (!dp->selected || dp->invalid || internal::is_plan_only(*dp))
+		if (!dp->selected || internal::is_plan_only(*dp))
 			continue;
 		struct tm tm;
 		utc_mkdate(dp->when, &tm);
@@ -368,7 +376,7 @@ int stats(const std::string &criteria_json, std::string &json, std::string &erro
 	json += ",\"diveIds\":[";
 	first = true;
 	for (auto &dp: divelog.dives) {
-		if (!dp->selected || dp->invalid || internal::is_plan_only(*dp))
+		if (!dp->selected || internal::is_plan_only(*dp))
 			continue;
 		if (!first)
 			json += ',';
@@ -379,6 +387,8 @@ int stats(const std::string &criteria_json, std::string &json, std::string &erro
 
 	for (auto &[d, selected]: saved)
 		d->selected = selected;
+	for (dive *d: invalid)
+		d->invalid = true;
 	return 0;
 }
 
@@ -391,7 +401,7 @@ int stats_values(const std::string &field, std::string &json, std::string &error
 	std::map<std::string, int> counts;
 	std::map<std::string, std::string> locations;
 	for (auto &dp: divelog.dives) {
-		if (dp->invalid || internal::is_plan_only(*dp))
+		if (internal::is_plan_only(*dp))
 			continue;
 		std::set<std::string> keys = keys_of(field, *dp);
 		if (keys.empty())

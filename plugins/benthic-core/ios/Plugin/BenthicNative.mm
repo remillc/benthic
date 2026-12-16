@@ -131,6 +131,15 @@ static void send_sync_progress(const char *message)
 		handler(ns(message));
 }
 
+static void (^import_handler)(NSInteger, NSInteger) = nil;
+
+static void send_import_progress(int done, int total)
+{
+	void (^handler)(NSInteger, NSInteger) = import_handler;
+	if (handler)
+		handler(done, total);
+}
+
 @implementation BenthicNative
 
 + (BOOL)initializeWithHome:(NSString *)home error:(NSError **)error
@@ -160,6 +169,14 @@ static void send_sync_progress(const char *message)
 	sync_handler = [handler copy];
 	if (handler)
 		benthic::set_sync_progress(send_sync_progress);
+}
+
++ (void)setImportProgress:(void (^)(NSInteger, NSInteger))handler
+{
+	benthic::set_import_progress(nullptr);
+	import_handler = [handler copy];
+	if (handler)
+		benthic::set_import_progress(send_import_progress);
 }
 
 + (void)setCloudTestEmail:(NSString *)email
@@ -369,6 +386,12 @@ static void send_sync_progress(const char *message)
 	return ok_or_fail(benthic::cloud_sign_out(deleteCopy, message), message, error);
 }
 
++ (BOOL)keepOpenLog:(NSString *)log error:(NSError **)error
+{
+	std::string message;
+	return ok_or_fail(benthic::keep_open_log(str(log), message), message, error);
+}
+
 + (NSString *)cloudDeleteAccount:(NSString *)password keepDivesIn:(NSString *)keepDivesIn error:(NSError **)error
 {
 	std::string json, message;
@@ -413,11 +436,12 @@ static void send_sync_progress(const char *message)
 
 + (NSString *)divelogsDownload:(NSString *)user
 		      password:(NSString *)password
+			   ids:(NSString *)ids
 		       outPath:(NSString *)outPath
 			 error:(NSError **)error
 {
 	std::string json, message;
-	int ret = benthic::divelogs_download(str(user), str(password), str(outPath), json, message);
+	int ret = benthic::divelogs_download(str(user), str(password), str(ids), str(outPath), json, message);
 	return json_or_fail(ret, json, message, error);
 }
 
@@ -607,10 +631,10 @@ static void send_sync_progress(const char *message)
 	return ok_or_fail(benthic::save_local(message), message, error);
 }
 
-+ (NSString *)listLoadedDives:(BOOL)includeInvalid
++ (NSString *)listLoadedDives
 {
 	std::string json;
-	benthic::list_loaded_dives(json, includeInvalid);
+	benthic::list_loaded_dives(json);
 	return ns(json);
 }
 
@@ -883,6 +907,13 @@ static void send_sync_progress(const char *message)
 {
 	std::string message;
 	return ok_or_fail(benthic::export_dives(ints(ids), str(format), anonymize, str(path), message), message, error);
+}
+
++ (NSString *)deflateFile:(NSString *)path error:(NSError **)error
+{
+	std::string json, message;
+	int ret = benthic::deflate_file(str(path), json, message);
+	return json_or_fail(ret, json, message, error);
 }
 
 // --- Download from a dive computer ---------------------------------------------

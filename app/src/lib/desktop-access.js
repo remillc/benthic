@@ -1,3 +1,4 @@
+import { siteUrl } from './site-address.js';
 // @ts-check
 // Who may use the desktop app (tasks 2026-11-27-414, 416 and 2026-12-03-483). The desktop app has no licence key: signing in to a Benthic
 // account that holds the right unlocks it (Benthic+, the annual subscription, or Benthic Bureau, the one-time web purchase with no end date;
@@ -32,6 +33,7 @@ export const KEYS = Object.freeze({
   planEndsOn: 'bc.desktopPlanEndsOn',
   /** Where Benthic+ was bought (`apple`, `google`): kept after the subscription ends, when the server no longer says it. */
   planStore: 'bc.desktopPlanStore',
+  bureauStore: 'bc.desktopBureauStore',
   /** The day the Benthic+ data of an ended subscription is deleted. */
   dataDeletedOn: 'bc.desktopDataDeletedOn',
 });
@@ -112,6 +114,7 @@ export function checkResult(right, now) {
     [KEYS.plan]: right.granted ? right.plan || 'plus' : '',
     [KEYS.planEndsOn]: right.granted ? right.endsOn ?? '' : '',
     [KEYS.dataDeletedOn]: right.granted ? '' : right.dataDeletedOn ?? '',
+    [KEYS.bureauStore]: right.granted ? right.bureauStore ?? '' : '',
     ...(right.store ? { [KEYS.planStore]: right.store } : {}),
   };
 }
@@ -119,7 +122,7 @@ export function checkResult(right, now) {
 /**
  * What the device remembers, read from a store with `getItem`.
  * @param {{ getItem: (key: string) => string|null }} store
- * @returns {{ granted: boolean|null, endedOn: string, checkedAt: number|null, seenAt: number|null, plan: import('./desktop-plan.js').Plan, planEndsOn: string, store: import('./desktop-plan.js').Store, dataDeletedOn: string }}
+ * @returns {{ granted: boolean|null, endedOn: string, checkedAt: number|null, seenAt: number|null, plan: import('./desktop-plan.js').Plan, planEndsOn: string, store: import('./desktop-plan.js').Store, dataDeletedOn: string, bureauStore: 'apple'|'' }}
  */
 export function remembered(store) {
   const granted = store.getItem(KEYS.granted);
@@ -135,7 +138,23 @@ export function remembered(store) {
     planEndsOn: store.getItem(KEYS.planEndsOn) ?? '',
     store: planStore === 'apple' || planStore === 'google' ? planStore : '',
     dataDeletedOn: store.getItem(KEYS.dataDeletedOn) ?? '',
+    bureauStore: store.getItem(KEYS.bureauStore) === 'apple' ? 'apple' : '',
   };
+}
+
+/**
+ * Whether the logbook of this window is a document the diver saves (Benthic Bureau, task 2026-12-14-596). The one place that tells a
+ * Benthic Bureau buyer from a Benthic+ subscriber, whose logbook is the account's and stays as it is: everything of the document
+ * asks here (lib/desktop-document.svelte.js `documentOn`). A buyer whose right cannot be checked, or who signed out, keeps the
+ * document that is open (read only, « Enregistrer sous… » still offered), and so does one who subscribed to Benthic+ until « Conserver
+ * « Mon carnet » ? » is answered (task 2026-12-14-598).
+ * @param {{ enforced: boolean, sample: boolean, plan: import('./desktop-plan.js').Plan, account: boolean, hasDocument: boolean }} state
+ *   `enforced`: the desktop app's own window, where the right applies; `account`: the logbook belongs to an account or a repository of
+ *   before the documents; `hasDocument`: this computer has a document already
+ */
+export function documentMode({ enforced, sample, plan, account, hasDocument }) {
+  if (!enforced || sample || account) return false;
+  return plan === 'bureau' || hasDocument;
 }
 
 /**
@@ -149,7 +168,7 @@ export function remembered(store) {
 export function purchaseUrl(configured, language = 'en') {
   const url = typeof configured === 'string' ? configured.trim() : '';
   if (/^https:\/\//.test(url)) return url;
-  return String(language).toLowerCase().startsWith('fr') ? 'https://benthicdivelog.app/fr/bureau' : 'https://benthicdivelog.app/desktop';
+  return siteUrl(language, 'desktop');
 }
 
 /**
@@ -176,7 +195,7 @@ export function allowed(readOnly) {
 export const WRITE_COMMANDS = Object.freeze(
   new Set([
     'new', 'import', 'download', 'manual', 'edit', 'editTogether', 'delete', 'merge', 'paste', 'addToTrip', 'shiftTime', 'sign',
-    'renumberFrom', 'renumber', 'undo', 'redo', 'mergePrevious', 'mergeNext',
+    'renumberFrom', 'renumber', 'undo', 'redo', 'mergePrevious', 'mergeNext', 'newLogbook', 'rename',
   ]),
 );
 

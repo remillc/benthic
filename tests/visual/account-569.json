@@ -1,0 +1,996 @@
+[
+ {
+  "name": "android-tablette-compte-autre-de-paysage",
+  "mockup": "docs/mockups/android-tablette-compte-autre-de-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import(\"/src/lib/i18n.js\").then(m=>m.setLanguage(\"de\")).then(()=>1)"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-compte-autre-en-paysage",
+  "mockup": "docs/mockups/android-tablette-compte-autre-en-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import(\"/src/lib/i18n.js\").then(m=>m.setLanguage(\"en\")).then(()=>1)"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay@example.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"marc.tremblay@example.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-compte-autre-inconnu-paysage",
+  "mockup": "docs/mockups/android-tablette-compte-autre-inconnu-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-compte-autre-nonenvoye-en-paysage",
+  "mockup": "docs/mockups/android-tablette-compte-autre-nonenvoye-en-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import(\"/src/lib/i18n.js\").then(m=>m.setLanguage(\"en\")).then(()=>1)"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay@example.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"marc.tremblay@example.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-compte-autre-nonenvoye-paysage",
+  "mockup": "docs/mockups/android-tablette-compte-autre-nonenvoye-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-compte-autre-paysage",
+  "mockup": "docs/mockups/android-tablette-compte-autre-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "bureau-compte-autre-de",
+  "mockup": "docs/mockups/bureau-compte-autre-de.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import(\"/src/lib/i18n.js\").then(m=>m.setLanguage(\"de\")).then(()=>1)"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "bureau-compte-autre-en",
+  "mockup": "docs/mockups/bureau-compte-autre-en.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import(\"/src/lib/i18n.js\").then(m=>m.setLanguage(\"en\")).then(()=>1)"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay@example.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"marc.tremblay@example.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "bureau-compte-autre-inconnu",
+  "mockup": "docs/mockups/bureau-compte-autre-inconnu.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "bureau-compte-autre-nonenvoye-en",
+  "mockup": "docs/mockups/bureau-compte-autre-nonenvoye-en.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import(\"/src/lib/i18n.js\").then(m=>m.setLanguage(\"en\")).then(()=>1)"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay@example.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"marc.tremblay@example.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "bureau-compte-autre-nonenvoye",
+  "mockup": "docs/mockups/bureau-compte-autre-nonenvoye.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "bureau-compte-autre",
+  "mockup": "docs/mockups/bureau-compte-autre.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "compte-autre-android",
+  "mockup": "docs/mockups/compte-autre-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.style.setProperty('--bc-safe-bottom','24px'),1)"
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "compte-autre-en-android",
+  "mockup": "docs/mockups/compte-autre-en-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.style.setProperty('--bc-safe-bottom','24px'),1)"
+   },
+   {
+    "eval": "import(\"/src/lib/i18n.js\").then(m=>m.setLanguage(\"en\")).then(()=>1)"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay@example.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"marc.tremblay@example.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "compte-autre-en-ios",
+  "mockup": "docs/mockups/compte-autre-en-ios.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.style.setProperty('--bc-safe-bottom','34px'),1)"
+   },
+   {
+    "eval": "import(\"/src/lib/i18n.js\").then(m=>m.setLanguage(\"en\")).then(()=>1)"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay@example.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"marc.tremblay@example.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "compte-autre-inconnu-android",
+  "mockup": "docs/mockups/compte-autre-inconnu-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.style.setProperty('--bc-safe-bottom','24px'),1)"
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "compte-autre-inconnu-ios",
+  "mockup": "docs/mockups/compte-autre-inconnu-ios.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.style.setProperty('--bc-safe-bottom','34px'),1)"
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "compte-autre-ios",
+  "mockup": "docs/mockups/compte-autre-ios.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.style.setProperty('--bc-safe-bottom','34px'),1)"
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "compte-autre-long-de-android",
+  "mockup": "docs/mockups/compte-autre-long-de-android.dc.html",
+  "device": "phone-360",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import(\"/src/lib/i18n.js\").then(m=>m.setLanguage(\"de\")).then(()=>1)"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard.plon+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard.plon+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "scroll": ".bc-other-data--surface",
+    "y": 2000
+   }
+  ],
+  "note": "The sheet is taller than 640 px: it scrolls, shown scrolled to the end as the mock-up draws it"
+ },
+ {
+  "name": "compte-autre-long-fr-android",
+  "mockup": "docs/mockups/compte-autre-long-fr-android.dc.html",
+  "device": "phone-360",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard.plon+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard.plon+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "scroll": ".bc-other-data--surface",
+    "y": 2000
+   }
+  ],
+  "note": "The sheet is taller than 640 px: it scrolls, shown scrolled to the end as the mock-up draws it"
+ },
+ {
+  "name": "compte-autre-nonenvoye-android",
+  "mockup": "docs/mockups/compte-autre-nonenvoye-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.style.setProperty('--bc-safe-bottom','24px'),1)"
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "compte-autre-nonenvoye-en-android",
+  "mockup": "docs/mockups/compte-autre-nonenvoye-en-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.style.setProperty('--bc-safe-bottom','24px'),1)"
+   },
+   {
+    "eval": "import(\"/src/lib/i18n.js\").then(m=>m.setLanguage(\"en\")).then(()=>1)"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay@example.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"marc.tremblay@example.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "compte-autre-nonenvoye-en-ios",
+  "mockup": "docs/mockups/compte-autre-nonenvoye-en-ios.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.style.setProperty('--bc-safe-bottom','34px'),1)"
+   },
+   {
+    "eval": "import(\"/src/lib/i18n.js\").then(m=>m.setLanguage(\"en\")).then(()=>1)"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay@example.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"marc.tremblay@example.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "compte-autre-nonenvoye-ios",
+  "mockup": "docs/mockups/compte-autre-nonenvoye-ios.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.style.setProperty('--bc-safe-bottom','34px'),1)"
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "compte-autre-se-de-ios",
+  "mockup": "docs/mockups/compte-autre-se-de-ios.dc.html",
+  "device": "iphone-se",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import(\"/src/lib/i18n.js\").then(m=>m.setLanguage(\"de\")).then(()=>1)"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard.plon+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard.plon+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "compte-autre-se-fr-ios",
+  "mockup": "docs/mockups/compte-autre-se-fr-ios.dc.html",
+  "device": "iphone-se",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard.plon+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard.plon+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "tablette-compte-autre-de",
+  "mockup": "docs/mockups/tablette-compte-autre-de.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import(\"/src/lib/i18n.js\").then(m=>m.setLanguage(\"de\")).then(()=>1)"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"logbook\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "tablette-compte-autre-en",
+  "mockup": "docs/mockups/tablette-compte-autre-en.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import(\"/src/lib/i18n.js\").then(m=>m.setLanguage(\"en\")).then(()=>1)"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay@example.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"logbook\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"marc.tremblay@example.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "tablette-compte-autre-inconnu",
+  "mockup": "docs/mockups/tablette-compte-autre-inconnu.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"logbook\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "tablette-compte-autre-nonenvoye-en",
+  "mockup": "docs/mockups/tablette-compte-autre-nonenvoye-en.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import(\"/src/lib/i18n.js\").then(m=>m.setLanguage(\"en\")).then(()=>1)"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay@example.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"logbook\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"marc.tremblay@example.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "tablette-compte-autre-nonenvoye",
+  "mockup": "docs/mockups/tablette-compte-autre-nonenvoye.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"logbook\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "tablette-compte-autre",
+  "mockup": "docs/mockups/tablette-compte-autre.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"logbook\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ }
+]

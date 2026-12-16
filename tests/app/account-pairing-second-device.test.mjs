@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createFileStore, memoryBackend } from '../../app/src/lib/file-store.js';
-import { createSecretBox, toBase64 } from '../../app/src/lib/secret-box.js';
+import { keyringOf, createSecretBox, toBase64 } from '../../app/src/lib/secret-box.js';
 import { createProfile, emptyInfo } from '../../app/src/lib/profile.js';
 import { createAccountSync } from '../../app/src/lib/account-sync.js';
 import { createAccessRequest } from '../../app/src/lib/account-keys.js';
@@ -74,7 +74,10 @@ test('approval on a device without a working copy: it clones, asks, is approved,
     const held = await finishPairing(request, answer.json, doors(p));
     assert.equal(held.kid, account.kid);
     assert.equal(p.box.getAccountKid(), account.kid);
-    assert.deepEqual(p.writes, [account.key], 'the account key became the device key');
+    // The keeper holds a keyring since task 2026-12-06-520: the account key is its device key, the device's own key stays in it.
+    assert.equal(p.writes.length, 1);
+    const ring = keyringOf(p.writes[0]);
+    assert.equal(ring.keys[/** @type {string} */ (ring.device)], account.key, 'the account key became the device key');
     assert.equal((await p.store.read('profile/diver.json')).enc.kid, account.kid, 'the local profile is sealed with the account key');
     assert.equal((await p.profile.readInfo()).fullName, 'Phone Diver');
     assert.equal(remote.files()[request.answerPath], undefined, 'the answer is deleted on the server');
@@ -82,10 +85,11 @@ test('approval on a device without a working copy: it clones, asks, is approved,
     assert.equal(JSON.parse(remote.files()['profile/diver.json']).enc.kid, account.kid, 'the account data is untouched');
     assert.equal((await tablet.profile.readInfo()).fullName, 'Tablet Diver');
 
-    // Only now is the join due: the key is held, the data is on both sides.
+    // Only now does the join run: the key is held, the data is on both sides; the sync joins by itself (task 2026-12-07-534).
     const next = await p.sync.run();
-    assert.equal(next.status, 'joinNeeded');
+    assert.equal(next.status, 'synced');
     assert.equal(next.keyMissing, false);
+    assert.ok(next.joined, 'the run reports the join');
   } finally {
     dispose(tablet, p);
     remote.dispose();
@@ -181,16 +185,15 @@ test('cancelling removes the request', async () => {
   }
 });
 
-test('the key comes before the join: while it is missing the unlock is due, never the join; later holds for the run', () => {
-  const state = { status: 'idle', differentAccount: false, keyMissing: true, joinNeeded: true, pullOnly: false };
-  const fresh = { different: true, unlock: true, join: true, recovery: true };
+test('the key comes before the join: while it is missing the unlock is due, and the join never asks; later holds for the run', () => {
+  const state = { status: 'idle', differentAccount: false, keyMissing: true, pullOnly: false };
+  const fresh = { different: true, unlock: true, recovery: true };
   assert.equal(dueScreen(state, fresh), 'unlock');
-  assert.equal(dueScreen(state, { ...fresh, unlock: false }), '', 'closed with later: the join is not offered instead');
+  assert.equal(dueScreen(state, { ...fresh, unlock: false }), '', 'closed with later: nothing is offered instead');
   assert.equal(dueScreen({ ...state, status: 'error' }, fresh), '');
-  assert.equal(dueScreen({ ...state, keyMissing: false }, fresh), 'join', 'the key is held: the join');
-  assert.equal(dueScreen({ ...state, keyMissing: false }, { ...fresh, join: false }), '');
+  assert.equal(dueScreen({ ...state, keyMissing: false }, fresh), '', 'the key is held: the next run joins by itself, no screen');
   assert.equal(dueScreen({ ...state, differentAccount: true }, fresh), 'different');
-  assert.equal(dueScreen({ ...state, keyMissing: false, joinNeeded: false, status: 'synced' }, fresh), 'recovery');
+  assert.equal(dueScreen({ ...state, keyMissing: false, status: 'synced' }, fresh), 'recovery');
 });
 
 test('a restart on the second device: the run reports the key missing with the join, and the first screen is the unlock', async () => {
@@ -199,8 +202,8 @@ test('a restart on the second device: the run reports the key missing with the j
     const result = await p.sync.run();
     assert.equal(result.status, 'joinNeeded');
     assert.equal(result.keyMissing, true);
-    const state = { status: 'idle', differentAccount: false, keyMissing: result.keyMissing, joinNeeded: true, pullOnly: false };
-    assert.equal(dueScreen(state, { different: true, unlock: true, join: true, recovery: true }), 'unlock');
+    const state = { status: 'idle', differentAccount: false, keyMissing: result.keyMissing, pullOnly: false };
+    assert.equal(dueScreen(state, { different: true, unlock: true, recovery: true }), 'unlock');
     assert.equal(p.writes.length, 0);
   } finally {
     dispose(tablet, p);
@@ -226,7 +229,7 @@ test('locked reads give the locked state and never throw: the profile, the certi
   }
 });
 
-test('after the pairing the confirmation comes first, then the join when the sync finds data on both sides', async () => {
+test('after the pairing the next sync joins by itself when it finds data on both sides, with no screen', async () => {
   const { remote, tablet, phone: p, account } = await setup();
   try {
     const request = await requestAccess(phone, doors(p));
@@ -234,10 +237,11 @@ test('after the pairing the confirmation comes first, then the join when the syn
     await approveRequest(seen.id, account, doors(tablet));
     await finishPairing(request, (await checkAnswer(request, doors(p))).json, doors(p));
     const run = await p.sync.run();
-    assert.equal(run.status, 'joinNeeded');
-    const state = { status: 'idle', differentAccount: false, keyMissing: false, joinNeeded: true, pullOnly: false };
-    assert.equal(dueScreen(state, { different: true, unlock: false, join: true, recovery: true }), 'join');
-    assert.equal(await p.store.read('meta/sync.json'), null, 'nothing was joined or pushed without the summary');
+    assert.equal(run.status, 'synced');
+    assert.ok(run.joined, 'joined in the same run');
+    const state = { status: run.status, differentAccount: false, keyMissing: false, pullOnly: false };
+    assert.equal(dueScreen(state, { different: true, unlock: false, recovery: false }), '', 'no question');
+    assert.notEqual(await p.store.read('meta/sync.json'), null, 'the join was committed and the sync went on');
     assert.equal(remote.files()['profile/diver.json'] && JSON.parse(remote.files()['profile/diver.json']).enc.kid, account.kid);
   } finally {
     dispose(tablet, p);

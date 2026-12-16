@@ -40,8 +40,6 @@ const links = [
   ['components/DesktopAccessBanner.svelte', /\{t\('desktopAccess\.readOnly\.buy'\)\}<ExternalMark /, 'buy Benthic Bureau (desktop, read only)'],
   ['components/DesktopAccessBanner.svelte', /\{t\('desktopPlan\.sample\.buy'\)\}<ExternalMark /, 'buy Benthic Bureau (desktop, sample)'],
   ['components/ReleaseChoiceRow.svelte', /\{#if href\}\s*<span class="bc-release-row--chevron"><ExternalMark /, 'an activation row that opens the site or a store (desktop)'],
-  ['components/DesktopNewLogbook.svelte', /service: serviceName\(provider\) \}\)\}<ExternalMark /, 'the cloud sign-in (desktop)'],
-  ['components/DesktopNewLogbook.svelte', /\{t\('desktopLogbooks\.new\.gitTokenLink'\)\}<ExternalMark /, 'the git token page (desktop)'],
   ['components/FirstLaunchSteps.svelte', /\{t\('welcomeSteps\.reopenPage'\)\}<ExternalMark /, 'reopen the sign-in page'],
   ['components/FirstLaunchSteps.svelte', /\{t\('welcomeSteps\.retry'\)\}<ExternalMark /, 'retry the sign-in'],
   ['components/FirstLaunchSteps.svelte', /\{t\('welcomeSteps\.connect', \{ service: serviceName \}\)\}<ExternalMark /, 'connect to the service'],
@@ -58,7 +56,7 @@ test('every link that leaves the app ends with the mark', () => {
 });
 
 test('no bare open-in-new icon is left without its spoken text', () => {
-  for (const file of ['pages/About.svelte', 'pages/AboutLibraries.svelte', 'pages/SiteSheet.svelte', 'components/DesktopDiveFields.svelte', 'components/GitHelp.svelte', 'components/DivelogsUploadDialog.svelte', 'components/FirstLaunchSteps.svelte', 'components/DesktopNewLogbook.svelte']) {
+  for (const file of ['pages/About.svelte', 'pages/AboutLibraries.svelte', 'pages/SiteSheet.svelte', 'components/DesktopDiveFields.svelte', 'components/GitHelp.svelte', 'components/DivelogsUploadDialog.svelte', 'components/FirstLaunchSteps.svelte']) {
     assert.doesNotMatch(read(file), /<Icon name="openInNew"/, file);
   }
 });

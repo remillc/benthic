@@ -35,6 +35,7 @@
   } from '../lib/desktop-stats.js';
   import { chooseStatistic, statSelection } from '../lib/statistics-selection.svelte.js';
   import { desktopMac, layout } from '../lib/layout.svelte.js';
+  import { onMenuCommand } from '../lib/menu-commands.js';
   import { undoNameKey } from '../lib/undo-name.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { profilePng } from '../lib/share.js';
@@ -395,12 +396,12 @@
       e.preventDefault();
     };
     window.addEventListener('keydown', keydown);
-    const off = /** @type {any} */ (window).benthicDesktop?.onMenu?.((/** @type {string} */ c) => {
+    const off = onMenuCommand((c) => {
       if (layout.desktop && navigation.section === 'statistics' && (c === 'undo' || c === 'redo')) step(c);
     });
     return () => {
       window.removeEventListener('keydown', keydown);
-      off?.();
+      off();
     };
   });
 

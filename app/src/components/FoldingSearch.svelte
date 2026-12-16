@@ -118,6 +118,8 @@
       box.style.setProperty('--bc-fold-x', `${lerp(48, 40, p)}px`);
       // The room kept in the top bar: the magnifier's, growing to the pill's with the fold.
       page.style.setProperty('--bc-fold-final-w', `${lerp(ICON_HEIGHT, finalWidth, p)}px`);
+      // iPhone: that room grows from nothing with the fold, so the title has the row while the box is in the band.
+      page.style.setProperty('--bc-fold-room', `${lerp(0, finalWidth, p)}px`);
       // The summary fades while the box rises; with reduced motion it goes with the fold.
       page.style.setProperty('--bc-summary-opacity', String(reduced ? 1 - p : Math.max(0, 1 - s / (travel * 0.45))));
       const now = p >= 0.999;
@@ -151,12 +153,28 @@
     // The band grows or shrinks around the slot (the summary arrives, a pill shows): the slot moves without resizing.
     if (slotNow?.parentElement) sizes.observe(slotNow.parentElement);
     if (content) sizes.observe(content);
+    // Measured again after the moments a measure may have been taken mid-change (back on the page, rotation, keyboard
+    // closing, app back in front): the box must not keep a width from that moment until the next scroll.
+    const again = () => schedule();
+    const visible = () => {
+      if (document.visibilityState === 'visible') schedule();
+    };
+    page.addEventListener('page:afterin', again);
+    window.addEventListener('orientationchange', again);
+    window.addEventListener('resize', again);
+    window.visualViewport?.addEventListener('resize', again);
+    document.addEventListener('visibilitychange', visible);
 
     return () => {
       content?.removeEventListener('scroll', schedule);
       content?.removeEventListener('touchstart', touchStart);
       content?.removeEventListener('touchmove', touchMove);
       sizes.disconnect();
+      page.removeEventListener('page:afterin', again);
+      window.removeEventListener('orientationchange', again);
+      window.removeEventListener('resize', again);
+      window.visualViewport?.removeEventListener('resize', again);
+      document.removeEventListener('visibilitychange', visible);
       cancelAnimationFrame(frame);
       refresh = () => {};
       page.style.removeProperty('--bc-fold-final-w');

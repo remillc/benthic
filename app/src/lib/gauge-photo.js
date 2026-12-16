@@ -2,14 +2,18 @@
 // Reading a cylinder pressure from a photo, page side (docs/ui-specification.md,
 // "Reading cylinder pressures from a photo"): opens the native gauge camera with
 // the translated texts, and turns what it recognised into readings. The camera
-// itself is native (plugins/benthic-core, GaugeCameraActivity); the rules that
-// decide what a reading is are in gauge-reading.js.
+// itself is native (plugins/benthic-core: GaugeCameraActivity on Android,
+// GaugeCameraController on iPhone and iPad); the rules that decide what a reading
+// is are in gauge-reading.js.
 import { Capacitor } from '@capacitor/core';
 import { BenthicCore } from 'benthic-core';
 import { t } from './i18n.js';
 
-/** The camera exists on Android only for now (iOS needs a Mac to build). */
-export const gaugeCameraAvailable = () => Capacitor.getPlatform() === 'android';
+/**
+ * The camera exists in the Android and iOS apps; not in the desktop app nor in a browser.
+ * @param {string} [platform] Capacitor's platform name, the running one by default
+ */
+export const gaugeCameraAvailable = (platform = Capacitor.getPlatform()) => platform === 'android' || platform === 'ios';
 
 /**
  * @typedef {Object} GaugePhoto

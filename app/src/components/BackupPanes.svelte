@@ -14,7 +14,7 @@
   import { backup } from '../lib/backup.svelte.js';
   import { t } from '../lib/i18n.js';
 
-  /** `onbrowse`: « Parcourir » leaves the panes for the read-only version. @type {{ onbrowse: (id: string) => void }} */
+  /** `onbrowse`: « Parcourir » leaves the panes for the read-only version; left out, no « Parcourir ». @type {{ onbrowse?: (id: string) => void }} */
   let { onbrowse } = $props();
 
   const choice = $derived(backup.choice);

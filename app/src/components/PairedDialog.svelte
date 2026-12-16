@@ -1,8 +1,7 @@
 <script>
   // @ts-check
   // The confirmation after a device got the account's data (inbox task 2026-11-23-338, item 4; Benthic+ only): a green check, a
-  // title, its lines, OK. `title` defaults to the encrypted information opened; the join of a device's equipment passes its own
-  // (« Appareil jumelé »), never the encrypted one (bug seen on iPad, 1 December 2026).
+  // title, its lines, OK. The join of a device's equipment has its own dialog (JoinedDialog.svelte).
   import Md3Dialog from './Md3Dialog.svelte';
   import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';

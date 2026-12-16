@@ -29,7 +29,7 @@ tests/run-roundtrip.sh build/desktop/linux-x64/bin/roundtrip build/rt \
   third_party/subsurface/dives/*.xml third_party/subsurface/dives/*.ssrf
 ```
 
-Expected: `passed: 98  failed: 0`. On Windows the same script runs the `.exe` through WSL interop.
+Expected: `passed: 100  failed: 0`. On Windows the same script runs the `.exe` through WSL interop.
 
 ## Notes
 

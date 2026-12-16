@@ -30,3 +30,14 @@ test('the click that follows the press is dropped, and a move past 10 px before 
   assert.match(src, /if \(pressed\) \{\s*pressed = false;\s*e\.preventDefault\(\);/);
   assert.match(src, /Math\.hypot\(e\.clientX - startX, e\.clientY - startY\) > 10\) cancel\(\)/);
 });
+
+test('selection mode: one box above the rows checks every dive on screen or unchecks them all, and the band summary fades', () => {
+  assert.match(src, /const allChecked = \$derived\(selecting && \(results \?\? sorted\)\.every\(\(d\) => checked\[d\.id\]\)\);/);
+  assert.match(src, /if \(allChecked\) return endSelection\(\);\s*for \(const d of results \?\? sorted\) checked\[d\.id\] = true;/);
+  assert.match(src, /<input type="checkbox" checked=\{allChecked\} onchange=\{toggleAllChecked\} aria-label=\{t\('logbook\.selectAll'\)\} \/>/);
+  assert.match(src, /summaryHidden=\{selecting\}/);
+});
+
+test('iPhone: the ⋮ of the selection bar keeps Framework7\'s popover-open class, which opens the menu', () => {
+  assert.match(src, /class="link icon-only popover-open bc-logbook--selection-more" data-popover="\.bc-logbook-menu"/);
+});

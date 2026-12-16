@@ -46,3 +46,6 @@ app/android/app/google-services.json
 
 # Local install script (device serials of the owner)
 tools/dev/install-phone.ps1
+
+# The testers' sample logbook, made from a real logbook: never in git (site/README.md)
+site/private/

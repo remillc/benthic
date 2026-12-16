@@ -1,27 +1,27 @@
 <script>
   // @ts-check
+  import { setLogbookName } from '../lib/settings.svelte.js';
   // Creating a logbook on the Benthic server (task 2026-11-17-266; mock-ups docs/mockups-release/
-  // android-serveur-creer-*, android-tablette-serveur-creer-*, bureau-serveur-creer-*): « Aucun carnet sur votre
-  // compte » and its three choices, the name of a new logbook, the upload with its progress, and the two stops
-  // (« Serveur injoignable », « Envoi interrompu »). The title above the choices, the name and the upload is drawn
-  // by FirstLaunchSteps.svelte. The logbook is a Subsurface git logbook made and pushed by the core, like a personal git
-  // repository (lib/server-logbook.js); git resumes an interrupted push, so « Reprendre l'envoi » pushes again. The
-  // logbook stays on the device too.
+  // android-serveur-creer-*, android-tablette-serveur-creer-*, bureau-serveur-creer-*): the name of a new logbook (the desktop
+  // window's « Commencer un carnet sur cet ordinateur »), the upload with its progress, and the two stops (« Serveur
+  // injoignable », « Envoi interrompu »). « Aucun carnet sur votre compte » and its choices are gone (Christian, 9 December
+  // 2026): after a sign-in the app sends the device's logbook, or creates an empty one, by itself (lib/server-create.js). The
+  // title above the name and the upload is drawn by FirstLaunchSteps.svelte. The logbook is a Subsurface git logbook made and
+  // pushed by the core, like a personal git repository (lib/server-logbook.js); git resumes an interrupted push, so
+  // « Reprendre l'envoi » pushes again. The logbook stays on the device too.
   import { BenthicCore } from 'benthic-core';
   import Icon from './Icon.svelte';
-  import ReleaseChoiceRow from './ReleaseChoiceRow.svelte';
+  import LinearWavyProgress from './LinearWavyProgress.svelte';
   import ProgressLine from './ProgressLine.svelte';
   import ReleaseField from './ReleaseField.svelte';
-  import { flow, go, goBackTo, goReplace } from '../lib/first-launch.svelte.js';
+  import { flow, go, goReplace } from '../lib/first-launch.svelte.js';
+  import { backHome } from '../lib/open-offer.svelte.js';
   import { logbook, importFile as importLogbookFile } from '../lib/logbook.svelte.js';
   import { ServerLogbookError, createServerLogbook, pushToServer } from '../lib/server-logbook.js';
+  import { forgetDeviceAccount, rememberDeviceAccount } from '../lib/two-logbooks.js';
   import { nextProgress } from '../lib/sync-progress.js';
-  import { createChoices } from '../lib/server-create.js';
-  import { readImportFile } from '../lib/release-welcome.js';
-  import { stageFile } from '../lib/staged-file.js';
-  import { logbookFileName, nameFromFile, sanitiseLogbookName } from '../lib/logbook-name.js';
-  import { importErrorKey } from '../lib/deep-link.js';
-  import { deviceStore } from '../lib/device-store.js';
+  import { stopScreen } from '../lib/server-create.js';
+  import { logbookFileName, sanitiseLogbookName } from '../lib/logbook-name.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { deviceKind, deviceKey } from '../lib/first-launch-phone.js';
   import { desktopApp, ios, layout } from '../lib/layout.svelte.js';
@@ -31,108 +31,44 @@
    * `openInWindow`: the desktop window without a logbook: the main process creates the logbook in the repository (with
    * the dives of the file, imported once the window has reloaded on it); false when the diver cancelled.
    * `onfinished`: the logbook is on the server and opens. `onlater`: it opens, the sending goes on at the next sync.
+   * `onstop`: nothing was sent (« Ne pas attendre » before the logbook was made, or the desktop window's creation cancelled):
+   * the first launch closes when it came from a menu, else it goes back to its first step.
    * @type {{
-   *   step: 'createChoice'|'createName'|'createSend'|'createInterrupted'|'createOffline',
+   *   step: 'createName'|'createSend'|'createInterrupted'|'createOffline'|'createFailed',
    *   openInWindow: (file: File|null) => Promise<boolean>,
    *   onfinished: () => void,
    *   onlater: () => void,
+   *   onstop: () => void,
    * }}
    */
-  let { step, openInWindow, onfinished, onlater } = $props();
+  let { step, openInWindow, onfinished, onlater, onstop } = $props();
 
   const c = flow.create;
   const kind = $derived(deviceKind({ phone: layout.narrow, ios, desktop: desktopApp }));
   let busy = $state(false);
-  /** @type {HTMLInputElement|undefined} */
-  let fileInput = $state();
   let cancelled = false;
-  /** What « Réessayer » repeats. @type {(() => void)|null} */
-  let retry = null;
   /** The stage of the upload: bringing the dives in (reading the file), then sending them. */
   let stage = $state(/** @type {'importing'|'sending'} */ ('sending'));
   /** How far the push is (0 to 1), from the core's git messages, and the objects counted so far. */
-  let fraction = $state(0);
+  let fraction = $state(c.sent);
   let objects = $state({ n: 0, total: 0 });
   /** The desktop window without a logbook: its main process makes the logbook, the window reloads on it. */
   const windowTakes = desktopApp && /** @type {any} */ (globalThis).benthicDesktop?.logbook === null;
 
   const fileName = $derived(logbookFileName(c.name, []));
   const nameError = $derived(c.name.trim() && !fileName ? t('welcomeSteps.nameInvalid') : '');
-  const choices = $derived(createChoices(c.deviceLogbook));
-
-  // --- The choices ------------------------------------------------------------------------------------------
-
-  /** The logbook already on this device, for « Envoyer le carnet de … ». */
-  async function readDeviceLogbook() {
-    try {
-      const listed = await BenthicCore.listDives();
-      if (!listed.exists) return void (c.deviceLogbook = null);
-      const name = deviceStore.getItem('bc.logbookName') || t('welcomeSteps.defaultName');
-      c.deviceLogbook = { name, dives: listed.dives.length };
-    } catch {
-      c.deviceLogbook = null;
-    }
-  }
-
-  $effect(() => {
-    if (step === 'createChoice') void readDeviceLogbook();
-  });
-
-  /** « Créer un carnet vide »: the name step. */
-  function blank() {
-    c.source = '';
-    c.file = null;
-    c.name = t('welcomeSteps.defaultName');
-    go('blank');
-  }
-
-  /** « Envoyer le carnet de … ». */
-  function sendDevice() {
-    if (!c.deviceLogbook) return;
-    c.source = 'device';
-    c.file = null;
-    c.name = c.deviceLogbook.name;
-    c.total = c.deviceLogbook.dives;
-    c.done = 0;
-    go('send');
-  }
-
-  /** The file picked: read first without touching anything (the same check as « Importer un carnet »). */
-  async function fileChosen() {
-    const file = fileInput?.files?.[0];
-    if (fileInput) fileInput.value = '';
-    if (!file || busy) return;
-    busy = true;
-    try {
-      const dives = await readImportFile(file, {
-        stage: (f) => stageFile(BenthicCore, f),
-        count: (o) => BenthicCore.importCount(o),
-        discard: (o) => BenthicCore.discardImport(o),
-      });
-      c.source = 'file';
-      c.file = file;
-      c.name = nameFromFile(file.name, t('welcomeSteps.defaultName'));
-      c.total = dives;
-      c.done = 0;
-      c.deviceReady = false;
-      go('send');
-    } catch (e) {
-      showSnackbar(t(importErrorKey(String(/** @type {any} */ (e)?.message ?? ''))));
-    } finally {
-      busy = false;
-    }
-  }
 
   // --- « Nouveau carnet »: an empty logbook ---------------------------------------------------------------
 
   /**
-   * What a failed creation shows: a snackbar for a refusal, « Serveur injoignable » otherwise.
+   * What a failed creation shows: a snackbar for a refusal or a failure on this device, « Serveur injoignable » only when the
+   * server could not be reached. An error that is not the server logbook's is a failure of the app (`FAILED`), never the network.
    * @param {unknown} e
    * @returns {boolean} whether the server was simply unreachable
    */
   function failedToCreate(e) {
-    const code = e instanceof ServerLogbookError ? e.code : 'UNREACHABLE';
-    console.error('Creating the logbook', code);
+    const code = e instanceof ServerLogbookError ? e.code : 'FAILED';
+    console.error('Creating the logbook', code, e);
     if (code === 'REFUSED') showSnackbar(t('serverCreate.refused'));
     else if (code === 'NOT_EMPTY') showSnackbar(t('serverCreate.notEmpty'));
     else if (code === 'FAILED') showSnackbar(t('serverCreate.failed'));
@@ -145,7 +81,7 @@
     busy = true;
     try {
       const access = await BenthicCore.serverSessionAccess();
-      deviceStore.setItem('bc.logbookName', sanitiseLogbookName(c.name));
+      setLogbookName(sanitiseLogbookName(c.name)).catch(() => {});
       if (windowTakes) {
         await openInWindow(null);
         return;
@@ -155,7 +91,8 @@
     } catch (e) {
       // Nothing was created: « Serveur injoignable » (a refusal only says so in a snackbar).
       if (failedToCreate(e)) {
-        retry = () => {
+        // Kept in the flow: each step mounts this component anew ({#key step}), so a local would be lost on « Serveur injoignable ».
+        c.retry = () => {
           goReplace('createName');
           void createBlank();
         };
@@ -172,7 +109,7 @@
     cancelled = false;
     fraction = 0;
     objects = { n: 0, total: 0 };
-    stage = c.deviceReady ? 'sending' : 'importing';
+    stage = c.deviceReady || c.source === 'blank' ? 'sending' : 'importing';
     /** @type {{ remove: () => Promise<void> }|null} */
     let listener = null;
     try {
@@ -186,13 +123,28 @@
         if (m && Number(m[2]) > 0) objects = { n: Math.min(Number(m[1]), Number(m[2])), total: Number(m[2]) };
       });
       const name = sanitiseLogbookName(c.name);
-      deviceStore.setItem('bc.logbookName', name);
+      setLogbookName(name).catch(() => {});
       if (c.deviceReady) {
         // The logbook is made and saved here: pushing again sends what the server does not have yet.
         await pushToServer(BenthicCore);
       } else if (windowTakes) {
-        if (!(await openInWindow(c.source === 'file' ? c.file : null))) goReplace('createChoice');
+        if (!(await openInWindow(c.source === 'file' ? c.file : null))) onstop();
         return;
+      } else if (c.source === 'blank') {
+        // An empty logbook (the account holds none and this device has no dives): the core creates it and this device keeps its copy.
+        const access = await BenthicCore.serverSessionAccess();
+        await createServerLogbook(BenthicCore, access, { source: 'blank' });
+        // « Ne pas conserver » (inbox task 2026-12-15-603): the empty logbook is on the server, the device's own is removed
+        // from the app. Not after « Ne pas attendre »: nothing the diver stopped is undone behind the screen.
+        if (c.dropDevice && !cancelled) {
+          try {
+            await BenthicCore.deviceLog({ action: 'remove' });
+            forgetDeviceAccount();
+          } catch (e) {
+            // The empty logbook is the account's all the same; the next sign-in asks which logbook to keep.
+            console.error('Removing the device logbook', e);
+          }
+        }
       } else {
         const access = await BenthicCore.serverSessionAccess();
         const file = c.file;
@@ -201,7 +153,11 @@
           importFile: file ? () => importLogbookFile(file) : undefined,
           onStage: (next) => {
             stage = next;
-            if (next === 'sending') c.deviceReady = true;
+            if (next === 'sending') {
+              c.deviceReady = true;
+              // The device's logbook is now this account's (to-do #347): a later sign-in to it does not ask which one to keep.
+              if (c.source === 'device') rememberDeviceAccount(access.repositoryUrl);
+            }
           },
         });
       }
@@ -217,17 +173,17 @@
 
   /** The upload stopped: before the logbook was made on the server it is « Serveur injoignable », after, « Envoi interrompu ». @param {unknown} e */
   function stopped(e) {
-    const code = e instanceof ServerLogbookError ? e.code : 'UNREACHABLE';
-    console.error('Sending the logbook', code);
+    // Each step mounts this component anew: « Envoi interrompu » draws how far the upload went from the flow.
+    c.sent = fraction;
+    // An error that is not the server logbook's is a failure of the app on this device, never « Serveur injoignable ».
+    const code = e instanceof ServerLogbookError ? e.code : 'FAILED';
+    console.error('Sending the logbook', code, e);
     if (code === 'REFUSED') showSnackbar(t('serverCreate.refused'));
     else if (code === 'NOT_EMPTY') showSnackbar(t('serverCreate.notEmpty'));
-    else if (code === 'FAILED') showSnackbar(t('serverCreate.failed'));
-    if (c.deviceReady || code === 'REFUSED' || code === 'FAILED') {
-      goReplace('createInterrupted');
-    } else {
-      retry = () => goReplace('createSend');
-      goReplace('createOffline');
-    }
+    else if (code === 'FAILED' && c.deviceReady) showSnackbar(t('serverCreate.failed'));
+    const screen = stopScreen(code, c.deviceReady);
+    if (screen !== 'createInterrupted') c.retry = () => goReplace('createSend');
+    goReplace(screen);
   }
 
   $effect(() => {
@@ -243,7 +199,7 @@
   function cancelSend() {
     cancelled = true;
     if (c.deviceReady) onlater();
-    else goReplace('createChoice');
+    else onstop();
   }
 
   // --- The two stops ----------------------------------------------------------------------------------------
@@ -251,45 +207,33 @@
   /** « Revenir à l'accueil »: nothing was created. */
   function home() {
     logbook.welcomeHold = false;
-    goBackTo('start');
+    backHome();
   }
 
   function again() {
-    const action = retry;
-    retry = null;
+    const action = c.retry;
+    c.retry = null;
     if (action) action();
   }
 
   const ratio = $derived(Math.min(1, fraction));
+  /** Android draws the Material 3 Expressive wavy indicator (docs/system-design.md, « Wavy progress »); iOS and the desktop keep the flat bar of their mock-ups. */
+  const wavy = !ios && !desktopApp;
 </script>
 
-{#if step === 'createChoice'}
-  <p class="bc-server-create--lead">{t('serverCreate.lead')}</p>
-  <nav class="bc-server-create--rows" aria-label={t('serverCreate.title')}>
-    {#each choices as choice (choice)}
-      {#if choice === 'blank'}
-        <ReleaseChoiceRow icon="plus" title={t('serverCreate.blankTitle')} help={t('serverCreate.blankHelp')} onclick={blank} />
-      {:else if choice === 'import'}
-        <ReleaseChoiceRow icon="upload" title={t('serverCreate.importTitle')} help={t('serverCreate.importHelp')} disabled={busy} onclick={() => fileInput?.click()} />
-      {:else if c.deviceLogbook}
-        <ReleaseChoiceRow
-          icon={desktopApp ? 'desktop' : layout.narrow ? 'phone' : 'tablet'}
-          title={t(deviceKey('serverCreate.sendTitle', kind))}
-          help={t('serverCreate.sendHelp', { name: c.deviceLogbook.name, n: c.deviceLogbook.dives })}
-          onclick={sendDevice}
-        />
-      {/if}
-    {/each}
-  </nav>
-  <input type="file" accept=".ssrf,.xml,text/xml,application/xml" class="bc-server-create--file" tabindex="-1" aria-hidden="true" bind:this={fileInput} onchange={fileChosen} />
-{:else if step === 'createName'}
+{#if step === 'createName'}
   <ReleaseField label={t('welcomeSteps.nameLabel')} bind:value={c.name} tall error={nameError} help={t(deviceKey('serverCreate.nameHelp', kind))} onenter={createBlank} />
   <button type="button" class="bc-server-create--action" disabled={busy || !fileName} aria-busy={busy} onclick={createBlank}>{t('serverCreate.create')}</button>
 {:else if step === 'createSend'}
   <p class="bc-server-create--name">{c.total ? t('serverCreate.sendingName', { name: sanitiseLogbookName(c.name), n: c.total }) : sanitiseLogbookName(c.name)}</p>
-  <div class="bc-server-create--bar" role="progressbar" aria-label={t('serverCreate.sendingTitle')} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(ratio * 100)}>
-    <span class="bc-server-create--bar-fill" style:width="{ratio * 100}%"></span>
-  </div>
+  {#if wavy}
+    <!-- Nothing counted yet (reading the file, or before git's first message): the bar moves without a value. -->
+    <div class="bc-server-create--wavy"><LinearWavyProgress value={ratio} indeterminate={ratio <= 0} label={t('serverCreate.sendingTitle')} /></div>
+  {:else}
+    <div class="bc-server-create--bar" role="progressbar" aria-label={t('serverCreate.sendingTitle')} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(ratio * 100)}>
+      <span class="bc-server-create--bar-fill" style:width="{ratio * 100}%"></span>
+    </div>
+  {/if}
   <div class="bc-server-create--counts">
     {#if stage === 'importing'}
       <span class="bc-server-create--count">{t(c.source === 'file' ? 'serverCreate.reading' : 'serverCreate.importing')}</span>
@@ -308,9 +252,14 @@
   <span class="bc-server-create--tile bc-server-create--tile-pending" aria-hidden="true"><Icon name="cloudUpload" size={28} weight={1.8} /></span>
   <h2 class="bc-server-create--heading">{t('serverCreate.interruptedTitle')}</h2>
   <p class="bc-server-create--lead">{t(deviceKey('serverCreate.interruptedHelp', kind))}</p>
-  <div class="bc-server-create--bar bc-server-create--bar-stopped" role="progressbar" aria-label={t('serverCreate.interruptedTitle')} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(ratio * 100)}>
-    <span class="bc-server-create--bar-fill" style:width="{ratio * 100}%"></span>
-  </div>
+  {#if wavy}
+    <!-- The upload stopped: the wave stands still, in the colour of what waits. -->
+    <div class="bc-server-create--wavy bc-server-create--bar-stopped"><LinearWavyProgress value={ratio} paused label={t('serverCreate.interruptedTitle')} /></div>
+  {:else}
+    <div class="bc-server-create--bar bc-server-create--bar-stopped" role="progressbar" aria-label={t('serverCreate.interruptedTitle')} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(ratio * 100)}>
+      <span class="bc-server-create--bar-fill" style:width="{ratio * 100}%"></span>
+    </div>
+  {/if}
   <div class="bc-server-create--buttons">
     <button type="button" class="bc-server-create--text" onclick={onlater}>{t('serverCreate.later')}</button>
     <button type="button" class="bc-server-create--action bc-server-create--action-inline" onclick={() => goReplace('createSend')}>{t('serverCreate.resume')}</button>
@@ -319,6 +268,15 @@
   <span class="bc-server-create--tile" aria-hidden="true"><Icon name="offline" size={28} weight={1.8} /></span>
   <h2 class="bc-server-create--heading">{t('serverCreate.offlineTitle')}</h2>
   <p class="bc-server-create--lead">{t(deviceKey('serverCreate.offlineHelp', kind))} {t('serverCreate.offlineNote')}</p>
+  <div class="bc-server-create--buttons">
+    <button type="button" class="bc-server-create--text" onclick={home}>{t('serverSteps.backHome')}</button>
+    <button type="button" class="bc-server-create--action bc-server-create--action-inline" onclick={again}>{t('serverSteps.retry')}</button>
+  </div>
+{:else if step === 'createFailed'}
+  <!-- The server answered, the logbook was not made: never « Serveur injoignable » (10 December 2026). -->
+  <span class="bc-server-create--tile" aria-hidden="true"><Icon name="cloudUpload" size={28} weight={1.8} /></span>
+  <h2 class="bc-server-create--heading">{t('serverCreate.failedTitle')}</h2>
+  <p class="bc-server-create--lead">{t('serverCreate.failedHelp')}</p>
   <div class="bc-server-create--buttons">
     <button type="button" class="bc-server-create--text" onclick={home}>{t('serverSteps.backHome')}</button>
     <button type="button" class="bc-server-create--action bc-server-create--action-inline" onclick={again}>{t('serverSteps.retry')}</button>
@@ -332,20 +290,6 @@
       font-size: 15px;
       line-height: 21px;
       color: var(--bc-text-2);
-    }
-
-    .bc-server-create--rows {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .bc-server-create--file {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-      pointer-events: none;
     }
 
     .bc-server-create--heading {
@@ -380,7 +324,7 @@
       color: var(--bc-text-2);
     }
 
-    /* The bar of the mock-up: flat, determinate, the width says how many dives are on the server. */
+    /* iOS and the desktop: the flat bar of their mock-ups, determinate, the width says how many dives are on the server. */
     .bc-server-create--bar {
       height: 8px;
       border-radius: 4px;
@@ -394,6 +338,16 @@
       border-radius: 4px;
       background: var(--bc-release-row-main);
       transition: width 0.3s;
+    }
+
+    /* Android: the wavy indicator (Christian, 10 December 2026), in the colours of the flat bar. */
+    .bc-server-create--wavy {
+      --bc-linear-wavy-progress-active: var(--bc-release-row-main);
+      --bc-linear-wavy-progress-track: var(--bc-release-track);
+
+      &.bc-server-create--bar-stopped {
+        --bc-linear-wavy-progress-active: var(--bc-plus-amber-icon);
+      }
     }
 
     .bc-server-create--bar-stopped .bc-server-create--bar-fill {

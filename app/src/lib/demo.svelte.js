@@ -34,12 +34,23 @@ export function canTryDemo() {
   return demoAvailable({ deviceLogExists: deviceLogHasDives });
 }
 
+/**
+ * Opens the device's logbook with the sample in it. loadLogbook adds the sample only when the device has no logbook at all:
+ * a logbook of this device that exists with no dive (one left by an earlier use, still there after signing out of an
+ * account) gets the sample here first.
+ */
+async function startSample() {
+  if (await deviceLogExists()) await BenthicCore.importSample();
+  return startWithoutAccount();
+}
+
 /** « Essayer avec un carnet d’exemple ». @returns {Promise<boolean>} */
 export function tryDemo() {
   return openDemo(demo, {
     remember,
-    deviceLogExists,
-    start: startWithoutAccount,
+    // The same test as the link (canTryDemo): a device logbook with no dive does not stop the demo.
+    deviceLogExists: deviceLogHasDives,
+    start: startSample,
     erase: eraseDemoLogbook,
     showFirstStep: () => {
       resetFlow();

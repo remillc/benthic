@@ -4,6 +4,7 @@
 // Mbed TLS is used under its GPL-2.0-or-later option, compatible with the
 // GPL v2 of Subsurface's core; OpenSSL's Apache 2.0 licence is not.
 #include "platform_https.h"
+#include "http_response.h"
 
 #include <mbedtls/ctr_drbg.h>
 #include <mbedtls/entropy.h>
@@ -87,23 +88,6 @@ static socket_t connect_tcp(const std::string &host, int timeout_seconds)
 	}
 	freeaddrinfo(res);
 	return fd;
-}
-
-static std::string decode_chunked(const std::string &in)
-{
-	std::string out;
-	size_t pos = 0;
-	while (pos < in.size()) {
-		size_t eol = in.find("\r\n", pos);
-		if (eol == std::string::npos)
-			break;
-		size_t len = strtoul(in.substr(pos, eol - pos).c_str(), nullptr, 16);
-		if (len == 0)
-			break;
-		out += in.substr(eol + 2, len);
-		pos = eol + 2 + len + 2;
-	}
-	return out;
 }
 
 // The socket under the TLS session. The time limits are the socket's.
@@ -232,25 +216,20 @@ static int https_request(const std::string &method, const std::string &url, cons
 		return -5;
 
 	std::string response;
+	bool closed = false;
 	unsigned char buffer[4096];
 	for (;;) {
 		int n = mbedtls_ssl_read(&s.ssl, buffer, sizeof(buffer));
 		if (n == MBEDTLS_ERR_SSL_WANT_READ || n == MBEDTLS_ERR_SSL_WANT_WRITE)
 			continue;
-		if (n <= 0)
-			break; // closed by the server, or the time limit
+		if (n <= 0) {
+			// Ended by the server; anything else is a broken connection or the time limit.
+			closed = n == 0 || n == MBEDTLS_ERR_SSL_PEER_CLOSE_NOTIFY || n == MBEDTLS_ERR_SSL_CONN_EOF;
+			break;
+		}
 		response.append(reinterpret_cast<char *>(buffer), static_cast<size_t>(n));
 	}
-	size_t end = response.find("\r\n\r\n");
-	if (end == std::string::npos || sscanf(response.c_str(), "HTTP/%*s %d", &status) != 1)
-		return -6;
-	std::string headers = response.substr(0, end);
-	body = response.substr(end + 4);
-	for (char &c: headers)
-		c = static_cast<char>(tolower(static_cast<unsigned char>(c)));
-	if (headers.find("transfer-encoding: chunked") != std::string::npos)
-		body = decode_chunked(body);
-	return 0;
+	return benthic_read_http_response(response, closed, status, body);
 }
 
 int benthic_https_get(const std::string &url, const std::string &user_agent,

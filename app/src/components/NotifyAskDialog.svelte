@@ -124,7 +124,7 @@
       width: 36px;
       height: 5px;
       border-radius: 3px;
-      background: var(--bc-outline-variant, #c7c7cc);
+      background: var(--bc-separator);
       margin-bottom: 8px;
     }
 

@@ -25,9 +25,11 @@ export async function pieceMockupsFlows(h) {
     await tab.run(async (p) => (await import('/src/lib/navigation.svelte.js')).openOver(p), path);
     await sleep(1100);
   };
+  // Back, then the views at rest: a page opened while the Back still ran was dropped by the router guard.
   const back = async (tab) => {
     await tab.run(() => window.dispatchEvent(new Event('bc:back')));
     await sleep(500);
+    await h.atRest(tab);
   };
 
   for (const [label, width, height, mobile, desktop] of /** @type {const} */ ([
@@ -188,10 +190,11 @@ export async function pieceMockupsFlows(h) {
 
     // 4. Years of service on a retired piece (task 2026-12-02-479): between the « Retiré le » title and the reason,
     // only with a purchase date and at least a month of service.
-    const retiredBox = (tab) =>
-      tab.run(async () => {
+    // The card of the piece named `name` (any piece when none): on the desktop the piece opened before stays in the DOM beside it.
+    const retiredBox = (tab, name = '') =>
+      tab.run(async (name) => {
         const { formatDate } = await import('/src/lib/format.js');
-        const page = [...document.querySelectorAll('.bc-piece-page--retired')].find((e) => !e.closest('.bc-pane-opening'))?.parentElement;
+        const page = [...document.querySelectorAll('.bc-piece-page--retired')].find((e) => !e.closest('.bc-pane-opening') && (e.closest('.bc-piece-page')?.querySelector('.bc-piece-page--name')?.textContent.trim() ?? '').includes(name))?.parentElement;
         const service = page?.querySelector('.bc-piece-page--service');
         const card = page?.closest('.bc-piece-page--retired-card');
         const next = page?.querySelector('.bc-piece-page--retired')?.nextElementSibling;
@@ -206,19 +209,21 @@ export async function pieceMockupsFlows(h) {
           buttons: [...(card?.querySelectorAll('.bc-piece-page--retired-buttons button') ?? [])].map((b) => b.textContent.trim()).join(' | '),
           reason: card?.querySelector('.bc-piece-page--retired-line')?.textContent.trim() ?? '',
         };
-      });
+      }, name);
     const bought = (await retiredBox(tab)).date;
     // The grey card of the mock-ups, its archive icon and its two buttons (task 479).
     const box = { card: true, icon: true, buttons: 'Remettre en service | Exporter l’historique' };
+    const names = { retiredOld: 'Retired old probe', retiredUndated: 'Retired undated probe', retiredRecent: 'Retired recent probe' };
     for (const [key, want] of /** @type {const} */ ([
       ['retiredOld', { service: `7 ans et 9 mois de service, depuis l’achat le ${bought}`, bold: '7 ans et 9 mois de service', afterTitle: true, beforeReason: true, date: bought, ...box, reason: 'Vendu. Plus de rappels pour cette pièce.' }],
       ['retiredUndated', { service: '', bold: '', afterTitle: true, beforeReason: true, date: bought, ...box, reason: 'Plus de rappels pour cette pièce.' }],
       ['retiredRecent', { service: '', bold: '', afterTitle: true, beforeReason: true, date: bought, ...box, reason: 'Plus de rappels pour cette pièce.' }],
     ])) {
       await open(tab, `/profile/gear/${ids[key]}`);
-      await wait(tab, () => !!document.querySelector('.bc-piece-page--retired'));
+      const name = names[key];
+      await wait(tab, (name) => [...document.querySelectorAll('.bc-piece-page--retired')].some((e) => !e.closest('.bc-pane-opening') && (e.closest('.bc-piece-page')?.querySelector('.bc-piece-page--name')?.textContent.trim() ?? '').includes(name)), name);
       await sleep(300);
-      expect(`${label}: a retired piece (${key}) shows the grey card (archive icon, two buttons) and its years of service between the title and the reason, only with a purchase date and a month of service`, want, await retiredBox(tab));
+      expect(`${label}: a retired piece (${key}) shows the grey card (archive icon, two buttons) and its years of service between the title and the reason, only with a purchase date and a month of service`, want, await retiredBox(tab, name));
       if (process.env.BC_SHOTS && key === 'retiredOld') await shot(tab, `piece-retired-${label}`);
       await back(tab);
     }

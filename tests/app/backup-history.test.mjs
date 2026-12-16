@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   diveOfPath, siteOfPath, summarizeChanges, parseDiveFile, diveFieldChanges, computerModel,
   listVersions, versionDetail, diveVersions, deletedDives, restoreVersion, restoreDive, divesAt, keyOfDate,
-  restoredDiveNumberPlan, restoredNumberCollisionPlan, recentDives,
+  restoredDiveNumberPlan, fetchFirst, restoredNumberCollisionPlan, recentDives,
 } from '../../app/src/lib/backup-history.js';
 import { GitLogbook } from './git-history-core.mjs';
 
@@ -183,7 +183,10 @@ test('three syncs: the middle version restores as a new commit, and the newest c
 test('the versions of one dive say what each sync changed; restoring changes that dive only', async () => {
   const { lb, v1, v2, v4 } = makeLogbook();
   try {
-    const versions = await diveVersions(lb, '2022-04-24 10:30:00');
+    const steps = [];
+    const versions = await diveVersions(lb, '2022-04-24 10:30:00', { onfound: (v) => steps.push(v.map((x) => [x.id, x.current])) });
+    // Listed as they are found, the current one known from the first.
+    assert.deepEqual(steps, [[[v2, true]], [[v2, true], [v1, false]]]);
     assert.deepEqual(versions.map((v) => [v.id, v.state]), [[v2, 'modified'], [v1, 'new']]);
     assert.equal(versions[0].current, true);
     assert.equal(versions[1].current, false);
@@ -192,6 +195,8 @@ test('the versions of one dive say what each sync changed; restoring changes tha
       { key: 'buddy', from: '', to: 'Michael' },
     ]);
     assert.equal(versions[1].computer, 'Shearwater Perdix 2');
+    // Each version names its own site.
+    assert.deepEqual(versions.map((v) => v.site), ['Northern Arch', 'Site à préciser']);
     const typed = await diveVersions(lb, '2022-05-08 09:00:00');
     assert.equal(typed[0].computer, '');
     const r = await restoreDive(lb, { commit: v1, dir: versions[1].dir, key: '2022-04-24 10:30:00' });
@@ -344,4 +349,28 @@ test('a restored dive keeps its number: the later dives that took it move up (ta
   // An unnumbered dive is the other plan's business.
   assert.equal(restoredNumberCollisionPlan('2023-06-11 09:45:00', [{ ...restored, number: 0 }, a, b, l1]), null);
   assert.equal(restoredNumberCollisionPlan('2000-01-01 00:00:00', [restored, a]), null);
+});
+
+test('the history is read after the server was asked, and still read when it fails, hangs or there is no account', async () => {
+  const order = [];
+  await fetchFirst(async () => order.push('sync'));
+  order.push('read');
+  assert.deepEqual(order, ['sync', 'read']);
+  await fetchFirst(null);
+  await fetchFirst(async () => { throw new Error('offline'); });
+  const t0 = Date.now();
+  await fetchFirst(() => new Promise(() => {}), { waitMs: 30 });
+  assert.ok(Date.now() - t0 < 1000);
+});
+
+test('a sync already running is waited for, then the server is asked again before the history is read', async () => {
+  let running = true;
+  let asked = 0;
+  setTimeout(() => (running = false), 30);
+  await fetchFirst(async () => { assert.equal(running, false); asked++; }, { busy: () => running, pollMs: 5 });
+  assert.equal(asked, 1);
+  // It never ends: the screen lists what the device has, and no sync starts afterwards.
+  await fetchFirst(async () => asked++, { busy: () => true, pollMs: 5, waitMs: 30 });
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(asked, 1);
 });

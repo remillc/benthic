@@ -74,7 +74,8 @@ test('a date field shows the date as the setting lists it, for every choice, nev
   assert.notEqual(formatFieldDate('2026-03-14'), formatDate('2026-03-14'), 'the read-only views keep the medium date');
   assert.equal(formatFieldDate(''), '');
   assert.equal(formatFieldDate('hier'), '');
-  // The field uses it, so every form that has a DateField follows the setting.
+  // The field uses it, so every form that has a DateField follows the setting (except a `plain` field, the trip's arrival and
+  // departure, which its mock-ups write as 2026-03-11: task 2026-12-07-530).
   const field = (await import('node:fs')).readFileSync(new URL('../../app/src/components/DateField.svelte', import.meta.url), 'utf8');
-  assert.match(field, /value \? formatFieldDate\(value\) : placeholder/);
+  assert.match(field, /value \? \(plain \? value : formatFieldDate\(value\)\) : placeholder/);
 });

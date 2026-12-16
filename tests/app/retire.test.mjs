@@ -84,7 +84,7 @@ test('the iPhone action sheet offers each reason, then no reason, then Annuler',
   });
   assert.equal(sheet.length, 2);
   assert.equal(sheet[0][0].label, true);
-  assert.ok(sheet[0][0].text.includes('&lt;Perdix&gt;'), 'the name is escaped');
+  assert.ok(String(sheet[0][0].text).includes('&lt;Perdix&gt;'), 'the name is escaped');
   assert.deepEqual(sheet[0].slice(1).map((b) => b.text), ['Retirer · vendue', 'Retirer · perdue', 'Retirer · hors d’usage', 'Retirer sans raison']);
   for (const b of sheet[0].slice(1)) b.onClick();
   assert.deepEqual(picked, ['sold', 'lost', 'worn', undefined]);
@@ -120,6 +120,7 @@ test('the screens: retire everywhere, offer deletion and keep the retired piece 
   assert.match(piece, /\{#if piece && !piece\.retired\}\s*<a\s+href=\{editPath\}/, 'no pencil on a retired piece');
   assert.match(piece, /\{#if piece\.retired\}\s*<button type="button" class="bc-piece-page--forever"/, '« Supprimer pour de bon » only when retired');
   assert.ok(piece.includes("t('gear.piece.delete')"), 'the active menu offers deletion');
+  assert.match(piece, /retired\s*\?\s*\{ label: t\('gear\.retire\.restore'\)/,'the ⋮ menu of a retired piece offers « Remettre en service »');
   assert.match(read('pages/ProfileComputerEdit.svelte'), /RetirePieceDialog/);
   assert.match(read('pages/ProfilePieceEdit.svelte'), /RetirePieceDialog/);
   const app = read('App.svelte');

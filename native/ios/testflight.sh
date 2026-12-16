@@ -1,5 +1,5 @@
 #!/bin/bash
-# Signs the app for the App Store and sends it to TestFlight (run on the CI's macOS runner, after
+# Signs the app for the App Store, sends it to TestFlight and gives it to the external testers (testflight-distribute.mjs; run on the CI's macOS runner, after
 # build-ios.sh and prepare-app.sh). Reads the signing material from the environment (GitHub secrets):
 #   IOS_DIST_P12_BASE64, IOS_DIST_P12_PASSWORD  the Apple Distribution certificate and its key
 #   IOS_PROFILE_BASE64                           the « Benthic App Store » provisioning profile
@@ -76,3 +76,6 @@ xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportOptionsPlist "$WORK/Exp
   -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -40
 test "${PIPESTATUS[0]}" = 0
 echo "sent build $BUILD_NUMBER to App Store Connect"
+
+# The external testers get the build too: processed, « What to Test », every external group, Beta App Review.
+VERSION=$(node -p "require('$ROOT/app/package.json').version") ASC_KEY_PATH="$WORK/AuthKey.p8" node "$ROOT/native/ios/testflight-distribute.mjs"

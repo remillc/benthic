@@ -23,7 +23,7 @@
   import { deleteServerAccount, downloadMyData } from '../lib/benthic-plus-account.js';
   import { accountOverview, diverName, refreshAccountName, saveDiverName } from '../lib/diver-name.svelte.js';
   import { askAccountNameIos } from '../lib/account-name.js';
-  import { accountEmail, spaceUse, storeSubscriptionsUrl, subscriptionStore } from '../lib/account-sheet.js';
+  import { accountEmail, spaceUse, storeSubscriptionsUrl, subscriptionDisplay, subscriptionStore } from '../lib/account-sheet.js';
   import { confirmAction } from '../lib/dialogs.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { formatDate } from '../lib/format.js';
@@ -31,6 +31,9 @@
   import { desktopApp, ios } from '../lib/layout.svelte.js';
   import { t } from '../lib/i18n.js';
   import { benthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
+  import { accountSync, readAccountKeys } from '../lib/account-sync.svelte.js';
+  import { askNewRecoveryKey, holdsAccountKey } from '../lib/account-sync-flows.svelte.js';
+  import { recoveryRow } from '../lib/recovery-key-renew.js';
 
   /**
    * `columns`: the dialog's two columns. `grouped`: iOS grouped lists (iPhone and iPad). `onclose`: leaves the page or the dialog
@@ -49,12 +52,16 @@
   // The overview's e-mail, else the signed-in Benthic+ account's (a server logbook's git username is not an e-mail).
   const email = $derived(overview?.email || accountEmail(benthicPlusAccount, logbook));
   const method = $derived(overview?.signInMethod ?? '');
-  const store = $derived(subscriptionStore(overview?.subscription, ios));
+  // A store subscription, or a Benthic+ given by hand in the console (lib/account-sheet.js): a grant has no price and no store.
+  const plan = $derived(subscriptionDisplay(overview, ios));
+  const granted = $derived(plan.kind === 'grant');
+  const store = $derived(plan.kind === 'store' ? plan.store : subscriptionStore(undefined, ios));
   const storeName = $derived(t(store === 'apple' ? 'account.manage.appStore' : 'account.manage.googlePlay'));
-  // Who manages the subscription, said first (task 2026-11-29-432): Google Play (on the desktop: on the phone that bought it) or the App Store.
-  const storeNoteKey = $derived(store === 'apple' ? 'account.manage.storeNoteApple' : desktopApp ? 'account.manage.storeNoteDesktop' : 'account.manage.storeNote');
-  const price = $derived(overview?.subscription?.price ?? t('benthicPlus.offer.price'));
-  const renews = $derived(overview?.subscription?.renewsOn);
+  // Who manages the subscription, said first (task 2026-11-29-432): Google Play (on the desktop: on the phone that bought it) or the
+  // App Store; a grant says it costs nothing.
+  const storeNoteKey = $derived(granted ? 'account.manage.grantNote' : store === 'apple' ? 'account.manage.storeNoteApple' : desktopApp ? 'account.manage.storeNoteDesktop' : 'account.manage.storeNote');
+  const price = $derived((plan.kind === 'store' && plan.price) || t('benthicPlus.offer.price'));
+  const renews = $derived(plan.kind === 'store' ? plan.renewsOn : '');
   const space = $derived(spaceUse(overview?.storage?.usedBytes, overview?.storage?.limitBytes));
   const limit = $derived(formatStorageSize(space.limit));
   // The diver's name: first, with the e-mail under it in smaller grey text.
@@ -62,6 +69,17 @@
   const initial = $derived((fullName || email).trim().charAt(0).toLocaleUpperCase());
 
   let editingName = $state(false);
+
+  // « Clé de secours » (task 2026-12-06-521): only on a device that holds the account key, not while the data are locked.
+  let keyHeld = $state(false);
+  let recoveryFile = $state(false);
+  onMount(() => {
+    void holdsAccountKey().then((held) => (keyHeld = held), () => {});
+    void readAccountKeys().then((keys) => (recoveryFile = !!keys.recovery), () => {});
+  });
+  const recovery = $derived(recoveryRow({ signedIn: !!benthicPlusAccount.signedIn, keyHeld, keyMissing: accountSync.keyMissing, hasRecovery: recoveryFile || accountSync.hasRecovery }));
+  /** Material Symbols « key » (filled), as the mock-ups draw it. */
+  const KEY_ICON = 'M280-400q-33 0-56.5-23.5T200-480q0-33 23.5-56.5T280-560q33 0 56.5 23.5T360-480q0 33-23.5 56.5T280-400Zm0 160q-100 0-170-70T40-480q0-100 70-170t170-70q67 0 121.5 33t86.5 87h352l120 120-180 180-80-60-80 60-85-60h-47q-32 54-86.5 87T280-240Zm0-80q56 0 98.5-34t56.5-86h125l58 41 82-61 71 55 75-75-40-40H435q-14-52-56.5-86T280-640q-66 0-113 47t-47 113q0 66 47 113t113 47Z';
 
   // The line icons of these screens, copied from their mock-ups (Christian's decision of 1 December 2026): Android, tablet
   // and desktop (compte-android-connecte, android-tablette-compte-gerer-paysage, bureau-compte-gerer), iPhone
@@ -113,7 +131,8 @@
     const pending = logbook.pending;
     confirmAction({
       title: t('signOut.titleServer'),
-      text: pending ? t('signOut.textPendingServer', { n: pending }) : t('signOut.textNoneServer'),
+      // Phones and tablets keep a copy of the account's logbook, open without account (lib/sign-out-keep.js); the desktop does not.
+      text: pending ? t(desktopApp ? 'signOut.textPendingServer' : 'signOut.textPendingServerKept', { n: pending }) : t(desktopApp ? 'signOut.textNoneServer' : 'signOut.textNoneServerKept'),
       action: t('signOut.confirm'),
       onConfirm: async () => {
         try {
@@ -131,7 +150,7 @@
   function askDelete() {
     confirmAction({
       title: t('account.manage.deleteTitle'),
-      text: t('account.manage.deleteText', { store: storeName }),
+      text: granted ? t('account.manage.deleteTextGranted') : t('account.manage.deleteText', { store: storeName }),
       action: t('account.manage.deleteConfirm'),
       danger: true,
       onConfirm: async () => {
@@ -189,16 +208,25 @@
     <div class="bc-account-manage--card bc-account-manage--subscription">
       <span class="bc-account-manage--plan">
         <span class="bc-account-manage--chip"><BenthicPlusChip onSheet /></span>
-        <span class="bc-account-manage--price">{t('account.manage.perYear', { price })}</span>
-        <!-- One line on every device (Christian's decision of 1 December 2026): « Renouvelé le … · acheté sur … », the date
-             in the format of Réglages. -->
-        <span class="bc-account-manage--line bc-account-manage--bought">{renews ? t('account.manage.renewsBought', { date: formatDate(renews), store: storeName }) : t('account.manage.boughtOn', { store: storeName })}</span>
+        {#if plan.kind === 'grant'}
+          <!-- A grant of the console (approved by Christian on 9 December 2026): its title by reason, its end date; nothing to pay,
+               nothing to manage in a store. -->
+          <span class="bc-account-manage--price bc-account-manage--grant">{t(`account.manage.grant.${plan.reason}`)}</span>
+          {#if plan.endsOn}<span class="bc-account-manage--line bc-account-manage--grant-until">{t('account.manage.grantUntil', { date: formatDate(plan.endsOn) })}</span>{/if}
+        {:else}
+          <span class="bc-account-manage--price">{t('account.manage.perYear', { price })}</span>
+          <!-- One line on every device (Christian's decision of 1 December 2026): « Renouvelé le … · acheté sur … », the date
+               in the format of Réglages. -->
+          <span class="bc-account-manage--line bc-account-manage--bought">{renews ? t('account.manage.renewsBought', { date: formatDate(renews), store: storeName }) : t('account.manage.boughtOn', { store: storeName })}</span>
+        {/if}
       </span>
       <!-- The store's own page: payment method, receipts and renewal are managed there, not here. A link, opened by the
            system (the browser or the store's app): no billing tool in Benthic. -->
-      <a class="bc-account-manage--store external" href={storeSubscriptionsUrl(store, APP_ID)} target="_blank" rel="noopener noreferrer">
-        {t(store === 'apple' ? 'account.manage.manageAppStore' : 'account.manage.manageGooglePlay')}<svg class="bc-account-manage--line-icon" width={look === 'ipad' ? 16 : 18} height={look === 'ipad' ? 16 : 18} viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d={OPEN_IN_NEW} /></svg><span class="bc-sr-only">, {t('common.opensAnotherApp')}</span>
-      </a>
+      {#if !granted}
+        <a class="bc-account-manage--store external" href={storeSubscriptionsUrl(store, APP_ID)} target="_blank" rel="noopener noreferrer">
+          {t(store === 'apple' ? 'account.manage.manageAppStore' : 'account.manage.manageGooglePlay')}<svg class="bc-account-manage--line-icon" width={look === 'ipad' ? 16 : 18} height={look === 'ipad' ? 16 : 18} viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d={OPEN_IN_NEW} /></svg><span class="bc-sr-only">, {t('common.opensAnotherApp')}</span>
+        </a>
+      {/if}
       {#if !grouped}<span class="bc-account-manage--note">{t(storeNoteKey)}</span>{/if}
     </div>
     {#if grouped}<p class="bc-account-manage--note bc-account-manage--note-under">{t(storeNoteKey)}</p>{/if}
@@ -248,6 +276,20 @@
       </button>
     </div>
 
+    {#if recovery}
+      <h2 class="bc-account-manage--heading">{t('account.manage.recovery')}</h2>
+      <div class="bc-account-manage--card bc-account-manage--rows bc-account-manage--recovery">
+        <button type="button" class="bc-account-manage--row bc-account-manage--recovery-key" onclick={() => askNewRecoveryKey(recovery === 'new')}>
+          <span class="bc-account-manage--tile"><svg class="bc-account-manage--fill-icon" width="22" height="22" viewBox="0 -960 960 960" aria-hidden="true"><path d={KEY_ICON} /></svg></span>
+          <span class="bc-account-manage--texts">
+            <span class="bc-account-manage--label">{t(recovery === 'new' ? 'account.manage.recoveryNew' : 'account.manage.recoveryFirst')}</span>
+            <span class="bc-account-manage--supporting">{t(recovery === 'new' ? 'account.manage.recoveryNewText' : 'account.manage.recoveryFirstText')}</span>
+          </span>
+          <span class="bc-account-manage--chevron"><svg class="bc-account-manage--line-icon" width={grouped ? 12 : 20} height={grouped ? 12 : 20} viewBox="0 0 24 24" stroke-width={grouped ? 2.5 : 2} aria-hidden="true"><path d={CHEVRON} /></svg></span>
+        </button>
+      </div>
+    {/if}
+
     <div class="bc-account-manage--card bc-account-manage--danger">
       <button type="button" class="bc-account-manage--row bc-account-manage--delete" onclick={askDelete}>
         {#if icons.delete}<span class="bc-account-manage--tile bc-account-manage--tile-late"><svg class="bc-account-manage--line-icon" width="22" height="22" viewBox="0 0 24 24" stroke-width={rowStroke} aria-hidden="true"><path d={icons.delete} /></svg></span>{/if}
@@ -270,10 +312,16 @@
 
     .bc-account-manage--columns {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      /* Two equal columns, as android-tablette-compte-gerer-paysage draws them: a long e-mail is cut with an ellipsis inside
+         its column rather than widening it. */
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: start;
       /* 24 px under the last card, as the dialog's mock-ups draw it. */
       padding-bottom: 24px;
+    }
+
+    .bc-account-manage--column {
+      min-width: 0;
     }
 
     .bc-account-manage--card {
@@ -513,6 +561,13 @@
 
     .bc-account-manage--store .bc-account-manage--line-icon {
       color: var(--bc-text-2);
+    }
+
+    /* The key of « Clé de secours » is a filled symbol (compte-android-cle), not a line icon. */
+    .bc-account-manage--fill-icon {
+      flex: none;
+      display: block;
+      fill: currentColor;
     }
 
     .bc-account-manage--used {

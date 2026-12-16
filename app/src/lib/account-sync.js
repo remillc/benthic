@@ -7,7 +7,7 @@
 //
 // No screen code and no platform code: `core`, `store` and `box` are parameters, so that node:test drives the engine with
 // a fake core over real git (tests/app/account-sync.test.mjs). The Svelte side (triggers, status) is
-// lib/account-sync.svelte.js; the first sync of a device that already has data is lib/account-join.js.
+// lib/account-sync.svelte.js; the first sync of a device that already has data joins it first, by itself (lib/account-join.js).
 
 import { sortedJson } from './file-store.js';
 import { CYLINDER_TYPES_FOLDER, mergeSameName } from './cylinder-type-files.js';
@@ -30,13 +30,16 @@ export const BRANCH = 'benthic';
  * key's file, the pairing files) is not in this list on purpose: those files never enter the local store; the engine
  * reads and writes them in the working copy only (`KEYS_PREFIX`, `readKeys`, `commitKeyFiles`).
  */
-export const SYNCED_PREFIXES = ['profile/', 'certifications/', 'documents/', 'gear/', 'gear-photos/', 'kits/', 'maintenance/', 'dive-equipment/', 'dive-validations/', 'media/', 'cylinder-types/', 'dismissed-suits/', 'dismissed-computers/', 'weight-types/', SETTINGS_FOLDER];
+export const SYNCED_PREFIXES = ['profile/', 'certifications/', 'documents/', 'gear/', 'gear-photos/', 'kits/', 'maintenance/', 'dive-equipment/', 'dive-validations/', 'media/', 'cylinder-types/', 'dismissed-suits/', 'dismissed-computers/', 'weight-types/', 'trips/', SETTINGS_FOLDER];
 
 /** The folder of the key files in the working copy (docs/account-sync.md, « QR payloads and key files »). */
 export const KEYS_PREFIX = 'keys/';
 
 /** @param {unknown} path */
 export const isKeyPath = (path) => typeof path === 'string' && path.startsWith(KEYS_PREFIX) && path.endsWith('.json') && !path.includes('..');
+
+/** The list of the paths changed here and not sent yet (lib/file-store.js). */
+const PENDING_PATH = 'meta/pending.json';
 
 /** Folders whose files carry a sealed `enc` block (docs/architecture.md, 11.5). */
 const SEALED = ['profile/', 'certifications/'];
@@ -45,6 +48,8 @@ const SEALED = ['profile/', 'certifications/'];
 const MAX_PUSH_RETRIES = 3;
 /** Passes over one run when an edit made during the sync had to be merged in. */
 const MAX_PASSES = 3;
+/** Joins tried in one run when a local edit lands while the join is planned. */
+const MAX_JOIN_ATTEMPTS = 3;
 
 /** @param {unknown} path */
 export const isSyncedPath = (path) =>
@@ -72,6 +77,52 @@ export function workingCopyName(repositoryUrl) {
 /** @param {unknown} e @returns {string} */
 export const codeOf = (e) => String(/** @type {any} */ (e)?.code ?? /** @type {any} */ (e)?.message ?? '');
 
+/** Where the working copy is when its usual folder could not be used: `{ base, n }`, the folder `<base>-<n>`. Never synced. */
+const COPY_PATH = 'meta/working-copy.json';
+/** How many folders `freshCopy` tries. */
+const COPY_TRIES = 3;
+
+/** The number of the folder in use, 0 for the usual one. @param {import('./file-store.js').FileStore} store @param {string} base */
+async function copyNumber(store, base) {
+  const kept = await store.read(COPY_PATH).catch(() => null);
+  return kept?.base === base && Number.isInteger(kept.n) && kept.n > 0 ? kept.n : 0;
+}
+
+const copyName = (/** @type {string} */ base, /** @type {number} */ n) => (n ? `${base}-${n}` : base);
+
+/** The folder of this device's working copy of a repository. @param {import('./file-store.js').FileStore} store @param {string} repositoryUrl */
+export async function workingCopyOf(store, repositoryUrl) {
+  const base = workingCopyName(repositoryUrl);
+  return copyName(base, await copyNumber(store, base));
+}
+
+/**
+ * A new clone in place of this device's working copy, whatever state that copy is in. A folder the system will not let go
+ * (a file held open by another program, 13 December 2026) is left behind and another one is used from then on: the diver is
+ * never stuck on a folder. The server's answers (offline, access refused) are thrown as they are.
+ * @param {any} core @param {import('./file-store.js').FileStore} store
+ * @param {{ repositoryUrl: string, username: string, token: string }} access
+ * @returns {Promise<string>} the folder
+ */
+export async function freshCopy(core, store, access) {
+  const base = workingCopyName(access.repositoryUrl);
+  const first = await copyNumber(store, base);
+  for (let n = first; ; n++) {
+    const dir = copyName(base, n);
+    try {
+      await core.bgitRemove({ dir });
+      await core.bgitClone({ dir, username: access.username, token: access.token, branch: BRANCH, url: access.repositoryUrl });
+    } catch (e) {
+      // On this device only: the folder, not the server.
+      if (!/^(GIT_ERROR|EXISTS)/.test(codeOf(e)) || n + 1 >= first + COPY_TRIES) throw e;
+      console.warn('The working copy cannot be replaced, another folder is used', e);
+      continue;
+    }
+    if (n !== first) await store.write(COPY_PATH, { format: 1, base, n });
+    return dir;
+  }
+}
+
 /**
  * What a run reports.
  * @typedef {Object} SyncResult
@@ -88,7 +139,21 @@ export const codeOf = (e) => String(/** @type {any} */ (e)?.code ?? /** @type {a
  * @property {string[]} [orphaned] sealed items (`profile/diver.json`, `certifications/*`) under a key that neither the account nor this device holds, on a device that holds the account key: no pairing can open them
  * @property {boolean} [retry] an edit made during the run, or a rejected push, is left for the next run
  * @property {string} [error] the core's error code
+ * @property {{ recognised: number, added: number, separate: number }} [joined] this run first joined the device's data with the account's
+ *   (lib/account-join.js, task 2026-12-07-534): this device's pieces recognised and added, and those kept apart because they only
+ *   looked like one of the account's; « Équipement réuni » shows them
+ * @property {number} [removed] `takeAccount`: the account files dropped from this device
+ * @property {string} [otherEmail] `differentAccount`: the e-mail address of the account this device last synced with, '' when unknown
+ * @property {number} [unsentItems] `differentAccount`: the account items changed here and not sent yet (`pendingItemCount`)
  */
+
+/**
+ * The account items changed on this device and not sent yet, as the diver counts them (task 2026-12-06-520): one per file
+ * waiting in `meta/pending.json` under a synced folder (a piece, a kit, a maintenance task, a certification, the profile, the
+ * settings…), never the commits (`unsent`). A path twice counts once; `meta/` and the key files never count.
+ * @param {Iterable<string>} paths
+ */
+export const pendingItemCount = (paths) => new Set([...paths].filter(isSyncedPath)).size;
 
 /**
  * @typedef {Object} AccountSyncDeps
@@ -99,6 +164,8 @@ export const codeOf = (e) => String(/** @type {any} */ (e)?.code ?? /** @type {a
  * @property {() => Promise<unknown>} [sealClear] seals what still holds clear sensitive data (the profile's date of birth); called before each pass, once the account key is known, so that a first push sends the profile
  * @property {string} [authorName]
  * @property {string} [authorEmail]
+ * @property {() => string} [accountEmail] the e-mail address of the signed-in account, kept in `meta/sync.json` at each successful run so that
+ *   a later « Cet appareil contient déjà des données » can name the account this device last synced with (task 2026-12-06-520)
  * @property {() => Map<string, string>} [diveIds] start time -> Benthic id of the dives of the logbook (lib/dive-id-migration.js `startToIdMap`); the clean-up pass turns the references that still hold a start time into the id
  */
 
@@ -267,7 +334,7 @@ function mergeDiveEquipment(base, ours, theirs) {
  * Creates the engine.
  * @param {AccountSyncDeps} deps
  */
-export function createAccountSync({ core, store, box, now = () => new Date(), sealClear, authorName, authorEmail, diveIds = () => new Map() }) {
+export function createAccountSync({ core, store, box, now = () => new Date(), sealClear, authorName, authorEmail, diveIds = () => new Map(), accountEmail = () => '' }) {
   const stamp = () => now().toISOString().replace(/\.\d{3}Z$/, 'Z');
   const author = { ...(authorName ? { authorName } : {}), ...(authorEmail ? { authorEmail } : {}) };
 
@@ -538,6 +605,8 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
     if (kid) {
       box.setAccountKid(kid);
       keyMissing = !(await box.hasKey(kid));
+      // The key is this account's: never offered to another account as its key (createAccountKey).
+      if (!keyMissing && currentAccountId) await box.tie(kid, currentAccountId);
     }
     return {
       kid,
@@ -550,22 +619,40 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
   }
 
   /**
+   * Records the device key as the key of `accountId` when no account was recorded for it yet (a key kept by an older version).
+   * @param {string} accountId
+   */
+  async function tieDeviceKey(accountId) {
+    let kid = null;
+    try {
+      kid = await box.deviceKid();
+    } catch (e) {
+      console.warn('Reading the device key', e);
+    }
+    if (kid && !(await box.tiedAccount(kid))) await box.tie(kid, accountId);
+  }
+
+  /**
    * The first push of a device to a server that has no account key yet: this device's own key becomes the account key
-   * (nothing is re-sealed), or a new one is made when the device has none. `keys/account.json` is committed, with the data.
+   * (nothing is re-sealed) unless it is already another account's, or a new one is made when the device has none or when it is. `keys/account.json` is committed, with the data.
    * A key the device made once and lost is never replaced silently.
    * @param {string} dir
    * @returns {Promise<string|null>} the account key's id, or null when none could be set
    */
   async function createAccountKey(dir) {
     let kid = await box.deviceKid();
-    if (!kid) {
-      if (await box.hadKey()) return null;
+    const tiedTo = kid ? await box.tiedAccount(kid) : null;
+    // A key that already seals another account's data is never this account's key: a new one is made for it, so that
+    // nothing of the other account can be opened with this account's key.
+    if (!kid || (tiedTo && tiedTo !== currentAccountId)) {
+      if (!kid && (await box.hadKey())) return null;
       const made = await newAccountKey();
       await box.adoptAccountKey(made.key);
       await box.persistAccountKey();
       kid = made.kid;
     }
     box.setAccountKid(kid);
+    if (currentAccountId) await box.tie(kid, currentAccountId);
     const file = accountKeyFile(kid);
     await core.bgitWrite({ dir, files: [{ path: file.path, text: sortedJson(file.json) }] });
     await core.bgitCommit({ dir, paths: [file.path], message: 'Benthic: account key', ...author });
@@ -639,7 +726,7 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
   }
 
   /**
-   * Removes the documents (card photos, scans) that no certification references, on the device and, by the next send, on the
+   * Removes the documents (card photos, scans) that no certification and no trip references, on the device and, by the next send, on the
    * server. Only when every certification opens here (otherwise a reference cannot be told from an absence) and never a
    * document that is still waiting to be sent.
    * @returns {Promise<number>}
@@ -664,6 +751,8 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
       }
       for (const doc of payload?.documents ?? []) if (typeof doc?.hash === 'string') referenced.add(doc.hash);
     }
+    // The documents of a trip (lib/trip-store.js): its file is in clear, its documents sealed under the trip's id.
+    for (const trip of await store.readAll('trips/')) for (const doc of trip?.documents ?? []) if (typeof doc?.hash === 'string') referenced.add(doc.hash);
     const pending = new Set((await store.snapshotPending()).map(([path]) => path));
     const stale = docs.filter((path) => !pending.has(path) && !referenced.has(path.slice('documents/'.length, -'.json'.length)));
     if (stale.length) await store.trackedBatch({ removes: stale });
@@ -704,6 +793,36 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
     if (missing.length) await markAllPending(missing);
   }
 
+  /** @type {ReturnType<typeof import('./account-join.js').createAccountJoin>|null} */
+  let joiner = null;
+
+  /**
+   * The first sync of a device that has data, toward an account that has data: the join (one commit, lib/account-join.js; an
+   * ambiguous match stays two pieces), then a normal run from the joined state. Its result carries `joined`, what the join did
+   * with this device's pieces. A local edit made during the join is in the way: the join is planned again.
+   * @returns {Promise<SyncResult>}
+   */
+  async function joinThenSync() {
+    // Loaded here: account-join.js reads this module's helpers.
+    const { createAccountJoin } = await import('./account-join.js');
+    joiner ??= createAccountJoin({ core, store, box, now, authorName, authorEmail });
+    for (let attempt = 1; attempt <= MAX_JOIN_ATTEMPTS; attempt++) {
+      const result = await joiner.apply();
+      if (result.state === 'busy') continue;
+      if (result.state === 'offline') return { status: 'offline', error: result.error, sent: 0, retry: true };
+      if (result.state === 'refused') return { status: 'refused', error: result.error };
+      if (result.state === 'noSession') return { status: 'noSession' };
+      if (result.state !== 'joined') return { status: 'error', error: result.error || 'JOIN_FAILED' };
+      const gear = result.byKind?.gear ?? { recognised: 0, added: 0 };
+      const separate = new Set((result.kept ?? []).filter((a) => a.kind === 'gear').map((a) => a.key.split('|')[0])).size;
+      const next = await runOnce();
+      return { ...next, joined: { recognised: gear.recognised, added: gear.added, separate } };
+    }
+    return { status: 'error', error: 'JOIN_BUSY', retry: true };
+  }
+
+  /** The repository key of the account signed in, as the last run or session read it (the keyring's account ids). */
+  let currentAccountId = '';
   /** @type {Promise<unknown>} */
   let queue = Promise.resolve();
 
@@ -738,8 +857,9 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
     }
     if (!access?.repositoryUrl || !access.token) return { status: 'noSession' };
     const accountKey = repositoryKey(access.repositoryUrl);
-    const dir = workingCopyName(access.repositoryUrl);
-    const gitAccess = { dir, username: access.username, token: access.token, branch: BRANCH };
+    currentAccountId = accountKey;
+    let dir = await workingCopyOf(store, access.repositoryUrl);
+    let gitAccess = { dir, username: access.username, token: access.token, branch: BRANCH };
 
     try {
       await ensureShortIds(store, { now });
@@ -747,7 +867,13 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
       console.warn('Rewriting the ids as short ids', e);
     }
     const syncState = await store.read('meta/sync.json');
-    if (syncState?.accountKey && syncState.accountKey !== accountKey) return { status: 'differentAccount' };
+    // Devices from before the keyring: the device key is the key of the account it last synced with.
+    if (syncState?.accountKey) await tieDeviceKey(syncState.accountKey);
+    if (syncState?.accountKey && syncState.accountKey !== accountKey) {
+      // Nothing is read from or sent to either account: the diver chooses first (« Cet appareil contient déjà des données »).
+      const unsentItems = pendingItemCount((await store.snapshotPending()).map(([path]) => path));
+      return { status: 'differentAccount', otherEmail: typeof syncState.email === 'string' ? syncState.email : '', unsentItems };
+    }
     const pullOnly = !!(await store.read('meta/state.json'))?.readOnlyFrom;
 
     /** @type {Set<string>} */ const lockedPaths = new Set();
@@ -763,14 +889,13 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
       try {
         await core.bgitHead({ dir, branch: BRANCH });
       } catch (e) {
-        if (codeOf(e) !== 'NO_WORKING_COPY') throw e;
+        if (syncState && codeOf(e) !== 'NO_WORKING_COPY') throw e;
         present = false;
       }
-      if (present && !syncState) {
-        await core.bgitRemove({ dir });
-        present = false;
+      if (!present || !syncState) {
+        dir = await freshCopy(core, store, access);
+        gitAccess = { ...gitAccess, dir };
       }
-      if (!present) await core.bgitClone({ ...gitAccess, url: access.repositoryUrl });
 
       let keys = await readKeyState(dir);
       if (!pullOnly && syncState) await shortIdPass(dir, false);
@@ -779,7 +904,12 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
         const local = await localSyncedPaths();
         // The settings are not data to recognise: on both sides they merge key by key (the newer change wins), through git.
         const data = (/** @type {string[]} */ paths) => paths.filter((p) => !p.startsWith(SETTINGS_FOLDER));
-        if (data(local).length && data(remote).length) return { status: 'joinNeeded', keyMissing: keys.keyMissing, hasRecovery: !!keys.recovery };
+        if (data(local).length && data(remote).length) {
+          // Both sides have data: the join runs at once, with no question (task 2026-12-07-534). It seals and merges with the
+          // account key, so a device without it waits for the key (the encrypted-data step), and joins at the next run after.
+          if (keys.keyMissing) return { status: 'joinNeeded', keyMissing: true, hasRecovery: !!keys.recovery };
+          return await joinThenSync();
+        }
         if (local.length && !pullOnly) await markAllPending(local);
       } else if (!syncState.seeded && !pullOnly) {
         await seedMissing(dir);
@@ -892,7 +1022,7 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
         received += applied.received;
         if (!applied.deferred.length) {
           // 8. The head this device has applied.
-          await store.write('meta/sync.json', { format: 1, accountKey, head: head ?? '', syncedAt: stamp(), seeded: true, prefixes: [...SYNCED_PREFIXES] });
+          await store.write('meta/sync.json', syncMeta(accountKey, head, syncState));
           return {
             status: 'synced',
             pullOnly,
@@ -921,6 +1051,22 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
       if (code === 'REFUSED' || code === 'BAD_CREDENTIALS') return { status: 'refused', error: code };
       return { status: 'error', error: code || 'GIT_ERROR', sent };
     }
+  }
+
+  /**
+   * What `meta/sync.json` holds after a run: the account, the head applied, and the account's e-mail address (the signed-in
+   * one, else the one already kept for this account).
+   * @param {string} accountKey @param {string|null} head @param {any} syncState
+   */
+  function syncMeta(accountKey, head, syncState) {
+    let email = '';
+    try {
+      email = String(accountEmail() ?? '').trim();
+    } catch {
+      email = '';
+    }
+    if (!email && syncState?.accountKey === accountKey && typeof syncState.email === 'string') email = syncState.email;
+    return { format: 1, accountKey, head: head ?? '', syncedAt: stamp(), seeded: true, prefixes: [...SYNCED_PREFIXES], ...(email ? { email } : {}) };
   }
 
   /** @param {Map<string, string[]>} map */
@@ -1047,7 +1193,8 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
   async function session() {
     const access = await core.serverSessionAccess();
     if (!access?.repositoryUrl || !access.token) throw new Error('NOT_SIGNED_IN');
-    return { access, dir: workingCopyName(access.repositoryUrl) };
+    currentAccountId = repositoryKey(access.repositoryUrl);
+    return { access, dir: await workingCopyOf(store, access.repositoryUrl) };
   }
 
   return {
@@ -1108,7 +1255,6 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
     fetchKeys() {
       const next = queue.then(async () => {
         const { access, dir } = await session();
-        const gitAccess = { dir, username: access.username, token: access.token, branch: BRANCH };
         let present = true;
         try {
           await core.bgitHead({ dir, branch: BRANCH });
@@ -1116,9 +1262,32 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
           if (codeOf(e) !== 'NO_WORKING_COPY') throw e;
           present = false;
         }
-        if (!present) await core.bgitClone({ ...gitAccess, url: access.repositoryUrl });
-        else await core.bgitPull({ ...gitAccess, ...author });
+        if (!present) return readKeyState(await freshCopy(core, store, access));
+        await core.bgitPull({ dir, username: access.username, token: access.token, branch: BRANCH, ...author });
         return readKeyState(dir);
+      });
+      queue = next.catch(() => {});
+      return next;
+    },
+    /**
+     * Whether the server holds the key file `path` with exactly `json` (a push that reported an error may have reached it):
+     * the working copy is pulled, then its commits must all be on the server and the file must be the one given. Offline or
+     * any doubt: false.
+     * @param {string} path @param {any} json @returns {Promise<boolean>}
+     */
+    keyFileOnServer(path, json) {
+      if (!isKeyPath(path)) return Promise.reject(new Error('BAD_PATH'));
+      const next = queue.then(async () => {
+        const { access, dir } = await session();
+        try {
+          await core.bgitPull({ dir, username: access.username, token: access.token, branch: BRANCH, ...author });
+        } catch {
+          return false;
+        }
+        const { ahead } = await core.bgitUnpushed({ dir, branch: BRANCH });
+        if (ahead !== 0) return false;
+        const { texts } = await core.bgitRead({ dir, paths: [path] });
+        return texts[0] != null && texts[0] === sortedJson(json);
       });
       queue = next.catch(() => {});
       return next;
@@ -1150,6 +1319,61 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
       }
       if (writes.length || removes.length) await store.trackedBatch({ writes, removes });
       return paths.length;
+    },
+    /**
+     * « Garder seulement les données de mon compte » (task 2026-12-06-520): this device last synced with another account, and the diver takes the
+     * signed-in account's data instead. The account's branch is fetched first, from a fresh working copy; only then, in one
+     * transaction, the device's account data become the account's (every synced file the account does not hold is removed,
+     * every file it holds is written), the pending account changes are dropped (they were made for the other account), and
+     * `meta/sync.json` names the signed-in account. Nothing is written to either account, and the dives are not touched.
+     * Offline or on any failure before that transaction nothing here changes (it rejects with the core's code).
+     * @returns {Promise<SyncResult>} `synced` with `received` (files written) and `removed` (files dropped here); `keyMissing` when the account's key is not held here
+     */
+    takeAccount() {
+      const next = queue.then(async () => {
+        const { access } = await session();
+        const accountKey = repositoryKey(access.repositoryUrl);
+        // A fresh copy: nothing of an earlier, unfinished run (a join that was not confirmed, a damaged folder) is kept or sent.
+        const dir = await freshCopy(core, store, access);
+        const keys = await readKeyState(dir);
+        const head = (await core.bgitHead({ dir, branch: BRANCH })).head ?? null;
+        const remotePaths = (await core.bgitFiles({ dir })).files.filter(isSyncedPath);
+        const { texts } = remotePaths.length ? await core.bgitRead({ dir, paths: remotePaths }) : { texts: [] };
+        /** @type {[string, unknown][]} */
+        const writes = [];
+        remotePaths.forEach((path, i) => {
+          const text = texts[i];
+          if (text == null) return;
+          try {
+            writes.push([path, JSON.parse(text)]);
+          } catch {
+            // Unreadable on the server: not copied here, as a run would not.
+          }
+        });
+        const there = new Set(writes.map(([path]) => path));
+        for (let tries = 0; tries < 3; tries++) {
+          const local = await localSyncedPaths();
+          const pendingText = (await store.readSnapshot(PENDING_PATH)).text;
+          const pending = pendingText == null ? { format: 1, paths: [] } : JSON.parse(pendingText);
+          /** @type {[string, string|null][]} */
+          const expected = [[PENDING_PATH, pendingText]];
+          for (const path of local) expected.push([path, await localText(store, path)]);
+          const removes = local.filter((path) => !there.has(path));
+          // Only the account's own pending paths go: anything else waiting keeps waiting.
+          const keep = (Array.isArray(pending.paths) ? pending.paths : []).filter((/** @type {unknown} */ p) => typeof p === 'string' && !isSyncedPath(p));
+          const done = await store.batchIfUnchanged(expected, {
+            writes: [...writes, [PENDING_PATH, { ...pending, format: 1, paths: keep }], ['meta/sync.json', syncMeta(accountKey, head, null)]],
+            removes,
+          });
+          if (done) {
+            return /** @type {SyncResult} */ ({ status: 'synced', sent: 0, received: writes.length, removed: removes.length, head, keyMissing: keys.keyMissing, hasRecovery: !!keys.recovery, conflicts: [], locked: [], unsealed: [] });
+          }
+          // An edit landed between the read and the write: read again.
+        }
+        throw new Error('LOCAL_CHANGED');
+      });
+      queue = next.catch(() => {});
+      return next;
     },
     /** The commits not sent yet (offline queue). @returns {Promise<number>} */
     async unsent() {

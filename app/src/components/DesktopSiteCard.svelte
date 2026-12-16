@@ -14,6 +14,7 @@
   import Icon from './Icon.svelte';
   import DesktopSiteField from './DesktopSiteField.svelte';
   import DesktopContextMenu from './DesktopContextMenu.svelte';
+  import SiteShare from './SiteShare.svelte';
   import { logbook } from '../lib/logbook.svelte.js';
   import { formatCoordinates, parseCoordinates, siteChange } from '../lib/sites.svelte.js';
   import { deskSites, fillPlace, showSiteDives } from '../lib/desktop-sites.svelte.js';
@@ -209,6 +210,9 @@
     }
   }
 
+  /** « Partager le site » open (task 2026-12-08-555): no desktop mock-up shows its button; it sits before ✕. */
+  let sharing = $state(false);
+
   // --- The ⋮ menu at the top right of the map (edit mode). ---
   /** @type {{x: number, y: number}|null} */
   let menuAt = $state(null);
@@ -369,6 +373,7 @@
             <a class="bc-site-card--directions external" href={webMap} target="_blank" rel="noopener"><Icon name="directions" size={18} />{t('sharedSites.card.directions')}<ExternalMark /></a>
           {/if}
         </div>
+        <button type="button" class="bc-site-card--icon bc-site-card--share" aria-label={t('siteShare.title')} title={t('siteShare.title')} onclick={() => (sharing = true)}><Icon name="share" size={22} /></button>
         <button type="button" class="bc-site-card--icon bc-site-card--close" aria-label={t('sites.close')} title={t('sites.close')} onclick={onclose}><Icon name="close" size={22} /></button>
       </header>
       {#if coordsText || hasText(site.country) || hasText(site.region.value) || hasText(site.description) || hasText(site.notes)}
@@ -399,6 +404,9 @@
       <button type="button" class="bc-site-card-tools--more" aria-label={t('sites.actions')} title={t('sites.actions')} aria-haspopup="menu" onclick={openMenu}><Icon name="more" size={22} /></button>
     {/if}
   </div>
+  {#if sharing && site}
+    <SiteShare {site} onclose={() => (sharing = false)} />
+  {/if}
   {#if menuAt}
     <DesktopContextMenu x={menuAt.x} y={menuAt.y} heading="" entries={menuEntries} onchoose={menuChoose} onclose={() => (menuAt = null)} />
   {/if}
@@ -472,6 +480,10 @@
 
     .bc-site-card--close {
       margin: -8px -12px 0 0;
+    }
+
+    .bc-site-card--share {
+      margin: -8px -4px 0 0;
     }
 
     .bc-site-card--directions {

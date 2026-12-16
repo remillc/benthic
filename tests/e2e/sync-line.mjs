@@ -34,7 +34,7 @@ export async function syncLineFlows(h) {
       strokeWidth: Number.parseFloat(style.strokeWidth),
       glow: getComputedStyle(svg).filter !== 'none',
       mine: box(root),
-      bandProfile: box(document.querySelector('.bc-band-backdrop--profile')),
+      bandProfile: box(document.querySelector('.bc-band-backdrop--profile, .bc-section-band--profile')),
     };
   };
   /** The top of the first dive row: the list must not move while the line is drawn. */
@@ -137,7 +137,8 @@ export async function syncLineFlows(h) {
 
   console.log('Sync line: iPhone look');
   tab = await openTab(390, 844, true, false, false, { theme: 'ios' });
-  await walk('sync line iphone', tab);
+  // The iPhone has the Android phone's band since the redesigned iPhone mock-ups (ce4c30bd, 6 December 2026): the line runs on it.
+  await walk('sync line iphone', tab, { onBand: true });
   tab.ws.close();
 
   console.log('Sync line: tablet, Material look');
@@ -147,12 +148,25 @@ export async function syncLineFlows(h) {
 
   console.log('Sync line: iPad look');
   tab = await openTab(1024, 768, false, false, false, { theme: 'ios' });
-  await walk('sync line ipad', tab);
+  await walk('sync line ipad', tab, { onBand: true });
   tab.ws.close();
 
   console.log('Sync line: desktop');
   tab = await openTab(1400, 900, false, false, true, { theme: 'md' });
   await tab.run(() => !!document.querySelector('.bc-desktop-logbook--table'));
-  await walk('sync line desktop', tab);
+  await walk('sync line desktop', tab, { onBand: true });
+  // An exchange that started and ended before the screen was drawn (the desktop's early answer): the line still shows, then goes.
+  await sleep(3000);
+  await tab.run(() => {
+    const l = window.__logbook;
+    l.pulling = true;
+    l.pullRuns++;
+    l.pulling = false;
+    return 1;
+  });
+  await sleep(200);
+  expect('sync line desktop: an exchange ended before drawing still shows the line', { present: true }, { present: (await tab.run(read)).present });
+  await sleep(3500);
+  expect('sync line desktop: that line is gone afterwards', { present: false }, await tab.run(read));
   tab.ws.close();
 }

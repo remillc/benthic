@@ -11,6 +11,7 @@ import {
   CYLINDER_TYPES_FOLDER, choiceSizes, commonSizes, coreStrings, mergeSameName, migratedTypes, newTypeFile, pathOfType, typeKey, unionTypes,
 } from '../../app/src/lib/cylinder-type-files.js';
 import { FakeBgit, FakeRemote } from './git-history-core.mjs';
+import { fixedKeeper } from './key-keeper.mjs';
 
 let tick = Date.UTC(2026, 10, 23, 8, 0, 0);
 const now = () => new Date((tick += 1000));
@@ -115,7 +116,7 @@ test('common sizes: the imperial names in cubic feet, litres and bar names other
 
 const boxOf = (byte) => {
   const key = toBase64(new Uint8Array(32).fill(byte));
-  return createSecretBox({ read: async () => key, write: async () => { throw new Error('unexpected key write'); }, hadKey: async () => false });
+  return createSecretBox(fixedKeeper(key));
 };
 
 function device(remote, name) {

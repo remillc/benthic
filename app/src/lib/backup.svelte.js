@@ -3,8 +3,9 @@
 // choice shown in the detail pane (a tablet's, a desktop's) — shared by the phone's pages, the tablet's page and the
 // desktop's dialog, which are the same screens. The reading and the restoring are lib/backup-history.js.
 import { BenthicCore } from 'benthic-core';
-import { listVersions, deletedDives, recentDives, restoreVersion, restoreDive } from './backup-history.js';
-import { afterRestore } from './logbook.svelte.js';
+import { doc } from './document-state.svelte.js';
+import { fetchFirst, listVersions, deletedDives, recentDives, restoreVersion, restoreDive } from './backup-history.js';
+import { afterRestore, autoSyncing, logbook, syncNow } from './logbook.svelte.js';
 
 /** Versions read per page. */
 export const PAGE = 10;
@@ -57,12 +58,30 @@ function adoptDeviceHistory() {
 /** The calls of the core the history needs. */
 const core = {
   history: async (/** @type {string} */ action, /** @type {string[]} */ args) => {
+    // The versions of a logbook document are its repository's, read by the desktop's main process (Benthic Bureau, task 2026-12-14-596).
+    if (doc.on) return (await import('./desktop-document.svelte.js')).desktopDocument().history(action, args);
     await adoptDeviceHistory();
     return BenthicCore.history(action, args);
   },
 };
 
 let reading = 0;
+
+/** @type {Promise<void>|null} */
+let fetching = null;
+
+/**
+ * The history screens call this before reading: the logbook's sync brings in the server's latest state (a change made on
+ * another device), so that the versions list it. One at a time; nothing for a logbook without a Benthic+ account, and
+ * nothing while a version is browsed or the connection setting forbids an automatic sync.
+ * @returns {Promise<void>}
+ */
+export function freshenHistory() {
+  if (fetching) return fetching;
+  const can = logbook.email && logbook.benthicPlus && !logbook.error && !logbook.welcome && autoSyncing();
+  fetching = fetchFirst(can ? () => syncNow() : null, { busy: () => logbook.loading || logbook.sync === 'syncing' }).finally(() => (fetching = null));
+  return fetching;
+}
 
 /** Reads the first page of the versions again (the screen opens, or a restore added one). */
 export async function loadVersions() {
@@ -151,6 +170,8 @@ export function resetBackup() {
 export async function restoreWhole(commit, date) {
   backup.busy = true;
   try {
+    // A document: the dives come back as an unsaved change, and the window starts again on them.
+    if (doc.on) return await (await import('./document-ui.svelte.js')).restoreDocumentVersion(commit);
     await restoreVersion(core, commit, date);
     await afterRestore();
     backup.deleted = null;
@@ -173,6 +194,7 @@ export async function restoreWhole(commit, date) {
 export async function restoreOne(what) {
   backup.busy = true;
   try {
+    if (doc.on) return await (await import('./document-ui.svelte.js')).restoreDocumentVersion(what.commit, what.dir);
     await restoreDive(core, what);
     await afterRestore();
     backup.deleted = null;

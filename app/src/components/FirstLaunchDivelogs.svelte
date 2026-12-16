@@ -1,10 +1,12 @@
 <script>
   // @ts-check
   // The divelogs.de import of the release edition's first launch (task 2026-11-15-218; mock-ups
-  // android-tablette-premier-lancement-production-importer-divelogs-paysage and -progres-paysage): the user name
+  // android-tablette-premier-lancement-production-importer-divelogs-paysage and -progres-paysage; the phone's
+  // …-importer-divelogs and -lecture, task 2026-12-12-583): the user name
   // and the password, then the progress on a white paper card with three steps. The credentials live in the
   // form's state only until the download starts, and are never stored. Nothing is added to a logbook here:
-  // the dives are read, then « Nouveau carnet » asks where to keep them.
+  // the dives are read, then « Nouveau carnet » asks where to keep them (from the empty logbook's « Télécharger depuis
+  // divelogs.de », they go into that logbook: FirstLaunchSteps.svelte, `divelogsIntoOpen`).
   import { onMount } from 'svelte';
   import { BenthicCore } from 'benthic-core';
   import ReleaseField from './ReleaseField.svelte';
@@ -12,7 +14,7 @@
   import LinearWavyProgress from './LinearWavyProgress.svelte';
   import ProgressLine from './ProgressLine.svelte';
   import { flow, go, goBack } from '../lib/first-launch.svelte.js';
-  import { canResume, checkDivelogs, discardParts, downloadDivelogs, downloadDivelogsResumable, failureKind } from '../lib/first-launch-import.js';
+  import { canResume, checkDivelogs, discardParts, downloadDivelogs, downloadDivelogsResumable, failureKind, readFraction } from '../lib/first-launch-import.js';
   import { errorCode } from '../lib/account.js';
   import { t } from '../lib/i18n.js';
   import { desktopApp } from '../lib/layout.svelte.js';
@@ -31,14 +33,10 @@
     download: (/** @type {any} */ o) => BenthicCore.divelogsDownload(o),
     count: (/** @type {any} */ o) => BenthicCore.importCount(o),
     discard: (/** @type {any} */ o) => BenthicCore.discardImport(o),
-    // The resumable download needs the plugin to list the account's dives and to download by ids; it has neither
-    // yet (plugins/benthic-core/core-api.js), so a lost connection keeps nothing and goes back to the form.
-    ...(typeof (/** @type {any} */ (BenthicCore).divelogsList) === 'function'
-      ? {
-          list: (/** @type {any} */ o) => /** @type {any} */ (BenthicCore).divelogsList(o),
-          downloadIds: (/** @type {any} */ o) => BenthicCore.divelogsDownload(o),
-        }
-      : {}),
+    // The download by batches of ids: the account's dives as the check lists them, then one request per batch, so that the
+    // download step counts the dives as they come and a lost connection keeps the batches received.
+    list: async (/** @type {any} */ o) => ({ ids: (await BenthicCore.divelogsCheck(o)).ids ?? [] }),
+    downloadIds: (/** @type {any} */ o) => BenthicCore.divelogsDownload(o),
   };
 
   const ready = $derived(!!d.user.trim() && !!d.password && !busy);
@@ -66,10 +64,12 @@
     cancelled = false;
     d.interrupted = false;
     const credentials = { user: d.user, password: d.password };
-    const report = (/** @type {{ phase: 'download'|'read', done: number, total: number }} */ s) => {
+    const report = (/** @type {{ phase: 'download'|'read', done: number, total: number, read?: number }} */ s) => {
       d.phase = s.phase;
       d.done = s.done;
       d.total = s.total;
+      // The read step's bar: the files counted (and, into the open logbook, imported next: FirstLaunchSteps.svelte).
+      d.read = s.phase === 'read' ? readFraction('count', s.read ?? 0, flow.intoOpen) : 0;
     };
     try {
       const read = canResume(calls)
@@ -107,12 +107,15 @@
   }
 
   onMount(() => {
-    if (step === 'importProgress' && !d.interrupted) void run();
+    // The step this instance was made for: while the column slides, the leaving step is drawn with the new `step`
+    // (FirstLaunchSteps.svelte, {#key step}), and its end must not stop the download the new step runs.
+    const shown = step;
+    if (shown === 'importProgress' && !d.interrupted) void run();
     return () => {
       // The form is left for anything but the progress screen: the password is forgotten.
-      if (step === 'importDivelogs' && flow.stack[flow.stack.length - 1] !== 'importProgress') d.password = '';
+      if (shown === 'importDivelogs' && flow.stack[flow.stack.length - 1] !== 'importProgress') d.password = '';
       // Left in any way: the password never outlives the screen.
-      if (step === 'importProgress') {
+      if (shown === 'importProgress') {
         cancelled = cancelled || d.phase !== 'read';
         d.password = '';
         if (d.phase !== 'read') void discardParts(calls, d.progress);
@@ -122,8 +125,8 @@
 </script>
 
 {#if step === 'importDivelogs'}
-  <ReleaseField label={t('welcomeSteps.divelogsUser')} bind:value={d.user} disabled={busy} autocomplete="username" />
-  <ReleaseField label={t('welcomeSteps.divelogsPassword')} bind:value={d.password} type="password" disabled={busy} autocomplete="current-password" error={d.error} help={t('welcomeSteps.credentialsNote')} />
+  <ReleaseField class="bc-first-launch-divelogs--user" label={t('welcomeSteps.divelogsUser')} inset bind:value={d.user} disabled={busy} autocomplete="username" />
+  <ReleaseField label={t('welcomeSteps.divelogsPassword')} inset bind:value={d.password} type="password" disabled={busy} autocomplete="current-password" error={d.error} help={t('welcomeSteps.credentialsNote')} />
   <button type="button" class="bc-first-launch-divelogs--action" disabled={!ready} aria-busy={busy} onclick={submit}>{t('welcomeSteps.importAction')}</button>
 {:else}
   <div class="bc-first-launch-divelogs--paper">
@@ -149,22 +152,35 @@
           {#if d.phase === 'read'}<Icon name="check" size={16} weight={2.6} />{:else}<span class="bc-first-launch-divelogs--dot"></span>{/if}
         </span>
         <span class="bc-first-launch-divelogs--text">
-          <span class="bc-first-launch-divelogs--name bc-first-launch-divelogs--name-current">{t('welcomeSteps.progressDownload')}</span>
-          <span class="bc-first-launch-divelogs--detail"><ProgressLine done={d.done} total={d.total} count={t('welcomeSteps.progressCount', { done: d.done, total: d.total })} /></span>
+          <span class="bc-first-launch-divelogs--name" class:bc-first-launch-divelogs--name-current={d.phase === 'download'}>{t('welcomeSteps.progressDownload')}</span>
+          {#if d.phase === 'read'}
+            <!-- Read (mock-up …-importer-divelogs-lecture): the number of dives downloaded, no bar. -->
+            <span class="bc-first-launch-divelogs--detail">{t('welcomeSteps.progressDives', { n: d.done })}</span>
+          {:else}
+            <span class="bc-first-launch-divelogs--detail"><ProgressLine done={d.done} total={d.total} count={t('welcomeSteps.progressCount', { done: d.done, total: d.total })} /></span>
+          {/if}
         </span>
       </div>
-      <div class="bc-first-launch-divelogs--bar">
-        <LinearWavyProgress value={d.total ? d.done / d.total : 0} label={t('welcomeSteps.progressDownload')} />
-      </div>
+      {#if d.phase !== 'read'}
+        <div class="bc-first-launch-divelogs--bar">
+          <LinearWavyProgress value={d.total ? d.done / d.total : 0} label={t('welcomeSteps.progressDownload')} />
+        </div>
+      {/if}
     {/if}
     <div class="bc-first-launch-divelogs--step">
       <span class="bc-first-launch-divelogs--mark" class:bc-first-launch-divelogs--current={d.phase === 'read'}>
         {#if d.phase === 'read'}<span class="bc-first-launch-divelogs--dot"></span>{/if}
       </span>
       <span class="bc-first-launch-divelogs--text">
-        <span class="bc-first-launch-divelogs--name" class:bc-first-launch-divelogs--waiting={d.phase !== 'read'}>{t('welcomeSteps.progressRead')}</span>
+        <span class="bc-first-launch-divelogs--name" class:bc-first-launch-divelogs--name-current={d.phase === 'read'} class:bc-first-launch-divelogs--waiting={d.phase !== 'read'}>{t('welcomeSteps.progressRead')}</span>
       </span>
     </div>
+    {#if d.phase === 'read' && !d.interrupted}
+      <!-- The files of the download read one after the other (and, into the open logbook, imported): a determinate bar. -->
+      <div class="bc-first-launch-divelogs--bar">
+        <LinearWavyProgress value={d.read} label={t('welcomeSteps.progressRead')} />
+      </div>
+    {/if}
   </div>
   {#if d.interrupted}
     <p class="bc-first-launch-divelogs--help">{t('welcomeSteps.interruptedHelp', { n: d.done })}</p>
@@ -173,7 +189,8 @@
       <button type="button" class="bc-first-launch-divelogs--action bc-first-launch-divelogs--resume" onclick={resume}>{t('welcomeSteps.resume')}</button>
     </div>
   {:else}
-    <p class="bc-first-launch-divelogs--help">{t(desktopApp ? 'welcomeSteps.progressHelpDesktop' : 'welcomeSteps.progressHelp')}</p>
+    <!-- Into the open logbook (the empty logbook's « Télécharger depuis divelogs.de »), no « Nouveau carnet » follows: the desktop's text. -->
+    <p class="bc-first-launch-divelogs--help">{t(desktopApp || flow.intoOpen ? 'welcomeSteps.progressHelpDesktop' : 'welcomeSteps.progressHelp')}</p>
     <button type="button" class="bc-first-launch-divelogs--cancel" onclick={cancel}>{t('welcomeSteps.cancel')}</button>
   {/if}
 {/if}
@@ -196,9 +213,11 @@
       cursor: pointer;
       transition: opacity 0.15s;
 
+      /* Empty fields: the Material disabled button, greyed (task 2026-12-15-604, …-importer-divelogs). */
       &:disabled {
         cursor: default;
-        opacity: 0.38;
+        background: var(--bc-release-disabled-bg);
+        color: var(--bc-release-disabled-text);
       }
 
       @media (hover: hover) {
@@ -206,6 +225,12 @@
           opacity: 0.88;
         }
       }
+    }
+
+    /* The mock-ups (…-importer-divelogs, phone, tablet and desktop) put 12 dp under the title before the first
+       field: 26 dp instead of the field's 14 (task 2026-12-12-583). The iPhone list keeps its own spacing. */
+    :global(.bc-release-field.bc-first-launch-divelogs--user:not(.bc-release-field--ios)) {
+      margin-top: 26px;
     }
 
     .bc-first-launch-divelogs--paper {

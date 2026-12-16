@@ -74,7 +74,7 @@
 
 {#if shown && still}
   <!-- The tablet's list: a still picture; the whole card opens the live map beside the list. -->
-  <a {href} data-reload-detail="true" class="bc-stats-heatmap bc-stats-heatmap--link" class:bc-stats-heatmap--selected={selected} aria-current={selected ? 'true' : undefined}>
+  <a {href} data-reload-detail="true" class="bc-stats-heatmap bc-stats-heatmap--link bc-press" class:bc-stats-heatmap--selected={selected} aria-current={selected ? 'true' : undefined}>
     {@render heading()}
     <div class="bc-stats-heatmap--map">
       <SiteMap heat={spots} {frame} names="never" credits={false} desaturated still {height} label={t('stats.heatTitle')} />

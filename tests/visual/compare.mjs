@@ -18,8 +18,9 @@
 // their inline style; `frame` is the index among them (0 by default). The app's viewport is the frame's size: a phone
 // frame taller than 844 px (a page drawn scrolled) gives a taller phone. The mock-ups' fonts (« /_blob/<hash> ») are
 // served from docs/brand/fonts by weight. The system bars a mock-up draws are given to the app too: the status bar as
-// --f7-safe-area-top (32 px Android phone, 54 iPhone, 24 tablets); the desktop window's title bar (36 px, `chrome`) is
-// left blank above the app's picture. In Git Bash, set MSYS_NO_PATHCONV=1 so that --route /settings/… stays a route.
+// --f7-safe-area-top (32 px Android phone, 54 iPhone, 24 tablets); the desktop window's title bar is the app's,
+// with the system's three buttons drawn over it
+// (macOS: the 24 px menu bar, and the window's buttons drawn over the app where the system draws them, desktop/windows.cjs). In Git Bash, set MSYS_NO_PATHCONV=1 so that --route /settings/… stays a route.
 //
 // The app runs as tests/e2e/navigation.mjs runs it (it is imported for its harness: the development server on
 // BC_E2E_PORT, the core host BENTHIC_HOST, the sample logbook, Chrome).
@@ -27,7 +28,8 @@
 // A list file is a JSON array of entries:
 //   { "name"?: "…", "mockup": "docs/…dc.html", "frame"?: 0, "route": "/settings/units", "device": "phone",
 //     "theme"?: "md"|"ios", "plus"?: true, "setup"?: [step…], "skip"?: "why", "note"?: "…", "category"?: "units",
-//     "chrome"?: 36, "frameStyle"?: "width: 980px", "platform"?: "darwin", "query"?: "settings-window", "access"?: { "noLogbook"?: true, "signedIn"?: true, "granted"?: true, "plan"?: "bureau" }, "crop"?: { "selector": "…", "text"?: "<regex>", "top"?: 16 } }
+//     "chrome"?: 36, "frameStyle"?: "width: 980px", "platform"?: "darwin", "query"?: "settings-window", "access"?: { "noLogbook"?: true, "signedIn"?: true, "granted"?: true, "plan"?: "bureau" }, "crop"?: { "selector": "…", "text"?: "<regex>", "top"?: 16 },
+//     "window"?: { "top": 1360, "height": 800 } }
 // Steps, run in order after the route is open (each waits a little after itself):
 //   { "click": "<selector>", "text"?: "<regex>" }   clicks the first visible match (whose text matches);
 //   { "eval": "<expression>" }                      runs in the page (awaited);
@@ -40,6 +42,7 @@
 // `access` puts the desktop app in a state of its right and plan (the options of tests/e2e/navigation.mjs openTab, task 483).
 
 import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
@@ -47,6 +50,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const { MAC_WINDOW } = createRequire(import.meta.url)('../../desktop/windows.cjs');
 const argv = process.argv.slice(2);
 const opt = (name) => {
   const i = argv.indexOf(`--${name}`);
@@ -55,7 +59,7 @@ const opt = (name) => {
 const out = path.resolve(opt('out') ?? path.join(tmpdir(), 'bc-visual'));
 const only = opt('only');
 
-/** @typedef {{ name?: string, mockup: string, frame?: number, route: string, device: string, theme?: string, plus?: boolean, setup?: any[], skip?: string, note?: string, category?: string, chrome?: number, frameStyle?: string, platform?: string, query?: string, access?: Record<string, any>, crop?: { selector: string, text?: string, top?: number }, direct?: boolean }} Entry */
+/** @typedef {{ name?: string, mockup: string, frame?: number, route: string, device: string, theme?: string, plus?: boolean, setup?: any[], skip?: string, note?: string, category?: string, chrome?: number, frameStyle?: string, platform?: string, query?: string, access?: Record<string, any>, crop?: { selector: string, text?: string, top?: number }, direct?: boolean, window?: { top?: number, height: number } }} Entry */
 /** @type {Entry[]} */
 let entries;
 if (opt('list')) entries = JSON.parse(readFileSync(path.resolve(opt('list')), 'utf8'));
@@ -71,9 +75,12 @@ entries = entries.filter((e) => !e.skip && (!only || only.split(',').some((o) =>
 const DEVICES = {
   phone: { width: 390, height: 844, theme: 'md', mobile: true, desktop: false, scale: 2, inset: 32 },
   iphone: { width: 390, height: 844, theme: 'ios', mobile: true, desktop: false, scale: 2, inset: 54 },
+  // An iPhone with a home button (SE, 375x667, 20 px status bar) and a small Android phone (360x640) (task 2026-12-10-569).
+  'iphone-se': { width: 375, height: 667, theme: 'ios', mobile: true, desktop: false, scale: 2, inset: 20 },
+  'phone-360': { width: 360, height: 640, theme: 'md', mobile: true, desktop: false, scale: 2, inset: 32 },
   tablet: { width: 1280, height: 800, theme: 'md', mobile: false, desktop: false, scale: 1, inset: 24 },
   ipad: { width: 1180, height: 820, theme: 'ios', mobile: false, desktop: false, scale: 1, inset: 24 },
-  desktop: { width: 1440, height: 900, theme: 'md', mobile: false, desktop: true, scale: 1, inset: 0, chrome: 36 },
+  desktop: { width: 1440, height: 900, theme: 'md', mobile: false, desktop: true, scale: 1, inset: 0 },
 };
 
 // --- The mock-ups, served with their fonts ------------------------------------------------------------------------
@@ -149,8 +156,11 @@ async function renderMockup(/** @type {Entry} */ e, /** @type {string} */ file, 
           return { x: r.x + scrollX, y: r.y + scrollY, width: Math.round(r.width), height: Math.round(r.height) };
         }), e.frameStyle)
       : await tab.run(framesOf);
-    const frame = frames[e.frame ?? 0];
+    let frame = frames[e.frame ?? 0];
     if (!frame) throw new Error(`${e.mockup}: no frame ${e.frame ?? 0} (${frames.length} found)`);
+    // `window`: a board drawn taller than the screen (a page shown whole): only the band [top, top + height] is compared,
+    // and the app runs at that height (scroll it with a step to reach the same band).
+    if (e.window) frame = { ...frame, y: frame.y + (e.window.top ?? 0), height: e.window.height };
     await tab.send('Emulation.setDeviceMetricsOverride', { width: Math.max(2000, Math.ceil(frame.x + frame.width)), height: Math.ceil(frame.y + frame.height), deviceScaleFactor: scale, mobile: false });
     await sleep(200);
     await capture(tab, file, frame, scale);
@@ -220,6 +230,25 @@ function score(a, b) {
   return n / (size[0] * size[1]);
 }
 
+/** The Mac's three window buttons, as the system draws them over the app: 12 px discs, 20 px apart, in 14 x 16 px buttons. */
+function drawWindowButtons(/** @type {{ x: number, y: number }} */ at) {
+  const el = document.createElement('div');
+  el.style.cssText = `position:fixed;left:${at.x + 1}px;top:${at.y + 2}px;z-index:2147483647;display:flex;gap:8px;pointer-events:none`;
+  for (const c of ['#FF5F57', '#FEBC2E', '#28C840']) el.insertAdjacentHTML('beforeend', `<span style="width:12px;height:12px;border-radius:6px;background:${c}"></span>`);
+  document.documentElement.append(el);
+  return 1;
+}
+
+/** Réduire, Agrandir and Fermer, as Windows draws them over the app's title bar (`titleBarOverlay`, desktop/windows.cjs): 46 x 36 px each. */
+function drawCaptionButtons() {
+  const el = document.createElement('div');
+  el.style.cssText = `position:fixed;right:0;top:0;height:36px;z-index:2147483647;display:flex;pointer-events:none;color:${getComputedStyle(document.body).color}`;
+  for (const d of ['M0 5.5h10', 'M.5 .5h9v9h-9z', 'M0 0l10 10M10 0L0 10'])
+    el.insertAdjacentHTML('beforeend', `<svg width="46" height="36" viewBox="-18 -13 46 36" fill="none" stroke="currentColor"><path d="${d}"/></svg>`);
+  document.documentElement.append(el);
+  return 1;
+}
+
 mkdirSync(out, { recursive: true });
 // A first tab warms the development server: the dependencies it optimises on first sight would otherwise reload the
 // first entry's page halfway (« Failed to fetch dynamically imported module »).
@@ -242,16 +271,22 @@ for (const e of entries) {
     const width = d.desktop || d.width === frame.width ? frame.width : d.width;
     // A frame that draws only a part of a screen (a row and its menu, a dialog alone): the app runs at its usual height
     // and the picture is cut around `crop.selector`, `crop.top` px above it, as high as the frame.
-    // The window's title bar a desktop mock-up draws (36 px on Windows) is the system's, not the app's: the app gets the rest
-    // of the frame, and its picture is put under a blank bar of that height.
-    const chrome = e.chrome ?? d.chrome ?? 0;
+    // The title bar a Windows mock-up draws is the app's own (task 2026-12-14-601); only the system's three buttons are drawn here.
+    // A side window (query « …-window ») keeps the system's: the app gets the rest of the frame, under a blank bar of 36 px.
+    // On the Mac, the 24 px of the system's menu bar; the window has no title bar.
+    const macWindow = e.platform === 'darwin' && !/-window/.test(e.query ?? '');
+    const sideWindow = d.desktop && /-window/.test(e.query ?? '');
+    const chrome = e.chrome ?? (macWindow ? 24 : sideWindow ? 36 : 0);
     const height = e.crop ? Math.max(d.height, frame.height) : frame.height - chrome;
     const open = e.plus ? openPlusTab : openTab;
     const tab = await open(width, height, d.mobile, false, d.desktop, { theme: e.theme ?? d.theme, scale: d.scale, platform: e.platform, query: e.query, access: e.access });
     try {
       // The system bars a mock-up draws (status bar): the same room at the top of the app.
-      if (d.inset) await tab.run((px) => { document.documentElement.style.setProperty('--f7-safe-area-top', `${px}px`); return 1; }, d.inset);
+      // --bc-safe-top too: the app's own panes (the profile's, ProfileFrame) read it, as on the device where both are the same.
+      if (d.inset) await tab.run((px) => { document.documentElement.style.setProperty('--f7-safe-area-top', `${px}px`); document.documentElement.style.setProperty('--bc-safe-top', `${px}px`); return 1; }, d.inset);
       await setUp(tab, e, e.device);
+      if (macWindow) await tab.run(drawWindowButtons, MAC_WINDOW.trafficLightPosition);
+      else if (d.desktop && !sideWindow) await tab.run(drawCaptionButtons);
       let y = 0;
       if (e.crop) {
         y = await tab.run((sel, text, top) => {

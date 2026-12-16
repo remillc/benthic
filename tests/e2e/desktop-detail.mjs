@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0
 // Desktop logbook and dive detail (tasks 2026-11-23-374, 375 and 376), run by tests/e2e/navigation.mjs (`--detail-only`).
-//  - 374: a closed trip row is 48 px with the dive rows' 1 px line; a line above and below it; the row after an open trip's
-//    card is separated from it; no double line.
+//  - 374, as changed by task 2026-12-08-564: a closed trip row is a block of its own (48 px, 8 px from the block above, 16 px
+//    corners, no line under it); an open trip's last dive closes its block; the row after it opens another; no double line.
 //  - 375: no white block outside the chart's card in the right pane, also after a drag of the splitter.
 //  - 376: the Informations tab as five cards (added below).
 // With BC_SHOTS=<folder> the screens are also saved as screenshots, for a visual check.
@@ -10,6 +10,18 @@
  * @param {object} h the harness of navigation.mjs
  */
 export async function desktopDetailFlows(h) {
+  /** The trip this block makes, so that it can be dissolved: the core of the run is shared with the blocks after it. @type {{ tab: any, ids: number[] } | null} */
+  const made = { tab: null, ids: [] };
+  try {
+    return await flows(h, made);
+  } finally {
+    // The two dives stay in a trip otherwise, and the logbook of the next blocks lists a card less (lists paper read its second row as the first of a year).
+    if (made.tab && made.ids.length) await made.tab.run(async (ids) => (await (await import('/src/lib/logbook.svelte.js')).tripChange({ action: 'remove', diveIds: ids }), 1), made.ids).catch(() => {});
+  }
+}
+
+/** @param {object} h the harness of navigation.mjs @param {{ tab: any, ids: number[] }} made */
+async function flows(h, made) {
   const { openTab, closeOtherTabs, sleep, expect, shot } = h;
   console.log('Desktop, 1440x900: the logbook list with a trip, and the right pane');
   const tab = await openTab(1440, 900, false, false, true, { theme: 'md' });
@@ -35,11 +47,13 @@ export async function desktopDetailFlows(h) {
 
   // --- 374: a trip between dives ------------------------------------------------------------------------------------
   // Two dives, the third and fourth of the list, become a trip.
-  await tab.run(async () => {
+  made.tab = tab;
+  made.ids = await tab.run(async () => {
     const lb = await import('/src/lib/logbook.svelte.js');
-    const ids = [...document.querySelectorAll('.bc-desktop-logbook--row')].slice(2, 4).map((r) => Number(r.getAttribute('data-dive')));
+    // Two dives inside the first year (task 2026-12-08-564: a year heading would come between the trip and the dive after it).
+    const ids = [...document.querySelectorAll('.bc-desktop-logbook--row')].slice(1, 3).map((r) => Number(r.getAttribute('data-dive')));
     await lb.tripChange({ action: 'create', diveIds: ids });
-    return 1;
+    return ids;
   });
   await waitFor(() => !!window.__live('.bc-desktop-logbook--trip'));
   const lines = () =>
@@ -87,8 +101,10 @@ export async function desktopDetailFlows(h) {
     state = await lines();
   }
   if (process.env.BC_SHOTS) await shot(tab, 'detail-374-closed');
-  expect('a closed trip row is 50 px high with a line above (the dive before) and below it, no radius', { folded: true, height: 50, above: true, below: true, radius: '0px' }, { folded: state.folded, height: state.height, above: state.before.bottom, below: state.trip.bottom, radius: state.radius });
-  expect('the dive after a closed trip has no line above it (no double line)', { top: false }, { top: state.after.top });
+  // Task 2026-12-08-564: a folded trip is a block of its own, 8 px below the block before it (a transparent 8 px edge on its
+  // cells, so 56 px with it), 16 px corners, no line under it nor under the last dive of the block above.
+  expect('a closed trip row is its own block: 48 px plus the 8 px gap, 16 px corners, no line above or below it', { folded: true, height: 56, above: false, below: false, radius: '16px 24px' }, { folded: state.folded, height: state.height, above: state.before.bottom, below: state.trip.bottom, radius: state.radius });
+  expect('the dive after a closed trip opens another block (no line above it)', { top: false }, { top: state.after.top });
 
   await toggle();
   await sleep(300);
@@ -103,8 +119,8 @@ export async function desktopDetailFlows(h) {
     };
     return { end: end >= 0, endBottom: cell(all[end])?.bottom, afterTop: cell(all[end + 1])?.top, afterHeight: Math.round(all[end + 1]?.getBoundingClientRect().height ?? 0), headerHeight: Math.round(all.find((r) => r.classList.contains('bc-desktop-logbook--trip'))?.getBoundingClientRect().height ?? 0) };
   });
-  expect('an open trip: its header is 50 px; the last dive of the trip has the 1 px line under it and the row after it none above it (50 px, no double line)', { end: true, endBottom: 1, afterTop: 0, afterHeight: 50, headerHeight: 50 }, rows);
-  expect('an open trip keeps its dives on the white paper', { rows: true }, { rows: state.after.height === 50 });
+  expect('an open trip: its header is 48 px plus the 8 px gap; its last dive closes the block (no line under it), the row after it opens another 8 px below', { end: true, endBottom: 0, afterTop: 8, afterHeight: 56, headerHeight: 56 }, rows);
+  expect('an open trip keeps its dives in its white block', { rows: true }, { rows: state.after.height === 48 });
   await toggle();
   await sleep(300);
 
@@ -122,7 +138,7 @@ export async function desktopDetailFlows(h) {
   const whites = () =>
     tab.run(() => {
       const pane = window.__live('.bc-dive-detail--desk');
-      const card = window.__live('.bc-dive-detail--desk-card').getBoundingClientRect();
+      const card = window.__live('.bc-dive-detail--desk-card .bc-dive-profile').getBoundingClientRect();
       const pr = pane.getBoundingClientRect();
       const surface = (() => {
         const probe = document.createElement('div');
@@ -143,7 +159,7 @@ export async function desktopDetailFlows(h) {
           }
         }
       }
-      return { surface, paneBg: getComputedStyle(pane).backgroundColor, paneClass: pane.className, found: [...found], cardLeft: Math.round(card.left - pr.left), cardRadius: getComputedStyle(window.__live('.bc-dive-detail--desk-card')).borderTopLeftRadius };
+      return { surface, paneBg: getComputedStyle(pane).backgroundColor, paneClass: pane.className, found: [...found], cardLeft: Math.round(card.left - pr.left), cardRadius: getComputedStyle(window.__live('.bc-dive-detail--desk-card .bc-dive-profile')).borderTopLeftRadius };
     });
   state = await whites();
   if (process.env.BC_SHOTS) await shot(tab, 'detail-375-1440');
@@ -167,7 +183,8 @@ export async function desktopDetailFlows(h) {
   const moved = await whites();
   if (process.env.BC_SHOTS) await shot(tab, 'detail-375-after-drag');
   expect('375: after a splitter drag the pane is still clean and the handle moved', { found: '', moved: true }, { found: moved.found.join(','), moved: await tab.run((x) => Math.abs(window.__live('.bc-desktop-logbook--handle').getBoundingClientRect().left - x) > 40, handle.x), was: handle.x, now: await tab.run(() => window.__live('.bc-desktop-logbook--handle').getBoundingClientRect().left) });
-  expect('375: the card has 16 px corners and a 24 px margin from the pane edge', { radius: '16px', left: 24 }, { radius: state.cardRadius, left: state.cardLeft });
+  // Task 2026-12-10-571: the card is the Android tablet's (bureau-carnet-profil-droite), 16 px from the pane edge (was 24).
+  expect('375: the card has 16 px corners and a 16 px margin from the pane edge', { radius: '16px', left: 16 }, { radius: state.cardRadius, left: state.cardLeft });
   // --- 376: the Informations tab, five cards -------------------------------------------------------------------------
   await tab.run(() => {
     /** @type {HTMLElement|null} */ (window.__live('[role="tab"][data-tab="info"]'))?.click();
@@ -211,9 +228,9 @@ export async function desktopDetailFlows(h) {
     });
   state = await info();
   if (process.env.BC_SHOTS) await shot(tab, 'detail-376-info');
-  expect('376 and 386: six cards in order (Date et heure added first) with their titles, 16 px corners and padding, 14 px apart, 40 px round icons, the hint above', { names: 'datetime,site,people,rating,conditions,tags', titles: 'Date et heure,Site,Personnes,Appréciation,Conditions,Étiquettes', radius: '16px', padding: '16px', gaps: '14,14,14,14,14', icons: '40,40,40,40,40,40', hint: true }, state);
+  expect('376 and 386: six cards in order (Date et heure added first, no « Plongée invalide », to-do 27) with their titles, 16 px corners and padding, 14 px apart, 40 px round icons, the hint above', { names: 'datetime,site,people,rating,tags,conditions', titles: 'Date et heure,Site,Personnes,Appréciation,Étiquettes,Conditions', radius: '16px', padding: '16px', gaps: '14,14,14,14,14', icons: '40,40,40,40,40,40', hint: true }, state);
   expect('376: the site is a 56 px row with its region, country and coordinates under its name (the sample site has coordinates only)', { siteRow: 56, title: 'Lock 23', note: true }, { siteRow: state.siteRow, title: state.siteTitle, note: /\d/.test(state.siteNote) });
-  expect('376: people (« Guide de palanquée », « Compagnons »), 36 px chips with 28 px initials, two 26 px star radiogroups in 36 px targets, water type and air side by side, tags with « + Ajouter »', { labels: 'Guide de palanquée,Compagnons', chip: 36, initial: 28, groups: 2, target: 36, icon: 26, conditions: 'Type d’eau,Air', side: true, tags: true }, { labels: state.peopleLabels, chip: state.chip || 36, initial: state.initial || 28, groups: state.radiogroups, target: state.starTarget, icon: state.starIcon, conditions: state.conditions, side: state.sideBySide, tags: state.tagsAdd });
+  expect('376: people (« Guide de palanquée », « Compagnons »), 40 px chips with 32 px initials, one 26 px star radiogroup in 36 px targets, water type and surface pressure side by side, tags with « + Ajouter »', { labels: 'Guide de palanquée,Compagnons', chip: 40, initial: 32, groups: 1, target: 36, icon: 26, conditions: 'Type d’eau,Pression en surface', side: true, tags: true }, { labels: state.peopleLabels, chip: state.chip || 40, initial: state.initial || 32, groups: state.radiogroups, target: state.starTarget, icon: state.starIcon, conditions: state.conditions, side: state.sideBySide, tags: state.tagsAdd });
   expect('376: 88 px stay empty at the end of the tab (64 px padding and the pane’s 24 px margin)', { endSpace: 88 }, { endSpace: state.endSpace });
 
   if (process.env.BC_SHOTS) {
@@ -293,6 +310,9 @@ export async function desktopDetailFlows(h) {
   await star('rating', 4);
   state = await poll(async () => ({ pane: await stars('rating'), list: (await listed()).rating }), (v) => v.list === 0 && v.pane.checked === 0);
   expect('376: a second click on the current star clears the note', { checked: 0, text: 'Non notée', list: 0 }, { ...state.pane, list: state.list });
+  // The five-star conditions show with their Settings switch (task 2026-11-27-420).
+  await tab.run(async () => (await import('/src/lib/settings.svelte.js')).setCorePrefs({ extraEnvironmental: true }));
+  await waitFor(() => !!window.__live('[data-field="visibility"] [data-star]'));
   await star('visibility', 3);
   state = await poll(() => stars('visibility'), (v) => v.checked === 3);
   expect('376: Visibilité 3: « 3 sur 5 »', { checked: 3, text: '3 sur 5' }, state);
@@ -316,6 +336,7 @@ export async function desktopDetailFlows(h) {
   await star('visibility', 3);
   state = await poll(() => stars('visibility'), (v) => v.checked === 0);
   expect('376: the visibility cleared', { checked: 0, text: 'Non notée' }, state);
+  await tab.run(async () => (await import('/src/lib/settings.svelte.js')).setCorePrefs({ extraEnvironmental: false }));
 
   await addChip('tags', 'e2e-tag');
   state = await poll(() => chipNames('tags'), (n) => n.includes('e2e-tag'));

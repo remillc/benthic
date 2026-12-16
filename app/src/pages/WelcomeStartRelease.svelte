@@ -17,7 +17,7 @@
   import { flow, currentStep } from '../lib/first-launch.svelte.js';
   import { logbook } from '../lib/logbook.svelte.js';
   import { t } from '../lib/i18n.js';
-  import { layout } from '../lib/layout.svelte.js';
+  import { layout, desktopApp } from '../lib/layout.svelte.js';
   import { lockupSize } from '../lib/first-launch-phone.js';
 
   /** @type {{ f7router: any }} */
@@ -26,9 +26,15 @@
   /** The Benthic+ screens draw their own blue hero: on a phone it takes the place of the panel (task 2026-11-17-265). */
   const plusHero = $derived(['benthicPlusOffer', 'benthicPlusAll', 'benthicPlusReady', 'benthicPlusWelcome'].includes(currentStep()));
 
-  /** « Benthic+, l'offre » on a tablet (task 2026-11-18-282): the panel carries the offer's chip, title and lead. */
-  const offerPanel = $derived(currentStep() === 'benthicPlusOffer' || currentStep() === 'benthicPlusAll');
+  /** « Benthic+, l'offre » on a tablet (task 2026-11-18-282): the panel carries the offer's chip, title and lead. On the desktop it keeps its own (bureau-decouvrir-btplus). */
+  const offerPanel = $derived(!desktopApp && (currentStep() === 'benthicPlusOffer' || currentStep() === 'benthicPlusAll'));
   const plusPanel = $derived(currentStep() === 'benthicPlusReady');
+
+  /** The iPad's panel width in landscape (task 2026-12-15-606): 620 dp on the server screens (ipad-serveur-*), 600 dp on
+   *  the Benthic+ sign-in and offer (tablette-btplus-*); the CSS below applies it on iOS only. */
+  const ipadPanel = $derived(
+    (currentStep() ?? '').startsWith('server') ? 'server' : ['benthicPlusConnect', 'benthicPlusOffer', 'benthicPlusAll'].includes(currentStep()) ? 'plus' : '',
+  );
 
   /** The lockup: large on a tablet, the phone's on the first step, the Benthic+ sign-in and offer, the name alone on the other steps. */
   const lockup = $derived(lockupSize(layout, flow.stack.length <= 1, currentStep() === 'benthicPlusConnect' || offerPanel));
@@ -38,23 +44,25 @@
 </script>
 
 {#snippet panelContent()}
-  <div class="bc-welcome-release--brand"><BrandLockup size={plusPanel ? 'compact' : lockup} ring /></div>
+  <div class="bc-welcome-release--top">
+    <div class="bc-welcome-release--brand"><BrandLockup size={plusPanel ? 'compact' : lockup} ring /></div>
+  </div>
   {#if plusPanel}
     <BenthicPlusPanel centered />
   {:else if offerPanel}
-    <div class="bc-welcome-release--chip"><BenthicPlusChip label={t('benthicPlus.offer.pill')} /></div>
+    <div class="bc-welcome-release--chip"><BenthicPlusChip label={t('benthicPlus.offer.pill')} large sparkle /></div>
     <h1 class="bc-welcome-release--headline bc-welcome-release--headline-offer">{t('benthicPlus.offer.title')}</h1>
-    <p class="bc-welcome-release--intro">{t('benthicPlus.offer.lead')}</p>
+    <p class="bc-welcome-release--intro bc-welcome-release--intro-offer">{t('benthicPlus.offer.lead')}</p>
   {:else}
     <h1 class="bc-welcome-release--headline">{t('welcomeRelease.headline')}</h1>
     <p class="bc-welcome-release--intro">{t('welcomeRelease.intro')}</p>
   {/if}
-  {#if !plusPanel}<div class="bc-welcome-release--profile"><ReleaseProfile /></div>{/if}
+  {#if !plusPanel}<div class="bc-welcome-release--profile" class:bc-welcome-release--profile-offer={offerPanel}><ReleaseProfile chips /></div>{/if}
 {/snippet}
 
 <Page class="bc-welcome-release" noToolbar>
   <div class="bc-welcome-release--page" class:bc-welcome-release--plus={plusHero}>
-    <section class="bc-welcome-release--panel" class:bc-welcome-release--compact={flow.stack.length > 1} class:bc-welcome-release--ready={plusPanel}>
+    <section class="bc-welcome-release--panel" class:bc-welcome-release--compact={flow.stack.length > 1} class:bc-welcome-release--ready={plusPanel} class:bc-welcome-release--ipad-server={ipadPanel === 'server'} class:bc-welcome-release--ipad-plus={ipadPanel === 'plus'}>
       <div class="bc-welcome-release--panel-light" aria-hidden="true"></div>
       <div class="bc-welcome-release--panel-rays"><FirstLaunchRays /></div>
       <svg class="bc-welcome-release--panel-profile" width="300" height="34" viewBox="0 0 300 140" preserveAspectRatio="none" aria-hidden="true">
@@ -131,6 +139,15 @@
       position: relative;
     }
 
+    /* The brand and, after a sign-in with no logbook, the account avatar at the right. */
+    .bc-welcome-release--top {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
     .bc-welcome-release--headline {
       position: relative;
       max-width: 540px;
@@ -167,6 +184,78 @@
       flex: 1;
       min-height: 120px;
       margin: 42px 0 96px;
+    }
+
+    /* The offer's panel in landscape (task 2026-12-07-533, android-tablette-btplus-offre-paysage): the chip 196 dp from the top, the
+       title 16 dp under it with its line break, the lead 18/28 16 dp under the title, then the profile, 588 × 300 on a 700 dp panel,
+       24 dp under the lead (its dot and chips placed by components/ReleaseProfile.svelte). */
+    @media (orientation: landscape) and (min-width: 768px) {
+      .bc-welcome-release--chip {
+        margin-top: 32px;
+      }
+
+      .bc-welcome-release--headline-offer {
+        margin-top: 16px;
+      }
+
+      .bc-welcome-release--intro-offer {
+        margin-top: 16px;
+        font-size: 18px;
+        line-height: 28px;
+      }
+
+      .bc-welcome-release--profile-offer {
+        flex: none;
+        height: 300px;
+        min-height: 0;
+        margin: 24px 0 0;
+      }
+    }
+
+    /* A tablet in landscape, 700 dp high or more (the mock-ups' boards, 800 and 820 dp; task 2026-12-15-606): the profile is
+       300 dp high, 42 dp under the lead (404 dp from the top on the boards), as on the offer. */
+    @media (orientation: landscape) and (min-width: 768px) and (min-height: 700px) {
+      /* The title 212 dp from the top on the boards: 48 dp under the brand. */
+      .bc-welcome-release--headline:not(.bc-welcome-release--headline-offer) {
+        margin-top: 48px;
+      }
+
+      .bc-welcome-release--profile {
+        flex: none;
+        height: 300px;
+        min-height: 0;
+        margin: 42px 0 0;
+      }
+
+      .bc-welcome-release--profile-offer {
+        margin-top: 24px;
+      }
+
+      /* The iPad (task 2026-12-15-606): the panel is 620 dp on the server screens (ipad-serveur-*) and 600 dp on the Benthic+
+         sign-in and offer (tablette-btplus-*) instead of the Android tablet's 700; the steps' column takes the rest. */
+      :global(html.ios:not(.bc-desktop-app)) {
+        .bc-welcome-release--ipad-server {
+          width: min(620px, 58%);
+        }
+
+        .bc-welcome-release--ipad-plus {
+          width: min(600px, 58%);
+        }
+
+        /* The texts keep the boards' 540 and 520 dp measures, past the 56 dp padding on the right of a 600 dp panel. */
+        .bc-welcome-release--ipad-server,
+        .bc-welcome-release--ipad-plus {
+          .bc-welcome-release--headline {
+            width: 540px;
+            max-width: calc(100% + 32px);
+          }
+
+          .bc-welcome-release--intro {
+            width: 520px;
+            max-width: calc(100% + 32px);
+          }
+        }
+      }
     }
 
     /* Portrait: the panel across the top (640 dp, 540 dp from the second step on: a compact hero), the steps
@@ -206,6 +295,46 @@
        column of the panel is centred (components/BenthicPlusPanel.svelte). */
     .bc-welcome-release--panel.bc-welcome-release--ready {
       padding: calc(max(var(--f7-safe-area-top, 0px), 24px) + 16px) 40px 0;
+    }
+
+    /* A small tablet in landscape (to-do #32; docs/system-design.md, section 7): under 700 dp high, the panel gives width to the
+       steps and its texts and margins shrink with it, so that « Pour commencer » does not scroll. A phone held sideways is under
+       500 dp and the desktop app has its own rules: neither changes. */
+    @media (orientation: landscape) and (min-width: 768px) and (min-height: 500px) and (max-height: 699.98px) {
+      :global(html:not(.bc-desktop-app)) {
+        .bc-welcome-release--panel {
+          width: 45%;
+          padding: calc(max(var(--f7-safe-area-top, 0px), 24px) + 16px) 40px 0;
+        }
+
+        .bc-welcome-release--headline {
+          margin-top: 24px;
+          font-size: 28px;
+          line-height: 34px;
+        }
+
+        .bc-welcome-release--chip {
+          margin-top: 20px;
+        }
+
+        .bc-welcome-release--headline-offer {
+          margin-top: 12px;
+        }
+
+        .bc-welcome-release--intro-offer {
+          margin-top: 10px;
+          font-size: 16px;
+          line-height: 22px;
+        }
+
+        /* The room under the profile is its depth chip's. */
+        .bc-welcome-release--profile {
+          flex: 1;
+          height: auto;
+          min-height: 80px;
+          margin: 24px 0 92px;
+        }
+      }
     }
 
     /* Phone (tasks 2026-11-16-227, 230 and 244; mock-ups docs/mockups/android-premier-lancement-production*.dc.html, 390 x 844):
@@ -318,6 +447,67 @@
           inset: 0;
           width: auto;
           height: auto;
+        }
+      }
+    }
+
+    /* The desktop app, opened over a logbook (the account sheet's sign-in): the look of components/DesktopFirstLaunch.svelte,
+       which draws the same steps in a window without a logbook. The panel takes half of the window, whatever its width or
+       shape (Christian, 4 and 13 December 2026); the steps' column, 612 dp, is centred in the other half. */
+    :global(html.bc-desktop-app) {
+      .bc-welcome-release--page {
+        height: 100%;
+        flex-direction: row;
+      }
+
+      .bc-welcome-release--panel {
+        width: 50%;
+        height: auto;
+        min-height: 0;
+        padding: 80px 56px 0;
+      }
+
+      .bc-welcome-release--headline:not(.bc-welcome-release--headline-offer) {
+        margin-top: 48px;
+      }
+
+      .bc-welcome-release--profile {
+        flex: 0 1 300px;
+        min-height: 120px;
+        margin: 42px 0 96px;
+      }
+
+      .bc-welcome-release--page :global(.bc-first-launch) {
+        /* A percentage padding reads the whole window's width here: the column's half is 50 % of it. */
+        --bc-first-launch-side: max(32px, calc((50% - 612px) / 2));
+        padding: 54px var(--bc-first-launch-side) 76px;
+      }
+
+      /* « Découvrir Benthic+ »: its own 626 dp column (task 2026-12-04-493). */
+      .bc-welcome-release--page :global(.bc-first-launch.bc-first-launch--discover) {
+        --bc-first-launch-side: max(32px, calc((50% - 626px) / 2));
+        padding: 32px var(--bc-first-launch-side) 68px;
+      }
+
+      @media (max-width: 1100px), (max-height: 760px) {
+        .bc-welcome-release--panel {
+          padding: 40px 32px 0;
+        }
+
+        .bc-welcome-release--headline:not(.bc-welcome-release--headline-offer) {
+          margin-top: 24px;
+          font-size: 28px;
+          line-height: 34px;
+        }
+
+        .bc-welcome-release--intro {
+          font-size: 14px;
+          line-height: 20px;
+        }
+
+        .bc-welcome-release--profile {
+          min-height: 80px;
+          margin: 24px 0 40px;
         }
       }
     }

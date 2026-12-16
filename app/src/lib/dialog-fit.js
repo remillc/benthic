@@ -35,14 +35,15 @@ export function fitButtons(surface, row) {
 
 /**
  * Every Framework7 dialog of the app: measured as it opens, and again when the window changes size
- * (rotation, font size). Dialogs built with verticalButtons are left as they are.
+ * (rotation, font size). Dialogs built with verticalButtons, and « Remplacer le carnet ? », are left as they are.
  * @param {any} f7 the Framework7 app
  */
 export function enableDialogFit(f7) {
   /** @param {any} dialog */
   const fit = (dialog) => {
     const el = /** @type {HTMLElement|undefined} */ (dialog?.el);
-    if (!el || el.classList.contains('dialog-buttons-vertical')) return;
+    // « Remplacer le carnet ? » wraps its row instead (theme.css, task 2026-12-07-535).
+    if (!el || el.classList.contains('dialog-buttons-vertical') || el.classList.contains('bc-replace-logbook')) return;
     fitButtons(el, el.querySelector('.dialog-buttons'));
   };
   f7.on('dialogOpen', fit);

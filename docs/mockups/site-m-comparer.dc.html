@@ -206,10 +206,65 @@ main:not(.bc-site-full):not(.bc-site-wide) section + section {
   padding-bottom: 4px;
 }
 
-.bc-site-header--language {
+.bc-site-language {
+  position: relative;
+}
+
+.bc-site-language--button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
   color: var(--bc-text-2);
   font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.bc-site-language--button::-webkit-details-marker {
+  display: none;
+}
+
+.bc-site-language[open] .bc-site-language--button svg {
+  transform: rotate(180deg);
+}
+
+.bc-site-language--label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bc-site-language--list {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 10;
+  min-width: 160px;
+  margin: 4px 0 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--bc-surface);
+  border: 1px solid var(--bc-card-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(31, 33, 36, 0.14);
+}
+
+.bc-site-language--option {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--bc-text);
+  font-size: 15px;
   text-decoration: none;
+}
+
+.bc-site-language--option[aria-current] {
+  font-weight: 700;
+  color: var(--bc-accent-strong, var(--bc-accent));
 }
 
 .bc-site-footer {
@@ -1636,14 +1691,15 @@ main.bc-site-wide:has(.bc-thanks) {
 
 </style>
 </helmet>
-<div class="bc-site-root" style="width: 390px; min-height: 5668px">
+<div class="bc-site-root" style="width: 390px; min-height: 5820px">
 <header class="bc-site-header">
 <a class="bc-site-header--home" href="site-m-accueil.dc.html"><img alt="" height="32" src="/_blob/01e20e1888f27cab53ef24ec57806a9c" width="32"/><span>Benthic</span></a>
 <nav class="bc-site-header--nav">
 <a class="bc-site-header--link" href="site-m-bureau.dc.html">Benthic Bureau</a>
 <a aria-current="page" class="bc-site-header--link" href="site-m-comparer.dc.html">Benthic+</a>
+<a class="bc-site-header--link" href="site-m-quoi-de-neuf.dc.html">Quoi de neuf ?</a>
 <a class="bc-site-header--link" href="site-m-aide.dc.html">Aide</a>
-<a class="bc-site-header--language" href="/en/compare" hreflang="en" lang="en">Français</a>
+<details class="bc-site-language"><summary class="bc-site-language--button"><span class="bc-site-language--label">Langue : </span>Français<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><ul class="bc-site-language--list"><li><a class="bc-site-language--option" href="/" hreflang="en" lang="en">English</a></li><li><a class="bc-site-language--option" href="/fr/" hreflang="fr" lang="fr" aria-current="true">Français</a></li><li><a class="bc-site-language--option" href="/de/" hreflang="de" lang="de">Deutsch</a></li><li><a class="bc-site-language--option" href="/es/" hreflang="es" lang="es">Español</a></li></ul></details>
 </nav>
 </header>
 <main class="bc-site-full">
@@ -1663,17 +1719,17 @@ main.bc-site-wide:has(.bc-thanks) {
 </div>
 <div class="bc-compare-plan">
 <span class="bc-compare-plan--name"><svg aria-hidden="true" height="24" viewbox="0 0 24 24" width="24"><circle cx="12" cy="12" fill="#1F5C99" r="11"></circle><path d="M5 14.1q3.5-3 7 0t7 0" fill="none" stroke="#072A4D" stroke-linecap="round" stroke-opacity="0.35" stroke-width="2.2"></path><path d="M5 13q3.5-3 7 0t7 0" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-width="2.2"></path></svg>Benthic Bureau</span>
-<span class="bc-compare-plan--price"><strong>29,99 $</strong> <span>une fois</span></span>
-<span class="bc-compare-plan--text">L’app de bureau, sans abonnement. Windows, macOS et Linux ; votre carnet reste sur votre ordinateur.</span>
+<span class="bc-compare-plan--price"><strong>29,99 $ US</strong> <span>une fois</span></span>
+<span class="bc-compare-plan--text">L’app de bureau, sans abonnement. Windows, macOS et Linux ; enregistrez votre carnet où vous voulez.</span>
 <div class="bc-compare-plan--action bc-compare-plan--buy">
-<a class="bc-compare-plan--button" data-paddle-buy="" href="site-m-telecharger.dc.html"><svg aria-hidden="true" height="20" viewbox="0 0 24 24" width="20"><path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><circle cx="9.5" cy="19.5" fill="currentColor" r="1.4"></circle><circle cx="17" cy="19.5" fill="currentColor" r="1.4"></circle></svg>Acheter Benthic Bureau</a>
+<a class="bc-compare-plan--button" data-paddle-buy="" href="site-m-bureau-achat.dc.html"><svg aria-hidden="true" height="20" viewbox="0 0 24 24" width="20"><path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><circle cx="9.5" cy="19.5" fill="currentColor" r="1.4"></circle><circle cx="17" cy="19.5" fill="currentColor" r="1.4"></circle></svg>Acheter Benthic Bureau</a>
 <span class="bc-compare-plan--note">Paiement sécurisé par Paddle · Sans abonnement</span>
 </div>
 </div>
 <div class="bc-compare-plan bc-compare-plan--featured">
 <span class="bc-compare-plan--mark">Le plus complet</span>
 <span class="bc-compare-plan--name"><svg aria-hidden="true" height="24" viewbox="0 0 24 24" width="24"><circle cx="12" cy="12" fill="#1F5C99" r="11" stroke="#FFFFFF" stroke-width="1.5"></circle><path d="M5 14.1q3.5-3 7 0t7 0" fill="none" stroke="#072A4D" stroke-linecap="round" stroke-opacity="0.35" stroke-width="2.2"></path><path d="M5 13q3.5-3 7 0t7 0" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-width="2.2"></path></svg>Benthic+</span>
-<span class="bc-compare-plan--price"><strong>14,99 $</strong> <span>par an (1,25 $ par mois)</span></span>
+<span class="bc-compare-plan--price"><strong>14,99 $ US</strong> <span>par an (1,25 $ par mois)</span></span>
 <span class="bc-compare-plan--text">Tout Benthic, plus la synchro sur tous vos appareils, la sauvegarde, votre équipement et l’app de bureau.</span>
 <div class="bc-compare-plan--action"><div class="bc-store-badges">
 <a class="bc-store-badges--link" href="https://apps.apple.com/app/id0000000000"><img alt="Télécharger dans l’App Store" height="46" src="/_blob/e193d1e221e4a069c0cf7cd00352627c"/></a>
@@ -1712,19 +1768,19 @@ main.bc-site-wide:has(.bc-thanks) {
 <tr class="bc-compare-table--row bc-compare-table--alt"><th scope="row">Carte mondiale des sites de plongée</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr>
 <tr class="bc-compare-table--group"><th colspan="4" scope="colgroup"><span class="bc-compare-table--group-name"><span class="bc-compare-table--group-icon"><svg aria-hidden="true" height="19" viewbox="0 0 24 24" width="19"><path d="M3 6h12v9H3z M7 18h4 M17 8h4v11h-4z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"></path></svg></span>Vos appareils</span></th></tr>
 <tr class="bc-compare-table--row"><th scope="row">Carnet gardé sur l’appareil</th><td class="bc-compare-table--cell"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td><td class="bc-compare-table--cell"><span class="bc-compare-table--text">Sur l’ordinateur</span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr>
-<tr class="bc-compare-table--row bc-compare-table--alt"><th scope="row">Synchro entre appareils et sauvegarde automatique</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr>
-<tr class="bc-compare-table--row"><th scope="row">Historique des versions et restauration</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr>
+<tr class="bc-compare-table--row bc-compare-table--alt"><th scope="row">Synchro entre appareils et sauvegarde automatique</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr><tr class="bc-compare-table--row"><th scope="row">Carnet enregistré où vous voulez (fichier, dépôt git, WebDAV)</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td></tr>
+<tr class="bc-compare-table--row bc-compare-table--alt"><th scope="row">Historique des versions et restauration</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span class="bc-compare-table--text">Avec un dépôt git</span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr><tr class="bc-compare-table--row"><th scope="row">Informations chiffrées de bout en bout</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr>
 <tr class="bc-compare-table--row bc-compare-table--alt"><th scope="row">App de bureau : Windows, macOS et Linux</th><td class="bc-compare-table--cell"><span class="bc-compare-table--text">Avec Benthic Bureau</span></td><td class="bc-compare-table--cell"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr>
 <tr class="bc-compare-table--row"><th scope="row">Photos et vidéos gardées en ligne</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span class="bc-compare-table--text">10 Go</span></td></tr>
 <tr class="bc-compare-table--group"><th colspan="4" scope="colgroup"><span class="bc-compare-table--group-name"><span class="bc-compare-table--group-icon"><svg aria-hidden="true" height="19" viewbox="0 0 24 24" width="19"><path d="M8 3h8 M9 3v3a5 5 0 0 0-3 4.6V19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8.4A5 5 0 0 0 15 6V3 M10 13h4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"></path></svg></span>Équipement et plongeur</span></th></tr>
-<tr class="bc-compare-table--row"><th scope="row">Inventaire de l’équipement et entretiens</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr>
-<tr class="bc-compare-table--row bc-compare-table--alt"><th scope="row">Rappels d’entretien</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr>
-<tr class="bc-compare-table--row"><th scope="row">Brevets et documents</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr>
-<tr class="bc-compare-table--row bc-compare-table--alt"><th scope="row">Profil du plongeur</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr>
-<tr class="bc-compare-table--row"><th scope="row">Analyses de gaz</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr>
+<tr class="bc-compare-table--row bc-compare-table--alt"><th scope="row">Inventaire de l’équipement et entretiens</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr><tr class="bc-compare-table--row"><th scope="row">Kits d’équipement</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr><tr class="bc-compare-table--row bc-compare-table--alt"><th scope="row">Sous-vêtement et autre équipement</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr>
+<tr class="bc-compare-table--row"><th scope="row">Rappels d’entretien</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr>
+<tr class="bc-compare-table--row bc-compare-table--alt"><th scope="row">Brevets et documents</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr>
+<tr class="bc-compare-table--row"><th scope="row">Fiche d’urgence</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr>
+<tr class="bc-compare-table--row bc-compare-table--alt"><th scope="row">Analyses de gaz</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr>
 <tr class="bc-compare-table--group"><th colspan="4" scope="colgroup"><span class="bc-compare-table--group-name"><span class="bc-compare-table--group-icon"><svg aria-hidden="true" height="19" viewbox="0 0 24 24" width="19"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20a6 6 0 0 1 12 0 M16 11a3 3 0 1 0 0-6 M18 20a5 5 0 0 0-3-4.6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"></path></svg></span>Compagnons</span></th></tr>
-<tr class="bc-compare-table--row"><th scope="row">Validation d’une plongée par un compagnon</th><td class="bc-compare-table--cell"><span class="bc-compare-table--text">Code QR</span></td><td class="bc-compare-table--cell"><span class="bc-compare-table--text">Code QR</span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span class="bc-compare-table--text">Vérifiable en ligne</span></td></tr>
-<tr class="bc-compare-table--row bc-compare-table--alt"><th scope="row">Profil public facultatif</th><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell"><span aria-label="Non inclus" class="bc-compare-table--no" role="img"></span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span aria-label="Inclus" class="bc-compare-table--yes" role="img"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path></svg></span></td></tr>
+<tr class="bc-compare-table--row bc-compare-table--alt"><th scope="row">Signature par un buddy de plongée</th><td class="bc-compare-table--cell"><span class="bc-compare-table--text">Code QR</span></td><td class="bc-compare-table--cell"><span class="bc-compare-table--text">Code QR</span></td><td class="bc-compare-table--cell bc-compare-table--plus"><span class="bc-compare-table--text">Vérifiable en ligne</span></td></tr>
+
 </tbody>
 </table>
 </div>
@@ -1743,13 +1799,14 @@ main.bc-site-wide:has(.bc-thanks) {
 <footer class="bc-site-footer">
 <span class="bc-site-footer--copyright">© 2026 Benthic</span>
 <a href="/fr/privacy">Politique de confidentialité</a>
+<a href="#temoins">Témoins</a>
 <a href="/fr/terms">Conditions d’utilisation de Benthic+</a>
 <a href="https://github.com/remillc/benthic">Code source</a>
 <a href="mailto:support@benthicdivelog.app">Nous écrire</a>
 </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":5668}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":5788}}'>
 class Component extends DCLogic { renderVals() { return {}; } }
 </script>
 </body>

@@ -1,0 +1,32 @@
+[
+ {
+  "name": "desktop-replace-591",
+  "mockup": "docs/mockups/bureau-carnet-remplacer-benthic.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.open=true;m.continueOpen();await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "desktop-replace-591-free",
+  "mockup": "docs/mockups/bureau-carnet-remplacer-benthic.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":false,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.open=true;m.continueOpen();await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ }
+]

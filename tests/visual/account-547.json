@@ -1,0 +1,52 @@
+[
+ {
+  "name": "compte-gratuit-tablette",
+  "mockup": "docs/mockups/android-tablette-compte-gratuit-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   { "wait": 1500 },
+   { "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>{m.navigation.accountOpen=true;return 1})" },
+   { "wait": 1200 }
+  ]
+ },
+ {
+  "name": "carnet-vide-compte-tablette",
+  "mockup": "docs/mockups/android-tablette-carnet-vide-compte-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   { "wait": 1500 },
+   { "eval": "import(\"/src/lib/logbook.svelte.js\").then(m=>{m.logbook.dives=[];return 1})" },
+   { "wait": 800 },
+   { "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>{m.navigation.accountOpen=true;return 1})" },
+   { "wait": 1200 }
+  ]
+ },
+ {
+  "name": "compte-gratuit-bureau",
+  "mockup": "docs/mockups/bureau-compte-gratuit.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   { "wait": 1500 },
+   { "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>{m.navigation.accountOpen=true;return 1})" },
+   { "wait": 800 }
+  ]
+ },
+ {
+  "name": "compte-gratuit-telephone",
+  "mockup": "docs/mockups-release/nav-compte-gratuit-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   { "wait": 1500 },
+   { "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>{m.navigation.accountOpen=true;return 1})" },
+   { "wait": 1200 }
+  ]
+ }
+]

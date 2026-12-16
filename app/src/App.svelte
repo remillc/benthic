@@ -16,6 +16,8 @@
   import WelcomeStart from './pages/WelcomeStart.svelte';
   import WelcomeEntry from './pages/WelcomeEntry.svelte';
   import { isRelease } from './lib/edition.js';
+  // Dives that come into the logbook join the trip whose dates hold them (task 2026-12-16-610).
+  import './lib/trip-joins.svelte.js';
   import Sites from './pages/Sites.svelte';
   import Statistics from './pages/Statistics.svelte';
   import StatisticsResult from './pages/StatisticsResult.svelte';
@@ -26,8 +28,12 @@
   import DesktopStatistics from './pages/DesktopStatistics.svelte';
   import DesktopTools from './pages/DesktopTools.svelte';
   import DesktopSelection from './pages/DesktopSelection.svelte';
-  import DesktopLogbookStart from './components/DesktopLogbookStart.svelte';
+  import DesktopLogbookClosed from './components/DesktopLogbookClosed.svelte';
+  import DesktopNewLogbook from './components/DesktopNewLogbook.svelte';
   import DesktopFirstLaunch from './components/DesktopFirstLaunch.svelte';
+  import MenuBar from './components/MenuBar.svelte';
+  import DocumentHost from './components/DocumentHost.svelte';
+  import { doc } from './lib/document-state.svelte.js';
   import DesktopAccessBanner from './components/DesktopAccessBanner.svelte';
   import { access, accessEnforced, activationScreen, accountChanged, checkDesktopAccess, startDesktopAccess } from './lib/desktop-access.svelte.js';
   import AdaptivePage from './components/AdaptivePage.svelte';
@@ -63,13 +69,19 @@
   import { flushQueue, loadValidations, refreshPending } from './lib/validation.svelte.js';
   import { benthicPlusAccount } from './lib/benthic-plus-state.svelte.js';
   import FileImportProgress from './components/FileImportProgress.svelte';
+  import FileExportProgress from './components/FileExportProgress.svelte';
   import BenthicImportOverlay from './components/BenthicImportOverlay.svelte';
+  import BenthicOpenDialog from './components/BenthicOpenDialog.svelte';
+  import { openBenthicInWindow } from './lib/benthic-open.svelte.js';
   import Welcome from './components/Welcome.svelte';
   import DemoHost from './components/DemoHost.svelte';
+  import FeedbackHost from './components/FeedbackHost.svelte';
+  import DesktopUpdateNotice from './components/DesktopUpdateNotice.svelte';
+  import { watchUpdates } from './lib/desktop-updates.svelte.js';
   import { accountGuard } from './lib/demo.svelte.js';
   import { layout, ios, listWidth, masterDetailWidth, bottomNav, ipad, desktopApp, desktopMac, settingsWindow, profileWindow, sideWindow } from './lib/layout.svelte.js';
   import { deviceStore } from './lib/device-store.js';
-  import { logbooks, noLogbook, enableLogbookCommands, renameLogbook } from './lib/desktop-logbooks.svelte.js';
+  import { logbooks, noLogbook, enableLogbookCommands, renameLogbook, renameNote, renameRefusal, renameFailure, replaceWithEmpty, runAfterOpen, loadTransition, refreshRecent, exportBeforeNew, newDialogClosed } from './lib/desktop-logbooks.svelte.js';
   import { displayName } from './lib/desktop-logbooks.js';
   import DesktopAccountSheet from './components/DesktopAccountSheet.svelte';
   import { releaseModalListeners } from './lib/f7-modal-cleanup.js';
@@ -86,8 +98,13 @@
   import { enableBackButton } from './lib/back-button.js';
   import { followContrast } from './lib/contrast.js';
   import { BenthicCore } from 'benthic-core';
+  import { Capacitor } from '@capacitor/core';
+  import { followStatusBar } from './lib/status-bar.js';
   import { App as CapacitorApp } from '@capacitor/app';
   import { enableDialogFit } from './lib/dialog-fit.js';
+  import { extendRippleElements } from './lib/ripple-fix.js';
+  import { enableActionsFit } from './lib/actions-fit.js';
+  import { guardFramework7Html } from './lib/f7-html-guard.js';
   import { enableTopBarScroll } from './lib/top-bar.js';
   import { enableDeepLinks } from './lib/open-link.js';
   import { startFlightReminder } from './lib/flight-reminder.svelte.js';
@@ -104,8 +121,7 @@
   import { dialogTexts, startLanguageFollow } from './lib/language-follow.js';
   import { lazyRoute, safeAsync, stylesheetsReady } from './lib/lazy-route.js';
   import { mark } from './lib/perf.js';
-  import { settings } from './lib/settings.svelte.js';
-  import ErrorReportHost from './components/ErrorReportHost.svelte';
+  import { settings, getLogbookName } from './lib/settings.svelte.js';
   import DiveDetailSkeleton from './components/DiveDetailSkeleton.svelte';
   import { watchStartup } from './lib/startup.svelte.js';
   import { orderOf, previewFirst, snapshotIsOf, startSnapshot } from './lib/detail-snapshot.js';
@@ -167,6 +183,7 @@
           { path: '/profile/gear/:id/maintenance', ...lazy(() => import('./pages/ProfilePieceMaintenance.svelte')) },
           { path: '/profile/gear/:id/maintenance/note', ...lazy(() => import('./pages/ProfileMaintenanceNote.svelte')) },
           { path: '/profile/maintenance/', ...lazy(() => import('./pages/ProfileMaintenance.svelte')) },
+          { path: '/profile/trips/', ...lazy(() => import('./pages/Trips.svelte')) },
           { path: '/profile/info', ...lazy(() => import('./pages/ProfileInfo.svelte')) },
           { path: '/profile/emergency', ...lazy(() => import('./pages/EmergencySheet.svelte')) },
           { path: '/profile/emergency/content', ...lazy(() => import('./pages/EmergencyContent.svelte')) },
@@ -262,7 +279,12 @@
     // same screen, without the master-detail routing of the Logbook, which
     // would put a second Logbook in the history.
     { path: '/dives/:id', component: DiveDetail },
-    { path: '/trips/:id', ...lazy(() => import('./pages/Trip.svelte')) },
+    // One import() per lazy(): Vite attaches the CSS of only one chunk to an expression holding two imports, and the
+    // release trip screen was shown without its styles.
+    // « Nouveau voyage » (task 2026-12-16-610): before '/trips/:id', which would take « new » as a trip.
+    ...(isRelease ? [{ path: '/trips/new', ...lazy(() => import('./pages/TripEdit.svelte')) }] : []),
+    { path: '/trips/:id', ...(isRelease ? lazy(() => import('./pages/Trip.svelte')) : lazy(() => import('./pages/TripAlpha.svelte'))) },
+    ...(isRelease ? [{ path: '/trips/:id/edit', ...lazy(() => import('./pages/TripEdit.svelte')) }] : []),
     { path: '/trips/:trip/dives/:id', component: DiveDetail },
     // Planned dives, and a saved plan reopened.
     { path: '/plans/', ...lazy(() => import('./pages/Plans.svelte')) },
@@ -414,6 +436,11 @@
     if (desktopApp && !noLogbook && !sideWindow && !logbook.loading && !logbook.welcome && !logbook.error) void resumePendingImport();
   });
 
+  // « Carnet fermé »'s « Importer un carnet… » and « Nouveau carnet… » ask once the logbook they opened has loaded (task 589).
+  $effect(() => {
+    if (desktopApp && !noLogbook && !sideWindow && !logbook.loading && !logbook.welcome && !logbook.error) runAfterOpen();
+  });
+
   // Dive validations (task 2026-11-19-309): read the records; once online and signed in, send the confirmations this phone
   // queued offline and ask the server about the validations still waiting.
   $effect(() => {
@@ -498,6 +525,9 @@
   });
 
   onMount(() => {
+    if (desktopApp) watchUpdates();
+    // A .benthic file the system opened in this window (task 2026-12-11-572).
+    const stopOpenBenthic = desktopApp ? /** @type {any} */ (window).benthicDesktop?.onOpenBenthic?.(openBenthicInWindow) : undefined;
     applyMotionTokens();
     // The Benthic+ account of the device (signed in, subscribed), whatever the place of the logbook.
     void loadBenthicPlusAccount();
@@ -506,12 +536,18 @@
     startDesktopShell();
     // A language picked while the app runs: Framework7's dialog buttons and the notifications follow it.
     startLanguageFollow(() => f7, { notifications: !sideWindow });
+    // Framework7 renders dialog and toast texts as HTML: every text becomes text again (security assessment, E1).
+    guardFramework7Html(f7);
+    // The pressed state (to-do #342): Framework7's ripple on the app's own pressable elements too (menu options, tabs, role=button).
+    extendRippleElements(f7);
     if (sideWindow) {
       enableDialogFit(f7);
       return;
     }
     // Dialog buttons stacked when they do not fit on one line (task 2026-11-14-143).
     enableDialogFit(f7);
+    // Action sheets: every choice on one line, the text a little smaller if needed (10 December 2026).
+    enableActionsFit(f7);
     f7ready(() => {
       // Navigation (docs/architecture.md, section 13): the guard on every router, the swipe back under it, the
       // pages kept in the order of the history, the trace, and the check of the page once each navigation has settled.
@@ -521,6 +557,13 @@
       watchNavigation(f7);
       startNavHealth({ report: (message) => reportError('js', new Error(message)) });
       f7.on('routeChanged', (/** @type {any} */ to) => noteLog('route', to?.path ?? ''));
+      // iPhone and iPad (task 2026-12-05-516): white status bar icons over the blue band.
+      if (Capacitor.getPlatform() === 'ios') {
+        followStatusBar({
+          setLight: (light) => BenthicCore.statusBarStyle({ light }).catch((e) => console.error('Status bar', e)),
+          on: (event, listener) => f7.on(event, listener),
+        });
+      }
     });
     enableBackButton();
     // High contrast when the system asks for more contrast (task 2026-11-14-149).
@@ -556,8 +599,17 @@
     // The list and settings of the removed offline maps (the files themselves are deleted by the plugin at start).
     deviceStore.removeItem('bc.offlineMaps');
     deviceStore.removeItem('bc.offlineMapsSettings');
-    // Several logbooks (task 2026-11-15-173): new, open, close and save a copy, from the keyboard and the Mac's menu bar.
-    return enableLogbookCommands();
+    // The logbook's commands (new, rename, close), from the keyboard and the Mac's menu bar.
+    const stopCommands = enableLogbookCommands();
+    if (!sideWindow) {
+      void loadTransition();
+      // « Carnet fermé » or, in the release edition, the plan screens: which one depends on whether the logbook was ever opened.
+      if (noLogbook) void refreshRecent();
+    }
+    return () => {
+      stopCommands?.();
+      stopOpenBenthic?.();
+    };
   });
 </script>
 
@@ -573,6 +625,8 @@
        bottom bar; iPhone: the tab bar (task 2026-11-14-127). The account sheet: phones and
        Android tablets (tasks 2026-11-14-120, 126, 127); on iPad a popover from the sidebar (task 2026-11-30-463). The ☰ side menu only remains for a
        window between the phone and tablet layouts that has no rail. -->
+  <!-- The menu bar of Windows and Linux (task 2026-12-14-597); the Mac has the system's. -->
+  {#if desktopApp && !desktopMac}<MenuBar />{/if}
   {#if layout.rail}<NavRail />{:else if !bottomNav()}<NavMenu />{/if}
   {#if layout.desktop}<DesktopAccountSheet />{:else if bottomNav() || layout.rail}<AccountSheet />{/if}
   {#if bottomNav() && navigation.atRoot}<NavigationBar />{/if}
@@ -580,22 +634,33 @@
   {#if layout.desktop}<BackupDialog />{/if}
   <SyncFailureSheet />
   {#if isRelease}<SharedSitesTerms />{/if}
-  <ErrorReportHost />
   <ConflictHost />
   {#if isRelease}<AccountSyncHost />{/if}
   <QrReceived />
   <ValidationConfirm />
   <FileImportProgress />
+  <FileExportProgress />
   <BenthicImportOverlay />
+  <!-- A .benthic file opened from the system: add or replace (task 2026-12-11-572). -->
+  <BenthicOpenDialog />
   {#if showRoute}<RouteBadge />{/if}
   {#if devAccounts}{#await import('./components/DevToolsHost.svelte') then { default: DevToolsHost }}<DevToolsHost />{/await}{/if}
   <Welcome />
   <DemoHost />
-  <!-- Desktop: a window with no logbook shows its start screen. The release edition shows « Pour commencer » (task 2026-11-16-228); the new-logbook dialog opens from the selector and the menu bar (task 2026-11-15-173). -->
-  {#if desktopApp && (noLogbook || activationScreen(false) !== '')}{#if isRelease}<DesktopFirstLaunch />{:else}<DesktopLogbookStart />{/if}{/if}
+  <!-- The « Signaler » tab and dialog (task 2026-12-11-579): in every version, signed in or not (Christian, 11 December 2026). -->
+  <FeedbackHost />
+  <!-- Desktop: with the logbook closed (« Fermer le carnet ») the window shows its start screen. The release edition shows « Pour commencer » (task 2026-11-16-228). -->
+  <!-- Desktop, release edition (Christian, 11 December 2026): until the account's right is read (access.ready, a call to the
+       core), the window shows its plain background, so the last logbook never flashes before « Pour commencer ». -->
+  {#if accessEnforced && !access.ready && !noLogbook}<div class="bc-desktop-start-cover" aria-hidden="true"></div>{/if}
+  <!-- The logbook closed: « Carnet fermé », unless the release edition's activation comes first (no plan, nobody signed in). -->
+  {#if desktopApp && noLogbook && (!isRelease || logbooks.recentLoaded) && !(isRelease && activationScreen(true, doc.on || logbooks.recent.length > 0) !== '')}<DesktopLogbookClosed />{:else if desktopApp && ((isRelease && ((noLogbook && logbooks.recentLoaded) || activationScreen(false) !== '')) || logbooks.transitionPending)}<DesktopFirstLaunch />{/if}
+  {#if desktopApp && logbooks.newDialog && !noLogbook}<DesktopNewLogbook current={getLogbookName() || t('desktopLogbooks.mainName')} dives={logbook.dives.length} initialName={logbooks.newName || t('desktopLogbooks.new.defaultName', { year: new Date().getFullYear() })} onexport={exportBeforeNew} onreplace={replaceWithEmpty} onclose={newDialogClosed} />{/if}
+  {#if desktopApp}<DocumentHost />{/if}
   {#if desktopApp && !sideWindow}<DesktopAccessBanner />{/if}
-  {#if desktopApp && logbooks.dialog}{#await import('./components/DesktopNewLogbook.svelte') then { default: DesktopNewLogbook }}<DesktopNewLogbook onclose={() => (logbooks.dialog = false)} />{/await}{/if}
-  {#if desktopApp && logbooks.renameDialog && logbooks.current}{#await import('./components/RenameLogbook.svelte') then { default: RenameLogbook }}<RenameLogbook initialName={displayName(logbooks.current, t)} onsave={renameLogbook} onclose={() => (logbooks.renameDialog = false)} />{/await}{/if}
+  <!-- « Mise à jour prête » (task 2026-12-08-558): the downloaded packages only, never a store package (desktop/updates.cjs). -->
+  {#if desktopApp && !sideWindow}<DesktopUpdateNotice />{/if}
+  {#if desktopApp && logbooks.renameDialog}{#await import('./components/RenameLogbook.svelte') then { default: RenameLogbook }}<RenameLogbook initialName={getLogbookName() || displayName(logbooks.current ?? { name: '' }, t)} onsave={renameLogbook} note={renameNote} taken={renameRefusal} failure={renameFailure} onclose={() => (logbooks.renameDialog = false)} />{/await}{/if}
   <Views tabs class="safe-areas {layout.rail ? 'bc-tablet' : ''}" style="--f7-page-master-width: {listWidth}px; --bc-no-dive: '{t('tablet.noDive')}'">
     <View id="view-logbook" main tab tabActive url="/" routes={logbookRoutes} masterDetailBreakpoint={masterDetailWidth(layout.split)}>
       <!-- At start, the pane beside the list shows the skeleton of the detail until its first dive opens (navigation.paneOpening). -->
@@ -631,6 +696,13 @@
 
 <style>
   @layer bc.components {
+    .bc-desktop-start-cover {
+      position: fixed;
+      inset: 0;
+      z-index: 6200;
+      background: var(--bc-background);
+    }
+
     /* Tablet: the views leave room for the sidebar or the rail (NavRail.svelte). */
     :global(.views.bc-tablet) {
       /* The rail or sidebar takes the left safe area (camera cut-out in
@@ -645,7 +717,8 @@
       margin-left: 0;
       width: 100%;
     }
-    /* iPad: the Carnet's list 340 pt wide in landscape, 320 in portrait (tablette-carnet, tablette-plongee-lecture-portrait). */
+    /* iPad: the Carnet's list 320 pt wide in portrait (tablette-plongee-lecture-portrait); 340 in landscape on a phone held sideways
+       with the iOS tablet layout; 442 on an iPad in landscape (below, Christian, 15 December 2026; tablette-carnet draws 340). */
     :global(html.bc-ipad .views.bc-tablet #view-logbook) {
       --f7-page-master-width: 340px;
     }
@@ -658,6 +731,18 @@
     @media (orientation: landscape) {
       :global(:where(html:not(.bc-desktop-app) .views.bc-tablet #view-logbook)) {
         --f7-page-master-width: 360px;
+      }
+    }
+    /* Tablets in landscape: the Carnet's list 30 % wider, 468 dp on Android (360 + 30 %) and 442 pt on iPad (340 + 30 %).
+       Christian's decision of 15 December 2026, which wins over the mock-ups on this point (android-tablette-* and
+       tablette-carnet draw the old 360 and 340). Portrait, phones held sideways (html without .bc-tablet-screen), the desktop
+       app and the other sections keep their widths. */
+    @media (orientation: landscape) {
+      :global(html.bc-tablet-screen:not(.bc-ipad) .views.bc-tablet #view-logbook) {
+        --f7-page-master-width: 468px;
+      }
+      :global(html.bc-tablet-screen.bc-ipad .views.bc-tablet #view-logbook) {
+        --f7-page-master-width: 442px;
       }
     }
     /* Réglages: the list as wide as its longest name and summary on one line, measured in French and English (« Voyages ·

@@ -1,8 +1,8 @@
 // The release edition's first launch in the desktop app (task 2026-11-16-228; mock-ups
 // docs/mockups/bureau-premier-lancement-production*.dc.html): the window without a logbook shows « Pour commencer » in
-// the release edition and keeps its start screen in the beta; « cet ordinateur » texts; the drop line and the drop;
+// the release edition and keeps its start screen in the beta; « cet ordinateur » texts; no drop since 12 December 2026 (task 589);
 // iCloud Drive on macOS only; the dives brought are parked while the window reloads on its new logbook and imported
-// after; the cloud sign-in is the main process's. The screens need Framework7 and Electron: their markup and CSS are
+// after; no cloud logbook is made on the desktop since 12 December 2026 (one logbook, one window). The screens need Framework7 and Electron: their markup and CSS are
 // read from the source, the logic runs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,14 +12,10 @@ import { cloudServices, CLOUD_SERVICES } from '../../app/src/lib/release-welcome
 import { forward, back, nextStep } from '../../app/src/lib/first-launch-steps.js';
 import {
   PENDING_IMPORT_KEY,
-  DROP_STEPS,
-  droppedFiles,
   nameFromGitUrl,
   parkPending,
   pendingFromSource,
   runPending,
-  signInFailure,
-  signInTo,
   takePending,
 } from '../../app/src/lib/desktop-first-launch.js';
 
@@ -35,13 +31,15 @@ function memoryStorage() {
 
 // --- Which screen ----------------------------------------------------------------------------------------
 
-test('the release edition shows « Pour commencer » in the window without a logbook; the beta keeps its start screen', () => {
+test('the window without a logbook: « Carnet fermé » after « Fermer le carnet », « Pour commencer » where the release edition asks for it', () => {
   const app = read('App.svelte');
-  assert.match(app, /\{#if desktopApp && \(noLogbook \|\| activationScreen\(false\) !== ''\)\}\{#if isRelease\}<DesktopFirstLaunch \/>\{:else\}<DesktopLogbookStart \/>\{\/if\}\{\/if\}/);
-  // The beta's screen is the one it always was: its own file, still the start screen of task 2026-11-15-173.
-  const start = read('components/DesktopLogbookStart.svelte');
-  assert.match(start, /desktopLogbooks\.start\.empty/);
-  assert.doesNotMatch(start, /FirstLaunchSteps|welcomeSteps/);
+  // One logbook since 12 December 2026 (task 589): the app always opens it; without it, the window shows « Carnet fermé »,
+  // unless the release edition's activation or plan screen stands in front, and the transition screen comes once.
+  // The start screen of a Benthic Bureau buyer has no such list: `doc.on` says the logbook was closed (task 2026-12-14-596).
+  assert.match(app, /\{#if desktopApp && noLogbook && \(!isRelease \|\| logbooks\.recentLoaded\) && !\(isRelease && activationScreen\(true, doc\.on \|\| logbooks\.recent\.length > 0\) !== ''\)\}<DesktopLogbookClosed \/>\{:else if desktopApp && \(\(isRelease && \(\(noLogbook && logbooks\.recentLoaded\) \|\| activationScreen\(false\) !== ''\)\) \|\| logbooks\.transitionPending\)\}<DesktopFirstLaunch \/>\{\/if\}/);
+  // A logbook never opened (the release edition's plan screens) is told from a closed one by the list the main process keeps.
+  assert.match(app, /if \(noLogbook\) void refreshRecent\(\);/);
+  assert.doesNotMatch(app, /DesktopLogbookStart/);
   assert.doesNotMatch(read('pages/WelcomeEntry.svelte'), /Desktop/);
 });
 
@@ -90,13 +88,11 @@ test('« cet ordinateur »: the texts that name the device have a desktop varian
       deviceTitleDesktop: 'Seulement sur cet ordinateur',
       gitTokenHelpDesktop: 'Le jeton reste sur cet ordinateur.',
       deviceHelpDesktop: 'Aucun compte requis. Vous ne pourrez l’ouvrir que sur cet ordinateur.',
-      dropLine: 'Vous pouvez aussi déposer un fichier carnet sur cette fenêtre.',
     },
     en: {
       deviceTitleDesktop: 'Only on this computer',
       gitTokenHelpDesktop: 'The token stays on this computer.',
       deviceHelpDesktop: 'No account needed. You will only be able to open it on this computer.',
-      dropLine: 'You can also drop a logbook file on this window.',
     },
   };
   for (const lang of ['fr', 'en']) {
@@ -105,6 +101,7 @@ test('« cet ordinateur »: the texts that name the device have a desktop varian
     assert.match(steps.webdavHelpDesktop, /computer|ordinateur/);
     for (const key of ['deviceTitleDesktop', 'deviceHelpDesktop', 'gitTokenHelpDesktop', 'webdavHelpDesktop']) assert.doesNotMatch(steps[key], /tablette|tablet|téléphone|phone/i);
     assert.equal(steps.icloud, 'iCloud Drive');
+    assert.equal(steps.dropLine, undefined, `${lang} dropLine is gone: a drop does nothing`);
   }
   assert.ok(langs.fr.welcomeSteps.webdavHelpDesktop.endsWith('Il reste sur cet ordinateur.'));
   const steps = read('components/FirstLaunchSteps.svelte');
@@ -123,38 +120,14 @@ test('the sign-in hint reads on two lines, centred, on the desktop too (task 230
   assert.match(steps, /\.bc-first-launch--desktop \{[\s\S]*?(?:\.bc-first-launch--action\.|&\.)bc-first-launch--action-centre \{\s+align-self: center;/);
 });
 
-// --- The drop --------------------------------------------------------------------------------------------
+// --- No drop -------------------------------------------------------------------------------------------
 
-test('the drop line sits under the choices of « Pour commencer » and « Importer un carnet », in the desktop app only', () => {
+test('a file dropped on the first launch does nothing (task 2026-12-12-589): files come in through « Un fichier » only', () => {
   const steps = read('components/FirstLaunchSteps.svelte');
-  assert.match(steps, /\{#snippet dropLine\(\)\}\s*\{#if desktopApp\}\s*<p class="bc-first-launch--drop">\{t\('welcomeSteps\.dropLine'\)\}<\/p>/);
-  // Right after the text buttons of the first step, after the compact choices of the recents screen (task 241) and after
-  // the rows of the import step, and nowhere else.
-  assert.equal((steps.match(/\{@render dropLine\(\)\}/g) ?? []).length, 3);
-  assert.match(steps, /go\('discover'\)\}>\{t\('welcomeSteps\.discoverPlus'\)\}<\/button>\s*<\/div>\s*\{@render dropLine\(\)\}/);
-  assert.match(steps, /go\('divelogs'\)\} \/>\s*<\/nav>\s*\{@render dropLine\(\)\}/);
-  assert.deepEqual([...DROP_STEPS], ['start', 'import']);
-});
-
-test('dropping a file starts the import with it, as « Un fichier » does; from the first screen it goes through « Importer un carnet »', () => {
-  const steps = read('components/FirstLaunchSteps.svelte');
-  assert.match(steps, /if \(currentStep\(\) === 'start'\) go\('import'\);\s*void bring\(files\);/);
-  // « Un fichier » and the drop share the one reading of the files.
+  assert.doesNotMatch(steps, /dropLine|dataTransfer|bc-first-launch--drop|bc-first-launch--dragging/);
   assert.match(steps, /async function fileChosen\(\) \{[\s\S]*?await bring\(files\);/);
   assert.match(steps, /async function bring\(files\) \{[\s\S]*?readImportFile\(file,/);
-  // Only on the steps that take it; a drop anywhere is kept from opening the file in the window.
-  assert.match(steps, /const takes = \(\) => DROP_STEPS\.includes\(currentStep\(\)\) && !busy;/);
-  assert.match(steps, /const drop = \(e\) => \{[\s\S]*?e\.preventDefault\(\);[\s\S]*?if \(!files\.length \|\| !takes\(\)\) return;/);
-  // The drop line is a global rule since task 483 (components/DesktopActivation.svelte draws it too).
-  assert.match(steps, /\.bc-first-launch--dragging :global\(\.bc-first-launch--drop\)/);
-});
-
-test('a drop carries files or it is not ours: text and links are left alone', () => {
-  const a = new File(['<divelog/>'], 'a.ssrf');
-  assert.deepEqual(droppedFiles({ types: ['Files'], files: [a] }), [a]);
-  assert.deepEqual(droppedFiles({ types: ['text/plain'], files: [] }), []);
-  assert.deepEqual(droppedFiles({ types: ['Files'], files: [] }), []);
-  assert.deepEqual(droppedFiles(null), []);
+  assert.doesNotMatch(read('components/DesktopActivation.svelte'), /dropLine|bc-first-launch--drop/);
 });
 
 // --- iCloud Drive ----------------------------------------------------------------------------------------
@@ -180,7 +153,7 @@ test('iCloud Drive has no sign-in screen: the choice goes straight to the connec
   assert.match(steps, /go\(key === 'webdav' \? 'webdav' : key === 'icloud' \? 'icloud' : 'service'\)/);
   // The Mac’s own account: no « Changer de compte »; creating in iCloud Drive says the cloud is coming (stubbed).
   assert.match(steps, /\{#if service\.key !== 'icloud'\}\s*<button[^>]*>\{t\('welcomeSteps\.changeAccount'\)\}/);
-  assert.match(steps, /if \(!windowTakes \|\| service\.key === 'icloud'\) return cloud\(\);/);
+  assert.match(steps, /function createCloud\(\) \{\s*return cloud\(\);\s*\}/);
   assert.match(steps, /flow\.account = t\(iphone \? 'welcomeSteps\.icloudAccountIphone' : 'welcomeSteps\.icloudAccountDesktop'\)/);
 });
 
@@ -261,10 +234,9 @@ test('a failed import still deletes the staged files; a parked record that is no
 test('the window without a logbook creates through the main process; the rest runs once the new logbook has loaded', () => {
   const steps = read('components/FirstLaunchSteps.svelte');
   assert.match(steps, /const windowTakes = desktopApp && noLogbook;/);
-  // « Seulement sur cet ordinateur », the cloud, WebDAV and git all go through one call, with the dives parked first.
+  // « Seulement sur cet ordinateur » and git go through one call, with the dives parked first; no cloud logbook (12 December 2026).
   assert.match(steps, /createInWindow\(\{ where: 'computer' \}\)/);
-  assert.match(steps, /createInWindow\(\{ where: 'cloud', provider: flow\.service \}\)/);
-  assert.match(steps, /createInWindow\(\{ where: 'cloud', provider: 'webdav'/);
+  assert.doesNotMatch(steps, /where: 'cloud'/);
   assert.match(steps, /createInWindow\(\{ where: 'git', \.\.\.access \}/);
   assert.match(steps, /parkPending\(sessionStorage, pending\);[\s\S]*?bridge\(\)\.logbooks\.create\(/);
   // Elsewhere (the first start of the logbook of this computer) nothing changes.
@@ -276,35 +248,15 @@ test('the window without a logbook creates through the main process; the rest ru
 
 // --- The cloud -------------------------------------------------------------------------------------------
 
-test('the sign-in is the desktop’s own in the window without a logbook, on the path that creates a logbook', () => {
+test('no cloud sign-in on the desktop: « Se connecter » and « Créer le carnet » say the cloud is coming', () => {
   const steps = read('components/FirstLaunchSteps.svelte');
-  assert.match(steps, /const realCloud = \$derived\(windowTakes && \(step === 'cloudConnect' \|\| step === 'cloudConnected'\)\)/);
-  assert.match(steps, /signInTo\(bridge\(\)\.logbooks, provider, another\)/);
-  assert.match(steps, /cloudCancelSignIn\(\{ provider: flow\.service \}\)/);
-  assert.match(steps, /cloudReopenSignIn\(\{ provider: flow\.service \}\)/);
-  // « Retour » and « Annuler » give the sign-in up, and the answer of a sign-in given up is dropped.
+  assert.doesNotMatch(steps, /realCloud|signInTo|cloudSignIn|cloudCancelSignIn|cloudReopenSignIn/);
+  assert.match(steps, /function signIn\(\) \{\s*if \(!CLOUD_CONNECTION_AVAILABLE\) return cloud\(\);/);
+  // « Retour » and « Annuler » still give a waiting sign-in up.
   assert.match(steps, /function back\(\) \{\s*abandonSignIn\(\);\s*(if \(desktopOffer && flow\.fromPlanSheet[^\n]*\n\s*)?(if \(leavesFirstLaunch\([^)]*\)\) leave\(\);\s*else )?goBack\(\);/);
-  assert.match(steps, /if \(run !== signInRun\) return;/);
   // Opening a logbook of the account is not built: the list of the account’s logbooks keeps its « coming » message.
   assert.match(steps, /function seeLogbooks\(\) \{[\s\S]*?cloud\(\);/);
-});
-
-test('the outcomes of a sign-in', () => {
-  assert.equal(signInFailure({ code: 'SIGN_IN_CANCELLED' }), 'cancelled');
-  assert.equal(signInFailure({ code: 'NOT_AVAILABLE' }), 'unavailable');
-  for (const code of ['SIGN_IN_DENIED', 'SIGN_IN_TIMEOUT', 'STATE_MISMATCH', 'PORT_BUSY', 'NETWORK']) assert.equal(signInFailure({ code }), 'refused', code);
-});
-
-test('a service already signed in answers without opening a page', async () => {
-  const calls = [];
-  const logbooks = {
-    cloudStatus: async () => [{ provider: 'dropbox', available: true, connected: true, account: 'a@b.c' }],
-    cloudSignIn: async (o) => (calls.push(o), { provider: o.provider, connected: true, account: 'new@b.c' }),
-  };
-  assert.equal((await signInTo(logbooks, 'dropbox')).account, 'a@b.c');
-  assert.deepEqual(calls, []);
-  assert.equal((await signInTo(logbooks, 'dropbox', true)).account, 'new@b.c');
-  assert.deepEqual(calls, [{ provider: 'dropbox', switchAccount: true }]);
+  assert.match(steps, /<FirstLaunchWebdav create oncoming=\{cloud\} \/>/);
 });
 
 test('a logbook opened from a git address is named after the repository', () => {
@@ -313,7 +265,7 @@ test('a logbook opened from a git address is named after the repository', () => 
   assert.equal(nameFromGitUrl('not an address', 'Mon carnet'), 'Mon carnet');
 });
 
-test('the git and WebDAV forms hand the creation to the window, and tell what it throws like the tablet does', () => {
+test('the git form hands the creation to the window; the WebDAV form keeps its hooks, and tells what it throws like the tablet does', () => {
   const git = read('components/FirstLaunchGit.svelte');
   assert.match(git, /if \(onconnect\) \{\s*await onconnect\(\{ url: address, username, branch: branch\.trim\(\), token: token\.trim\(\) \}\);/);
   // The tablet’s path is the one it was.

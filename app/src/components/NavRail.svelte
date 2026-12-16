@@ -52,7 +52,7 @@
       aria-current={(ios ? current : navigation.section) === section ? 'page' : undefined}
       onclick={(e) => choose(e, () => chooseSection(section))}
     >
-      <span class="bc-nav-rail--icon">
+      <span class="bc-nav-rail--icon bc-press-indicator">
         <NavIcon {section} thin={ios} active={navigation.section === section} />
         {#if section === 'profile' && !ios}<NavBadge />{/if}
       </span>
@@ -67,11 +67,11 @@
   {#if !desktopSample}<AccountAvatar rail />{/if}{:else}
   <NavRailAccount />
   <a href="#settings" class="bc-nav-rail--item" aria-current={current === 'settings' ? 'page' : undefined} onclick={(e) => choose(e, openSettings)}>
-    <span class="bc-nav-rail--icon"><NavIcon section="settings" thin /></span>
+    <span class="bc-nav-rail--icon bc-press-indicator"><NavIcon section="settings" thin /></span>
     <span class="bc-nav-rail--label">{t('settings.title')}</span>
   </a>
   <a href="#about" class="bc-nav-rail--item" aria-current={current === 'about' ? 'page' : undefined} onclick={(e) => choose(e, openAbout)}>
-    <span class="bc-nav-rail--icon"><NavIcon section="about" thin /></span>
+    <span class="bc-nav-rail--icon bc-press-indicator"><NavIcon section="about" thin /></span>
     <span class="bc-nav-rail--label">{t('about.title')}</span>
   </a>
   {/if}
@@ -111,10 +111,11 @@
         flex-shrink: 0;
       }
 
-      /* A low window (the desktop app's smallest is 560 dp, less its title bar): closer items keep the account button in view. */
+      /* A low window (the desktop app's smallest is 560 dp, less its title bar): closer items keep the account button in view.
+         On the Mac the window's buttons keep their room above the first item. */
       @media (max-height: 520px) {
         gap: 4px;
-        padding-top: calc(var(--f7-safe-area-top) + 12px);
+        padding-top: max(calc(var(--f7-safe-area-top) + 12px), var(--bc-window-buttons-height));
       }
     }
 

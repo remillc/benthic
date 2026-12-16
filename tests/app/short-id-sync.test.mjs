@@ -15,6 +15,7 @@ import { isOldIdPath } from '../../app/src/lib/short-id-migration.js';
 import { isShortId, isUuid, shortFromUuid, deriveId } from '../../app/src/lib/short-id.js';
 import { sortedJson } from '../../app/src/lib/file-store.js';
 import { FakeBgit, FakeRemote } from './git-history-core.mjs';
+import { fixedKeeper } from './key-keeper.mjs';
 
 let tick = Date.UTC(2026, 10, 24, 8, 0, 0);
 const now = () => new Date((tick += 1000));
@@ -24,7 +25,7 @@ const keyOf = (byte) => toBase64(new Uint8Array(32).fill(byte));
 function device(remote, name) {
   const core = new FakeBgit({ remote, name });
   const store = createFileStore(memoryBackend());
-  const box = createSecretBox({ read: async () => keyOf(7), write: async () => { throw new Error('unexpected key write'); }, hadKey: async () => false });
+  const box = createSecretBox(fixedKeeper(keyOf(7)));
   const inventory = createInventory(store, { now });
   const profile = createProfile(store, box, { now });
   const sync = createAccountSync({ core, store, box, now });

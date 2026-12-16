@@ -28,6 +28,7 @@ const sources = {
   entry: read('pages/WelcomeEntry.svelte'),
   logbook: read('pages/Logbook.svelte'),
   logic: read('lib/release-welcome.js'),
+  replace: read('lib/replace-logbook.js'),
   summary: read('lib/import-summary.js'),
   state: read('lib/first-launch.svelte.js'),
 };
@@ -151,7 +152,7 @@ test('logbook name → file name: the extension, the characters a file name cann
   assert.equal(logbookFileName('???'), '');
   assert.equal(logbookFileName('. .'), '');
   assert.equal(sanitiseLogbookName('x'.repeat(300)).length, 100);
-  // A file of that name already exists in the OpenDives folder: « (2) », then « (3) »; case is ignored.
+  // A file of that name already exists in the Benthic folder: « (2) », then « (3) »; case is ignored.
   assert.equal(logbookFileName('Mon carnet', ['Mon carnet.ssrf']), 'Mon carnet (2).ssrf');
   assert.equal(logbookFileName('Mon carnet', ['Mon carnet.ssrf', 'Mon carnet (2).ssrf']), 'Mon carnet (3).ssrf');
   assert.equal(logbookFileName('mon CARNET', ['Mon carnet.ssrf']), 'mon CARNET (2).ssrf');
@@ -189,8 +190,10 @@ const KEPT_FOR_WHERE = ['createHelp', 'openHelp', 'importHelp', 'deviceTitleDesk
 
 test('every text of the release screens is in fr and en, none is unused', () => {
   const keys = new Set();
-  for (const src of [sources.page, sources.steps, sources.git, sources.divelogs, sources.webdav, sources.profile, sources.logic, sources.summary, sources.logbook, sources.state, read('components/BenthicPlusChip.svelte'), read('components/BrandLockup.svelte')]) {
+  for (const src of [sources.page, sources.steps, sources.git, sources.divelogs, sources.webdav, sources.profile, sources.logic, sources.replace, sources.summary, sources.logbook, sources.state, read('components/BenthicPlusChip.svelte'), read('components/BrandLockup.svelte')]) {
     for (const m of src.matchAll(/'(welcome(?:Release|Steps)\.\w+)'/g)) keys.add(m[1]);
+    // A group of texts (« Remplacer le carnet ? », task 2026-12-07-535) is read as welcomeSteps.menuReplace.<text>.
+    for (const m of src.matchAll(/['`](welcome(?:Release|Steps)\.\w+)\./g)) keys.add(m[1]);
     // A text that names the device has a phone variant, chosen by layout.phone (lib/first-launch-phone.js).
     // The desktop app's variant (« cet ordinateur », task 2026-11-16-228) and the iPhone's (task 2026-11-16-261);
     // `iphoneKey` is a text that differs only on an iPhone.
@@ -299,8 +302,9 @@ test('a file or a divelogs.de download goes into the new device logbook with the
   await createDeviceLogbook(again.deps, async () => 1);
   assert.ok(!again.calls.some((c) => c[0] === 'remove'), 'an existing device logbook keeps its dives');
   assert.match(sources.steps, /importFile\(source\.file\)/);
-  // A resumable divelogs.de download is several files (task 224): each is read back, imported and discarded.
-  assert.match(sources.steps, /for \(const path of source\.paths \?\? \[source\.path\]\)[\s\S]*downloadedFile\(path/);
+  // A divelogs.de download is several files (one per batch of ids): one import line that counts them, each file imported
+  // where it is (the core deletes it), and one save after the last (16 December 2026: one line and one save a file before).
+  assert.match(sources.steps, /importProgress\.session\(\['import', 'save'\], 'divelogs\.dld'[\s\S]*?addDownloadToLogbook\([\s\S]*?source,[\s\S]*?\(done, total\) => importProgress\.report\(done, total\)[\s\S]*?finally \{\s*importProgress\.phase\('save'\);\s*await importer\.finish\(\);/);
 });
 
 test('the picked file is read first without touching anything; no dive, or unreadable, leaves first launch as it was', async () => {
@@ -375,8 +379,8 @@ test('git: create needs an empty repository, open a repository with a logbook; b
   assert.match(sources.steps, /<FirstLaunchGit create=\{false\}/);
 });
 
-test('the name is kept as the logbook’s label on the device through the device store', () => {
-  assert.match(sources.steps, /deviceStore\.setItem\('bc.logbookName'/);
+test('the name is kept as the logbook’s label on the device through the device store (setLogbookName, which also follows the account)', () => {
+  assert.match(sources.steps, /setLogbookName\(/);
   assert.doesNotMatch(sources.steps, /localStorage/);
 });
 
@@ -393,7 +397,7 @@ test('the profile is drawn to the size it is given and keeps its shape', () => {
 });
 
 test('the left panel is kept and plays its line only when the page opens, not on each step', () => {
-  assert.match(sources.page, /<ReleaseProfile \/>/);
+  assert.match(sources.page, /<ReleaseProfile chips \/>/);
   assert.match(sources.page, /<FirstLaunchSteps \{f7router\}[^>]*\/>/);
   // The panel is outside the stepped column: its content does not change with the step. Only its height does, in
   // portrait (540 dp from the second step on, task 224).
@@ -435,21 +439,25 @@ test('every action has the hand pointer and a hover state; no colour is written 
 });
 
 test('every step shows the help link « Une question ? À propos et contact » (task 219)', () => {
-  assert.match(sources.steps, /<WelcomeHelpLink \/>/);
-  assert.doesNotMatch(sources.steps, /\{#if[^}]*\}\s*<WelcomeHelpLink/);
+  // Every step but « Tout ce qui est inclus » on a tablet, whose whole column scrolls (task 2026-12-07-533, android-tablette-btplus-complet-paysage).
+  assert.match(sources.steps, /\{#if !tabletPlusAll\}<WelcomeHelpLink \/>\{\/if\}/);
+  assert.match(sources.steps, /const tabletPlusAll = \$derived\(step === 'benthicPlusAll' && !layout\.narrow && !desktopApp\);/);
+  assert.equal(sources.steps.match(/<WelcomeHelpLink/g).length, 1);
 });
 
 test('the tablet empty logbook: the dive computer button and the three ways, over the empty detail pane (task 220)', () => {
   assert.match(sources.empty, /name="diveComputer"/);
   assert.match(sources.empty, /logbook\.emptyDownload/);
   assert.doesNotMatch(sources.empty, /class="[^"]*bubble/);
-  assert.match(sources.empty, /width: min\(520px, 100%\)/);
+  // 520 dp of content (android-tablette-carnet-vide-paysage) inside 24 dp of padding on each side (task 2026-12-07-546).
+  assert.match(sources.empty, /box-sizing: border-box;\s*width: min\(568px, 100%\);\s*padding: 24px;/);
   assert.match(sources.logbook, /<ReleaseEmptyLogbook/);
   for (const lang of ['fr', 'en']) assert.ok(langs[lang].logbook.emptyDownload);
 });
 
 test('a new device logbook loses the sample’s sites with its dives: no « site sans plongée » in an empty logbook', () => {
-  assert.equal([...sources.steps.matchAll(/remove: removeSample,/g)].length, 2);
+  // Three new-logbook paths: the empty one, the import of a .benthic and the import of a dive file (task 609).
+  assert.equal([...sources.steps.matchAll(/remove: removeSample,/g)].length, 3);
   const lib = read('lib/logbook.svelte.js');
   const fn = lib.slice(lib.indexOf('export async function removeSample('), lib.indexOf('\n}\n', lib.indexOf('export async function removeSample(')));
   assert.match(fn, /await deleteDives\(ids\)[\s\S]*siteQuery\(\{ kind: 'list' \}\)[\s\S]*filter\(\(s\) => !s\.dives\)[\s\S]*siteAction\(\{ action: 'delete', uuids: unused \}\)/);

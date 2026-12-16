@@ -55,6 +55,9 @@
     --bc-safe-left: env(safe-area-inset-left, 0px);
     /* The width the tablet's navigation takes beside the views: the rail; none on iPad, whose sidebar is folded (task 2026-12-01-470). */
     --bc-rail-room: var(--bc-nav-width, 96px);
+    /* The room the window's buttons take at the top left of the app: only in the Mac's main window (below). */
+    --bc-window-buttons-width: 0px;
+    --bc-window-buttons-height: 0px;
     --f7-safe-area-top: var(--bc-safe-top);
     --f7-safe-area-bottom: var(--bc-safe-bottom);
   }
@@ -159,8 +162,53 @@
     --bc-ios-alert-pressed: rgb(0 0 0 / 0.08);
     /* The dim behind every iOS alert (task 2026-12-02-479): black at 20 %, in both themes. */
     --bc-ios-alert-scrim: rgb(0 0 0 / 0.2);
+    /* The account sheets' « Synchronisation en pause » line (pending container; task 2026-12-06-520). */
+    --bc-ios-destructive: #D70015;
+    --bc-pending-container: #FBE7D3;
+    /* « Cet appareil contient déjà des données » (task 2026-12-10-569; compte-autre-*). iPhone and iPad: the grouped sheet, its
+       lines, the chevron, the grabber, the note (#5C3300 on #FFF4E5: 11:1). Android, tablet, desktop: the note (#3D2100 on
+       #FFE9CC: 14:1), its icon, the ink of the tonal first choice, the outline of the destructive second one. Both: the red of the
+       destructive choice (#B3261E on white: 6.5:1). */
+    --bc-other-data-ios-sheet: #F2F2F7;
+    --bc-other-data-ios-line: #C8C7CC;
+    --bc-other-data-ios-chevron: #C4C4C7;
+    --bc-other-data-ios-grabber: #C7C7CC;
+    --bc-other-data-ios-scrim: rgb(0 0 0 / 0.25);
+    --bc-other-data-ios-note: #FFF4E5;
+    --bc-other-data-ios-note-text: #5C3300;
+    --bc-other-data-ios-note-icon: #8A4B00;
+    --bc-other-data-note: #FFE9CC;
+    --bc-other-data-note-text: #3D2100;
+    --bc-other-data-note-icon: #6B3A00;
+    --bc-other-data-grabber: #75787C;
+    --bc-other-data-add-ink: #0B2E52;
+    /* Opening a .benthic file (task 2026-12-11-572; *-ouvrir-benthic-*): the file card and the info note (#1F3A5C on #E3ECF6:
+       10:1), the icon tile of a row (idle, and the red one of « Remplacer »), the red of « Remplacer » (#B3261E on white: 6.5:1),
+       a greyed row, the progress marks (a done step, the spinner's track, a waiting ring and its text), the bar, the drop zone. */
+    --bc-open-benthic-card: #E3ECF6;
+    --bc-open-benthic-note-ink: #1F3A5C;
+    --bc-open-benthic-tile-idle: #ECEAE4;
+    --bc-open-benthic-danger-tile: #F6DEDC;
+    --bc-open-benthic-danger: #B3261E;
+    --bc-on-open-benthic-danger: #FFFFFF;
+    --bc-open-benthic-disabled: #9A9995;
+    --bc-open-benthic-divider: #ECECEA;
+    --bc-open-benthic-done: #2E7D4F;
+    --bc-open-benthic-spin-track: #C9D6E5;
+    --bc-open-benthic-waiting: #C4C3BF;
+    --bc-open-benthic-waiting-text: #77766F;
+    --bc-open-benthic-bar-track: #DCE5EF;
+    --bc-open-benthic-filled: #114477;
+    --bc-on-open-benthic-filled: #FFFFFF;
+    --bc-open-benthic-logo: #114477;
+    --bc-on-open-benthic-logo: #FFFFFF;
+    --bc-open-benthic-drop: rgb(212 226 242 / 0.55);
     /* The flat navigation bar of the iPhone Réglages subpages (ios-reglages-*): its background; the line under it is --bc-separator. */
     --bc-ios-bar: #F9F9F7;
+    /* The red of a destructive iOS row (ios-reglages-avance, « Réinitialiser tous les réglages »; task 2026-12-06-528). */
+    --bc-ios-destructive: #D70015;
+    /* The knob of an Android switch when off, as every Android mock-up draws it (task 2026-12-06-528). */
+    --bc-switch-off-knob: #75787C;
     --bc-on-secondary-container: #0B2440;
     /* The « Alpha » badge of the first launch (tasks 2026-11-16-225 and 229). */
     --bc-alpha-badge: #DCE7F3;
@@ -193,6 +241,13 @@
     --bc-first-row-line: #F0EEE9;
     --bc-first-tile: #E6EEF7;
     --bc-first-tile-warn: #FBEFD9;
+    /* The labels of « Nouveautés » (task 2026-12-14-600), as on the site (site/site.css): new, improved, fixed. */
+    --bc-note-new: #DDF0E2;
+    --bc-on-note-new: #1E6B35;
+    --bc-note-improved: #E3ECF6;
+    --bc-on-note-improved: #114477;
+    --bc-note-fixed: #F4EAD6;
+    --bc-on-note-fixed: #7A5410;
     /* The band about the right to the desktop app (task 2026-11-27-414; bureau-acces-*.dc.html): yellow warning, grey read only. */
     --bc-access-warning: #FFF4D6;
     --bc-site-notice: #FFF3D6;
@@ -231,6 +286,9 @@
     --bc-discover-card-shadow: 0 16px 36px rgb(12 56 102 / 0.32);
     --bc-discover-card-light: rgb(255 255 255 / 0.07);
     --bc-discover-card-pill: rgb(255 255 255 / 0.16);
+    --bc-discover-card-pill-line: rgb(255 255 255 / 0.28);
+    --bc-discover-sign-in-line: #C8C6BF;
+    --bc-discover-on-sign-in: #12406E;
     --bc-discover-on-card: #FFFFFF;
     --bc-discover-on-card-soft: rgb(255 255 255 / 0.85);
     --bc-discover-button: #FFFFFF;
@@ -241,6 +299,14 @@
     --bc-activation-offline-line: #F0D49A;
     --bc-activation-offline-icon: #7A4F01;
     --bc-first-done: #1E6B3A;
+    /* The free version terms (task 2026-12-09-565, *-gratuit-conditions* mock-ups): the accent of the dots, the link and
+       the buttons, the dialog on a tablet, its dividers and scrim. */
+    --bc-free-terms-accent: #114477;
+    --bc-on-free-terms-accent: #FFFFFF;
+    --bc-free-terms-dialog: #FFFFFF;
+    --bc-free-terms-divider: #ECECEA;
+    --bc-free-terms-scrim: rgb(0 0 0 / 0.4);
+    --bc-free-terms-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
     /* The encrypted-data step of a new device (task 2026-12-01-466; *-chiffre-* and tablette-protege-* mock-ups): the badges
        (pale blue shield and phone, pale green check, pale amber padlock), the texts in the system greys, « Effacer et repartir » red. */
     --bc-encrypted-badge: var(--bc-secondary-container);
@@ -321,6 +387,11 @@
     --bc-menu-danger: #B71C1C;
     /* Desktop table (task 2026-11-15-193): a buddy's initial badge, the trip band. */
     --bc-table-divider: #E3E1DC;
+    /* The title bar of Windows and Linux with its menus (task 2026-12-14-601): the bar, an open menu, its edge, the keys of an item. */
+    --bc-title-bar: #ECEAE4;
+    --bc-menu-panel: #FBFAF7;
+    --bc-menu-panel-edge: rgb(0 0 0 / 0.08);
+    --bc-menu-keys: #6A6D71;
     --bc-scrollbar-thumb: #B8B6AF;
     /* Desktop first launch (task 2026-11-16-246): the thin divider between the help link and the language button. */
     --bc-language-divider: #C8C6BF;
@@ -408,6 +479,23 @@
     --bc-on-pairing-disabled: #8F8D86;
     --bc-pairing-disc: #D4E2F2;
     --bc-on-pairing-disc: #114477;
+    /* The desktop's version line in « À propos » (task 2026-12-08-558, bureau-maj-apropos-*): the disc and icon of each state,
+       the spinner's track, the download bar. */
+    --bc-update-current-disc: #DCEFE2;
+    --bc-update-current-icon: #1E6B3A;
+    --bc-update-progress-disc: #E6EEF7;
+    --bc-update-progress-icon: #1F5C99;
+    --bc-update-spinner-track: #C9D7E8;
+    --bc-update-download-icon: #1F5C99;
+    --bc-update-bar-track: #D4E2F2;
+    --bc-update-bar-fill: #1F5C99;
+    --bc-update-ready-disc: #FBE3B2;
+    --bc-update-ready-icon: #9A4400;
+    --bc-update-failed-disc: #FDE2E0;
+    --bc-update-failed-icon: #C62828;
+    /* « À propos » in its card layout (bureau-maj-apropos-a-jour: the desktop dialog, the Android tablet in landscape): the line
+       between two rows of a card. */
+    --bc-about-row-divider: #ECEAE4;
     /* The window without a logbook (task 2026-11-16-242): the filled action of its dialog, the blue of the panel. */
     /* The Bluetooth states of the download (task 2026-11-23-351 and 353): the disc behind the white icon, and the filled button. Fixed, light and dark. */
     --bc-bluetooth-disc: #1F5C99;
@@ -417,9 +505,6 @@
     /* The failed download (task 2026-11-24-378): the pale red disc and its crossed-out Bluetooth icon. Fixed, light and dark. */
     --bc-download-failed-disc: #F9DEDC;
     --bc-on-download-failed-disc: #B3261E;
-    --bc-start-fill: #1F5C99;
-    --bc-on-start-fill: #FFFFFF;
-    --bc-start-hover: rgb(31 33 36 / 0.06);
     /* The heat of « Où je plonge le plus »: blue (least) to red (most), 1 to 6, the lowest density
        fading out through light blue (task 2026-11-14-161). Same in dark mode for now. */
     --bc-heat-fade: #6FC3F0;
@@ -456,10 +541,55 @@
     --bc-release-row-main: #1F5C99;
     --bc-release-row-main-shadow: rgb(12 56 102 / 0.28);
     --bc-release-row-main-hover: #246AAE;
+    /* « Aucun forfait actif », the account button and its menu (task 2026-12-12-587): the red dot and the red notice (8C1D18 on
+       FDECEA: 8:1), the ink of the entries' icons. */
+    --bc-no-plan-dot: #B3261E;
+    --bc-no-plan-dot-ring: #FFFFFF;
+    --bc-no-plan-notice: #FDECEA;
+    --bc-on-no-plan-notice: #8C1D18;
+    --bc-no-plan-tile-icon: #114477;
     --bc-release-tile: #E6EEF7;
     --bc-tile-violet: #EBE3F3;
     /* Gear type tiles (inventory, new piece): green for regulators, beige for suits; blue, purple and grey use the tiles above. */
     --bc-tile-green: #E1F0E4;
+    /* « Voyages » (task 2026-12-06-523): its tile in the profile, the gold stars and « J’y retournerais », the cover's water when
+       there is no photo, its text shadow and the round buttons over it. */
+    --bc-tile-teal: #DDF0EE;
+    --bc-tile-teal-icon: #1D6B63;
+    --bc-trip-return: #1D6B63;
+    /* « J’y retournerais » in editing (task 2026-12-07-530): the toggle on (tonal fill) and off (outline, grey text). */
+    --bc-trip-return-container: #DDF0EE;
+    --bc-trip-return-off-line: #75787C;
+    --bc-trip-return-off-text: #4B4A47;
+    /* A hint inside an empty filled field (TextField `placeholder`). */
+    --bc-field-placeholder: #75787C;
+    /* The profile list on iPad (task 2026-12-07-530, tablette-profil-*): its background and the chosen row, filled. */
+    --bc-ipad-profile-list: #F2F1EC;
+    --bc-ipad-profile-on: #114477;
+    --bc-on-ipad-profile-on: #FFFFFF;
+    --bc-on-ipad-profile-on-2: rgb(255 255 255 / 0.85);
+    --bc-trip-star: #E8B23A;
+    --bc-trip-star-line: #B4790F;
+    --bc-trip-cover: linear-gradient(180deg, #7FD3E0 0%, #0E7C9E 45%, #0A4F6E 100%);
+    --bc-trip-cover-light: radial-gradient(120% 60% at 30% -10%, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 60%);
+    /* A trip without a cover photo (task 2026-12-16-610): pale in the list and the phone's form, deep under the sheet's texts. */
+    --bc-trip-cover-pale: linear-gradient(180deg, #D7E3EA 0%, #A9BFCB 100%);
+    --bc-trip-on-cover-pale: #5C7480;
+    --bc-trip-cover-none: linear-gradient(180deg, #9FB4BF 0%, #4E6672 100%);
+    --bc-trip-on-cover-none: #E3ECF1;
+    --bc-trip-empty-disc: #E6EEF7;
+    --bc-trip-on-empty-disc: #114477;
+    /* The hint of an empty row in the iOS form of « Nouveau voyage » (ios-profil-voyage-nouveau). */
+    --bc-trip-ios-hint: #C4C4C6;
+    --bc-trip-on-cover: #FFFFFF;
+    --bc-trip-cover-button: rgb(0 0 0 / 0.28);
+    --bc-trip-chip-line: #C9C8C3;
+    --bc-trip-doc: #ECEAE5;
+    --bc-trip-doc-page: #FFFFFF;
+    --bc-trip-doc-pdf: #B3261E;
+    --bc-trip-doc-image: #1D6B63;
+    --bc-trip-route: #1A3D63;
+    --bc-trip-line: #ECECEA;
     --bc-tile-beige: #F5E8D3;
     --bc-release-tile-icon: #1F5C99;
     /* The link « Voir les formats acceptés » (task 223) and the extension chips of its dialog. */
@@ -487,11 +617,29 @@
     /* Benthic+ (task 2026-11-17-265): the hero's gradient, the soft colour of each benefit card with its icon, the price card. */
     --bc-plus-hero: radial-gradient(140% 100% at 38% -20%, #A9C4E2 0%, #7199C2 22%, #3F70A3 42%, #1F5C99 62%, #0C3866 100%);
     --bc-plus-blue: #DCE8F5;
-    --bc-plus-blue-icon: #1F5C99;
+    /* #114477, the secondary ocean-night blue, as the Benthic+ boards draw their blue tiles (task 2026-12-06-518). */
+    --bc-plus-blue-icon: #114477;
     --bc-plus-green: #DDEFE4;
     --bc-plus-green-icon: #1E6B3A;
     --bc-plus-amber: #F4E6D2;
     --bc-plus-amber-icon: #8A4B0F;
+    /* The logbook cards after a sign-in (inbox task 2026-12-15-603; *-serveur-conserver*, *-serveur-deux-carnets*): the tile of the
+       cloud or phone (deeper on the card picked), the amber box (« … est retiré de l’app. ») and the grey one (« … Sauvegarde et
+       restauration »), the line over « Exporter ce carnet » (blue-grey on the card picked), « Dernière modification … », and the
+       outline of « Ne pas conserver ». */
+    --bc-two-logbooks-tile: #E6EEF7;
+    --bc-two-logbooks-tile-picked: #D4E2F2;
+    --bc-two-logbooks-tile-icon: #114477;
+    --bc-two-logbooks-warn: #FBF0DA;
+    --bc-two-logbooks-warn-text: #5C3D00;
+    --bc-two-logbooks-warn-icon: #8A5A00;
+    --bc-two-logbooks-note: #EFEEEA;
+    --bc-two-logbooks-note-text: #3A3936;
+    --bc-two-logbooks-note-icon: #4B4A47;
+    --bc-two-logbooks-foot-line: #ECEAE4;
+    --bc-two-logbooks-foot-line-picked: #C9D7E8;
+    --bc-two-logbooks-changed: #6B6A66;
+    --bc-two-logbooks-outline: #8F8D86;
     /* Certification cards (task 2026-11-24-381): the diagonal gradient of each agency tone, light to deep; the same in light and dark. */
     --bc-cert-blue-from: #1A5A99;
     --bc-cert-blue-to: #0B2A4A;
@@ -507,6 +655,9 @@
     --bc-plus-violet-icon: #5B3A8A;
     --bc-maintenance: #F6E3E0;
     --bc-maintenance-icon: #8A2A1F;
+    /* « Voyages » in the Benthic+ offer and list (task 2026-12-06-527): blue-green. */
+    --bc-plus-teal: #DDEEF0;
+    --bc-plus-teal-icon: #0F5F6B;
     /* The card reproductions of « Brevets et documents » (task 2026-11-19-309): a card is a dark gradient with white text in both themes. */
     --bc-card-blue: linear-gradient(135deg, #1F5C99, #0C3866);
     --bc-card-green: linear-gradient(135deg, #2E7D4F, #15502F);
@@ -568,8 +719,6 @@
     --bc-on-primary-action: var(--bc-on-action);
     --bc-cursor: var(--bc-action);
     --bc-water-top: #D4E2F2;
-    /* The bubble outlines of the empty logbook illustration, white on the water in both modes. */
-    --bc-bubble: #FFFFFF;
     /* The active item of the bottom navigation bar (task 2026-11-14-120): primary container and primary. */
     --bc-nav-active-container: #D4E2F2;
     --bc-nav-active: #114477;
@@ -663,10 +812,22 @@
     /* Pin on the aerial view of a site. */
     --bc-pin: #1F2124;
     --bc-on-pin: #FFFFFF;
+    /* The desktop detail's round action buttons over the site map (bureau-carnet-profil-droite). */
+    --bc-map-action: rgba(244, 244, 242, 0.85);
     --bc-temperature: var(--bc-tertiary);
     /* Share sheet and sync error screens: decorative icon circle, sand with an ink icon. */
-    --bc-share-circle: #FBE3B2;
-    --bc-share-icon: #1F2124;
+    --bc-share-circle: var(--bc-tertiary-container);
+    --bc-share-icon: var(--bc-tertiary-text);
+    /* The share sheet on a tablet and a desktop (android-tablette-partage-paysage, bureau-partage): the sheet, its white card
+       of rows, the dividers (a warmer one on the desktop), the drag handle. */
+    --bc-share-sheet: var(--bc-background);
+    --bc-share-card: var(--bc-surface);
+    --bc-share-divider: #ECECEA;
+    --bc-share-divider-desktop: #ECEAE4;
+    --bc-share-handle: #79747E;
+    /* The phone's share sheet (partage-android): its own sheet colour and handle. */
+    --bc-share-sheet-phone: #F7F7F5;
+    --bc-share-handle-phone: #75787C;
     --bc-block: var(--bc-surface);
     --bc-on-block: var(--bc-text);
     --bc-trace-block: var(--bc-trace);
@@ -680,9 +841,18 @@
     --bc-date-block: #E6EEF7;
     --bc-on-date-block: var(--bc-secondary);
     --bc-trip-header: #E6EEF7;
+    /* The desktop logbook's trip row, open or folded (task 2026-12-08-564). */
+    --bc-desktop-trip-row: #E6EEF7;
+    /* The line between two dives of the desktop logbook; dark: #2E3033, as the mock-ups (bureau-maj-avis-sombre). */
+    --bc-desktop-dive-divider: var(--bc-table-divider);
+    /* The hint pill under the download's progress ring (task 2026-12-05-515), the date block's pair. */
+    --bc-download-hint: var(--bc-date-block);
+    --bc-on-download-hint: var(--bc-on-date-block);
     --bc-profile-chip: #F0EFEA;
     /* Android side menu (MD3 surface-container-low); iOS uses --bc-surface. */
     --bc-drawer: #F0F0EE;
+    /* The line between two items of a box of the account menu on tablets and desktop (task 2026-12-07-547). */
+    --bc-account-menu-divider: #E3E1DC;
     /* Dialogs (MD3 surface-container-high) and the scrim under them. */
     --bc-dialog: #F0F0EE;
     /* Android ⋮ menus (MD3 surface-container). */
@@ -721,14 +891,60 @@
     --bc-inverse-surface: #2E3033;
     --bc-inverse-on-surface: #F5F4F0;
     --bc-inverse-primary: #8AB4F8;
+    /* The check of « Signalement envoyé » on the snackbar (task 2026-12-11-579, android-feedback-envoye). */
+    --bc-inverse-success: #7FD39A;
+    /* The error icon on the snackbar (« … n’a pas abouti »): 8.5:1 on the snackbar's surface. */
+    --bc-inverse-alarm: #FFB4AB;
+    /* The iOS « Signaler » sheet (tablette-feedback-*): the grouped background, its cells, the segmented control, the lines. */
+    --bc-feedback-ios-sheet: #F2F2F7;
+    --bc-feedback-ios-cell: #FFFFFF;
+    --bc-feedback-ios-track: #E3E3E8;
+    --bc-feedback-ios-thumb: #FFFFFF;
+    --bc-feedback-ios-line: #C6C6C8;
   }
 
   /* Dark mode: system surfaces from Framework7, bright water with an outlined line. */
   html.dark {
     /* First launch of the release edition: the panel keeps its blues; tiles, label, dividers and scrim follow dark mode. */
+    --bc-no-plan-dot: #FF8A80;
+    --bc-no-plan-dot-ring: #1F2124;
+    --bc-no-plan-notice: #4A2420;
+    --bc-on-no-plan-notice: #FFDAD6;
+    --bc-no-plan-tile-icon: #8FB6E6;
     --bc-release-tile: #1E3552;
     --bc-tile-violet: #35294A;
     --bc-tile-green: #21382A;
+    --bc-tile-teal: #1C3A37;
+    --bc-tile-teal-icon: #7FCFC4;
+    --bc-trip-return: #7FCFC4;
+    --bc-trip-return-container: #1C3A37;
+    --bc-trip-return-off-line: #8E9196;
+    --bc-trip-return-off-text: #B5B8BC;
+    --bc-field-placeholder: #8E9196;
+    --bc-ipad-profile-list: #1C1D1F;
+    --bc-ipad-profile-on: #2A5A93;
+    --bc-on-ipad-profile-on: #FFFFFF;
+    --bc-on-ipad-profile-on-2: rgb(255 255 255 / 0.85);
+    --bc-trip-star: #E8B23A;
+    --bc-trip-star-line: #B4790F;
+    --bc-trip-cover: linear-gradient(180deg, #4E9FB0 0%, #0B5E78 45%, #073A52 100%);
+    --bc-trip-cover-light: radial-gradient(120% 60% at 30% -10%, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0) 60%);
+    --bc-trip-cover-pale: linear-gradient(180deg, #4A5A63 0%, #33424A 100%);
+    --bc-trip-on-cover-pale: #B8C8D1;
+    --bc-trip-cover-none: linear-gradient(180deg, #55666F 0%, #2C3A41 100%);
+    --bc-trip-on-cover-none: #D3DEE4;
+    --bc-trip-empty-disc: #22364D;
+    --bc-trip-on-empty-disc: #A9C7EA;
+    --bc-trip-ios-hint: #5A5D62;
+    --bc-trip-on-cover: #FFFFFF;
+    --bc-trip-cover-button: rgb(0 0 0 / 0.36);
+    --bc-trip-chip-line: #5A5D62;
+    --bc-trip-doc: #2A2C30;
+    --bc-trip-doc-page: #3A3D42;
+    --bc-trip-doc-pdf: #F2B8B5;
+    --bc-trip-doc-image: #7FCFC4;
+    --bc-trip-route: #A9C7EC;
+    --bc-trip-line: #303236;
     --bc-tile-beige: #43361F;
     --bc-release-tile-icon: #8FB6E6;
     --bc-release-link: #8FB6E6;
@@ -756,10 +972,25 @@
     --bc-plus-green-icon: #7FCB9C;
     --bc-plus-amber: #43301B;
     --bc-plus-amber-icon: #E8B46E;
+    --bc-two-logbooks-tile: #1E2E44;
+    --bc-two-logbooks-tile-picked: #27405F;
+    --bc-two-logbooks-tile-icon: #A9C4E2;
+    --bc-two-logbooks-warn: #3A2E12;
+    --bc-two-logbooks-warn-text: #F2D9A6;
+    --bc-two-logbooks-warn-icon: #E5B04A;
+    --bc-two-logbooks-note: #2C2D30;
+    --bc-two-logbooks-note-text: #D9DBDE;
+    --bc-two-logbooks-note-icon: #B5B8BC;
+    --bc-two-logbooks-foot-line: #34363A;
+    --bc-two-logbooks-foot-line-picked: #2F4A6B;
+    --bc-two-logbooks-changed: #9A9DA1;
+    --bc-two-logbooks-outline: #6F7277;
     --bc-plus-violet: #33284A;
     --bc-plus-violet-icon: #C2A8EA;
     --bc-maintenance: #4A2723;
     --bc-maintenance-icon: #F0A59B;
+    --bc-plus-teal: #1B3A3E;
+    --bc-plus-teal-icon: #86CBD4;
     --bc-release-hover: rgb(255 255 255 / 0.08);
     --bc-release-row-shadow: rgb(0 0 0 / 0.3);
     --bc-release-row-shadow-hover: rgb(0 0 0 / 0.5);
@@ -784,10 +1015,22 @@
     --bc-on-pairing-disabled: #7A7D82;
     --bc-pairing-disc: #1E3552;
     --bc-on-pairing-disc: #BFD6F0;
-    /* The window without a logbook (task 2026-11-16-242). */
-    --bc-start-fill: #7FB0E6;
-    --bc-on-start-fill: #0C2A4A;
-    --bc-start-hover: rgb(255 255 255 / 0.08);
+    /* The desktop's version line (task 2026-12-08-558): downloading and ready as their dark mock-ups; the other states in the same
+       manner (a dark tint of the state's colour, a light icon on it). */
+    --bc-update-current-disc: #1F3A28;
+    --bc-update-current-icon: #8FD3A4;
+    --bc-update-progress-disc: #1E3552;
+    --bc-update-progress-icon: #8FB6E6;
+    --bc-update-spinner-track: #2E4A6B;
+    --bc-update-download-icon: #8FB6E6;
+    --bc-update-bar-track: #1E3552;
+    --bc-update-bar-fill: #8FB6E6;
+    --bc-update-ready-disc: #43301B;
+    --bc-update-ready-icon: #E8B46E;
+    --bc-update-failed-disc: #3F2423;
+    --bc-update-failed-icon: #FF8A80;
+    /* « À propos », card layout: the line between two rows (bureau-maj-apropos-telechargement-sombre). */
+    --bc-about-row-divider: #2E3033;
     --bc-primary: #F4F4F2;
     --bc-on-primary: #1F2124;
     --bc-primary-container: #2E3033;
@@ -803,6 +1046,40 @@
     --bc-ios-alert-line: #545458;
     --bc-ios-alert-pressed: rgb(255 255 255 / 0.1);
     --bc-ios-bar: #1C1D1F;
+    --bc-ios-destructive: #FF6961;
+    --bc-pending-container: #3A2A1C;
+    --bc-other-data-ios-sheet: #000000;
+    --bc-other-data-ios-line: #38383A;
+    --bc-other-data-ios-chevron: #5A5A5E;
+    --bc-other-data-ios-grabber: #545458;
+    --bc-other-data-ios-scrim: rgb(0 0 0 / 0.45);
+    --bc-other-data-ios-note: #3A2A1C;
+    --bc-other-data-ios-note-text: #FFD9B3;
+    --bc-other-data-ios-note-icon: #FFB870;
+    --bc-other-data-note: #3A2A1C;
+    --bc-other-data-note-text: #FFD9B3;
+    --bc-other-data-note-icon: #FFB870;
+    --bc-other-data-grabber: #9A9DA1;
+    --bc-other-data-add-ink: #D4E2F2;
+    --bc-open-benthic-card: #1E3552;
+    --bc-open-benthic-note-ink: #D4E2F2;
+    --bc-open-benthic-tile-idle: #2E3033;
+    --bc-open-benthic-danger-tile: #4A2420;
+    --bc-open-benthic-danger: #FF8A80;
+    --bc-on-open-benthic-danger: #3A0A08;
+    --bc-open-benthic-disabled: #6E6D69;
+    --bc-open-benthic-divider: #2E3033;
+    --bc-open-benthic-done: #6FCF97;
+    --bc-open-benthic-spin-track: #34495E;
+    --bc-open-benthic-waiting: #55565A;
+    --bc-open-benthic-waiting-text: #A3A29D;
+    --bc-open-benthic-bar-track: #26384D;
+    --bc-open-benthic-filled: #8FB6E6;
+    --bc-on-open-benthic-filled: #0B2440;
+    --bc-open-benthic-logo: #114477;
+    --bc-on-open-benthic-logo: #FFFFFF;
+    --bc-open-benthic-drop: rgb(30 53 82 / 0.55);
+    --bc-switch-off-knob: #9A9DA1;
     --bc-on-secondary-container: #D4E2F2;
     --bc-alpha-badge: #1E3552;
     --bc-on-alpha-badge: #D4E2F2;
@@ -833,6 +1110,12 @@
     --bc-first-row-line: #2A2C2F;
     --bc-first-tile: #1E3552;
     --bc-first-tile-warn: #4A3216;
+    --bc-note-new: #1F3D29;
+    --bc-on-note-new: #A3DDB3;
+    --bc-note-improved: #1E3A57;
+    --bc-on-note-improved: #BFD6F0;
+    --bc-note-fixed: #443516;
+    --bc-on-note-fixed: #F0CF8E;
     --bc-access-warning: #3A2E12;
     --bc-site-notice: #3A2E12;
     --bc-access-warning-icon: #E5B04A;
@@ -854,10 +1137,17 @@
     --bc-discover-more: #1E3552;
     --bc-discover-on-more: #BFD6F0;
     --bc-discover-more-check: #8FB6E6;
+    --bc-discover-sign-in-line: #4A4C50;
+    --bc-discover-on-sign-in: #9CC3EE;
     --bc-activation-offline: #3A2E12;
     --bc-activation-offline-line: #5A4520;
     --bc-activation-offline-icon: #E5B04A;
     --bc-first-done: #4FA874;
+    --bc-free-terms-accent: #BFD6F0;
+    --bc-on-free-terms-accent: #0E2A47;
+    --bc-free-terms-dialog: #1C1D1F;
+    --bc-free-terms-divider: #3A3C40;
+    --bc-free-terms-scrim: rgb(0 0 0 / 0.55);
     --bc-encrypted-done-badge: #1D3A2A;
     --bc-encrypted-done-icon: #7FCB9C;
     --bc-encrypted-lost-badge: #43361F;
@@ -913,6 +1203,10 @@
     --bc-desk-stats-tip-hint: #2B66AD;
     --bc-menu-danger: #FF8A80;
     --bc-table-divider: #3A3C40;
+    --bc-title-bar: #2E3033;
+    --bc-menu-panel: #26282B;
+    --bc-menu-panel-edge: rgb(255 255 255 / 0.12);
+    --bc-menu-keys: #A3A6AA;
     --bc-scrollbar-thumb: #5A5C60;
     --bc-trip-band: #26282B;
     --bc-chip-fill: #2A2B2E;
@@ -990,7 +1284,6 @@
     --bc-action: #F4F4F2;
     --bc-on-action: #1F2124;
     --bc-cursor: #F4F4F2;
-    --bc-bubble: #FFFFFF;
     --bc-water-top: #BFD6F0;
     --bc-nav-active-container: #1E3552;
     --bc-nav-active: #8FB6E6;
@@ -1052,9 +1345,17 @@
     --bc-curve-chip-border-width: 0px;
     --bc-pin: #BFD6F0;
     --bc-on-pin: #121314;
+    --bc-map-action: rgba(28, 29, 31, 0.85);
     --bc-temperature: var(--bc-tertiary);
-    --bc-share-circle: #4A3216;
-    --bc-share-icon: #F4F4F2;
+    --bc-share-circle: var(--bc-tertiary-container);
+    --bc-share-icon: var(--bc-tertiary-text);
+    --bc-share-sheet: var(--bc-dialog);
+    --bc-share-card: var(--bc-surface);
+    --bc-share-divider: #2E3033;
+    --bc-share-divider-desktop: #2E3033;
+    --bc-share-handle: #938F99;
+    --bc-share-sheet-phone: var(--bc-dialog);
+    --bc-share-handle-phone: #8E9196;
     --bc-block: var(--bc-surface);
     --bc-tint: var(--bc-surface-2);
     --bc-on-tint: var(--bc-text);
@@ -1066,8 +1367,11 @@
     --bc-date-block: #1B2E45;
     --bc-on-date-block: var(--bc-secondary);
     --bc-trip-header: #1B2E45;
+    --bc-desktop-trip-row: #1E3552;
+    --bc-desktop-dive-divider: #2E3033;
     --bc-profile-chip: #2E3033;
     --bc-drawer: var(--f7-md-surface-1);
+    --bc-account-menu-divider: #3A3C40;
     --bc-dialog: var(--f7-md-surface-3);
     --bc-menu: var(--f7-md-surface-2);
     --bc-menu-divider: var(--f7-md-outline-variant);
@@ -1075,6 +1379,13 @@
     --bc-inverse-surface: #E8E8E5;
     --bc-inverse-on-surface: #1F2124;
     --bc-inverse-primary: #2B66AD;
+    --bc-inverse-success: #1D7A3D;
+    --bc-inverse-alarm: #B3261E;
+    --bc-feedback-ios-sheet: #1C1C1E;
+    --bc-feedback-ios-cell: #2C2C2E;
+    --bc-feedback-ios-track: #3A3A3C;
+    --bc-feedback-ios-thumb: #636366;
+    --bc-feedback-ios-line: #48484A;
   }
 
   /* Tablet width: the band is wider, its light centre higher still. */
@@ -1334,6 +1645,10 @@ html.bc-ipad .bc-band-search.searchbar {
 .ios {
   --bc-title-font: -apple-system, 'SF Pro Display', system-ui, sans-serif;
   --f7-font-family: 'Source Sans 3', -apple-system, system-ui, sans-serif;
+  /* Action sheets (10 December 2026): 18 px instead of Framework7's 20, 16 px from the sides; lib/actions-fit.js makes
+     a sheet smaller still when one of its choices does not fit on one line. */
+  --f7-actions-button-font-size: 18px;
+  --f7-actions-button-padding: 0 16px;
 }
 
 @layer bc.base {
@@ -1987,6 +2302,33 @@ html.bc-ipad .bc-band-search.searchbar {
     }
   }
 
+  /* Pressed state (to-do #342; docs/system-design.md, section 5, « Pressed state »), Android only: an item whose press shows
+     on its indicator rather than on the whole item (the navigation bar's and the rail's pill) gets Material 3's pressed
+     layer there, 10 % of its content colour, while a finger rests on the item. Everything else gets Framework7's ripple
+     (lib/ripple-fix.js). */
+  .md .bc-press-indicator {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: currentColor;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms linear;
+    }
+  }
+  .md :is(:active, .active-state) > .bc-press-indicator::before {
+    opacity: 0.1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .md .bc-press-indicator::before {
+      transition: none;
+    }
+  }
+
   /* Text for screen readers only. */
   .bc-sr-only {
     position: absolute;
@@ -2069,6 +2411,14 @@ html.bc-ipad .bc-band-search.searchbar {
       max-width: 280px;
       background: var(--bc-menu);
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+    }
+
+    /*
+     * A closing popover's backdrop fades out for 400 ms, still visible to touches: the next touch, on ⋮ or anything else,
+     * went to it and was lost. Only an open popover's backdrop takes touches.
+     */
+    .popover-backdrop:not(.backdrop-in) {
+      pointer-events: none;
     }
 
     .bc-menu .list {
@@ -2392,6 +2742,21 @@ html.md {
     }
   }
 
+  /* The alerts of a .benthic file opened (task 2026-12-11-572; ios-ouvrir-benthic-remplacer, -erreur): one button per row, a hairline
+     between them, only the button marked strong in 600 (« OK » of the error; neither of the replace confirmation). */
+  .ios .dialog.bc-open-benthic-alert .dialog-button {
+    font-weight: 400;
+
+    & + .dialog-button {
+      border-left: none;
+      border-top: 0.5px solid var(--bc-ios-alert-line);
+    }
+
+    &.bc-open-benthic-alert--strong {
+      font-weight: 600;
+    }
+  }
+
   .ios .dialog .dialog-input-field {
     margin-top: 14px;
   }
@@ -2577,23 +2942,6 @@ html.md {
   }
 }
 
-/* iPhone (task 289, ios-carnet.dc.html): the large title without a band; the search field is the system's grey one. */
-.ios .searchbar.bc-ios-search {
-  --f7-searchbar-height: 40px;
-  --f7-searchbar-input-height: 36px;
-  --f7-searchbar-input-border-radius: 10px;
-  --f7-searchbar-input-bg-color: var(--bc-surface-container-highest);
-  --f7-searchbar-inner-padding-left: 0px;
-  --f7-searchbar-inner-padding-right: 0px;
-  margin: 0;
-  background: none;
-  box-shadow: none;
-
-  & .searchbar-inner {
-    padding: 0;
-  }
-}
-
 /*
  * The snackbar (ui-foundations, section 8): Framework7's toast, one style for
  * every message of the app (lib/snackbar.js). The same on iOS and Android.
@@ -2627,6 +2975,18 @@ html.md {
       }
     }
 
+    /* « Carnet exporté » on the first launch (inbox task 2026-12-15-603): across the column, 76 dp above the foot (the help link's row
+       under it); in landscape, from 16 dp after the blue panel. */
+    @media (min-width: 768px) {
+      &.bc-snackbar-column {
+        left: var(--bc-snackbar-column-left, 16px);
+        right: 16px;
+        bottom: calc(76px + var(--f7-safe-area-bottom));
+        width: auto;
+        max-width: none;
+      }
+    }
+
     /* The notice « modifié sur deux appareils » (task 2026-11-23-338): centred, 560 dp, on a tablet and the desktop. */
     @media (min-width: 768px) {
       &.bc-snackbar-center {
@@ -2634,6 +2994,13 @@ html.md {
         max-width: none;
         margin: 0 auto;
       }
+    }
+
+    /* The desktop app (to-do #376): every snackbar is centred in the window, the first launch's too. */
+    html.bc-desktop-app & {
+      left: 16px;
+      right: 16px;
+      margin-inline: auto;
     }
 
     /* Three lines for a notice that names an item. */
@@ -2650,6 +3017,34 @@ html.md {
     .toast-content {
       min-height: 48px;
       padding: 8px 8px 8px 16px;
+    }
+
+    /* An icon before the text (task 2026-12-11-579): the check of « Signalement envoyé », the cloud of « Hors réseau ». */
+    .bc-snackbar--icon {
+      flex: none;
+      display: flex;
+      margin-right: 10px;
+
+      svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    }
+
+    .bc-snackbar--icon-check {
+      color: var(--bc-inverse-success);
+    }
+
+    .bc-snackbar--icon-error {
+      color: var(--bc-inverse-alarm);
+    }
+
+    .bc-snackbar--icon + .toast-text {
+      flex: 1;
+      text-align: start;
     }
 
     .toast-text {
@@ -2754,7 +3149,7 @@ html.ios.bc-bottom-nav-on {
    Framework7's white glass capsule (« ‹ Compte »), then the title, bold 17 pt, on the left rather than centred. Framework7
    centres a title with an inline `left`, hence the !important. The edit pages of Réglages too (to-do #309): their back
    button goes through the leave guard (BackLink's `onback`, class bc-back-link--guarded). */
-html.ios.bc-bottom-nav .navbar:not(.navbar-large) .navbar-inner:has(> .left :is(a.link.back, a.bc-back-link--guarded)) {
+html.ios.bc-bottom-nav .navbar:not(.navbar-large):not(.bc-settings-flat-bar) .navbar-inner:has(> .left :is(a.link.back, a.bc-back-link--guarded)) {
   justify-content: flex-start;
 
   & > .title {
@@ -2765,6 +3160,88 @@ html.ios.bc-bottom-nav .navbar:not(.navbar-large) .navbar-inner:has(> .left :is(
 
   & > .right {
     margin-left: auto;
+  }
+}
+
+/* iPhone, the four sections (ios-carnet, ios-sites, ios-stats-tableau, ios-outils; Benthic — Téléphone of 6 December 2026): the
+   blue band of the Android phone (SectionBand, BandBackdrop). The bar is its 64 pt title row: the title 22 pt, 500, white, on
+   the left 16 pt from the edge; the buttons white on the blue, with no glass capsule, the avatar 8 pt from the edge. */
+html.ios.bc-bottom-nav .navbar.bc-band-bar {
+  --f7-navbar-height: 60px;
+
+  /* The row is 64 pt high and starts 50 pt from the top, as drawn: 4 pt into the status bar's room. */
+  & .navbar-inner {
+    justify-content: flex-start;
+    padding: calc(var(--f7-safe-area-top) - 4px) 12px 0 16px;
+  }
+
+  & .title {
+    left: 0 !important;
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    font-family: var(--bc-title-font);
+  }
+
+  & .right {
+    margin-left: auto;
+    gap: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+
+    & .link {
+      color: var(--bc-on-band);
+      font-size: 17px;
+    }
+
+    & .link.icon-only {
+      width: 48px;
+      height: 48px;
+    }
+
+    /* The buttons touch, as drawn: no 16 pt between two links (Framework7's iOS `a + a`). */
+    & a + a {
+      margin-left: 0;
+    }
+
+    /* The folded search box's room (FoldingSearch) opens only as the box rises to this row: while the box is in the band,
+       the title keeps that width (the logbook name was cut too early, 10 December 2026). */
+    & .bc-folding-search--target {
+      width: var(--bc-fold-room, 0px);
+    }
+  }
+
+  & .bc-account-avatar--circle {
+    background: var(--bc-band-avatar);
+    color: var(--bc-nav-avatar-ink);
+    font-size: 21px;
+  }
+
+  & .bc-account-avatar--badge {
+    box-shadow: 0 0 0 2px var(--bc-band-control);
+  }
+}
+
+/* The pages under those bars: Framework7's iOS theme keeps the bars outside the pages, so the page's own offset (and the
+   band's backdrop) read the bar's height here. */
+html.ios.bc-bottom-nav .page:is(.bc-logbook, .bc-sites, .bc-statistics, .bc-tools) {
+  --f7-navbar-height: 60px;
+}
+
+/* iPhone Sites (ios-sites): 16 pt between the summary and the search field, 52 pt of blue under it over the map. */
+html.ios.bc-bottom-nav .page.bc-sites .bc-section-band--band.bc-section-band--tall:has(.bc-folding-search--slot) {
+  padding-bottom: 52px;
+
+  & .bc-folding-search--slot {
+    margin-top: 16px;
   }
 }
 
@@ -2783,6 +3260,11 @@ html.ios .navbar a.bc-back-link--compact > .bc-back-link--label {
 html.ios .page:is(.bc-cylinder-type, .bc-weight-type) > .navbar .right a.link {
   color: var(--bc-secondary);
   font-weight: 600;
+}
+
+/* iPhone and iPad, the download (mock-up ios-telechargement-encours): no empty glass button on the right when the step has no ⋯ menu. */
+html.ios .page.bc-download > .navbar .right:not(:has(a, button)) {
+  display: none;
 }
 
 /* iPhone (tab bar): no ☰, and no empty glass button where it was. */
@@ -2828,15 +3310,82 @@ html.md.bc-bottom-nav .navbar .left:not(:has(a, button)) + .title {
   padding-bottom: 10px;
 }
 
-/* The band about the right to the desktop app (components/DesktopAccessBanner.svelte) is fixed at the top of the window: the app starts under it. */
+/* The title bar of Windows and Linux, with the menus (components/MenuBar.svelte, task 2026-12-14-601) and, under it, the band about the right to the
+   desktop app (components/DesktopAccessBanner.svelte) are fixed at the top of the window: the app starts under them. */
 @layer bc.components {
-  html.bc-has-access-banner .framework7-root {
-    height: calc(100% - var(--bc-access-banner-h, 0px));
-    margin-top: var(--bc-access-banner-h, 0px);
+  :root {
+    --bc-menu-bar-h: 0px;
+    --bc-window-top: calc(var(--bc-menu-bar-h) + var(--bc-access-banner-h, 0px));
+  }
+  html.bc-menu-bar-on {
+    --bc-menu-bar-h: 36px;
   }
 
-  html.bc-has-access-banner .bc-nav-rail {
-    top: var(--bc-access-banner-h, 0px);
+  /* Moved down with `top`, not a margin: the margin went through #app to the body, which then overflowed by the band's
+     height and scrolled the whole window by it. */
+  html:is(.bc-menu-bar-on, .bc-has-access-banner) .framework7-root {
+    position: relative;
+    top: var(--bc-window-top);
+    height: calc(100% - var(--bc-window-top));
+
+    /* The shade of Framework7's dialogs covers the whole window, the title bar too, as the mock-ups draw it. */
+    & > :is(.popup-backdrop, .sheet-backdrop, .dialog-backdrop) {
+      top: calc(-1 * var(--bc-window-top));
+      height: calc(100% + var(--bc-window-top));
+    }
+  }
+
+  html:is(.bc-menu-bar-on, .bc-has-access-banner) .bc-nav-rail {
+    top: var(--bc-window-top);
+  }
+}
+
+/* The Mac's main window has no title bar (task 2026-12-14-594, bureau-*-macos.dc.html): the app starts at the top of the
+   window and the system draws the three buttons over it, 14 px from the left, in the 24 px the rail keeps free above its first
+   item (desktop/windows.cjs). What lies at the top left without the rail reads --bc-window-buttons-*. In full screen the
+   system hides the buttons and the room is given back. */
+@layer bc.components {
+  html.bc-mac-window {
+    --bc-window-buttons-width: 84px;
+    --bc-window-buttons-height: 24px;
+
+    &.bc-full-screen {
+      --bc-window-buttons-width: 0px;
+      --bc-window-buttons-height: 0px;
+    }
+
+    /* The title bar's place: dragging it moves the window, a double click does what the Mac's settings say. */
+    .bc-window-drag {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 28px;
+      pointer-events: none;
+      -webkit-app-region: drag;
+    }
+
+    /* The popups that cover the whole window start their bar under the buttons: the photo gallery of a window under 1200 px, and
+       every popup of a window lower or narrower than 630 px (Framework7). The photo viewer's bar starts beside them. */
+    .popup-tablet-fullscreen:not(.bc-media-viewer) {
+      --f7-safe-area-top: var(--bc-window-buttons-height);
+    }
+    @media (max-height: 629px), (max-width: 629px) {
+      .popup:not(.popup-tablet-fullscreen) {
+        --f7-safe-area-top: var(--bc-window-buttons-height);
+      }
+    }
+
+    /* The smallest window with « Grande » text is under 768 px: the phone layout, without the rail. The buttons then take the
+       place of a status bar, except under the band about the right to the app, which already starts the app lower. */
+    @media (max-width: 767.98px) {
+      &:not(.bc-has-access-banner) {
+        --bc-safe-top: var(--bc-window-buttons-height);
+      }
+    }
+
+    :is(button, a, input, select, textarea, label, summary, video, canvas, iframe, [tabindex], [draggable='true'], [contenteditable='true'],
+      [role='button'], [role='link'], [role='row'], [role='option'], [role='tab'], [role='slider'], [role='separator'], [role^='menuitem'], .maplibregl-map) {
+      -webkit-app-region: no-drag;
+    }
   }
 }
 
@@ -3068,6 +3617,11 @@ html.md.bc-bottom-nav .navbar .left:not(:has(a, button)) + .title {
   }
 }
 
+/* Android: the knob of a switch when off, the mock-ups' grey (task 2026-12-06-528); only its colour. */
+.md {
+  --f7-toggle-inactive-knob-bg-color: var(--bc-switch-off-knob);
+}
+
 /* Settings: every switch is on the ocean-night blue when on, light and dark (Christian, 30 November 2026; the
    reglages-notifications-android and bureau-reglages-* mock-ups). On iPhone and iPad the mock-ups (ios-reglages-*,
    tablette-reglages-*) draw the system green. Framework7 variables, outside the layers so that they win over
@@ -3090,4 +3644,25 @@ html.md.bc-bottom-nav .navbar .left:not(:has(a, button)) + .title {
 /* The top app bar title of the Settings pages: 22 px, medium (reglages-*-android, reglages2-*-android). */
 .md :is(.bc-settings, .bc-settings-bailout, .bc-cylinder-types, .bc-cylinder-type, .bc-weight-types, .bc-weight-type, .bc-logbook-computers, .bc-logbook-computer) {
   --f7-navbar-title-font-weight: 500;
+}
+
+/*
+ * « Remplacer le carnet ? » (task 2026-12-07-535, mock-ups android-carnet-remplacer and android-tablette-carnet-remplacer-paysage):
+ * two paragraphs; on Android the buttons stay in a row and « Remplacer » goes to the next line when the row is too narrow.
+ */
+.dialog.bc-replace-logbook .dialog-text p,
+.dialog.bc-replace-paragraphs .dialog-text p {
+  margin: 0;
+}
+
+.dialog.bc-replace-logbook .dialog-text p + p,
+.dialog.bc-replace-paragraphs .dialog-text p + p {
+  margin-top: 12px;
+}
+
+.md .dialog.bc-replace-logbook .dialog-buttons {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  height: auto;
+  row-gap: 8px;
 }

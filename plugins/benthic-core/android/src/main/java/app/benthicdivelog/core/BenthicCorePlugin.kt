@@ -89,13 +89,19 @@ class BenthicCorePlugin : Plugin() {
         Thread {
             val limit = System.currentTimeMillis() - 12L * 3600 * 1000
             context.cacheDir.listFiles { f -> f.isFile && f.name.startsWith(IMPORT_PREFIX) && f.lastModified() < limit }?.forEach { it.delete() }
+            // Shared files older than two days: the receiving app (a mail sent later in the background) is done with them.
+            val shareLimit = System.currentTimeMillis() - 48L * 3600 * 1000
+            File(context.cacheDir, SHARE_DIR).listFiles { f -> f.lastModified() < shareLimit }?.forEach { it.deleteRecursively() }
         }.start()
+        listenForShareTarget()
         // The regions of the removed offline maps: their files and notification channel go.
         Thread { LegacyOfflineMaps.remove(context) }.start()
         val home = context.filesDir.absolutePath
         val caFile = File(context.cacheDir, "cacerts.pem")
         coreThread.execute {
             NativeCore.init(home)
+            // The pieces of a big file the core reads for an import: "importProgress" events ({done, total}).
+            NativeCore.setImportListener { json -> notifyListeners("importProgress", JSObject(json)) }
             // The messages of the cloud log's git work, while it syncs: "syncProgress" events ({message}).
             NativeCore.setSyncListener { message -> notifyListeners("syncProgress", JSObject().put("message", message)) }
             prefetchLogbook()
@@ -794,7 +800,8 @@ class BenthicCorePlugin : Plugin() {
         )
     }
 
-    /** The device's data key for the sensitive items (section 11.5 of the architecture): base64, or "" when there is none. */
+    /** The device's data keys for the sensitive items (section 11.5 of the architecture): base64 (one key, or the JSON keyring of
+     *  lib/secret-box.js), or "" when there is none. */
     @PluginMethod
     fun dataKeyRead(call: PluginCall) {
         call.resolve(JSObject().put("key", dataKeyFile.read().orEmpty()))
@@ -803,7 +810,7 @@ class BenthicCorePlugin : Plugin() {
     @PluginMethod
     fun dataKeyWrite(call: PluginCall) {
         val key = call.getString("key").orEmpty()
-        if (!Regex("[A-Za-z0-9+/=]{16,128}").matches(key)) {
+        if (!Regex("[A-Za-z0-9+/=]{16,16384}").matches(key)) {
             call.reject("BAD_ARGUMENT", "BAD_ARGUMENT")
             return
         }
@@ -844,7 +851,7 @@ class BenthicCorePlugin : Plugin() {
             if (device || alpha) f.deleteRecursively()
         }
         context.cacheDir.listFiles()?.forEach { f ->
-            if (f.name.startsWith(IMPORT_PREFIX) || f.name == "import" || f.name == "exports") f.deleteRecursively()
+            if (f.name.startsWith(IMPORT_PREFIX) || f.name == "import" || f.name == "exports" || f.name == SHARE_DIR) f.deleteRecursively()
         }
         Log.i(TAG, "devResetApp: device data erased (alpha kept: $keepAlpha)")
         call.resolve()
@@ -935,11 +942,22 @@ class BenthicCorePlugin : Plugin() {
                 e.message?.contains("Credentials rejected") == true -> "DENIED"
                 else -> e.message.orEmpty().substringBefore(':').ifEmpty { "CORE_ERROR" }
             }
-            val known = setOf("BAD_ADDRESS", "BAD_CREDENTIALS", "BAD_BRANCH", "DENIED", "NO_LOG", "CREATE_FAILED", "LOG_EXISTS", "NOT_EMPTY")
-            val final = if (code in known) code else "NETWORK"
+            val final = gitFailureCode(code)
             Log.i(TAG, "gitConnect: $final")
             call.reject(final, final)
         }
+    }
+
+    /**
+     * The code gitConnect rejects with. NETWORK only when the server could not be reached (the core's raw libgit2 message:
+     * name, connection, TLS, timeout); a server that answered with an error is SERVER_ERROR, any other failure of the core
+     * CORE_ERROR (10 December 2026: a refusal showed « Serveur injoignable »). Same mapping in Swift and desktop.js.
+     */
+    private fun gitFailureCode(code: String): String = when {
+        code in GIT_CODES -> code
+        code == "SERVER" -> "SERVER_ERROR"
+        code != "NETWORK" && Regex("[A-Z][A-Z_]+").matches(code) -> "CORE_ERROR"
+        else -> "NETWORK"
     }
 
     /** After a refused connection: the repository (or cloud account) the device had is set again. */
@@ -996,14 +1014,16 @@ class BenthicCorePlugin : Plugin() {
     /**
      * Import, step 1: downloads the divelogs.de logbook once into the app's
      * cache. `user` and `password` are only passed to the core, never kept or
-     * logged. Writes {dives, path}; with no dive, no file (path empty).
+     * logged. Writes {dives, path}; with no dive, no file (path empty). `ids` (optional): one batch of the
+     * list divelogsCheck gave, the app's download batch by batch (its progress).
      */
     @PluginMethod
     fun divelogsDownload(call: PluginCall) = onCoreThread(call) {
         val target = File(context.cacheDir, "$IMPORT_PREFIX${System.currentTimeMillis()}.dld")
+        val ids = call.paths("ids").joinToString(",")
         try {
             val result = JSObject(
-                NativeCore.divelogsDownload(call.getString("user").orEmpty(), call.getString("password").orEmpty(), target.absolutePath),
+                NativeCore.divelogsDownload(call.getString("user").orEmpty(), call.getString("password").orEmpty(), ids, target.absolutePath),
             )
             val dives = result.optInt("dives")
             Log.i(TAG, "divelogsDownload: $dives dives")
@@ -1016,7 +1036,7 @@ class BenthicCorePlugin : Plugin() {
 
     /**
      * Step 2's "Continuer" with divelogs.de: checks the credentials before
-     * the import starts (divelogs_check), {dives}. Rejects with LOGIN_FAILED,
+     * the import starts (divelogs_check), {dives, ids}. Rejects with LOGIN_FAILED,
      * NETWORK… The credentials are only passed to the core.
      */
     @PluginMethod
@@ -1337,7 +1357,7 @@ class BenthicCorePlugin : Plugin() {
     /** The dives of the log in memory, without loading anything (after a sync that reloaded it). */
     @PluginMethod
     fun listLoadedDives(call: PluginCall) = onCoreThread(call) {
-        call.resolve(JSObject().put("json", NativeCore.listLoadedDives(call.getBoolean("includeInvalid", false) == true)))
+        call.resolve(JSObject().put("json", NativeCore.listLoadedDives()))
     }
 
     /** Local save only, without network (manual synchronisation). */
@@ -1469,6 +1489,12 @@ class BenthicCorePlugin : Plugin() {
         call.resolve()
     }
 
+    /** Error reports (task 2026-12-06-528): memory, free storage and install time, for the web layer's report. */
+    @PluginMethod
+    fun reportDeviceInfo(call: PluginCall) {
+        call.resolve(JSObject.fromJSONObject(CrashReporter.deviceInfo(context)))
+    }
+
     @PluginMethod
     fun networkStatus(call: PluginCall) {
         val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
@@ -1492,6 +1518,8 @@ class BenthicCorePlugin : Plugin() {
     }
 
     override fun handleOnDestroy() {
+        shareTargetReceiver?.let { runCatching { context.unregisterReceiver(it) } }
+        shareTargetReceiver = null
         pushStream.close()
         playBilling.close()
         super.handleOnDestroy()
@@ -1703,7 +1731,8 @@ class BenthicCorePlugin : Plugin() {
     fun deviceLog(call: PluginCall) = onCoreThread(call) {
         val exists = NativeCore.logExists(repo)
         when (call.getString("action")) {
-            "exists" -> call.resolve(JSObject().put("exists", exists))
+            // `changed`: when the logbook last changed (ms), for « Dernière modification » (inbox task 2026-12-15-603).
+            "exists" -> call.resolve(JSObject().put("exists", exists).put("changed", if (exists) deviceLogChanged() else 0L))
             "count" -> call.resolve(JSObject().put("count", if (exists) NativeCore.countDives(repo) else 0))
             "import" -> {
                 if (!exists) {
@@ -1711,6 +1740,39 @@ class BenthicCorePlugin : Plugin() {
                     return@onCoreThread
                 }
                 call.resolve(JSObject().put("json", NativeCore.importDives(repo, "this device")))
+            }
+            "remove" -> {
+                // « Quel carnet gardez-vous ? », the account's (to-do #347): the web layer calls it only once the device's
+                // logbook is written to a .benthic file and the account's logbook is on the device.
+                if (repoDir.exists() && !repoDir.deleteRecursively()) {
+                    call.reject("FAILED", "FAILED")
+                    return@onCoreThread
+                }
+                Log.i(TAG, "deviceLog: the device's logbook removed (it existed: $exists)")
+                call.resolve(JSObject().put("removed", exists))
+            }
+            "keepOpen" -> {
+                // « Se déconnecter » of Benthic+, the copy kept (15 December 2026): the account's logbook in memory becomes
+                // this device's own, saved apart (carnet.new, then renamed). The account's local copy is not touched. A
+                // device logbook already there is replaced only when the web layer says so, and is moved aside, never deleted.
+                if (exists && call.getBoolean("replace", false) != true) {
+                    call.reject("EXISTS", "EXISTS")
+                    return@onCoreThread
+                }
+                val kept = File(context.filesDir, "carnet.new")
+                if (kept.exists()) kept.deleteRecursively()
+                NativeCore.keepOpenLog("${kept.absolutePath}[main]")
+                if (repoDir.exists() && !repoDir.renameTo(File(context.filesDir, "carnet.before-${System.currentTimeMillis()}"))) {
+                    kept.deleteRecursively()
+                    call.reject("FAILED", "FAILED")
+                    return@onCoreThread
+                }
+                if (!kept.renameTo(repoDir)) {
+                    call.reject("FAILED", "FAILED")
+                    return@onCoreThread
+                }
+                Log.i(TAG, "deviceLog: the open logbook kept as the device's (replaced: $exists)")
+                call.resolve(JSObject().put("kept", true))
             }
             else -> call.reject("BAD_REQUEST", "BAD_REQUEST")
         }
@@ -1883,10 +1945,40 @@ class BenthicCorePlugin : Plugin() {
         if (json == null) call.resolve(JSObject().put("action", "cancelled")) else call.resolve(JSObject(json))
     }
 
-    /** Sign in with Apple exists on iPhone and iPad only: Android answers {action: "unavailable"}. */
+    /**
+     * Sign in with Apple, web flow (ProviderSignIn.apple): Apple's page in a Custom Tab with the Services ID `servicesId` and the
+     * Benthic server's return address `callbackUrl`; without them {action: "unavailable"}. The answer comes back by the link
+     * benthic://auth/apple (handleOnNewIntent). The iPhone and iPad use Apple's own sheet instead.
+     */
     @PluginMethod
     fun appleSignIn(call: PluginCall) {
-        call.resolve(JSObject().put("action", "unavailable"))
+        val nonceHash = call.getString("nonceHash").orEmpty()
+        if (nonceHash.isEmpty()) { call.reject("nonceHash is required", "BAD_ARGUMENT"); return }
+        val act = activity
+        if (act == null) { call.resolve(JSObject().put("action", "unavailable")); return }
+        ProviderSignIn.apple(act, nonceHash, call.getString("servicesId").orEmpty(), call.getString("callbackUrl").orEmpty()) { answer ->
+            call.resolve(JSObject(answer.toString()))
+        }
+    }
+
+    /**
+     * Sign in with Google (ProviderSignIn.google): Credential Manager, an ID token made for `clientId` (the Google Web client) with
+     * the raw `nonce` in it. Without a client id {action: "unavailable"}.
+     */
+    @PluginMethod
+    fun googleSignIn(call: PluginCall) {
+        val nonce = call.getString("nonce").orEmpty()
+        if (nonce.length < 16) { call.reject("nonce is required", "BAD_ARGUMENT"); return }
+        val clientId = call.getString("clientId").orEmpty()
+        val act = activity
+        if (clientId.isEmpty() || act == null) { call.resolve(JSObject().put("action", "unavailable")); return }
+        ProviderSignIn.google(act, clientId, nonce) { answer -> call.resolve(JSObject(answer.toString())) }
+    }
+
+    /** The diver is back in the app: if Apple's page was closed without its link coming, the sign-in ends as cancelled (the link comes first). */
+    override fun handleOnResume() {
+        super.handleOnResume()
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ ProviderSignIn.cancelIfStillWaiting() }, 700)
     }
 
     /**
@@ -2010,6 +2102,82 @@ class BenthicCorePlugin : Plugin() {
             }
             window.attributes = attrs
             call.resolve()
+        }
+    }
+
+    /**
+     * The status bar's icons over the blue band: iPhone and iPad only (task 2026-12-05-516). Android keeps the icons of
+     * its theme; the call is answered so that the contract is the same on every platform.
+     */
+    @PluginMethod
+    fun statusBarStyle(call: PluginCall) {
+        call.resolve()
+    }
+
+    /**
+     * A picture of what the window shows now, for a beta tester's feedback (task 2026-12-11-579). PixelCopy reads the
+     * window's surface, so the WebGL maps are in it (drawing the view would leave them blank); before Android 8 the view
+     * is drawn. Answered as a base64 JPEG whose long side is at most `maxSide` pixels.
+     */
+    @PluginMethod
+    fun captureScreen(call: PluginCall) {
+        val maxSide = (call.getInt("maxSide") ?: 1600).coerceIn(200, 4000)
+        activity.runOnUiThread {
+            val window = activity.window
+            val view = window.decorView
+            val w = view.width
+            val h = view.height
+            if (w <= 0 || h <= 0) {
+                call.reject("No window to capture", "UNAVAILABLE")
+                return@runOnUiThread
+            }
+            val bitmap = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+            val finish = { ok: Boolean ->
+                if (!ok) {
+                    bitmap.recycle()
+                    call.reject("The screen could not be captured", "CAPTURE_FAILED")
+                } else {
+                    Thread {
+                        try {
+                            val scale = minOf(1f, maxSide.toFloat() / maxOf(w, h))
+                            val sw = maxOf(1, Math.round(w * scale))
+                            val sh = maxOf(1, Math.round(h * scale))
+                            val scaled = if (scale < 1f) android.graphics.Bitmap.createScaledBitmap(bitmap, sw, sh, true) else bitmap
+                            val out = java.io.ByteArrayOutputStream()
+                            scaled.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, out)
+                            if (scaled !== bitmap) scaled.recycle()
+                            bitmap.recycle()
+                            call.resolve(
+                                JSObject()
+                                    .put("image", Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP))
+                                    .put("width", sw)
+                                    .put("height", sh)
+                            )
+                        } catch (e: Exception) {
+                            call.reject("The screen could not be captured", "CAPTURE_FAILED")
+                        }
+                    }.start()
+                }
+            }
+            if (Build.VERSION.SDK_INT >= 26) {
+                try {
+                    android.view.PixelCopy.request(
+                        window,
+                        bitmap,
+                        { result -> finish(result == android.view.PixelCopy.SUCCESS) },
+                        android.os.Handler(android.os.Looper.getMainLooper())
+                    )
+                } catch (e: Exception) {
+                    finish(false)
+                }
+            } else {
+                try {
+                    view.draw(android.graphics.Canvas(bitmap))
+                    finish(true)
+                } catch (e: Exception) {
+                    finish(false)
+                }
+            }
         }
     }
 
@@ -2330,7 +2498,10 @@ class BenthicCorePlugin : Plugin() {
         // Converting the certificates is what takes time (about 0.5 s). The aliases name
         // each authority by its hash, so the same list on the same system build
         // means the same file: it is kept from one start to the next.
-        val aliases = store.aliases().toList().sorted()
+        // Only the system authorities ("system:" aliases): an authority the user or a work profile
+        // installed ("user:") would let whoever holds it read the git sync and its token. Android
+        // and the WebView ignore those by default for apps; libgit2 and Mbed TLS do the same.
+        val aliases = store.aliases().toList().filter { it.startsWith("system:") }.sorted()
         val key = Build.FINGERPRINT + "\n" + aliases.joinToString("\n")
         val keyFile = File(target.parentFile, target.name + ".key")
         if (target.length() > 0 && keyFile.exists() && keyFile.readText() == key) return -1
@@ -2376,6 +2547,7 @@ class BenthicCorePlugin : Plugin() {
     /** « Share to Benthic » while the app runs (singleTask: the new intent arrives here). */
     override fun handleOnNewIntent(intent: Intent) {
         super.handleOnNewIntent(intent)
+        if (ProviderSignIn.offerReturn(intent.data)) return   // Apple's web sign-in came back (benthic://auth/apple)
         offerSharedFiles(intent)
         offerAccessRequest(intent)
     }
@@ -2461,6 +2633,162 @@ class BenthicCorePlugin : Plugin() {
      * readFileChunk, and imports with importDives({path}), which deletes the file. Rejects TOO_BIG above 2 GB or
      * when the device lacks the room, NOT_FOUND, FAILED. Not on the core thread: reading from Drive may be slow.
      */
+    /**
+     * A file of the app's cache copied to the Downloads folder, where the person sees it (to-do #347: the device's logbook
+     * written to a .benthic file before the account's replaces it). Android 10 and later: MediaStore, no permission; the
+     * name is made free (« name (2).ext »…) among the files the app put there, and MediaStore may still rename it when
+     * another app's file has it, so the name is read back. Android 7 to 9: the public Downloads folder (FAILED without
+     * the storage permission). Resolves { name, place: "downloads" }; rejects BAD_ARGUMENT or FAILED.
+     */
+    @PluginMethod
+    fun saveVisibleFile(call: PluginCall) {
+        val source = call.getString("uri").orEmpty()
+        val name = File(call.getString("name").orEmpty()).name
+        Thread {
+            try {
+                val file = File(Uri.parse(source).path.orEmpty()).canonicalFile
+                val cache = context.cacheDir.canonicalPath + File.separator
+                if (name.isEmpty() || !file.isFile || !file.path.startsWith(cache)) {
+                    call.reject("Not a file of the app's cache", "BAD_ARGUMENT")
+                    return@Thread
+                }
+                val saved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) saveToDownloads(file, name) else saveToDownloadsLegacy(file, name)
+                Log.i(TAG, "saveVisibleFile: ${file.length()} bytes saved in Downloads")
+                call.resolve(JSObject().put("name", saved).put("place", "downloads"))
+            } catch (e: Exception) {
+                Log.w(TAG, "saveVisibleFile: ${e.javaClass.simpleName}")
+                call.reject("FAILED", "FAILED")
+            }
+        }.start()
+    }
+
+    /** « name.ext », else « name (2).ext », « name (3).ext »… the first one `taken` does not hold. */
+    private fun freeFileName(name: String, taken: (String) -> Boolean): String {
+        if (!taken(name)) return name
+        val dot = name.lastIndexOf('.')
+        val stem = if (dot > 0) name.substring(0, dot) else name
+        val ext = if (dot > 0) name.substring(dot) else ""
+        var n = 2
+        while (taken("$stem ($n)$ext")) n++
+        return "$stem ($n)$ext"
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.Q)
+    private fun saveToDownloads(file: File, name: String): String {
+        val resolver = context.contentResolver
+        val collection = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI
+        val column = android.provider.MediaStore.MediaColumns.DISPLAY_NAME
+        val taken = HashSet<String>()
+        resolver.query(collection, arrayOf(column), null, null, null)?.use { c ->
+            while (c.moveToNext()) c.getString(0)?.let { taken.add(it.lowercase()) }
+        }
+        val chosen = freeFileName(name) { taken.contains(it.lowercase()) }
+        // octet-stream: MediaStore keeps the « .benthic » extension (a known type would get its own).
+        val values = android.content.ContentValues().apply {
+            put(column, chosen)
+            put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")
+            put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val uri = resolver.insert(collection, values) ?: throw IllegalStateException("insert")
+        try {
+            val out = resolver.openOutputStream(uri) ?: throw IllegalStateException("open")
+            out.use { stream -> file.inputStream().use { it.copyTo(stream) } }
+            values.clear()
+            values.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0)
+            resolver.update(uri, values, null, null)
+        } catch (e: Exception) {
+            resolver.delete(uri, null, null)
+            throw e
+        }
+        var kept = chosen
+        resolver.query(uri, arrayOf(column), null, null, null)?.use { c -> if (c.moveToFirst()) kept = c.getString(0) ?: chosen }
+        return kept
+    }
+
+    /**
+     * When the device's logbook last changed (ms since 1970, 0 when unknown): every save is a commit, which rewrites the
+     * branch's reference (or its reflog), so the newest of those files is the last change.
+     */
+    private fun deviceLogChanged(): Long {
+        val names = listOf("refs/heads/main", "packed-refs", "logs/HEAD", "logs/refs/heads/main")
+        return names.flatMap { listOf(File(repoDir, it), File(repoDir, ".git/$it")) }.filter { it.isFile }.maxOfOrNull { it.lastModified() } ?: 0L
+    }
+
+    /** The file of the app's cache a call names, or null when it is not one (a file:// address could point anywhere). */
+    private fun cacheFileOf(source: String): File? {
+        val file = File(Uri.parse(source).path.orEmpty()).canonicalFile
+        val cache = context.cacheDir.canonicalPath + File.separator
+        return if (file.isFile && file.path.startsWith(cache)) file else null
+    }
+
+    /**
+     * « Exporter ce carnet » (inbox task 2026-12-15-603): the system's save dialog (the Storage Access Framework's « create
+     * document » picker) for a file of the app's cache, offered under `name`. The person picks the folder and may change the
+     * name; the file is then copied there. Resolves { saved: false } when the picker is closed, { saved: true, name } with the
+     * name kept; rejects BAD_ARGUMENT (not a file of the app's cache) or FAILED. The cache file stays (the caller deletes it).
+     */
+    @PluginMethod
+    fun saveFileAs(call: PluginCall) {
+        val name = File(call.getString("name").orEmpty()).name
+        if (name.isEmpty() || cacheFileOf(call.getString("uri").orEmpty()) == null) {
+            call.reject("Not a file of the app's cache", "BAD_ARGUMENT")
+            return
+        }
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            // octet-stream: the picker keeps the « .benthic » extension (a known type would get its own).
+            type = call.getString("mime") ?: "application/octet-stream"
+            putExtra(Intent.EXTRA_TITLE, name)
+        }
+        startActivityForResult(call, intent, "saveFileAsResult")
+    }
+
+    @ActivityCallback
+    private fun saveFileAsResult(call: PluginCall, result: ActivityResult) {
+        val target = result.data?.data
+        if (result.resultCode != android.app.Activity.RESULT_OK || target == null) {
+            call.resolve(JSObject().put("saved", false))
+            return
+        }
+        val name = File(call.getString("name").orEmpty()).name
+        Thread {
+            try {
+                val file = cacheFileOf(call.getString("uri").orEmpty()) ?: throw IllegalStateException("source")
+                val resolver = context.contentResolver
+                // "wt": a file the person chose to replace is truncated first.
+                val out = resolver.openOutputStream(target, "wt") ?: throw IllegalStateException("open")
+                out.use { stream -> file.inputStream().use { it.copyTo(stream) } }
+                var kept = name
+                try {
+                    resolver.query(target, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                        if (c.moveToFirst()) kept = c.getString(0) ?: name
+                    }
+                } catch (e: Exception) {
+                    // The provider does not say the name: the one offered.
+                }
+                Log.i(TAG, "saveFileAs: ${file.length()} bytes saved")
+                call.resolve(JSObject().put("saved", true).put("name", kept))
+            } catch (e: Exception) {
+                Log.w(TAG, "saveFileAs: ${e.javaClass.simpleName}")
+                // A document the picker created but that could not be written is removed, not left empty.
+                try {
+                    android.provider.DocumentsContract.deleteDocument(context.contentResolver, target)
+                } catch (ignored: Exception) {
+                }
+                call.reject("FAILED", "FAILED")
+            }
+        }.start()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun saveToDownloadsLegacy(file: File, name: String): String {
+        val dir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
+        dir.mkdirs()
+        val chosen = freeFileName(name) { File(dir, it).exists() }
+        file.copyTo(File(dir, chosen))
+        return chosen
+    }
+
     @PluginMethod
     fun stageSharedFile(call: PluginCall) {
         val text = call.getString("uri")
@@ -2624,8 +2952,7 @@ class BenthicCorePlugin : Plugin() {
             return
         }
         try {
-            val dir = File(context.cacheDir, SHARE_DIR).apply { mkdirs() }
-            val file = File(dir, File(name).name)
+            val file = newShareFile(name)
             file.writeBytes(Base64.decode(data, Base64.DEFAULT))
             call.resolve(JSObject().put("uri", Uri.fromFile(file).toString()))
         } catch (e: Exception) {
@@ -2635,27 +2962,79 @@ class BenthicCorePlugin : Plugin() {
     }
 
     /**
-     * Read access to a shared file for every app that can receive it, granted
-     * before the share sheet opens. The share sheet's own grant lasts only
-     * while the receiving screen is open; Gmail sends its attachments later,
-     * in the background, and lost the file (the mail arrived with a broken
-     * attachment). The grant lasts until the device restarts; the files are
-     * the app's cache copies of what the diver chose to share.
+     * A new file in the share folder (cache/share, the only folder the FileProvider exposes): in a subfolder with a
+     * random name, so that its address cannot be guessed, under the name the receiving app shows (the attachment's).
+     */
+    private fun newShareFile(name: String): File {
+        val token = java.util.UUID.randomUUID().toString().replace("-", "")
+        val dir = File(File(context.cacheDir, SHARE_DIR), token).apply { mkdirs() }
+        return File(dir, File(name).name)
+    }
+
+    /** The files of the next share sheet, given read access once the diver picks the receiving app. */
+    private val pendingShareUris = java.util.Collections.synchronizedList(mutableListOf<Uri>())
+    private var lastShareGrant = 0L
+    private var shareTargetReceiver: android.content.BroadcastReceiver? = null
+
+    /**
+     * The share sheet (@capacitor/share) reports the app the diver picked with a broadcast (EXTRA_CHOSEN_COMPONENT,
+     * sent through a PendingIntent of this app). The pending files are then given lasting read access, for that app
+     * only. A not-exported receiver never gets the share sheet's report, so the receiver is exported but requires a
+     * signature permission of this app: the PendingIntent is sent as this app, which holds it, and another app cannot
+     * fake the report (checked on the emulator: an `am broadcast` of the same action is not delivered).
+     */
+    private fun listenForShareTarget() {
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(c: Context, intent: Intent) {
+                val chosen = if (Build.VERSION.SDK_INT >= 33) {
+                    intent.getParcelableExtra(Intent.EXTRA_CHOSEN_COMPONENT, android.content.ComponentName::class.java)
+                } else {
+                    @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_CHOSEN_COMPONENT)
+                } ?: return
+                val uris = synchronized(pendingShareUris) { pendingShareUris.toList().also { pendingShareUris.clear() } }
+                for (uri in uris) context.grantUriPermission(chosen.packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                Log.i(TAG, "Share: read access for ${chosen.packageName} (${uris.size} files)")
+            }
+        }
+        androidx.core.content.ContextCompat.registerReceiver(
+            context, receiver, android.content.IntentFilter(Intent.EXTRA_CHOSEN_COMPONENT),
+            context.packageName + ".permission.SHARE_TARGET", null,
+            androidx.core.content.ContextCompat.RECEIVER_EXPORTED,
+        )
+        shareTargetReceiver = receiver
+    }
+
+    /**
+     * Lasting read access to a shared file for the app the diver picks in the share sheet that opens next. The share
+     * sheet's own grant lasts only while the receiving screen is open; Gmail sends its attachments later, in the
+     * background, and lost the file (the mail arrived with a broken attachment). The grant goes to the chosen app only
+     * (listenForShareTarget) and lasts until the device restarts; the file must be in the share folder.
+     * `apps`: the number of files waiting for the chosen app.
      */
     @PluginMethod
     fun grantShareFile(call: PluginCall) {
         val path = call.getString("uri")?.let { Uri.parse(it).path }
-        val mime = call.getString("mime") ?: "*/*"
         if (path == null) {
             call.reject("Missing uri", "BAD_ARGUMENT")
             return
         }
         try {
-            val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".fileprovider", File(path))
-            val send = Intent(Intent.ACTION_SEND).setType(mime)
-            val targets = context.packageManager.queryIntentActivities(send, 0).map { it.activityInfo.packageName }.toSet()
-            for (target in targets) context.grantUriPermission(target, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            call.resolve(JSObject().put("apps", targets.size))
+            val file = File(path).canonicalFile
+            val shareDir = File(context.cacheDir, SHARE_DIR).canonicalFile
+            if (!file.path.startsWith(shareDir.path + File.separator)) {
+                call.reject("The file is not in the share folder", "BAD_ARGUMENT")
+                return
+            }
+            val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
+            val count = synchronized(pendingShareUris) {
+                // Files left from a share sheet that was closed without a choice are not given to the next app.
+                val now = System.currentTimeMillis()
+                if (now - lastShareGrant > 5L * 60 * 1000) pendingShareUris.clear()
+                lastShareGrant = now
+                if (!pendingShareUris.contains(uri)) pendingShareUris.add(uri)
+                pendingShareUris.size
+            }
+            call.resolve(JSObject().put("apps", count))
         } catch (e: Exception) {
             Log.e(TAG, "grantShareFile", e)
             call.reject("Cannot grant access to the file", "FAILED")
@@ -2680,22 +3059,28 @@ class BenthicCorePlugin : Plugin() {
             // path comes back. The caller imports it, reads it in pieces or deletes it (discardImport).
             val staged = newStagedFile(name)
             NativeCore.exportDives(ids, format, call.getBoolean("anonymize", false) == true, staged.absolutePath)
-            call.resolve(JSObject().put("uri", "").put("path", staged.absolutePath).put("size", staged.length()))
+            val result = JSObject().put("uri", "").put("path", staged.absolutePath)
+            if (call.getBoolean("deflate", false) == true) {
+                // The file becomes its raw DEFLATE stream (a ZIP entry as it is); size is then the compressed size.
+                val info = JSObject(NativeCore.deflateFile(staged.absolutePath))
+                result.put("size", staged.length()).put("deflated", true).put("uncompressedSize", info.getLong("size"))
+                    .put("crc32", info.getLong("crc32")).put("sha256", info.getString("sha256"))
+            } else result.put("size", staged.length())
+            call.resolve(result)
             return@onCoreThread
         }
-        val dir = File(context.cacheDir, SHARE_DIR).apply { mkdirs() }
-        val file = File(dir, File(name).name)
+        val file = newShareFile(name)
         NativeCore.exportDives(ids, format, call.getBoolean("anonymize", false) == true, file.absolutePath)
         if (call.getBoolean("text", false) == true) {
             // The contents come back in the answer (the QR share, a few dives): the file is not kept. A big
             // export never goes through the bridge as a string (it ran the Java heap out of memory).
             if (file.length() > MAX_INLINE_FILE) {
-                file.delete()
+                file.parentFile?.deleteRecursively()
                 call.reject("The export is too big to be returned as text", "TOO_BIG")
                 return@onCoreThread
             }
             val text = file.readText(Charsets.UTF_8)
-            file.delete()
+            file.parentFile?.deleteRecursively()
             call.resolve(JSObject().put("uri", "").put("text", text))
             return@onCoreThread
         }
@@ -2729,8 +3114,7 @@ class BenthicCorePlugin : Plugin() {
                         .setResolution(android.print.PrintAttributes.Resolution("pdf", "pdf", 600, 600))
                         .setMinMargins(android.print.PrintAttributes.Margins.NO_MARGINS)
                         .build()
-                    val dir = File(context.cacheDir, SHARE_DIR).apply { mkdirs() }
-                    val file = File(dir, File(name).name)
+                    val file = newShareFile(name)
                     android.print.PdfPrint(attributes).print(page.createPrintDocumentAdapter(name), file) { ok ->
                         page.destroy()
                         pdfView = null
@@ -2754,6 +3138,8 @@ class BenthicCorePlugin : Plugin() {
         const val CERTIFICATES_RECHECK_MS = 20_000L
         const val SAMPLE_ASSET = "SampleDivesV2.ssrf"
         const val DEV_CREDENTIALS = "cloud-dev.env"
+        /** The codes gitConnect passes on as they are. */
+        val GIT_CODES = setOf("BAD_ADDRESS", "BAD_CREDENTIALS", "BAD_BRANCH", "DENIED", "NO_LOG", "CREATE_FAILED", "LOG_EXISTS", "NOT_EMPTY", "LOCAL_COPY_EXISTS", "NO_REPOSITORY", "SERVER_ERROR")
         const val TEST_ACCOUNT = "cloud-test.env"
         const val IMPORT_PREFIX = "import-"
         const val LIBDC_LOG = "libdivecomputer.log"

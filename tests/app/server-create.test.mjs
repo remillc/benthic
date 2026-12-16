@@ -1,40 +1,95 @@
 // Creating a logbook on the Benthic server and the Benthic+ screens (tasks 2026-11-17-265 and 266): the format
-// writer, the upload and its resume after a cut connection, the choices, where an account goes after the code, the
+// writer, the upload and its resume after a cut connection, what follows when the account holds no logbook, where an account goes after the code, the
 // inert billing seams, the steps and their order, and the texts. The screens are read from their source.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createChoices } from '../../app/src/lib/server-create.js';
+import { afterServerLookup, readDeviceLogbook, stopScreen } from '../../app/src/lib/server-create.js';
 import { afterSignIn, summaryRows } from '../../app/src/lib/benthic-plus.js';
 import { purchaseSubscription, signInWithApple, signInWithGoogle } from '../../app/src/lib/benthic-plus-billing.js';
-import { back, enterCreate, enterOffer, forward, hasBack, replaceTop } from '../../app/src/lib/first-launch-steps.js';
+import { back, enterOffer, enterSend, forward, hasBack, leavesFirstLaunch, menuEntry, replaceTop, systemBack } from '../../app/src/lib/first-launch-steps.js';
 
 const root = new URL('../../app/src/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const langs = Object.fromEntries(['fr', 'en'].map((l) => [l, JSON.parse(read(`i18n/${l}.json`))]));
 
-// --- The choices and the steps -----------------------------------------------------------------------------
+// 10 December 2026: the account's repository held Benthic's branch `benthic` (the account key, written at the sign-in),
+// the core refused the creation (NOT_EMPTY) and the screen said « Serveur injoignable » with the server answering.
+test('an upload that stopped: « Serveur injoignable » only when the server could not be reached', () => {
+  assert.equal(stopScreen('UNREACHABLE', false), 'createOffline');
+  for (const code of ['NOT_EMPTY', 'REFUSED', 'SERVER', 'FAILED']) assert.equal(stopScreen(code, false), 'createFailed', code);
+  for (const code of ['UNREACHABLE', 'SERVER', 'FAILED']) assert.equal(stopScreen(code, true), 'createInterrupted', code);
+  const screen = read('components/FirstLaunchServerCreate.svelte');
+  assert.match(screen, /goReplace\(screen\)/);
+  assert.match(screen, /step === 'createFailed'[\s\S]*serverCreate\.failedTitle[\s\S]*serverCreate\.failedHelp[\s\S]*serverSteps\.backHome[\s\S]*serverSteps\.retry/);
+  for (const lang of ['fr', 'en']) {
+    assert.ok(langs[lang].serverCreate.failedTitle && langs[lang].serverCreate.failedHelp, lang);
+    assert.ok(langs[lang].serverSteps.serverErrorTitle && langs[lang].serverSteps.serverErrorHelp, lang);
+  }
+  assert.equal(langs.fr.serverCreate.failedTitle, 'Carnet non créé');
+});
 
-test('the third choice appears only when a logbook exists on the device', () => {
-  assert.deepEqual(createChoices(null), ['blank', 'import']);
-  assert.deepEqual(createChoices(undefined), ['blank', 'import']);
-  assert.deepEqual(createChoices({ name: 'Mon carnet', dives: 312 }), ['blank', 'import', 'device']);
-  const source = read('components/FirstLaunchServerCreate.svelte');
-  assert.match(source, /\{:else if c\.deviceLogbook\}/);
-  assert.match(source, /serverCreate\.sendTitle/);
+// --- What follows the sign-in, and the steps ------------------------------------------------------------------
+
+// Christian, 9 December 2026: « Aucun carnet sur votre compte » is gone; the app decides by itself.
+test('after a sign-in the app decides: send the device’s logbook, create an empty one, or download the server’s', () => {
+  // 1. Nothing on the server, dives on the device: the device's logbook is sent.
+  assert.equal(afterServerLookup({ serverHasLogbook: false, deviceDives: 312 }), 'send');
+  assert.equal(afterServerLookup({ serverHasLogbook: false, deviceDives: 1 }), 'send');
+  // 2. Nothing on the server, no logbook on the device or one without dives: an empty logbook on the server.
+  assert.equal(afterServerLookup({ serverHasLogbook: false, deviceDives: 0 }), 'blank');
+  // 3. A logbook on the server, none on the device: it is downloaded, as before.
+  assert.equal(afterServerLookup({ serverHasLogbook: true, deviceDives: 0 }), 'download');
+  // 4. Both hold a logbook: « Quel carnet gardez-vous ? » (to-do #347, 10 December 2026; tests/app/two-logbooks.test.mjs).
+  assert.equal(afterServerLookup({ serverHasLogbook: true, deviceDives: 312 }), 'choose');
+});
+
+test('the device’s logbook is read with its name and its number of dives, null when there is none', async () => {
+  // Its sites and its latest dive too, for the card of « Quel carnet gardez-vous ? » (to-do #347).
+  // `changed`: when the logbook last changed, as the platform says it (inbox task 2026-12-15-603); '' when it does not.
+  assert.deepEqual(await readDeviceLogbook({ listDives: async () => ({ exists: true, dives: [{}, {}, {}] }) }, 'Mon carnet'), { name: 'Mon carnet', dives: 3, sites: 0, last: '', changed: '' });
+  assert.deepEqual(await readDeviceLogbook({ listDives: async () => ({ exists: true, dives: [] }) }, 'Mon carnet'), { name: 'Mon carnet', dives: 0, sites: 0, last: '', changed: '' });
+  const at = new Date(2026, 11, 1, 9, 30).getTime();
+  const changed = await readDeviceLogbook({ listDives: async () => ({ exists: true, dives: [{}] }), deviceLog: async () => ({ exists: true, changed: at }) }, 'Mon carnet');
+  assert.equal(changed?.changed, '2026-12-01T09:30:00');
+  const unknown = await readDeviceLogbook({ listDives: async () => ({ exists: true, dives: [{}] }), deviceLog: async () => { throw new Error('old plugin'); } }, 'Mon carnet');
+  assert.equal(unknown?.changed, '');
+  assert.equal(await readDeviceLogbook({ listDives: async () => ({ exists: false, dives: [] }) }, 'Mon carnet'), null);
+  assert.equal(await readDeviceLogbook({ listDives: async () => { throw new Error('no core'); } }, 'Mon carnet'), null);
+});
+
+test('no choice screen: a sign-in without a logbook on the server goes straight to the upload', () => {
+  const server = read('components/FirstLaunchServer.svelte');
+  assert.match(server, /if \(!activationNoLogbook\(\)\) \{[\s\S]*?goServerLogbook\(device\);/);
+  assert.doesNotMatch(server, /goCreate/);
+  const flow = read('lib/first-launch.svelte.js');
+  assert.match(flow, /source: send \? 'device' : 'blank'/);
+  const screen = read('components/FirstLaunchServerCreate.svelte');
+  assert.doesNotMatch(screen, /createChoice|ReleaseChoiceRow/);
+  assert.match(screen, /await createServerLogbook\(BenthicCore, access, \{ source: 'blank' \}\);/);
+  // « Envoyer le carnet au serveur » (the backup screen) starts the same upload.
+  assert.match(read('lib/open-offer.svelte.js'), /enterFromMenu\('move'\);\s*prepareServerLogbook\(device\);/);
+  for (const lang of ['fr', 'en']) for (const key of ['title', 'lead', 'blankTitle', 'importTitle', 'sendTitle', 'sendHelp']) assert.equal(langs[lang].serverCreate[key], undefined, `${lang}: ${key}`);
 });
 
 test('the creation steps follow the mock-ups and the upload has no « Retour »', () => {
   let stack = ['start', 'server', 'serverCode', 'serverDownload'];
-  stack = enterCreate(stack);
-  assert.deepEqual(stack, ['start', 'server', 'createChoice']);
+  stack = enterSend(stack);
+  assert.deepEqual(stack, ['start', 'server', 'createSend']);
   assert.deepEqual(back(stack), ['start', 'server']);
-  assert.deepEqual(forward(stack, 'blank'), [...stack, 'createName']);
-  assert.deepEqual(forward(stack, 'send'), [...stack, 'createSend']);
-  assert.deepEqual(forward([...stack, 'createName'], 'offline').at(-1), 'createOffline');
-  assert.deepEqual(replaceTop([...stack, 'createSend'], 'createInterrupted'), [...stack, 'createInterrupted']);
-  for (const step of ['createSend', 'createInterrupted', 'createOffline', 'benthicPlusOffer', 'benthicPlusReady', 'benthicPlusWelcome']) assert.equal(hasBack(step), false, step);
-  for (const step of ['createChoice', 'createName', 'benthicPlusConnect', 'server']) assert.equal(hasBack(step), true, step);
+  assert.deepEqual(forward(['start', 'createName'], 'offline').at(-1), 'createOffline');
+  assert.deepEqual(replaceTop(stack, 'createInterrupted'), ['start', 'server', 'createInterrupted']);
+  for (const step of ['createSend', 'createInterrupted', 'createOffline', 'createFailed', 'benthicPlusOffer', 'benthicPlusReady', 'benthicPlusWelcome']) assert.equal(hasBack(step), false, step);
+  for (const step of ['createName', 'benthicPlusConnect', 'server']) assert.equal(hasBack(step), true, step);
+  // The system Back presses « Ne pas attendre », after a sign-in and from the account sheet alike.
+  assert.equal(systemBack(stack, false).kind, 'cancel');
+  assert.deepEqual(menuEntry('move'), ['start', 'createSend']);
+  assert.equal(leavesFirstLaunch(menuEntry('move'), true), false);
+  assert.equal(systemBack(menuEntry('move'), true).kind, 'cancel');
+  // « Ne pas attendre » before anything was sent: the first launch closes when it came from a menu, else its first step.
+  const steps = read('components/FirstLaunchSteps.svelte');
+  assert.match(steps, /function serverStopped\(\) \{\s*logbook\.welcomeHold = false;\s*if \(flow\.origin === 'menu'\) leave\(\);\s*else goBackTo\('start'\);/);
+  assert.match(read('components/FirstLaunchServerCreate.svelte'), /if \(c\.deviceReady\) onlater\(\);\s*else onstop\(\);/);
 });
 
 test('the two entries of the first step, and the way of the offer', () => {
@@ -58,23 +113,26 @@ test('a subscribed account goes to its logbook, any other one to the offer', () 
 
 test('an account without a subscription keeps nothing on the device', () => {
   const source = read('components/FirstLaunchServer.svelte');
-  const offer = source.indexOf("afterSignIn(session.user, desktopApp) === 'offer'");
-  const save = source.indexOf('serverSessionSave');
+  // « S’abonner » of the account sheet (10 December 2026) shares the branch: the offer or the store's purchase sheet.
+  const offer = source.indexOf('afterSubscribeSignIn(session.user, desktopApp, flow.subscribe)');
+  const save = source.indexOf('saveServerSession(session)');
   assert.ok(offer > 0 && save > offer, 'the offer is chosen before the session is saved');
   assert.match(source.slice(offer, save), /goOffer\(\);\s*return;/);
 });
 
-test('Google is inert, Apple and the purchase without the plugin too: one function each, nothing is bought or created', async () => {
+test('Google, Apple and the purchase answer « unavailable » without their bridge: one function each, nothing is bought or created', async () => {
   assert.deepEqual(await signInWithGoogle(), { status: 'unavailable' });
   assert.deepEqual(await signInWithApple(), { status: 'unavailable' });
   assert.deepEqual(await purchaseSubscription(), { status: 'unavailable' });
   const billing = read('lib/benthic-plus-billing.js');
   assert.doesNotMatch(billing, /^import /m, 'no native dependency');
   const screen = read('components/FirstLaunchBenthicPlus.svelte');
-  assert.match(screen, /signInWithGoogle\(\)/);
+  assert.match(screen, /signInWithGoogle\(googleBridge\(BenthicCore, platform, providerConfig\(\)\), issueNonce\)/);
   // The purchase gets a store only in the iPhone, iPad and Android apps (tests/app/benthic-plus-billing.test.mjs).
   assert.match(screen, /purchaseSubscription\(await billing\(\)\)/);
-  assert.match(screen, /const store = storeHere \? BenthicCore : undefined;/);
+  // The store and the session of a purchase: lib/benthic-plus-purchase.js, shared with « S’abonner » of the account sheet.
+  assert.match(screen, /import \{ billing, settlePurchase, subscriptionsOpenHere \} from '..\/lib\/benthic-plus-purchase.js'/);
+  assert.match(read('lib/benthic-plus-purchase.js'), /const store = storeName \? BenthicCore : undefined;/);
   const pkg = JSON.parse(readFileSync(new URL('../../app/package.json', import.meta.url), 'utf8'));
   assert.ok(!Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).some((d) => /billing|purchase|google-auth|apple|iap/i.test(d)));
 });
@@ -115,9 +173,9 @@ test('no development address in the screens of the release edition', () => {
 test('every text of the new screens is in fr and en, and the price is the one of the task', () => {
   for (const lang of ['fr', 'en']) {
     const c = langs[lang];
-    for (const base of ['sendTitle', 'nameHelp', 'safe', 'created', 'offlineHelp', 'interruptedHelp']) for (const s of ['', 'Phone', 'Iphone', 'Desktop']) assert.ok(`${base}${s}` in c.serverCreate, `${lang}: ${base}${s}`);
+    for (const base of ['nameHelp', 'safe', 'created', 'offlineHelp', 'interruptedHelp']) for (const s of ['', 'Phone', 'Iphone', 'Desktop']) assert.ok(`${base}${s}` in c.serverCreate, `${lang}: ${base}${s}`);
     for (const s of ['', 'Phone', 'Iphone', 'Desktop']) assert.ok(`lead${s}` in c.benthicPlus.ready, `${lang}: ready lead${s}`);
-    for (const key of ['sendHelp', 'sendingName']) assert.equal(typeof c.serverCreate[key], 'object', `${lang}: ${key} is a plural`);
+    for (const key of ['sendingName']) assert.equal(typeof c.serverCreate[key], 'object', `${lang}: ${key} is a plural`);
     assert.ok(c.serverSteps.backHome);
     assert.ok(!('title' in c.serverSteps), 'no « Serveur Benthic » overline text');
   }
@@ -127,7 +185,8 @@ test('every text of the new screens is in fr and en, and the price is the one of
   assert.equal(langs.fr.benthicPlus.offer.cancelAnytime, 'Résiliable en tout temps');
   assert.equal(langs.fr.benthicPlus.offer.subscribe, 'S’abonner');
   assert.equal(langs.fr.benthicPlus.offer.without, 'Continuer sans abonnement');
-  assert.equal(langs.fr.benthicPlus.offer.noAccount, 'Aucun compte n’est créé.');
+  // « Aucun compte n’est créé. » left the offer (Christian, 9 December 2026).
+  for (const lang of Object.keys(langs)) assert.equal(langs[lang].benthicPlus.offer.noAccount, undefined, lang);
   assert.equal(langs.fr.benthicPlus.welcome.title, 'Bienvenue dans Benthic+ !');
   assert.equal(langs.fr.serverSteps.backHome, 'Revenir à l’accueil');
 });
@@ -162,19 +221,47 @@ test('« Continuer avec Apple »: a fresh nonce, its SHA-256 to Apple, the token
     if (r.status === 'signedIn') nonces.add(r.nonce);
   }
   assert.equal(nonces.size, 3);
-  // The screen: Apple only through the plugin on iOS, a subscriber's session kept, the offer otherwise.
+  // The screen: Apple only through the bridge of provider-config.js (tests/app/provider-sign-in.test.mjs), a subscriber's session kept, the offer otherwise.
   const screen = read('components/FirstLaunchBenthicPlus.svelte');
-  assert.match(screen, /signInWithApple\(ios \? \(o\) => BenthicCore\.appleSignIn\(o\) : undefined\)/);
+  assert.match(screen, /signInWithApple\(appleBridge\(BenthicCore, platform, providerConfig\(\), serverUrl\(\)\), issueNonce\)/);
   const call = screen.indexOf('.signInApple(');
   const offer = screen.indexOf("afterSignIn(session.user, desktopApp) === 'offer'", call);
-  const save = screen.indexOf('serverSessionSave', call);
+  const save = screen.indexOf('saveServerSession(session)', call);
   assert.ok(call > 0 && offer > call && save > offer, 'the offer is chosen before the session is saved');
   for (const lang of ['fr', 'en']) assert.ok(langs[lang].benthicPlus.providerFailed, `${lang}: providerFailed`);
 });
 
-test('the logbook download bar follows its count and is full before the next screen (1 December 2026)', async () => {
+// 7 December 2026: the bar of 1 December followed the core's score (« 80 sur 80 », not a count of dives) and then stood
+// still while a 1300-dive logbook was written and read. The download now follows the objects received, the copy on the
+// device has its own indeterminate bar (lib/server-download-progress.js), and every step is done before the next screen.
+test('the logbook download follows the objects received, the copy runs after it, and every step is done before the next screen', async () => {
   const { readFileSync } = await import('node:fs');
   const source = readFileSync(new URL('../../app/src/components/FirstLaunchServer.svelte', import.meta.url), 'utf8');
-  assert.match(source, /const counted = d\.total \? 0\.15 \+ 0\.75 \* Math\.min\(1, d\.done \/ d\.total\) : 0;/);
-  assert.match(source, /d\.fraction = 1;\s*\n\s*await new Promise\(\(resolve\) => setTimeout\(resolve, 300\)\);[\s\S]*?Object\.assign\(flow\.plus\.counts, opened\.counts\);/);
+  assert.match(source, /<LinearWavyProgress value=\{d\.progress\.received\}/);
+  assert.match(source, /<LinearWavyProgress indeterminate /);
+  assert.match(source, /d\.progress = downloadFinished\(\);\s*\n\s*await new Promise\(\(resolve\) => setTimeout\(resolve, 300\)\);[\s\S]*?Object\.assign\(flow\.plus\.counts, opened\.counts\);/);
+});
+
+// 10 December 2026: on the Android tablet, sending the logbook after the sign-in to Benthic+ drew a flat bar; Android draws
+// the Material 3 Expressive wavy indicator (docs/system-design.md, « Wavy progress »), iOS and the desktop keep the flat one.
+test('the logbook upload draws the wavy indicator on Android, still when it stopped', () => {
+  const screen = read('components/FirstLaunchServerCreate.svelte');
+  assert.match(screen, /const wavy = !ios && !desktopApp;/);
+  assert.match(screen, /step === 'createSend'[\s\S]*\{#if wavy\}[\s\S]*<LinearWavyProgress value=\{ratio\} indeterminate=\{ratio <= 0\} label=\{t\('serverCreate\.sendingTitle'\)\} \/>[\s\S]*bc-server-create--bar-fill/);
+  assert.match(screen, /step === 'createInterrupted'[\s\S]*\{#if wavy\}[\s\S]*<LinearWavyProgress value=\{ratio\} paused /);
+  assert.match(read('components/LinearWavyProgress.svelte'), /if \(\(r \|\| paused\) && !indeterminate\) return;/);
+});
+
+test('« Réessayer » keeps what it repeats in the flow, since each step mounts the screen anew', () => {
+  assert.match(read('components/FirstLaunchSteps.svelte'), /\{#key step\}/);
+  const screen = read('components/FirstLaunchServerCreate.svelte');
+  assert.doesNotMatch(screen, /^\s*let retry\b/m);
+  assert.match(screen, /c\.retry = \(\) => goReplace\('createSend'\)/);
+  assert.match(screen, /const action = c\.retry;/);
+});
+
+test('« Importer un carnet » has no question under its title and no row for the previous version (9 December 2026)', () => {
+  const steps = read('components/FirstLaunchSteps.svelte');
+  assert.doesNotMatch(steps, /importQuestion|alphaTitle|alphaFound|alpha-logbook/);
+  for (const l of ['fr', 'en']) assert.equal(langs[l].welcomeSteps.importQuestion, undefined);
 });

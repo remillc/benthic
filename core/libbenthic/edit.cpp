@@ -18,6 +18,7 @@
 
 #include "core/device.h"
 #include "core/extradata.h"
+#include <tuple>
 #include <cmath>
 #include <map>
 #include <set>
@@ -33,6 +34,7 @@
 #include "core/filterpresettable.h"
 #include "core/subsurface-time.h"
 #include "core/file.h"
+#include "core/parse.h"
 #include "core/import-csv.h"
 #include "core/xmlparams.h"
 #include "core/fulltext.h"
@@ -53,6 +55,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <iterator>
 #include <ctime>
 #include <initializer_list>
 #include <map>
@@ -4517,9 +4520,186 @@ int import_dives_files(const std::vector<std::string> &files, const std::string 
 
 namespace internal {
 
+// A big UDDF file is read in pieces. Subsurface turns UDDF into its own XML with uddf.xslt, whose dive
+// templates looked things up with `//gasdefinitions/mix[@id=...]`, `//dive_site[@id=...]` and the like for
+// every waypoint: each lookup walks the whole document, so the time grew with the square of the file
+// (206 dives, 18 MB: over 5 minutes; a tenth of it: 0.4 s). Benthic's copy of the stylesheet
+// (core/compat/xslt/uddf.xslt) now uses keys, so the pieces matter mostly for memory: libxml2 holds the
+// parsed file and the transformed one at once (1.7 GB for a 116 MB file read whole), a piece only a few
+// hundred kilobytes. Each piece is the file's own header and trailer around a few whole repetition groups,
+// handed to the same parser, so every dive goes through the same stylesheet. Subsurface's files are not
+// touched.
+//
+// Files the pieces could read differently are left whole: the stylesheet counts the dives of the document
+// for the D-TWIN fallback, so a file naming D-TWIN is never cut, nor one without the plain
+// /uddf/profiledata/repetitiongroup layout.
+static size_t uddf_chunk_min_bytes = 2u << 20;
+// 1 MB: every piece repeats the file's header (sites, buddies, gases: 84 KB in a divelogs.de export of 1338 dives),
+// so small pieces cost time (that file: 29 s at 256 KB, 15 s at 1 MB, 11 s at 4 MB), and big ones give the progress
+// bar few steps. Memory hardly moves (315 to 350 MB; 1.7 GB read whole).
+static size_t uddf_chunk_target_bytes = 1u << 20;
+
+static benthic::import_progress import_progress_target = nullptr;
+
+static void report_import_progress(int done, int total)
+{
+	if (import_progress_target)
+		import_progress_target(done, total);
+}
+
+static bool read_uddf_in_pieces(const std::string &path, struct divelog &log, int &ret)
+{
+	std::string head;
+	std::uintmax_t size = 0;
+	{
+		std::ifstream in(path, std::ios::binary | std::ios::ate);
+		if (!in)
+			return false;
+		size = static_cast<std::uintmax_t>(in.tellg());
+		if (size < uddf_chunk_min_bytes)
+			return false;
+		in.seekg(0);
+		head.resize(4096);
+		head.resize(static_cast<size_t>(in.read(&head[0], 4096).gcount()));
+	}
+	// A UDDF file: the UDDF namespace, or a <uddf> root without one (divelogs.de writes <uddf version="3.2.1">).
+	size_t root = head.find("<uddf");
+	bool uddf_root = root != std::string::npos && root + 5 < head.size() && (head[root + 5] == ' ' || head[root + 5] == '>');
+	if (head.find("http://www.streit.cc/uddf/") == std::string::npos && !uddf_root)
+		return false;
+	std::string text;
+	{
+		std::ifstream in(path, std::ios::binary);
+		text.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+	}
+	if (text.find("D-TWIN") != std::string::npos)
+		return false;
+	size_t data = text.find("<profiledata>");
+	size_t data_end = text.rfind("</profiledata>");
+	if (data == std::string::npos || data_end == std::string::npos || data_end < data)
+		return false;
+	size_t first = data + strlen("<profiledata>");
+	// The groups, each from its start tag to its end tag, with only white space between them.
+	std::vector<std::pair<size_t, size_t>> groups;
+	size_t pos = first;
+	for (;;) {
+		size_t start = text.find_first_not_of(" \t\r\n", pos);
+		if (start >= data_end)
+			break;
+		if (text.compare(start, 16, "<repetitiongroup") != 0 || !(text[start + 16] == ' ' || text[start + 16] == '>'))
+			return false;
+		size_t close = text.find("</repetitiongroup>", start);
+		size_t next = text.find("<repetitiongroup", start + 16);
+		if (close == std::string::npos || close > data_end || (next != std::string::npos && next < close))
+			return false;
+		close += strlen("</repetitiongroup>");
+		groups.emplace_back(start, close);
+		pos = close;
+	}
+	if (groups.size() < 2)
+		return false;
+
+	const std::string before = text.substr(0, first);
+	const std::string after = text.substr(data_end);
+	// The pieces first, so the count is known before the first one is read.
+	std::vector<std::pair<size_t, size_t>> ranges; // first and one past the last group of each piece
+	for (size_t i = 0; i < groups.size();) {
+		size_t j = i + 1;
+		while (j < groups.size() && groups[j].second - groups[i].first <= uddf_chunk_target_bytes)
+			j++;
+		ranges.emplace_back(i, j);
+		i = j;
+	}
+	int failures = 0, pieces = 0;
+	const int total = static_cast<int>(ranges.size());
+	report_import_progress(0, total);
+	for (const auto &range : ranges) {
+		std::string piece = before;
+		piece.append(text, groups[range.first].first, groups[range.second - 1].second - groups[range.first].first);
+		piece += after;
+		pieces++;
+		if (parse_xml_buffer(path.c_str(), piece.c_str(), static_cast<int>(piece.size()), &log, NULL))
+			failures++;
+		report_import_progress(pieces, total);
+	}
+	ret = failures == pieces ? -1 : 0;
+	return true;
+}
+
+void set_uddf_chunking(size_t min_bytes, size_t target_bytes)
+{
+	uddf_chunk_min_bytes = min_bytes;
+	uddf_chunk_target_bytes = target_bytes;
+}
+
+// A file read file by file (a divelogs.de archive holds one file per dive) gives each dive its own copy of a site
+// that several dives share: the same name, GPS position, description and notes. They become one site, the first
+// read, as divelog::add_imported_dives() does against the logbook (dive_site_table::get_same), but the taxonomy is
+// compared too: Benthic's imports give the sites one (a place of the same name in two countries is two sites).
+static void join_same_sites(struct divelog &log)
+{
+	std::map<std::tuple<std::string, int, int, std::string, std::string, std::string>, dive_site *> first;
+	std::vector<dive_site *> duplicates;
+	for (const auto &ds : log.sites) {
+		// The taxonomy is part of the key: two places of the same name in two countries are two sites.
+		std::string taxonomy;
+		for (int cat = TC_OCEAN; cat < TC_NR_CATEGORIES; cat++)
+			taxonomy += taxonomy_get_value(ds->taxonomy, (taxonomy_category)cat) + '\n';
+		auto key = std::make_tuple(ds->name, (int)ds->location.lat.udeg, (int)ds->location.lon.udeg, ds->description, ds->notes, taxonomy);
+		auto it = first.find(key);
+		if (it == first.end()) {
+			first.emplace(key, ds.get());
+			continue;
+		}
+		std::vector<dive *> moved = ds->dives;
+		for (dive *d : moved) {
+			unregister_dive_from_dive_site(d);
+			it->second->add_dive(d);
+		}
+		duplicates.push_back(ds.get());
+		if (it->second->taxonomy.empty())
+			it->second->taxonomy = ds->taxonomy;
+	}
+	for (dive_site *ds : duplicates)
+		log.sites.pull(ds);
+}
+
+// The stylesheets of the import formats (xslt/, uddf.xslt, MacDive.xslt, ...) number the dive sites of a file 1, 2, 3...
+// (or by the dive's DIVELOGSID), and the parser takes two sites of the same uuid for one site. When several files are
+// read into one log, the sites of the second would be joined to those of the first. So once a file is read, its sites
+// (those with a uuid under 0x1000000, which no hash of a name gives but rarely) get a number of their own, above every
+// one in use.
+static void renumber_small_site_uuids(struct divelog &log)
+{
+	const uint32_t small = 0x1000000, first = 0x40000000;
+	bool any = false;
+	for (const auto &ds : log.sites)
+		if (ds->uuid < small) {
+			any = true;
+			break;
+		}
+	if (!any)
+		return;
+	std::vector<std::unique_ptr<dive_site>> all;
+	static_cast<std::vector<std::unique_ptr<dive_site>> &>(log.sites).swap(all);
+	uint32_t next = first;
+	for (const auto &ds : all)
+		if (ds->uuid >= small && ds->uuid >= next && ds->uuid < 0xFFFFFF00u)
+			next = ds->uuid + 1;
+	for (auto &ds : all)
+		if (ds->uuid < small)
+			ds->uuid = next++;
+	for (auto &ds : all)
+		log.sites.register_site(std::move(ds));
+}
+
 bool read_import_file(const std::string &path, struct divelog &log)
 {
-	int ret = parse_file(path.c_str(), &log);
+	int ret = 0;
+	if (!read_uddf_in_pieces(path, log, ret))
+		ret = parse_file(path.c_str(), &log);
+	renumber_small_site_uuids(log);
+	join_same_sites(log);
 	return ret != 0 && log.dives.empty();
 }
 
@@ -4605,10 +4785,15 @@ int filter_preset_delete(int index, std::string &json, std::string &error)
 	return filter_presets_json(json);
 }
 
-int list_loaded_dives(std::string &json, bool include_invalid)
+int list_loaded_dives(std::string &json)
 {
-	json = internal::dives_json(include_invalid);
+	json = internal::dives_json();
 	return 0;
+}
+
+void set_import_progress(import_progress progress)
+{
+	internal::import_progress_target = progress;
 }
 
 void set_cloud_test_email(const std::string &email)

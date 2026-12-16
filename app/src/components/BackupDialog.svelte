@@ -2,7 +2,7 @@
   // @ts-check
   // « Sauvegarde et restauration » in the desktop app (task 2026-11-19-290; bureau-sauvegarde, -restaurer, -plongee): a 1000 px
   // dialog over the section with the list on the left and what the choice shows on the right, its ✕ on the right. A Framework7
-  // popup, so that Escape closes it like the other dialogs. « Parcourir cette version » closes it and opens the version read only.
+  // popup, so that Escape closes it like the other dialogs. Its header moves it (lib/dialog-drag.js). « Parcourir cette version » closes it and opens the version read only.
   import { Popup, f7 } from 'framework7-svelte';
   import Icon from './Icon.svelte';
   import BackupPanes from './BackupPanes.svelte';
@@ -10,6 +10,8 @@
   import { logbook } from '../lib/logbook.svelte.js';
   import { navigation } from '../lib/navigation.svelte.js';
   import { backup } from '../lib/backup.svelte.js';
+  import { doc } from '../lib/document-state.svelte.js';
+  import { dragDialog } from '../lib/dialog-drag.js';
   import { t } from '../lib/i18n.js';
 
   const close = () => (navigation.backupOpen = false);
@@ -28,14 +30,14 @@
 </script>
 
 <Popup class="bc-backup-dialog" opened={navigation.backupOpen} onPopupClosed={() => ((shown = false), close(), (backup.choice = null))} closeByBackdropClick aria-label={t('backup.title')}>
-  <div class="bc-backup-dialog--head">
+  <div class="bc-backup-dialog--head" use:dragDialog={{ selector: '.bc-backup-dialog', open: shown }}>
     <h2 class="bc-backup-dialog--title">{t('backup.title')}</h2>
     <button type="button" class="bc-backup-dialog--close" onclick={close}>
       <Icon name="close" /><span class="bc-sr-only">{t('nav.close')}</span>
     </button>
   </div>
   <div class="bc-backup-dialog--body">
-    {#if shown}{#if logbook.benthicPlus}<BackupPanes onbrowse={browse} />{:else}<BackupNotOnServer />{/if}{/if}
+    {#if shown}{#if doc.on && doc.place?.kind === 'git'}<BackupPanes />{:else if logbook.benthicPlus}<BackupPanes onbrowse={browse} />{:else}<BackupNotOnServer />{/if}{/if}
   </div>
 </Popup>
 
@@ -57,6 +59,9 @@
       box-sizing: border-box;
       display: flex;
       align-items: center;
+      cursor: move;
+      user-select: none;
+      touch-action: none;
     }
 
     .bc-backup-dialog--title {

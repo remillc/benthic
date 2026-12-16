@@ -16,7 +16,10 @@ test('dive numbers read as in the mock-ups: « N° 310, 311 et 312 »', () => {
 
 test('what a sync changed in a dive reads as in the mock-ups', () => {
   assert.equal(changeText({ key: 'buddy', from: '', to: 'Michael' }), 'Compagnon ajouté : Michael');
-  assert.equal(changeText({ key: 'site', from: 'Site à préciser', to: 'Northern Arch' }), 'Site : Northern Arch, auparavant « Site à préciser »');
+  // The site has its own line (task 2026-12-13-593): the change tells only the one before.
+  assert.equal(changeText({ key: 'site', from: 'Lock 23', to: 'Northern Arch' }), 'Site choisi, auparavant « Lock 23 »');
+  assert.equal(changeText({ key: 'site', from: '', to: 'Northern Arch' }), 'Site choisi, auparavant « Site à préciser »');
+  assert.equal(changeText({ key: 'site', from: 'Lock 23', to: '' }), 'Site retiré, auparavant « Lock 23 »');
   assert.equal(changeText({ key: 'notes', from: 'a', to: 'b' }), 'Notes modifiées');
   assert.equal(changeText({ key: 'profile', from: '', to: '' }), 'Profil modifié');
   assert.equal(changesLine([{ key: 'buddy', from: '', to: 'M' }, { key: 'rating', from: '', to: '4' }]), 'Compagnon ajouté : M · Note : 4');

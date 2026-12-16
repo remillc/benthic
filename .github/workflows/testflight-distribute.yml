@@ -1,0 +1,36 @@
+name: TestFlight distribute
+
+# By hand only: gives a build already uploaded to App Store Connect to the external testers (native/ios/testflight-distribute.mjs),
+# when that step of the iOS workflow failed after the upload.
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: CFBundleVersion of the uploaded build (the iOS run's number)
+        required: true
+        type: string
+      version:
+        description: CFBundleShortVersionString (empty for app/package.json's version)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  distribute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Give the build to the external testers
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
+          VERSION=${INPUT_VERSION:-$(node -p "require('./app/package.json').version")} \
+            ASC_KEY_PATH="$RUNNER_TEMP/AuthKey.p8" node native/ios/testflight-distribute.mjs

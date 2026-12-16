@@ -18,7 +18,7 @@
   const text = english
     ? {
         title: 'Development tools', free: 'Free', subscribed: 'Subscriber', none: 'No session', dives: 'dives',
-        account: 'Account', trial: 'Test accounts', first: 'First launch', alphaSection: 'Previous version’s logbook',
+        account: 'Account', trial: 'Test accounts', first: 'First launch',
         toFreeOut: 'Free', toFreeOutTag: '', toFreeOutHint: 'Free, never had an account: forgets the session and opens the logbook kept on this device.',
         toFreeKeep: 'Free', toFreeKeepTag: 'signed in', toFreeKeepHint: 'Switch to free: keeps the session and marks the account as not subscribed on the server. With no session, a test account is created first.',
         toSub: 'Subscriber', toSubTag: 'Benthic+', toSubHint: 'Switch to subscriber: marks the account as subscribed to Benthic+ on the server.',
@@ -32,14 +32,13 @@
         resetFiles: 'Staged imports and exports', resetNotifications: 'Scheduled notifications', resetAlpha: 'The copy of the previous version’s logbook',
         resetKeepAlpha: 'Keep the previous version’s copy', resetExport: 'Export the logbook first', resetAll: 'Erase everything', resetAgain: 'Tap again to erase', resetKept: 'Kept: the development authority. No server is called.',
         statusBusy: 'Working…', statusOk: 'Done. The app restarts.',
-        alpha: 'Import the previous version’s logbook', alphaHint: 'Copies, read-only, the logbook left on the device.',
         nav: 'Navigation', navLog: 'Navigation log', navHint: 'The last 200 navigation events (pages, Back, swipes, sheets): copy it or share it when a screen is left in a wrong state.',
         navCopy: 'Copy', navShare: 'Share', navEmpty: 'No event yet.', navCopied: 'Navigation log copied',
-        close: 'Close', foot: 'Only visible in development builds.', done: 'Done', failed: 'Failed', noSession: 'No account is signed in, so there is nothing to delete.', noAlpha: 'No logbook of the previous version on this device.',
+        close: 'Close', foot: 'Only visible in development builds.', done: 'Done', failed: 'Failed', noSession: 'No account is signed in, so there is nothing to delete.',
       }
     : {
         title: 'Outils de développement', free: 'Gratuit', subscribed: 'Abonné', none: 'Aucune session', dives: 'plongées',
-        account: 'Compte', trial: 'Comptes d’essai', first: 'Premier lancement', alphaSection: 'Carnet de la version précédente',
+        account: 'Compte', trial: 'Comptes d’essai', first: 'Premier lancement',
         toFreeOut: 'Gratuit', toFreeOutTag: '', toFreeOutHint: 'Gratuit, jamais de compte : oublie la session et ouvre le carnet gardé sur cet appareil.',
         toFreeKeep: 'Gratuit', toFreeKeepTag: 'connecté', toFreeKeepHint: 'Passer en gratuit : garde la session et marque le compte comme non abonné sur le serveur. Sans session, un compte d’essai est créé d’abord.',
         toSub: 'Abonné', toSubTag: 'Benthic+', toSubHint: 'Passer en abonné : marque le compte comme abonné à Benthic+ sur le serveur.',
@@ -53,10 +52,9 @@
         resetFiles: 'Les imports et exports en attente', resetNotifications: 'Les notifications programmées', resetAlpha: 'La copie du carnet de la version précédente',
         resetKeepAlpha: 'Garder la copie de la version précédente', resetExport: 'Exporter d’abord le carnet', resetAll: 'Tout effacer', resetAgain: 'Toucher encore pour effacer', resetKept: 'Gardés : l’autorité de développement et les cartes hors ligne. Aucun appel au serveur.',
         statusBusy: 'En cours…', statusOk: 'Fait. L’app redémarre.',
-        alpha: 'Importer le carnet de la version précédente', alphaHint: 'Copie, en lecture seule, le carnet resté sur l’appareil.',
         nav: 'Navigation', navLog: 'Journal de navigation', navHint: 'Les 200 derniers événements de navigation (pages, Retour, balayages, feuilles) : à copier ou partager quand un écran reste dans un mauvais état.',
         navCopy: 'Copier', navShare: 'Partager', navEmpty: 'Aucun événement pour l’instant.', navCopied: 'Journal de navigation copié',
-        close: 'Fermer', foot: 'Visible seulement dans les versions de développement.', done: 'Fait', failed: 'Échec', noSession: 'Aucun compte connecté : il n’y a rien à supprimer.', noAlpha: 'Aucun carnet de la version précédente sur cet appareil.',
+        close: 'Fermer', foot: 'Visible seulement dans les versions de développement.', done: 'Fait', failed: 'Échec', noSession: 'Aucun compte connecté : il n’y a rien à supprimer.',
       };
 
   /** @type {Awaited<ReturnType<typeof realDevTools>>|null} */
@@ -391,12 +389,6 @@
           </div>
         </section>
 
-        <section class="bc-dev-tools-menu--section" aria-labelledby="bc-dev-s-alpha">
-          <h3 class="bc-dev-tools-menu--heading" id="bc-dev-s-alpha">{text.alphaSection}</h3>
-          <div class="bc-dev-tools-menu--group">
-            {@render row('alpha', 'logbook', text.alpha, current?.alphaFolders === 0 ? text.noAlpha : text.alphaHint, () => run('alpha', () => tools?.importAlphaLogbook()), current?.alphaFolders === 0)}
-          </div>
-        </section>
         <p class="bc-dev-tools-menu--foot">{text.foot}</p>
       </div>
     </div>

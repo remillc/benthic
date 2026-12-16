@@ -93,8 +93,8 @@
     return () => clearTimeout(commonTimer);
   });
 
-  /** « Carte mondiale · à 1,4 mi · 87 plongées ». @param {import('../lib/shared-sites.js').BaseSite} b */
-  const commonLine = (b) => [t('sharedSites.commonMapButton'), b.distanceM !== undefined ? awayText(b.distanceM, unit) : '', baseDivesText(b)].filter(Boolean).join(' · ');
+  /** Written as the logbook's sites (Christian, 13 December 2026): « Canada · 7 plongées », with the distance on an Android phone only. @param {import('../lib/shared-sites.js').BaseSite} b */
+  const commonLine = (b) => [b.country, phone && !ios && b.distanceM !== undefined ? awayText(b.distanceM, unit) : '', baseDivesText(b)].filter(Boolean).join(' · ');
 
   /** Runs a choice once: the chooser stays until the dive is written, then closes. @param {() => void|Promise<void>} act */
   async function run(act) {
@@ -179,9 +179,7 @@
 {/snippet}
 
 {#snippet commonList()}
-  <p class="bc-dive-site-chooser--heading bc-dive-site-chooser--common-title" id="{id}-common">
-    <Icon name="globe" size={18} />{t('sharedSites.chooseSection')}<span class="bc-dive-site-chooser--plus" title={t('benthicPlus.chipName')}>B+</span>
-  </p>
+  <p class="bc-dive-site-chooser--heading" id="{id}-common">{t('sharedSites.chooseSection')}</p>
   <ul class="bc-dive-site-chooser--list" aria-labelledby="{id}-common">
     {#each common as b (b.id)}
       <li>
@@ -247,9 +245,9 @@
         </div>
         {@render newButton()}
       </div>
-      <div class="bc-dive-site-chooser--columns" class:bc-dive-site-chooser--one={!common.length} data-bc-scroll>
-        <section class="bc-dive-site-chooser--column" aria-label={t('diveSite.inLogbook')}>{@render logbookList()}</section>
-        {#if common.length}<section class="bc-dive-site-chooser--column" aria-label={t('sharedSites.listLabel')}>{@render commonList()}</section>{/if}
+      <div class="bc-dive-site-chooser--columns" class:bc-dive-site-chooser--one={!common.length}>
+        <section class="bc-dive-site-chooser--column" aria-label={t('diveSite.inLogbook')} data-bc-scroll>{@render logbookList()}</section>
+        {#if common.length}<section class="bc-dive-site-chooser--column" aria-label={t('sharedSites.listLabel')} data-bc-scroll>{@render commonList()}</section>{/if}
       </div>
       <p class="bc-dive-site-chooser--note bc-dive-site-chooser--dialog-note">{t('diveSite.clickNote')}</p>
       <div class="bc-dive-site-chooser--actions">
@@ -336,7 +334,16 @@
       margin-top: 8px;
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 24px;
+      grid-template-rows: minmax(0, 1fr);
+      gap: 16px;
+      overflow: hidden;
+      &.bc-dive-site-chooser--one {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    /* Each list scrolls by itself, with its own bar (Christian, 13 December 2026). */
+    .bc-dive-site-chooser--column {
+      min-width: 0;
       overflow: auto;
       scrollbar-gutter: stable;
       &::-webkit-scrollbar {
@@ -346,12 +353,6 @@
         border-radius: 4px;
         background: color-mix(in srgb, var(--bc-text) 35%, transparent);
       }
-      &.bc-dive-site-chooser--one {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-    .bc-dive-site-chooser--column {
-      min-width: 0;
     }
     .bc-dive-site-chooser--heading {
       margin: 16px 0 8px;
@@ -359,18 +360,6 @@
       line-height: 20px;
       font-weight: 600;
       color: var(--bc-text-2);
-    }
-    .bc-dive-site-chooser--common-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--bc-shared-site);
-    }
-    .bc-dive-site-chooser--plus {
-      font-family: Georgia, serif;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--bc-alarm);
     }
     .bc-dive-site-chooser--list {
       margin: 0;
@@ -409,7 +398,7 @@
       background: var(--bc-surface-container-high);
     }
     .bc-dive-site-chooser--current {
-      background: var(--bc-selected-row, var(--bc-surface-container-high));
+      background: var(--bc-selected-container);
       & :global(.bc-icon:last-child) {
         color: var(--bc-secondary);
       }
@@ -420,10 +409,10 @@
       min-height: 48px;
       padding: 0 20px 0 16px;
       gap: 8px;
-      border-radius: 24px;
-      background: var(--bc-primary-action, var(--bc-text));
-      color: var(--bc-on-primary-action, var(--bc-surface));
-      font-weight: 500;
+      border-radius: 16px;
+      background: var(--bc-surface);
+      color: var(--bc-access-action);
+      font-weight: 600;
       & :global(.bc-icon) {
         color: inherit;
       }
@@ -484,10 +473,10 @@
       border: 0;
       border-radius: 20px;
       background: none;
-      color: var(--bc-text);
+      color: var(--bc-access-action);
       font: inherit;
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
     }
     .bc-dive-site-chooser--none-button:hover,
@@ -550,6 +539,7 @@
         width: 100%;
         min-height: 56px;
         border-radius: 0;
+        color: var(--bc-text);
         text-align: start;
         padding: 0 16px;
         font-size: 16px;
@@ -569,6 +559,7 @@
     .bc-dive-site-chooser--ios .bc-dive-site-chooser--cancel {
       position: absolute;
       inset-inline-start: 8px;
+      width: auto; /* Framework7 gives a <button> the full width, which centred the text over the title */
       min-height: 44px;
       padding: 0 8px;
       border: 0;

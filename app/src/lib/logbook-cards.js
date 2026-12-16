@@ -62,16 +62,29 @@ export function buildRows(groups, expanded, cards, { tripsInYear = false } = {})
       if (!tripsInYear) run += 1;
     }
   }
-  if (cards) {
-    list.forEach((row, i) => {
-      if (row.kind === 'year') return;
-      const before = list[i - 1];
-      const after = list[i + 1];
-      row.cardFirst = !before || before.kind === 'year' || before.card !== row.card;
-      row.cardLast = !after || after.kind === 'year' || after.card !== row.card;
-      row.gapBefore = row.cardFirst && !!before && before.kind !== 'year';
-    });
-  }
+  if (cards) markCards(list);
+  return list;
+}
+
+/**
+ * The card flags of a list's rows (the tablet's list and the desktop table, task 2026-12-08-564): each row carries
+ * `card`, the key of the card it belongs to; a heading row belongs to none. A row opens its card (`cardFirst`) when the
+ * row above is a heading or another card's, closes it (`cardLast`) likewise with the row below, and has `gapBefore`
+ * when another card ends right above it. Sets the flags in place.
+ * @template {{ card?: string, cardFirst?: boolean, cardLast?: boolean, gapBefore?: boolean }} R
+ * @param {R[]} list
+ * @param {(row: R) => boolean} [isHeading] whether a row is a heading (the tablet: its `year` rows)
+ * @returns {R[]}
+ */
+export function markCards(list, isHeading = (row) => /** @type {any} */ (row).kind === 'year') {
+  list.forEach((row, i) => {
+    if (isHeading(row)) return;
+    const before = list[i - 1];
+    const after = list[i + 1];
+    row.cardFirst = !before || isHeading(before) || before.card !== row.card;
+    row.cardLast = !after || isHeading(after) || after.card !== row.card;
+    row.gapBefore = row.cardFirst && !!before && !isHeading(before);
+  });
   return list;
 }
 

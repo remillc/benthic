@@ -36,6 +36,14 @@ export const profileWindow = desktopApp && new URLSearchParams(location.search).
 /** A window that shows one screen of the app and leaves the logbook to the main window. */
 export const sideWindow = settingsWindow || profileWindow;
 
+/**
+ * The Mac's main window (task 2026-12-14-594): no title bar, its three buttons lie over the app (desktop/windows.cjs). The
+ * side windows keep the system's title bar. The class brings the room the buttons need and the strip that moves the window
+ * (theme.css).
+ */
+export const macWindow = desktopMac && !sideWindow;
+if (macWindow) document.documentElement.classList.add('bc-mac-window');
+
 /** From this width the desktop app shows the logbook as a table beside the detail; below, the tablet layout. */
 export const desktopBreakpoint = 1200;
 
@@ -47,6 +55,12 @@ if (typeof document !== 'undefined') document.documentElement.style.setProperty(
 
 // The desktop app's own rules in CSS (the first-launch panel stays a row in any window shape, task 2026-11-16-242).
 if (desktopApp) document.documentElement.classList.add('bc-desktop-app');
+
+/**
+ * From this width the desktop app's « Voyages » shows its list and a trip side by side (task 2026-12-13-592): the rail, the
+ * profile's pane (330 px), the list (400 px) and at least 640 px for the trip.
+ */
+export const tripPanesBreakpoint = navWidth + 330 + 400 + 640;
 
 /** Width of the list pane of a list and detail pair (spec, section 3). */
 export const listWidth = 340;
@@ -66,6 +80,14 @@ const tabletScreen = typeof screen !== 'undefined' && Math.min(screen.width, scr
  * phones (held sideways too), iPad, iPhone and the desktop app keep the 768 px rule below.
  */
 export const androidPanes = !ios && !desktopApp && tabletScreen;
+
+/**
+ * A tablet (Android or iPad), read from the screen like `tabletScreen`: `html.bc-tablet-screen`. The Carnet's wider list in
+ * landscape (Christian, 15 December 2026, App.svelte) is for tablets only: a phone held sideways, which has the rail or the
+ * sidebar too, and the desktop app keep their list width.
+ */
+export const tabletDevice = !desktopApp && tabletScreen;
+if (tabletDevice && typeof document !== 'undefined') document.documentElement.classList.add('bc-tablet-screen');
 
 /** Width under which the phone layout shows: 600 dp on Android (Material 3 compact), 768 px elsewhere. */
 export const phoneBreakpoint = androidPanes ? 600 : 768;
@@ -105,6 +127,7 @@ const railQuery = typeof matchMedia === 'function' ? matchMedia(`(min-width: ${r
 const splitQuery = typeof matchMedia === 'function' ? matchMedia(androidPanes ? `(min-width: ${splitBreakpoint}px) and (min-height: ${splitMinHeight}px)` : `(min-width: ${splitBreakpoint}px)`) : null;
 const portraitQuery = typeof matchMedia === 'function' ? matchMedia('(orientation: portrait)') : null;
 const desktopQuery = desktopApp && typeof matchMedia === 'function' ? matchMedia(`(min-width: ${desktopBreakpoint}px)`) : null;
+const tripPanesQuery = desktopApp && typeof matchMedia === 'function' ? matchMedia(`(min-width: ${tripPanesBreakpoint}px)`) : null;
 
 export const layout = $state({
   phone: query ? query.matches : true,
@@ -121,6 +144,8 @@ export const layout = $state({
   portrait: portraitQuery ? portraitQuery.matches : true,
   /** Desktop app, wide enough for the logbook's table and the detail pane. */
   desktop: desktopQuery ? desktopQuery.matches : false,
+  /** Desktop app, wide enough for the trips' list beside the trip. */
+  tripPanes: tripPanesQuery ? tripPanesQuery.matches : false,
 });
 
 query?.addEventListener('change', (e) => {
@@ -152,6 +177,14 @@ export const bottomNav = () => layout.phone;
  * @returns {boolean}
  */
 export const ipad = () => ios && !desktopApp && !layout.phone;
+
+/**
+ * iPhone (the Benthic — Téléphone mock-ups of 6 December 2026, ios-carnet and the other section boards): the sections open with
+ * the blue header band of the Android phone, its title row, summary, folding search and month header (Logbook, Sites,
+ * Statistiques, Outils); only the buttons, the lists and the tab bar keep the iOS look.
+ * @returns {boolean}
+ */
+export const iphone = () => ios && !desktopApp && layout.phone;
 railQuery?.addEventListener('change', (e) => {
   layout.rail = e.matches;
 });
@@ -163,4 +196,7 @@ portraitQuery?.addEventListener('change', (e) => {
 });
 desktopQuery?.addEventListener('change', (e) => {
   layout.desktop = e.matches;
+});
+tripPanesQuery?.addEventListener('change', (e) => {
+  layout.tripPanes = e.matches;
 });

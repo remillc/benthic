@@ -265,6 +265,27 @@ test('host process: stop lets the queued requests finish', async () => {
   await stopped;
 });
 
+test('credentials: the session of an account without a logbook on the server is kept (no repository, no git token)', async () => {
+  // A Benthic Bureau buyer or an ended subscription: the server's sign-in answer has no repository and no git token (12 December
+  // 2026: the refusal of these empty fields ended the desktop sign-in on « Le serveur ne répond pas »).
+  const bureau = { email: 'a@b.c', sessionToken: 's', repositoryUrl: '', branch: 'main', gitUsername: '', gitToken: '' };
+  await invoke('bc:credentials', 'set', 'server', bureau);
+  assert.deepEqual(await invoke('bc:credentials', 'get', 'server'), bureau);
+  const plus = { email: 'a@b.c', sessionToken: 's', repositoryUrl: 'https://h/u/logbook.git', branch: 'main', gitUsername: 'u', gitToken: 't' };
+  await invoke('bc:credentials', 'set', 'server', plus);
+  assert.deepEqual(await invoke('bc:credentials', 'get', 'server'), plus);
+  // The address, the session token and the branch are never empty; a field is never missing.
+  for (const field of ['email', 'sessionToken', 'branch']) {
+    assert.match((await rejection(invoke('bc:credentials', 'set', 'server', { ...bureau, [field]: '' }))).message, /incomplete/, field);
+  }
+  const { gitToken: _dropped, ...missing } = bureau;
+  assert.match((await rejection(invoke('bc:credentials', 'set', 'server', missing))).message, /incomplete/);
+  // The other kinds keep every field required.
+  assert.match((await rejection(invoke('bc:credentials', 'set', 'git', { url: 'https://h/p[main]', username: '', branch: 'main', token: 't' }))).message, /incomplete/);
+  await invoke('bc:credentials', 'clear', 'server');
+  assert.equal(await invoke('bc:credentials', 'get', 'server'), null);
+});
+
 test('credentials: stored encrypted, read back, cleared; incomplete or unencrypted refused', async () => {
   assert.equal(await invoke('bc:credentials', 'get', 'cloud'), null);
   await invoke('bc:credentials', 'set', 'cloud', { email: 'a@b.c', password: 'pw', extra: 'dropped' });

@@ -1,0 +1,116 @@
+[
+ {
+  "name": "android-serveur-creer-envoi",
+  "mockup": "docs/mockups-release/android-serveur-creer-envoi.dc.html",
+  "device": "phone",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.syncChanges = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  Object.assign(flow.create, { source: \"device\", file: null, name: \"Mon carnet\", total: 312, done: 0, sent: 0, deviceReady: true, retry: null });\n  flow.stack = [\"start\", \"createSend\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "(() => { window.__syncEmit(\"Transfer to storage (198/312)\"); return 1; })()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "android-serveur-creer-interrompu",
+  "mockup": "docs/mockups-release/android-serveur-creer-interrompu.dc.html",
+  "device": "phone",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.syncChanges = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  Object.assign(flow.create, { source: \"device\", file: null, name: \"Mon carnet\", total: 312, done: 0, sent: 0.64, deviceReady: true, retry: null });\n  flow.stack = [\"start\", \"createInterrupted\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-serveur-creer-envoi-paysage",
+  "mockup": "docs/mockups-release/android-tablette-serveur-creer-envoi-paysage.dc.html",
+  "device": "tablet",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.syncChanges = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  Object.assign(flow.create, { source: \"device\", file: null, name: \"Mon carnet\", total: 312, done: 0, sent: 0, deviceReady: true, retry: null });\n  flow.stack = [\"start\", \"createSend\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "(() => { window.__syncEmit(\"Transfer to storage (198/312)\"); return 1; })()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-serveur-creer-interrompu-paysage",
+  "mockup": "docs/mockups-release/android-tablette-serveur-creer-interrompu-paysage.dc.html",
+  "device": "tablet",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.syncChanges = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  Object.assign(flow.create, { source: \"device\", file: null, name: \"Mon carnet\", total: 312, done: 0, sent: 0.64, deviceReady: true, retry: null });\n  flow.stack = [\"start\", \"createInterrupted\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-serveur-creer-envoi-portrait",
+  "mockup": "docs/mockups-release/android-tablette-serveur-creer-envoi-portrait.dc.html",
+  "device": "tablet",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.syncChanges = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  Object.assign(flow.create, { source: \"device\", file: null, name: \"Mon carnet\", total: 312, done: 0, sent: 0, deviceReady: true, retry: null });\n  flow.stack = [\"start\", \"createSend\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "(() => { window.__syncEmit(\"Transfer to storage (198/312)\"); return 1; })()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "android-serveur-creer-envoi",
+  "mockup": "docs/mockups-release/android-serveur-creer-envoi.dc.html",
+  "device": "iphone",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.syncChanges = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  Object.assign(flow.create, { source: \"device\", file: null, name: \"Mon carnet\", total: 312, done: 0, sent: 0, deviceReady: true, retry: null });\n  flow.stack = [\"start\", \"createSend\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "(() => { window.__syncEmit(\"Transfer to storage (198/312)\"); return 1; })()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ }
+]

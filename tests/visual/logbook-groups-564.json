@@ -1,0 +1,64 @@
+[
+ {
+  "mockup": "docs/mockups/bureau-carnet-profil-droite.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(async()=>{const s=document.querySelector('.bc-desktop-logbook--scroll');const b=document.querySelector('.bc-desktop-logbook--trip button');b.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,300));document.querySelector('.bc-desktop-logbook--trip .bc-desktop-logbook--chevron').dispatchEvent(new MouseEvent('click',{bubbles:true}));await new Promise(r=>setTimeout(r,300));s.scrollTop=Math.max(0,s.scrollTop-200);return s.scrollTop;})()"
+   },
+   {
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-carnet-exemple.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "query": "sample=1"
+ },
+ {
+  "mockup": "docs/mockups/bureau-voyage.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(async()=>{const b=document.querySelector('.bc-desktop-logbook--trip button');b.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,300));b.querySelector('.bc-desktop-logbook--trip-title').click();return 1;})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-maj-avis-sombre.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"ready\",\"version\":\"0.2.0\",\"perMachine\":false,\"notice\":true}; return 1; })"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ }
+]

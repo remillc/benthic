@@ -24,7 +24,9 @@ test('the phone layout is chosen by the width, the same one as layout.narrow', (
   assert.match(read('lib/layout.svelte.js'), /const NARROW_QUERY = '\(max-width: 767\.98px\)';[\s\S]+matchMedia\(NARROW_QUERY\)/);
   assert.equal(PHONE_QUERY, '(max-width: 767.98px)');
   for (const file of components) {
-    const queries = [...read(file).matchAll(/@media \(max-width: ([\d.]+)px\)/g)].map((m) => m[1]);
+    // The desktop app's own block also narrows with its window (1100 px): it is not a phone block.
+    const source = read(file).split(':global(html.bc-desktop-app)')[0];
+    const queries = [...source.matchAll(/@media \(max-width: ([\d.]+)px\)/g)].map((m) => m[1]);
     assert.ok(queries.length, `${file} has a phone block`);
     for (const width of queries) assert.equal(width, '767.98', file);
   }

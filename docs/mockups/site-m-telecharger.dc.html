@@ -206,10 +206,65 @@ main:not(.bc-site-full):not(.bc-site-wide) section + section {
   padding-bottom: 4px;
 }
 
-.bc-site-header--language {
+.bc-site-language {
+  position: relative;
+}
+
+.bc-site-language--button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
   color: var(--bc-text-2);
   font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.bc-site-language--button::-webkit-details-marker {
+  display: none;
+}
+
+.bc-site-language[open] .bc-site-language--button svg {
+  transform: rotate(180deg);
+}
+
+.bc-site-language--label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bc-site-language--list {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 10;
+  min-width: 160px;
+  margin: 4px 0 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--bc-surface);
+  border: 1px solid var(--bc-card-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(31, 33, 36, 0.14);
+}
+
+.bc-site-language--option {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--bc-text);
+  font-size: 15px;
   text-decoration: none;
+}
+
+.bc-site-language--option[aria-current] {
+  font-weight: 700;
+  color: var(--bc-accent-strong, var(--bc-accent));
 }
 
 .bc-site-footer {
@@ -1634,75 +1689,89 @@ main.bc-site-wide:has(.bc-thanks) {
   }
 
 
+
+/* --- Benthic Bureau (task 486, docs/mockups/site-bureau.dc.html) --- */
+
+.bc-bureau-hero {
+  display: flex;
+  align-items: center;
+  gap: 64px;
+  padding: 72px 80px 56px;
+}
+.bc-bureau-hero--text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.bc-bureau-hero--badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--bc-accent-soft);
+  color: var(--bc-accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+.bc-bureau-hero h1 {
+  margin: 0;
+  font-size: 46px;
+  line-height: 52px;
+  font-weight: 800;
+}
+.bc-bureau-hero--sub {
+  margin: 0;
+  font-size: 19px;
+  line-height: 27px;
+  color: var(--bc-text-2);
+}
+.bc-home-hero,
+  .bc-bureau-hero {
+    flex-direction: column;
+    align-items: stretch;
+  }
+.bc-bureau-hero {
+    gap: 40px;
+    padding: 40px 20px;
+  }
+.bc-bureau-hero h1 {
+    font-size: 34px;
+    line-height: 40px;
+  }
+.bc-bureau-hero{background:var(--bc-hero);color:var(--bc-on-accent);padding-top:80px;padding-bottom:96px}
+.bc-bureau-hero--badge{background:rgba(255,255,255,0.18);color:#FFFFFF}
+.bc-bureau-hero--sub{color:var(--bc-on-deep-2)}
+.bc-bureau-hero--actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:8px}
+.bc-bureau-hero--actions .bc-site-button{background:#FFFFFF;color:#0C3866}
+.bc-bureau-hero--price{font-size:15px;line-height:20px;color:var(--bc-on-deep-2)}
+.bc-bureau-hero--price strong{color:#FFFFFF;font-size:17px}
+.bc-bureau-hero--link{color:#FFFFFF;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.bc-bureau-hero{padding-top:40px;padding-bottom:56px}
 </style>
 </helmet>
-<div class="bc-site-root" style="width: 390px; min-height: 1312px">
+<div class="bc-site-root" style="width: 390px; min-height: 1344px">
 <header class="bc-site-header">
 <a class="bc-site-header--home" href="site-m-accueil.dc.html"><img alt="" height="32" src="/_blob/01e20e1888f27cab53ef24ec57806a9c" width="32"/><span>Benthic</span></a>
 <nav class="bc-site-header--nav">
 <a aria-current="page" class="bc-site-header--link" href="site-m-bureau.dc.html">Benthic Bureau</a>
 <a class="bc-site-header--link" href="site-m-comparer.dc.html">Benthic+</a>
+<a class="bc-site-header--link" href="site-m-quoi-de-neuf.dc.html">Quoi de neuf ?</a>
 <a class="bc-site-header--link" href="site-m-aide.dc.html">Aide</a>
-<a class="bc-site-header--language" href="/en/download" hreflang="en" lang="en">Français</a>
+<details class="bc-site-language"><summary class="bc-site-language--button"><span class="bc-site-language--label">Langue : </span>Français<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><ul class="bc-site-language--list"><li><a class="bc-site-language--option" href="/" hreflang="en" lang="en">English</a></li><li><a class="bc-site-language--option" href="/fr/" hreflang="fr" lang="fr" aria-current="true">Français</a></li><li><a class="bc-site-language--option" href="/de/" hreflang="de" lang="de">Deutsch</a></li><li><a class="bc-site-language--option" href="/es/" hreflang="es" lang="es">Español</a></li></ul></details>
 </nav>
 </header>
-<main class="bc-site-wide">
-<h1>Télécharger Benthic Bureau</h1>
-<div class="bc-download">
-<div class="bc-download--intro"><p class="bc-download--sub">Version 0.4 · L’app est la même pour Benthic Bureau et pour Benthic+.</p></div>
-<div class="bc-download-featured" data-system="mac" hidden="">
-<div class="bc-download-featured--text">
-<span class="bc-download-featured--label">Pour votre ordinateur</span>
-<span class="bc-download-featured--name">Benthic Bureau pour macOS</span>
-<span class="bc-download-featured--line">macOS 12 ou plus récent</span>
-</div>
-<a class="bc-download-featured--button" href="https://downloads.benthicdivelog.app/desktop/0.4.0/Benthic-0.4.0-mac.dmg"><svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>Télécharger</a>
-</div>
-<div class="bc-download-featured" data-system="windows" hidden="">
-<div class="bc-download-featured--text">
-<span class="bc-download-featured--label">Pour votre ordinateur</span>
-<span class="bc-download-featured--name">Benthic Bureau pour Windows</span>
-<span class="bc-download-featured--line">Windows 10 ou plus récent</span>
-</div>
-<a class="bc-download-featured--button" href="https://downloads.benthicdivelog.app/desktop/0.4.0/Benthic-0.4.0-windows.exe"><svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>Télécharger</a>
-</div>
-<div class="bc-download-featured" data-system="linux" hidden="">
-<div class="bc-download-featured--text">
-<span class="bc-download-featured--label">Pour votre ordinateur</span>
-<span class="bc-download-featured--name">Benthic Bureau pour Linux</span>
-<span class="bc-download-featured--line">AppImage</span>
-</div>
-<a class="bc-download-featured--button" href="https://downloads.benthicdivelog.app/desktop/0.4.0/Benthic-0.4.0-linux.AppImage"><svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>Télécharger</a>
-</div>
-<div class="bc-download--systems">
-<span class="bc-download--others" hidden="">Autres systèmes</span>
-<div class="bc-download--cards">
-<a aria-label="Télécharger Benthic Bureau pour macOS" class="bc-download-card" data-system="mac" href="https://downloads.benthicdivelog.app/desktop/0.4.0/Benthic-0.4.0-mac.dmg">
-<span class="bc-download-card--text"><span class="bc-download-card--name">macOS</span><span class="bc-download-card--line">macOS 12 ou plus récent</span></span>
-<span class="bc-download-card--icon"><svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span>
-</a>
-<a aria-label="Télécharger Benthic Bureau pour Windows" class="bc-download-card" data-system="windows" href="https://downloads.benthicdivelog.app/desktop/0.4.0/Benthic-0.4.0-windows.exe">
-<span class="bc-download-card--text"><span class="bc-download-card--name">Windows</span><span class="bc-download-card--line">Windows 10 ou plus récent</span></span>
-<span class="bc-download-card--icon"><svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span>
-</a>
-<a aria-label="Télécharger Benthic Bureau pour Linux" class="bc-download-card" data-system="linux" href="https://downloads.benthicdivelog.app/desktop/0.4.0/Benthic-0.4.0-linux.AppImage">
-<span class="bc-download-card--text"><span class="bc-download-card--name">Linux</span><span class="bc-download-card--line">AppImage</span></span>
-<span class="bc-download-card--icon"><svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span>
-</a>
-</div>
-</div>
-<section class="bc-download--after">
-<h2>Après l’installation</h2>
-<p>Ouvrez Benthic et touchez « Se connecter » avec l’adresse de votre achat ou de votre abonnement Benthic+. Vous recevrez un code par courriel.</p>
-</section>
-<p class="bc-download--more">Pas encore de forfait ? <a href="site-m-bureau.dc.html">Découvrez Benthic Bureau</a>, ou ouvrez l’app et essayez-la avec un carnet d’exemple. Une question ? <a href="mailto:support@benthicdivelog.app">support@benthicdivelog.app</a></p>
-</div>
-
-</main>
+<main class="bc-site-full"><section class="bc-bureau-hero"><div class="bc-bureau-hero--text"><span class="bc-bureau-hero--badge"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><rect fill="none" height="12" rx="2" stroke="currentColor" stroke-width="2" width="18" x="3" y="4"></rect><path d="M8 20h8 M12 16v4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path></svg>Benthic Bureau · Version 0.10</span><h1>Télécharger Benthic Bureau</h1><p class="bc-bureau-hero--sub">Pour Windows, macOS et Linux. Ouvrez cette page sur votre ordinateur pour installer l’app.</p><p style="margin: 0; font-size: 15px; line-height: 22px"><a href="site-m-nouveautes.dc.html" style="color: #FFFFFF; font-weight: 600; text-decoration: underline; text-underline-offset: 3px">Nouveautés de la version 0.10</a></p></div><div style="flex: none; align-self: center; width: 350px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.25); box-shadow: 0 24px 48px rgba(6,24,48,0.4)"><img src="/_blob/577453ebb3ac75eb410d14cc76b9a107" alt="Benthic Bureau sur Windows : le carnet et le détail d’une plongée" style="display: block; width: 100%; height: auto"></div></section><section style="padding: 32px 20px 0"><div style="display: flex; flex-direction: column; gap: 12px"><a class="bc-download-card" data-system="windows" href="https://downloads.benthicdivelog.app/desktop/latest/windows" aria-label="Télécharger Benthic Bureau pour Windows"><span class="bc-download-card--text"><span class="bc-download-card--name">Windows</span><span class="bc-download-card--line">Windows 10 ou plus récent</span></span><span class="bc-download-card--icon"><svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span></a><a class="bc-download-card" data-system="mac" href="https://downloads.benthicdivelog.app/desktop/latest/mac" aria-label="Télécharger Benthic Bureau pour macOS"><span class="bc-download-card--text"><span class="bc-download-card--name">macOS</span><span class="bc-download-card--line">macOS 12 ou plus récent</span></span><span class="bc-download-card--icon"><svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span></a><a class="bc-download-card" data-system="linux" href="https://downloads.benthicdivelog.app/desktop/latest/linux" aria-label="Télécharger Benthic Bureau pour Linux"><span class="bc-download-card--text"><span class="bc-download-card--name">Linux</span><span class="bc-download-card--line">AppImage</span></span><span class="bc-download-card--icon"><svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span></a></div></section><section style="max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 40px 20px 48px"><h2 style="margin: 0 0 20px; font-size: 24px; line-height: 1.25">Après l’installation</h2><ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 16px"><li style="background: #FFFFFF; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px"><span style="width: 36px; height: 36px; border-radius: 18px; background: #D4E2F2; color: #114477; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px">1</span><strong style="font-size: 18px; line-height: 24px; color: #1F2124">Installez Benthic</strong><span style="font-size: 15px; line-height: 22px; color: #4B4A47">Ouvrez le fichier téléchargé et suivez les étapes de l’installation.</span></li><li style="background: #FFFFFF; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px"><span style="width: 36px; height: 36px; border-radius: 18px; background: #D4E2F2; color: #114477; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px">2</span><strong style="font-size: 18px; line-height: 24px; color: #1F2124">Connectez-vous</strong><span style="font-size: 15px; line-height: 22px; color: #4B4A47">Ouvrez Benthic et touchez « Se connecter » avec l’adresse de votre achat ou de votre abonnement Benthic+.</span></li><li style="background: #FFFFFF; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px"><span style="width: 36px; height: 36px; border-radius: 18px; background: #D4E2F2; color: #114477; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px">3</span><strong style="font-size: 18px; line-height: 24px; color: #1F2124">Entrez le code</strong><span style="font-size: 15px; line-height: 22px; color: #4B4A47">Benthic vous envoie un code par courriel. Entrez-le : votre carnet est prêt.</span></li></ol><p class="bc-download--more" style="margin-top: 28px">Pas encore de forfait ? <a href="site-m-bureau.dc.html">Découvrez Benthic Bureau</a>, ou ouvrez l’app et essayez-la avec un carnet d’exemple. Une question ? <a href="mailto:support@benthicdivelog.app">support@benthicdivelog.app</a></p></section></main>
 <footer class="bc-site-footer">
 <span class="bc-site-footer--copyright">© 2026 Benthic</span>
 <a href="/fr/privacy">Politique de confidentialité</a>
+<a href="#temoins">Témoins</a>
+<a href="/fr/conditions-gratuites">Conditions de la version gratuite</a>
 <a href="/fr/terms">Conditions d’utilisation de Benthic+</a>
+<a href="/fr/conditions-de-vente">Conditions de vente</a>
 <a href="https://github.com/remillc/benthic">Code source</a>
 <a href="mailto:support@benthicdivelog.app">Nous écrire</a>
 </footer>

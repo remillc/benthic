@@ -48,7 +48,7 @@
 <style>
   @layer bc.components {
     :global(.popup.bc-account-manage-dialog) {
-      --f7-popup-tablet-width: min(800px, calc(100vw - 48px));
+      --f7-popup-tablet-width: min(920px, calc(100vw - 48px));
       --f7-popup-tablet-height: 640px;
       background: var(--bc-background);
       max-height: calc(100vh - 32px);
@@ -58,8 +58,9 @@
     }
 
     .bc-account-manage-dialog--head {
-      height: 64px;
-      padding: 8px 8px 0 24px;
+      /* The safe area: only when the window is too low for a dialog and the popup covers it. */
+      height: calc(64px + var(--f7-safe-area-top, 0px));
+      padding: calc(8px + var(--f7-safe-area-top, 0px)) 8px 0 24px;
       box-sizing: border-box;
       display: flex;
       align-items: center;
@@ -87,13 +88,13 @@
     }
 
     .bc-account-manage-dialog--body {
-      height: calc(100% - 64px);
+      height: calc(100% - 64px - var(--f7-safe-area-top, 0px));
       overflow: auto;
     }
 
     /* iPad: 13 pt corners on the grouped background, a 56 pt bar with the title centred and « OK » on the right. */
     :global(.popup.bc-account-manage-dialog.bc-account-manage-dialog--ios) {
-      --f7-popup-tablet-width: min(760px, calc(100vw - 48px));
+      --f7-popup-tablet-width: min(880px, calc(100vw - 48px));
       --f7-popup-tablet-border-radius: 13px;
       border-radius: 13px;
       box-shadow: 0 10px 40px rgb(0 0 0 / 0.2);

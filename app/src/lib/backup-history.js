@@ -353,6 +353,7 @@ export async function divesAt(core, commit) {
  * @property {boolean} current the dive as it is now
  * @property {FieldChange[]} changes what that sync changed in the dive
  * @property {string} computer the dive computer it was downloaded from, for a new dive; '' otherwise
+ * @property {string} site the name of the dive's site in that version; '' when it had none
  */
 
 /**
@@ -360,10 +361,11 @@ export async function divesAt(core, commit) {
  * start time, so a move to a trip or a renumbering stays in one list.
  * @param {HistoryCore} core
  * @param {string} key the start time, `YYYY-MM-DD HH:MM:SS`
- * @param {{ limit?: number, pageSize?: number }} [options]
+ * @param {{ limit?: number, pageSize?: number, onfound?: (versions: DiveVersion[]) => void }} [options] `onfound`: the versions read
+ *   so far, at each one found (the whole history can take seconds)
  * @returns {Promise<DiveVersion[]>}
  */
-export async function diveVersions(core, key, { limit = 30, pageSize = 100 } = {}) {
+export async function diveVersions(core, key, { limit = 30, pageSize = 100, onfound } = {}) {
   const info = await core.history('info');
   const head = info.head;
   const site = siteReader(core);
@@ -389,15 +391,14 @@ export async function diveVersions(core, key, { limit = 30, pageSize = 100 } = {
         current: false,
         changes: state === 'modified' ? diveFieldChanges({ dive: older.dive, computer: older.computer, sites: () => oldSite }, { dive: newer.dive, computer: newer.computer, sites: () => newSite }) : [],
         computer: state === 'new' ? computerModel(newer.computer) : '',
+        site: newSite,
       });
+      // The newest entry is the dive as it is now when the dive exists in the current logbook.
+      if (out.length === 1 && head && state !== 'deleted' && (await divesAt(core, head)).get(key)) out[0].current = true;
+      onfound?.([...out]);
       if (out.length >= limit) break;
     }
     if (!page.more) break;
-  }
-  // The newest entry is the dive as it is now when the dive exists in the current logbook.
-  if (head && out.length && out[0].state !== 'deleted') {
-    const now = (await divesAt(core, head)).get(key);
-    if (now) out[0].current = true;
   }
   return out;
 }
@@ -606,4 +607,33 @@ export function restoredNumberCollisionPlan(key, dives) {
     next++;
   }
   return ids.length ? { ids, numbers, number: dive.number } : null;
+}
+
+/**
+ * Brings in what the server has before the history is read: the history screens read the clone on the device, which holds
+ * only what a sync fetched (a change another device pushed was missing from the versions until the next sync). `sync` is the
+ * logbook's own exchange (send, fetch, merge: local changes are sent first and never lost). Never throws and never waits
+ * longer than `waitMs`: offline or slow, the screen lists what the device has.
+ * @param {(() => Promise<unknown>)|null} sync null: nothing to fetch (local logbook, no account)
+ * @param {{ waitMs?: number, busy?: () => boolean, pollMs?: number }} [options] `busy`: an exchange is already running (the
+ *   app just opened): its end is waited for, then the server is asked again, as it may have started before the change
+ * @returns {Promise<void>}
+ */
+export async function fetchFirst(sync, { waitMs = 20000, busy = () => false, pollMs = 200 } = {}) {
+  if (!sync) return;
+  /** @type {any} */
+  let timer;
+  let over = false;
+  const exchange = async () => {
+    while (busy() && !over) await new Promise((resolve) => setTimeout(resolve, pollMs));
+    if (!over) await sync();
+  };
+  try {
+    await Promise.race([exchange(), new Promise((resolve) => (timer = setTimeout(resolve, waitMs)))]);
+  } catch (e) {
+    console.warn('Fetching before reading the history', e);
+  } finally {
+    over = true;
+    clearTimeout(timer);
+  }
 }

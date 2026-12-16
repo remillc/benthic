@@ -195,7 +195,9 @@
       [
         { label: t('gear.piece.duplicate'), onclick: () => (gear.readOnly ? refused() : duplicate()) },
         ...(!retired && ((piece.type === 'computer' && !piece.computerModel) || piece.type === 'suit') ? [{ label: t(piece.type === 'suit' ? 'gear.pair.menuSuit' : 'gear.pair.menu'), onclick: () => (gear.readOnly ? refused() : (pairing = true)) }] : []),
-        ...(retired ? [] : [{ label: t('gear.retire.button'), onclick: () => (gear.readOnly ? refused() : (confirmRetire = true)) }]),
+        retired
+          ? { label: t('gear.retire.restore'), onclick: () => (gear.readOnly ? refused() : restore()) }
+          : { label: t('gear.retire.button'), onclick: () => (gear.readOnly ? refused() : (confirmRetire = true)) },
         { label: t('gear.piece.delete'), onclick: () => (gear.readOnly ? refused() : (confirmForever = true)), danger: true },
       ],
       t('gear.piece.more'),

@@ -4,7 +4,7 @@ import { createSecretBox, toBase64 } from '../../app/src/lib/secret-box.js';
 import {
   newAccountKey, createAccessRequest, readAccessRequest, approveAccessRequest, acceptApproval, verificationCode, fromBase64Url,
   createRecoveryKey, recoverAccountKey, parseRecoveryKey, resealFiles, startOver, accountKeyFile, parseAccountKeyFile,
-  isPairingExpired, PAIRING_TTL_MS,
+  isPairingExpired, PAIRING_TTL_MS, cleanDeviceName, declineAccessRequest, deviceRecordFile,
 } from '../../app/src/lib/account-keys.js';
 
 const rejects = (p, code) => assert.rejects(p, (e) => e.message === code);
@@ -187,4 +187,35 @@ test('start over: new key, sealed paths to delete', async () => {
   assert.deepEqual(r.stripEnc, ['profile/diver.json']);
   assert.equal(r.account.path, 'keys/account.json');
   assert.equal(r.account.json.kid, r.key.kid);
+});
+
+test('device names: NFC, no invisible or control characters (security finding M4)', async () => {
+  assert.equal(cleanDeviceName('Cafe\u0301 iPad'), 'Café iPad');
+  assert.equal(cleanDeviceName('i\u200BPad\u200D\u2060\uFEFF\u202E\u0007\n\u2028\u2029 '), 'iPad');
+  assert.equal(cleanDeviceName('  Tablette  '), 'Tablette');
+  assert.equal(cleanDeviceName('x'.repeat(80)).length, 60);
+  assert.equal(cleanDeviceName(undefined), '');
+  // The new device writes the clean form, the code covers it, the other records too.
+  const req = await createAccessRequest({ deviceName: 'Tablette\u200B Android\u0000' });
+  assert.equal(req.file.json.deviceName, 'Tablette Android');
+  assert.equal((await readAccessRequest(req.file.json)).code, req.code);
+  assert.equal((await declineAccessRequest(req.file.json, 'iPad\u200E')).file.json.by, 'iPad');
+  assert.equal(deviceRecordFile({ id: 'a', name: 'iPad\u2066' }).json.name, 'iPad');
+});
+
+test('M4: a request whose name hides invisible characters, or is not NFC, is refused by the paired device', async () => {
+  const req = await createAccessRequest(device);
+  for (const name of ['Tablette Android\u200B', 'Tablette\u2060Android', 'Tablette Android\u202E', 'Tablette\nAndroid', 'Cafe\u0301', ' Tablette Android']) {
+    // What an attacker who rewrites keys/requests/<id>.json would try in order to grind the code: each variation is refused.
+    await rejects(readAccessRequest({ ...req.file.json, deviceName: name }), 'PAIRING_REQUEST_INVALID');
+  }
+  // The same grinding over invisible variations of the name no longer gives the paired device any request to show.
+  let shown = 0;
+  for (let i = 1; i <= 200; i++) {
+    try {
+      await readAccessRequest({ ...req.file.json, deviceName: 'Tablette Android' + '\u200B'.repeat(i) });
+      shown++;
+    } catch {}
+  }
+  assert.equal(shown, 0);
 });

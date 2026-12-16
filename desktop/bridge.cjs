@@ -21,7 +21,7 @@
 //                            (host.cpp); init, setCaFile and setXsltDir are not callable: the bridge
 //                            runs them before the first call and after every restart of the host.
 //   onCoreEvent(name, cb)    cb(data) for an event; returns a function that unsubscribes (sync).
-//                            Events: 'syncProgress' {message}, 'coreRestarted' {} (the host died and
+//                            Events: 'syncProgress' {message}, 'importProgress' {done, total}, 'coreRestarted' {} (the host died and
 //                            started again: the log must be loaded again), 'downloadProgress' {json},
 //                            'btRequest' {seq, op, ...} (a GATT operation of the download, web-bluetooth.js).
 //   bluetooth.scan/stop/select/ended/onEvent   the device choice of Web Bluetooth (desktop/bluetooth.cjs);
@@ -49,18 +49,21 @@
 //                            notifications.onClick(cb) gives a clicked one's `extra` back (sync, returns an unsubscribe)
 //   htmlToPdf({html, name, letter})   renders a page to a PDF in <temp>/share: resolves { path }
 //   saveAs({path, name})     the system's save dialog for a file of <temp>/share: resolves { saved, path }
-//   clipboard.write({text, dives})   the system clipboard gets the plain text; the dives' Subsurface XML is
-//                            kept by the main process with it (task 2026-11-15-178)
+//   saveVisible({path, name})  a file of <temp> copied to the Downloads folder under a free name: resolves { name, place, path }
+//   clipboard.write({text, dives, png})   the system clipboard gets the plain text; the dives' Subsurface XML is
+//                            kept by the main process with it (task 2026-11-15-178); `png` (base64): an image put on
+//                            the clipboard with the text (« Résumé et image » of the share sheet)
 //   clipboard.read()         resolves { text, dives }: the plain text, and the dives' XML while the clipboard
 //                            still holds the text copied with them ('' otherwise)
 //   server.request({method, url, headers, body})   release edition: one call to the Benthic server, https or
 //                            the development server's loopback; resolves { status, text } (`binary: true`: { status, base64 })
 //   placesSearch({url})      a Nominatim request with the app's User-Agent: resolves { status, body }
 //
-// One window, one logbook, one helper (task 2026-11-15-173): `bc:paths` also returns `logbook`, the
-// descriptor of the sender's window (desktop/logbooks.cjs; null on the start screen), and bc:core,
-// bc:credentials and bc:fs run in the sender's context. The git token of a logbook other than the main
-// one is its own file; a .ssrf file logbook is written back after saveLocal and sync.
+// One window, one logbook (decided on 12 December 2026): `bc:paths` also returns `logbook`, the descriptor
+// of the window (desktop/logbooks.cjs; null on the start screen, after « Fermer le carnet ») and `adoptedFrom`
+// (the id of the older logbook that became the single one, logbooks.cjs adoptLegacyLogbook), `transitionPending`
+// (whether the transition screen is still to be answered), and bc:core,
+// bc:credentials and bc:fs run in the sender's context.
 //
 // The renderer is untrusted: methods are checked against the host's list, and
 // every path argument of a core call or an fs call must be inside userData or
@@ -86,6 +89,7 @@ const { StringDecoder } = require('node:string_decoder');
 const { isBrokenPipe, safeWrite } = require('./process-errors.cjs');
 const logbooks = require('./logbooks.cjs');
 const { createMedia } = require('./media.cjs');
+const { lockPdfSession } = require('./web-security.cjs');
 
 /** The NativeCore functions the renderer may call (host.cpp), without the ones the bridge runs itself. */
 const CORE_METHODS = new Set([
@@ -94,7 +98,7 @@ const CORE_METHODS = new Set([
   'divelogsCheck', 'divelogsDownload', 'setCloudTestEmail', 'pendingChanges', 'history', 'cloudProbe', 'gitCheck',
   'gitConfigure', 'gitCreateLog', 'editDive', 'getTrip', 'tripAction', 'diveComputers', 'diveComputerAction',
   'siteQuery', 'filterQuery', 'createDive', 'deleteDive', 'mergeDives', 'editDives', 'shiftTime', 'benthicIds', 'renumberDives', 'importDives', 'filterPresets',
-  'syncConflicts', 'resolveConflicts', 'cancelConflictResolution', 'siteAction', 'toolQuery', 'exportDives',
+  'syncConflicts', 'resolveConflicts', 'cancelConflictResolution', 'siteAction', 'toolQuery', 'exportDives', 'deflateFile',
   'saveLogbookFile', 'undo', 'sync', 'listLoadedDives', 'diveColumns', 'saveLocal', 'getDive', 'getPrefs', 'setPrefs', 'cylinderTypes', 'weightTypes',
   'plannerSetup', 'planDive', 'listPlans', 'savePlan', 'listDives', 'statsQuery', 'dcFromBluetoothName',
   'dcBluetoothModels', 'downloadDives', 'downloadPartial', 'downloadCancel', 'setSyncListener', 'ping',
@@ -119,14 +123,15 @@ const PATH_ARGS = {
   cloudDeleteAccount: { keepDivesIn: 'data' },
   divelogsDownload: { outPath: 'write' },
   exportDives: { path: 'write' },
+  deflateFile: { path: 'write' },
   saveLogbookFile: { path: 'write' },
 };
 
 /** Files of userData the renderer never reaches by path. */
 const SECRET_FILES = new Set(['cloud-account.bin', 'git-remote.bin', 'cloud-account.bin.tmp', 'git-remote.bin.tmp']);
-/** The refresh token of a personal cloud (cloud.cjs): cloud-<service>.bin, with the file of the clients' keys. */
+/** The refresh token of a personal cloud (cloud logbooks, removed on 12 December 2026), with the file of the OAuth clients' keys. */
 const SECRET_CLOUD = /^(cloud-(googleDrive|oneDrive|dropbox|webdav)\.bin(\.tmp)?|oauth-clients\.local\.json)$/;
-/** The token of a git logbook other than the main one: git-remote-<id>.bin (task 2026-11-15-173). */
+/** The token of a git logbook other than the main one, from before 12 December 2026: git-remote-<id>.bin, never reached. */
 const SECRET_PATTERN = /^git-remote-[fg]-[0-9a-f]{12}\.bin(\.tmp)?$/;
 const DEV_FILES = new Set(['cloud-dev.env', 'cloud-test.env']);
 const CREDENTIAL_FIELDS = {
@@ -137,6 +142,17 @@ const CREDENTIAL_FIELDS = {
   // Release edition: the device's data key for the sensitive items (docs/architecture.md, section 11.5), for the whole app.
   datakey: ['key'],
 };
+/**
+ * The fields that may be empty. An account without Benthic+ (a Benthic Bureau buyer, an ended subscription) has no logbook on
+ * the server: its sign-in answer has no repository and no git token, and its session is kept all the same (12 December 2026:
+ * the refusal of these empty fields ended the sign-in on « Le serveur ne répond pas »).
+ */
+const CREDENTIAL_OPTIONAL = { server: new Set(['repositoryUrl', 'gitUsername', 'gitToken']) };
+/** Whether a stored or given value holds every field of its kind. @param {string} kind @param {any} value */
+function completeCredentials(kind, value) {
+  if (!value || typeof value !== 'object') return false;
+  return CREDENTIAL_FIELDS[kind].every((field) => typeof value[field] === 'string' && (value[field] !== '' || CREDENTIAL_OPTIONAL[kind]?.has(field) === true));
+}
 const CREDENTIAL_FILES = { cloud: 'cloud-account.bin', git: 'git-remote.bin', server: 'server-session.bin', datakey: 'data-key.bin' };
 const KNOWN_GIT_CODES = new Set(['BAD_ADDRESS', 'BAD_CREDENTIALS', 'BAD_BRANCH', 'DENIED', 'NO_LOG', 'CREATE_FAILED', 'LOG_EXISTS', 'NOT_EMPTY']);
 /** The most one fs.readFile answers: a bigger file is read in pieces (readChunk). */
@@ -157,6 +173,9 @@ function inside(child, root) {
   const relative = path.relative(root, child);
   return relative !== '' && !relative.startsWith('..') && !path.isAbsolute(relative);
 }
+
+/** @param {string} a @param {string} b */
+const samePath = (a, b) => path.relative(a, b) === '';
 
 /** A file name without any directory part, and without characters a file system refuses. */
 function safeName(name, fallback) {
@@ -349,10 +368,12 @@ class HostProcess {
  * @param {(channel: string, ...args: any[]) => void} [options.broadcast] sends to every window; default: all
  *   BrowserWindows
  * @param {() => any} [options.electron] the electron module, for BrowserWindow (tests replace it)
- * @param {ReturnType<import('./cloud.cjs').createCloudService>} [options.cloud] the personal clouds (cloud logbooks)
+ * @param {boolean} [options.mas] the Mac App Store build (`process.mas`): « Enregistrer dans Téléchargements » asks where
+ * @param {string|null} [options.adoptedFrom] the id of the logbook whose git copy became the logbook (logbooks.cjs
+ *   adoptLegacyLogbook): the page moves that logbook's own keys once
  * @returns {{ call: (method: string, args?: object) => Promise<any>, stop: () => Promise<void>, paths: object }}
  */
-function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resourcesDir, broadcast, electron, cloud, onHostCrash }) {
+function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resourcesDir, broadcast, electron, onHostCrash, mas = false, adoptedFrom = null, transitionPending = () => false }) {
   const userData = app.getPath('userData');
   const tempDir = path.join(app.getPath('temp'), 'benthic');
   const resources = resourcesDir
@@ -377,14 +398,16 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
   });
   const log = (text) => console.error(`[desktop] ${text}`);
 
-  // --- Windows: one context, and one core helper, per logbook window (task 2026-11-15-173) ---
-  // The core holds one logbook at a time, so each window has its own helper, started when the window
-  // first calls the core. The window is known by its webContents id; calls that come without a
-  // sender (tests, the single-window case before main.cjs attaches the window) use the default one.
+  // --- The window: one context and its core helper (task 2026-11-15-173; one window since 12 December 2026) ---
+  // The helper starts when the window first calls the core, and starts afresh when the window opens or closes
+  // the logbook. The window is known by its webContents id; calls that come without a sender (tests, before
+  // main.cjs attaches the window) use the default context, which holds the logbook.
 
-  /** @typedef {{ key: number, descriptor: any, webContents: any, host: HostProcess, mirror: Promise<void>, failure: string }} WindowContext */
+  /** @typedef {{ key: number, descriptor: any, webContents: any, host: HostProcess }} WindowContext */
   /** @type {Map<number, WindowContext>} */
   const contexts = new Map();
+  /** The helpers of the closed windows, still finishing: the quit waits for them too. @type {Set<Promise<any>>} */
+  const leaving = new Set();
   const DEFAULT_KEY = 0;
 
   /** To the window of the context; to every window when it has none. */
@@ -414,7 +437,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
   /** @param {number} key @param {any} descriptor @param {any} webContents @returns {WindowContext} */
   function newContext(key, descriptor, webContents) {
     /** @type {WindowContext} */
-    const ctx = { key, descriptor: descriptor === undefined ? logbooks.MAIN : descriptor, webContents: webContents || null, host: /** @type {any} */ (null), mirror: Promise.resolve(), failure: '' };
+    const ctx = { key, descriptor: descriptor === undefined ? logbooks.MAIN : descriptor, webContents: webContents || null, host: /** @type {any} */ (null) };
     ctx.host = new HostProcess({
       hostPath,
       hostArgs,
@@ -424,10 +447,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
         onHostCrash?.(reason);
         emit(ctx, 'bc:core-event', 'coreRestarted', {});
       },
-      async onStart(sendRaw) {
-        await coreSetup(sendRaw);
-        if (isFileLike(ctx)) await prepareFileLogbook(ctx, sendRaw);
-      },
+      onStart: (sendRaw) => coreSetup(sendRaw),
     });
     contexts.set(key, ctx);
     return ctx;
@@ -453,7 +473,6 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
   async function setDescriptor(/** @type {number} */ key, /** @type {any} */ descriptor) {
     const ctx = contexts.get(key);
     if (!ctx) return null;
-    await ctx.mirror.catch(() => {});
     contexts.delete(key);
     await ctx.host.stop();
     return newContext(key, descriptor, ctx.webContents);
@@ -464,8 +483,13 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     const ctx = contexts.get(key);
     if (!ctx) return;
     contexts.delete(key);
-    await ctx.mirror.catch(() => {});
-    await ctx.host.stop();
+    const stopped = ctx.host.stop();
+    leaving.add(stopped);
+    try {
+      await stopped;
+    } finally {
+      leaving.delete(stopped);
+    }
   }
 
   /** The logbook of a window (null: none open). */
@@ -480,198 +504,6 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     if (!ctx?.descriptor) throw new Error('NO_LOGBOOK');
     ctx.descriptor = { ...ctx.descriptor, name };
     return ctx.descriptor;
-  }
-
-  // --- A file logbook: the core works on a git copy, the .ssrf file is kept up to date ---
-
-  /** A logbook whose git copy is built from a .ssrf file: a file, or the working copy of a cloud logbook. */
-  const isFileLike = (ctx) => !!ctx.descriptor && (ctx.descriptor.kind === 'file' || ctx.descriptor.kind === 'cloud');
-  const repoDirOf = (ctx) => path.join(logbooks.cacheDir(userData, ctx.descriptor.id), 'repo');
-  const localFileOf = (ctx) => logbooks.localFileOf(userData, ctx.descriptor);
-
-  /** What the file is after this app wrote it: the hash tells whether another program changed it. */
-  function writeMeta(ctx, file) {
-    logbooks.writeMeta(userData, ctx.descriptor.id, { hash: logbooks.fileHash(file) });
-  }
-
-  /**
-   * At the start of the helper: the git copy is made again from the file when the file is not the one
-   * this app last wrote (Subsurface or another program changed it, a newer cloud version was downloaded,
-   * or this is the first time). A cloud logbook first meets its remote file.
-   */
-  async function prepareFileLogbook(ctx, sendRaw) {
-    if (ctx.descriptor.kind === 'cloud') await cloudReconcile(ctx, { opening: true });
-    const file = localFileOf(ctx);
-    const repo = repoDirOf(ctx);
-    if (!fs.existsSync(file)) {
-      ctx.failure = ctx.failure || 'FILE_MISSING';
-      log(`The logbook file is missing: ${file}`);
-      return;
-    }
-    ctx.failure = '';
-    const meta = logbooks.readMeta(userData, ctx.descriptor.id);
-    if (fs.existsSync(repo) && meta.hash === logbooks.fileHash(file)) return;
-    fs.rmSync(repo, { recursive: true, force: true });
-    fs.mkdirSync(path.dirname(repo), { recursive: true });
-    try {
-      await sendRaw('importFile', { source: file, repo: `${repo}[main]` });
-    } catch (e) {
-      ctx.failure = 'FILE_UNREADABLE';
-      fs.rmSync(repo, { recursive: true, force: true });
-      throw e;
-    }
-    writeMeta(ctx, file);
-  }
-
-  // --- A cloud logbook: the working copy and the remote file (cloud.cjs) ---
-
-  const cloudEvent = (ctx, state) => emit(ctx, 'bc:core-event', 'cloudSync', { state });
-
-  /** Sends the working copy up; the revision, and no pending change, are kept. */
-  async function cloudUpload(ctx, expectedRev) {
-    const id = ctx.descriptor.id;
-    const meta = logbooks.readMeta(userData, id);
-    const sent = await cloud.upload(ctx.descriptor, meta.remote, localFileOf(ctx), { expectedRev });
-    logbooks.writeMeta(userData, id, { rev: sent.rev, modified: sent.modified, remote: sent.ref, pending: false });
-    cloudEvent(ctx, 'synced');
-  }
-
-  /** Takes the remote file as the working copy; the git copy is made again at the next start of the helper. */
-  async function cloudDownload(ctx, remote) {
-    const id = ctx.descriptor.id;
-    const meta = logbooks.readMeta(userData, id);
-    const local = localFileOf(ctx);
-    const tmp = `${local}.bc-download`;
-    const got = await cloud.download(ctx.descriptor, remote?.ref ?? meta.remote, tmp);
-    fs.mkdirSync(path.dirname(local), { recursive: true });
-    fs.renameSync(tmp, local);
-    logbooks.writeMeta(userData, id, { rev: got.rev, modified: got.modified, remote: got.ref, pending: false, hash: '' });
-    cloudEvent(ctx, 'synced');
-  }
-
-  /**
-   * The working copy meets the remote file. Same revision: nothing. Changed elsewhere and nothing unsent
-   * here: download. Both changed: the diver chooses (never overwritten without asking). Without a
-   * connection, the working copy is the logbook and the change waits.
-   * @returns {Promise<{ state: string, changed: boolean }>} changed: the working copy is another file now
-   */
-  async function cloudReconcile(ctx, { opening = false } = {}) {
-    const id = ctx.descriptor.id;
-    const local = localFileOf(ctx);
-    const meta = logbooks.readMeta(userData, id);
-    const hasLocal = fs.existsSync(local);
-    let remote;
-    try {
-      remote = await cloud.stat(ctx.descriptor, meta.remote);
-    } catch (e) {
-      if (!hasLocal) {
-        ctx.failure = e.code === 'NOT_SIGNED_IN' || e.code === 'SIGN_IN_EXPIRED' ? 'CLOUD_SIGN_IN' : 'CLOUD_UNREACHABLE';
-        throw new Error(ctx.failure);
-      }
-      log(`Cloud logbook ${id}: the remote file was not reached (${e.code || 'error'})`);
-      cloudEvent(ctx, 'offline');
-      return { state: 'offline', changed: false };
-    }
-    if (!hasLocal) {
-      if (!remote) {
-        ctx.failure = 'FILE_MISSING';
-        return { state: 'missing', changed: false };
-      }
-      await cloudDownload(ctx, remote);
-      return { state: 'downloaded', changed: true };
-    }
-    const decision = cloud.decide({ knownRev: meta.rev, remote, pending: !!meta.pending });
-    try {
-      if (decision === 'same') return { state: 'same', changed: false };
-      if (decision === 'download') {
-        await cloudDownload(ctx, remote);
-        return { state: 'downloaded', changed: true };
-      }
-      if (decision === 'upload') {
-        await cloudUpload(ctx, remote ? remote.rev : undefined);
-        return { state: 'uploaded', changed: false };
-      }
-      if (ctx.conflictLater && !opening) return { state: 'conflict', changed: false };
-      const keep = await cloud.askConflict(ctx.webContents, { provider: ctx.descriptor.provider, name: ctx.descriptor.name, localModified: fs.statSync(local).mtimeMs, remoteModified: remote?.modified ?? '' });
-      if (keep === 'remote') {
-        await cloudDownload(ctx, remote);
-        ctx.conflictLater = false;
-        return { state: 'downloaded', changed: true };
-      }
-      if (keep === 'local') {
-        await cloudUpload(ctx, remote?.rev);
-        ctx.conflictLater = false;
-        return { state: 'uploaded', changed: false };
-      }
-      ctx.conflictLater = true;
-      cloudEvent(ctx, 'conflict');
-      return { state: 'conflict', changed: false };
-    } catch (e) {
-      // Changed again while it was being sent: the next check meets it afresh.
-      if (e.code === 'REMOTE_CHANGED') return { state: 'changed-again', changed: false };
-      if (decision === 'upload' || decision === 'conflict') {
-        log(`Cloud logbook ${id}: the upload failed (${e.code || 'error'})`);
-        cloudEvent(ctx, 'pending');
-        return { state: 'pending', changed: false };
-      }
-      throw e;
-    }
-  }
-
-  /**
-   * « Is the logbook the same elsewhere? »: asked when a window of a cloud logbook gets the focus and
-   * every few minutes. Resolves { state, reload }: reload when the working copy changed and the window
-   * must read it again (its helper starts afresh; the caller reloads the page).
-   * @param {number} key
-   */
-  async function cloudCheck(key) {
-    const ctx = contexts.get(key);
-    if (!ctx || !cloud || !ctx.descriptor || ctx.descriptor.kind !== 'cloud') return { state: 'none', reload: false };
-    const work = ctx.mirror.catch(() => {}).then(() => cloudReconcile(ctx));
-    ctx.mirror = work.then(() => {});
-    const result = await work;
-    if (!result.changed) return { state: result.state, reload: false };
-    await setDescriptor(key, ctx.descriptor);
-    return { state: result.state, reload: true };
-  }
-
-  /** The logbook in memory, saved as Subsurface's Save As does, as a .ssrf file at `target` (never the logbook's own file while it is open elsewhere). */
-  async function exportAll(ctx, target) {
-    const staged = path.join(tempDir, 'share', `copy-${ctx.key}-${Date.now()}.ssrf`);
-    fs.mkdirSync(path.dirname(staged), { recursive: true, mode: 0o700 });
-    try {
-      // Subsurface's own File > Save As: the whole log, with its settings, sites and filter presets.
-      await ctx.host.call('saveLogbookFile', { path: staged });
-      const tmp = `${target}.bc-tmp`;
-      fs.copyFileSync(staged, tmp);
-      try {
-        fs.renameSync(tmp, target);
-      } catch (e) {
-        // Windows refuses to rename over a file another program holds open (an antivirus, a sync client):
-        // write into the file itself, then.
-        if (!['EPERM', 'EBUSY', 'EACCES'].includes(e.code)) throw e;
-        fs.copyFileSync(tmp, target);
-        fs.rmSync(tmp, { force: true });
-      }
-    } finally {
-      fs.rmSync(staged, { force: true });
-    }
-  }
-
-  /** The file follows the git copy after a save; one write at a time per window. */
-  function mirrorToFile(ctx) {
-    const work = ctx.mirror.catch(() => {}).then(async () => {
-      const file = localFileOf(ctx);
-      await exportAll(ctx, file);
-      writeMeta(ctx, file);
-      if (ctx.descriptor.kind === 'cloud' && cloud) {
-        // The change is pending until the service has it; a failed upload waits for the next write or check.
-        logbooks.writeMeta(userData, ctx.descriptor.id, { pending: true });
-        await cloudReconcile(ctx);
-      }
-    });
-    ctx.mirror = work;
-    return work;
   }
 
   /**
@@ -701,6 +533,9 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     }
   }
 
+  /** A helper of the core of its own, for the logbook document (document.cjs): the window's keeps its logbook. */
+  const newHelper = () => new HostProcess({ hostPath, hostArgs, log, onStart: (sendRaw) => coreSetup(sendRaw) });
+
   // --- The path policy ---
 
   /** @param {string} value a path from the renderer, [branch] allowed @param {'data'|'read'|'write'|'temp'} kind */
@@ -708,6 +543,9 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     if (typeof value !== 'string' || value === '' || value.includes('\0')) return false;
     const plain = path.resolve(value.replace(/\[[^\]/\\]*\]$/, ''));
     if (SECRET_FILES.has(path.basename(plain)) || SECRET_PATTERN.test(path.basename(plain)) || SECRET_CLOUD.test(path.basename(plain)) || DEV_FILES.has(path.basename(plain))) return false;
+    // The logbook document's places, passwords and saved versions (document-store.cjs): the main process only.
+    const held = path.join(userData, 'document');
+    if (samePath(plain, held) || inside(plain, held)) return false;
     if (kind === 'temp') return inside(plain, tempDir);
     if (kind === 'data') return inside(plain, userData) || plain === userData;
     if (kind === 'write') return inside(plain, userData) || inside(plain, tempDir);
@@ -797,23 +635,15 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
   async function coreCall(method, args, ctx = contextFor()) {
     if (typeof method !== 'string' || !CORE_METHODS.has(method)) throw new Error(`Unknown method ${method}`);
     const checked = checkedArgs(method, args);
-    if (isFileLike(ctx)) {
-      // Before the first call: a file the app cannot read is told, not shown as an empty logbook.
-      await ctx.host.start();
-      if (ctx.failure) throw new Error(ctx.failure);
-    }
-    const result = await ctx.host.call(method, checked);
-    // The file logbook's file follows every save of its git copy.
-    if (isFileLike(ctx) && (method === 'saveLocal' || method === 'sync')) await mirrorToFile(ctx);
-    return result;
+    return ctx.host.call(method, checked);
   }
 
   // --- Credentials: safeStorage, one encrypted file per kind (CredentialStore.kt, GitRemoteStore.kt) ---
 
   /**
-   * The file of a kind of credentials. The main logbook has the two files it always had; another
-   * logbook has its own git token (git-remote-<id>.bin) and no Subsurface cloud account.
-   * @param {string} kind @param {WindowContext} ctx
+   * The file of a kind of credentials: the logbook's own (its git repository, its Subsurface cloud account), or the
+   * app's (the server session, the data key).
+   * @param {string} kind @param {{ descriptor: any }} ctx
    */
   function credentialFile(kind, ctx) {
     if (!CREDENTIAL_FILES[kind]) throw new Error('BAD_ARGUMENT: unknown credentials kind');
@@ -821,10 +651,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     if (kind === 'server' || kind === 'datakey') return path.join(userData, CREDENTIAL_FILES[kind]);
     // A window with no logbook (the start screen) has no credentials.
     if (!ctx.descriptor) return null;
-    const own = ctx.descriptor.kind !== 'main' ? ctx.descriptor : null;
-    if (!own) return path.join(userData, CREDENTIAL_FILES[kind]);
-    if (kind !== 'git' || own.kind !== 'git') return null;
-    return path.join(userData, `git-remote-${own.id}.bin`);
+    return path.join(userData, CREDENTIAL_FILES[kind]);
   }
 
   function encryptionAvailable() {
@@ -838,7 +665,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     if (!file || !fs.existsSync(file) || !encryptionAvailable()) return null;
     try {
       const value = JSON.parse(safeStorage.decryptString(fs.readFileSync(file)));
-      return CREDENTIAL_FIELDS[kind].every((field) => typeof value[field] === 'string' && value[field] !== '') ? value : null;
+      return completeCredentials(kind, value) ? value : null;
     } catch {
       return null; // a key lost with a restore: as no account
     }
@@ -848,9 +675,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     const file = credentialFile(kind, ctx);
     if (!file) throw new Error('BAD_ARGUMENT: this logbook has no such credentials');
     const fields = CREDENTIAL_FIELDS[kind];
-    if (!value || typeof value !== 'object' || fields.some((field) => typeof value[field] !== 'string' || value[field] === '')) {
-      throw new Error('BAD_ARGUMENT: incomplete credentials');
-    }
+    if (!completeCredentials(kind, value)) throw new Error('BAD_ARGUMENT: incomplete credentials');
     if (!encryptionAvailable()) throw new Error('CREDENTIALS_NOT_SAVED');
     const text = JSON.stringify(Object.fromEntries(fields.map((field) => [field, value[field]])));
     const tmp = `${file}.tmp`;
@@ -883,7 +708,8 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     } catch {
       throw new Error('BAD_ARGUMENT: not an address');
     }
-    const local = url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
+    // http only to this machine, and only in development: a packaged app never sends a request in clear (M3).
+    const local = url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) && !app?.isPackaged;
     if (url.protocol !== 'https:' && !local) throw new Error('BAD_ARGUMENT: not an allowed address');
     return url;
   }
@@ -1124,6 +950,9 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     }
   }
 
+  /** @type {{ allow: (file: string) => () => void } | null} */
+  let pdfSession = null;
+
   /** A page of HTML (the dive sheet) printed to a PDF in <temp>/share, in a hidden window without scripts. */
   async function htmlToPdf({ html, name, letter } = {}) {
     if (typeof html !== 'string' || typeof name !== 'string' || !name) throw new Error('BAD_ARGUMENT: missing html or name');
@@ -1132,10 +961,14 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     const source = path.join(dir, `${safeName(name, 'sheet')}.html`);
     const target = path.join(dir, safeName(name, 'sheet.pdf'));
     fs.writeFileSync(source, html);
-    const { BrowserWindow } = electron_();
+    const { BrowserWindow, session } = electron_();
+    // A session of its own that loads only this file and data: URLs (web-security.cjs): an <iframe src="file:…"> or a
+    // request to the network in the given HTML loads nothing (security assessment, M3).
+    pdfSession ??= session ? lockPdfSession(session.fromPartition('bc-pdf')) : null;
+    const release = pdfSession?.allow(source);
     const win = new BrowserWindow({
       show: false,
-      webPreferences: { javascript: false, sandbox: true, contextIsolation: true, nodeIntegration: false },
+      webPreferences: { javascript: false, sandbox: true, contextIsolation: true, nodeIntegration: false, partition: 'bc-pdf' },
     });
     try {
       win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -1148,6 +981,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
       fs.writeFileSync(target, pdf);
       return { path: target };
     } finally {
+      release?.();
       win.destroy();
       fs.rmSync(source, { force: true });
     }
@@ -1165,7 +999,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
   };
 
   ipcMain.on('bc:paths', (event) => {
-    event.returnValue = { ...paths, platform: process.platform, logbook: contextFor(event).descriptor };
+    event.returnValue = { ...paths, platform: process.platform, logbook: contextFor(event).descriptor, adoptedFrom, transitionPending: transitionPending() };
   });
   ipcMain.handle('bc:core', answer((event, method, args) => coreCall(method, args, contextFor(event))));
   // Bluetooth packets for the download (web-bluetooth.js -> WindowBtTransport): one message per packet, in order,
@@ -1223,6 +1057,44 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     }
   });
 
+  // A file staged in <temp> copied to the Downloads folder (to-do #347: the device's logbook written to a .benthic file
+  // before the account's replaces it). A taken name becomes « name (2).ext »…; the file is never overwritten. Resolves
+  // { name, place: 'downloads', path }.
+  ipcMain.handle('bc:saveVisible', async (_event, options) => {
+    try {
+      const from = String(options?.path ?? '').startsWith('file:') ? require('node:url').fileURLToPath(options.path) : String(options?.path ?? '');
+      if (!allowed(from, 'temp')) throw new Error('BAD_ARGUMENT: not an allowed path');
+      const name = path.basename(String(options?.name ?? ''));
+      if (!name || name.startsWith('.')) throw new Error('BAD_ARGUMENT: no name');
+      if (mas) {
+        // The sandbox has no right on the Downloads folder: the diver picks where the file goes (the dialog starts there).
+        const { dialog, BrowserWindow } = electron_();
+        const chosen = await dialog.showSaveDialog(BrowserWindow.fromWebContents(_event.sender), { defaultPath: path.join(app.getPath('downloads'), name) });
+        if (chosen.canceled || !chosen.filePath) throw new Error('CANCELED');
+        await fs.promises.copyFile(from, chosen.filePath);
+        return { ok: true, value: { name: path.basename(chosen.filePath), place: 'downloads', path: chosen.filePath } };
+      }
+      const folder = app.getPath('downloads');
+      await fs.promises.mkdir(folder, { recursive: true });
+      const ext = path.extname(name);
+      const stem = ext ? name.slice(0, -ext.length) : name;
+      for (let n = 1; n < 1000; n++) {
+        const chosen = n === 1 ? name : `${stem} (${n})${ext}`;
+        const target = path.join(folder, chosen);
+        try {
+          // COPYFILE_EXCL: a file of that name that appeared meanwhile is never replaced.
+          await fs.promises.copyFile(from, target, fs.constants.COPYFILE_EXCL);
+          return { ok: true, value: { name: chosen, place: 'downloads', path: target } };
+        } catch (e) {
+          if (e?.code !== 'EEXIST') throw e;
+        }
+      }
+      throw new Error('FAILED: no free name');
+    } catch (e) {
+      return { ok: false, error: String(e && e.message ? e.message : e) };
+    }
+  });
+
   // Copy and paste of dives (task 2026-11-15-178). Electron cannot put the plain text and a custom
   // type on the clipboard together: every write (writeText, writeBuffer) replaces the others, so
   // writing the private type application/x-benthic-dives would lose the text a spreadsheet pastes.
@@ -1238,8 +1110,11 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
       if (action === 'write') {
         const text = String(options?.text ?? '');
         const dives = String(options?.dives ?? '');
-        if (text.length + dives.length > CLIPBOARD_LIMIT) throw new Error('BAD_ARGUMENT: too much to copy');
-        clipboard.writeText(text);
+        const png = String(options?.png ?? '');
+        if (text.length + dives.length + png.length > CLIPBOARD_LIMIT) throw new Error('BAD_ARGUMENT: too much to copy');
+        // The text and the image together: one write, since each write replaces what the clipboard held.
+        if (png) clipboard.write({ text, image: electron_().nativeImage.createFromBuffer(Buffer.from(png, 'base64')) });
+        else clipboard.writeText(text);
         copied = { text: clipboard.readText(), dives };
         return { ok: true, value: true };
       }
@@ -1255,7 +1130,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
 
   /** Every helper finishes what it was given (a save in progress), then exits. */
   async function stopAll() {
-    await Promise.all([...contexts.values()].map((ctx) => ctx.mirror.catch(() => {}).then(() => ctx.host.stop())));
+    await Promise.allSettled([...leaving, ...[...contexts.values()].map((ctx) => ctx.host.stop())]);
   }
 
   // Quit: the helpers finish what they were given, then the app goes.
@@ -1264,7 +1139,8 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     if (quitting) return;
     quitting = true;
     event.preventDefault();
-    stopAll().finally(() => app.quit());
+    // Not in the same turn: while the event runs, Electron still counts itself as quitting and ignores the call (the windows closed, the app stayed).
+    stopAll().finally(() => setImmediate(() => app.quit()));
   });
 
   return {
@@ -1281,8 +1157,16 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     /** The core call of a window, as the renderer's, without the path checks (the main process asks). */
     callFor: (key, method, args) => coreCall(method, args ?? {}, contexts.get(key) || contextFor()),
     probeGit,
-    cloudCheck,
-    /** The access of a git logbook, from the dialog (the token never goes back to a renderer). */
+    newHelper,
+    /** The system's keychain, for the document's passwords. */
+    vault: {
+      available: encryptionAvailable,
+      encrypt: (text) => safeStorage.encryptString(text),
+      decrypt: (bytes) => safeStorage.decryptString(bytes),
+    },
+    /** Whether the logbook has the access of an account or of a git repository of before the documents. */
+    hasLogbookAccess: () => ['cloud', 'git'].some((kind) => fs.existsSync(path.join(userData, CREDENTIAL_FILES[kind]))),
+    /** The access of the logbook's git repository, from the start screen (the token never goes back to a renderer). */
     storeGitAccess: (descriptor, access) => writeCredentials('git', access, { descriptor }),
     forgetGitAccess: (descriptor) => clearCredentials('git', { descriptor }),
   };

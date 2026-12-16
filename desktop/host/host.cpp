@@ -82,6 +82,11 @@ void send_sync_progress(const char *message)
 	emit(std::string("{\"event\":\"syncProgress\",\"data\":{\"message\":") + json_string(message ? message : "") + "}}");
 }
 
+void send_import_progress(int done, int total)
+{
+	emit("{\"event\":\"importProgress\",\"data\":{\"done\":" + std::to_string(done) + ",\"total\":" + std::to_string(total) + "}}");
+}
+
 // --- Arguments and results -----------------------------------------------------
 
 struct HostError : std::runtime_error {
@@ -561,6 +566,7 @@ void register_methods()
 		if (benthic::init())
 			fail("Cannot initialize libgit2");
 		benthic::set_sync_progress(send_sync_progress);
+		benthic::set_import_progress(send_import_progress); // the "importProgress" events
 		return NOTHING;
 	});
 	// `enabled` false stops the "syncProgress" events.
@@ -659,8 +665,9 @@ void register_methods()
 	});
 	add("divelogsDownload", core, [](const Args &a) {
 		std::string json, error;
-		return json_or_fail(benthic::divelogs_download(a.str("user"), a.str("password"), a.str("outPath"), json, error), json,
-				    error);
+		return json_or_fail(benthic::divelogs_download(a.str("user"), a.str("password"), a.str("ids"), a.str("outPath"), json,
+							       error),
+				    json, error);
 	});
 	add("setCloudTestEmail", core, [](const Args &a) {
 		benthic::set_cloud_test_email(a.str("email"));
@@ -1026,6 +1033,11 @@ void register_methods()
 			fail(error);
 		return NOTHING;
 	});
+	// A staged export replaced by its raw DEFLATE stream: {size, compressedSize, crc32, sha256}.
+	add("deflateFile", core, [](const Args &a) {
+		std::string json, error;
+		return json_or_fail(benthic::deflate_file(a.str("path"), json, error), json, error);
+	});
 	// The whole loaded log as a plain .ssrf file (Subsurface's Save As).
 	add("saveLogbookFile", core, [](const Args &a) {
 		std::string error;
@@ -1045,9 +1057,9 @@ void register_methods()
 			fail(error);
 		return S(json);
 	});
-	add("listLoadedDives", core, [](const Args &a) {
+	add("listLoadedDives", core, [](const Args &) {
 		std::string json;
-		benthic::list_loaded_dives(json, a.flag("includeInvalid"));
+		benthic::list_loaded_dives(json);
 		return S(json);
 	});
 	// Desktop only: the logbook table's extra columns (task 2026-11-15-169).

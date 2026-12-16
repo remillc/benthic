@@ -46,6 +46,8 @@ export const access = $state({
   planEndsOn: '',
   store: /** @type {import('./desktop-plan.js').Store} */ (''),
   dataDeletedOn: '',
+  /** Where Benthic Bureau was bought: 'apple' for the Mac App Store (task 2026-12-12-588). */
+  bureauStore: /** @type {'apple'|''} */ (''),
   /** When the plan was last checked with the server (ms; 0: never): « Forfait vérifié à 10 h 29 ». */
   checkedAt: 0,
   /** An address just signed in to that holds no plan and whose session is not kept (no account before the purchase): « Aucun forfait actif » names it. */
@@ -100,6 +102,7 @@ export function refreshAccessState() {
   access.planEndsOn = mem.planEndsOn;
   access.store = mem.store;
   access.dataDeletedOn = mem.dataDeletedOn;
+  access.bureauStore = mem.bureauStore;
   access.checkedAt = mem.checkedAt ?? 0;
   access.status = state.status;
   access.reason = state.reason;
@@ -169,37 +172,44 @@ export async function accountChanged() {
 
 /**
  * Right after a sign-in to an address that holds no plan and whose session is not kept: « Aucun forfait actif » names it. ''
- * forgets it (« Utiliser un autre compte »).
+ * forgets it (the account menu, lib/desktop-activation.js `leaveAccount`).
  * @param {string} email
  */
 export function noPlanSignedIn(email) {
   access.noPlanEmail = email;
 }
 
-let started = false;
+/** @type {Promise<void>|null} */
+let started = null;
 
-/** Starts the right: once, from App.svelte. */
-export async function startDesktopAccess() {
-  if (!accessEnforced || started) return;
-  started = true;
-  await readSession();
-  access.ready = true;
-  refreshAccessState();
-  void checkDesktopAccess();
-  // The grace period runs while the app stays open.
-  setInterval(refreshAccessState, 10 * 60 * 1000);
+/** Starts the right, once: from App.svelte, or from the logbook's load where the logbook may be a document. Resolves once the session is read. */
+export function startDesktopAccess() {
+  if (!accessEnforced) return Promise.resolve();
+  return (started ??= readSession().then(() => {
+    access.ready = true;
+    refreshAccessState();
+    void checkDesktopAccess();
+    // The grace period runs while the app stays open.
+    setInterval(refreshAccessState, 10 * 60 * 1000);
+  }));
 }
+
+/**
+ * Whether this window's logbook may be a document (Benthic Bureau, lib/document-ui.svelte.js): false at once for a Benthic+ subscriber,
+ * whose start waits for nothing, unless this computer still has one from before the subscription (task 2026-12-14-598).
+ */
+export const mayHaveDocument = () => accessEnforced && !desktopSample && (remembered(deviceStore).plan !== 'plus' || /** @type {any} */ (globalThis).benthicDesktop?.documentActive === true);
 
 // Development builds only: lets a headless check put the device in any state of the right.
 // @ts-ignore import.meta.env is added by Vite; absent under node:test.
 if (import.meta.env?.DEV && typeof window !== 'undefined') {
   /** @type {any} */ (window).__desktopAccess = {
     access,
-    /** @param {{ signedIn?: boolean, email?: string, granted?: boolean|null, daysAgo?: number, endedOn?: string, plan?: string, planEndsOn?: string, store?: string, dataDeletedOn?: string }} s */
+    /** @param {{ signedIn?: boolean, email?: string, granted?: boolean|null, daysAgo?: number, endedOn?: string, plan?: string, planEndsOn?: string, store?: string, dataDeletedOn?: string, bureauStore?: string }} s */
     set(s) {
       if (s.signedIn !== undefined) access.signedIn = s.signedIn;
       if (s.email !== undefined) access.email = s.email;
-      for (const key of /** @type {const} */ (['plan', 'planEndsOn', 'dataDeletedOn'])) if (s[key] !== undefined) deviceStore.setItem(KEYS[key], String(s[key]));
+      for (const key of /** @type {const} */ (['plan', 'planEndsOn', 'dataDeletedOn', 'bureauStore'])) if (s[key] !== undefined) deviceStore.setItem(KEYS[key], String(s[key]));
       if (s.store !== undefined) deviceStore.setItem(KEYS.planStore, s.store);
       if (s.granted !== undefined) deviceStore.setItem(KEYS.granted, s.granted === null ? '' : s.granted ? '1' : '0');
       if (s.daysAgo !== undefined) {

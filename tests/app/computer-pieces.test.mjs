@@ -39,3 +39,14 @@ test('the inventory makes the pieces once; deleting one remembers its computer',
   await inv.deleteGear(piece.id);
   assert.deepEqual(planComputerPieces([petrel], await inv.listGear(), await inv.dismissedComputers()), [], 'not made again after deletion');
 });
+
+test('a device signed in to a Benthic+ account makes no piece before its first sync; local mode and a free account are not asked to wait', async () => {
+  const store = createFileStore(memoryBackend());
+  const inv = createInventory(store);
+  assert.equal(await inv.piecesMayBeMade(false), true, 'not signed in: local mode or a free logbook');
+  assert.equal(await inv.piecesMayBeMade(true), false, 'signed in, nothing synced yet');
+  await store.write('meta/sync.json', { format: 1, head: '' });
+  assert.equal(await inv.piecesMayBeMade(true), false, 'no account named yet');
+  await store.write('meta/sync.json', { format: 1, accountKey: 'ssrf-cloud-eu/abc', head: 'h1', seeded: true });
+  assert.equal(await inv.piecesMayBeMade(true), true, 'the first sync or join is done');
+});

@@ -3,6 +3,9 @@
 // expandable trips, multiple selection and the right-click menu's items. Pure functions:
 // the component (components/DesktopLogbookTable.svelte) formats and draws.
 
+import { markCards } from './logbook-cards.js';
+import { monthKey } from './carnet-months.js';
+
 /**
  * The extra values of a dive for the table (the core's dive_columns, benthic.h).
  * @typedef {{id: number, waterTempMk: number, airTempMk: number, meanDepthMm: number, sacMlMin: number,
@@ -226,8 +229,15 @@ export function sortDives(dives, extras, sort) {
 }
 
 /**
- * @typedef {{type: 'dive', dive: import('benthic-core').Dive, inTrip: boolean, last?: boolean}
- *   | {type: 'trip', id: number, location: string, dives: import('benthic-core').Dive[], expanded: boolean}} TableRow
+ * The card flags of a row (lib/logbook-cards.js, markCards): the white block it belongs to, whether it opens or closes it,
+ * and whether another block ends right above it (an 8 px gap).
+ * @typedef {{card?: string, cardFirst?: boolean, cardLast?: boolean, gapBefore?: boolean}} CardFlags
+ */
+
+/**
+ * @typedef {({type: 'dive', dive: import('benthic-core').Dive, inTrip: boolean, last?: boolean}
+ *   | {type: 'trip', id: number, location: string, dives: import('benthic-core').Dive[], expanded: boolean}
+ *   | {type: 'year', year: string, key: string, afterTrip?: boolean}) & CardFlags} TableRow
  */
 
 /**
@@ -269,7 +279,79 @@ export function tableRows(sorted, sort, collapsed) {
   return rows;
 }
 
-/** The dives of the rows, in their order: what ↑ ↓ and Shift+click walk through. */
+/**
+ * The table's rows in blocks (task 2026-12-08-564, as the tablet's list): each run of dives outside trips is a block, each
+ * trip another (its row, and its dives when it is open); when the rows follow the dates (showsYears), a `year` heading
+ * row comes before the first block of each year, and a year's blocks end at it. Each row gets the tablet's card flags
+ * (markCards); the first row under the column titles gets `gapBefore` too, so that a block never touches them.
+ * A heading is no dive and no trip: never a stop for the keyboard or a click (stepStop, rowDiveIds).
+ * @param {TableRow[]} rows from tableRows
+ * @param {Sort} sort
+ * @returns {TableRow[]}
+ */
+export function blockRows(rows, sort) {
+  const years = showsYears(sort);
+  /** @type {TableRow[]} */
+  const out = [];
+  let year = '';
+  let run = 0;
+  let previous = '';
+  for (const row of rows) {
+    if (row.type === 'year') continue;
+    const dive = row.type === 'trip' ? row.dives[0] : row.dive;
+    // A trip row or a dive outside trips may start a year; a trip's own dives stay in its block.
+    if (years && (row.type === 'trip' || !row.inTrip)) {
+      const y = dive?.date?.slice(0, 4) ?? '';
+      if (y && y !== year) {
+        year = y;
+        run += 1;
+        out.push({ type: 'year', year: y, key: `y${y}:${dive.id}` });
+      }
+    }
+    /** @type {string} */
+    let card;
+    if (row.type === 'trip') {
+      card = `t${row.id}`;
+      run += 1;
+    } else if (row.inTrip) card = previous;
+    else card = `r${run}`;
+    previous = card;
+    out.push({ ...row, card });
+  }
+  markCards(out, (r) => r.type === 'year');
+  // A trip's block keeps its 8 px under it before a year heading too, as the mock-ups draw it (24 px above the year).
+  for (let i = 1; i < out.length; i++) {
+    const row = out[i];
+    const before = out[i - 1];
+    if (row.type === 'year' && (before.type === 'trip' || (before.type === 'dive' && before.inTrip))) row.afterTrip = true;
+  }
+  const first = out[0];
+  if (first && first.type !== 'year') first.gapBefore = true;
+  return out;
+}
+
+/** @typedef {{trip: number|string}|{dive: number}} Stop */
+
+/**
+ * The row ↑ or ↓ goes to (without Shift): every trip row and every dive row is a stop, as a click
+ * reaches it. Past an open trip comes its first dive; past a closed one, the dive after it.
+ * With nothing current, the first row. At either end, the same row.
+ * @param {TableRow[]} rows
+ * @param {Stop|null} current
+ * @param {1|-1} step
+ * @returns {Stop|null}
+ */
+export function stepStop(rows, current, step) {
+  /** @type {Stop[]} */
+  const stops = rows.flatMap((r) => (r.type === 'trip' ? [{ trip: r.id }] : r.type === 'dive' ? [{ dive: r.dive.id }] : []));
+  if (!stops.length) return null;
+  const at = !current
+    ? -1
+    : stops.findIndex((s) => ('trip' in current ? 'trip' in s && s.trip === current.trip : 'dive' in s && s.dive === current.dive));
+  return stops[at < 0 ? 0 : Math.min(stops.length - 1, Math.max(0, at + step))];
+}
+
+/** The dives of the rows, in their order: what Shift+↑ ↓ and Shift+click walk through. */
 export const rowDiveIds = (/** @type {TableRow[]} */ rows) => rows.flatMap((r) => (r.type === 'dive' ? [r.dive.id] : []));
 
 /** @typedef {{ids: number[], anchor: number|null, focus: number|null}} Selection */
@@ -334,7 +416,7 @@ export function keepSelection(selection, order) {
 }
 
 /**
- * @typedef {{key: string, label: string, icon: string, shortcut?: string, danger?: boolean, disabled?: boolean, text?: string, hint?: string}
+ * @typedef {{key: string, label: string, icon: string, shortcut?: string, danger?: boolean, disabled?: boolean, text?: string, hint?: string, badge?: string}
  *   | {key: 'separator'}} MenuEntry
  */
 
@@ -429,14 +511,17 @@ export function clampTableWidth(wanted, available, { minTable = 420, minDetail =
 }
 
 /**
- * The width of the table's pane: what the diver dragged it to, or, until then, 760 dp in a wide window and
- * 57 % of the view in a narrower one (fluid layout: the detail keeps its room in a 1200 dp window).
- * @param {number|null|undefined} stored the remembered width, null when the diver never moved the handle
+ * The width of the table's pane: where the diver dragged the handle, or, until then, 760 dp in a wide window and
+ * 57 % of the view in a narrower one (fluid layout: the detail keeps its room in a 1200 dp window). The handle is
+ * remembered as a share of the view, so the pane follows the window when it changes size (the caller keeps it
+ * within clampTableWidth's bounds); a width in px (above 1) was remembered by an older version and stays as it is.
+ * @param {number|null|undefined} stored the remembered share of the view (0 to 1), null when the diver never moved the handle
  * @param {number} available the width of the view
  * @returns {number}
  */
 export function tableWidthFor(stored, available) {
-  return typeof stored === 'number' ? stored : Math.min(760, Math.round(available * 0.57));
+  if (typeof stored === 'number') return stored <= 1 ? Math.round(stored * available) : stored;
+  return Math.min(760, Math.round(available * 0.57));
 }
 
 /**
@@ -466,24 +551,34 @@ export function adjacentTrips(dives, ids) {
 
 // --- Windowing: the table draws only the rows in view. ----------------------------------------
 
-/** A dive row is 48 px plus the 2 px between rows; a trip row 48 px plus 2 (the table's styles set both to 48). */
-export const ROW_HEIGHT = 50;
-export const TRIP_HEIGHT = 50;
-/** From the top of the table to the first row: spacing, header (36), spacing. */
-export const BODY_TOP = 40;
-/** The same with the sticky year line under the header: its 30 px and the spacing after it (task 2026-11-18-279). */
-export const BODY_TOP_YEAR = BODY_TOP + 32;
+/** A dive row and a trip row are 48 px, their 1 px separator inside (task 2026-12-08-564; the table's styles say the same). */
+export const ROW_HEIGHT = 48;
+export const TRIP_HEIGHT = 48;
+/** The space above a block that follows another one. */
+export const BLOCK_GAP = 8;
+/** A year heading: 16 px above, its 20 px line, 8 px below. */
+export const YEAR_HEIGHT = 44;
+/** From the top of the table to the first row: the column titles' 36 px. */
+export const BODY_TOP = 36;
 /** Rows kept drawn above and below the view, so a fast scroll or a held key finds rows in place. */
 export const OVERSCAN = 10;
 
 /**
- * Where each row starts, in px from the first row's top; one more entry holds the total height.
- * @param {{type: string}[]} rows
+ * Where each row starts, in px from the first row's top; one more entry holds the total height. A row that opens a block
+ * after another (`gapBefore`) is taller by the gap, which it draws above itself; so is a year heading right after a trip
+ * (`afterTrip`).
+ * @param {{type: string, gapBefore?: boolean, afterTrip?: boolean}[]} rows
  * @returns {Float64Array}
  */
 export function rowOffsets(rows) {
   const out = new Float64Array(rows.length + 1);
-  for (let i = 0; i < rows.length; i++) out[i + 1] = out[i] + (rows[i].type === 'trip' ? TRIP_HEIGHT : ROW_HEIGHT);
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const height = row.type === 'year'
+      ? YEAR_HEIGHT + (row.afterTrip ? BLOCK_GAP : 0)
+      : (row.type === 'trip' ? TRIP_HEIGHT : ROW_HEIGHT) + (row.gapBefore ? BLOCK_GAP : 0);
+    out[i + 1] = out[i] + height;
+  }
   return out;
 }
 
@@ -505,11 +600,11 @@ export function rowAt(offsets, y) {
 
 /**
  * The rows to draw for a scroll position: those in view plus the overscan, and the height of the
- * two spacer rows that stand for the others (less the 2 px a row of their own would add around them).
+ * two spacer rows that stand for the others.
  * @param {Float64Array} offsets from rowOffsets
  * @param {number} scrollTop
  * @param {number} viewHeight the scroll area's height; unknown (0) counts as a tall screen
- * @param {number} [bodyTop] from the top of the table to the first row (BODY_TOP, or BODY_TOP_YEAR with the year line)
+ * @param {number} [bodyTop] from the top of the table to the first row
  * @returns {{start: number, end: number, padTop: number, padBottom: number}}
  */
 export function windowRange(offsets, scrollTop, viewHeight, bodyTop = BODY_TOP) {
@@ -520,8 +615,8 @@ export function windowRange(offsets, scrollTop, viewHeight, bodyTop = BODY_TOP) 
   return {
     start,
     end,
-    padTop: start > 0 ? offsets[start] - 2 : 0,
-    padBottom: end < n ? offsets[n] - offsets[end] - 2 : 0,
+    padTop: start > 0 ? offsets[start] : 0,
+    padBottom: end < n ? offsets[n] - offsets[end] : 0,
   };
 }
 
@@ -531,52 +626,119 @@ export function windowRange(offsets, scrollTop, viewHeight, bodyTop = BODY_TOP) 
  * @param {number} index
  * @param {number} scrollTop
  * @param {number} viewHeight
- * @param {number} [bodyTop] from the top of the table to the first row (BODY_TOP, or BODY_TOP_YEAR with the year line)
+ * @param {number} [bodyTop] from the top of the table to the first row (the sticky column titles' height)
  */
 export function scrollForRow(offsets, index, scrollTop, viewHeight, bodyTop = BODY_TOP) {
   if (index < 0 || index >= offsets.length - 1) return scrollTop;
   const top = bodyTop + offsets[index];
-  const bottom = top + (offsets[index + 1] - offsets[index]) - 2;
-  const head = bodyTop - 2;
+  const bottom = top + (offsets[index + 1] - offsets[index]);
+  const head = bodyTop;
   if (top - head < scrollTop) return Math.max(0, top - head);
   if (bottom > scrollTop + viewHeight) return bottom - viewHeight;
   return scrollTop;
 }
 
-// --- The sticky year line (task 2026-11-18-279): « 2026 · 3 plongées », the year of the first visible dive. ---
+/**
+ * The same for a row of the table: the first row of a year brings its heading into view with it.
+ * @param {{type: string}[]} rows from blockRows
+ * @param {Float64Array} offsets from rowOffsets
+ * @param {number} index
+ * @param {number} scrollTop
+ * @param {number} viewHeight
+ * @param {number} [bodyTop]
+ */
+export function scrollForStop(rows, offsets, index, scrollTop, viewHeight, bodyTop = BODY_TOP) {
+  const above = rows[index - 1]?.type === 'year' ? scrollForRow(offsets, index - 1, scrollTop, viewHeight, bodyTop) : scrollTop;
+  return scrollForRow(offsets, index, above, viewHeight, bodyTop);
+}
 
-/** The year line only means something when the rows follow the dates (or the numbers, which follow them). @param {Sort} sort */
-export const showsYearLine = (sort) => sort.key === 'date' || sort.key === 'number';
+/** The rows follow the dates (or the numbers, which follow them): the table shows a heading per year. @param {Sort} sort */
+export const showsYears = (sort) => sort.key === 'date' || sort.key === 'number';
+
+// --- The blue band while the table scrolls, as the Android tablet's (components/BandBackdrop.svelte) ---------------------
 
 /**
- * How many of the listed dives each year holds.
- * @param {import('benthic-core').Dive[]} dives
- * @returns {Map<string, number>}
+ * The band once collapsed: its top padding (4), the title row (8 + 64, the tablet's bar) and the tablet's collapsed band
+ * under the bar (64: the month line, the faint profile and the wave).
  */
-export function yearCounts(dives) {
-  /** @type {Map<string, number>} */
-  const counts = new Map();
-  for (const d of dives) {
-    const year = d.date.slice(0, 4);
-    counts.set(year, (counts.get(year) ?? 0) + 1);
-  }
-  return counts;
+export const BAND_COLLAPSED = 4 + 8 + 64 + 64;
+/** As on the tablet: over how many px the band's texts fade out and the month fades in. */
+export const BAND_FADE = 40;
+
+/**
+ * The band at a scroll position, with the tablet's figures: it rises with the rows (`rise`, 1 px per px) until it is
+ * BAND_COLLAPSED high; its counts rise with the rows too and fade out while the month fades in, both over BAND_FADE px
+ * centred on the end of the rise (never before the top). `travel` is how far it can rise.
+ * @param {number} height the band's full height (px)
+ * @param {number} scrollTop
+ * @returns {{travel: number, rise: number, textOpacity: number, textShift: number, monthOpacity: number}}
+ */
+export function bandCollapse(height, scrollTop) {
+  const clamp = (/** @type {number} */ v) => Math.min(1, Math.max(0, v));
+  const travel = Math.max(0, Math.round(height) - BAND_COLLAPSED);
+  const top = Math.max(0, scrollTop);
+  // The tablet's band rises far more than BAND_FADE / 2: there the fade never starts before the scroll does. Here it may,
+  // so it starts at 0 at the earliest (the counts are whole at the top).
+  const start = Math.max(0, travel - BAND_FADE / 2);
+  const end = travel + BAND_FADE / 2;
+  return {
+    travel,
+    rise: Math.min(top, travel),
+    textOpacity: clamp((end - top) / (end - start)),
+    // Once faded out, the counts stop rising: they stay inside the band.
+    textShift: Math.min(top, end),
+    monthOpacity: clamp((top - start) / (end - start)),
+  };
 }
 
 /**
- * The year and dive count the sticky line shows for a scroll position: those of the first row that reaches below
- * the sticky header (a trip counts by its first dive). Null when there is no row.
- * @param {TableRow[]} rows
- * @param {Float64Array} offsets from rowOffsets
- * @param {number} scrollTop
- * @param {Map<string, number>} counts from yearCounts
- * @returns {{year: string, count: number}|null}
+ * The month of each row ("2025-08", lib/carnet-months.js monthKey) and the dive count of each month, as the tablet groups
+ * them (groupByMonth): a trip belongs to the month of its oldest dive, with all its dives; its dives' rows, to that month
+ * too; a year heading, to the row after it. Sorted by a column other than the date or the number, the rows follow no month:
+ * null.
+ * @param {TableRow[]} rows from blockRows
+ * @param {Sort} sort
+ * @returns {{months: string[], counts: Map<string, number>}|null}
  */
-export function yearLineAt(rows, offsets, scrollTop, counts) {
-  if (!rows.length) return null;
-  const row = rows[Math.min(rows.length - 1, rowAt(offsets, Math.max(0, scrollTop)))];
-  const dive = row.type === 'trip' ? row.dives[0] : row.dive;
-  if (!dive) return null;
-  const year = dive.date.slice(0, 4);
-  return { year, count: counts.get(year) ?? 0 };
+export function rowMonths(rows, sort) {
+  if (!showsYears(sort)) return null;
+  /** @type {string[]} */
+  const months = new Array(rows.length).fill('');
+  /** @type {Map<string, number>} */
+  const counts = new Map();
+  const add = (/** @type {string} */ key, /** @type {number} */ n) => {
+    if (key) counts.set(key, (counts.get(key) ?? 0) + n);
+  };
+  let trip = '';
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    if (row.type === 'trip') {
+      const oldest = row.dives.reduce((a, d) => (d.date < a ? d.date : a), row.dives[0]?.date ?? '');
+      trip = monthKey(oldest);
+      months[i] = trip;
+      add(trip, row.dives.length);
+    } else if (row.type === 'dive') {
+      if (row.inTrip) months[i] = trip;
+      else {
+        months[i] = monthKey(row.dive.date);
+        add(months[i], 1);
+      }
+    }
+  }
+  for (let i = rows.length - 2; i >= 0; i--) if (rows[i].type === 'year') months[i] = months[i + 1];
+  return { months, counts };
+}
+
+/**
+ * The month shown in the band (the tablet's stickyMonth): the month of the row at the line under the column titles, once the
+ * band is collapsed and the first row has passed that line; null before.
+ * @param {string[]} months from rowMonths
+ * @param {Float64Array} offsets from rowOffsets
+ * @param {number} y the line, in px from the first row's top: the scroll position less the band's travel
+ * @returns {string|null}
+ */
+export function bandMonth(months, offsets, y) {
+  if (!months.length || y <= 0) return null;
+  const i = Math.min(rowAt(offsets, y), months.length - 1);
+  return months[i] || null;
 }

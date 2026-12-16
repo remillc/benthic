@@ -1,0 +1,404 @@
+[
+ {
+  "name": "android-serveur-telechargement-mid",
+  "mockup": "docs/mockups-release/android-serveur-telechargement.dc.html",
+  "device": "phone",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.serverSessionAccess = async () => ({ repositoryUrl: \"https://server.test/diver.git\", branch: \"main\", username: \"u\", token: \"t\" });\n  core.gitCheck = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.stack = [\"start\", \"open\", \"server\", \"serverCode\", \"serverDownload\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "(() => { for (const m of [\"Synchronising data file\",\"Transfer from storage (10/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(() => { for (const m of [\"Transfer from storage (20/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(() => { for (const m of [\"Transfer from storage (27/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "android-serveur-telechargement-copy",
+  "mockup": "docs/mockups-release/android-serveur-telechargement.dc.html",
+  "device": "phone",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.serverSessionAccess = async () => ({ repositoryUrl: \"https://server.test/diver.git\", branch: \"main\", username: \"u\", token: \"t\" });\n  core.gitCheck = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.stack = [\"start\", \"open\", \"server\", \"serverCode\", \"serverDownload\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "(() => { for (const m of [\"Synchronising data file\",\"Transfer from storage (30/60)\",\"Transfer from storage (60/60)\",\"Transfer from storage (80/80)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "android-serveur-telechargement-mid",
+  "mockup": "docs/mockups-release/android-serveur-telechargement.dc.html",
+  "device": "iphone",
+  "route": "/welcome",
+  "direct": true,
+  "note": "no iOS board of this screen: the Android phone one",
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.serverSessionAccess = async () => ({ repositoryUrl: \"https://server.test/diver.git\", branch: \"main\", username: \"u\", token: \"t\" });\n  core.gitCheck = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.stack = [\"start\", \"open\", \"server\", \"serverCode\", \"serverDownload\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "(() => { for (const m of [\"Synchronising data file\",\"Transfer from storage (10/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(() => { for (const m of [\"Transfer from storage (20/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(() => { for (const m of [\"Transfer from storage (27/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "android-serveur-telechargement-copy",
+  "mockup": "docs/mockups-release/android-serveur-telechargement.dc.html",
+  "device": "iphone",
+  "route": "/welcome",
+  "direct": true,
+  "note": "no iOS board of this screen: the Android phone one",
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.serverSessionAccess = async () => ({ repositoryUrl: \"https://server.test/diver.git\", branch: \"main\", username: \"u\", token: \"t\" });\n  core.gitCheck = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.stack = [\"start\", \"open\", \"server\", \"serverCode\", \"serverDownload\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "(() => { for (const m of [\"Synchronising data file\",\"Transfer from storage (30/60)\",\"Transfer from storage (60/60)\",\"Transfer from storage (80/80)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-serveur-telechargement-paysage-mid",
+  "mockup": "docs/mockups-release/android-tablette-serveur-telechargement-paysage.dc.html",
+  "device": "tablet",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.serverSessionAccess = async () => ({ repositoryUrl: \"https://server.test/diver.git\", branch: \"main\", username: \"u\", token: \"t\" });\n  core.gitCheck = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.stack = [\"start\", \"open\", \"server\", \"serverCode\", \"serverDownload\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "(() => { for (const m of [\"Synchronising data file\",\"Transfer from storage (10/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(() => { for (const m of [\"Transfer from storage (20/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(() => { for (const m of [\"Transfer from storage (27/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-serveur-telechargement-paysage-copy",
+  "mockup": "docs/mockups-release/android-tablette-serveur-telechargement-paysage.dc.html",
+  "device": "tablet",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.serverSessionAccess = async () => ({ repositoryUrl: \"https://server.test/diver.git\", branch: \"main\", username: \"u\", token: \"t\" });\n  core.gitCheck = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.stack = [\"start\", \"open\", \"server\", \"serverCode\", \"serverDownload\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "(() => { for (const m of [\"Synchronising data file\",\"Transfer from storage (30/60)\",\"Transfer from storage (60/60)\",\"Transfer from storage (80/80)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-serveur-telechargement-portrait-mid",
+  "mockup": "docs/mockups-release/android-tablette-serveur-telechargement-portrait.dc.html",
+  "device": "tablet",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.serverSessionAccess = async () => ({ repositoryUrl: \"https://server.test/diver.git\", branch: \"main\", username: \"u\", token: \"t\" });\n  core.gitCheck = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.stack = [\"start\", \"open\", \"server\", \"serverCode\", \"serverDownload\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "(() => { for (const m of [\"Synchronising data file\",\"Transfer from storage (10/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(() => { for (const m of [\"Transfer from storage (20/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(() => { for (const m of [\"Transfer from storage (27/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-serveur-telechargement-portrait-copy",
+  "mockup": "docs/mockups-release/android-tablette-serveur-telechargement-portrait.dc.html",
+  "device": "tablet",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.serverSessionAccess = async () => ({ repositoryUrl: \"https://server.test/diver.git\", branch: \"main\", username: \"u\", token: \"t\" });\n  core.gitCheck = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.stack = [\"start\", \"open\", \"server\", \"serverCode\", \"serverDownload\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "(() => { for (const m of [\"Synchronising data file\",\"Transfer from storage (30/60)\",\"Transfer from storage (60/60)\",\"Transfer from storage (80/80)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-serveur-telechargement-paysage-mid",
+  "mockup": "docs/mockups-release/android-tablette-serveur-telechargement-paysage.dc.html",
+  "device": "ipad",
+  "route": "/welcome",
+  "direct": true,
+  "note": "no iPad board of this screen: the Android tablet one",
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.serverSessionAccess = async () => ({ repositoryUrl: \"https://server.test/diver.git\", branch: \"main\", username: \"u\", token: \"t\" });\n  core.gitCheck = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.stack = [\"start\", \"open\", \"server\", \"serverCode\", \"serverDownload\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "(() => { for (const m of [\"Synchronising data file\",\"Transfer from storage (10/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(() => { for (const m of [\"Transfer from storage (20/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(() => { for (const m of [\"Transfer from storage (27/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-serveur-telechargement-paysage-copy",
+  "mockup": "docs/mockups-release/android-tablette-serveur-telechargement-paysage.dc.html",
+  "device": "ipad",
+  "route": "/welcome",
+  "direct": true,
+  "note": "no iPad board of this screen: the Android tablet one",
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.serverSessionAccess = async () => ({ repositoryUrl: \"https://server.test/diver.git\", branch: \"main\", username: \"u\", token: \"t\" });\n  core.gitCheck = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.stack = [\"start\", \"open\", \"server\", \"serverCode\", \"serverDownload\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "(() => { for (const m of [\"Synchronising data file\",\"Transfer from storage (30/60)\",\"Transfer from storage (60/60)\",\"Transfer from storage (80/80)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "bureau-serveur-telechargement-mid",
+  "mockup": "docs/mockups-release/bureau-serveur-telechargement.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.serverSessionAccess = async () => ({ repositoryUrl: \"https://server.test/diver.git\", branch: \"main\", username: \"u\", token: \"t\" });\n  core.gitCheck = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.stack = [\"start\", \"open\", \"server\", \"serverCode\", \"serverDownload\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "(() => { for (const m of [\"Synchronising data file\",\"Transfer from storage (10/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(() => { for (const m of [\"Transfer from storage (20/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(() => { for (const m of [\"Transfer from storage (27/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "bureau-serveur-telechargement-copy",
+  "mockup": "docs/mockups-release/bureau-serveur-telechargement.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.serverSessionAccess = async () => ({ repositoryUrl: \"https://server.test/diver.git\", branch: \"main\", username: \"u\", token: \"t\" });\n  core.gitCheck = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.stack = [\"start\", \"open\", \"server\", \"serverCode\", \"serverDownload\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "(() => { for (const m of [\"Synchronising data file\",\"Transfer from storage (30/60)\",\"Transfer from storage (60/60)\",\"Transfer from storage (80/80)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "bureau-serveur-telechargement-macos-mid",
+  "mockup": "docs/mockups/bureau-serveur-telechargement-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "note": "macOS board",
+  "platform": "darwin",
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.serverSessionAccess = async () => ({ repositoryUrl: \"https://server.test/diver.git\", branch: \"main\", username: \"u\", token: \"t\" });\n  core.gitCheck = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.stack = [\"start\", \"open\", \"server\", \"serverCode\", \"serverDownload\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "(() => { for (const m of [\"Synchronising data file\",\"Transfer from storage (10/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(() => { for (const m of [\"Transfer from storage (20/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(() => { for (const m of [\"Transfer from storage (27/60)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "bureau-serveur-telechargement-macos-copy",
+  "mockup": "docs/mockups/bureau-serveur-telechargement-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "note": "macOS board",
+  "platform": "darwin",
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  const listeners = [];\n  core.serverSessionAccess = async () => ({ repositoryUrl: \"https://server.test/diver.git\", branch: \"main\", username: \"u\", token: \"t\" });\n  core.gitCheck = () => new Promise(() => {});\n  core.addListener = async (name, fn) => { if (name === \"syncProgress\") listeners.push(fn); return { remove: async () => undefined }; };\n  window.__syncEmit = (m) => listeners.forEach((fn) => fn({ message: m }));\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.stack = [\"start\", \"open\", \"server\", \"serverCode\", \"serverDownload\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "(() => { for (const m of [\"Synchronising data file\",\"Transfer from storage (30/60)\",\"Transfer from storage (60/60)\",\"Transfer from storage (80/80)\"]) window.__syncEmit(m); return 1; })()"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ }
+]

@@ -5,7 +5,7 @@
   // table on the left, the selected dive's detail on the right (the detail route, as on a
   // tablet), with a handle between them. Columns sortable and chosen with the columns
   // button; trips as expandable rows; selection with Shift and Ctrl/⌘; right-click menu;
-  // keyboard shortcuts; a file dropped on the window is imported. Below 1200 dp the
+  // keyboard shortcuts; nothing happens to a file dropped on the window. Below 1200 dp the
   // tablet's Logbook.svelte shows instead (App.svelte).
   import { tick, untrack } from 'svelte';
   import { diveUrlOfCore } from '../lib/dive-id.js';
@@ -20,22 +20,27 @@
   import { WRITE_COMMANDS, readOnlyEntries } from '../lib/desktop-access.js';
   import DesktopEditTogetherDialog from '../components/DesktopEditTogetherDialog.svelte';
   import ShiftTimeDialog from '../components/ShiftTimeDialog.svelte';
-  import DesktopLogbookSelector from '../components/DesktopLogbookSelector.svelte';
   import { desktopSample } from '../lib/desktop-sample.js';
+  import { exportClosed, logbookPlace, logbooks, windowLogbook } from '../lib/desktop-logbooks.svelte.js';
+  import { displayName } from '../lib/desktop-logbooks.js';
+  import { getLogbookName } from '../lib/settings.svelte.js';
+  import { onMenuCommand } from '../lib/menu-commands.js';
   import DesktopLogbookReady from '../components/DesktopLogbookReady.svelte';
   import FlightBanner from '../components/FlightBanner.svelte';
-  import { ownLogbookWindow } from '../lib/window-logbook.js';
   import ChoiceDialog from '../components/ChoiceDialog.svelte';
   import DesktopContextMenu from '../components/DesktopContextMenu.svelte';
   import RenumberDialog from '../components/RenumberDialog.svelte';
   import RenumberFromDialog from '../components/RenumberFromDialog.svelte';
   import { showSnackbar } from '../lib/snackbar.js';
+  import { isCancelled } from '../lib/import-progress.js';
+  import { importSitesUddf } from '../lib/site-receive.js';
+  import { siteChange } from '../lib/sites.svelte.js';
   import { offerUndo } from '../lib/undo.js';
   import { confirmAction } from '../lib/dialogs.js';
   import { importErrorKey } from '../lib/deep-link.js';
   import { logbook, loadLogbook, importFile, importData, undoLastChange, deleteDives, tripChange, mergeDives, isSubscriber } from '../lib/logbook.svelte.js';
-  import { benthicProblemDialog, startBenthicReplace } from '../lib/replace-logbook-ui.js';
-  import { isBenthicFile, openBenthicFile } from '../lib/benthic-import.svelte.js';
+  import { isBenthicFile } from '../lib/benthic-import.svelte.js';
+  import { openBenthicFromFile } from '../lib/benthic-open.svelte.js';
   import { benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
   import ValidationDialog from '../components/ValidationDialog.svelte';
   import { canMerge, mergeErrorKey } from '../lib/multi-dive.js';
@@ -58,6 +63,7 @@
     rowDiveIds,
     clickSelect,
     stepSelect,
+    stepStop,
     keepSelection,
     contextMenuEntries,
     MAX_SIGNED,
@@ -76,13 +82,15 @@
     EMPTY_SELECTION,
     rowOffsets,
     windowRange,
-    scrollForRow,
+    scrollForStop,
     BODY_TOP,
-    BODY_TOP_YEAR,
-    showsYearLine,
-    yearCounts,
-    yearLineAt,
+    blockRows,
+    bandCollapse,
+    rowMonths,
+    bandMonth,
   } from '../lib/desktop-table.js';
+  import { monthYearLabel } from '../lib/carnet-months.js';
+  import { currentLocale } from '../lib/format.js';
   import { formatDepth, formatDate, formatTemperature, formatSac, formatMinutes, depthValue, formatWeekdayDate, formatTimeOfDay } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
   import { BenthicCore } from 'benthic-core';
@@ -165,7 +173,8 @@
     return '3em';
   }
   const sorted = $derived(sortDives(listed, desk.extras, desk.sort));
-  const rows = $derived(tableRows(sorted, desk.sort, desk.collapsed));
+  // The rows in blocks, with a heading per year when they follow the dates (task 2026-12-08-564).
+  const rows = $derived(blockRows(tableRows(sorted, desk.sort, desk.collapsed), desk.sort));
   const order = $derived(rowDiveIds(rows));
   const selected = $derived(new Set(desk.selection.ids));
   const summaryLines = $derived(logbookSummaryLines(logbook.dives));
@@ -185,11 +194,27 @@
   }
   let viewHeight = $state(0);
   const offsets = $derived(rowOffsets(rows));
-  // The sticky year line sits under the header when the rows follow the dates (task 2026-11-18-279).
-  const yearLineShown = $derived(showsYearLine(desk.sort));
-  const bodyTop = $derived(yearLineShown ? BODY_TOP_YEAR : BODY_TOP);
-  const counts = $derived(yearCounts(sorted));
-  const yearLine = $derived(yearLineShown ? yearLineAt(rows, offsets, scrollTop, counts) : null);
+
+  // --- The blue band follows the scroll, as the Android tablet's (BandBackdrop, Logbook.svelte's stickyMonth): it rises
+  // until it is BAND_COLLAPSED high (at 128 px it already is lower and stays; `travel` is then 0), its counts rise and fade out, and the month of the rows under the column titles fades
+  // in. The header keeps its full height drawn but takes only the collapsed one in the layout: the table's top starts
+  // under it, with a spacer of `travel` px above the column titles, so that the band and the rows rise together.
+  /** The band's full height, measured. */
+  let bandHeight = $state(0);
+  /** The table is on screen (not the loading, empty or error states): only it scrolls under the band. */
+  const tableShown = $derived(!logbook.loading && !logbook.error && logbook.dives.length > 0);
+  const band = $derived(bandCollapse(tableShown ? bandHeight : 0, tableShown ? scrollTop : 0));
+  const travel = $derived(band.travel);
+  const months = $derived(rowMonths(rows, desk.sort));
+  const monthShown = $derived(months ? bandMonth(months.months, offsets, scrollTop - travel) : null);
+  const bandLine = $derived.by(() => {
+    if (!monthShown || !months) return null;
+    const label = monthYearLabel(Number(monthShown.slice(0, 4)), Number(monthShown.slice(5, 7)), currentLocale());
+    return { label, count: t('band.dives', { n: months.counts.get(monthShown) ?? 0 }) };
+  });
+
+  /** From the scroll area's top to the first row: the spacer and the column titles. */
+  const bodyTop = $derived(BODY_TOP + travel);
   const win = $derived(windowRange(offsets, scrollTop, viewHeight, bodyTop));
   const windowStart = $derived(win.start);
   const windowEnd = $derived(win.end);
@@ -199,9 +224,15 @@
 
   /** Scrolls the table so the row of dive `id` is fully in view; computed from the row heights, so it works for rows not drawn. */
   function scrollToDive(/** @type {number|null} */ id) {
-    if (!tableEl || id == null) return;
-    const i = rows.findIndex((r) => r.type === 'dive' && r.dive.id === id);
-    tableEl.scrollTop = scrollForRow(offsets, i, tableEl.scrollTop, tableEl.clientHeight, bodyTop);
+    if (id == null) return;
+    scrollToRow(rows.findIndex((r) => r.type === 'dive' && r.dive.id === id));
+  }
+
+  /** Scrolls the table so its row `i` is fully in view. */
+  function scrollToRow(/** @type {number} */ i) {
+    if (!tableEl || i < 0) return;
+    // The spacer above the column titles scrolls away: counted from under it, the titles are the only cover.
+    tableEl.scrollTop = scrollForStop(rows, offsets, i, tableEl.scrollTop - travel, tableEl.clientHeight) + travel;
     scrollTop = tableEl.scrollTop;
   }
 
@@ -228,7 +259,11 @@
       order,
     );
     untrack(() => {
-      if (kept.ids.length !== desk.selection.ids.length) desk.selection = kept;
+      if (kept.ids.length !== desk.selection.ids.length) {
+        desk.selection = kept;
+        // A trip folded over its selected dive: the trip row stays the current row, its page stays in the pane.
+        if (desk.trip !== null) followed = desk.selection;
+      }
     });
   });
 
@@ -519,6 +554,9 @@
 
   let exporting = $state(false);
   let exportWhole = $state(false);
+  /** « Imprimer… »: the dialog opens on the PDF. */
+  let exportFormat = $state('');
+  const logbookTitle = $derived(getLogbookName() || displayName(windowLogbook() ?? { name: '' }, t));
 
   // The right to the desktop app (task 2026-11-27-414): without it the logbook is read only. Nothing that writes is offered here,
   // and the core refuses the writes under the screens (plugins/benthic-core/read-only.js).
@@ -571,6 +609,16 @@
   /** The dives the signing dialog is open for (« Faire signer… »), or null. */
   let validating = $state(/** @type {number[]|null} */ (null));
 
+  /**
+   * « Partager »: one selected dive opens the share sheet of its detail pane (bureau-partage.dc.html; DiveDetail.svelte
+   * listens to bc-desktop-share and takes the event); several dives, or no pane showing the dive, open the export dialog.
+   */
+  function shareSelected() {
+    const ids = desk.selection.ids;
+    if (ids.length === 1 && !window.dispatchEvent(new CustomEvent('bc-desktop-share', { detail: ids[0], cancelable: true }))) return;
+    exporting = true;
+  }
+
   /** @param {string} key */
   function act(key) {
     if (readOnly && WRITE_COMMANDS.has(key)) return;
@@ -582,7 +630,8 @@
     else if (key === 'sign' && benthicPlusSubscriber() && desk.selection.ids.length > 1 && desk.selection.ids.length <= MAX_SIGNED) validating = [...desk.selection.ids];
     else if (key === 'renumberFrom' && desk.selection.ids.length === 1) renumberFrom = desk.selection.ids[0];
     else if (key === 'copy') copySelected();
-    else if (key === 'export' || key === 'share') exporting = true;
+    else if (key === 'share') shareSelected();
+    else if (key === 'export') exporting = true;
     else if (key === 'addToTrip') choosingTrip = true;
   }
 
@@ -601,13 +650,17 @@
   }
   const moreEntriesAll = $derived(
     /** @type {import('../lib/desktop-table.js').MenuEntry[]} */ ([
-      { key: 'undo', label: '', text: undoEntryText('undo'), icon: 'undo', shortcut: desktopMac ? '⌘Z' : 'Ctrl+Z', disabled: !logbook.undoText },
-      { key: 'redo', label: '', text: undoEntryText('redo'), icon: 'redo', shortcut: desktopMac ? '⇧⌘Z' : 'Ctrl+Maj+Z', disabled: !logbook.redoText },
+      // Annuler and Rétablir first, when they apply; then the logbook itself (task 2026-12-16-611, bureau-carnet-menu).
+      ...(logbook.undoText ? [{ key: 'undo', label: '', text: undoEntryText('undo'), icon: 'undo', shortcut: desktopMac ? '⌘Z' : 'Ctrl+Z' }] : []),
+      ...(logbook.redoText ? [{ key: 'redo', label: '', text: undoEntryText('redo'), icon: 'redo', shortcut: desktopMac ? '⇧⌘Z' : 'Ctrl+Maj+Z' }] : []),
+      ...(logbook.undoText || logbook.redoText ? [{ key: 'separator' }] : []),
+      { key: 'rename', label: 'desktopLogbooks.rename.menu', icon: 'edit' },
       { key: 'separator' },
-      { key: 'filter', label: '', text: t(filter.ids ? 'desktop.filterOn' : 'desktop.filter'), icon: 'filter', shortcut: desktopMac ? '⇧⌘F' : 'Ctrl+Maj+F' },
-      { key: 'renumber', label: 'desktop.renumberDives', icon: 'renumber' },
+      { key: 'filter', label: '', text: t(filter.ids ? 'logbook.menuFilterOn' : 'logbook.menuFilter'), icon: 'filter' },
+      { key: 'renumber', label: 'logbook.menuRenumber', icon: 'renumber' },
       // Benthic+: the computers are pieces of Profil › Équipement, which settles their duplicates (task 2026-12-03-481).
       ...(isSubscriber() ? [] : [{ key: 'computers', label: 'settings.logbookComputers.title', icon: 'computer' }]),
+      { key: 'exportLogbook', label: 'welcomeSteps.menuExport', icon: 'upload', disabled: !logbook.dives.length },
       // Only when the selection touches a trip on that side (task 2026-11-15-194).
       ...(nearTrips.previous || nearTrips.next ? [{ key: 'separator' }] : []),
       ...(nearTrips.previous ? [{ key: 'mergePrevious', label: 'desktop.mergePreviousTrip', icon: 'merge' }] : []),
@@ -622,7 +675,11 @@
     if (key === 'undo' || key === 'redo') command(key);
     else if (key === 'filter') command('filter');
     else if (key === 'renumber') renumbering = true;
-    else if (key === 'computers') f7router.navigate('/settings/computers/');
+    else if (key === 'rename') logbooks.renameDialog = true;
+    else if (key === 'exportLogbook') {
+      exportWhole = true;
+      exporting = true;
+    } else if (key === 'computers') f7router.navigate('/settings/computers/');
     else if (key === 'mergePrevious' || key === 'mergeNext') {
       const trip = key === 'mergePrevious' ? nearTrips.previous : nearTrips.next;
       if (!trip) return;
@@ -804,21 +861,35 @@
     else f7router.navigate('/add/download');
   }
 
+  /**
+   * A UDDF file of sites and no dive (a site shared by « Partager le site », task 2026-12-08-555): its sites join the
+   * logbook's, as a shared sites file. True when the file was one.
+   * @param {File} file
+   */
+  async function importedSites(file) {
+    try {
+      const done = await importSitesUddf(file, { listSites: () => BenthicCore.siteQuery({ kind: 'list' }), siteChange });
+      if (!done) return false;
+      showSnackbar(done.added || done.completed ? t('link.sitesDone', done) : t('link.sitesNothing'));
+    } catch (e) {
+      console.error('Import a sites file', e);
+      showSnackbar(t('link.sitesFailed'));
+    }
+    return true;
+  }
+
   /** @param {File} file */
   async function importOne(file) {
-    // A .benthic file (the full export): « Remplacer ce carnet ? », then the progress (task 2026-11-23-360).
-    if (await isBenthicFile(file)) {
-      try {
-        await startBenthicReplace(file, await openBenthicFile(file));
-      } catch (e) {
-        benthicProblemDialog(file.name, e);
-      }
-      return;
-    }
+    // A .benthic file (the full export, or one dive shared from its page): « Importer un fichier Benthic », add or replace
+    // (task 2026-12-11-572, components/BenthicOpenDialog.svelte); one dive is always added (task 2026-12-08-556).
+    if (await isBenthicFile(file)) return openBenthicFromFile(file);
+    if (await importedSites(file)) return;
     try {
       const n = await importFile(file);
       offerUndo(t('logbook.importedFrom', { n, name: file.name }));
     } catch (e) {
+      // « Annuler » of the file's progress screen: nothing was added.
+      if (isCancelled(e)) return void showSnackbar(t('importFlow.cancelled'));
       const code = String(/** @type {any} */ (e)?.message ?? '');
       console.error('Import a file', code);
       f7.dialog.create({ title: t('logbook.importTitle'), text: t(importErrorKey(code)), buttons: [{ text: t('dialog.ok') }] }).open();
@@ -832,34 +903,18 @@
     await importOne(file);
   }
 
-  // A file dropped on the window is imported, as « Importer un fichier ».
-  let dropping = $state(false);
+  // A file dropped on the window does nothing (task 2026-12-12-589): files come in only through « Importer ». The drop is
+  // taken so that the window never shows the file instead of the app.
   $effect(() => {
     if (!layout.desktop) return;
-    /** @param {DragEvent} e */
-    const over = (e) => {
-      if (!e.dataTransfer?.types.includes('Files')) return;
-      e.preventDefault();
-      dropping = true;
+    const ignore = (/** @type {DragEvent} */ e) => {
+      if (e.dataTransfer?.types.includes('Files')) e.preventDefault();
     };
-    const leave = (/** @type {DragEvent} */ e) => {
-      if (!e.relatedTarget) dropping = false;
-    };
-    /** @param {DragEvent} e */
-    const drop = async (e) => {
-      if (!e.dataTransfer?.files.length) return;
-      e.preventDefault();
-      dropping = false;
-      if (readOnly) return;
-      for (const file of e.dataTransfer.files) await importOne(file);
-    };
-    window.addEventListener('dragover', over);
-    window.addEventListener('dragleave', leave);
-    window.addEventListener('drop', drop);
+    window.addEventListener('dragover', ignore);
+    window.addEventListener('drop', ignore);
     return () => {
-      window.removeEventListener('dragover', over);
-      window.removeEventListener('dragleave', leave);
-      window.removeEventListener('drop', drop);
+      window.removeEventListener('dragover', ignore);
+      window.removeEventListener('drop', ignore);
     };
   });
 
@@ -880,7 +935,10 @@
   $effect(() => {
     if (!barEl) return;
     const element = barEl;
-    const measure = () => (barWidth = element.clientWidth);
+    const measure = () => {
+      barWidth = element.clientWidth;
+      bandHeight = element.offsetHeight;
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
@@ -959,16 +1017,22 @@
         pasteDives();
         return true;
       case 'export':
-        // The dialog offers the selection, the filtered dives or the whole logbook (task 189).
+        // The dialog offers the selection, the filtered dives or the whole logbook (task 189). From the menu bar of Windows and Linux
+        // it opens on the whole logbook unless several dives are selected, as « Exporter le carnet… » of the logbook's menu did:
+        // the dive on screen is always selected, and has its own button.
+        exportWhole = !desktopMac && desk.selection.ids.length < 2;
+        exporting = true;
+        return true;
+      case 'print':
+        // The logbook on paper is its PDF: the same dialog, on that format.
+        exportFormat = 'pdf';
         exporting = true;
         return true;
       case 'addToTrip':
         if (desk.selection.ids.length) choosingTrip = true;
         return true;
       case 'share':
-        // Task 194: the system's share sheet on Windows and macOS once the bridge has one; until
-        // then, and on Linux, the export dialog.
-        exporting = true;
+        shareSelected();
         return true;
       case 'undo':
       case 'redo':
@@ -1015,8 +1079,35 @@
       else if (!typing && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
         e.preventDefault();
         keys = true;
-        desk.selection = stepSelect(desk.selection, e.key === 'ArrowDown' ? 1 : -1, order, e.shiftKey);
+        const step = e.key === 'ArrowDown' ? 1 : -1;
+        // Without Shift, a trip row is a stop too, as a click reaches it; Shift grows the range of dives.
+        const next = e.shiftKey
+          ? null
+          : stepStop(rows, desk.trip !== null ? { trip: desk.trip } : desk.selection.focus === null ? null : { dive: desk.selection.focus }, step);
+        // The pane's effect runs after the key: the trip and the selection it follows are set here, so that a next key,
+        // pressed before it runs, starts from this row.
+        if (next && 'trip' in next) {
+          desk.trip = next.trip;
+          followed = desk.selection;
+          scrollToRow(rows.findIndex((r) => r.type === 'trip' && r.id === next.trip));
+          return;
+        }
+        desk.trip = null;
+        desk.selection = next ? { ids: [next.dive], anchor: next.dive, focus: next.dive } : stepSelect(desk.selection, step, order, e.shiftKey);
         revealFocus();
+        return;
+      } else if (
+        !typing &&
+        !modKey &&
+        desk.trip !== null &&
+        (e.key === 'Enter' || e.key === ' ') &&
+        e.target instanceof Node &&
+        (e.target === document.body || !!tableEl?.contains(e.target))
+      ) {
+        // The trip row reached by the keyboard or a click: Espace or Entrée opens or closes it.
+        e.preventDefault();
+        const id = desk.trip;
+        desk.collapsed = { ...desk.collapsed, [id]: !desk.collapsed[id] };
         return;
       } else if (typing && e.key === 'Escape' && e.target === searchField) {
         // Narrow header: a first Échap empties the field, the next one closes it.
@@ -1041,12 +1132,12 @@
     /** @param {Event} e */
     const fromDetail = (e) => command(/** @type {CustomEvent<string>} */ (e).detail);
     window.addEventListener('bc-desktop-command', fromDetail);
-    const off = /** @type {any} */ (window).benthicDesktop?.onMenu?.((/** @type {string} */ c) => inUse() && command(c));
+    const off = onMenuCommand((c) => void (inUse() && command(c)));
     return () => {
       window.removeEventListener('keydown', keydown);
       window.removeEventListener('paste', paste);
       window.removeEventListener('bc-desktop-command', fromDetail);
-      off?.();
+      off();
     };
   });
 
@@ -1061,7 +1152,7 @@
     const left = view?.getBoundingClientRect().left ?? 0;
     const available = (view?.getBoundingClientRect().width ?? innerWidth);
     /** @param {PointerEvent} m */
-    const move = (m) => (desk.tableWidth = clampTableWidth(m.clientX - left, available));
+    const move = (m) => (desk.tableWidth = clampTableWidth(m.clientX - left, available) / available);
     const up = () => {
       handle.removeEventListener('pointermove', move);
       handle.removeEventListener('pointerup', up);
@@ -1076,10 +1167,10 @@
     e.preventDefault();
     const view = /** @type {HTMLElement} */ (e.currentTarget).closest('.view');
     const available = view?.getBoundingClientRect().width ?? innerWidth;
-    setTableWidth(clampTableWidth(tableNow + (e.key === 'ArrowRight' ? 16 : -16), available));
+    setTableWidth(clampTableWidth(tableNow + (e.key === 'ArrowRight' ? 16 : -16), available) / available);
   }
 
-  /** The width the table has now, in px (the pane follows the window while the diver has not moved the handle). */
+  /** The width the table has now, in px (the pane follows the window, at the share of the view the handle was left at). */
   let tableNow = $state(760);
   // The view gives the table its width (Framework7's master-detail), again each time the window changes size.
   $effect(() => {
@@ -1104,11 +1195,12 @@
 <Page class="bc-desktop-logbook" pageContent={false}>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="bc-desktop-logbook--frame" bind:this={pageEl} oncontextmenu={areaMenu}>
-    <DesktopHeader class="bc-desktop-logbook--bar{narrow ? ' bc-desktop-logbook--narrow' : ''}{fieldOpen ? ' bc-desktop-logbook--searching' : ''}" bind:el={barEl} sync>
+    <div class="bc-desktop-logbook--top" style:margin-bottom={travel ? `${-travel}px` : undefined} style:--bc-band-rise="{band.rise}px">
+    <DesktopHeader class="bc-desktop-logbook--bar{narrow ? ' bc-desktop-logbook--narrow' : ''}{fieldOpen ? ' bc-desktop-logbook--searching' : ''}" bind:el={barEl} sync collapse={band} month={bandLine}>
       <!-- The list column's own header (task 2026-11-15-192): the title, the count on one line under it. -->
       <div class="bc-desktop-logbook--titles">
-        <!-- The sample logbook (task 2026-12-03-483) has no logbook selector: it is not one of the diver's logbooks. -->
-        {#if desktopMac || desktopSample}<h1 class="bc-desktop-logbook--title bc-desktop-header--title">{t('logbook.title')}</h1>{:else}<DesktopLogbookSelector onexport={() => ((exportWhole = true), (exporting = true))} />{/if}
+        <!-- The logbook's name (task 2026-12-14-597): what is done with the logbook is in the menu bar. The Mac and the sample say « Carnet ». -->
+        <h1 class="bc-desktop-logbook--title bc-desktop-header--title">{desktopMac || desktopSample ? t('logbook.title') : logbookTitle}</h1>
         {#each summaryLines as line, i (i)}<p class="bc-desktop-logbook--summary bc-desktop-header--summary bc-value" title={line}>{line}</p>{/each}
       </div>
       {#if !narrow || fieldOpen}
@@ -1150,6 +1242,7 @@
     </DesktopHeader>
 
     <FlightBanner />
+    </div>
 
     {#if logbook.loading}
       <!-- Loading: greyed bars in the table's own columns and row height, as the phone's list does (pages/Logbook.svelte), so
@@ -1188,18 +1281,20 @@
         <p>{t('logbook.errorNothingChanged')}</p>
         <button type="button" class="bc-desktop-logbook--filled" onclick={() => loadLogbook({ force: true })}>{t('logbook.retry')}</button>
       </div>
-    {:else if !logbook.dives.length && ownLogbookWindow() && readOnly}
-      <div class="bc-desktop-logbook--state"><p>{t('desktopAccess.required.browseEmpty')}</p></div>
-    {:else if !logbook.dives.length && ownLogbookWindow()}
+    {:else if !logbook.dives.length && readOnly}
+      <div class="bc-desktop-logbook--state"><p>{t('welcomeSteps.bandNoDives')}</p></div>
+    {:else if !logbook.dives.length && !desktopSample}
+      <!-- The empty logbook (one logbook since 12 December 2026: what « Nouveau carnet » leaves, and a logbook never filled). -->
       <DesktopLogbookReady ondownload={() => choose('download')} onimport={() => choose('import')} onmanual={() => choose('manual')} />
     {:else if !logbook.dives.length}
       <div class="bc-desktop-logbook--state">
         <h2 class="bc-state-title">{t('logbook.emptyTitle')}</h2>
         <p>{t('logbook.emptyText')}</p>
-        <p class="bc-desktop-logbook--drop-note">{t('desktop.dropNote')}</p>
       </div>
     {:else}
-      <div class="bc-desktop-logbook--scroll bc-list-paper bc-list-paper--desktop bc-list-ripple-host" data-bc-scroll class:bc-desktop-logbook--scroll-bar-hover={barHover} class:bc-desktop-logbook--keys={keys} bind:this={tableEl} onscroll={(e) => (scrollTop = e.currentTarget.scrollTop)} onpointermove={trackBar} onpointerleave={() => (barHover = false)}>
+      <div class="bc-desktop-logbook--scroll bc-list-paper--desktop bc-list-ripple-host" data-bc-scroll class:bc-desktop-logbook--scroll-bar-hover={barHover} class:bc-desktop-logbook--keys={keys} bind:this={tableEl} onscroll={(e) => (scrollTop = e.currentTarget.scrollTop)} onpointermove={trackBar} onpointerleave={() => (barHover = false)}>
+        <!-- The room the band takes before it collapses (see bandCollapse): it scrolls away as the band rises. -->
+        {#if travel}<div class="bc-desktop-logbook--band-room" aria-hidden="true" style:height="{travel}px"></div>{/if}
         <table class="bc-desktop-logbook--table" style={tableStyle} aria-multiselectable="true" aria-rowcount={rows.length + 1}>
           <thead>
             <tr aria-rowindex="1">
@@ -1237,21 +1332,18 @@
                 </th>
               {/each}
             </tr>
-            {#if yearLineShown}
-              <!-- The year and dive count of the first visible dive; sticky under the header. Decorative: the rows say the rest. -->
-              <tr class="bc-desktop-logbook--year-row" aria-hidden="true">
-                <th class="bc-desktop-logbook--year" colspan={columnsNow.length}>
-                  {#if yearLine}<span class="bc-desktop-logbook--year-title">{t('desktop.yearLine', { year: yearLine.year, dives: t('trip.dives', { n: yearLine.count }) })}</span>{/if}
-                </th>
-              </tr>
-            {/if}
           </thead>
           <tbody>
             {#if padTop}<tr class="bc-desktop-logbook--pad" aria-hidden="true"><td colspan={columnsNow.length} style:height="{padTop}px"></td></tr>{/if}
-            {#each visibleRows as row, at (row.type === 'trip' ? `t${row.id}` : `d${row.dive.id}`)}
-              {#if row.type === 'trip'}
+            {#each visibleRows as row, at (row.type === 'year' ? row.key : row.type === 'trip' ? `t${row.id}` : `d${row.dive.id}`)}
+              {#if row.type === 'year'}
+                <!-- A year's heading (task 2026-12-08-564): scrolls with the rows; no stop for the keyboard or a click. -->
+                <tr class="bc-desktop-logbook--year-row" class:bc-desktop-logbook--after-trip={row.afterTrip} aria-rowindex={windowStart + at + 2}>
+                  <th class="bc-desktop-logbook--year" scope="rowgroup" colspan={columnsNow.length}>{row.year}</th>
+                </tr>
+              {:else if row.type === 'trip'}
                 {@const text = tripText(row)}
-                <tr class="bc-desktop-logbook--trip bc-list-trow" class:bc-desktop-logbook--folded={!row.expanded} class:bc-list-trow--selected={desk.trip === row.id} class:bc-desktop-logbook--trip-selected={desk.trip === row.id} aria-rowindex={windowStart + at + 2}>
+                <tr class="bc-desktop-logbook--trip bc-list-trow" class:bc-desktop-logbook--card-first={row.cardFirst} class:bc-desktop-logbook--card-last={row.cardLast} class:bc-desktop-logbook--gap={row.gapBefore} class:bc-desktop-logbook--folded={!row.expanded} class:bc-list-trow--selected={desk.trip === row.id} class:bc-desktop-logbook--trip-selected={desk.trip === row.id} class:bc-list-trow--focus={keys && desk.trip === row.id} aria-rowindex={windowStart + at + 2}>
                   <td colspan={columnsNow.length}>
                     <button
                       type="button"
@@ -1259,7 +1351,10 @@
                       onclick={(e) => {
                         // The chevron folds the trip; the rest of the row opens its page beside the table (task 2026-11-19-297).
                         if (/** @type {HTMLElement} */ (e.target).closest('.bc-desktop-logbook--chevron')) desk.collapsed = { ...desk.collapsed, [row.id]: row.expanded };
-                        else desk.trip = row.id;
+                        else {
+                          keys = false;
+                          desk.trip = row.id;
+                        }
                       }}
                       onkeydown={(e) => {
                         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -1268,8 +1363,9 @@
                         }
                       }}
                     >
-                      <span class="bc-desktop-logbook--chevron" class:bc-desktop-logbook--open={row.expanded} aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
-                      <span class="bc-desktop-logbook--trip-icon" aria-hidden="true"><Icon name="trip" size={16} /></span>
+                      <!-- The mock-ups' chevron: down when folded, up when open; their suitcase, in the secondary blue. -->
+                      <span class="bc-desktop-logbook--chevron" class:bc-desktop-logbook--open={row.expanded} aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d={row.expanded ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}></path></svg></span>
+                      <span class="bc-desktop-logbook--trip-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 8h16v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"></path><path d="M9 8V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V8"></path></svg></span>
                       <span class="bc-desktop-logbook--trip-title">{text.title}</span>
                       <span class="bc-desktop-logbook--trip-range"> · {text.range}</span>
                     </button>
@@ -1280,10 +1376,13 @@
                 <tr
                   class="bc-desktop-logbook--row bc-list-trow"
                   class:bc-desktop-logbook--in-trip={row.inTrip}
+                  class:bc-desktop-logbook--card-first={row.cardFirst}
+                  class:bc-desktop-logbook--card-last={row.cardLast}
+                  class:bc-desktop-logbook--gap={row.gapBefore}
                   class:bc-desktop-logbook--trip-end={row.inTrip && row.last}
                   class:bc-desktop-logbook--selected={selected.has(dive.id)}
                   class:bc-list-trow--selected={selected.has(dive.id)}
-                  class:bc-list-trow--focus={keys && desk.selection.focus === dive.id}
+                  class:bc-list-trow--focus={keys && desk.trip === null && desk.selection.focus === dive.id}
                   class:bc-desktop-logbook--focus={desk.selection.focus === dive.id}
                   aria-selected={selected.has(dive.id)}
                   aria-rowindex={windowStart + at + 2}
@@ -1330,7 +1429,6 @@
       onkeydown={resizeKey}
     ></div>
 
-    {#if dropping}<div class="bc-desktop-logbook--drop" aria-hidden="true"><p>{t('desktop.dropHere')}</p></div>{/if}
     {#if dragging}
       <div class="bc-desktop-logbook--ghost" aria-hidden="true" style:left="{dragging.x - dragging.dx}px" style:top="{dragging.y - 18}px" style:width="{dragging.width}px">
         <span class="bc-desktop-logbook--grip-dots">⠿</span>{dragging.label}
@@ -1340,10 +1438,10 @@
     <p class="bc-sr-only" aria-live="polite">{announce}</p>
   </div>
 
-  <input type="file" class="bc-sr-only" tabindex="-1" aria-hidden="true" bind:this={fileInput} onchange={fileChosen} />
+  <input type="file" class="bc-sr-only bc-logbook--import-file" tabindex="-1" aria-hidden="true" bind:this={fileInput} onchange={fileChosen} />
   {#if logbook.dives.length && !navigation.over && !readOnly}<FabMenu choices={addChoices} onchoose={choose} />{/if}
   {#if moreAt}
-    <DesktopContextMenu x={moreAt.x} y={moreAt.y} heading="" entries={moreEntries} onchoose={moreChoose} onclose={() => (moreAt = null)} />
+    <DesktopContextMenu x={moreAt.x} y={moreAt.y} heading={t('logbook.place.label', { name: logbookTitle, place: t(`logbook.place.${logbookPlace()}`) })} entries={moreEntries} onchoose={moreChoose} onclose={() => (moreAt = null)} />
   {/if}
   {#if renumbering}
     <RenumberDialog oncancel={() => (renumbering = false)} ondone={() => (renumbering = false)} />
@@ -1370,7 +1468,8 @@
       all={logbook.dives.map((d) => d.id)}
       prefs={logbook.prefs}
       whole={exportWhole}
-      onclose={() => ((exporting = false), (exportWhole = false))}
+      format={exportFormat}
+      onclose={() => ((exporting = false), (exportWhole = false), (exportFormat = ''), exportClosed())}
     />
   {/if}
   {#if validating}
@@ -1390,6 +1489,16 @@
       height: 100%;
       background: var(--bc-background);
     }
+    /* The band and the flight banner, above the table that scrolls under them (see bandCollapse); the banner rises with the
+       band's bottom. */
+    .bc-desktop-logbook--top {
+      position: relative;
+      z-index: 2;
+      flex: none;
+      & > :global(.bc-flight-banner) {
+        translate: 0 calc(-1 * var(--bc-band-rise, 0px));
+      }
+    }
     .bc-desktop-logbook--titles {
       /* Fluid layout: the title and the search field share what the buttons leave; neither pushes a button out. */
       flex: 1 1 auto;
@@ -1399,13 +1508,15 @@
       margin: 0;
       font-family: var(--bc-title-font);
       font-size: 22px;
+      line-height: 26px;
       font-weight: 500;
       color: var(--bc-text);
     }
     /* Two lines (task 2026-11-29-438), each one cut with an ellipsis, never a third. */
     .bc-desktop-logbook--summary {
-      margin: 2px 0 0;
+      margin: 0;
       font-size: 13px;
+      line-height: 16px;
       color: var(--bc-text-2);
       white-space: nowrap;
       overflow: hidden;
@@ -1554,7 +1665,7 @@
       }
       &::-webkit-scrollbar-track {
         background: transparent;
-        margin-top: 38px;
+        margin-top: 36px;
       }
       &::-webkit-scrollbar-thumb {
         border: 3px solid transparent;
@@ -1570,8 +1681,9 @@
         background: transparent;
       }
     }
-    /* The table (tasks 2026-11-15-193 and 2026-11-29-436): the rows touch on the white paper (the scroll area, bc-list-paper), a 1 px
-       line under each; the states are the shared bc-list-trow ones (theme.css). */
+    /* The table (tasks 2026-11-15-193, 2026-11-29-436 and 2026-12-08-564): the rows sit in white blocks with 16 px corners, as
+       on the tablet; each run of dives outside trips is a block, each trip another, 8 px apart, the pane's background between
+       them; a 1 px line under each row but the last of a block. The states are the shared bc-list-trow ones (theme.css). */
     .bc-desktop-logbook--table {
       width: 100%;
       border-collapse: separate;
@@ -1585,6 +1697,7 @@
       top: 0;
       z-index: 1;
       height: 36px;
+      box-sizing: border-box;
       padding: 0;
       background: var(--bc-surface);
       /* The column titles stay at the top of the paper; the line under them is inside the 36 px. */
@@ -1594,20 +1707,70 @@
       text-align: start;
       color: var(--bc-text-2);
     }
-    /* The sticky year line (task 2026-11-18-279): under the header, on grey (Christian's decision of 2 December 2026); the
-       rows pass under both. */
+    /* The column titles' row has 16 px corners and stays on top of the blocks. */
+    .bc-desktop-logbook--head:first-child {
+      border-radius: 16px 0 0 16px;
+    }
+    .bc-desktop-logbook--head:last-child {
+      border-radius: 0 16px 16px 0;
+    }
+    .bc-desktop-logbook--head:first-child:last-child {
+      border-radius: 16px;
+    }
+    /* A year's heading, the tablet's style: 16 px above, 8 px below, aligned with the N° column; it scrolls with the rows. */
     .bc-desktop-logbook--year {
-      position: sticky;
-      top: 36px;
-      z-index: 1;
-      height: 30px;
-      padding: 0 10px;
-      background: var(--bc-surface-container-high);
-      box-shadow: inset 0 -1px 0 var(--bc-table-divider);
-      font-size: 13px;
+      height: 44px;
+      box-sizing: border-box;
+      padding: 16px 10px 8px;
+      font-size: 14px;
+      line-height: 20px;
       font-weight: 600;
       text-align: start;
       color: var(--bc-text-2);
+      cursor: default;
+    }
+    /* Right after a trip: the trip block's 8 px under it, then the heading's 16 px (BLOCK_GAP in rowOffsets). */
+    .bc-desktop-logbook--after-trip .bc-desktop-logbook--year {
+      height: 52px;
+      padding-top: 24px;
+    }
+    /* The blocks: a row's cells are white (a trip's row pale blue), at the lowest weight so that the selection wins. */
+    :where(.bc-desktop-logbook--row, .bc-desktop-logbook--trip) > td {
+      background-color: var(--bc-surface);
+      background-clip: padding-box;
+    }
+    :where(.bc-desktop-logbook--trip) > td {
+      background-color: var(--bc-desktop-trip-row);
+    }
+    /* The 8 px between two blocks: a transparent edge above the row that opens the second (the vertical radius adds it). */
+    .bc-desktop-logbook--row.bc-desktop-logbook--gap,
+    .bc-desktop-logbook--trip.bc-desktop-logbook--gap {
+      height: 56px;
+      & > td {
+        border-top: 8px solid transparent;
+      }
+    }
+    .bc-desktop-logbook--card-first > td:first-child {
+      border-top-left-radius: 16px;
+    }
+    .bc-desktop-logbook--card-first > td:last-child {
+      border-top-right-radius: 16px;
+    }
+    .bc-desktop-logbook--card-first.bc-desktop-logbook--gap > td:first-child {
+      border-top-left-radius: 16px 24px;
+    }
+    .bc-desktop-logbook--card-first.bc-desktop-logbook--gap > td:last-child {
+      border-top-right-radius: 16px 24px;
+    }
+    /* The table's class first: this wins over the rows' and trips' own separator. */
+    .bc-desktop-logbook--table .bc-desktop-logbook--card-last > td {
+      border-bottom: 0;
+      &:first-child {
+        border-bottom-left-radius: 16px;
+      }
+      &:last-child {
+        border-bottom-right-radius: 16px;
+      }
     }
     .bc-desktop-logbook--plain button {
       cursor: default;
@@ -1683,15 +1846,15 @@
       font-variant-numeric: tabular-nums;
     }
     .bc-desktop-logbook--row {
-      height: 50px;
+      height: 48px;
       cursor: pointer;
       & td {
         padding: 0 10px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        /* A 1 dp divider under each dive (task 2026-11-22-328), inside the 48 dp. */
-        border-bottom: 1px solid var(--bc-table-divider);
+        /* A 1 dp divider under each dive (task 2026-11-22-328), inside the 48 dp; the trip rows and the titles keep theirs. */
+        border-bottom: 1px solid var(--bc-desktop-dive-divider);
 
         &[data-col='number'] {
           font-weight: 600;
@@ -1752,18 +1915,15 @@
     .bc-desktop-logbook--buddy {
       margin-inline-end: 8px;
     }
-    /* The windowing counts on these heights (ROW_HEIGHT and TRIP_HEIGHT in the script). An open trip's header is pale blue
-       (--bc-trip-header, the same layers as a row); a folded trip is a plain row. */
+    /* The windowing counts on these heights (ROW_HEIGHT, TRIP_HEIGHT, BLOCK_GAP and YEAR_HEIGHT in lib/desktop-table.js). A trip's
+       row is pale blue, open or folded (--bc-desktop-trip-row, the same layers as a row); folded, it is the whole block. */
     .bc-desktop-logbook--trip {
-      height: 50px;
+      height: 48px;
       & td {
         padding: 0;
-        background: var(--bc-trip-header);
+        overflow: hidden;
         border-bottom: 1px solid var(--bc-table-divider);
       }
-    }
-    .bc-desktop-logbook--folded td {
-      background: none;
     }
     .bc-desktop-logbook--pad td {
       padding: 0;
@@ -1771,33 +1931,42 @@
     .bc-desktop-logbook--trip button {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       width: 100%;
-      height: 48px;
-      padding: 0 16px;
+      height: 47px;
+      padding: 0 12px;
       border: 0;
-      border-radius: inherit;
+      border-radius: 0;
       background: none;
       font: inherit;
       color: var(--bc-text);
       text-align: start;
       cursor: pointer;
     }
-    .bc-desktop-logbook--trip-icon {
-      display: inline-flex;
-      color: var(--bc-text-2);
+    .bc-desktop-logbook--trip.bc-desktop-logbook--card-last button {
+      height: 48px;
     }
+    /* The mock-ups' chevron and suitcase: 18 px, 2 px round strokes; the suitcase in the secondary blue. */
+    .bc-desktop-logbook--trip-icon,
     .bc-desktop-logbook--chevron {
       display: inline-flex;
-      color: var(--bc-text-2);
-      transform: rotate(-90deg);
-      transition: transform 150ms;
+      flex: none;
+      & svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
     }
-    .bc-desktop-logbook--open {
-      transform: none;
+    .bc-desktop-logbook--trip-icon {
+      color: var(--bc-secondary);
+    }
+    .bc-desktop-logbook--chevron {
+      color: var(--bc-text-2);
     }
     .bc-desktop-logbook--trip-title {
-      font-weight: 500;
+      font-weight: 600;
     }
     .bc-desktop-logbook--trip-range {
       color: var(--bc-text-2);
@@ -1900,21 +2069,7 @@
       font: inherit;
       text-align: start;
     }
-    .bc-desktop-logbook--drop {
-      position: fixed;
-      inset: 0;
-      z-index: 12000;
-      display: grid;
-      place-items: center;
-      background: color-mix(in srgb, var(--bc-background) 85%, transparent);
-      border: 3px dashed var(--bc-selected);
-      font-size: 20px;
-      color: var(--bc-text);
-      pointer-events: none;
-    }
-    .bc-desktop-logbook--drop-note {
-      font-size: 14px;
-    }
+    /* bureau-ouvrir-benthic-glisser: a dashed blue frame 12 dp inside the window, a pale blue veil, the card in the middle. */
 
     /* Mouse: the Material 3 hover layer, 8 % of the content colour over the background. */
     @media (hover: hover) and (pointer: fine) {

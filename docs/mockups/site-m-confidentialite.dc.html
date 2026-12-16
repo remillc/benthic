@@ -206,10 +206,65 @@ main:not(.bc-site-full):not(.bc-site-wide) section + section {
   padding-bottom: 4px;
 }
 
-.bc-site-header--language {
+.bc-site-language {
+  position: relative;
+}
+
+.bc-site-language--button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
   color: var(--bc-text-2);
   font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.bc-site-language--button::-webkit-details-marker {
+  display: none;
+}
+
+.bc-site-language[open] .bc-site-language--button svg {
+  transform: rotate(180deg);
+}
+
+.bc-site-language--label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bc-site-language--list {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 10;
+  min-width: 160px;
+  margin: 4px 0 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--bc-surface);
+  border: 1px solid var(--bc-card-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(31, 33, 36, 0.14);
+}
+
+.bc-site-language--option {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--bc-text);
+  font-size: 15px;
   text-decoration: none;
+}
+
+.bc-site-language--option[aria-current] {
+  font-weight: 700;
+  color: var(--bc-accent-strong, var(--bc-accent));
 }
 
 .bc-site-footer {
@@ -1675,14 +1730,15 @@ main.bc-site-wide:has(.bc-thanks) {
 .bc-help-top>section{padding-top:88px !important}
 </style>
 </helmet>
-<div class="bc-site-root" style="width: 390px; min-height: 7022px">
+<div class="bc-site-root" style="width: 390px; min-height: 7054px">
 <header class="bc-site-header">
 <a class="bc-site-header--home" href="site-m-accueil.dc.html"><img alt="" height="32" src="/_blob/01e20e1888f27cab53ef24ec57806a9c" width="32"/><span>Benthic</span></a>
 <nav class="bc-site-header--nav">
 <a class="bc-site-header--link" href="site-m-bureau.dc.html">Benthic Bureau</a>
 <a class="bc-site-header--link" href="site-m-comparer.dc.html">Benthic+</a>
+<a class="bc-site-header--link" href="site-m-quoi-de-neuf.dc.html">Quoi de neuf ?</a>
 <a class="bc-site-header--link" href="site-m-aide.dc.html">Aide</a>
-<a class="bc-site-header--language" href="/en/desktop" hreflang="en" lang="en">Français</a>
+<details class="bc-site-language"><summary class="bc-site-language--button"><span class="bc-site-language--label">Langue : </span>Français<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><ul class="bc-site-language--list"><li><a class="bc-site-language--option" href="/" hreflang="en" lang="en">English</a></li><li><a class="bc-site-language--option" href="/fr/" hreflang="fr" lang="fr" aria-current="true">Français</a></li><li><a class="bc-site-language--option" href="/de/" hreflang="de" lang="de">Deutsch</a></li><li><a class="bc-site-language--option" href="/es/" hreflang="es" lang="es">Español</a></li></ul></details>
 </nav>
 </header>
 <main class="bc-site-full"><div class="bc-help-top"><svg class="bc-help-profile" aria-hidden="true" width="200" height="56" viewBox="0 0 620 200" preserveAspectRatio="none"><defs><linearGradient id="pf-confidentialite" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F5C99" stop-opacity="0.10"/><stop offset="1" stop-color="#1F5C99" stop-opacity="0"/></linearGradient></defs><path d="M0 18 L40 18 L90 110 L140 120 L200 104 L260 116 L320 100 L380 92 L430 80 L470 76 L500 60 L550 58 L575 26 L620 18" fill="none" stroke="#1F5C99" stroke-opacity="0.35" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 18 L40 18 L90 110 L140 120 L200 104 L260 116 L320 100 L380 92 L430 80 L470 76 L500 60 L550 58 L575 26 L620 18 L620 200 L0 200 Z" fill="url(#pf-confidentialite)"/></svg><section class="bc-legal-head"><h1>Politique de confidentialité</h1><p>Les données qu’utilise le carnet de plongée Benthic, où elles vont et comment les effacer.</p><span class="bc-legal-updated">Mise à jour le 28 novembre 2026</span></section><svg class="bc-help-wave" aria-hidden="true" viewBox="0 0 1440 40" preserveAspectRatio="none" width="100%" height="40"><path d="M0 20 C 240 44, 480 0, 720 18 S 1200 40, 1440 14 L1440 40 L0 40 Z" fill="#F4F4F2"/></svg></div><div class="bc-legal-body"><article class="bc-legal-article">
@@ -1738,6 +1794,7 @@ main.bc-site-wide:has(.bc-thanks) {
 <footer class="bc-site-footer">
 <span class="bc-site-footer--copyright">© 2026 Benthic</span>
 <a aria-current="page" href="/fr/privacy">Politique de confidentialité</a>
+<a href="#temoins">Témoins</a>
 <a href="/fr/terms">Conditions d’utilisation de Benthic+</a>
 <a href="https://github.com/remillc/benthic">Code source</a>
 <a href="mailto:support@benthicdivelog.app">Nous écrire</a>

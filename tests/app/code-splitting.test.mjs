@@ -1,4 +1,4 @@
-// What keeps the first screen light (docs/performance-audit.md, F2 and F8): pages in their own chunks, one catalog per
+// What keeps the first screen light (docs/audits/performance-audit.md, F2 and F8): pages in their own chunks, one catalog per
 // language, Framework7 reduced to what the app uses, MapLibre's CSS with the map code. These tests read the source:
 // a page imported statically again, or the full bundle imported back, makes them fail.
 import assert from 'node:assert/strict';
@@ -36,7 +36,7 @@ test('no page is lazy and static at once, and every lazy route resolves its page
 test('the language catalogs are loaded one by one, only the ones the language needs', () => {
   const i18n = read('lib/language.js');
   assert.doesNotMatch(i18n, /^import .*\.json/m, 'a catalog is imported statically');
-  assert.equal([...i18n.matchAll(/import\('\.\.\/i18n\/([\w-]+)\.json'\)/g)].map((m) => m[1]).sort().join(), 'en,fr,fr-CA');
+  assert.equal([...i18n.matchAll(/import\('\.\.\/i18n\/([\w-]+)\.json'\)/g)].map((m) => m[1]).sort().join(), 'de,en,es,fr,fr-CA');
   assert.match(i18n, /catalogChain\(lang\)\.filter/);
   assert.match(i18n, /await loadCatalogs\(startLanguage\)/);
 });

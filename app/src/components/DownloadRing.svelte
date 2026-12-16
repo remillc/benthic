@@ -10,7 +10,8 @@
    * @type {{ value?: number|null, percent?: string, label?: string, size?: number, children: import('svelte').Snippet }}
    */
   let { value = null, percent = '', label = '', size = 168, children } = $props();
-  const radius = 76;
+  // The progress ring of the mock-ups (*-telechargement-encours): r 78 and an 8 px stroke in a 168 box, on a white disc.
+  const radius = 78;
   const circumference = 2 * Math.PI * radius;
 </script>
 
@@ -57,12 +58,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 6px;
       color: var(--bc-text);
     }
 
     .bc-download-ring--percent {
-      font-size: 16px;
+      font-size: 20px;
+      line-height: 24px;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
@@ -81,6 +83,7 @@
     }
 
     .bc-download-ring--track {
+      fill: var(--bc-surface);
       stroke: var(--bc-progress-track);
     }
 

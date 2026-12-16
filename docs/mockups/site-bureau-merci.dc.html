@@ -207,10 +207,65 @@ main:not(.bc-site-full):not(.bc-site-wide) section + section {
   padding-bottom: 4px;
 }
 
-.bc-site-header--language {
+.bc-site-language {
+  position: relative;
+}
+
+.bc-site-language--button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
   color: var(--bc-text-2);
   font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.bc-site-language--button::-webkit-details-marker {
+  display: none;
+}
+
+.bc-site-language[open] .bc-site-language--button svg {
+  transform: rotate(180deg);
+}
+
+.bc-site-language--label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bc-site-language--list {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 10;
+  min-width: 160px;
+  margin: 4px 0 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--bc-surface);
+  border: 1px solid var(--bc-card-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(31, 33, 36, 0.14);
+}
+
+.bc-site-language--option {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--bc-text);
+  font-size: 15px;
   text-decoration: none;
+}
+
+.bc-site-language--option[aria-current] {
+  font-weight: 700;
+  color: var(--bc-accent-strong, var(--bc-accent));
 }
 
 .bc-site-footer {
@@ -1026,7 +1081,8 @@ main.bc-site-wide:has(.bc-thanks) {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 18px;
+  margin: 24px 0 20px;
+  padding: 18px 20px;
   border-radius: 14px;
   background: var(--bc-background);
   overflow-wrap: anywhere;
@@ -1039,8 +1095,17 @@ main.bc-site-wide:has(.bc-thanks) {
 
 .bc-thanks--problem {
   margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
   font-size: 15px;
   color: var(--bc-text-2);
+}
+
+.bc-thanks--problem [data-order] {
+  margin-left: auto;
+  text-align: right;
 }
 
 /* --- Comparison (task 491, docs/mockups/site-comparer.dc.html) --- */
@@ -1411,14 +1476,15 @@ main.bc-site-wide:has(.bc-thanks) {
 
 </style>
 </helmet>
-<div class="bc-site-root" style="width: 1440px; min-height: 1140px">
+<div class="bc-site-root" style="width: 1440px; min-height: 1240px">
 <header class="bc-site-header">
 <a class="bc-site-header--home" href="site-accueil.dc.html"><img alt="" height="32" src="/_blob/01e20e1888f27cab53ef24ec57806a9c" width="32"/><span>Benthic</span></a>
 <nav class="bc-site-header--nav">
 <a aria-current="page" class="bc-site-header--link" href="site-bureau.dc.html">Benthic Bureau</a>
 <a class="bc-site-header--link" href="site-comparer.dc.html">Benthic+</a>
+<a class="bc-site-header--link" href="site-quoi-de-neuf.dc.html">Quoi de neuf ?</a>
 <a class="bc-site-header--link" href="site-aide.dc.html">Aide</a>
-<a class="bc-site-header--language" href="/en/desktop/thanks" hreflang="en" lang="en">Français</a>
+<details class="bc-site-language"><summary class="bc-site-language--button"><span class="bc-site-language--label">Langue : </span>Français<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><ul class="bc-site-language--list"><li><a class="bc-site-language--option" href="/" hreflang="en" lang="en">English</a></li><li><a class="bc-site-language--option" href="/fr/" hreflang="fr" lang="fr" aria-current="true">Français</a></li><li><a class="bc-site-language--option" href="/de/" hreflang="de" lang="de">Deutsch</a></li><li><a class="bc-site-language--option" href="/es/" hreflang="es" lang="es">Español</a></li></ul></details>
 </nav>
 </header>
 <main class="bc-site-wide">
@@ -1426,7 +1492,7 @@ main.bc-site-wide:has(.bc-thanks) {
 <div class="bc-thanks--intro">
 <span class="bc-thanks--done"><svg aria-hidden="true" height="30" viewbox="0 0 24 24" width="30"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"></path></svg></span>
 <h1>Merci ! Benthic Bureau est à vous.</h1>
-<p class="bc-thanks--receipt" data-with-email="" hidden="">Votre reçu et ces liens sont aussi dans votre courriel, à <strong data-email=""></strong>.</p>
+<p class="bc-thanks--receipt" data-with-email="">Votre reçu et ces liens sont aussi dans votre courriel, à <strong data-email="">marie@exemple.ca</strong>.</p>
 </div>
 <div class="bc-thanks--steps">
 <div class="bc-thanks-step">
@@ -1446,26 +1512,27 @@ main.bc-site-wide:has(.bc-thanks) {
 <div class="bc-thanks-step">
 <span class="bc-thanks-step--number">3</span>
 <div class="bc-thanks-step--body">
-<h3 data-with-email="" hidden="">Touchez « Se connecter » avec cette adresse</h3>
-<h3 data-without-email="">Touchez « Se connecter » avec le courriel de votre achat</h3>
-<div class="bc-thanks--address" data-with-email="" hidden=""><svg aria-hidden="true" height="20" viewbox="0 0 24 24" width="20"><rect fill="none" height="14" rx="2" stroke="currentColor" stroke-width="2" width="18" x="3" y="5"></rect><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"></path></svg><strong data-email=""></strong></div>
+<h3 data-with-email="">Touchez « Se connecter » avec cette adresse</h3>
+<h3 data-without-email="" hidden="">Touchez « Se connecter » avec le courriel de votre achat</h3>
+<div class="bc-thanks--address" data-with-email=""><svg aria-hidden="true" height="20" viewbox="0 0 24 24" width="20"><rect fill="none" height="14" rx="2" stroke="currentColor" stroke-width="2" width="18" x="3" y="5"></rect><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"></path></svg><strong data-email="">marie@exemple.ca</strong></div>
 <p class="bc-thanks--code">Vous recevrez un code par courriel. Aucun mot de passe à retenir.</p>
 </div>
 </div>
 </div>
-<p class="bc-thanks--problem">Un problème ? <a href="mailto:support@benthicdivelog.app">Nous écrire</a>.<span data-order="" hidden=""></span></p>
+<p class="bc-thanks--problem"><span>Un problème ? <a href="mailto:support@benthicdivelog.app">Nous écrire</a>.</span><span data-order="">Commande n° txn_01m98yr7ds0me148vmepyknmcp</span></p>
 </div>
 </main>
 <footer class="bc-site-footer">
 <span class="bc-site-footer--copyright">© 2026 Benthic</span>
 <a href="/fr/privacy">Politique de confidentialité</a>
+<a href="#temoins">Témoins</a>
 <a href="/fr/terms">Conditions d’utilisation de Benthic+</a>
 <a href="https://github.com/remillc/benthic">Code source</a>
 <a href="mailto:support@benthicdivelog.app">Nous écrire</a>
 </footer>
 </div>
 </x-dc>
-<script data-dc-script="" data-props='{"$preview":{"width":1440,"height":1140}}' type="text/x-dc">
+<script data-dc-script="" data-props='{"$preview":{"width":1440,"height":1240}}' type="text/x-dc">
 class Component extends DCLogic { renderVals() { return {}; } }
 </script>
 </body>

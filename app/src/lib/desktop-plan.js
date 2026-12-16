@@ -22,9 +22,10 @@ export const BENTHIC_PLUS_APP_STORE = 'https://apps.apple.com/app/id0000000000';
 /**
  * @typedef {'bureau'|'plus'|''} Plan
  * @typedef {'apple'|'google'|''} Store
- * @typedef {{ plan: Plan, endsOn: string, store: Store, dataDeletedOn: string }} PlanInfo
+ * @typedef {{ plan: Plan, endsOn: string, store: Store, dataDeletedOn: string, bureauStore: 'apple'|'' }} PlanInfo
  *   `endsOn`: the last day paid of Benthic+ (`YYYY-MM-DD`), '' for Benthic Bureau; `store`: where Benthic+ was bought, '' when
- *   the server does not say; `dataDeletedOn`: the day the Benthic+ data of an ended subscription is deleted.
+ *   the server does not say; `dataDeletedOn`: the day the Benthic+ data of an ended subscription is deleted; `bureauStore`:
+ *   'apple' when Benthic Bureau was bought in the Mac App Store (task 588), '' for the web or when the server does not say.
  */
 
 const day = (/** @type {unknown} */ v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : '');
@@ -48,8 +49,12 @@ export function planFromOverview(overview) {
     endsOn: plan === 'plus' ? day(plus?.endsOn) || day(overview.subscription?.renewsOn) : '',
     store: store(plus?.storeName) || store(overview.subscription?.store),
     dataDeletedOn: plan ? '' : day(plus?.dataDeletedOn),
+    bureauStore: plan === 'bureau' && overview.benthicDesktop?.store === 'apple' ? 'apple' : '',
   };
 }
+
+/** « Achat unique dans l’App Store » or « Achat unique »: how Benthic Bureau was bought. @param {'apple'|''} bureauStore */
+export const oneTimeKey = (bureauStore) => (bureauStore === 'apple' ? 'desktopPlan.plan.oneTimeAppStore' : 'desktopPlan.plan.oneTime');
 
 /**
  * « Renouveler Benthic+ » of an account with no plan: the store's subscriptions page when this computer can open it, else the
@@ -78,7 +83,7 @@ export const manageUrl = (where) => renewalOf(where).url;
  * @returns {string[]}
  */
 export function planFeatures(plan, mac) {
-  if (plan === 'bureau') return mac ? ['bureauAppMac', 'bureauLogbookMac', 'bureauFiles'] : ['bureauApp', 'bureauLogbook', 'bureauFiles'];
+  if (plan === 'bureau') return [mac ? 'bureauAppMac' : 'bureauApp', 'bureauLogbook', 'bureauFiles'];
   if (plan === 'plus') return [mac ? 'plusDevicesMac' : 'plusDevices', 'plusSync', 'plusGear', 'plusNotifications'];
   return [];
 }

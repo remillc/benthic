@@ -6,8 +6,9 @@
   // (offline and never seen), nothing is shown. The map's credits are in About.
   import { DRAW_WIDTH, HALF_HEIGHT, readySiteMap, sharedSiteMap } from '../lib/site-image.js';
 
-  // `desk` (desktop detail pane, tasks 2026-11-15-193 and 2026-11-22-331): the picture covers the top 170 dp of the pane,
-  // across its whole width, with no top bar above it.
+  // `desk` (desktop detail pane, tasks 2026-11-15-193, 2026-11-22-331 and 2026-12-10-571): placed as on the tablet, from the
+  // top of the pane (its 60 dp row of actions stands for the top bar) to just under the header, the pin in the middle of that
+  // row; the picture covers the pane's whole width, however wide.
   /** @type {{ latUdeg: number, lonUdeg: number, onshown: (shown: boolean) => void, desk?: boolean }} */
   let { latUdeg, lonUdeg, onshown, desk = false } = $props();
 
@@ -90,19 +91,18 @@
       transform: translate(-50%, -50%);
     }
 
-    /* Desktop pane: from the top of the pane, 170 dp; the pin in the header's right half. */
+    /* Desktop pane: the row of actions (60 dp, DiveDetail.svelte) stands for the top bar. */
     .bc-site-header-image--image.bc-site-header-image--desk {
-      top: 0;
-      bottom: auto;
-      height: 170px;
+      top: -60px;
     }
 
     /* The whole header (task 2026-11-22-331): the picture is cropped to fill the pane, centred on the pin, which sits in the
        middle of the pane's width. A pane wider than the picture scales it up, keeping its proportions. */
     .bc-site-header-image--desk img,
     .bc-site-header-image--desk .bc-site-header-image--pin {
-      top: 62px;
-      left: 50%;
+      top: 30px;
+      /* A narrow pane moves the pin left of the five action buttons (252 dp with their margin), never under them. */
+      left: min(50%, 100% - 290px);
     }
 
     .bc-site-header-image--desk img {

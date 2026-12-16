@@ -17,7 +17,7 @@
   /**
    * `id`: the version's commit. `onrestored`: after a restore. `onbrowse`: « Parcourir ». `heading`: the version's date as a title
    * (a phone's page already has it in its bar).
-   * @type {{ id: string, heading?: boolean, onrestored?: () => void, onbrowse: (id: string) => void }}
+   * @type {{ id: string, heading?: boolean, onrestored?: () => void, onbrowse?: (id: string) => void }}
    */
   let { id, heading = true, onrestored, onbrowse } = $props();
 
@@ -121,7 +121,7 @@
 
     <div class="bc-backup--actions">
       <button type="button" class="bc-backup--filled" disabled={!detail || backup.busy} onclick={askRestore}>{t('backup.version.restore')}</button>
-      <button type="button" class="bc-outlined-button" disabled={backup.busy} onclick={() => onbrowse(version.id)}>{t('backup.version.browse')}</button>
+      {#if onbrowse}<button type="button" class="bc-outlined-button" disabled={backup.busy} onclick={() => onbrowse?.(version.id)}>{t('backup.version.browse')}</button>{/if}
     </div>
     <p class="bc-backup--note">{t('backup.version.browseNote')}</p>
   </div>

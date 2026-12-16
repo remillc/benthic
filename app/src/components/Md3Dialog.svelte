@@ -20,12 +20,14 @@
    *   closeLabel?: string,
    *   icon?: import('svelte').Snippet,
    *   footer?: import('svelte').Snippet,
+   *   centered?: boolean,
    * }}
+   * `centered`: the icon, the title and the text in the middle (with an icon); false: what `icon` draws stands above the title, at the start.
    */
   import { fitButtons } from '../lib/dialog-fit.js';
   import Icon from './Icon.svelte';
 
-  let { title, text = '', oncancel, children, actions, class: extraClass = '', role = 'dialog', eyebrow = '', onclose, closeLabel = '', icon, footer } = $props();
+  let { title, text = '', oncancel, children, actions, class: extraClass = '', role = 'dialog', eyebrow = '', onclose, closeLabel = '', icon, footer, centered = true } = $props();
 
   const id = `bc-dialog-${Math.random().toString(36).slice(2, 9)}`;
 
@@ -84,9 +86,9 @@
     {#if onclose}
       <button type="button" class="bc-md3-dialog--close" aria-label={closeLabel} onclick={onclose}><Icon name="close" size={22} /></button>
     {/if}
-    {#if icon}<div class="bc-md3-dialog--icon">{@render icon()}</div>{/if}
-    <h2 {id} class:bc-md3-dialog--centered={!!icon}>{title}</h2>
-    {#if text}<p class="bc-md3-dialog--text" class:bc-md3-dialog--centered={!!icon}>{text}</p>{/if}
+    {#if icon}<div class={centered ? 'bc-md3-dialog--icon' : 'bc-md3-dialog--above'}>{@render icon()}</div>{/if}
+    <h2 {id} class:bc-md3-dialog--centered={!!icon && centered}>{title}</h2>
+    {#if text}<p class="bc-md3-dialog--text" class:bc-md3-dialog--centered={!!icon && centered}>{text}</p>{/if}
     <div class="bc-md3-dialog--content" data-bc-scroll>{@render children()}</div>
     {#if footer}<div class="bc-md3-dialog--footer">{@render footer()}</div>{/if}
     <div class="bc-md3-dialog--actions">{@render actions()}</div>
@@ -187,6 +189,11 @@
       display: flex;
       justify-content: center;
       margin: 0 24px 16px;
+    }
+
+    /* What stands above the title, at the start (the « Benthic+ » chip of the logbook's transfer). */
+    .bc-md3-dialog--above {
+      margin: 0 24px;
     }
 
     .bc-md3-dialog--centered {

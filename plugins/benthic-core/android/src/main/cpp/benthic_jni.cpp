@@ -387,9 +387,47 @@ void send_sync_progress(const char *message)
 	}
 }
 
+// The listener of the pieces of a big file read (NativeCore.setImportListener): {"done":n,"total":n} as JSON.
+jobject import_listener = nullptr;
+jmethodID import_on_progress = nullptr;
+
+void send_import_progress(int done, int total)
+{
+	JNIEnv *env = nullptr;
+	if (!sync_vm || !import_listener || sync_vm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) != JNI_OK)
+		return;
+	std::string json = "{\"done\":" + std::to_string(done) + ",\"total\":" + std::to_string(total) + "}";
+	jstring s = env->NewStringUTF(json.c_str());
+	env->CallVoidMethod(import_listener, import_on_progress, s);
+	env->DeleteLocalRef(s);
+	if (env->ExceptionCheck()) {
+		env->ExceptionDescribe();
+		env->ExceptionClear();
+	}
+}
+
 } // namespace
 
 extern "C" {
+
+// `listener` (onProgress(String)) receives {"done","total"} while a big file is read in pieces; null stops it.
+JNIEXPORT void JNICALL
+Java_app_benthicdivelog_core_NativeCore_setImportListener(JNIEnv *env, jobject, jobject listener)
+{
+	benthic::set_import_progress(nullptr);
+	if (import_listener) {
+		env->DeleteGlobalRef(import_listener);
+		import_listener = nullptr;
+	}
+	if (!listener)
+		return;
+	env->GetJavaVM(&sync_vm);
+	import_listener = env->NewGlobalRef(listener);
+	jclass cls = env->GetObjectClass(listener);
+	import_on_progress = env->GetMethodID(cls, "onProgress", "(Ljava/lang/String;)V");
+	env->DeleteLocalRef(cls);
+	benthic::set_import_progress(send_import_progress);
+}
 
 // `listener` (onProgress(String)) receives the messages of the cloud log's
 // git work; null stops them.
@@ -515,6 +553,15 @@ Java_app_benthicdivelog_core_NativeCore_cloudSignOut(JNIEnv *env, jobject, jbool
 		throw_core_error(env, error);
 }
 
+// Signing out of Benthic+, the copy kept: the log in memory saved as a new log without account (keep_open_log).
+JNIEXPORT void JNICALL
+Java_app_benthicdivelog_core_NativeCore_keepOpenLog(JNIEnv *env, jobject, jstring log)
+{
+	std::string error;
+	if (benthic::keep_open_log(to_string(env, log), error))
+		throw_core_error(env, error);
+}
+
 JNIEXPORT jstring JNICALL
 Java_app_benthicdivelog_core_NativeCore_cloudDeleteAccount(JNIEnv *env, jobject, jstring password, jstring keepDivesIn)
 {
@@ -579,11 +626,12 @@ Java_app_benthicdivelog_core_NativeCore_divelogsCheck(JNIEnv *env, jobject, jstr
 }
 
 JNIEXPORT jstring JNICALL
-Java_app_benthicdivelog_core_NativeCore_divelogsDownload(JNIEnv *env, jobject, jstring user, jstring password, jstring outPath)
+Java_app_benthicdivelog_core_NativeCore_divelogsDownload(JNIEnv *env, jobject, jstring user, jstring password, jstring ids,
+							  jstring outPath)
 {
 	std::string json, error;
-	int ret = benthic::divelogs_download(to_string(env, user), to_string(env, password), to_string(env, outPath), json,
-					       error);
+	int ret = benthic::divelogs_download(to_string(env, user), to_string(env, password), to_string(env, ids),
+					       to_string(env, outPath), json, error);
 	return json_or_throw(env, ret, json, error);
 }
 
@@ -1058,6 +1106,18 @@ Java_app_benthicdivelog_core_NativeCore_exportDives(JNIEnv *env, jobject, jintAr
 		throw_core_error(env, error);
 }
 
+// The staged export `path` replaced by its raw DEFLATE stream (deflate_file): {size, compressedSize, crc32, sha256}.
+JNIEXPORT jstring JNICALL
+Java_app_benthicdivelog_core_NativeCore_deflateFile(JNIEnv *env, jobject, jstring path)
+{
+	std::string json, error;
+	if (benthic::deflate_file(to_string(env, path), json, error)) {
+		throw_core_error(env, error);
+		return nullptr;
+	}
+	return env->NewStringUTF(json.c_str());
+}
+
 JNIEXPORT jstring JNICALL
 Java_app_benthicdivelog_core_NativeCore_undo(JNIEnv *env, jobject, jboolean redo)
 {
@@ -1081,10 +1141,10 @@ Java_app_benthicdivelog_core_NativeCore_sync(JNIEnv *env, jobject)
 }
 
 JNIEXPORT jstring JNICALL
-Java_app_benthicdivelog_core_NativeCore_listLoadedDives(JNIEnv *env, jobject, jboolean includeInvalid)
+Java_app_benthicdivelog_core_NativeCore_listLoadedDives(JNIEnv *env, jobject)
 {
 	std::string json;
-	benthic::list_loaded_dives(json, includeInvalid);
+	benthic::list_loaded_dives(json);
 	return env->NewStringUTF(json.c_str());
 }
 

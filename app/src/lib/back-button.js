@@ -17,6 +17,7 @@ import { backThroughGuard } from './leave-guard.js';
 import { welcomeBack } from './first-launch-back.js';
 import { trace } from './nav-trace.js';
 import { isBusy } from './router-guard.js';
+import { settingsReturn } from './navigation.svelte.js';
 
 /** @typedef {'system'|'escape'|'test'} BackSource */
 
@@ -130,8 +131,9 @@ function dispatch(layersOnly) {
   if ((modal ? modal.classList.contains('popup') : !layersOnly) && backThroughGuard(modal)) return 'leave-guard';
   if (modal) {
     const el = /** @type {HTMLElement} */ (modal);
-    // Benthic's own dialogs (components/Md3Dialog.svelte) cancel themselves.
-    if (modal.classList.contains('bc-md3-dialog') || modal.classList.contains('bc-cylinder-sheet') || modal.classList.contains('bc-detail-sheet') || modal.classList.contains('bc-gauge-sheet')) return cancel(modal, 'bc-dialog');
+    // Benthic's own dialogs (components/Md3Dialog.svelte; the free version's terms, FreeTermsDialog.svelte, where Back is
+    // « Refuser ») cancel themselves.
+    if (modal.classList.contains('bc-md3-dialog') || modal.classList.contains('bc-free-terms') || modal.classList.contains('bc-cylinder-sheet') || modal.classList.contains('bc-detail-sheet') || modal.classList.contains('bc-gauge-sheet')) return cancel(modal, 'bc-dialog');
     if (modal.classList.contains('actions-modal')) f7.actions.close(el);
     else if (modal.classList.contains('dialog')) f7.dialog.close(el);
     else if (modal.classList.contains('sheet-modal')) f7.sheet.close(el);
@@ -141,7 +143,8 @@ function dispatch(layersOnly) {
     return ['actions-modal', 'dialog', 'sheet-modal', 'popup', 'popover'].find((c) => modal.classList.contains(c)) ?? 'modal';
   }
   // 3d. A tool open in the right pane of Outils (tablet) closes first, back to the list alone (pages/Tools.svelte).
-  const toolPane = document.querySelector('.page-current .bc-tools--pane');
+  // Only the view shown: on the iPad the Tools view keeps its planner open in a view that is not on screen.
+  const toolPane = f7.views.current?.el?.querySelector('.page-current .bc-tools--pane') ?? null;
   if (toolPane) return cancel(toolPane, 'tools-pane');
   // 3e. A page that is a bottom dialog on a tablet or a desktop (« Noter un entretien », components/ProfileFrame.svelte) is a layer
   // too: Escape and Back close it and leave the screen it opened over.
@@ -189,7 +192,9 @@ function dispatch(layersOnly) {
       trace('back-ignored', `${view.el?.id?.replace(/^view-/, '') ?? 'view'} changing`);
       return 'busy';
     }
-    f7.tab.show('#view-logbook');
+    // Réglages opened over another section (a tablet's Account view): that section shows again, where the diver was.
+    const from = settingsReturn(view);
+    f7.tab.show(`#view-${from ?? 'logbook'}`);
     return 'logbook';
   }
   return minimize();

@@ -13,9 +13,11 @@
    *   x: number, y: number, heading: string,
    *   entries: import('../lib/desktop-table.js').MenuEntry[],
    *   onchoose: (key: string) => void, onclose: () => void,
+   *   align?: 'start'|'end',
    * }}
    */
-  let { x, y, heading, entries, onchoose, onclose } = $props();
+  // align « end »: x is the menu's right edge (a menu opened from a button, aligned to the button's right edge).
+  let { x, y, heading, entries, onchoose, onclose, align = 'start' } = $props();
 
   /** @type {HTMLElement|undefined} */
   let menu = $state();
@@ -28,10 +30,21 @@
     tick().then(() => {
       if (!menu) return;
       const { width, height } = menu.getBoundingClientRect();
-      left = Math.max(8, Math.min(x, innerWidth - width - 8));
+      left = Math.max(8, Math.min(align === 'end' ? x - width : x, innerWidth - width - 8));
       top = Math.max(8, Math.min(y, innerHeight - height - 8));
       /** @type {HTMLElement|null} */ (menu.querySelector('.bc-context-menu--item:not(:disabled)'))?.focus();
     });
+  });
+
+  // A press anywhere outside the menu closes it, also where the scrim does not reach: the scrim sits in the page's stacking
+  // context, under the navigation rail and the band above the window.
+  $effect(() => {
+    /** @param {PointerEvent} e */
+    const outside = (e) => {
+      if (menu && e.target instanceof Node && !menu.contains(e.target)) onclose();
+    };
+    window.addEventListener('pointerdown', outside, true);
+    return () => window.removeEventListener('pointerdown', outside, true);
   });
 
   /** @param {KeyboardEvent} e */
@@ -60,7 +73,6 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   class="bc-context-menu--scrim"
-  onpointerdown={(e) => e.target === e.currentTarget && onclose()}
   oncontextmenu={(e) => {
     e.preventDefault();
     onclose();
@@ -74,7 +86,7 @@
       {:else if 'label' in entry}
         <button type="button" role="menuitem" class="bc-context-menu--item" class:bc-context-menu--danger={entry.danger} disabled={entry.disabled} aria-disabled={entry.disabled} title={entry.hint ? t(entry.hint) : undefined} onclick={() => choose(entry.key)}>
           <Icon name={/** @type {any} */ (entry.icon)} size={20} />
-          <span class="bc-context-menu--label">{entry.text ?? t(entry.label)}{#if entry.hint}<span class="bc-context-menu--hint">{t(entry.hint)}</span>{/if}</span>
+          <span class="bc-context-menu--label">{entry.text ?? t(entry.label)}{#if entry.badge}<span class="bc-context-menu--badge">{t(entry.badge)}</span>{/if}{#if entry.hint}<span class="bc-context-menu--hint">{t(entry.hint)}</span>{/if}</span>
           {#if entry.shortcut}<kbd class="bc-context-menu--shortcut">{entry.shortcut}</kbd>{/if}
         </button>
       {/if}
@@ -140,6 +152,20 @@
       font-size: 12px;
       line-height: 16px;
       color: var(--bc-text-2);
+    }
+    /* A pill after the name: the offer the action belongs to (« Benthic+ », bureau-carnet-profil-droite-menu). */
+    .bc-context-menu--badge {
+      display: inline-flex;
+      align-items: center;
+      height: 18px;
+      margin-inline-start: 8px;
+      padding: 0 6px;
+      border-radius: 9px;
+      background: var(--bc-table-selected);
+      color: var(--bc-on-table-selected);
+      font-size: 11px;
+      font-weight: 700;
+      vertical-align: 2px;
     }
     .bc-context-menu--shortcut {
       font: inherit;

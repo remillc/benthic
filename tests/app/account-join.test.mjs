@@ -9,7 +9,9 @@ import { createSecretBox, toBase64 } from '../../app/src/lib/secret-box.js';
 import { createInventory, emptyEquipment } from '../../app/src/lib/inventory.js';
 import { createProfile, emptyInfo } from '../../app/src/lib/profile.js';
 import { createAccountSync, isSyncedPath, workingCopyName } from '../../app/src/lib/account-sync.js';
-import { createAccountJoin, fillMerge } from '../../app/src/lib/account-join.js';
+import { JOIN_DEFAULT_CHOICE, JOIN_MESSAGE, createAccountJoin, fillMerge } from '../../app/src/lib/account-join.js';
+import { createAccountSyncRunner, initialState } from '../../app/src/lib/account-sync-runner.js';
+import { joinedReport } from '../../app/src/lib/account-sync-screens.js';
 import { FakeBgit, FakeRemote } from './git-history-core.mjs';
 
 let tick = Date.UTC(2026, 10, 23, 8, 0, 0);
@@ -17,7 +19,7 @@ const now = () => new Date((tick += 1000));
 
 const boxOf = (byte) => {
   const key = toBase64(new Uint8Array(32).fill(byte));
-  return createSecretBox({ read: async () => key, write: async () => { throw new Error('unexpected key write'); } });
+  return createSecretBox(fixedKeeper(key));
 };
 
 /**
@@ -230,8 +232,8 @@ test('a card the account does not have goes up, sealed with the account key, wit
   }
 });
 
-test('a piece with a serial on one side only is ambiguous: « same » merges it, « two » keeps both', async () => {
-  for (const choice of ['same', 'two']) {
+test('a piece with a serial on one side only is ambiguous: « same » merges it, « separate » keeps both', async () => {
+  for (const choice of ['same', 'separate']) {
     const remote = new FakeRemote();
     const seed = await seedAccount(remote);
     const { b, reg } = await retype(remote, { serial: '' });
@@ -245,7 +247,6 @@ test('a piece with a serial on one side only is ambiguous: « same » merges it,
       assert.equal(one.remote.id, seed.reg.id);
       assert.equal(analysis.byKind.gear.ambiguous, 1);
 
-      // Unanswered counts as two pieces.
       const result = await b.join.apply([{ key: one.key, choice }]);
       assert.equal(result.state, 'joined');
       const gear = await b.inventory.listGear();
@@ -417,6 +418,246 @@ test('a piece the account deleted is not brought back by a joining device; what 
     assert.equal(equipment[0].suitGearId, '');
     assert.equal(await b.store.read(`gear/${old.id}.json`), null, 'dropped on the device too');
     assert.deepEqual((await b.inventory.listGear()).map((g) => g.id).sort(), [reg.id, fins.id].sort());
+  } finally {
+    done([a, b], remote);
+  }
+});
+
+// --- Pieces the app makes from the logbook (docs/account-sync.md, « Pieces made from the logbook »)
+import { computerPieceId } from '../../app/src/lib/computer-pieces.js';
+import { suitPieceId } from '../../app/src/lib/suit-pieces.js';
+import { isAutoPiece } from '../../app/src/lib/auto-pieces.js';
+import { fixedKeeper } from './key-keeper.mjs';
+
+/** What a cleared device does after signing in, before its first sync: makes the pieces of its logbook's computers. */
+const autoComputer = (d, model, serial = '', name = model) =>
+  d.inventory.applyComputerPlan([{ id: computerPieceId(model, serial), name, computerModel: model, computerSerial: serial }]);
+
+test('a piece made from the logbook never overrides the account\'s: a retired computer stays retired and keeps its name', async () => {
+  const remote = new FakeRemote();
+  const a = device(remote, 'seed', boxOf(7));
+  const b = device(remote, 'joiner', keyring(7, 9));
+  try {
+    const petrel = await a.inventory.saveGear({ name: 'Petrel', type: 'computer', brand: 'Shearwater', model: 'Petrel', computerModel: 'Shearwater Petrel', computerSerial: '' });
+    await a.inventory.retireGear(petrel.id, 'sold');
+    await a.inventory.saveGear({ name: 'Mask', type: 'mask' });
+    assert.equal((await a.sync.run()).status, 'synced');
+    const before = remote.files()[`gear/${petrel.id}.json`];
+    assert.equal(JSON.parse(before).retired, true);
+
+    // The cleared device, newer than the account's file, with a piece named after the logbook's text.
+    await autoComputer(b, 'Shearwater Petrel', '', 'Shearwater');
+    const auto = (await b.inventory.listGear())[0];
+    assert.equal(isAutoPiece(auto), true);
+    assert.equal((await b.join.apply([])).state, 'joined');
+
+    const after = JSON.parse(remote.files()[`gear/${petrel.id}.json`]);
+    assert.equal(after.retired, true, 'still retired');
+    assert.equal(after.retiredOn, JSON.parse(before).retiredOn);
+    assert.equal(after.retiredReason, 'sold');
+    assert.equal(after.name, 'Petrel', 'the name the diver typed stays');
+    assert.equal(after.model, 'Petrel');
+    assert.equal(remote.files()[`gear/${petrel.id}.json`], before, 'the account\'s file is untouched');
+    assert.equal(remote.files()[`gear/${auto.id}.json`], undefined, 'no second piece for the same computer');
+    assert.equal((await b.inventory.listGear()).filter((g) => g.type === 'computer').length, 1);
+  } finally {
+    done([a, b], remote);
+  }
+});
+
+test('a join never turns a retired piece of the account back on, even against a newer edit of the device', async () => {
+  const remote = new FakeRemote();
+  const a = device(remote, 'seed', boxOf(7));
+  const b = device(remote, 'joiner', keyring(7, 9));
+  try {
+    const lamp = await a.inventory.saveGear({ name: 'Lamp', type: 'light', brand: 'Big Blue', model: 'VL4000', serial: 'L1' });
+    await a.inventory.retireGear(lamp.id, 'lost');
+    assert.equal((await a.sync.run()).status, 'synced');
+    await b.inventory.saveGear({ name: 'Lamp', type: 'light', brand: 'Big Blue', model: 'VL4000', serial: 'L1', note: 'spare bulb' });
+    assert.equal((await b.join.apply([])).state, 'joined');
+    const merged = JSON.parse(remote.files()[`gear/${lamp.id}.json`]);
+    assert.equal(merged.retired, true);
+    assert.equal(merged.retiredOn !== undefined, true);
+    assert.equal(merged.retiredReason, 'lost');
+    assert.equal(merged.note, 'spare bulb', 'the rest of the device\'s edit still joins');
+  } finally {
+    done([a, b], remote);
+  }
+});
+
+test('a computer piece the diver edited on the device still wins when it is newer', async () => {
+  const remote = new FakeRemote();
+  const a = device(remote, 'seed', boxOf(7));
+  const b = device(remote, 'joiner', keyring(7, 9));
+  try {
+    const perdix = await a.inventory.saveGear({ name: 'Perdix', type: 'computer', computerModel: 'Shearwater Perdix', computerSerial: '1234' });
+    assert.equal((await a.sync.run()).status, 'synced');
+    await autoComputer(b, 'Shearwater Perdix', '1234');
+    const [auto] = await b.inventory.listGear();
+    await b.inventory.saveGear({ ...auto, name: 'Deep Perdix' });
+    assert.equal(isAutoPiece((await b.inventory.listGear())[0]), false, 'edited: no longer automatic');
+    assert.equal((await b.join.apply([])).state, 'joined');
+    assert.equal(JSON.parse(remote.files()[`gear/${perdix.id}.json`]).name, 'Deep Perdix');
+  } finally {
+    done([a, b], remote);
+  }
+});
+
+test('a computer the account\'s diver merged away is not made again by a joining device; its references go to the kept piece', async () => {
+  const remote = new FakeRemote();
+  const a = device(remote, 'seed', boxOf(7));
+  const b = device(remote, 'joiner', keyring(7, 9));
+  try {
+    const kept = await a.inventory.saveGear({ name: 'Perdix', type: 'computer', computerModel: 'Shearwater Perdix AI', computerSerial: '370d0f3a' });
+    const dup = await a.inventory.saveGear({ name: 'Perdix AI', type: 'computer', computerModel: 'Perdix AI', computerSerial: '' });
+    await a.inventory.mergeGear(kept.id, [dup.id]);
+    assert.equal((await a.sync.run()).status, 'synced');
+    assert.deepEqual(Object.keys(remote.files()).filter((p) => p.startsWith('dismissed-computers/')).length, 1);
+
+    // The other device made both pieces from its logbook, and a kit and a dive point to the duplicate.
+    await autoComputer(b, 'Shearwater Perdix AI', '370d0f3a');
+    await autoComputer(b, 'Perdix AI', '');
+    const mine = (await b.inventory.listGear()).find((g) => g.computerModel === 'Perdix AI');
+    const kit = await b.inventory.saveKit({ name: 'Tech', gearIds: [mine.id] });
+    await b.inventory.saveDiveEquipment('2024-02-04T10:00:00', { ...emptyEquipment(), gearIds: [mine.id] });
+    assert.equal((await b.join.apply([])).state, 'joined');
+
+    const gear = Object.entries(remote.files()).filter(([p]) => p.startsWith('gear/')).map(([, t]) => JSON.parse(t));
+    assert.deepEqual(gear.map((g) => g.id), [kept.id], 'one computer piece: the kept one');
+    assert.equal((await b.inventory.listGear()).some((g) => g.computerModel === 'Perdix AI'), false, 'dropped on the device too');
+    assert.deepEqual(JSON.parse(remote.files()[`kits/${kit.id}.json`]).gearIds, [], 'the kit no longer points to a piece that is gone');
+  } finally {
+    done([a, b], remote);
+  }
+});
+
+test('a suit the account\'s diver deleted is not made again by a joining device', async () => {
+  const remote = new FakeRemote();
+  const a = device(remote, 'seed', boxOf(7));
+  const b = device(remote, 'joiner', keyring(7, 9));
+  try {
+    const dry = await a.inventory.suitPieceFor('Drysuit Hammerhead');
+    await a.inventory.saveGear({ name: 'Mask', type: 'mask' });
+    await a.inventory.deleteGear(dry.id);
+    assert.equal((await a.sync.run()).status, 'synced');
+    assert.equal(Object.keys(remote.files()).filter((p) => p.startsWith('dismissed-suits/')).length, 1);
+
+    await b.inventory.applySuitPlan({ create: [{ id: suitPieceId('Drysuit Hammerhead'), name: 'Drysuit Hammerhead', suitNames: ['Drysuit Hammerhead'] }, { id: suitPieceId('Wetsuit 5mm'), name: 'Wetsuit 5mm', suitNames: ['Wetsuit 5mm'] }], extend: [] });
+    assert.equal((await b.join.apply([])).state, 'joined');
+    const suits = Object.entries(remote.files()).filter(([p]) => p.startsWith('gear/')).map(([, t]) => JSON.parse(t)).filter((g) => g.type === 'suit');
+    assert.deepEqual(suits.map((g) => g.name), ['Wetsuit 5mm'], 'the deleted one stays deleted, the other goes up');
+  } finally {
+    done([a, b], remote);
+  }
+});
+
+test('isAutoPiece: made by the plan and untouched only', async () => {
+  const d = device(new FakeRemote(), 'x', boxOf(7));
+  try {
+    await autoComputer(d, 'Shearwater Petrel 2', '1A2B3C');
+    await d.inventory.applySuitPlan({ create: [{ id: suitPieceId('Semi-dry'), name: 'Semi-dry', suitNames: ['Semi-dry'] }], extend: [] });
+    const [suit, computer] = (await d.inventory.listGear()).sort((x, y) => x.type.localeCompare(y.type)).reverse();
+    assert.equal(isAutoPiece(computer), true);
+    assert.equal(isAutoPiece(suit), true);
+    assert.equal(isAutoPiece({ ...computer, note: 'mine' }), false, 'a field the plan does not write');
+    assert.equal(isAutoPiece({ ...computer, updatedAt: '2030-01-01T00:00:00Z' }), false, 'touched later');
+    assert.equal(isAutoPiece({ ...computer, retired: true }), false);
+    assert.equal(isAutoPiece({ ...computer, id: 'abc' }), false, 'the diver\'s own pieces have random ids');
+    const own = await d.inventory.saveGear({ name: 'Mine', type: 'computer', computerModel: 'Suunto D5', computerSerial: '9' });
+    assert.equal(isAutoPiece(own), false);
+  } finally {
+    done([d], d.core.remote ?? new FakeRemote());
+  }
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// The join runs by itself (task 2026-12-07-534): the first sync of a device that holds the key and has data, toward an account
+// that has data, joins at once, with no question and no « joinNeeded » wait; its result carries what « Équipement réuni » says.
+
+/** The dialog's lines with the keys and the numbers they were given, without the catalogue. */
+const tr = (key, params = {}) => [key, ...Object.values(params)].join(' ');
+
+test('a device with its own equipment joins the account by itself: no joinNeeded, then the counts for « Équipement réuni »', async () => {
+  const remote = new FakeRemote();
+  const seed = await seedAccount(remote);
+  const { b, fins } = await retype(remote);
+  try {
+    const run = await b.sync.run();
+    assert.equal(run.status, 'synced', 'no wait for an answer');
+    assert.equal(run.keyMissing, false);
+    assert.deepEqual(run.joined, { recognised: 3, added: 1, separate: 0 }, 'mask, regulator and computer recognised; the fins added');
+    assert.ok(log(remote).includes(JOIN_MESSAGE), 'one join commit on the account');
+    assert.ok(remote.files()[`gear/${fins.id}.json`], 'the fins went up with the same run');
+    assert.equal(folder(remote, 'gear/').length, 4);
+    assert.equal((await b.store.read('meta/sync.json'))?.seeded, true);
+    assert.deepEqual(await pending(b), [], 'nothing waits');
+    assert.deepEqual(joinedReport(run.joined, tr), [
+      'accountSync.join.doneText accountSync.join.doneRecognised 3 accountSync.join.doneAdded 1',
+    ], 'one line: recognised and added; no line about similar pieces');
+    // Once only: the next run has nothing to join.
+    assert.equal((await b.sync.run()).joined, undefined);
+  } finally {
+    done([seed.a, b], remote);
+  }
+});
+
+test('the runner keeps the join for the dialog and never waits on it', async () => {
+  const state = initialState();
+  const runner = createAccountSyncRunner({
+    engine: { run: async () => ({ status: 'synced', joined: { recognised: 2, added: 1, separate: 1 } }) },
+    state,
+    allowed: () => true,
+    afterRun: () => void (state.reread = true),
+    setTimer: () => 0,
+    clearTimer: () => {},
+  });
+  await runner.syncNow();
+  assert.equal(state.joinNeeded, false);
+  assert.equal(state.status, 'synced');
+  assert.deepEqual(state.joined, { recognised: 2, added: 1, separate: 1 });
+  assert.equal(state.reread, true, 'the joined data is read again');
+});
+
+test('ambiguous pieces stay two pieces: the join keeps both and the dialog says so', async () => {
+  const remote = new FakeRemote();
+  const seed = await seedAccount(remote);
+  const { b, reg } = await retype(remote, { serial: '' });
+  try {
+    const run = await b.sync.run();
+    assert.equal(run.status, 'synced');
+    assert.deepEqual(run.joined, { recognised: 2, added: 2, separate: 1 }, 'the regulator without a serial is kept apart (added), with the fins');
+    const gear = await b.inventory.listGear();
+    assert.equal(gear.length, 5, 'both regulators are there');
+    assert.ok(gear.some((g) => g.id === reg.id) && gear.some((g) => g.id === seed.reg.id));
+    assert.equal(folder(remote, 'gear/').length, 5);
+    assert.deepEqual(joinedReport(run.joined, tr), [
+      'accountSync.join.doneText accountSync.join.doneRecognised 2 accountSync.join.doneAdded 2',
+      'accountSync.join.doneSeparate 1',
+    ]);
+    assert.equal(JOIN_DEFAULT_CHOICE, 'separate');
+  } finally {
+    done([seed.a, b], remote);
+  }
+});
+
+test('a join with nothing to count shows no dialog', async () => {
+  const remote = new FakeRemote();
+  const a = device(remote, 'seed', boxOf(7));
+  const b = device(remote, 'joiner', boxOf(7));
+  try {
+    const lamp = await a.inventory.saveGear({ name: 'Lamp', type: 'light', brand: 'Big Blue', model: 'VL4000', serial: 'L1' });
+    await a.sync.run();
+    assert.equal((await b.sync.run()).status, 'synced', 'B had nothing: it takes the account\'s lamp');
+    // B forgets its last sync (« Ajouter ces données à … »); meanwhile the account deletes the lamp and gets fins.
+    await b.store.remove('meta/sync.json');
+    await a.inventory.deleteGear(lamp.id);
+    await a.inventory.saveGear({ name: 'Fins', type: 'fins' });
+    await a.sync.run();
+    const run = await b.sync.run();
+    assert.equal(run.status, 'synced');
+    assert.deepEqual(run.joined, { recognised: 0, added: 0, separate: 0 }, 'the lamp the account deleted is not brought back nor counted');
+    assert.deepEqual(joinedReport(run.joined, tr), [], 'no dialog');
+    assert.deepEqual((await b.inventory.listGear()).map((g) => g.name), ['Fins']);
   } finally {
     done([a, b], remote);
   }

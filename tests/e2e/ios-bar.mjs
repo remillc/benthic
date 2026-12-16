@@ -5,14 +5,17 @@
 //    equipment) draws the app's iOS bar: no bar background and no line under it, the back button a white capsule with a
 //    soft shadow holding a dark chevron and the previous page's name, the title bold 17 pt and aligned left, after it;
 //  - the « Benthic+ » pill (Gérer le compte, diver profile) starts with the ✦ star, never a « + »;
-//  - an iOS alert (Framework7's dialog and the app's own dialogs) dims the page with black at 20 %.
+//  - an iOS alert (Framework7's dialog and the app's own dialogs) dims the page with black at 20 %;
+//  - the bars the app draws itself (« Site de la plongée », « Décaler l’heure ») have « Annuler » at their left edge;
+//  - on the iPad (1180x820), the bar of the profile's detail pane (a service reminder) has its title at its own start
+//    (to-do #364).
 // With BC_SHOTS=<folder>: a screenshot of each page.
 
 /**
  * @param {object} h the harness of navigation.mjs, with openPlusTab and shot
  */
 export async function iosBarFlows(h) {
-  const { openPlusTab, sleep, expect, shot } = h;
+  const { openPlusTab, sleep, expect, shot, tapDive } = h;
   const wait = async (tab, check, arg, tries = 60) => {
     for (let i = 0; i < tries; i++) {
       if (await tab.run(check, arg).catch(() => false)) return true;
@@ -23,10 +26,14 @@ export async function iosBarFlows(h) {
   const open = async (tab, path) => {
     await tab.run(async (p) => (await import('/src/lib/navigation.svelte.js')).openOver(p), path);
     await sleep(1200);
+    // The bar read next is the page's own: wait for the router to be on it (a slow machine took longer than the pause).
+    await wait(tab, (p) => [...document.querySelectorAll('.view')].some((v) => /** @type {any} */ (v).f7View?.router?.currentRoute?.url?.startsWith(p.split('?')[0])), path, 25);
   };
+  // Back, then the views at rest: a page opened while the Back still ran was dropped by the router guard.
   const back = async (tab) => {
     await tab.run(() => window.dispatchEvent(new Event('bc:back')));
     await sleep(600);
+    await h.atRest(tab);
   };
 
   /** The bar of the page shown: its background, the back button and the title. */
@@ -235,7 +242,8 @@ export async function iosBarFlows(h) {
       const walk = (list) => {
         for (const r of list) {
           if (r.cssRules) walk(r.cssRules);
-          if (r.selectorText && /\.ios\b/.test(r.selectorText) && r.selectorText.includes('bc-md3-dialog--scrim')) rules.push(r);
+          // Md3Dialog's own rule only: a dialog that draws its scrim otherwise (PairConfirmDialog, opaque) has a rule of its own.
+          if (r.selectorText && r.selectorText.replace(/\.svelte-[\w-]+/g, '').replace(/\s+/g, ' ').trim() === '.ios .bc-md3-dialog--scrim') rules.push(r);
         }
       };
       for (const sheet of document.styleSheets) {
@@ -254,5 +262,92 @@ export async function iosBarFlows(h) {
     expect('iPhone: the app\'s own dialogs dim the page with black at 20 % too', 'rgba(0, 0, 0, 0.2)', md3Dim);
   } finally {
     tab.ws.close();
+  }
+
+  // « Annuler » of the bars the app draws itself: Framework7 gives every <button> the full width, which centred its text.
+  console.log('iPhone, 390x844: « Annuler » at the left of the app\'s own bars');
+  const phone = await openPlusTab(390, 844, true, false, false, { theme: 'ios' });
+  try {
+    /** Where the text of a button starts, its box and the title's left edge. */
+    const cancelPlace = (button, title) =>
+      phone.run(([button, title]) => {
+        const textOf = (e) => {
+          const range = document.createRange();
+          range.selectNodeContents(e);
+          return range.getBoundingClientRect();
+        };
+        const b = document.querySelector(button);
+        const h = document.querySelector(title);
+        if (!b || !h) return { text: '', start: null, clear: false };
+        return { text: b.textContent.trim(), start: Math.round(textOf(b).left), clear: b.getBoundingClientRect().right <= textOf(h).left };
+      }, [button, title]);
+
+    await wait(phone, () => document.querySelectorAll('.page-current a.bc-dive-row--link').length >= 3);
+    await sleep(800);
+    // A dive checked by a long press, then ⋮ › « Décaler la date et l’heure… » (ios-carnet-decaler-heure).
+    const first = await phone.run(() => {
+      const r = document.querySelector('.page-current a.bc-dive-row--link').getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + Math.min(r.height / 2, 30) };
+    });
+    await phone.touch('touchStart', first.x, first.y);
+    await sleep(900);
+    await phone.touch('touchEnd', first.x, first.y);
+    await sleep(600);
+    await phone.run(() => (document.querySelector('.bc-logbook--selection-more')?.click(), 1));
+    await wait(phone, () => !!document.querySelector('.bc-logbook-menu.modal-in'));
+    await sleep(400);
+    await phone.run(() => ([...document.querySelectorAll('.bc-logbook-menu a')].find((a) => /Décaler la date/.test(a.textContent))?.click(), 1));
+    await wait(phone, () => !!document.querySelector('.bc-shift-time--ios-cancel'));
+    await sleep(800);
+    if (process.env.BC_SHOTS) await shot(phone, 'ios-cancel-shift-time');
+    expect('iPhone, « Décaler l’heure »: « Annuler » 16 px from the left edge, clear of the title', { text: 'Annuler', start: 16, clear: true }, await cancelPlace('.bc-shift-time--ios-cancel', '.bc-shift-time--ios-title'));
+    await phone.run(() => (document.querySelector('.bc-shift-time--ios-cancel')?.click(), 1));
+    await sleep(800);
+    await back(phone);
+
+    // A dive, the « Site » field (ios-choisir-site).
+    await tapDive(phone);
+    await wait(phone, () => !!document.querySelector('.bc-dive-detail [data-card="site"] .bc-desktop-edit-field--rest'));
+    await sleep(800);
+    await phone.run(() => (document.querySelector('.bc-dive-detail [data-card="site"] .bc-desktop-edit-field--rest').click(), 1));
+    await wait(phone, () => !!document.querySelector('.bc-dive-site-chooser--cancel'));
+    await sleep(800);
+    if (process.env.BC_SHOTS) await shot(phone, 'ios-cancel-dive-site');
+    expect('iPhone, « Site de la plongée »: « Annuler » 16 px from the left edge, clear of the title', { text: 'Annuler', start: 16, clear: true }, await cancelPlace('.bc-dive-site-chooser--cancel', '.bc-dive-site-chooser--title'));
+  } finally {
+    phone.ws.close();
+  }
+
+  // iPad, Profil › Entretien › a reminder (to-do #364): the title of the detail pane's bar starts its own bar, 32 px in
+  // (ProfileFrame), not moved over the list beside it by Framework7's centring.
+  console.log('iPad, 1180x820: the title of the profile pane\'s bar at the start of its bar');
+  const ipad = await openPlusTab(1180, 820, true, false, false, { theme: 'ios' });
+  try {
+    const id = await ipad.run(async () => {
+      const { change } = await import('/src/lib/inventory.svelte.js');
+      let gearId = '';
+      await change(async (inv) => {
+        const reg = await inv.saveGear({ type: 'regulator', name: 'Probe regulator', purchasedOn: '2023-04-15' });
+        const m = await inv.noteMaintenance({ gearId: reg.id, task: 'service' }, { kind: 'service', doneOn: '2025-01-10' });
+        await inv.saveMaintenance({ id: m.id, gearId: reg.id, task: 'service', intervalMonths: 12, intervalDives: null });
+        gearId = reg.id;
+      });
+      return gearId;
+    });
+    await open(ipad, `/profile/gear/${id}/maintenance`);
+    await wait(ipad, () => !!document.querySelector('.page:has(.bc-pf--bar-main.bc-pf--three) > .navbar .title'));
+    await sleep(800);
+    const place = await ipad.run(() => {
+      const page = [...document.querySelectorAll('.page:has(.bc-pf--bar-main.bc-pf--three)')].pop();
+      const bar = page?.querySelector(':scope > .navbar');
+      const title = bar?.querySelector('.title');
+      const b = bar?.getBoundingClientRect();
+      const r = title?.getBoundingClientRect();
+      return { title: (title?.textContent ?? '').trim(), offset: b && r ? Math.round(r.left - b.left) : null };
+    });
+    if (process.env.BC_SHOTS) await shot(ipad, 'ios-bar-ipad-entretien-rappel');
+    expect('iPad, a service reminder in the profile pane: the bar\'s title at the bar\'s start (its 16 px padding, the frame\'s 16 px margin)', { title: 'Entretien', offset: 32 }, place);
+  } finally {
+    ipad.ws.close();
   }
 }

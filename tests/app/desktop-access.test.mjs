@@ -113,7 +113,7 @@ test('Benthic+ only, Benthic Desktop only, both, neither, Benthic+ ended with Be
   assert.deepEqual([now.status, now.reason, now.endedOn], ['readOnly', 'ended', '2026-11-20'], 'Benthic+ ended alone: read only, naming the subscription');
   // A Benthic Desktop purchase has no end date: it never leads to the read-only reason "ended".
   // Task 483: the answer also names the plan, Benthic Bureau, with no end day, no store and no deletion day.
-  assert.deepEqual(answer(false, true), { granted: true, plan: 'bureau', endsOn: '', store: '', dataDeletedOn: '' });
+  assert.deepEqual(answer(false, true), { granted: true, plan: 'bureau', endsOn: '', store: '', dataDeletedOn: '', bureauStore: '' });
   assert.equal(rightFromOverview(overviewOf({})), null, 'an answer that does not say gives no right');
 });
 
@@ -131,7 +131,7 @@ test('a check that says the right ended keeps the day it ended', () => {
 test('nothing remembered gives no right; garbage in the store is not trusted', () => {
   const empty = remembered({ getItem: () => null });
   // Task 483 adds the plan, its end day, its store and the day an ended Benthic+'s data goes: all empty.
-  assert.deepEqual(empty, { granted: null, endedOn: '', checkedAt: null, seenAt: null, plan: '', planEndsOn: '', store: '', dataDeletedOn: '' });
+  assert.deepEqual(empty, { granted: null, endedOn: '', checkedAt: null, seenAt: null, plan: '', planEndsOn: '', store: '', dataDeletedOn: '', bureauStore: '' });
   const junk = remembered({ getItem: (k) => (k === KEYS.checkedAt ? 'soon' : k === KEYS.granted ? 'yes' : null) });
   assert.deepEqual([junk.granted, junk.checkedAt], [null, null]);
   // Granted with no check time: the grace is over, never an open door.
@@ -191,7 +191,7 @@ test('every method of the desktop plugin that writes the logbook is on the list'
   const reads = new Set([
     'alphaCacheList', 'alphaCacheOpen', 'benthicIds', 'cancelConflictResolution', 'cloudConfigure', 'cloudCreateAccount', 'cloudDeleteAccount', 'cloudListCachedDives',
     'cloudListDives', 'cloudProbe', 'cloudSignOut', 'cloudVerifyPin', 'countDives', 'cylinderTypes', 'dcBluetoothModels', 'dcFromBluetoothName', 'dcUsbModels', 'usbHidDevices', 'diveColumns', 'diveComputerAction', 'diveComputers',
-    'divelogsCheck', 'divelogsDownload', 'downloadCancel', 'downloadPartial', 'exportDives', 'filterPresets', 'filterQuery', 'getDive', 'getPrefs', 'getTrip', 'gitCheck',
+    'divelogsCheck', 'divelogsDownload', 'deflateFile', 'downloadCancel', 'downloadPartial', 'exportDives', 'filterPresets', 'filterQuery', 'getDive', 'getPrefs', 'getTrip', 'gitCheck',
     'gitConfigure', 'history', 'importCount', 'listDives', 'listLoadedDives', 'listPlans', 'logExists', 'pendingChanges', 'planDive', 'plannerSetup', 'setCloudTestEmail',
     'setPrefs', 'siteQuery', 'statsQuery', 'syncConflicts', 'toolQuery', 'weightTypes',
   ]);
@@ -250,13 +250,14 @@ test('the desktop screens are gated by the right, and phones and tablets are not
   assert.match(store, /document\.documentElement\.classList\.toggle\('bc-access-read-only'/);
   // Task 483: the sample logbook is never read only (nothing of it is kept).
   assert.match(store, /const readOnly = state\.status === 'readOnly' && !desktopSample;\n\s+setCoreReadOnly\(readOnly\)/);
-  // The logbook page: no + button, no editing menu entries, shortcuts and drops do nothing.
+  // The logbook page: no + button, no editing menu entries, shortcuts do nothing.
   const logbook = read('pages/DesktopLogbook.svelte');
   assert.match(logbook, /!navigation\.over && !readOnly\}<FabMenu/);
   assert.match(logbook, /readOnly \? readOnlyEntries\(entries\) : entries/);
   assert.match(logbook, /readOnly && WRITE_COMMANDS\.has\(command\)/);
   assert.match(logbook, /readOnly && WRITE_COMMANDS\.has\(key\)/);
-  assert.match(logbook, /if \(readOnly\) return;\n\s+for \(const file of e\.dataTransfer\.files\)/);
+  // A drop imports nothing at all since task 2026-12-12-589.
+  assert.doesNotMatch(logbook, /dataTransfer\.files/);
   assert.match(logbook, /access\.exportRequests/);
   // Fields: plain text, an empty one shows a dash.
   const field = read('components/DesktopEditField.svelte');

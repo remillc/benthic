@@ -68,3 +68,20 @@ test('no code opens a Framework7 toast except lib/snackbar.js', () => {
 test('the two-device notice is centred and may take three lines', () => {
   assert.equal(snackbarClasses({ placement: 'center', long: true }), 'bc-snackbar bc-snackbar-center bc-snackbar-long');
 });
+
+test('« Carnet exporté » on the first launch spans the column, right of the blue panel (inbox task 2026-12-15-603)', () => {
+  assert.equal(snackbarClasses({ placement: 'column' }), 'bc-snackbar bc-snackbar-column');
+  const theme = readFileSync('app/src/theme.css', 'utf8');
+  assert.match(theme, /&\.bc-snackbar-column \{\s*left: var\(--bc-snackbar-column-left, 16px\);\s*right: 16px;\s*bottom: calc\(76px \+ var\(--f7-safe-area-bottom\)\);/);
+  assert.match(readFileSync('app/src/components/FirstLaunchServer.svelte', 'utf8'), /showSnackbar\(t\('twoLogbooks\.exported', \{ file: result\.name \}\), \{ placement: 'column' \}\)/);
+});
+
+test('a failure can show the red error icon: its colour is set for both themes', () => {
+  const src = readFileSync(new URL('../../app/src/lib/snackbar.js', import.meta.url), 'utf8');
+  const theme = readFileSync(new URL('../../app/src/theme.css', import.meta.url), 'utf8');
+  assert.match(src, /error: \['M12 3a9 9 0 1 0 0 18/);
+  assert.equal([...theme.matchAll(/--bc-inverse-alarm: #/g)].length, 2);
+  assert.match(theme, /\.bc-snackbar--icon-error \{\s*color: var\(--bc-inverse-alarm\);/);
+  const signIn = readFileSync(new URL('../../app/src/components/FirstLaunchBenthicPlus.svelte', import.meta.url), 'utf8');
+  for (const call of signIn.match(/showSnackbar\(t\('benthicPlus\.providerFailed'[^\n]*/g) ?? []) assert.match(call, /icon: 'error'/);
+});

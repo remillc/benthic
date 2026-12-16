@@ -11,6 +11,7 @@
 // Only a subscribed Benthic+ account contributes (whatever the server's reading switch says).
 import { BenthicCore } from 'benthic-core';
 import { deviceStore } from './device-store.js';
+import { doc } from './document-state.svelte.js';
 import { serverTransport } from './server-transport.js';
 import { serverUrl } from './server-url.js';
 import { benthicPlusAccount, benthicPlusSubscriber } from './benthic-plus-state.svelte.js';
@@ -296,7 +297,7 @@ export function startSharedSites() {
   let asked = false;
   $effect.root(() => {
     $effect(() => {
-      const on = benthicPlusAccount.signedIn && benthicPlusAccount.subscribed;
+      const on = benthicPlusAccount.signedIn && benthicPlusAccount.subscribed && !doc.on;
       const online = connection.online;
       if (!on) {
         sharedSites.terms = null;
@@ -312,7 +313,7 @@ export function startSharedSites() {
     $effect(() => {
       logbook.sitesVersion;
       logbook.lastSync;
-      if (benthicPlusAccount.signedIn && benthicPlusAccount.subscribed && !logbook.loading && connection.online && termsAccepted()) scheduleContribution();
+      if (benthicPlusAccount.signedIn && benthicPlusAccount.subscribed && !doc.on && !logbook.loading && connection.online && termsAccepted()) scheduleContribution();
     });
   });
 }

@@ -7,11 +7,58 @@ import { BenthicCore } from 'benthic-core';
 import { services } from './profile.svelte.js';
 import { loadProfile } from './profile.svelte.js';
 import { loadInventory } from './inventory.svelte.js';
+import { loadTrips } from './trips.svelte.js';
 import { signalAccountData } from './account-sync-signal.js';
-import { BenthicImportError, importBenthic, inspectBenthic, isBenthicFile, isBenthicName } from './benthic-import.js';
-import { blobSource } from './zip-read.js';
+import { BenthicImportError, importBenthic, importDiveFile, inspectBenthic, isBenthicFile, isBenthicName, isDiveFile, readDiveFile, addDiveFileData } from './benthic-import.js';
+import { blobSource, bytesSource } from './zip-read.js';
 
-export { isBenthicFile, isBenthicName };
+/**
+ * The largest picked file read into memory once. Each read of a picked file on Android goes back through its provider (Google
+ * Drive, Files): about 2 s a read whatever its size, so a file of 6 MB with 44 entries took 2 min 30 s to verify and stage
+ * on a Galaxy Tab (8 December 2026). An export without videos stays far below; a bigger file is read where it is.
+ */
+export const MEMORY_COPY_LIMIT = 128 * 1024 * 1024;
+
+export { isBenthicFile, isBenthicName, isDiveFile };
+
+/** The name the dive file's logbook is imported under: « Benthic-plongee-5-2014-04-02.ssrf ». @param {string} fileName */
+const ssrfName = (fileName) => `${String(fileName || 'Benthic').replace(/\.benthic$/i, '')}.ssrf`;
+
+/** The screens that read the store show the records and the photos a dive file added. @param {{ records: string[], media: number }} added */
+async function showRecords({ records, media }) {
+  if (media || records.some((p) => p.startsWith('media/'))) (await import('./dive-media.svelte.js')).refreshMedia();
+  if (!records.length) return;
+  await loadInventory().catch(() => {});
+  signalAccountData('edit');
+}
+
+/**
+ * One dive shared as a `.benthic` file (task 2026-12-08-556), added to the open logbook through the existing dive import
+ * (« Importer un fichier »: its progress line, its merge of duplicates and sites); then its equipment records that this device
+ * does not have. Never a replacement of the logbook.
+ * @param {import('./benthic-import.js').Inspection} inspection
+ * @param {string} fileName
+ * @returns {Promise<{ dives: number, records: string[], media: number }>} the dives added
+ */
+export async function addDiveFile(inspection, fileName) {
+  const { store, box } = services();
+  const { importFile } = await import('./logbook.svelte.js');
+  const result = await importDiveFile(inspection, { store, box, media: deviceMedia(), importLogbook: (bytes) => importFile(new File([/** @type {BlobPart} */ (bytes)], ssrfName(fileName))) });
+  await showRecords(result);
+  return result;
+}
+
+/**
+ * The same for a dive file shared with the app (lib/shared-file.js), whose import is confirmed first: the file read and
+ * verified now, its records written by `commit` once the dives were imported.
+ * @param {import('./benthic-import.js').Inspection} inspection
+ * @returns {Promise<{ logbook: Uint8Array, commit: () => Promise<void> }>}
+ */
+export async function readSharedDiveFile(inspection) {
+  const { store, box } = services();
+  const read = await readDiveFile(inspection, { box });
+  return { logbook: read.logbook, commit: async () => showRecords(await addDiveFileData(inspection, read, { store, media: deviceMedia() })) };
+}
 
 /**
  * What the screens read. `phase` is the engine's; `active` while a run goes on.
@@ -34,6 +81,11 @@ export const benthicRun = $state({
   done: 0,
   total: 0,
   cancelling: false,
+  /** What the run brings besides the dives (task 2026-12-11-572: without Benthic+ neither). */
+  withData: true,
+  withMedia: true,
+  /** @type {'groups'|'replace'|'add'} */
+  mode: 'groups',
 });
 
 /** The run's abort controller. @type {AbortController|null} */
@@ -47,13 +99,14 @@ export function cancelBenthicRun() {
 }
 
 /**
- * A `.benthic` file the diver picked, read for « Nouveau carnet » or the replace dialog: its end and its manifest, nothing
- * more (fast, whatever the size).
+ * A `.benthic` file the diver picked, read for « Nouveau carnet » or the replace dialog: its end and its manifest. A file up to
+ * MEMORY_COPY_LIMIT is first read into memory in one pass, and every later read (the checks, the logbook, the data) is made there.
  * @param {File} file
  * @returns {Promise<import('./benthic-import.js').Inspection>}
  * @throws {BenthicImportError}
  */
-export function openBenthicFile(file) {
+export async function openBenthicFile(file) {
+  if (file.size <= MEMORY_COPY_LIMIT) return inspectBenthic(bytesSource(new Uint8Array(await file.arrayBuffer())));
   return inspectBenthic(blobSource(file));
 }
 
@@ -70,12 +123,12 @@ export function openBenthicSource(source) {
 /**
  * The media hook of the device: the plugin's media folder (`mediaAdopt`, the dive media sync). `put` stages each original in the
  * cache in pieces, `finish` adopts them into the media folder under the hash of their content, `discard` deletes what was
- * staged. A plugin without `mediaAdopt` gives none: the originals are then verified and counted and not kept. The file carries
- * the originals only, not the dives' reference files (the export does not write them), so an adopted original is not attached
- * to a dive.
+ * staged. A plugin without `mediaAdopt` gives none: the originals are then verified and counted and not kept. The full export
+ * carries the originals only, not the dives' reference files, so an adopted original is not attached to a dive; one dive shared
+ * as a file carries its reference file too (`media/`), written by addDiveFileData.
  * @returns {import('./benthic-import.js').MediaDeps|undefined}
  */
-function deviceMedia() {
+export function deviceMedia() {
   const core = /** @type {any} */ (BenthicCore);
   if (typeof core.mediaAdopt !== 'function') return undefined;
   /** @type {string[]} */
@@ -107,11 +160,14 @@ function deviceMedia() {
  *   fileName: string,
  *   overlay?: boolean,
  *   applyLogbook: (logbook: { path: string, dives: number }|null) => Promise<unknown>,
- * }} options `applyLogbook` is the existing path that makes the logbook (the new device logbook, or `replaceDeviceLogbook`)
- * @returns {Promise<{ dives: number, files: number, skipped: number }>}
+ *   logbookOnly?: boolean,
+ *   mode?: 'groups'|'replace'|'add',
+ *   withMedia?: boolean,
+ * }} options `logbookOnly`, `mode`, `withMedia`: as importBenthic takes them; `applyLogbook` is the existing path that makes the logbook (the new device logbook, `replaceDeviceLogbook`, or the merge of « Ajouter »)
+ * @returns {Promise<{ dives: number, nothingNew: boolean, files: number, skipped: number }>}
  * @throws {BenthicImportError} INCOMPLETE, CANCELLED, BAD_LOGBOOK, TOO_NEW, FAILED: nothing was changed
  */
-export async function runBenthicImport(inspection, { fileName, overlay = false, applyLogbook }) {
+export async function runBenthicImport(inspection, { fileName, overlay = false, applyLogbook, logbookOnly = false, mode = 'groups', withMedia = true }) {
   if (benthicRun.active) throw new BenthicImportError('FAILED');
   controller = new AbortController();
   Object.assign(benthicRun, {
@@ -128,6 +184,9 @@ export async function runBenthicImport(inspection, { fileName, overlay = false, 
     done: 0,
     total: 0,
     cancelling: false,
+    withData: !logbookOnly,
+    withMedia,
+    mode,
   });
   const { store, box } = services();
   try {
@@ -136,6 +195,9 @@ export async function runBenthicImport(inspection, { fileName, overlay = false, 
       { core: BenthicCore, store, box, applyLogbook, media: deviceMedia() },
       {
         signal: controller.signal,
+        logbookOnly,
+        mode,
+        withMedia,
         onProgress: (p) => {
           if (p.phase !== benthicRun.phase) {
             if (benthicRun.phase === 'verify') benthicRun.verified = true;
@@ -150,8 +212,10 @@ export async function runBenthicImport(inspection, { fileName, overlay = false, 
     );
     benthicRun.verified = true;
     // The screens that read the store show what came in.
-    await Promise.all([loadInventory(), loadProfile()]).catch(() => {});
-    signalAccountData('edit');
+    if (!logbookOnly) {
+      await Promise.all([loadInventory(), loadProfile(), loadTrips()]).catch(() => {});
+      signalAccountData('edit');
+    }
     return result;
   } finally {
     benthicRun.active = false;

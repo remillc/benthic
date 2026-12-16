@@ -85,6 +85,7 @@ export function withWaterType(result) {
  * @property {string} hintFirst shown before the first code: what to point the camera at
  * @property {string} kindDive "Plongée" (the panel reads "Plongée · <site>")
  * @property {string} kindPlan "Plan"
+ * @property {string} [kindSite] "Site" (a site shared from its sheet, task 2026-12-08-555)
  * @property {string} progress "{n} codes lus sur {total}": with the placeholders {n} and {total}
  * @property {string} progressOne "1 code lu sur {total}"
  * @property {string} progressBar accessible name of the segmented bar
@@ -112,6 +113,13 @@ export function withWaterType(result) {
  * What Apple's sheet answered. `email`, `givenName` and `familyName` are '' except on the account's first sign-in.
  * @typedef {{action: 'cancelled'|'unavailable'} | {action: 'failed', message: string}
  *   | {action: 'done', identityToken: string, authorizationCode: string, email: string, givenName: string, familyName: string}} AppleSignInResult
+ */
+
+/**
+ * What Google's sign-in answered. `idToken` is the ID token (a JWT) that the Benthic server checks; `email` and `name` are
+ * only what Google showed, the server reads them from the token.
+ * @typedef {{action: 'cancelled'|'unavailable'} | {action: 'failed', message: string}
+ *   | {action: 'done', idToken: string, email: string, name: string}} GoogleSignInResult
  */
 
 /**
@@ -711,7 +719,8 @@ export function withWaterType(result) {
  *   Connects the logbook to the repository (an empty token keeps the stored one): checks the
  *   branch on the server, creates it when `empty` says the repository holds no reference,
  *   then stores the access (Android Keystore). Rejects with BAD_ADDRESS, BAD_CREDENTIALS,
- *   BAD_BRANCH, DENIED, NETWORK, NO_LOG, CREATE_FAILED, LOG_EXISTS, NOT_EMPTY; the previous
+ *   BAD_BRANCH, DENIED, NETWORK, NO_LOG, CREATE_FAILED, LOG_EXISTS, NOT_EMPTY, LOCAL_COPY_EXISTS (a local
+ *   copy that could not be moved aside), NO_REPOSITORY; the previous
  *   access is then set again. signOut forgets it and erases the token.
  * @property {() => Promise<{exists: boolean, head: string}>} probeCloud
  *   Head of the log branch on the server, network only; may run during a load.
@@ -744,12 +753,13 @@ export function withWaterType(result) {
  *   Asks again for the account being created, so that the server mails its code again.
  * @property {(options: {pin: string}) => Promise<{status: 'verified'|'need_pin'|'incorrect'}>} verifyPin
  *   The confirmation code of the account being created; need_pin: wrong code.
- * @property {(options: {user: string, password: string}) => Promise<{dives: number, path: string}>} divelogsDownload
+ * @property {(options: {user: string, password: string, ids?: string[]}) => Promise<{dives: number, path: string}>} divelogsDownload
  *   Import step 1: the divelogs.de logbook, downloaded once into the app's cache (path empty
- *   without dives). The credentials are only passed through. Rejects with LOGIN_FAILED,
- *   NETWORK, INVALID_RESPONSE, INVALID_ARCHIVE.
- * @property {(options: {user: string, password: string}) => Promise<{dives: number}>} divelogsCheck
- *   Checks the divelogs.de credentials before the import (LOGIN_FAILED, NETWORK…).
+ *   without dives). `ids`: only those dives (one batch of the ids divelogsCheck gave: the app downloads batch by
+ *   batch to show its progress); none: every dive. The credentials are only passed through. Rejects with
+ *   LOGIN_FAILED, NETWORK, INVALID_RESPONSE, INVALID_ARCHIVE.
+ * @property {(options: {user: string, password: string}) => Promise<{dives: number, ids: string[]}>} divelogsCheck
+ *   Checks the divelogs.de credentials before the import (LOGIN_FAILED, NETWORK…); `ids`: the account's dives.
  * @property {(options: {name?: string, data: string, path?: string, append?: boolean}) => Promise<{path: string}>} stageImport
  *   A picked file (base64 data) written to the app's cache for the import steps. A big file goes in pieces
  *   (lib/staged-file.js): the first call gives `name` and the first piece, the next ones `path` and
@@ -791,16 +801,21 @@ export function withWaterType(result) {
  * @property {(options: {path: string}) => Promise<void>} discardImport
  *   Deletes a downloaded file (cancelled or failed import).
  * @property {(options: {name: string}) => Promise<{path: string, created: boolean}>} createIcloudLogbook
- *   iOS only (task 2026-11-16-261): the logbook `name` (a file name) is created in the OpenDives folder of the
+ *   iOS only (task 2026-11-16-261): the logbook `name` (a file name) is created in the Benthic folder of the
  *   app's iCloud Drive container, which uses the device's Apple account, so there is no sign-in. `path` is the
  *   folder's path; `created` is false when it already existed. Rejects with NOT_AVAILABLE (Android, or iCloud Drive
  *   turned off or signed out on the iPhone) or BAD_REQUEST (empty name). Only the iOS side has an implementation;
  *   the JavaScript calls it on an iPhone only.
  * @property {(options: {source: 'empty'|'import'|'device', path?: string}) => Promise<CloudDives & {imported: number}>} createLog
- * @property {(options: {action: 'exists'|'count'|'import'}) => Promise<any>} deviceLog
- *   The dives logged on this device without an account: "exists" ({exists}) checks for a logbook without loading it,
- *   "count" ({count}),
+ * @property {(options: {action: 'exists'|'count'|'import'|'remove'|'keepOpen', replace?: boolean}) => Promise<any>} deviceLog
+ *   The dives logged on this device without an account: "exists" ({exists, changed}) checks for a logbook without loading it
+ *   (`changed`: when it last changed, ms since 1970; 0 or missing when unknown),
+ *   "count" ({count}), "remove" ({removed}: the device's own logbook is deleted from the app; only after it was
+ *   written to a .benthic file and the account's logbook is on the device, to-do #347),
  *   read apart; "import" adds them to the account's log, one undoable step (EditResult).
+ *   "keepOpen" ({kept}, signing out of Benthic+ on a phone or tablet, lib/sign-out-keep.js): the logbook in memory (the
+ *   account's) is saved as the device's own logbook, without account; rejects with EXISTS when the device holds one,
+ *   unless `replace` (the old one is moved aside, never deleted). Not on the desktop (BAD_REQUEST).
  *   First logbook of the new account (the only step that writes to it), then its
  *   credentials are stored. "import": the downloaded file, deleted afterwards.
  * @property {(options: {id: number, changes: Record<string, string|number|string[]>}) => Promise<EditResult>} editDive
@@ -873,16 +888,31 @@ export function withWaterType(result) {
  * @property {(options: {action: 'location'|'notes'|'remove'|'split'|'merge'|'add'|'ungroup'|'create', tripId?: number, diveId?: number, otherId?: number, diveIds?: number[], value?: string}) => Promise<EditResult>} tripAction
  *   One undoable trip change, as Subsurface's trip commands. Benthic never groups dives
  *   into trips by itself, so there is no "autogroup" action.
- * @property {(options?: {includeInvalid?: boolean}) => Promise<Dive[]>} listLoadedDives
- *   The dives of the log in memory, without loading anything. includeInvalid also returns hidden invalid dives.
+ * @property {() => Promise<Dive[]>} listLoadedDives
+ *   The dives of the log in memory, without loading anything (plans left out).
  * @property {(options: {name: string, base64: string}) => Promise<{uri: string}>} writeShareFile
  *   A file to share (the profile image), written in the app's cache; its file URI.
- * @property {(options: {ids: number[], format: 'ssrf'|'uddf'|'csv'|'csvProfiles', anonymize: boolean, name: string, text?: boolean, stage?: boolean}) => Promise<{uri: string, text?: string, path?: string, size?: number}>} exportDives
+ * @property {(options: {ids: number[], format: 'ssrf'|'uddf'|'csv'|'csvProfiles', anonymize: boolean, name: string, text?: boolean, stage?: boolean, deflate?: boolean}) => Promise<{uri: string, text?: string, path?: string, size?: number, deflated?: boolean, uncompressedSize?: number, crc32?: number, sha256?: string}>} exportDives
  *   The dives exported by the core (export_dives) into the app's cache; the logbook is not changed. `text`: the
  *   contents come back (a few dives only: TOO_BIG above 8 MB). `stage`: the file is a staged file, only its `path`
  *   and `size` come back (read it with readFileChunk, import it with importDives, delete it with discardImport).
+ *   `deflate` (with `stage`; the full export): the file is written as a raw DEFLATE stream (ZIP method 8), streamed by
+ *   the core; `size` is then its compressed size and `deflated`, `uncompressedSize`, `crc32` (of the uncompressed bytes,
+ *   a number) and `sha256` (hex, same bytes) come back too. A plugin that does not know it answers without `deflated`:
+ *   the file is then plain, and the caller reads and compresses it itself.
+ * @property {(options: {uri: string, name: string}) => Promise<{name: string, place: 'downloads'|'files', path?: string}>} saveVisibleFile
+ *   A file of the app's cache (a staged export) copied where the person sees it (to-do #347): Android's Downloads folder
+ *   (MediaStore), the app's Documents folder on iOS (Files › Benthic), the Downloads folder on the desktop. `name` is the
+ *   file's name; when it is taken, « name (2).ext », « name (3).ext »… The name kept comes back. The cache file stays (the
+ *   caller deletes it). Rejects BAD_ARGUMENT (not a file of the app's cache), FAILED.
+ * @property {(options: {uri: string, name: string, mime?: string}) => Promise<{saved: boolean, name?: string}>} saveFileAs
+ *   « Exporter ce carnet » (inbox task 2026-12-15-603): the system's save dialog for a file of the app's cache (a staged
+ *   export), offered under `name`: Android's file picker (create document), iOS's document picker (export mode), the
+ *   desktop's save dialog. `saved` is false when the person closed it; `name` is the name kept (they may change it). The
+ *   cache file stays (the caller deletes it). Rejects BAD_ARGUMENT (not a file of the app's cache), FAILED.
  * @property {(options: {uri: string, mime: string}) => Promise<{apps: number}>} grantShareFile
- *   Read access to a shared file for every app that can receive it (Gmail sends attachments later).
+ *   Lasting read access to a shared file for the app chosen in the next share sheet (Gmail sends attachments later);
+ *   Android: the file must be in the share folder (writeShareFile, exportDives, htmlToPdf, the full export).
  * @property {(options: {html: string, name: string, letter?: boolean}) => Promise<{uri: string}>} htmlToPdf
  *   A page of HTML rendered to a PDF in the cache by the system's print engine (US Letter or A4); its file URI.
  * @property {() => Promise<void>} saveLocal
@@ -913,8 +943,13 @@ export function withWaterType(result) {
  *   One undoable step (benthic.h).
  * @property {() => Promise<{json: string}>} pendingCrashReport
  *   Error reports (task #102): the crash that Kotlin or Swift code saved before the app died, as JSON text
- *   `{ occurredAt, osVersion, device, message, stack }`, or an empty `json` when there is none. Nothing is sent.
- * @property {() => Promise<void>} clearCrashReport forgets the saved crash (after the user answered)
+ *   `{ occurredAt, osVersion, device, message, stack }`, or an empty `json` when there is none. Nothing is sent from here:
+ *   the web layer sends it with the diver's consent, or forgets it (task 2026-12-06-528).
+ * @property {() => Promise<void>} clearCrashReport forgets the saved crash (once the web layer took it)
+ * @property {() => Promise<{memoryFree?: number, memoryTotal?: number, storageFree?: number, installedAt?: number}>} reportDeviceInfo
+ *   What an error report says of the device (task 2026-12-06-528), each value only when the platform gives it: free and total
+ *   memory and free storage where the app keeps its data, in bytes; `installedAt`, when the app was installed (ms since
+ *   1970), so that a new installation gets a new report id even when the system's backup brought the settings back.
  * @property {() => Promise<{wifi: boolean}>} networkStatus whether the device is on Wi-Fi or Ethernet
  * @property {() => Promise<{level: number}>} contrastLevel
  *   The system contrast level: Android 14+ UiModeManager.getContrast() (0 by default, up to 1),
@@ -932,14 +967,26 @@ export function withWaterType(result) {
  * @property {() => Promise<void>} openAppSettings
  *   The app's page of the system settings (a permission refused for good).
  * @property {(options: GaugeCameraOptions) => Promise<GaugeCameraResult>} gaugeCamera
- *   Android: the full-screen camera that reads cylinder pressures (see GaugeCameraResult).
+ *   The full-screen camera that reads cylinder pressures (see GaugeCameraResult). Android: CameraX and ML Kit;
+ *   iOS: AVFoundation and Vision (VNRecognizeTextRequest). Asks the camera permission itself.
  * @property {(options: QrScanOptions) => Promise<QrScanResult>} qrScan
  *   The full-screen camera that reads the QR codes of a dive or a plan (see QrScanResult).
  *   Android: ML Kit; iOS: AVFoundation. Asks the camera permission itself.
- * @property {(options: {nonceHash: string}) => Promise<AppleSignInResult>} appleSignIn
- *   Sign in with Apple: Apple's sheet, with `nonceHash` (SHA-256 of the app's nonce, hexadecimal) in the request. iOS:
- *   AuthenticationServices; Android and the desktop answer {action: 'unavailable'}. Nothing is kept on the device: the app
- *   sends the identity token and the raw nonce to the Benthic server. Rejects with BAD_ARGUMENT without `nonceHash`.
+ * @property {(options: {nonceHash: string, servicesId?: string, callbackUrl?: string}) => Promise<AppleSignInResult>} appleSignIn
+ *   Sign in with Apple, with `nonceHash` (SHA-256 of the app's nonce, hexadecimal) in the request. iOS: Apple's sheet
+ *   (AuthenticationServices; `servicesId` and `callbackUrl` are ignored). Android and the desktop: Apple's web page in the
+ *   system browser (a Custom Tab on Android), which needs `servicesId` (the Apple Services ID) and `callbackUrl` (the Benthic
+ *   server's /v1/auth/apple/callback, the Services ID's return URL); the server hands the answer back to the app by its link
+ *   (benthic://auth/apple) or, on the desktop, by a loopback address; without them they answer {action: 'unavailable'}.
+ *   Nothing is kept on the device: the app sends the identity token and the raw nonce to the Benthic server. Rejects with
+ *   BAD_ARGUMENT without `nonceHash`.
+ * @property {(options: {nonce: string, clientId?: string}) => Promise<GoogleSignInResult>} googleSignIn
+ *   Sign in with Google, with the raw `nonce` (at least 16 characters) in the request; Google copies it into the ID token. Android:
+ *   Credential Manager (`GetSignInWithGoogleOption`), `clientId` is the Google Web client id the token is made for. iOS: the
+ *   system web sign-in session (ASWebAuthenticationSession, authorization code with PKCE), `clientId` is the Google iOS client id.
+ *   Desktop: the system browser and a loopback address (PKCE), with the client in desktop/oauth-clients.local.json
+ *   (`googleSignIn`); `clientId` is ignored. Without the client it answers {action: 'unavailable'}. Nothing is kept on the
+ *   device: the app sends the ID token and the raw nonce to the Benthic server. Rejects with BAD_ARGUMENT without `nonce`.
  * @property {(options: {productIds: string[]}) => Promise<{available: boolean, products: {id: string, displayPrice: string, displayName: string}[]}>} storeProducts
  *   The store's products (iOS: StoreKit 2 `Product.products(for:)`; Android: Play Billing `queryProductDetailsAsync`, the
  *   base plan « yearly »), with the price in the store's currency and language (`displayPrice`). The desktop, and an
@@ -967,6 +1014,14 @@ export function withWaterType(result) {
  *   recognised lines. Desktop: rejects as unavailable (the app falls back to its own image flow).
  * @property {(options: {on: boolean}) => Promise<void>} keepScreenAwake
  *   While on: the screen stays on and at full brightness (the QR sending screen); off restores both.
+ * @property {(options?: {maxSide?: number}) => Promise<{image: string, width: number, height: number}>} captureScreen
+ *   A picture of what the app's window shows now, for a beta tester's feedback (task 2026-12-11-579): `image` is a base64
+ *   JPEG (no data: prefix), its long side at most `maxSide` px (1600 by default), `width` and `height` its size. Android:
+ *   PixelCopy of the window (the WebGL maps included; drawing the view before Android 8); iOS: the web view's snapshot;
+ *   desktop: Electron's capturePage of the window. Rejects when the platform cannot take it (a plain browser).
+ * @property {(options: {light: boolean}) => Promise<void>} statusBarStyle
+ *   iPhone and iPad (task 2026-12-05-516): `light` gives the status bar white icons (over the blue band); otherwise
+ *   the system's choice (dark on a light screen, white in dark mode). Android and the desktop do nothing.
  * @property {(options: {from: number, to: number}) => Promise<{available: boolean, depth: {id: string, at: number, value: number}[], temperature: {id: string, at: number, value: number}[]}>} healthDives
  *   iPhone only (to-do #67): the depth (m) and water temperature (°C) samples an Apple Watch Ultra
  *   wrote into Apple Health between `from` and `to` (ms since 1970), read only. `available` is
@@ -1024,12 +1079,14 @@ export function withWaterType(result) {
  *   is set up, i.e. the build had google-services.json; without it the push plugin's register crashes the app). iOS: always true.
  * @property {() => Promise<void>} openNotificationSettings opens the system's notification settings for Benthic (Android: the app's
  *   notification page; iOS: the app's page in Settings); the desktop has none. Inbox task 2026-11-23-356, part 4.
- * @property {(event: 'bluetoothDevice'|'bluetoothScanStopped'|'bluetoothPairing'|'downloadProgress'|'syncProgress'|'gitProgress'|'sharedFile'|'stageProgress'|'pushStream'|'accessRequestOpened'|'storeTransaction', listener: (data: any) => void) => Promise<{remove: () => Promise<void>}>} addListener
+ * @property {(event: 'bluetoothDevice'|'bluetoothScanStopped'|'bluetoothPairing'|'downloadProgress'|'syncProgress'|'importProgress'|'gitProgress'|'sharedFile'|'stageProgress'|'pushStream'|'accessRequestOpened'|'storeTransaction', listener: (data: any) => void) => Promise<{remove: () => Promise<void>}>} addListener
  *   bluetoothDevice gives a BluetoothDevice, downloadProgress a DownloadProgress, syncProgress
  *   accessRequestOpened {requestId} (Android): the system notification of an access request was touched, kept until a listener exists
  *   (cold start); iOS gets the same through the push plugin's pushNotificationActionPerformed.
  *   syncProgress {message}: each message of the core's git work while the cloud log syncs (benthic.h,
  *   set_sync_progress), in English, e.g. "Transfer from storage (30/80)".
+ *   importProgress {done, total}: the pieces of a big UDDF file the core has read, while importCount, importDives or
+ *   importDivesFiles runs (benthic.h, set_import_progress); a file read whole sends none.
  */
 
 /** @type {any} */
@@ -1046,13 +1103,18 @@ let coreErrorHook = null;
 /**
  * The core answers some expected states with a generic CORE_ERROR and only the message tells them apart: no account is set
  * (the beta's local logbook has none); a dive id the core no longer holds (the log was read again since the id was taken, the
- * app asks again under the dive's new id). They are never a fault, so never a report.
+ * app asks again under the dive's new id); an import that brings no new dive. They are never a fault, so never a report.
  * @param {unknown} message
  */
 export function isExpectedCoreMessage(message) {
   return (
     typeof message === 'string' &&
-    (/account not configured|repository not configured|dive not found/i.test(message) || isUnreachableCoreMessage(message))
+    (/account not configured|repository not configured|dive not found/i.test(message) ||
+      // An import whose dives are all in the logbook already, or a file without dives: an answer about the file (to-do #329).
+      /^(NO_NEW_DIVES|NO_DIVES)\b/.test(message) ||
+      // divelogs.de refused the user name or the password, or could not be reached: the form says so.
+      /^(LOGIN_FAILED|NETWORK)\b/.test(message) ||
+      isUnreachableCoreMessage(message))
   );
 }
 
@@ -1228,7 +1290,9 @@ export const BenthicCore = {
   },
   async deviceLog(options) {
     const result = await native.deviceLog(options);
-    if (options.action === 'exists') return { exists: result.exists };
+    if (options.action === 'exists') return { exists: result.exists, changed: Number(result.changed) || 0 };
+    if (options.action === 'remove') return { removed: result.removed === true };
+    if (options.action === 'keepOpen') return { kept: result.kept === true };
     return options.action === 'count' ? { count: result.count } : JSON.parse(result.json);
   },
   async deleteAccount(options) {
@@ -1307,13 +1371,15 @@ export const BenthicCore = {
   writeShareFile: (options) => native.writeShareFile(options),
   htmlToPdf: (options) => native.htmlToPdf(options),
   grantShareFile: (options) => native.grantShareFile(options),
+  saveVisibleFile: (options) => native.saveVisibleFile(options),
+  saveFileAs: (options) => native.saveFileAs(options),
   exportDives: (options) => native.exportDives(options),
   /** Desktop only: the extra columns of the logbook's table, for every listed dive. */
   async diveColumns() {
     return JSON.parse((await native.diveColumns()).json);
   },
-  async listLoadedDives(options) {
-    return JSON.parse((await native.listLoadedDives(options)).json);
+  async listLoadedDives() {
+    return JSON.parse((await native.listLoadedDives()).json);
   },
   async syncChanges() {
     return JSON.parse((await native.syncChanges()).json);
@@ -1356,6 +1422,7 @@ export const BenthicCore = {
   },
   pendingCrashReport: () => native.pendingCrashReport(),
   clearCrashReport: () => native.clearCrashReport(),
+  reportDeviceInfo: () => native.reportDeviceInfo(),
   networkStatus: () => native.networkStatus(),
   contrastLevel: () => native.contrastLevel(),
   placesSearch: (options) => native.placesSearch(options),
@@ -1368,6 +1435,7 @@ export const BenthicCore = {
   gaugeCamera: (options) => native.gaugeCamera(options),
   qrScan: (options) => native.qrScan(options),
   appleSignIn: (options) => native.appleSignIn(options),
+  googleSignIn: (options) => native.googleSignIn(options),
   storeProducts: (options) => native.storeProducts(options),
   storePurchase: (options) => native.storePurchase(options),
   storeFinish: (options) => native.storeFinish(options),
@@ -1375,6 +1443,8 @@ export const BenthicCore = {
   storeUnfinished: () => native.storeUnfinished(),
   scanDocument: () => native.scanDocument(),
   keepScreenAwake: (options) => native.keepScreenAwake(options),
+  captureScreen: (options = {}) => native.captureScreen(options),
+  statusBarStyle: (options) => native.statusBarStyle(options),
   healthDives: (options) => native.healthDives(options),
   installSource: () => native.installSource(),
   requestReview: () => native.requestReview(),

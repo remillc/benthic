@@ -1,5 +1,5 @@
-// A .benthic file (the full export) opened from another app: it follows the flow of « Un fichier » (first launch's import,
-// or « Remplacer ce carnet ? »), and is never refused as « not a file Benthic can import » (app/src/lib/shared-file.js).
+// A .benthic file (the full export) opened from another app: first launch's import, or, a logbook being open, the dialog
+// « Importer un fichier Benthic » (add or replace, task 2026-12-11-572), and is never refused as « not a file Benthic can import » (app/src/lib/shared-file.js).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { checkSharedFile } from '../../app/src/lib/deep-link.js';
@@ -23,9 +23,9 @@ function fake({ welcome = false, name = 'mon-carnet.benthic', openBenthic } = {}
         log.sources.push({ size: source.size, head: Array.from(await source.read(0, 4)) });
         return INSPECTION;
       }),
-    benthicProblem: (file, e) => log.problems.push({ file, e }),
+    benthicProblem: (file, e, size) => log.problems.push({ file, e, size }),
     toFirstLaunchBenthic: (staged, inspection) => log.first.push({ staged, inspection }),
-    replaceBenthic: async (file, inspection) => log.replaced.push({ file, inspection }),
+    replaceBenthic: async (file, inspection, discard) => log.replaced.push({ file, inspection, discard }),
     remembered: () => ({}),
     keep: () => {},
     listSites: async () => [],
@@ -52,14 +52,17 @@ test('first launch: the .benthic file goes to the first-launch import, its stage
   assert.deepEqual(log.sources[0], { size: BYTES.length, head: [0x50, 0x4b, 3, 4] });
 });
 
-test('a logbook is open: « Remplacer ce carnet ? », then the staged copy is deleted', async () => {
+test('a logbook is open: the add-or-replace dialog reads the staged copy, deleted when the dialog ends', async () => {
   const { deps, log, staging } = fake();
   assert.equal(await openSharedFile(deps, 'content://x/1'), 'benthic-replace');
   assert.equal(log.refused.length, 0);
   assert.equal(log.confirms.length, 0, 'not the merge confirmation of a logbook file');
   assert.equal(log.replaced.length, 1);
   assert.equal(log.replaced[0].file.name, 'mon-carnet.benthic');
+  assert.equal(log.replaced[0].file.size, BYTES.length);
   assert.equal(log.replaced[0].inspection, INSPECTION);
+  assert.equal(staging.stats.discarded, 0, 'the import reads the archive from the staged copy');
+  await log.replaced[0].discard();
   assert.equal(staging.stats.discarded, 1);
 });
 
@@ -67,7 +70,7 @@ test('upper-case extension, and a file that cannot be read: the problem dialog, 
   const bad = new Error('INCOMPLETE');
   const { deps, log, staging } = fake({ name: 'CARNET.BENTHIC', openBenthic: async () => Promise.reject(bad) });
   assert.equal(await openSharedFile(deps, 'content://x/1'), 'refused');
-  assert.deepEqual(log.problems, [{ file: 'CARNET.BENTHIC', e: bad }]);
+  assert.deepEqual(log.problems, [{ file: 'CARNET.BENTHIC', e: bad, size: BYTES.length }]);
   assert.equal(log.replaced.length + log.first.length + log.refused.length, 0);
   assert.equal(staging.stats.discarded, 1);
 });
@@ -121,3 +124,40 @@ test('a ZIP without the manifest is not taken for a .benthic file', async () => 
   assert.equal(log.first.length, 0);
 });
 
+
+// Task 2026-12-08-556: one dive shared as a .benthic file (`scope: "dive"`) is ADDED to the open logbook: the merge question of a
+// dives file, then the dive's import and its records; never « Remplacer ce carnet ? ».
+test('a dive file is added to the open logbook, never offered as a replacement', async () => {
+  const DIVE = { counts: { dives: 1, sites: 1 }, files: [], manifest: { scope: 'dive' } };
+  const ssrf = new TextEncoder().encode('<divelog><dives><dive number="5"/></dives></divelog>');
+  const { deps, log, staging } = fake({ name: 'Benthic-plongee-5-2014-04-02.benthic', openBenthic: async () => DIVE });
+  const calls = [];
+  deps.readDiveFile = async (inspection) => {
+    assert.equal(inspection, DIVE);
+    return { logbook: ssrf, commit: async () => void calls.push('commit') };
+  };
+  deps.importData = async (name, payload) => {
+    calls.push(['import', name, staging.text(payload.path)]);
+    return 1;
+  };
+  deps.imported = (n) => calls.push(['imported', n]);
+  /** @type {(() => Promise<void>)|null} */
+  let run = null;
+  deps.confirm = (o, onRun) => {
+    log.confirms.push(o);
+    run = onRun;
+  };
+  assert.equal(await openSharedFile(deps, 'content://x/1'), 'confirm-dives');
+  assert.equal(log.replaced.length, 0);
+  assert.equal(log.confirms[0].textKey, 'link.fileText');
+  await run?.();
+  assert.deepEqual(calls, [['import', 'Benthic-plongee-5-2014-04-02.ssrf', new TextDecoder().decode(ssrf)], 'commit', ['imported', 1]]);
+});
+
+test('before the first launch, a dive file still goes to the first-launch import', async () => {
+  const DIVE = { counts: { dives: 1, sites: 1 }, files: [], manifest: { scope: 'dive' } };
+  const { deps, log } = fake({ welcome: true, openBenthic: async () => DIVE });
+  deps.readDiveFile = async () => assert.fail('not read here');
+  assert.equal(await openSharedFile(deps, 'content://x/1'), 'first-launch');
+  assert.equal(log.first.length, 1);
+});

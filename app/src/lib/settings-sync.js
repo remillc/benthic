@@ -163,6 +163,32 @@ export function reconcileSettings(local, file) {
 }
 
 /**
+ * « Garder seulement les données de mon compte » (task 2026-12-06-520): the device takes the account's settings as they are, whatever their
+ * times. Every synced key of the account's copy is taken with its own time; a synced key the device changed and the account
+ * never did goes back to its default and is forgotten (`forget`), so that the next merge does not send another account's
+ * choice. The settings that stay on each device are not touched.
+ * @param {SettingsState} local the device's settings
+ * @param {any} file the account's copy, or null
+ * @returns {Record<string, { at: string, present: boolean, value?: unknown, forget?: boolean }>} for `applyIncomingSettings`
+ */
+export function takenSettings(local, file) {
+  const account = stateOf(file);
+  /** @type {Record<string, { at: string, present: boolean, value?: unknown, forget?: boolean }>} */
+  const incoming = {};
+  for (const key of Object.keys(account.setAt)) {
+    if (!isSyncedSetting(key)) continue;
+    const theirs = entry(account, key);
+    if (sameEntry(theirs, entry(local, key))) continue;
+    incoming[key] = has(account.values, key) ? { at: theirs.at, present: true, value: account.values[key] } : { at: theirs.at, present: false };
+  }
+  for (const key of Object.keys(local.setAt)) {
+    if (!isSyncedSetting(key) || has(account.setAt, key)) continue;
+    incoming[key] = { at: '', present: false, forget: true };
+  }
+  return incoming;
+}
+
+/**
  * The keys whose value differs between two snapshots of one scope (`app` or `core`): a key added, removed or changed.
  * @param {string} scope @param {Record<string, unknown>} before @param {Record<string, unknown>} after
  * @returns {string[]} `<scope>.<name>`, synced keys only
@@ -179,11 +205,11 @@ export function changedKeys(scope, before, after) {
  * The first time a device runs this version: which of the settings it already holds count as the diver's. Only a value
  * the diver changed counts: an app setting that differs from its default, a core preference the device kept (the device
  * kept only what the diver changed, plus the values Benthic forces at start, which are left out when they equal Benthic's
- * default), the text size when it is not Normale. Each gets `MIGRATED_AT`.
- * @param {{ app: Record<string, unknown>, appDefaults: Record<string, unknown>, core: Record<string, unknown>, coreForced: Record<string, unknown>, textSize: string|null }} held
+ * default), the text size when it is not Normale, the logbook's name when it has one. Each gets `MIGRATED_AT`.
+ * @param {{ app: Record<string, unknown>, appDefaults: Record<string, unknown>, core: Record<string, unknown>, coreForced: Record<string, unknown>, textSize: string|null, logbookName?: string|null }} held
  * @returns {Record<string, string>}
  */
-export function migratedSetAt({ app, appDefaults, core, coreForced, textSize }) {
+export function migratedSetAt({ app, appDefaults, core, coreForced, textSize, logbookName = null }) {
   /** @type {Record<string, string>} */
   const setAt = {};
   for (const [name, value] of Object.entries(app)) {
@@ -195,6 +221,7 @@ export function migratedSetAt({ app, appDefaults, core, coreForced, textSize }) 
     if (isSyncedSetting(`core.${name}`)) setAt[`core.${name}`] = MIGRATED_AT;
   }
   if (textSize && textSize !== 'normal') setAt['app.textSize'] = MIGRATED_AT;
+  if (logbookName) setAt['app.logbookName'] = MIGRATED_AT;
   return setAt;
 }
 

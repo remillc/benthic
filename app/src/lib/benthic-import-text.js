@@ -27,7 +27,10 @@ export function contentsRows(counts, t, format = (n) => String(n)) {
   /** @type {{ key: 'dives'|'equipment'|'profile'|'media', title: string, value: string }[]} */
   const rows = [];
   if (counts.dives > 0) {
-    rows.push({ key: 'dives', title: t('benthicImport.rowDives'), value: counts.sites ? `${format(counts.dives)} · ${format(counts.sites)}` : format(counts.dives) });
+    // « 100 plongées et 28 sites » as one sentence, no count on the right (Christian, 9 December 2026).
+    const dives = t('welcomeSteps.summaryDives', { n: counts.dives });
+    const title = counts.sites ? t('benthicImport.rowDivesSites', { dives, sites: t('welcomeSteps.summarySites', { n: counts.sites }) }) : dives;
+    rows.push({ key: 'dives', title, value: '' });
   }
   if (counts.gear || counts.kits || counts.maintenance) {
     const parts = [counts.gear ? t('benthicImport.pieces', { n: counts.gear }) : '', counts.kits ? t('benthicImport.kits', { n: counts.kits }) : ''].filter(Boolean);
@@ -67,7 +70,9 @@ export const exportDay = (exportedAt) => {
 };
 
 /**
- * The steps of the progress list and where each stands, from the phase the engine is in.
+ * The steps of the progress list and where each stands, from the phase the engine is in. While the engine writes (`write`, the
+ * logbook replaced by the core: 13 s for 1 359 dives on a Galaxy Tab, 8 December 2026), the last step stays current, so the
+ * list never shows every step done while the import still runs.
  * @param {'verify'|'logbook'|'data'|'media'|'write'} phase
  * @param {{ media: boolean, dives: boolean }} has the parts the file has (a part it lacks is not listed)
  * @returns {{ key: 'verify'|'logbook'|'data'|'media', state: 'done'|'current'|'waiting' }[]}
@@ -76,8 +81,9 @@ export function progressSteps(phase, has) {
   const order = /** @type {const} */ (['verify', 'logbook', 'data', 'media', 'write']);
   const at = order.indexOf(phase);
   const keys = /** @type {('verify'|'logbook'|'data'|'media')[]} */ (['verify', ...(has.dives ? ['logbook'] : []), 'data', ...(has.media ? ['media'] : [])]);
-  return keys.map((key) => {
+  return keys.map((key, i) => {
     const index = order.indexOf(key);
+    if (phase === 'write' && i === keys.length - 1) return { key, state: 'current' };
     return { key, state: index < at ? 'done' : index === at ? 'current' : 'waiting' };
   });
 }

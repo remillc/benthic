@@ -398,7 +398,7 @@ Done in "Splash screen: logo without the grey arc". The app has no iOS project o
 
 ## [x] 2026-11-07-23 Visual audit: match the mock-ups (Sites first)
 
-Christian finds that several screens, the whole Sites section first, do not look like the mock-ups. I rendered the app (Vite, Android user agent, 390 × 844, the core mocked with sample data, map tiles offline) next to each mock-up: `docs/audit/2026-11-07/*.png`, mock-up on the left of each pair, app on the right. Ignore what comes from the sample data (empty Statistics and Desaturation, NaN in the gas tools, missing map tiles) and the 40 dp status bar offset of the mock-ups. Fix the points below, then check each screen yourself against its mock-up at 390 × 844 the same way, and list in this task anything you could not match and why.
+Christian finds that several screens, the whole Sites section first, do not look like the mock-ups. I rendered the app (Vite, Android user agent, 390 × 844, the core mocked with sample data, map tiles offline) next to each mock-up: `docs/audits/2026-11-07/*.png`, mock-up on the left of each pair, app on the right. Ignore what comes from the sample data (empty Statistics and Desaturation, NaN in the gas tools, missing map tiles) and the 40 dp status bar offset of the mock-ups. Fix the points below, then check each screen yourself against its mock-up at 390 × 844 the same way, and list in this task anything you could not match and why.
 
 **1. Global type scale (most of the "not the same look" comes from here).** Sizes below are those of the specification, unchanged with Source Sans 3 (see task 2026-11-07-26). Apply everywhere, through shared CSS (`theme.css`), not screen by screen:
 - List item headline: 16/24, ink `#1F2124`. Supporting text: 14/20, `#4A4D52`. Field labels and helper text stay 12/16 (MD3).
@@ -2970,7 +2970,7 @@ Done in feature/stats-heatmap. 1-3: HeatMapCard.svelte (od-stats-heatmap) after 
 
 ## [x] 2026-11-14-153 Contrast: raise the header band's light, and five small fixes
 
-From the contrast audit of 14 November 2026 (`docs/audit/2026-11-14-contrast.md`). Christian decided the fixes the same day. The mock-ups in `docs/mockups/` that carry the header band are updated.
+From the contrast audit of 14 November 2026 (`docs/audits/2026-11-14-contrast.md`). Christian decided the fixes the same day. The mock-ups in `docs/mockups/` that carry the header band are updated.
 
 1. **Header band.**
    - The light centre of the radial gradient sat behind the page title, the summary line and the right-hand buttons (search, « Filtre libre »), on the lightest blue: white text measured 3.3 to 4.2:1, the summary 2.6 to 4.1:1.
@@ -5819,7 +5819,7 @@ Christian approved this on 19 November 2026. Work in `main`. Mock-ups in `docs/m
 
 **Test:** open every desktop screen listed above: same list, weekday shown, one sticky year line. Add a « Saucisse » to a dive on desktop. Open « Nouvelle pièce » on tablet and desktop: thumbnail left of « Modèle ».
 
-## [ ] 2026-11-19-289 iPhone: catch up with Android (logbook, account, OpenDives+, diver profile, sites, cylinder types)
+## [x] 2026-11-19-289 iPhone: catch up with Android (logbook, account, OpenDives+, diver profile, sites, cylinder types)
 
 Christian approved this on 19 November 2026. Work in `main`. Mock-ups in `docs/mockups/`. The iPhone app follows the Android behaviour of earlier tasks. These mock-ups show only what iOS changes. Screens not drawn (email sign-in, « Votre carnet est prêt », certifications, clean up sites…) work as on Android with iOS controls.
 
@@ -5840,6 +5840,8 @@ Christian approved this on 19 November 2026. Work in `main`. Mock-ups in `docs/m
 **Update (19 November 2026, `fix/iphone-gaps`):** the dive rows have no profile thumbnail on iPhone (plain day and month, « N° · heure », depth over duration, year titles « 2026 · 4 plongées »), Réglages has the iOS overview (large title, small-capitals groups, no icon discs, grey search field), the site page has the grouped coordinates card with « Ouvrir dans Plans » and its sub-line, « À propos » and « Bibliothèques libres » have the named back button and iOS lists. Checked as false alarms (texts exist, built from dynamic keys or decided later): step labels of the import, group labels of the gear page, « Circuit ouvert », the « no account » consequence on the first launch (the beta welcome states it), « Par mois / Par voyage » (the year screen was replaced on 10 November by « a row opens its dives »). Not built: « Compléter la plongée » after a download (task 151's quick entry does not exist in the app on either platform). The non-Mac items are done; Sign in with Apple, StoreKit and the Files picker remain, so this task stays open.
 
 **Audit (5 December 2026, `feature/iphone-catch-up-289`):** every numbered point is built. Sign in with Apple (`AppleSignIn.swift`, `signInWithApple`) and StoreKit purchase, restore and renewal terms (`StorePurchases.swift`, `benthic-plus-billing.js`) came with the later purchase work; the Files picker is the system one through `<input type="file">` in the web view (`importAccept`). The iPhone screens were compared with the live canvas (`tests/visual/iphone-289.json`); the differences left come from later decisions (glass capsule with « ⋯ + avatar », ✦ Benthic+ pill, profile as a tab with « Fiche d’urgence », no « Synchroniser » button, bottom-detent account sheet). Not ticked: no check on a real iPhone or the simulator (the task's own test).
+
+**Closed (8 December 2026, Christian).** Built; the remaining device checks are left to Christian's own use of the apps.
 
 ## [x] 2026-11-19-290 Backup and restore (OpenDives+), and the subscriber account sheet
 
@@ -5961,7 +5963,7 @@ Christian approved this on 19 November 2026. Work in `main`. Mock-ups in `docs/m
 
 **Test:** open À propos on a phone, a tablet and the desktop app, compare texts and buttons with the mock-ups, tap « Voir sur GitHub » (opens the repository) and « Exporter mon carnet » (opens the export flow).
 
-## [ ] 2026-11-19-297 Desktop: catch up with the phone
+## [x] 2026-11-19-297 Desktop: catch up with the phone
 
 Christian approved this on 19 November 2026. Work in `main`. Mock-ups in `docs/mockups/bureau-*.dc.html` (Windows and Linux look; macOS follows its usual conventions). Behaviour and texts are those of the phone tasks; on the desktop a full phone screen becomes a dialog, a side panel or a snackbar.
 
@@ -5978,6 +5980,8 @@ Christian approved this on 19 November 2026. Work in `main`. Mock-ups in `docs/m
 **Partly done (19 November 2026).** Done: the share dialog (`bureau-partage`), the trip page in the detail pane (`bureau-voyage`), the .fit import snackbar naming the file (`bureau-import-fit`), the planned dives side panel (`bureau-plans`), the O₂ consumption line of Recycleur; the Réglages pages Langue, Profil et décompression, Gaz and Avancé already existed; the several-computers dialog already was a dialog from the tablet's width. **Left, each needs something that does not exist on the desktop yet:** the download dialogs (`bureau-telechargement*`: there is no desktop download engine, Bluetooth through Web Bluetooth and USB are still to build), « Ports USB » and the remembered Bluetooth computer of Ordinateurs et téléchargement (same reason).
 
 **Audit (5 December 2026).** Still open: the desktop download engine only. The dialog itself (`bureau-telechargement*`, task 358) is built in `Download.svelte` (`kind` desktop) but unreachable: `desktop.js` answers `NO_BLUETOOTH`, the `+` button opens « Indisponible », and the host leaves out `downloadDives`. To build: a `BtTransport` in `desktop/host/host.cpp` that forwards each operation to the renderer (events `btCall` and requests `btReply`/`btNotify`), a relay in `desktop/bridge.cjs` with Electron's `select-bluetooth-device`, Web Bluetooth GATT calls in the renderer, then `startBluetoothScan`, `downloadDives`, `bluetoothStatus` in `desktop.js`. Needs a real dive computer to verify. « Ports USB » and « Branché par USB » are dropped (AGENTS.md: Bluetooth only in the first desktop version). The remembered-computer row of Ordinateurs et téléchargement exists (task 480 removed « Oublier »).
+
+**Closed (8 December 2026, Christian).** Built; the remaining device checks are left to Christian's own use of the apps.
 
 ## [x] 2026-11-19-298 Demo logbook, CSV import, empty logbook wording, desktop git account sheet
 
@@ -8763,7 +8767,7 @@ Mock-ups: `reglages-apercu-android`, `ios-reglages-apercu`, `android-tablette-re
 
 **Done (1 December 2026):** one overview list serves the phone, the tablet list pane and the iPad list (Settings.svelte), the desktop menu, macOS included, is `lib/desktop-settings.js`, and the search results follow the order of the page's sections, now Affichage, Langue et formats, Notifications, Unités.
 
-## [ ] 2026-12-01-465 « Gérer le compte »: show and edit the account name
+## [x] 2026-12-01-465 « Gérer le compte »: show and edit the account name
 
 Christian asked for this on 1 December 2026. Work in `main`. Every device (Android phone and tablet, iPhone, iPad, Windows, Linux, macOS).
 
@@ -8777,7 +8781,9 @@ Mock-ups: `compte-android-connecte` + `compte-android-nom` (phone), `compte-ios-
 - [ ] On every device, « Gérer le compte » shows the name above the e-mail, and the pencil opens the dialog with the name selected.
 - [ ] Saving changes the name in the card at once and on another signed-in device after sync; « Annuler » changes nothing; an empty name cannot be saved.
 
-## [ ] 2026-12-01-466 New device: the encrypted-data step, rewritten so people understand it
+**Closed (8 December 2026, Christian).** Built; the remaining device checks are left to Christian's own use of the apps.
+
+## [x] 2026-12-01-466 New device: the encrypted-data step, rewritten so people understand it
 
 Christian asked for this on 1 December 2026. Work in `main`. Every device (Android phone and tablet, iPhone, iPad, Windows, Linux, macOS). It replaces the « Déverrouiller vos données chiffrées » dialog (`accountSync.unlock`, mock-up `bureau-sync-deverrouiller`) and the « Jumeler cet appareil » step (`accountSync.pairStep`).
 
@@ -8802,6 +8808,8 @@ Mock-ups: iPhone `ios-chiffre-*`, Android phone `android-chiffre-*`, Android tab
 - [ ] « Saisir ma clé de secours » opens key entry; « Plus tard » asks first, then goes to the logbook; the step reopens from the Profil and from Compte.
 - [ ] « Je n’ai plus aucun de ces appareils » shows the explanation, and « Effacer et repartir » keeps its confirmation.
 - [ ] No « jumeler / jumelé » left in the French and English UI for this flow; « chiffré » stays.
+
+**Closed (8 December 2026, Christian).** Built; the remaining device checks are left to Christian's own use of the apps.
 
 ## [x] 2026-12-01-467 Encrypted data, follow-up to task 466: recovery key screen, the approving device, the locked Profil
 
@@ -9731,3 +9739,1908 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. This comp
 - [x] Clicking a link inside a page scrolls smoothly; with reduced motion it jumps.
 - [x] The compatibility page, both languages, desktop and phone, matches the mock-ups; the import list and its count come from `import-formats.js` (a test compares them).
 - [x] The Aide, Benthic Bureau and comparison lines show the same number.
+
+## [x] 2026-12-05-511 Public site: USB on the compatibility page, and the Aide questions in two columns
+
+Christian decided this on 5 December 2026. Work in `main`, in `site/`. This corrects task 510 (point 2) and task 509 (point 4, Aide). Mock-ups (canvas « Benthic — Site public »): `site-compatibles`, `site-m-compatibles`, `site-aide`.
+
+1. **Compatibility page, section `#ordinateurs`**: the sentence becomes « Benthic télécharge vos plongées depuis {n} modèles de {m} marques, en Bluetooth ou en USB. L’USB fonctionne seulement sous Android et dans l’app de bureau. » No mention of libdivecomputer on this page. English: “Benthic downloads your dives from {n} models of {m} brands, over Bluetooth or USB. USB works only on Android and in the desktop app.”
+2. **Aide, desktop**: the four question groups (Premiers pas, Votre carnet, Benthic Bureau, Benthic+) sit in a two-column grid that fills the content width: `grid-template-columns: repeat(2, minmax(0, 1fr))`, gap 48 px, top-aligned, in the page order (row 1: Premiers pas, Votre carnet; row 2: Benthic Bureau, Benthic+). The lists lose their 600 px limit (each column is about 616 px at 1440, about 70 characters per line). One column below 900 px wide, and on the phone (unchanged).
+3. Refresh the copies of these boards in `docs/mockups/`.
+
+**Check (tick in your report):**
+- [x] The compatibility sentence, both languages.
+- [x] Aide at 1440 and 1920 px: two columns that fill the width; at 800 px and on the phone, one column.
+
+Done in « Site: USB on the compatibility page, the Aide questions in two columns (task 511) ».
+
+## [x] 2026-12-05-512 Public site, Aide: two answers reworded
+
+Christian decided this on 5 December 2026. Work in `main`, in `site/` (the Aide answers, every language). Mock-ups (canvas « Benthic — Site public »): `site-aide`, `site-m-aide`.
+
+1. « Que deviennent mes données si j’arrête ? »: « Votre carnet reste sur vos appareils. Les données de Benthic+ restent accessibles en lecture seule pendant 30 jours ; exportez-les avant. » (« restent accessibles en lecture seule » replaces « passent en lecture seule »). English: “… Your Benthic+ data stays available read-only for 30 days; export it before then.”
+2. « Comment garder une copie de mon carnet ? »: « Exportez-le dans un fichier Benthic (.benthic) : tout le carnet, avec l’équipement, le profil et les réglages. Avec Benthic+, la sauvegarde est automatique. » (it advised the .ssrf file, which leaves out what Benthic keeps outside the logbook; the .benthic export is offered to everyone and Benthic imports it back as it is). English: “Export it to a Benthic file (.benthic): the whole logbook, with your equipment, profile and settings. With Benthic+, the backup is automatic.”
+3. Refresh the copies of these boards in `docs/mockups/`.
+
+**Check (tick in your report):**
+- [x] Both answers, both languages, desktop and phone.
+
+Done in « Site, Aide: the data and backup answers reworded, « Avec l’abonnement Benthic+ » (tasks 512, 513) ».
+
+## [x] 2026-12-05-513 Public site, Aide: « Avec l’abonnement Benthic+ » (corrects task 512)
+
+Christian decided this on 5 December 2026. Work in `main`, in `site/`. Mock-ups: `site-aide`, `site-m-aide` (canvas « Benthic — Site public »).
+
+1. « Comment garder une copie de mon carnet ? »: the last sentence becomes « Avec l’abonnement Benthic+, la sauvegarde est automatique. » (task 512 had « Avec Benthic+ »). English: “With a Benthic+ subscription, the backup is automatic.”
+
+**Check (tick in your report):**
+- [x] The sentence, both languages.
+
+Done in « Site, Aide: the data and backup answers reworded, « Avec l’abonnement Benthic+ » (tasks 512, 513) ».
+
+## [x] 2026-12-05-514 Public site, Aide: a question that leads to the comparison page
+
+Christian decided this on 5 December 2026. Work in `main`, in `site/` (the Aide questions, every language). Mock-ups: `site-aide`, `site-m-aide` (canvas « Benthic — Site public »).
+
+1. In the « Benthic+ » group, add a first question (before « Comment m’abonner ? »), with a non-breaking space before « ? »:
+   « Quelle offre choisir ? » / « Benthic est gratuit. Benthic Bureau, l’app de bureau, s’achète une fois. Benthic+ est un abonnement qui inclut aussi l’app de bureau. Comparer les offres. » The last words (« Comparer les offres ») link to the comparison page.
+   English: “Which plan should I choose?” / “Benthic is free. Benthic Bureau, the desktop app, is a one-time purchase. Benthic+ is a subscription that also includes the desktop app. Compare the plans.”
+2. Refresh the copies of these boards in `docs/mockups/`.
+
+**Check (tick in your report):**
+- [x] The question opens the Benthic+ group, both languages, and its link opens the comparison page.
+
+Done in « Site, Aide: « Quelle offre choisir ? » opens the Benthic+ questions and leads to the comparison (task 514) ».
+
+## [x] 2026-12-05-515 Download in progress: the text under the ring, and the time left
+
+Done in Download in progress: reading line, dives and time left, the hint pill naming the computer (task 515)
+
+Christian decided this on 5 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging. Mock-ups: « Téléchargement en cours » on the canvases Téléphone (`ios-telechargement-encours`, `android-telechargement-encours`), Tablette (`android-tablette-telechargement-encours-paysage`) and Bureau (`bureau-telechargement-encours`).
+
+**Why.** The text under the progress ring was badly organised: the count of dives in big type first, then « Lecture du … » and the hint run together on two grey lines.
+
+1. **New order, centred under the ring:**
+   - « Lecture du {product}… » (`download.progress.reading`, or `readingAll` / `readingNoName`), 22 px semibold: what is happening now;
+   - under it, 16 px secondary, tabular figures: « {n} plongées reçues » (`progress.received`; « Aucune plongée reçue pour l’instant » before the first), followed by « · environ {temps} restante » when point 2 allows;
+   - under it, 14 px below, a pale blue pill (`#E6EEF7`, text `#114477`, 32 px high, 16 px corners, 14 px semibold) with the Material Bluetooth icon (16 px) and the hint.
+2. **Time left.** Show it only when the estimated total time of the download is above **30 seconds**, and only once there is enough to estimate it (after the first dive received, or after 5 seconds of data). Round it: « moins d’une minute », « environ 1 min », « environ {n} min ». Update it at most every few seconds, so it does not jump. When the estimate is 30 s or less, the line shows only the count. English: “about 1 min left”, “less than a minute left”, “about {n} min left”.
+3. **The hint names the dive computer** (`download.keepNear`), so that « ordinateur » can't be read as a PC:
+   - phone « Gardez le téléphone près du {product} », iPhone « Gardez l’iPhone près du {product} », tablet « Gardez la tablette près du {product} », desktop « Gardez le {product} près de cet ordinateur »;
+   - with no product name, keep the current sentences;
+   - over USB (Android, desktop) there is no pill: nothing to keep near.
+   English: “Keep your phone/iPhone/tablet near the {product}”, “Keep the {product} near this computer”.
+
+**Check (tick in your report):**
+- [ ] The four devices match the mock-ups, both languages.
+- [ ] A short download (under 30 s) never shows a time; a long one shows it after the first dive, rounded, without jumping.
+- [ ] Over USB, no Bluetooth pill.
+
+## [x] 2026-12-05-516 iPhone and iPad: the blue section band, exactly as on Android
+
+Christian decided this on 5 December 2026: « des en-têtes bleus pour iPhone, exactement comme Android ». This reverses the « no band on the four sections » of the iOS look (19 November): Apple's guidelines allow a branded, coloured header, and the large title without a band left the iPhone without Benthic's identity. Work in `main`. Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas Téléphone): `ios-carnet`, `ios-sites`, `ios-stats-tableau`, `ios-outils`, next to their Android boards `android-carnet`, `android-sites`, `android-stats`, `android-outils`.
+
+1. **Carnet, Sites, Statistiques and Outils on iOS** (iPhone and iPad) use the same band header as Android (`SectionBand` / `BandBackdrop`): radial gradient, paper grain, faint profile, wave at the bottom, the title in white on the bar row (22/28, weight 500), the summary line in `#D4E2F2`, the account initial on a white disc (with the Benthic+ chip for subscribers), the white rounded search field (Carnet, Sites), the collapsing behaviour and the sticky headers of Android. The band starts under the status bar / Dynamic Island (safe area), whose icons are white over it.
+2. **What stays iOS**: the bar's actions as iOS text or symbols, in white (Carnet « + », Statistiques « Filtre »), the tab bar, the inset grouped lists, the back buttons and the gestures. No large black title on these four pages any more (the band's title replaces it).
+3. **Sites**: the band lies over the map with its wave cut out, as on Android (`android-sites`); the map's own iOS search field and the locate button move into the band's search field and the map controls; the fullscreen button sits under the band. The bottom panel's heading becomes « Liste des sites ».
+4. The other screens of these sections (selection, merged dives, shift time, a year of statistics, filtered result, world map) follow the same header as their Android version.
+5. The sync line of task 2026-11-23 (`SyncProfileLine`) now draws on the band's profile on iOS too, as on Android (the « edge » profile under the header goes away on iOS).
+6. Refresh the copies of these boards in `docs/mockups/`.
+
+**Check (tick in your report):**
+- [x] With the iOS look (`?theme=ios`) at 390 × 844, the four pages match the mock-ups; on scroll the band collapses as on Android.
+- [x] The status bar icons stay readable (white) over the band; the iPad shows the same header.
+
+Done in « iPhone: blue header band on Logbook, Sites, Statistics and Tools », « iPhone: Android's year titles in the logbook, full-width Sites search » and « iPhone and iPad: Sites list as a sheet, white status bar icons over the band, iPad sync line (task 516) ».
+
+## [x] 2026-12-06-517 Public site, Aide: light rays on the « Vous ne trouvez pas votre réponse ? » box
+
+Christian decided this on 5 December 2026. Work in `main`, in `site/`. Mock-ups: `site-aide`, `site-m-aide` (canvas « Benthic — Site public »).
+
+1. The dark blue contact box at the bottom of the Aide page (« Vous ne trouvez pas votre réponse ? », desktop and phone) gets the app's light rays (`app/src/components/FirstLaunchRays.svelte`): the same four wide white rays from a sun far beyond the top right corner, 2 px blur, fading out downwards (white at the top to nothing at 65 % of the height), drawn over the whole box (`position: absolute; inset: 0`, `aria-hidden="true"`, no pointer events), the box `position: relative; overflow: hidden`.
+2. Because the box is low, the rays are a little stronger than in the app: opacities 0.05, 0.045, 0.06, 0.05 (the app uses 3 to 4 %). The text and the e-mail button stay above them.
+3. Refresh the copies of these boards in `docs/mockups/`.
+
+**Check (tick in your report):**
+- [x] The rays show on the box, desktop and phone, and do not cover the text or the button.
+
+Done in « Site, Aide: the app’s light rays on the contact box (task 517) ».
+
+## [x] 2026-12-06-518 The Benthic+ feature list, everywhere (TODO #314)
+
+Christian decided this on 4 December 2026 on « Découvrir Benthic+ » (canvas Bureau, `bureau-decouvrir-btplus`), and approved carrying it everywhere on 6 December. Work in `main`. Interface work: open the mock-ups first and compare before merging. Mock-ups: canvas Téléphone `android-btplus-complet`, `ios-btplus-complet`, `android-btplus-offre`, `ios-btplus-offre`; canvas Tablette `android-tablette-btplus-complet-paysage`, `android-tablette-btplus-offre-paysage`; canvas Site public `site-comparer`, `site-m-comparer`. The iPad screens follow the tablet.
+
+1. **« Tout ce qui est inclus »** (every device, every language):
+   - remove « Profil public » (never implemented);
+   - « Validation d’une plongée par un compagnon » → « Signature par un buddy de plongée » / « Un buddy ou un moniteur signe votre plongée, vérifiable plus tard. »; the section « Avec vos compagnons » → « Avec vos buddies »;
+   - « Brevets » → « Brevets et documents » / « Vos cartes de certification et vos documents dans l’app, plutôt que dans votre portefeuille. »;
+   - « Profil du plongeur » (the emergency contact row) → « Fiche d’urgence » (same text);
+   - add, after « Sauvegardé »: « Informations chiffrées de bout en bout » / « Brevets, documents et fiche d’urgence chiffrés : personne d’autre ne peut les lire. » (lock icon, blue);
+   - add, after « Inventaire de l’équipement et entretiens » (whose text becomes « Vos bouteilles, ordinateurs et détendeurs à vous, pas seulement les types standards. »): « Kits d’équipement » / « Votre équipement regroupé par type de plongée, ajouté en un geste. » and « Sous-vêtement et autre équipement » / « Ce que vous portiez à chaque plongée, noté avec elle. » (orange icons, like the inventory).
+   Check each new sentence against what the app really does; if one is wrong, say so in your report instead of shipping it.
+2. **The Benthic+ offer**: the tile « Brevets » → « Brevets et documents » / « Vos cartes et documents, toujours sur vous. »
+3. **Public site, comparison table** (desktop and phone): same renames and removal; add the rows « Informations chiffrées de bout en bout » (after « Historique des versions et restauration »), « Kits d’équipement » and « Sous-vêtement et autre équipement » (after « Inventaire de l’équipement et entretiens »), each Benthic+ only; the striped rows restart after each group heading.
+4. English: “Signed by a dive buddy” / “A buddy or an instructor signs your dive, verifiable later.”, “With your buddies”, “Certifications and documents”, “Emergency card”, “End-to-end encrypted information”, “Equipment kits”, “Undergarment and other equipment”, and the sentences in the site's voice.
+5. Refresh the copies of these boards in `docs/mockups/`. Mark TODO #314 done.
+
+**Check (tick in your report):**
+- [ ] The list, the offer and the comparison table match the mock-ups, both languages; « Profil public » appears nowhere any more.
+
+Done in « Benthic+ feature list: new names and rows, trips, everywhere (tasks 518, 527) », with task 527, then « Benthic+ list: media and gas analyses shown, tablet offer fits, board blue (tasks 518, 527) ». Every row of the boards now shows: « Signature par un buddy de plongée » (the dive signatures of tasks 382 to 387), « Photos et vidéos » (media sync, task 2026-11-23-359, within the account's 10 GiB) and « Analyses de gaz » (Christian's decision of 7 December 2026: it means recording the gas mix of each dive, which the app does). On the tablets and the iPad the price and « S'abonner » share one sticky row (as in the footer of « Tout ce qui est inclus »), so that the button stays in view with « Voyages » added; the iPad list footer stacks in its narrow column. Not ticked: the tablet keeps older layout differences, and « Voyages » is on the tablet offer, the desktop « Et aussi » and the site table although their boards do not draw it (task 527), for Christian.
+
+## [x] 2026-12-06-519 The .benthic format: an open specification, linked from the site
+
+Christian decided this on 6 December 2026: the specification is for developers, in English, as a markdown file in this repository, linked from the public site. Work in `main`. Mock-ups: canvas Site public `site-compatibles`, `site-m-compatibles` (Exporter card, under « Fichier Benthic »), `site-aide`, `site-m-aide` (answer « Comment garder une copie de mon carnet ? »).
+
+1. **Write `docs/benthic-format.md`** (English, for developers), from the code, not from memory: `app/src/lib/full-export.js` and the import code that reads a `.benthic` file. Cover:
+   - what a `.benthic` file is (a ZIP with its own extension) and how to name it;
+   - the layout of the archive: `manifest.json`, `README.txt`, `logbook/logbook.ssrf`, `benthic/` (each JSON file), `benthic/gear-photos/`, `dive-media/`, and which ones are optional;
+   - every field of `manifest.json` (sizes, SHA-256) and how a reader should check them;
+   - `EXPORT_FORMAT`: what the version means, what changes bump it, and what the import does with an older, a newer or an unknown version;
+   - each JSON file in `benthic/`: its fields, types, units, identifiers and links between files; JSON Schemas if they can be written from the code without guessing;
+   - encoding (UTF-8, dates, units), and what the import does with missing or extra fields;
+   - privacy: the archive is not encrypted, and it holds the date of birth, the emergency contact, the blood group and the certification card photos in clear text.
+   If the code does something you can't explain, write it as it is and flag it in your report; don't invent behaviour.
+2. **Link it from the site**, as on the mock-ups: on Compatibilité, in the Exporter card under « Fichier Benthic », « Format ouvert : lire la spécification » / “Open format: read the specification”; in Aide, the answer « Comment garder une copie de mon carnet ? » ends with « Le format est ouvert : lire la spécification. » / “The format is open: read the specification.” Target: `https://github.com/remillc/benthic/blob/main/docs/benthic-format.md` (build it from `SOURCE` in `site/build.mjs`).
+3. **Add the URL to the archive's `README.txt`** (the `README` constant in `full-export.js`), one line: where to read the specification.
+4. Refresh the copies of these four boards in `docs/mockups/`.
+
+**Check (tick in your report):**
+- [x] `docs/benthic-format.md` matches the code; a file made by the current app follows it, checked on a real export.
+- [x] Both links work on the built site, both languages, desktop and phone.
+- [x] `README.txt` in a new export holds the URL.
+
+Done in « Document the .benthic format as an open specification and link it from the site (task 519) ».
+
+## [x] 2026-12-06-520 Another Benthic+ account on a device that already synced: choose whose data to keep
+
+Christian asked for this on 6 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging.
+
+**The situation.** The device has synced its account data (gear, profile, certifications, settings) with Benthic+ account A, and the diver now signs in to account B: a lent tablet, a shared device, or one person moving between accounts. Dives are not concerned. Today `AccountDifferentDialog` (« Un autre compte ») offers « Garder séparé », which only closes the dialog and leaves the sync stuck on A's data without saying so, and « Utiliser ce compte », which goes to the join step and can only merge the device's data into B. There is no way to simply take B's data.
+
+**Mock-ups.**
+- Canvas Téléphone, page Android: `compte-autre-android`, `compte-autre-nonenvoye-android`, `compte-autre-en-android`, `compte-autre-nonenvoye-en-android`, `compte-autre-inconnu-android` (A's address unknown), `compte-autre-pris-android` (snackbar), `compte-autre-choix-attente-android` (account sheet).
+- Canvas Téléphone, page iPhone: `compte-autre-ios`, `compte-autre-nonenvoye-ios`, `compte-autre-en-ios`, `compte-autre-nonenvoye-en-ios`, `compte-autre-pris-ios`, `compte-autre-choix-attente-ios`.
+- Canvas Tablette: `android-tablette-compte-autre-paysage`, `-nonenvoye-paysage`, `-en-paysage`, `-nonenvoye-en-paysage`, `-pris-paysage`, `android-tablette-compte-autre-choix-attente-paysage`; iPad: `tablette-compte-autre`, `-nonenvoye`, `-en`, `-nonenvoye-en`, `-pris`, `tablette-compte-autre-choix-attente`.
+- Canvas Bureau: `bureau-compte-autre`, `-nonenvoye`, `-en`, `-nonenvoye-en`, `-pris`, `bureau-compte-autre-choix-attente`.
+
+1. **Replace `AccountDifferentDialog`** with the new dialog « Données d’un autre compte » / “Data from another account”. Android, Android tablet and desktop: a Material 3 dialog with two action cards and « Fermer ». iPhone: an action sheet. iPad: an alert with stacked buttons. Texts exactly as on the mock-ups, both languages. B is named by its email address. A is named only if the app knows its address, otherwise « d’un autre compte » / « L’autre compte garde les siennes. » (`compte-autre-inconnu-android`).
+2. **Choice 1, « Prendre les données de B » (new, the default and primary action).** The device replaces its copy of the account data with B's: fetch B's account data, drop the device's local account data and its pending account writes, and record B in `meta/sync.json`. Nothing is written to account A on the server: A's data stays intact there. Dives are not touched. When it is done, the snackbar « Données de vous@exemple.com en place » (with B's address) / “you@example.com data now on this device”, through `showSnackbar`. Encrypted items (certifications, documents, emergency card) follow the usual unlock flow for B's key.
+3. **Choice 2, « Ajouter ces données à B ».** The current behaviour of « Utiliser ce compte »: go on to « Jumeler cet appareil » (`sync-premier-envoi-*`, `bureau-sync-premier-envoi`), unchanged.
+4. **The warning about unsent changes.** Show it only when the device has account changes not yet sent to A (made offline, for example). Give their count in items the diver understands: pieces, kits, services, profile fields or settings, not commits. `unsent()` counts commits and `snapshotPending()` lists paths; derive the item count from the pending paths. With the warning, each card says what happens to them: lost (choice 1) or sent to B (choice 2). On iOS « Prendre » becomes a destructive (red) button.
+5. **A's address.** The app does not know it today: `meta/sync.json` keeps only `accountKey` (from the repository URL). Store the signed-in email address there at each successful sync, so that a later dialog can name A. Devices synced before this change fall back to « un autre compte ».
+6. **No silent « later ».** « Garder séparé » disappears. Closing the dialog (« Fermer », back, tap outside) leaves the choice pending, and the sync line of the account sheet says so on every device: « Synchronisation en pause » / « Choisissez les données à garder sur cet appareil. » with a « Choisir » button that reopens the dialog (`*-choix-attente`). English: “Sync paused” / “Choose which data to keep on this device.” / “Choose”.
+7. Update `docs/account-sync.md` (the « First sync of a device that already has data » section and the `differentAccount` status), the i18n files (fr, fr-CA, en), and copy the new boards into `docs/mockups/`. Tests: choice 1 replaces the data and leaves A's server copy untouched; choice 2 reaches the join step; the warning appears only with pending changes and shows the right count; closing leaves the pending line.
+
+**Check (tick in your report):**
+- [ ] On a real device synced with A, signing in to B shows the dialog; « Prendre » shows B's gear and profile, and A's data is still there when you sign back in to A.
+- [ ] With changes made offline, the warning gives the right count; « Ajouter » sends them to B.
+- [ ] After « Fermer », the account sheet shows « Synchronisation en pause » and « Choisir » reopens the dialog.
+- [ ] The five devices match the mock-ups, both languages.
+
+Done in « Account: choose whose data to keep, and a new recovery key (tasks 520, 521) ». The dialog, the snackbar and the paused line match the mock-ups on the five devices in both languages (tests/visual/account-520.json); the real-device checks are left to Christian.
+
+## [x] 2026-12-06-521 A new recovery key when the old one is lost (TODO #322)
+
+Christian asked for this on 6 December 2026 (to-do #322) and approved the mock-ups the same day. Work in `main`. Interface work: open the mock-ups first and compare before merging. Mock-ups: canvas Téléphone `compte-android-cle`, `compte-android-cle-confirmer`, `compte-ios-cle`, `compte-ios-cle-confirmer`; canvas Tablette `android-tablette-compte-cle-paysage`, `android-tablette-compte-cle-confirmer-paysage`, `tablette-compte-cle`, `tablette-compte-cle-confirmer`; canvas Bureau `bureau-compte-cle`, `bureau-compte-cle-confirmer`.
+
+Today « Créer une clé de secours » is offered only when the account has none (`keys/recovery.json` absent). A recovery key cannot be read back: it is shown once and the server keeps only a sealed copy. An account that has one, but whose diver lost it, cannot make another.
+
+1. **« Gérer le compte », every device:** a new section « Clé de secours » between « Vos données » and « Supprimer le compte », with one row: key icon, « Créer une nouvelle clé de secours » / « Si vous avez perdu l’ancienne ». Show it only on a device that holds the account key; hide it while the encrypted data are locked. When the account has no recovery key yet, the row reads « Créer une clé de secours » / « Pour ouvrir vos informations chiffrées sans autre appareil. » and goes straight to the creation (no confirmation).
+2. **Confirmation** (only when a key exists): « Créer une nouvelle clé de secours ? » / « L’ancienne clé cessera de fonctionner. La nouvelle ne s’affiche qu’une fois : préparez de quoi la noter. », buttons « Annuler » and « Créer la clé ». Material 3 dialog on Android, tablet and desktop; an alert on iPhone and iPad.
+3. **« Créer la clé »:** make a new key, replace `keys/recovery.json` with the account key sealed under the new key, push, then show it with the existing `RecoveryKeyShow` (« Votre clé de secours », `sync-cle-afficher-*`). The old key must no longer open anything once the new file is pushed. If the push fails, keep the old file, show nothing, and say so in a snackbar; never show a key that the server does not hold.
+4. English: “Recovery key”, “Create a new recovery key” / “If you lost the old one”, “Create a recovery key” / “To open your encrypted information without another device.”, “Create a new recovery key?” / “The old key will stop working. The new one is shown only once: have something ready to write it down.”, “Cancel”, “Create the key”.
+5. Update `docs/account-sync.md` (recovery key section), the i18n files (fr, fr-CA, en), copy the boards into `docs/mockups/`, and mark TODO #322 done. Tests: the row shows only with the account key; the new key opens the data and the old one is refused; a failed push leaves the old key working.
+
+**Check (tick in your report):**
+- [ ] On a real device: create a new key, then on another device « Saisir ma clé de secours » accepts the new key and refuses the old one.
+- [ ] The five devices match the mock-ups.
+
+Done in « Account: choose whose data to keep, and a new recovery key (tasks 520, 521) ». The section and the confirmation match the mock-ups on the five devices (tests/visual/account-521.json); the real-device check is left to Christian.
+
+## [x] 2026-12-06-522 benthic-server: send variants of the sign-in code e-mail, to find what Gmail recognises
+
+Christian asked for this on 6 December 2026. The work is in the private repository **benthic-server** (`api/src/code-mail.js`, `scripts/`), committed there; tick this task here.
+
+**Why.** Gmail's « Copy code » button (Android and iOS apps only, not the web) does not appear on our sign-in code e-mail, in French or in English, although SPF, DKIM and DMARC pass and the e-mail already follows the known advice (`docs/dev-stack.md`, « The sign-in code e-mail »). Google publishes no rule for the button, so we test variants and keep the one that works. Brevo also adds a `List-Unsubscribe` header to every e-mail (removable only on its Enterprise plan); it cannot be tested here.
+
+1. **`scripts/code-mail-variants.mjs`**: sends four variants of the sign-in code e-mail to one address given on the command line (`--to`, a single address; `--lang fr|en`, default fr), through the configured SMTP transport (`SMTP_*`, `MAIL_FROM`, the same as the API, so through Brevo when it is configured), each with a different random 6-digit code, a few seconds apart, oldest first:
+   - **A**: the current e-mail, unchanged (reference);
+   - **B**: as A, with one sentence at the top of the body, in the HTML and the plain text: « Votre code Benthic est 469650. » / “Your Benthic code is 469650.” (the code inside the sentence, as text), the big code box kept below it;
+   - **C**: as B, with a subject without digits: « Votre code de connexion Benthic » / “Your Benthic sign-in code”;
+   - **D**: as B, plain text only (no HTML part, no logo).
+   Each subject also ends with « · A », « · B », « · C », « · D » so Christian can tell them apart. Variant code lives in the script (or behind a parameter of `codeMail` used only by the script); the e-mail the API sends does not change in this task.
+2. Document the script in `docs/dev-stack.md`, under « The sign-in code e-mail », in two lines.
+3. Run it once against the configured transport if credentials are available and say in your report which address you used; otherwise say how Christian runs it.
+
+Done in « Add script sending four variants of the sign-in code e-mail » (benthic-server). Not yet run: .env has no SMTP transport; Christian runs `docker compose exec api node scripts/code-mail-variants.mjs --to <Christian's Gmail address> --lang fr` (then `--lang en`) on the production host.
+
+**Check (tick in your report):**
+- [ ] `node scripts/code-mail-variants.mjs --to <address>` sends four e-mails A to D, each with its own code; the API's e-mail is unchanged (`node scripts/code-mail-test.mjs` passes).
+
+## [x] 2026-12-06-523 « Voyages » in the profile: trips with a cover, places, souvenirs and documents (TODO #324, idea #71)
+
+Christian decided this on 6 December 2026; the decisions are in `docs/TODOS.md` under #324. Work in `main`. Interface work: open the mock-ups first and compare before merging. Benthic+ data (like the equipment).
+
+**Mock-ups.**
+- Canvas Téléphone, page Android: `profil-voyages-ligne-android` (the « Voyages » row after « Entretien »), `profil-voyages-android` (the list), `profil-voyage-android` (a trip), `profil-voyage-menu-android` (its ⋮ menu), `profil-voyage-modifier-android` (editing).
+- Canvas Téléphone, page iPhone: `ios-profil-voyages-ligne`, `ios-profil-voyages`, `ios-profil-voyage`, `ios-profil-voyage-modifier` (a sheet with grouped rows).
+- Canvas Tablette: `android-tablette-profil-voyages-paysage`, `android-tablette-profil-voyage-paysage`, `android-tablette-profil-voyage-modifier-paysage`; iPad: `tablette-profil-voyages`, `tablette-profil-voyage`, `tablette-profil-voyage-modifier`.
+- Canvas Bureau: `bureau-profil-voyages`, `bureau-profil-voyage`, `bureau-profil-voyage-modifier`.
+
+1. **One screen per trip.** The trip screen of the profile replaces today's `Trip.svelte` (`voyage-android`), opened from the Logbook too. Everything that screen does stays: edit the place and the notes, remove a dive from the trip or split it there, add dives, merge with another trip, ungroup.
+2. **Profile row and list.** « Voyages » after « Entretien » in « Ce que vous gardez ici », with « N voyages · dernier : <lieu> ». The list groups trips by year (newest first), as cards with the cover, place, region and country, dates and number of dives; a trip with no cover shows as a compact row (« Lieu à préciser » in italics when it has no place). Under the list: « Un voyage se crée dans le Carnet, en regroupant des plongées. » (no « new trip » here for now).
+3. **The trip.** From top to bottom, as on the mock-ups: the cover with the trip type, the place, region, country and dates; the figures (dives, time under water, deepest); the map of the sites linked in dive order (offline map, as the other maps); photos (the trip's own, then those of its dives, « +N »); Souvenirs (wildlife, favourite dive, rating and « J’y retournerais », trip companions); Organisation (dive centre or boat, accommodation, arrival and departure, time zone); Sur place (certifications earned, rented gear, documents as file thumbnails: a page with a folded corner, its type and its name); Sécurité sur place (local emergency number, hyperbaric chamber, the insurance's emergency line, with the line « Pendant le voyage, ces numéros s’ajoutent à la fiche d’urgence. »); Notes; Plongées (three, then « Voir les N plongées »). A row without a value is not shown. Android: the floating toolbar Modifier, +, ⋮; the ⋮ menu holds « Changer la photo de couverture », « Partager le voyage », then « Fusionner avec un autre voyage » and « Défaire le voyage ». iPhone and iPad: « Modifier » and a ⋯ menu with the same items plus « Ajouter des plongées ».
+4. **Editing.** Every field of the mock-ups. « Lieu » and « Notes » are Subsurface's (written to the logbook as today, with the helper « Aussi dans le carnet Subsurface. »); everything else is Benthic's. Pays is a list of countries; Type de voyage: Croisière, Séjour en centre de plongée, Plongée du bord, Expédition; Fuseau horaire: a time-zone picker. Documents and photos are added from the device (same storage, limits and sync as the documents of « Brevets et documents » and the dive photos).
+5. **Storage and key (decided).** One file per trip in the `benthic` branch, `trips/<id>.json`: its own Benthic id, the list of the Benthic ids of its dives, and the Benthic fields. The logbook is not changed. The Subsurface trip is the one that holds those dives. Split: the file follows the part with the most listed dives (tie: the older part); merge: the older trip keeps its file and the other's photos, wildlife, companions and documents are combined into it automatically; the list follows dives added or removed (in Benthic or in Subsurface) at the next sync, as the dive-id move does; a file whose trip no longer exists is cleaned up like the equipment file of a deleted dive. In the `.benthic` export, not in the `.ssrf`. Document it in `docs/account-sync.md`.
+6. **Time zone.** When a trip has a time zone and its dives' times look shifted from it (the dive computer kept home time), offer « Décaler la date et l’heure » for all the trip's dives at once (the existing shift, one undoable step).
+7. **Emergency card.** During the trip's dates (arrival to departure, else first to last dive), the trip's local emergency number, hyperbaric chamber and insurance line show on the emergency card, under a heading with the trip's place.
+8. Update `docs/ui-specification.md` (« Trip »), the i18n files (fr, fr-CA, en), copy the boards into `docs/mockups/`, mark TODO #324 and idea #71 done. Not in this task: future trips (a trip with no dive yet) and the trip summary to share beyond the system share sheet.
+
+**Check (tick in your report):**
+- [ ] A trip edited on one device (cover, country, wildlife, a document) shows on another device of the account.
+- [ ] Splitting and merging trips keep the Benthic data as described; adding a dive to the trip in Subsurface desktop keeps the trip's data after sync.
+- [x] Place and notes still reach the logbook; an `.ssrf` export is unchanged.
+- [ ] The five devices match the mock-ups.
+
+Done in « Trips: Benthic trip files that follow their Subsurface trip, synced and in the .benthic export » and « Trips: « Voyages » in the profile, the new trip screen and its edit screen ». Not ticked: two devices and Subsurface desktop were not tried (the rules are covered by `tests/app/trips.test.mjs`, `trip-store.test.mjs` and `account-orphans.test.mjs` on fake remotes); the five devices are compared in `tests/visual/trips-523.json`, with differences from the mock-ups left for Christian to accept (listed in the report).
+
+## [x] 2026-12-06-524 Correction to task 523: the « Centre de plongée » row of a trip has no chevron
+
+Christian decided this on 6 December 2026, after task 523 was sent. In the trip screen (task 523, point 3, « Organisation »), the « Centre de plongée » row shows the name only: no chevron, and touching it does nothing. The mock-ups are updated on every device (`profil-voyage-android`, `profil-voyage-menu-android`, `ios-profil-voyage`, `android-tablette-profil-voyage-paysage`, `tablette-profil-voyage`, `bureau-profil-voyage` and the editing boards behind them). If you already built task 523 with a chevron or a tap action on that row, remove it. The centre's contact details (call, website, map) are for after launch: TODO #325, not part of this task.
+
+**Check (tick in your report):**
+- [x] The « Centre de plongée » row has no chevron and no tap action on the five devices.
+
+Done in « Trips: « Voyages » in the profile, the new trip screen and its edit screen » (a plain row; `tests/app/trip-screens.test.mjs`).
+
+## [x] 2026-12-06-525 Correction to task 523: space between the trip's title text and the bottom edge of its cover (Android phone)
+
+Christian asked for this on 6 December 2026, after task 523 was sent. On the Android phone trip screen, the text on the cover (type, place, « Quintana Roo, Mexique · du 12 au 19 mars 2026 ») must not touch the bottom edge of the cover photo: leave about 20 px between the last line and the edge. The mock-ups `profil-voyage-android` and `profil-voyage-menu-android` (canvas Téléphone) now show a cover 300 px tall with the text about 22 px from its bottom edge, and the figures card 20 px below the cover. The other devices already have this space (18 px): keep it there. If you already built task 523, adjust the Android phone screen to match.
+
+**Check (tick in your report):**
+- [x] On the Android phone, the cover text keeps about 20 px from the cover's bottom edge, also with a long place or region on a narrow screen.
+
+Done in « Trips: « Voyages » in the profile, the new trip screen and its edit screen » (cover 300 px, text padding 22 px, figures 20 px below; a long place wraps upwards; `tests/app/trip-screens.test.mjs`).
+
+## [x] 2026-12-06-526 benthic-server: send the sign-in code e-mail variants through Postmark, to test without Brevo's List-Unsubscribe
+
+Christian decided this on 6 December 2026, after testing task 522. He received the eight variants (A–D, fr and en) through Brevo, and Gmail's « Copier le code » button did not appear on any of them. All eight carried Brevo's `List-Unsubscribe` header, so Gmail showed « Se désabonner ». That header is the likely reason, and it is a risk in itself: a diver who unsubscribes stops receiving sign-in codes. We now test the same variants through Postmark, on its transactional stream, which does not add that header. Work in the private repository **benthic-server**, committed there; tick this task here.
+
+1. Let `scripts/code-mail-variants.mjs` choose its transport with `--via brevo|postmark` (default `brevo`, as today). `postmark` sends through Postmark's SMTP server, `smtp.postmarkapp.com`, using the server token of a new `POSTMARK_SERVER_TOKEN` variable, on the default transactional stream (`outbound`). The From address stays `MAIL_FROM`.
+2. Leave out any `List-Unsubscribe` header, and check in your report that Postmark adds none, by reading the raw headers of one sent e-mail.
+3. The API's e-mail and its transport do not change in this task. Brevo stays the API's transport.
+4. Document `--via` and `POSTMARK_SERVER_TOKEN` in `docs/dev-stack.md`, under « The sign-in code e-mail », and add the variable, empty, to `.env.example`.
+5. Do not put the token in git. Christian adds it himself to `/srv/benthic/.env.production`.
+
+In your report, give the command Christian runs on the production host, for French and for English. Postmark only sends to outside addresses once his account is approved, so a refusal before then (error 412) is expected.
+
+**Check (tick in your report):**
+- [x] `--via postmark` sends four variants A–D, with no `List-Unsubscribe` header. (6 Dec. 2026: sent from production; to gmail.com refused while the account is pending approval (error 412, as expected), then sent to christian@benthicdivelog.app, forwarded to Gmail by Cloudflare: Postmark status « Sent » for all 8, no « Se désabonner » in Gmail. Result: « Copier le code » shows on none of the eight either, so List-Unsubscribe alone does not explain it; to retry straight to gmail.com once Postmark approves the account, a forwarded e-mail may be treated differently.)
+- [x] Without `--via`, the script still sends through Brevo (default unchanged), and `node scripts/code-mail-test.mjs` passes.
+
+Done in « Add --via postmark and --app-dir to the code e-mail variants script » (benthic-server).
+
+## [x] 2026-12-06-527 Correction to task 518: « Voyages » in the Benthic+ feature list
+
+Christian decided this on 6 December 2026: the trips of task 523 are a selling point of Benthic+. Add them to the feature list of task 518 (TODO #314), wherever that list shows. If task 518 is already done, add the row now; if not, include it in that work.
+
+**Mock-ups (canvas Téléphone):** `android-btplus-offre`, `android-btplus-complet` (page Pour commencer), `ios-btplus-offre`, `ios-btplus-complet` (page iPhone).
+
+1. **The offer** (« L’offre Benthic+ »): a full-width card « Voyages » after « Rappels d’entretien », text « Photos, souvenirs et documents de chaque voyage. », blue-green background `#DDEEF0`, folded-map icon in `#0F5F6B` on a white square, like the « Rappels d’entretien » card.
+2. **The full list** (« Tout ce qui est inclus »), section « Votre profil de plongeur »: a row « Voyages » after « Fiche d’urgence », text « Chaque voyage avec sa couverture, ses souvenirs, ses documents et ses numéros d’urgence sur place. », the same icon on a `#DDEEF0` square.
+3. Same rows on the tablets and the desktop, wherever the list of task 518 appears (the public site's comparison page included, if task 518 covers it). English: “Trips”, “Photos, memories and documents for each trip.”, “Each trip with its cover, memories, documents and local emergency numbers.” Add the strings to the i18n files (fr, fr-CA, en).
+4. Voyages is a Benthic+ feature: in the free version, the « Voyages » row of the profile follows the same rule as the other Benthic+ rows of « Ce que vous gardez ici » (Équipement, Entretien).
+
+**Check (tick in your report):**
+- [ ] The offer and the full list show « Voyages » on Android and iPhone, as on the mock-ups, in both languages.
+- [ ] The other places that show the list (tablets, desktop, site if covered) have it too.
+
+Done in « Benthic+ feature list: new names and rows, trips, everywhere (tasks 518, 527) ». Point 4: the profile's « Voyages » row already follows the rule of « Équipement » (shown on every edition, no Benthic+ gate on those rows); nothing changed. Checks left for Christian: the offer and the list match `android-btplus-*` and `ios-btplus-*` (tests/visual/benthic-plus-518.json); the tablet, desktop and site boards do not draw « Voyages » yet.
+
+## [x] 2026-12-06-528 Error reports: no more dialog, sent on their own with the diver's consent, richer metadata (task #102 follow-up)
+
+Christian decided this on 6 December 2026. The « Une erreur s’est produite » / « L’app s’est arrêtée » dialog (`ErrorReportHost.svelte`, i18n `errorReport.*`) gives the diver nothing. Remove it: with the diver's consent, the app sends each report to `POST /v1/error-reports` by itself, with no screen. Without consent, nothing is sent and nothing is kept. The server side is task 529.
+
+**Mock-ups (canvas Téléphone):** `android-premier-lancement-production`, `ios-premier-lancement-production` (page Pour commencer), `btplus-conditions-android` (page Pour commencer), `reglages-avance-android` (page Android), `ios-reglages-avance` (page iPhone).
+
+1. **Consent, off by default.** Quebec's Law 25 (art. 9.1) wants the most private setting by default: the choice starts unchecked everywhere and is never checked for the diver. One setting per device, `errorReports.consent` (`true`/`false`, unset = false), in the app's own settings, not synced.
+   - **First launch** (production edition), under « Découvrir Benthic+ »: the checkbox « Envoyer les rapports d’erreurs », helper « Un rapport part tout seul quand l’app plante. Jamais vos plongées, vos sites ni votre nom. » It is saved whichever path the diver takes next.
+   - **Benthic+ conditions** at first start: the checkbox « Envoyer les rapports d’erreurs », helper « Quand l’app plante, un rapport part tout seul vers Benthic pour nous aider à corriger l’erreur. Jamais vos plongées, vos sites ni votre nom. Vous pourrez changer d’avis dans les Réglages. » It shows the current value (what the diver chose at first launch); « J’accepte les conditions » works checked or not.
+   - **Réglages › Avancé**: a « Confidentialité » heading with the switch « Envoyer les rapports d’erreurs » and the same helper as the conditions minus the last sentence; « Réinitialiser tous les réglages » moves under a « Réglages de cet appareil » heading (Android) and stays as it is on iOS. Turning it off deletes the reports waiting to be sent. Tablets and desktop: the same row in their Avancé settings.
+2. **Sending.** On an error or a crash (the same three kinds as today: `js`, `core`, `native`), build the report as today (`error-report.js`, `scrub()` stays the last net) and send it in the background. Offline or refused by the server: keep it (at most `MAX_PENDING`, oldest dropped) and retry at the next start or when the network comes back. A native crash is written at crash time and sent at the next start, as today. Never more than one identical report (same kind, message and top of stack) every 10 minutes per device. Remove the dialog, its strings, and the « later »/« decline » state.
+3. **New fields in a report** (add them to the `ErrorReport` typedef and to `docs/architecture.md` section 11.9):
+   - `buildCommit` (short git commit of the build) and `coreVersion`;
+   - `locale` and `utcOffset` (minutes);
+   - `memoryFree` and `memoryTotal` (bytes, when the platform gives them), `storageFree` (bytes);
+   - `sessionSeconds` (since the app was opened);
+   - `plan`: `free` or `plus` (never the account);
+   - `diveCount` (number of dives in the open logbook, a number only);
+   - `diveComputer`: model and firmware of the computer in use, only for errors of the download path;
+   - `installId`: a random id made once per installation, kept on the device, never tied to the account, reset when the app is reinstalled or when the diver turns consent off then on again;
+   - `crashesLast30Days` on that installation.
+   Still never a dive, a site, a name, an address, an e-mail, an account id, a position or a token.
+4. Update `docs/ui-specification.md` (first launch, conditions, Réglages › Avancé), the privacy policy text if the repo holds it (what is sent, why, how to stop), the i18n files (fr, fr-CA, en: “Send error reports”, “When the app crashes, a report goes to Benthic on its own to help us fix the error. Never your dives, your sites or your name.”, “You can change your mind in Settings.”, “Privacy”, “Settings on this device”), and copy the boards into `docs/mockups/`.
+
+**Check (tick in your report):**
+- [ ] A fresh install sends nothing until the diver checks the box or turns the switch on; the box is unchecked on first launch and in the conditions.
+- [ ] With consent, a forced `js` error, a `core` failure and a native crash each reach the server with no screen shown, with the new fields; offline, they arrive after the network returns.
+- [ ] Turning the switch off deletes the waiting reports; turning it on again gives a new `installId`.
+- [ ] `scrub()` tests still pass and a report holds none of the forbidden data.
+
+Done in « Error reports: sent on their own with the diver's consent, no dialog, richer metadata (task 528) » (consent `bc.errorReports.consent`, off by default: first launch, Benthic+ conditions, Réglages › Avancé on every device; queue, retry at start and on `online`, one identical report per 10 min; the 13 fields of task 529 through `contextFields`, the plugin method `reportDeviceInfo` in Kotlin, Swift and the desktop; to-do #334 fixed in `desktop/crash-reports.cjs`; `tests/app/error-report.test.mjs`, `tests/desktop/crash-reports.test.mjs`, `tests/visual/error-reports-528.json`). Not checked on a device or against the server of task 529: the native crash and the offline-then-online path were not run on a phone.
+
+## [x] 2026-12-06-529 benthic-server: richer error reports, grouped in the console (follow-up to task 528)
+
+Christian decided this on 6 December 2026. With task 528, the apps send error reports on their own, with the diver's consent, and with more fields. Work in the private repository **benthic-server**, committed there; tick this task here.
+
+**Mock-ups (canvas « Benthic — Site web · Administration », page Web):** `admin-erreurs` and `admin-erreurs-detail`. Adapt the tablet and phone boards (`tab-admin-erreurs*`, `tel-admin-erreurs*`) the same way; they are not redrawn.
+
+1. **`POST /v1/error-reports`**: accept and store the new optional fields of task 528 (`buildCommit`, `coreVersion`, `locale`, `utcOffset`, `memoryFree`, `memoryTotal`, `storageFree`, `sessionSeconds`, `plan` `free|plus`, `diveCount`, `diveComputer`, `installId`, `crashesLast30Days`), each validated and length-capped; refuse unknown fields as today. Keep the size limit, and add a per-`installId` and per-network-address rate limit (for example 30 reports an hour), since nobody taps « Envoyer » anymore. The comment above the route (« sends a report only after the user taps Send ») changes.
+2. **Grouping.** A fingerprint per report: kind + message with numbers and ids replaced + the first frames of the stack. Store it (`error_reports.fingerprint`, indexed).
+3. **Console « Rapports d’erreurs »** (`docs/console.md`): one row per fingerprint, most recent first; title « N reçus ces 7 derniers jours · M erreurs »; a new « Rapports » column, « 14 · 9 appareils » (reports and distinct `installId`s; just « 1 » for one). A row opens the latest report of the group in the side sheet. The sheet shows, after Version (now « 0.3.0 beta · a8af43c ») and Plateforme, Appareil, Page: Cœur, Édition (Gratuit / Benthic+), Langue et fuseau, Session, Mémoire libre, Espace libre, Carnet (« N plongées »), Ordinateur de plongée (only when sent), Installation (monospace), « Plantages de cette installation » (« 3 en 30 jours »); a field the report does not have is not shown. Above the call stack, a red band « Même erreur : N rapports sur M appareils, depuis la version X. Le premier le … » with « Voir les N », which lists every report of that group. Archiving archives the whole group; a new report with an archived fingerprint brings the group back.
+4. Purge (180 days) unchanged. Update `docs/console.md`, `docs/production.md` if needed, and the tests (`scripts/`).
+
+**Check (tick in your report):**
+- [x] Reports with the new fields are stored; a report with an unknown field or too many from one installation is refused.
+- [x] Identical errors from several installations show as one row with the right counts; « Voir les N » lists them.
+- [ ] The sheet matches `admin-erreurs-detail`; old reports without the new fields still open.
+
+Done in « Error reports: task 528 fields, fingerprint and per-installation limit; grouped in the console » (benthic-server, branch `feature/error-reports-grouped-529`, not merged). Not ticked: old reports open (tested), but the sheet keeps small differences from the mock-up for Christian to accept (screenshots side by side in `docs/console-shots/529-erreurs/compare` of benthic-server). `utcOffset` is read as minutes east of UTC (UTC−5 = -300) and `diveComputer` as `{ model, firmware }` (a text is taken as the model): task 528 should send them so. Unknown fields are now refused (400), unlike `docs/architecture.md` 11.9 (« ignored »), which task 528 updates.
+
+## [x] 2026-12-07-530 Correction to task 523: full editing screen on large screens, thumbs-up for « J’y retournerais »
+
+Christian decided this on 7 December 2026, after task 523 was sent. If task 523 is already built, change it; if not, build it this way.
+
+**Mock-ups.** Canvas Téléphone: `profil-voyage-android`, `profil-voyage-menu-android`, `profil-voyage-modifier-android`, `ios-profil-voyage`, `ios-profil-voyage-modifier`. Canvas Tablette: `android-tablette-profil-voyage-paysage`, `android-tablette-profil-voyage-modifier-paysage`, `tablette-profil-voyage`, `tablette-profil-voyage-modifier`. Canvas Bureau: `bureau-profil-voyage`, `bureau-profil-voyage-modifier`.
+
+1. **Editing on Android tablet, iPad and desktop is a screen, not a dialog or a form sheet.** « Modifier le voyage » replaces the trip in the detail pane (the profile list stays on the left). Top: × (iPad: « Annuler »), the title « Modifier le voyage », « Enregistrer » (iPad: « OK »). Below, two columns: left, the cover and « Changer la photo de couverture », Lieu, Photos du voyage, Organisation; right, Souvenirs, Sur place, Sécurité sur place, Notes. Every field of the phone editing screen is there (the desktop and tablet dialogs showed only part of them). Leaving with unsaved changes asks as the other editing screens do.
+2. **« J’y retournerais » in the trip screen**: a thumbs-up icon before the words, in the same green `#1D6B63`.
+3. **« J’y retournerais » in editing**: a toggle button with the thumbs-up instead of the switch, `aria-pressed`. Android and desktop: a tonal pill (background `#DDF0EE`, icon and text `#1D6B63`, 40 px high) with the icon and « J’y retournerais »; off, the same pill outlined in `#75787C` with the text in `#4B4A47`. iPhone and iPad: the row keeps its label and a 36 px round button with the thumb replaces the switch, filled `#DDF0EE` when on, empty when off.
+4. Update `docs/ui-specification.md` (« Trip ») and copy the boards into `docs/mockups/`.
+
+**Check (tick in your report):**
+- [x] On Android tablet, iPad and desktop, « Modifier » opens a full screen in the detail pane with every field, in two columns.
+- [x] « J’y retournerais » shows the thumb in the trip screen, and is a toggle button with the thumb in editing, on the five devices, read out as a pressed or not pressed button.
+
+Done in « Trips: the editing screen in the detail pane on large screens, a thumb up for « J’y retournerais » » (the boards copied from the live canvases; `tests/app/trip-screens.test.mjs`; the wide boards of `tests/visual/trips-523.json` now tell the app it is in landscape). Checked side by side with the boards in the browser harness on the five layouts (Android phone, iPhone, Android tablet, iPad, desktop), not on real devices nor with a screen reader (the buttons carry `aria-pressed`); the differences from the mock-ups left for Christian are in the report.
+
+Follow-up (Christian's decisions of 7 December 2026 on those differences), done in « Trips: the editing screen follows its boards (stars, dates, contact hint, iOS bar and chips), the iPad profile list »: stars 36 px apart, dates as 2026-03-11 without icon, the contact hint inside the field with « courriel », the flat iOS bar, iOS chips without × (a tap offers « Retirer »), the iOS profile list on iPad, the profile title and the pane bar at the boards' height. Kept: the iOS off state with its grey outline, the off and dark colours. Not run, at Christian's request: no unit, e2e or visual run for this follow-up.
+
+## [x] 2026-12-07-531 benthic-server: the console's new logo, a shield in Benthic blue
+
+Christian decided this on 7 December 2026: the console's logo looked too much like Benthic's. Its new logo is a shield in the same blue (gradient `#1F5C99` to `#0C3866`) with the white wave. The shape tells the console apart from the app's disc. Work in the private repository **benthic-server**, committed there; tick this task here.
+
+**Mock-ups.** Canvas Téléphone, page « Thème et couleurs »: `logo-console-admin` (every size, light and dark, the browser tab, the installed app). Canvas « Benthic — Site web · Administration »: `admin-connexion`, `admin-mot-de-passe-oublie`, the tablet boards (`tab-admin-*`, logo in the top bar) and the phone boards (`tel-admin-connexion`, `tel-admin-mot-de-passe-oublie`, `tel-admin-signalements-tiroir`); `admin-icone` marks « C · Écusson » as the choice.
+
+1. **Shapes (24 × 24 grid).** Shield: `M12 1.2l9.2 3.4v6.6c0 5.7-3.9 10-9.2 11.6-5.3-1.6-9.2-5.9-9.2-11.6V4.6z`, filled with the gradient (`gradientUnits="userSpaceOnUse"`, from y 1 to y 23). Wave: `M6 11.8q3-2.6 6 0t6 0`, white, round caps, stroke 2.2 (2.6 at 32 px and below). Shadow wave (large sizes only, as today): `M6 12.9q3-2.6 6 0t6 0`, `#072A4D` at 35 %.
+2. **Files in `console/public/`:** `logo.svg` (with the shadow wave), `favicon.svg` (no shadow wave, stroke 2.6), `icon-192.png` and `icon-512.png` (the shield on a transparent background), `icon-maskable-192.png`, `icon-maskable-512.png` and `apple-touch-icon.png` (a white shield with a `#114477` wave, about 56 % of the width, centred on the blue gradient filling the square, so the system's circle or rounded-square crop never looks like Benthic's icon). Make the PNGs from the SVGs with a script kept in the repository.
+3. Every place the console draws the logo inline (sign-in card, forgotten password, top bar on tablet, drawer on phone) uses the shield. The manifest name stays « Benthic+ Admin ».
+4. Update `docs/console.md` (the logo), and the comment at the top of `logo.svg` and `favicon.svg`.
+
+**Check (tick in your report):**
+- [x] The tab, the sign-in card, the tablet top bar and the phone drawer show the shield; the favicon reads at 16 px.
+- [ ] Installed on Android, iPhone and desktop, the console's icon is the white shield on blue, unlike Benthic's.
+
+Done in « Admin console: a shield in Benthic blue as the logo (task 531) » (benthic-server, branch `feature/console-shield-logo-531`, not merged). The PNGs are drawn from the SVGs by `scripts/console-icons.mjs`; `scripts/console-icons-test.mjs` checks the files, the manifest and the inline logos. Screenshots side by side with the boards in `docs/console-shots/531-logo/compare` of benthic-server. The drawer's brand and the tablet band's names now follow the mock-ups' spacing too. Second box not ticked: installing on Android, iPhone and desktop can only be checked by Christian after deployment; as on the board `logo-console-admin`, the desktop install uses the plain icon (the shield on a transparent background), Android and iPhone the white shield on blue.
+
+## [x] 2026-12-07-532 benthic-server: « Accorder un accès », the choices as selectable lists
+
+Christian decided this on 7 December 2026. In the console's « Accorder un accès » dialog (Comptes), the « Droit » and « Raison » radio buttons become selectable lists. Work in the private repository **benthic-server**, committed there; tick this task here.
+
+**Mock-ups** (canvas « Benthic — Site web · Administration »): `admin-comptes-accorder`, `tab-admin-comptes-accorder`, `tel-admin-comptes-accorder`.
+
+1. Each group is a list in a white frame (border `#E3E1DC`, corners 16 px), rows 48 px high, separated by 1 px `#ECEAE4`. One row per choice; the whole row is the touch target.
+2. The chosen row: background `#D4E2F2`, text `#114477` in semibold, a check mark (20 px, `#114477`) at the left before the text. Other rows: no check, the same 20 px space kept so the texts line up.
+3. Still one choice per group: `role="radiogroup"` with `role="radio"` rows and `aria-checked`, arrow keys move the choice, as a radio group.
+4. « Autre » keeps its text field under the list (12 px above it). Nothing else changes in the dialog.
+
+**Check (tick in your report):**
+- [x] On desktop, tablet and phone, the two groups look like the mock-ups, and the keyboard and a screen reader handle them as radio groups.
+
+Done in benthic-server, branch `feature/console-grant-lists-532` (commits 3c9ae94 and 21a97f1, not merged): `components/SelectList.svelte` replaces the connected button group; the « Droit » rows carry what each right covers, as the boards draw them; `node scripts/console-responsive-test.mjs --task 532` checks the measures, the click on the whole row, the arrow keys, Home, End and the roles at 390, 834 and 1440 px; screenshots beside the boards in `docs/console-shots/532-accorder/compare/`. Decided by Christian on 7 December 2026: on a phone this dialog follows its board `tel-admin-comptes-accorder`, a centred basic dialog (16 px from the sides, 28 px corners, « Annuler » and « Accorder » at the bottom), no longer full-screen; it also takes the boards' shadow (`0 8px 24px rgba(0,0,0,0.18)`) at every width. The other dialogs stay full-screen on a phone.
+
+## [x] 2026-12-07-533 Benthic+ on the tablet: « Déjà abonné ? » under « S’abonner », the full list scrolls with the offer's subscription block
+
+Christian decided this on 7 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas Tablette, page Pour commencer): `android-tablette-btplus-offre-paysage`, `android-tablette-btplus-complet-paysage` (copied into `docs/mockups/`). The iPad screens follow the tablet. Phones do not change.
+
+1. **Offer (landscape tablet).** « Déjà abonné ? Se connecter » leaves the top right corner and sits right under « S’abonner », centred, 44 px high. « Continuer sans abonnement » follows, 44 px high, then « Aucun compte n’est créé. ». The column is tightened so everything fits in 800 px without overlapping « Une question ? »: padding `40px 64px 56px 64px`, list cards `12px 16px`, 8 px before « S’abonner ».
+2. **« Tout ce qui est inclus » (landscape tablet).** The blue panel on the left stays fixed at the screen's height. The whole right column scrolls as one: the header, the intro, the lists, the « Toujours gratuit » line, then the subscription block. The fixed bottom bar is removed.
+3. **The subscription block** at the end of that list is the offer's, the same component: « Abonnement Benthic+ », « 14,99 $ US par an », « soit 1,25 $ par mois », « Résiliable en tout temps », the full-width « S’abonner » (56 px, `#1F5C99`, 28 px corners), « Déjà abonné ? Se connecter », « Continuer sans abonnement », « Aucun compte n’est créé. », centred, max width 520 px. Share it between the two screens rather than copying it.
+4. Update `docs/ui-specification.md` (Benthic+ offer and full list).
+
+**Check (tick in your report):**
+- [ ] On the Android tablet and iPad in landscape, the offer shows « Déjà abonné ? » under « S’abonner » with nothing overlapping.
+- [ ] In « Tout ce qui est inclus », the left panel stays still while the right column scrolls to the subscription block, which matches the offer's.
+
+Done in « Benthic+ on the tablet: Déjà abonné under S'abonner, the full list scrolls to the offer's block (task 533) ». The block is components/BenthicPlusSubscribe.svelte, used by the tablet and iPad offer and at the end of the tablet and iPad « Tout ce qui est inclus »; the phones are unchanged (their renders are identical to main's). « Toujours gratuit » got its key (benthicPlus.all.alwaysFree, fr and en), shown on the tablets only. On the iPad the App Store terms and « Restaurer les achats » follow « Aucun compte n'est créé. », as on the iPhone. Side by side: tests/visual/benthic-plus-518.json (tablet and iPad, fr and en; the full list compared at its top and at its end, the new `window` option of tests/visual/compare.mjs). Left for Christian: « Voyages » (task 527) is still on the tablet offer although the board does not draw it, so at 1280 × 800 the column is 76 dp taller than the board's and scrolls: « Déjà abonné ? » sits under « S'abonner » with nothing overlapping, but below the fold until the column is scrolled. Christian's decisions of 7 December 2026, done in « Benthic+ tablet: the board's blue panel, the 48 dp help link, Toujours gratuit on iPhone (task 533) »: « Voyages », the USD price and the iPad terms are accepted; the tablet's blue panel follows the board (title break, chip, lead, profile and its chips); the help link of every tablet welcome screen is the board's 48 dp row 4 dp above the foot; the iPhone's full list shows « Toujours gratuit » as its board draws it (the Android phone's board does not, so it is unchanged).
+
+## [x] 2026-12-07-534 The join runs by itself, and « jumeler » gives way to clearer words
+
+Christian decided this on 7 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging.
+
+**Why.** « Jumeler » named two different steps: getting the account key (access to the encrypted data) and joining the equipment a device already had with the account's. Divers read both as the same thing. Worse, « Annuler » on the join summary stopped the whole sync of the device (`status: 'joinNeeded'`), and only a small line in Compte said so.
+
+**Mock-ups** (copied into `docs/mockups/`):
+- Join: canvas Téléphone `sync-premier-envoi-android`; Tablette `android-tablette-sync-premier-envoi-paysage`; Bureau `bureau-sync-premier-envoi`. The boards `*-premier-envoi-jumele*` are removed.
+- Access wording: `android-btplus-jumeler`, `sync-verrouille-*`, `sync-deverrouiller-*`, `sync-jumele-*`, `sync-acces-*` (all three canvases), `ios-sync-acces-verrouille`, `android-tablette-profil-compte-verrouille-paysage`, `bureau-profil-compte-verrouille`.
+- The old QR pairing boards (`sync-jumeler-confirmer-android`, `sync-jumeler-montrer-android`) are removed; nothing in the code reads a QR any more.
+
+1. **The join runs by itself.** When the device holds the key and both sides have data, the engine joins at once, with no question and no « En attente » state. The rules of `account-join.js` do not change: exact matches merge field by field, new items are added, what the account deleted or retired stays so, automatic pieces never override.
+2. **Ambiguous matches stay two pieces.** The default becomes « Deux pièces » (`defaultChoice: 'separate'` or its equivalent): a wrong split only duplicates and the diver can merge from the piece's sheet (« Fusionner avec … »); a wrong merge mixes two histories without anyone noticing. The same for certifications.
+3. **Then one modal dialog, « Équipement réuni »**, once, after the join's commit:
+   - « L’équipement de cet appareil est maintenant dans votre compte et se synchronise avec vos autres appareils : {n} pièces reconnues, {m} ajoutées. »
+   - only when there are ambiguous ones: « {k} pièces semblables sont gardées séparément. Si c’est la même pièce, fusionnez-les depuis leur fiche dans Équipement. » (singular forms too);
+   - one button, « OK ». No undo.
+   - When nothing was recognised nor added (no counts to give), no dialog.
+4. **Remove** the summary with its « Même pièce | Deux pièces » cards and « Annuler » (`JoinSummaryDialog`), `bc.joinAsked`, `joinWaiting` and `openJoin`, and the « En attente : jumeler cet appareil » line of the account sheets and the iPad sidebar.
+5. **New wording for the access to the encrypted data** (`fr.json`, and the same changes in `en.json`):
+   - « Jumeler cet appareil » → « Déverrouiller vos données » (the account sheet's row while locked, the screen's title, the button of the locked card);
+   - « Appareil jumelé » (the new device, once the key is adopted) → « Données déverrouillées »;
+   - « appareil(s) jumelé(s) » → « appareil(s) autorisé(s) » everywhere (« Vos appareils autorisés », « Demander l’accès à un appareil autorisé », « Aucun appareil autorisé n’a répondu à temps… », « …plus aucun appareil autorisé ni votre clé de secours… », « un appareil déjà autorisé doit vous donner accès »);
+   - « Verrouillé : jumelez cet appareil » → « Verrouillé : demandez l’accès »;
+   - « Pour les lire ici, jumelez cet appareil avec un appareil déjà jumelé, ou saisissez votre clé de secours. » → « Pour les lire ici, demandez l’accès à un appareil déjà autorisé, ou saisissez votre clé de secours. »;
+   - « vous pourrez jumeler plus tard depuis Compte » → « vous pourrez déverrouiller vos données plus tard depuis Compte ».
+   « Jumeler » stays only for Bluetooth dive computers, where it is the right word.
+6. Update `docs/account-sync.md` (join section, screens section, the open question on the default, which is now answered) and `docs/ui-specification.md`.
+
+**Check (tick in your report):**
+- [ ] A device with its own equipment signs in to an account that has data: the sync goes on without a question, then « Équipement réuni » shows once with the right counts; ambiguous pieces are two pieces.
+- [ ] No « jumel » left in `fr.json` outside Bluetooth; the same in `en.json` with the English words.
+- [ ] Tests of `account-join.js` and the sync flows updated (no `joinNeeded` wait, default « separate »).
+
+## [x] 2026-12-07-535 Logbook menu: « Ouvrir un autre carnet » goes, « Importer un carnet… » comes, and replacing the logbook asks first
+
+Christian decided this on 7 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging.
+
+**Why.** Since 15 November and 3 December 2026, a logbook lives on the device (free, Benthic Bureau) or on the Benthic+ server. « Ouvrir un autre carnet » still leads to the first launch's `open` step (cloud, WebDAV, git, server). And « Nouveau carnet » replaces the current logbook without a word, even when its dives exist nowhere else.
+
+**Mock-ups** (copied into `docs/mockups/`):
+- Android tablet: `android-tablette-carnet-menu-paysage`, `android-tablette-carnet-vide-menu-paysage`, `android-tablette-carnet-remplacer-paysage`, `android-tablette-carnet-remplacer-btplus-paysage`.
+- Android phone: `android-carnet-menu`, `android-carnet-remplacer`, `android-carnet-remplacer-btplus`.
+- iPhone: `ios-carnet-menu`, `ios-carnet-remplacer`, `ios-carnet-remplacer-btplus`.
+- iPad: `ipad-carnet-menu`, `ipad-carnet-remplacer`, `ipad-carnet-remplacer-btplus`.
+
+1. **The logbook's menu** (⋮ on Android, « … » on iOS, every device but the desktop, full and empty logbook): « Renommer le carnet » · divider · « Nouveau carnet » · « Importer un carnet… » · divider · « Exporter le carnet ». Remove « Ouvrir un autre carnet » everywhere. Under « Nouveau carnet » and « Importer un carnet… », the line « Remplace « <name> » » (not when the logbook is empty). The Android phone gets these items too (today only the tablet and the empty logbook have them).
+2. **« Importer un carnet… »** opens the file picker for a `.benthic` or `.ssrf` file and goes on as the first launch's import of a whole logbook (`importNew`, `importBenthic`).
+3. **« Remplacer le carnet ? »** opens before either action when the logbook has dives (none when it is empty):
+   - **Logbook on the device**: « « <name> » et ses {n} plongées ne sont gardés que sur {ce téléphone | cette tablette | cet iPhone | cet iPad}. Le nouveau carnet les remplace, et ils seront perdus. » / « Exportez-les d’abord pour pouvoir les retrouver plus tard. » Buttons « Annuler », « Exporter d’abord » (opens « Exporter le carnet », then comes back to this dialog), « Remplacer » in the error colour. iOS: an alert, buttons stacked (Exporter d’abord, Remplacer destructive, Annuler bold).
+   - **Benthic+**: « « <name> » est celui de votre compte Benthic+ : il sera remplacé sur tous vos appareils. Votre équipement, vos brevets et votre profil ne changent pas. » / « Vous pourrez revenir à l’ancien carnet depuis Sauvegarde et restauration. » Buttons « Annuler », « Remplacer ».
+4. **Benthic+: the replacement is a commit in the account's logbook repository**, not a new repository, so that « Sauvegarde et restauration » lists the version before it and can bring it back. The account's other data (equipment, certifications, profile, the `benthic` branch) is not touched. The other devices receive the new logbook at their next sync.
+5. **Keep** the cloud, WebDAV and git branches of the first launch in the code (a possible merge later); they are just no longer reached from this menu.
+6. **Desktop: no change.** It keeps several logbooks (Fichier menu, recent logbooks); « Nouveau carnet » and opening a logbook add one beside the others and replace nothing.
+7. Update `docs/ui-specification.md` (Logbook, the menu) and the first-launch section that described « Ouvrir un autre carnet ».
+
+**Check (tick in your report):**
+- [ ] No « Ouvrir un autre carnet » left on phone, tablet, iPhone or iPad; « Importer un carnet… » imports a `.benthic` and a `.ssrf` file.
+- [ ] With dives, both actions ask first, with the right text for a device logbook and for Benthic+; with an empty logbook, they go straight on.
+- [ ] Benthic+: after « Remplacer », « Sauvegarde et restauration » shows the previous version and restoring it brings the old logbook back on every device.
+
+## [x] 2026-12-07-536 Compte: « Télécharger mes données » becomes « Exporter mes données »
+
+Christian decided this on 7 December 2026. Work in `main`. Text only.
+
+**Mock-ups** (copied into `docs/mockups/`): the account sheets on every device, e.g. `compte-android-connecte`, `compte-ios-connecte`, `android-tablette-compte-gerer-paysage`, `tablette-compte-gerer`, `bureau-compte-gerer`, and their `-cle`, `-cle-confirmer`, `-nom` variants.
+
+1. `fr.json`: `export` « Télécharger mes données » → « Exporter mes données »; `exportUnavailable` « Le téléchargement des données n’est pas encore disponible. » → « L’exportation des données n’est pas encore disponible. ». `en.json`: « Download my data » → « Export my data », and its unavailable line to match.
+2. Any other place that names this action (aria-labels, the desktop export dialog's title if it uses the old words, `docs/ui-specification.md`, release notes of the next version) follows. « Télécharger » stays for dive computers and the logbook download from the server.
+
+**Check (tick in your report):**
+- [ ] « Exporter mes données » on the account sheet of phone, tablet, iPhone, iPad and desktop; no « Télécharger mes données » left in `fr.json` nor « Download my data » in `en.json`.
+
+## [x] 2026-12-07-537 E-mail step: clearer line under the address field
+
+Christian decided this on 7 December 2026. Work in `main`. Text only.
+
+**Mock-ups** (copied into `docs/mockups/`): `android-serveur-courriel`, `android-tablette-serveur-courriel-paysage`, `bureau-serveur-courriel`, `bureau-serveur-courriel-macos`.
+
+1. `fr.json`: `emailHelp` « Sans compte à cette adresse, il est créé avec le code. » → « Pas encore de compte ? Le code vous en crée un. »; `emailHelpDesktop` « Sans compte à cette adresse, on vous présentera nos forfaits. » → « Pas encore de compte ? Nous vous présenterons nos forfaits. » (non-breaking space before « ? »).
+2. `en.json`: `emailHelp` → « No account yet? The code creates one for you. »; `emailHelpDesktop` → « No account yet? We’ll show you our plans. »
+3. `docs/ui-specification.md` follows.
+
+**Check (tick in your report):**
+- [ ] The new lines under the e-mail field on phone, tablet, iPhone, iPad and desktop, in French and English.
+
+## [x] 2026-12-07-538 « Pour commencer »: chip « Abonnement Benthic+ » and the heading « Version gratuite »
+
+Christian decided this on 7 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging.
+
+**Mock-ups** (copied into `docs/mockups/`): `android-premier-lancement-production`, `ios-premier-lancement-production`, `android-tablette-premier-lancement-production-paysage` (the iPad follows the tablet).
+
+1. The chip on « Se connecter » reads « Abonnement Benthic+ » instead of « Benthic+ » (`en.json`: « Benthic+ subscription »).
+2. Above « Commencer un carnet sur … » and « Importer un carnet », a heading « Version gratuite » (`en.json`: « Free version »): 14 px, semibold, `#4B4A47`, 8 px above it, 4 px less below so it sits close to its cards; on iPhone it is indented as an iOS section header. It is a heading for screen readers (`h2`).
+3. Desktop: no change (its « Pour commencer » has no free version).
+
+**Check (tick in your report):**
+- [ ] Phone, tablet, iPhone and iPad show « Abonnement Benthic+ » on the chip and « Version gratuite » above the two other buttons, as in the mock-ups.
+
+## [x] 2026-12-07-539 Correction to task 534: the encrypted-data screens keep the design of `docs/mockups-release/`
+
+Christian decided this on 7 December 2026. Work in `main`.
+
+Task 534, point 5, pointed at old access mock-ups (`sync-verrouille-*`, `sync-deverrouiller-*`, `sync-jumele-*`, `sync-acces-attente-*`, `sync-acces-recue-*`, `sync-repartir-*`, `android-btplus-jumeler`). They were replaced by tasks 466 and 467 and should not have been cited. They are now removed from the canvases and from `docs/mockups/`.
+
+1. **Keep the encrypted-data screens as the app draws them now**, from `docs/mockups-release/`: the full-screen step and the locked card (`*-chiffre-accueil`, `*-chiffre-attente`, `*-chiffre-fait`, `*-chiffre-plus-tard`, `*-chiffre-sans-appareil`, `*-chiffre-cle`, `*-chiffre-approuver`, `*-chiffre-verrouille`; iPad `tablette-protege-*`). Do not bring back « Déverrouiller vos données », « Données déverrouillées » or « Verrouillé : demandez l’accès ».
+2. **Ignore point 5 of task 534**, except its last check: no « jumel… » left in `fr.json` and `en.json` outside Bluetooth dive computers. Today only the `join` block still has it, and points 1 to 4 of task 534 remove it.
+3. **Points 1 to 4 and 6 of task 534 stand**: the join runs by itself, ambiguous pieces stay two pieces, one dialog « Équipement réuni » with « OK », and the `JoinSummaryDialog`, `bc.joinAsked`, `joinWaiting` and « En attente : jumeler cet appareil » go.
+4. The notification, refusal, expiry and code-mismatch boards (`sync-acces-notification-*`, `sync-acces-volet-*`, `sync-acces-verrouille-*`, `sync-acces-refusee-*`, `sync-acces-expiree-*`, `sync-acces-codes-differents-*`, `sync-acces-autorisee-*`) stay on the canvases for their layout; where their words differ from what tasks 466 and 467 set, the words of 466 and 467 win.
+
+**Check (tick in your report):**
+- [ ] The encrypted-data screens are unchanged from `docs/mockups-release/`; no « jumel… » left in the French and English UI outside Bluetooth.
+
+## [x] 2026-12-07-540 Dive detail on phones: « Site » and « Coordonnées » on two lines in the map section
+
+Christian decided this on 7 December 2026. Work in `main`. Phones only (Android and iPhone); tablet and desktop keep the two columns.
+
+**Mock-ups** (copied into `docs/mockups/`): `detail3-ios`, `detail3-ios-sombre` (whole page, the map section is at the bottom), `detail3-android`, `detail3-android-sombre`, `detail3-android-curseur`.
+
+1. Under the map, the « Site » field (name, chevron to the site) and the « Coordonnées » field (value, copy button at the end) each take the full width, one under the other (12 px apart), instead of side by side. A site name and the coordinates do not both fit on a phone.
+2. « Ouvrir dans Maps » stays under them.
+3. Light and dark themes alike.
+
+**Check (tick in your report):**
+- [ ] On Android and iPhone, the map section shows « Site » above « Coordonnées », each full width; a long site name and the coordinates are not truncated; tablet and desktop unchanged.
+
+## [x] 2026-12-07-541 Benthic Desktop purchase page with Paddle's inline checkout
+
+Christian decided this on 7 December 2026. Work in `main`. « Acheter Benthic Bureau » no longer opens Paddle's overlay on top of the site: it opens our own purchase page, where Paddle shows only its payment form, embedded in a frame (inline checkout, Paddle Billing). The server does not change: purchase, account creation and e-mail stay the same.
+
+**Mock-ups** (copied into `docs/mockups/`, layout in `site-canvas.json`):
+- desktop, 1440 px: `site-bureau-achat` (contact details), `site-bureau-achat-chargement`, `site-bureau-achat-paiement`, `site-bureau-achat-refus`, `site-bureau-achat-en-cours`, `site-bureau-achat-erreur`;
+- phone, 390 px: the same six with the `site-m-` prefix;
+- `site-bureau`, `site-m-bureau`, `site-comparer`, `site-m-comparer`: only the buy buttons' target changed;
+- `site-bureau-merci` and `site-m-bureau-merci` are unchanged; they now sit at the end of the purchase rows on the canvas.
+
+The red dashed « Cadre de Paddle » tag and the red « Note de maquette » sheet are mock-up notes: they are not on the site.
+
+1. **Page.** New page `/desktop/buy` in English (the default language) and `/fr/bureau/achat` in French, built like `/desktop/thanks` and `/fr/bureau/merci`: same header (« Benthic Bureau » current), footer and `site.css`, and the language link pointing to the other language's purchase page. German and Spanish come later with the same keys.
+2. **Buttons.** Every « Acheter Benthic Bureau » button (the Benthic Bureau page, its banner included, and the comparison page) becomes a plain link to the purchase page. It no longer opens the overlay.
+3. **Around the frame (drawn by Benthic).** Eyebrow « Benthic Bureau », h1 « Acheter Benthic Bureau », lead « Achat unique, sans abonnement. Windows, macOS et Linux. » On desktop, two columns: the checkout column (500 px) on the left, the summary and the trust lines (about 360 px) on the right. On the phone, one column: summary, then the frame, then the trust lines.
+4. **Order summary.** « Votre commande », the product (logo, « Benthic Bureau », « Achat unique · sans abonnement »), three check lines (« Windows, macOS et Linux », « Sur tous vos ordinateurs », « Votre carnet reste sur votre ordinateur »), then three rows fed by Paddle's events:
+   - before the country is known: « Prix 29,99 $ US », « Taxes — Calculées à l'étape suivante » (italic), « Total 29,99 $ US + taxes »;
+   - once Paddle returns the totals for the buyer's country: price, taxes (with their name when Paddle gives it, e.g. « TPS et TVQ ») and total in the buyer's currency, formatted for the page's locale, plus « Prix converti dans votre devise selon votre pays. ».
+   - On the phone the summary is collapsible: the header line shows the logo, « Benthic Bureau », the current total and a « Détails / Masquer » toggle (`aria-expanded`). It is open on the contact-details and payment steps, closed while loading, during payment, on a declined payment and on the error.
+5. **Trust lines**, under the summary: a lock and « Paiement sécurisé par Paddle, notre revendeur. Votre carte n'est jamais envoyée à Benthic. »; a person and « Votre compte est créé avec l'achat : connectez-vous dans l'app avec ce courriel. »; a document and the link « Conditions de vente et de remboursement » to the sale and refund section of the terms page.
+6. **Paddle's frame.** Inline checkout, multi-page variant (contact details, then payment), so the buyer sees taxes and total before entering a card. Paddle's own order summary is hidden (ours replaces it). Width: the column's 500 px on desktop, the full content width on the phone (never under 286 px). Let its height follow its content. Benthic draws no card field of its own. Above the frame, « Étape 1 sur 2 · Vos coordonnées », then « Étape 2 sur 2 · Paiement » after Paddle's event for that step; nothing during loading and on the error.
+7. **Paddle styling** (dashboard, Styling tab; Christian writes it through Paddle's API so it stays in the repository). Light theme only: the site has no dark mode.
+   - primary button (« Continuer », « Payer »): background #1F2124 (`--bc-text`), text #FFFFFF, no border, hover #4A4D52 (`--bc-text-2`), height 48 px, corners 24 px;
+   - secondary buttons: background #FFFFFF, text #1F2124, border #75787C, hover #F4F4F2;
+   - links: #1F5C99 (`--bc-accent`), hover #114477 (`--bc-accent-strong`); focus #1F5C99, 2 px;
+   - fields: background #FFFFFF (`--bc-surface`), border #75787C (`--bc-outline`, 3:1 against white), text #1F2124, placeholder #75787C, corners 8 px; labels #4A4D52 above the field;
+   - error messages: text #8C1D18 on #FBE9E7, invalid field border #B3261E, 2 px;
+   - font: Source Sans 3 if Paddle offers it, otherwise the system font; text 16 px, labels 14 px.
+   Write the values next to the code that opens the checkout, in one place.
+8. **States.**
+   1. Loading (`-chargement`): the frame area shows three grey placeholder fields, a spinner and « Chargement du formulaire de paiement… » (`role="status"`, `aria-busy`), until Paddle's loaded event.
+   2. Contact details (`site-bureau-achat`): Paddle's step 1; summary without taxes.
+   3. Payment (`-paiement`): Paddle's step 2; full summary.
+   4. Declined payment (`-refus`): Paddle shows its message in the frame. The page does not react: no second message, the summary stays as it is.
+   5. Payment in progress (`-en-cours`): Paddle's own state in the frame. On Paddle's completed event, go to the thank-you page of the same language (`/desktop/thanks` or `/fr/bureau/merci`) with what it needs today.
+   6. Error (`-erreur`): if Paddle's script or frame does not load (content blocker, no network, timeout of about 15 s), replace the frame with a card (`role="alert"`): an alert icon, h2 « Le formulaire de paiement ne s'affiche pas », « Un bloqueur de contenu ou la connexion Internet l'empêche peut-être. Désactivez le bloqueur pour ce site, vérifiez la connexion, puis réessayez. », the buttons « Réessayer » (loads the form again) and « Nous écrire » (outlined, `mailto:support@benthicdivelog.app`), and the address in plain text under them. The summary stays, without taxes.
+9. **Texts.** All new strings in French and English, as keys (German and Spanish later). No mention of Subsurface. Colour never alone carries meaning; WCAG 2.2 AA contrast.
+
+**Check (tick in your report):**
+- [ ] `/desktop/buy` and `/fr/bureau/achat` exist with the site's header and footer, and each language link leads to the other.
+- [ ] Every « Acheter Benthic Bureau » button (Benthic Bureau page and its banner, comparison page) leads to the purchase page; the overlay no longer opens.
+- [ ] The frame is the inline checkout, multi-page, without Paddle's summary, 500 px wide on desktop and full width on the phone.
+- [ ] The summary shows 29,99 $ US and « Calculées à l'étape suivante » before the country, then taxes and total in the buyer's currency from Paddle's events.
+- [ ] The step line follows Paddle's steps; on the phone the summary folds and unfolds with `aria-expanded`.
+- [ ] The Paddle styling values are written in one place in the repository, light theme, primary button #1F2124.
+- [ ] Loading, declined, in-progress and error states behave as in the mock-ups; « Réessayer » loads the form again; a completed payment opens the thank-you page in the same language.
+- [ ] French and English strings exist as keys; nothing mentions Subsurface.
+
+## [x] 2026-12-07-542 Thank-you page: more room around the e-mail, order number on the right
+
+Christian decided this on 7 December 2026, from a screenshot of `/fr/bureau/merci`. Work in `main`. Thank-you page only (`/desktop/thanks` and `/fr/bureau/merci`), desktop and phone.
+
+**Mock-ups** (copied into `docs/mockups/`): `site-bureau-merci`, `site-m-bureau-merci`. They now show the version with the e-mail (`marie@exemple.ca`) and the order number, as the page looks after a purchase.
+
+1. Step 3, the grey e-mail block (`.bc-thanks--address`): 24 px above it (under « Touchez « Se connecter » avec cette adresse ») and 20 px under it (above « Vous recevrez un code… »); padding 18 px 20 px.
+2. The line under the card: « Un problème ? Nous écrire. » on the left, « Commande n° … » on the right (no final period). On the phone, when both do not fit, the order number goes to the next line, still on the right. When there is no order number, the line is unchanged.
+
+**Check (tick in your report):**
+- [ ] The e-mail block has 24 px above and 20 px below it, padding 18 px 20 px, on desktop and phone.
+- [ ] « Commande n° … » is aligned on the right of the line (on its own line, on the right, when it does not fit on the phone); without an order number the line is unchanged.
+
+## [x] 2026-12-07-546 Empty logbook: no profile drawing, white card under the header on tablets, iPad mock-up
+
+Christian decided this on 7 December 2026. Work in `main`. Empty logbook only (`ReleaseEmptyLogbook.svelte` and the page that holds it).
+
+**Mock-ups** (copied into `docs/mockups/`): `android-etat-vide` (phone), `android-tablette-carnet-vide-paysage`, `android-tablette-carnet-vide-menu-paysage` (Android tablet), and the new `ipad-carnet-vide` (iPad). `ios-etat-vide` and the desktop mock-ups are unchanged.
+
+1. **No drawing.** The empty-dive-profile drawing above « Aucune plongée pour l'instant » is gone, on the phone and on the tablet. On the phone the title starts 24 px under the header's wave; on the tablet the title, the « Télécharger mes plongées » button and the three choices are centred alone in the right pane.
+2. **Tablets, left column.** Under the blue « Carnet » header, the empty list area is a white card (`#FFFFFF`), 12 px margin on every side, corners 16 px on Android and 12 px on iPad, filling the column's height. Nothing inside.
+3. **iPad.** Same content as the Android tablet, in the iPad style of the other iPad screens: header « Carnet », « Mon carnet · sur cet iPad », « Aucune plongée », no search field while the logbook is empty; right pane: « Aucune plongée pour l'instant » (28 px, bold), the sentence, the black « Télécharger mes plongées » button (50 px, corners 14 px), then a white grouped list (corners 12 px) with « Importer un fichier », « Télécharger depuis divelogs.de », « Noter une plongée à la main », each with its blue icon tile, subtitle and chevron.
+4. Texts unchanged (existing keys).
+
+**Check (tick in your report):**
+- [ ] No profile drawing in the empty logbook, phone and tablet.
+- [ ] On the Android tablet and on iPad, the empty left column shows the white rounded card under the header.
+- [ ] The iPad empty logbook matches `ipad-carnet-vide`, with no search field.
+- [ ] `tests/app/empty-logbook.test.mjs` still passes (updated if it checked the drawing).
+
+## [x] 2026-12-07-547 Account menu on tablet and desktop: same look as on the phone
+
+Christian decided this on 7 December 2026. Work in `main`. The account menu (« Compte, réglages et à propos », opened from the avatar) follows on tablet and desktop the look it already has on the phone (`nav-compte-gratuit-android`). The phone does not change. Christian's tablet already shows the white boxes; check the rest.
+
+**Mock-ups** (copied into `docs/mockups/`): `android-tablette-compte-gratuit-paysage`, the new `android-tablette-carnet-vide-compte-paysage` (same menu over the empty logbook), `bureau-compte-gratuit`.
+
+1. **Header.** At the top of the menu, the Benthic logo (28 px) and « Benthic » (20 px, 600), centred; a « Fermer » button (« × », 40 px) on the right.
+2. **Three white boxes** on the menu's `#F0F0EE` background, 12 px from the sides, corners 16 px, 8 px apart: (1) « Carnet sur cet appareil », the dive count, « S'abonner » and « Déjà abonné ? Se connecter »; (2) « Sauvegarde et synchronisation » and « Mon profil de plongeur »; (3) « Réglages » and « À propos ». No more separator lines between the groups.
+3. **Inside boxes 2 and 3**, a 1 px `#E3E1DC` line between the two items.
+4. On the empty logbook, the menu says « Aucune plongée » (existing key).
+
+**Check (tick in your report):**
+- [ ] Tablet and desktop: logo and « Benthic » centred at the top, « × » closes the menu.
+- [ ] Three white rounded boxes on `#F0F0EE`, lines between the two items of boxes 2 and 3.
+- [ ] Phone unchanged.
+
+## [x] 2026-12-07-548 Sites with no site and no dive: white card under the header on tablets
+
+Christian decided this on 7 December 2026, from his tablet. Work in `main`. Sites page only, when the logbook has no site and no dive.
+
+**Mock-up** (copied into `docs/mockups/`): `android-tablette-sites-vide-paysage` (new).
+
+1. Same treatment as the empty logbook (task 546): under the blue « Sites » header (« Aucun site · aucune plongée »), the empty list area is a white card (`#FFFFFF`), 12 px margin on every side, corners 16 px on Android (12 px on iPad), filling the column's height. Nothing inside.
+2. The map on the right stays as it is (no marker), with its « + » button.
+3. The subtitle uses the existing count wording; add a key for « Aucun site · aucune plongée » only if none exists.
+
+**Check (tick in your report):**
+- [ ] With no site and no dive, the Sites list column shows the white rounded card under the header, on the Android tablet and on iPad.
+- [ ] The map and its « + » button are unchanged.
+
+## [x] 2026-12-08-549 Empty logbook: « .benthic » first in « Importer un fichier »
+
+Christian decided this on 8 December 2026. Work in `main`. Text only.
+
+**Mock-ups** (copied into `docs/mockups/`): `android-tablette-carnet-vide-paysage`, `android-tablette-carnet-vide-menu-paysage`, `android-tablette-carnet-vide-compte-paysage`, `ipad-carnet-vide`.
+
+1. Under « Importer un fichier » in the empty logbook, the subtitle lists Benthic's own format first: « .benthic, .ssrf, .xml et autres carnets » (EN « .benthic, .ssrf, .xml and other logbooks »; DE and ES likewise, extensions first, unchanged). Same key on every device, phone included.
+
+**Check (tick in your report):**
+- [ ] The subtitle starts with « .benthic » in every language and on every device.
+
+## [x] 2026-12-08-550 « Remplacer ce carnet ? » (.benthic file): clearer text
+
+Christian decided this on 8 December 2026. Work in `main`. Text only, in the dialog shown before a `.benthic` file replaces the logbook on this device.
+
+**Mock-ups** (copied into `docs/mockups/`): `android-tablette-carnet-remplacer-benthic-paysage`, `android-carnet-remplacer-benthic`.
+
+1. Body, replacing « Cet appareil ne garde qu'un carnet. « Mon carnet » (105 plongées) quitte cet appareil et est remplacé par… »:
+   « «  {new} » remplacera « {current} » sur cet appareil. Il apporte {dives} plongées, l'équipement, le profil, les brevets et {size} de photos et vidéos. Les {currentDives} plongées de « {current} » seront retirées de cet appareil. »
+   Keep the existing rules for what is listed (equipment, profile, certifications, media only when the file has them) and for the plural forms.
+2. Second paragraph: « Benthic chiffre les informations personnelles du fichier sur cet appareil. » (instead of « Les informations personnelles du fichier seront chiffrées sur cet appareil. »).
+3. EN, DE, ES follow with the same meaning and keys.
+
+**Check (tick in your report):**
+- [ ] The dialog shows the new two paragraphs, with the real names and counts, in every language.
+- [ ] Items the file does not hold are left out of the list, as before.
+
+## [x] 2026-12-08-551 Empty logbook on phones: « .benthic » first (follows 549)
+
+Christian decided this on 8 December 2026. Work in `main`. Follows task 549: the phone mock-ups now show the same text.
+
+**Mock-ups** (copied into `docs/mockups/`): `android-etat-vide`, `ios-etat-vide`.
+
+1. Android phone: « .benthic, .ssrf, .xml et autres carnets » under « Importer un fichier » (key `emptyImportNote`, done in 549).
+2. iPhone, if the app shows this sentence in its empty logbook: « Les fichiers .benthic, .ssrf, .xml, de divelogs.de et d'autres carnets s'importent ici. » No mention of Subsurface. If the iPhone uses the same layout and key as Android, nothing more to do: say so in your report.
+
+**Check (tick in your report):**
+- [ ] On both phones, the empty logbook lists « .benthic » first and never names Subsurface.
+
+## [x] 2026-12-08-552 Empty logbook: « Scanner un code QR » under divelogs.de
+
+Christian decided this on 8 December 2026. Work in `main`. Empty logbook, phones and tablets (not the desktop).
+
+**Mock-ups** (copied into `docs/mockups/`): `android-etat-vide`, `ios-etat-vide`, `android-tablette-carnet-vide-paysage`, `android-tablette-carnet-vide-menu-paysage`, `android-tablette-carnet-vide-compte-paysage`, `ipad-carnet-vide`.
+
+1. In the list of ways to start, a new row under « Télécharger depuis divelogs.de » and above « Noter une plongée à la main »: QR icon in the same blue tile, « Scanner un code QR », subtitle « Une plongée partagée par un compagnon » (no subtitle on iPhone, like the other rows there), chevron.
+2. It opens the existing QR scan screen (the one titled « Scanner un code QR », used to receive a dive a companion shares by QR code). A received dive lands in the logbook as it does today.
+3. Only where the device has a camera; hide the row otherwise.
+4. New key for the subtitle in FR, EN, DE, ES; reuse the existing title key.
+
+**Check (tick in your report):**
+- [ ] The row appears under divelogs.de on the phone, tablet and iPad empty logbooks, and not on the desktop.
+- [ ] It opens the QR scan screen; a scanned dive appears in the logbook.
+- [ ] Without a camera, the row is hidden.
+
+## [x] 2026-12-08-553 « Partager la plongée »: tertiary icons, no « Lien » option
+
+Christian decided this on 8 December 2026. Work in `main`. The dive share sheet (`ShareSheet.svelte`), every device.
+
+**Mock-ups** (copied into `docs/mockups/`): `partage-android` (phone), `android-tablette-partage-paysage` (tablet), `bureau-partage` (desktop).
+
+1. **Icons in tertiary colour.** Each option's icon tile uses `--bc-tertiary-container` (`#FBE3B2` light), the icon `--bc-tertiary-text` (`#9A4400` light); dark theme from the same tokens. Phone, tablet, iPad, desktop.
+2. **Remove sharing by link.** Christian's note: take out the « Lien » option from the share sheet. Only « Fiche PDF », « Résumé et image » and « Code QR » remain, as in the mock-ups. Remove the code and strings used only by that option; keep anything shared with other features (for example links that open Benthic).
+
+**Check (tick in your report):**
+- [ ] The share sheet shows three options, no « Lien », on every device.
+- [ ] Icon tiles and icons use the tertiary tokens, in light and dark themes.
+- [ ] Nothing else that used the link code stopped working.
+
+## [x] 2026-12-08-554 Clarifies 553: no link option for sites either
+
+Christian decided this on 8 December 2026. Work in `main`. Clarifies point 2 of task 553.
+
+1. Removing sharing by link applies to sites too: when a site is shared, the sheet no longer offers « Lien » (« Une adresse web qui ouvre ce site dans Benthic »). Remove `siteLinkText` and any code used only by it.
+2. Incoming links that open a dive or a site in Benthic (links already sent) keep working, unless they depend only on the removed option; say in your report what you kept or removed.
+
+**Check (tick in your report):**
+- [ ] Sharing a site offers no « Lien » option, on every device.
+- [ ] Your report lists what happens to links already sent.
+
+## [x] 2026-12-08-555 Share a site: PDF sheet, QR code, or a file (UDDF, GPX, KML, CSV, GeoJSON)
+
+Christian decided this on 8 December 2026. Work in `main`. Completes task 554: with « Lien » gone, sharing a site (`SiteSheet.svelte`) offers three options. Every device.
+
+**Mock-ups** (copied into `docs/mockups/`): `android-tablette-site-partage-paysage` (the sheet), `android-tablette-site-partage-fichier-paysage` (the format step); also `android-tablette-partage-paysage` and `bureau-partage`, where the PDF icon is now the app's own « picture_as_pdf » glyph.
+
+1. **Sheet « Partager le site »**, subtitle « {site} · {lat}, {lon} », same look as the dive share sheet (tertiary icons):
+   - « Fiche PDF » — « Une page : carte, coordonnées, profondeurs et plongées »: a one-page PDF of the site (map, coordinates, depths, list of its dives).
+   - « Code QR » — « Pour un compagnon qui a Benthic, sans internet »: the site sent through the existing QR transfer; the receiver adds it to their sites (or merges it with the same site). The QR code carries dives only today: extend the payload to a site.
+   - « Fichier » — « UDDF, GPX, KML, CSV ou GeoJSON »: opens the next step.
+2. **Step « Choisir le format »** in the same sheet, with a back arrow, one row per format, then the system share sheet with the file:
+   - UDDF — « Pour un autre carnet de plongée » (the site as a UDDF divesite);
+   - GPX — « Pour un GPS ou une app de navigation » (one waypoint: name, position, description);
+   - KML — « Pour les globes virtuels et cartes en ligne » (one placemark);
+   - CSV — « Pour un tableur » (one row: name, latitude, longitude, depths, country, notes; header row; UTF-8);
+   - GeoJSON — « Pour les cartes web et les outils SIG » (one Point feature with the same properties).
+   File name: the site's name, cleaned, with the format's extension.
+3. A site without coordinates: GPX, KML and GeoJSON are disabled with « Ce site n'a pas de coordonnées »; PDF, QR, UDDF and CSV stay.
+4. New keys in FR, EN, DE, ES. The PDF icon in every share sheet stays the app's « picture_as_pdf » glyph.
+
+**Check (tick in your report):**
+- [ ] Sharing a site shows « Fiche PDF », « Code QR », « Fichier »; no « Lien ».
+- [ ] « Fichier » leads to the five formats; each produces a valid file (GPX and KML open in a mapping app, GeoJSON validates, CSV opens in a spreadsheet, UDDF re-imports in Benthic).
+- [ ] A site received by QR code appears in the receiver's sites.
+- [ ] Without coordinates, the three map formats are disabled with their reason.
+- [ ] Tests for each exporter.
+
+## [x] 2026-12-08-556 Share a dive: « Fichier » (.benthic, UDDF, .ssrf, CSV)
+
+Done in « Share a dive as a file: .benthic, UDDF, .ssrf or CSV (task 556) ».
+
+Christian decided this on 8 December 2026. Work in `main`. The dive share sheet (`ShareSheet.svelte`), every device. Builds on 553 (tertiary icons, no « Lien »).
+
+**Mock-ups** (copied into `docs/mockups/`): `partage-android` (phone), `android-tablette-partage-paysage` (tablet), `bureau-partage` (desktop), and the new `android-tablette-partage-fichier-paysage` (format step).
+
+1. **New first option « Fichier »**, above « Fiche PDF »: file icon with a down arrow, subtitle « .benthic, UDDF, .ssrf ou CSV ». Order: Fichier, Fiche PDF, Résumé et image, Code QR.
+2. **Step « Choisir le format »** in the same sheet, back arrow, then the system share sheet with the file:
+   - .benthic — « Tout, photos et équipement compris, pour Benthic »: this one dive in Benthic's own format (reuse the logbook export, limited to the dive and what it refers to);
+   - UDDF — « Pour un autre carnet de plongée »;
+   - .ssrf — « Pour les carnets libres qui lisent ce format » (the XML logbook format; never name Subsurface in the UI);
+   - CSV — « Résumé et profil, pour un tableur »: a summary row (date, time, site, max depth, duration, gases, water temperature) and the profile samples (time, depth, temperature), as two files in a .zip or one file with two sections — your choice, say which.
+   File name: « Benthic-plongee-{n}-{date} » with the format's extension (`filePrefix`).
+3. Each exported file re-imports in Benthic with the same dive (round trip), except what CSV cannot hold.
+4. New keys in FR, EN, DE, ES.
+
+**Check (tick in your report):**
+- [ ] « Fichier » is the first option on every device; it leads to the four formats.
+- [ ] .benthic, UDDF and .ssrf files re-import as the same dive; CSV opens in a spreadsheet.
+- [ ] Subsurface is not named anywhere in the UI.
+- [ ] Tests for each exporter.
+
+## [x] 2026-12-08-557 Code QR subtitle: « Pour un compagnon à proximité qui a Benthic »
+
+Christian decided this on 8 December 2026. Work in `main`. Text only.
+
+**Mock-ups** (copied into `docs/mockups/`): `partage-android`, `android-tablette-partage-paysage`, `bureau-partage` (dive), `android-tablette-site-partage-paysage` (site), `android-planificateur-partage` (plan).
+
+1. The « Code QR » subtitle becomes « Pour un compagnon à proximité qui a Benthic » (drop « , sans internet »). Keys `share.qrText` and `planShare.qrText`, and the site share's QR subtitle from 555 if it has its own key.
+2. FR and fr-CA as above; EN « For a nearby companion who has Benthic »; DE « Für Tauchpartner in der Nähe mit Benthic »; ES « Para un compañero cercano que tiene Benthic ».
+
+**Check (tick in your report):**
+- [ ] The new subtitle shows in the dive, site and plan share sheets, on every device.
+- [ ] No « sans internet » / « without internet » left in these keys.
+
+## [x] 2026-12-08-558 Desktop updates: electron-updater, the « Mise à jour prête » notice and the version line in « À propos » (to-dos #336 and #337)
+
+Christian decided this on 7 December 2026 (docs/architecture.md section 10, « Updates ») and approved the mock-ups on 8 December 2026. Work in `main`. Desktop app only.
+
+**Mock-ups** (copied into `docs/mockups/`, canvas Bureau, group « Mises à jour »):
+- the notice: `bureau-maj-avis` (Windows, Linux), `bureau-maj-avis-sombre`, `bureau-maj-avis-admin` (Windows, install for all users), `bureau-maj-avis-macos`, `bureau-maj-avis-macos-sombre`;
+- « À propos »: `bureau-maj-apropos-a-jour`, `-recherche`, `-telechargement`, `-prete`, `-echec`, `-prete-admin`, `-telechargement-sombre`, `-prete-macos`, `-prete-macos-sombre`.
+
+1. **electron-updater** (to-do #337, as written there and in architecture.md section 10): `generic` provider on https://downloads.benthicdivelog.app; a `zip` target beside the `dmg` on macOS; the `latest*.yml` files published with the installers (site/README.md). Check at start-up, then every hour; download in the background (sha512 checked); `autoInstallOnAppQuit`. Store packages never check (`process.windowsStore`, `process.mas`, `FLATPAK_ID`), and neither does a development build: there, show no update line in « À propos ».
+2. **The notice « Mise à jour prête »**, when a download is ready: the desktop snackbar (as `bureau-sync-deux-appareils`), bottom centre, 640 px wide, it stays until the diver answers. Text « La version {version} de Benthic est prête. Elle s’installe au prochain démarrage. » Buttons « Plus tard » (closes it; the update still installs when Benthic quits) and « Redémarrer maintenant » (`quitAndInstall`). Shown once per downloaded version.
+3. **Administrator rights (Windows):** when Benthic was installed for all users (NSIS per-machine), the text becomes « La version {version} de Benthic est prête. Windows demandera l’autorisation d’un administrateur pour l’installer. » and « Redémarrer maintenant » carries the shield icon. If the elevation is refused, the version line shows the failure state (5).
+4. **The version line in « À propos »**: a white card under « Benthic, Version … », one state at a time:
+   - up to date: green check, « Benthic est à jour », « Vérifié il y a {durée}. Benthic vérifie au démarrage, puis toutes les heures. », text button « Rechercher maintenant »;
+   - checking: spinner, « Recherche d’une mise à jour… », « Dernière vérification il y a {durée}. »;
+   - downloading: download icon, « Téléchargement de la version {version} », « {n} % · {x} Mo sur {y} Mo. Vous pouvez continuer à travailler. » and a progress bar;
+   - ready: tertiary disc with the restart arrow, « La version {version} est prête », « Elle s’installe au prochain démarrage de Benthic. », filled button « Redémarrer maintenant » (with the shield and the administrator line « Benthic est installé pour tous les utilisateurs : Windows demandera l’autorisation d’un administrateur. » in case 3);
+   - failed: red disc, « La mise à jour a échoué », « Benthic n’a pas pu télécharger la version {version}. Votre version actuelle fonctionne toujours. », tonal button « Réessayer ». A failed check (no network) uses the same state with « Benthic n’a pas pu vérifier les mises à jour. Votre version actuelle fonctionne toujours. »
+5. Light and dark themes with the app's tokens (the dark mock-ups show the result); same on Windows, macOS and Linux.
+6. New keys in FR, EN, DE, ES. Never name the provider or the update server in the UI.
+7. Close to-dos #336 and #337 in `docs/TODOS.md`; update architecture.md section 10 (« not built yet » goes away).
+
+What cannot be done yet (R2 bucket and the downloads domain not created, no macOS Developer ID): build and test against a local `generic` server (a folder served on localhost with a higher version), and say in the done note what is left for the first real release.
+
+**Check (tick in your report):**
+- [ ] A local test server with a higher version: check, background download, the notice, « Plus tard », then install on quit; and « Redémarrer maintenant ».
+- [ ] The five states of « À propos », light and dark, compared with the mock-ups.
+- [ ] Store and development builds never check and show no update line.
+- [ ] Tests for the state machine (check, download, ready, failure, retry).
+
+Done in « Desktop: update the downloaded packages with electron-updater, the « Mise à jour prête » notice and the version line in « À propos » (task 558) ». `desktop/updates.cjs` (which builds check, the state machine, `bc:updates`), `components/DesktopUpdateLine.svelte` and `DesktopUpdateNotice.svelte`, texts in `lib/desktop-updates.js`; tests `tests/desktop/updates.test.mjs` and `tests/app/desktop-updates.test.mjs`; pictures `tests/visual/desktop-updates-558.json`. Checked on Windows with NSIS test builds of another app id served from a local generic server: 0.0.1 found 0.0.2, downloaded it, showed the notice; « Plus tard », then quitting installed 0.0.2; in 0.0.2, « Rechercher maintenant » found 0.0.3 and « Redémarrer maintenant » installed it and started it again; with the server stopped, the failed check. Two texts the mock-ups do not have: the failed installation (« Benthic n’a pas pu installer la version {version}. ») and « Vérifié à l’instant » under a minute. Left for the first real release: build and publish the Windows installer of the next version with its `latest.yml` (an installed 0.6.1 has no updater: it never updates itself, the diver installs the next version once by hand); the per-machine (administrator) path was not tried with a real UAC prompt; macOS needs the Developer ID signature and notarisation, and the choice of one universal or Apple-silicon build (the CI's x64 and arm64 jobs write the same names and two `latest-mac.yml`); Linux needs an AppImage build and its `latest-linux.yml`.
+
+## [x] 2026-12-08-559 « Site Web » in « À propos » follows the app's language
+
+Christian decided this on 8 December 2026. Work in `main`. No visible change, no mock-up.
+
+Today `app/src/pages/About.svelte` always opens `https://benthicdivelog.app/`. The site has English at the root (`/`) and French at `/fr/` (`languages` in `site/build.mjs`).
+
+1. The « Site Web » link of « À propos » opens the site in the app's language when the site has it, otherwise in English: `/fr/` for French (fr, fr-CA), `/` for every other language (DE and ES fall back to English until the site has them). All platforms.
+2. One function maps an app language to the site's address (home page, and the page paths that differ by language, such as `/desktop` and `/fr/bureau`). `desktop-access.js` (line ~152) uses it too, so that adding a site language is one change in the app.
+3. Tests: fr, fr-CA, en, de, es.
+
+**Check (tick in your report):**
+- [x] In French, « Site Web » opens `https://benthicdivelog.app/fr/`; in English, German and Spanish, `https://benthicdivelog.app/`.
+- [x] `desktop-access.js` gives the same addresses as before.
+
+**Done in** `app/src/lib/site-address.js` (`siteUrl(language, page)`, one table of the site's languages and pages), used by `About.svelte` and `desktop-access.js`; tests in `tests/app/site-address.test.mjs`.
+
+## [x] 2026-12-08-560 Site: store badges in the home cards, prices in « $ US », arrow on « Découvrir Benthic Bureau »
+
+Christian decided this on 8 December 2026. Work in `main`. `site/` only.
+
+**Mock-ups** (updated in `docs/mockups/`): `site-accueil`, `site-accueil-large`, `site-m-accueil`, `site-bureau`, `site-m-bureau`, `site-comparer`, `site-m-comparer`.
+
+1. **Home, « Choisissez votre Benthic »:** in the Benthic card, the outlined button « Télécharger l’app » (`#apps`) is replaced by the App Store and Google Play badges; in the Benthic+ card, the note « S’abonne dans l’app, sur Google Play ou l’App Store. » is replaced by the same badges. Use `bc-store-badges` (not `--inline`), so they are 12 px apart; they wrap under each other when the card is too narrow (phone). Badges in the page's language, as in the hero.
+2. **Prices:** everywhere the site shows « 14,99 $ » or « 29,99 $ » as a price, it reads « 14,99 $ US » and « 29,99 $ US » (non-breaking spaces). « 1,25 $ par mois » stays without « US ». English pages: « US$14.99 » and « US$29.99 », « $1.25 a month » unchanged. `build.mjs` already has « $ US » in some strings: check every page (home, Benthic Bureau with its hero price, Compare), not only the shared strings.
+3. **« Découvrir Benthic Bureau »** (home, Benthic Bureau card): an arrow after the text, `M5 12h14 M13 6l6 6-6 6`, 20 px, `currentColor`, in the button's 8 px gap.
+
+**Check (tick in your report):**
+- [x] The three home widths match their mock-ups (badges in both cards, arrow).
+- [x] No price without « US » left on any page, French and English, except the monthly price.
+
+**Done in** `site/build.mjs`: `storeBadges()` in the Benthic and Benthic+ cards of the home page (the texts « Télécharger l’app » and « S’abonne dans l’app… » are gone), `ARROW_ICON` after « Découvrir Benthic Bureau »; the French prices already read « $ US » everywhere (`price.plus`, `price.bureau`, the Benthic Bureau description), now with non-breaking spaces on both sides of « $ ». The English form is task 561.
+
+## [x] 2026-12-08-561 Site, English pages: « $14.99 USD », not « US$14.99 » (corrects 560)
+
+Christian decided this on 8 December 2026. Work in `main`. `site/` only. This corrects item 2 of task 560 for English; French stays « 14,99 $ US » and « 29,99 $ US ».
+
+1. English pages write prices as « $14.99 USD » and « $29.99 USD » (no space after « $ », a non-breaking space before « USD »): `price.plus`, `price.bureau`, the Benthic Bureau page's description (`build.mjs`, around lines 272 and 294) and any other English string with « US$ ».
+2. « a year ($1.25 a month) » stays as it is, without « USD ».
+3. The purchase page's `money()` (around line 1046), English branch: dollars are written the same way, « $41.99 CAD », « $14.99 USD », instead of « CA$41.99 ». French is unchanged (« 41,99 $ CA »).
+
+**Check (tick in your report):**
+- [x] No « US$ » or « CA$ » left on the English pages.
+- [x] The French pages are unchanged.
+
+**Done in** `site/build.mjs` (`price.plus`, `price.bureau` and the Benthic Bureau description in English; `money()`: « $41.99 CAD » in English, « 41,99 CAD » in German and Spanish, French unchanged) and `site/sale-terms/en.html` (« $29.99 USD »). German and Spanish write « 14,99 USD » and « 29,99 USD » (also in their terms of sale). The French pages built before and after differ only in the shared code of `money()`, not in any text.
+
+## [x] 2026-12-08-562 Desktop « À propos »: official logo centred, no « Par … », more space; one sentence under « Benthic est à jour » (corrects 558)
+
+Done in Desktop About: official logo centred, no author line, more space, one sentence when up to date (task 562)
+
+Christian decided this on 8 December 2026. Work in `main`. Desktop « À propos » dialog only (Windows, macOS, Linux; light and dark).
+
+**Mock-ups** (updated in `docs/mockups/`): `bureau-apropos` and the nine `bureau-maj-apropos-*`.
+
+1. **Logo:** the official logo with its relief (`app/public/logo-light.svg`, the same drawing in dark mode), 56 px, in place of the flat wave on a gradient disc.
+2. **Logo and name centred** in the dialog: the logo, « Benthic » and the version line form one group, centred horizontally.
+3. **No author:** the line under « Benthic » reads « Version 0.1.0 » only; « · Par Christian Rémillard » goes away (the copyright line at the bottom stays).
+4. **Spacing:** 40 px above the logo group and 36 px below it (so 56 px from the title and 52 px to the update card); 40 px above and 40 px below the « Voir sur GitHub » / « Site Web » buttons.
+5. **Update line, up to date** (corrects 558): the second line is « Vérifié il y a {durée}. » only; « Benthic vérifie au démarrage, puis toutes les heures. » goes away (« Vérifié à l’instant » under a minute stays).
+6. The dialog still fits in a 900 px high window; if it would not (smaller window, larger text), it scrolls inside its frame and its buttons stay reachable.
+
+**Check (tick in your report):**
+- [ ] The dialog matches `bureau-apropos` and the nine `bureau-maj-apropos-*`, light and dark.
+- [ ] No « Par » line, and the up-to-date line has one sentence, in FR, EN, DE and ES.
+
+## [x] 2026-12-08-563 Desktop « Découvrir Benthic+ »: « Benthic+ » pill above the price, « Déjà abonné ? Se connecter » under the blue band
+
+Done in « Desktop Discover Benthic+: Benthic+ pill above the price, sign-in under the card (task 563) ».
+
+Christian decided this on 8 December 2026. Work in `main`. `components/DesktopDiscoverPlus.svelte` only.
+
+**Mock-up** (updated in `docs/mockups/`): `bureau-decouvrir-btplus`.
+
+1. **Pill above the price:** in the blue band, a « ✦ Benthic+ » pill above « 14,99 $ US » (the sparkle of the « L’offre Benthic+ » badge, 12 px; 26 px high, white text 13 px bold, `rgba(255,255,255,0.16)` fill, 1 px `rgba(255,255,255,0.28)` border, 4 px below it). New key `discoverPlus.planName` « Benthic+ » (the same in every language).
+2. **No « Benthic Bureau inclus » pill:** the pill `bureauIncluded` (« Benthic Bureau inclus, une valeur de 29,99 $ US ») goes away from the band; remove the key. The « L’app de bureau incluse » chip in « Et aussi » stays.
+3. **« Déjà abonné ? Se connecter » leaves the band:** centred under the band, 14 px below it, as an outlined button: 40 px high, 20 px radius, 1 px `#C8C6BF` border, no fill, text `#12406E` 15 px semi-bold. The band keeps the price on the left and « Abonnez-vous dans l’app Benthic… » on the right (right column 230 px).
+4. « Une question ? À propos et contact » stays under it. The screen keeps its current chips (« Voyages » included, which the mock-up does not show) and its layout at other window sizes: the mock-up is drawn at 1440 × 980 only to fit the button.
+
+**Check (tick in your report):**
+- [ ] At 1440 × 980 and at a large window, the band, the pill and the button match the mock-up; nothing overlaps the chips or the question link.
+- [ ] Prices read « 14,99 $ US » (French) and « $14.99 USD » (English).
+
+## [x] 2026-12-08-564 Desktop logbook table: trips as rounded groups, year headings in the list (as on the Android tablet)
+
+Christian decided this on 8 December 2026. Work in `main`. `pages/DesktopLogbook.svelte` (and its styles) only; light and dark.
+
+**Mock-ups** (updated in `docs/mockups/`): every desktop board with the logbook table, starting with `bureau-carnet-profil-droite`, `bureau-carnet-exemple`, `bureau-voyage` and `bureau-maj-avis-sombre` (dark). Their dates now run from 2023 to 2025 only; that is sample data, nothing to code.
+
+1. **Groups instead of one sheet:** the table body no longer sits on one white sheet. Each run of ordinary dives is a white block with 16 px rounded corners; each trip is its own block with 16 px rounded corners, 8 px from the blocks around it. The table background shows between blocks. The same rule as the tablet list (`lib/logbook-cards.js`: `cardFirst`, `cardLast`, `gapBefore`).
+2. **Folded trip:** its row is the whole block, `#E6EEF7` fill (dark `#1E3552`), no bottom border.
+3. **Open trip:** its row on top, its dives under it, all in one white block (dark `#1C1D1F`); the last dive has no bottom border.
+4. **Last row of every block:** no bottom border. The rows inside a block keep their 1 px separators (`#E3E1DC`, dark `#3A3C40`).
+5. **Year headings in the list:** when the table follows the dates (the cases where the sticky year line shows today), a heading with the year alone sits before the first block of each year, the tablet's style: 14 px, 20 px line height, semi-bold, `#4B4A47` (dark `#B5B8BC`), 16 px above, 8 px below, aligned with the « N° » column. It scrolls with the rows. A year's blocks end at the heading: a run of dives that crosses two years is two blocks.
+6. **No sticky year line:** the « 2026 · 3 plongées » line under the header goes away, with its count (`desktop.yearLine` unused: remove it in every language). Sorted by another column: no headings, as today.
+7. **Header:** the column header row keeps its white fill and gets 16 px rounded corners; it stays sticky over the blocks.
+8. Selection, the keyboard, the right-click menu, Shift/Ctrl ranges, the virtual scrolling (row offsets now count the headings and gaps) and `scrollToRow` keep working; a heading is never a stop for the keyboard or a click.
+
+**Check (tick in your report):**
+- [ ] `bureau-carnet-profil-droite` and `bureau-maj-avis-sombre` match, light and dark: rounded blocks, folded and open trips, one heading per year.
+- [ ] Scrolling a long logbook (300 dives): no jump, the selected row is scrolled into view correctly, the header stays on top.
+- [ ] Sorted by depth: no headings, the blocks still follow the trips.
+
+Done in « Desktop logbook: rounded blocks for trips and runs of dives, year headings among the rows (task 564) ». The rows come from `blockRows` (lib/desktop-table.js), which reuses the tablet's rule, now `markCards` in lib/logbook-cards.js; rows are 48 px as in the mock-ups (they were 50), a block after another adds 8 px, a heading 44 px; `scrollForStop` shows a year's heading with its first row. Pictures: `tests/visual/logbook-groups-564.json`. Checked in the app with 300 generated dives: the drawn rows sit where the offsets say at every scroll position, ↑ ↓ through all 300 keep the selected row in view, headings are skipped.
+
+## [x] 2026-12-09-565 Free version: its own terms dialog at first launch; the error-report checkbox leaves the first screen (to-do #343)
+
+Christian decided this on 9 December 2026. Work in `main`. The app has not been distributed yet: there is no « terms changed » case to handle for the free version and no migration.
+
+**Mock-ups** (in `docs/mockups/`, light and dark each):
+- Phone: `android-gratuit-conditions`, `android-gratuit-conditions-completes`, `ios-gratuit-conditions`, `ios-gratuit-conditions-completes`, and the first screens without the checkbox, `android-premier-lancement-production` and `ios-premier-lancement-production`.
+- Android tablet (landscape): `android-tablette-gratuit-conditions-paysage`, `android-tablette-gratuit-conditions-completes-paysage`. A dialog over the first screen.
+- Desktop: `bureau-gratuit-conditions`, `bureau-gratuit-conditions-completes`. A dialog over the activation screen.
+- The `-sombre` boards are the dark theme.
+
+1. **Where the checkbox lives:** « Envoyer les rapports d’erreurs » is in two places only, in the free version as in Benthic+: the terms dialog and Réglages › Avancé (the switch, unchanged). Remove `<ErrorReportConsent />` from `FirstLaunchSteps.svelte`.
+2. **When the dialog opens:** at first launch, as soon as the person picks the free version, before the step that follows:
+   - phone and tablet: « Commencer un carnet sur ce téléphone/cette tablette », « Importer un carnet », « Essayer avec un carnet d’exemple »;
+   - desktop: « Essayer avec un carnet d’exemple » (the only way in without an account).
+
+   Once accepted, the dialog never opens again unless the terms' version changes. Keep the accepted version on the device, with no server. « Se connecter » (Benthic+) keeps its own dialog, `SharedSitesTerms`, as it is.
+3. **The dialog**, the same template as `SharedSitesTerms`: full screen on the phone, a dialog 560 px wide on the tablet and the desktop.
+   - Title « Avant de commencer ».
+   - Lead « Les conditions d’utilisation de Benthic, en bref. »
+   - Three points:
+     - « Un logiciel libre » / « Benthic est publié sous la licence GPL. Son code source est public. »
+     - « Votre carnet reste à vous » / « Il est gardé sur cet appareil, ou dans le nuage que vous choisissez. Vos plongées ne passent jamais par Benthic. »
+     - « Sans garantie » / « Benthic est fourni tel quel. Il ne remplace ni votre ordinateur de plongée ni votre formation. »
+   - `<ErrorReportConsent card />`, unchecked by default.
+   - The link « Lire les conditions complètes ».
+   - The button « J’accepte les conditions ». It works whether the box is checked or not; its state is saved as the switch in Réglages › Avancé.
+   - No close button and no Back: the free version starts only once the terms are accepted. Android's Back leaves the dialog and returns to the first screen.
+4. **The full terms:** a page in the dialog, as in `SharedSitesTerms` (« Conditions d’utilisation », back arrow, the button at the bottom). The text is new: one file per language next to `app/public/terms/`, for example `app/public/terms/free/fr.html`. Write `fr` exactly as below, then `en`, `de` and `es` from it. Add it to `site/build.mjs` as a public page if the Benthic+ terms are there.
+
+   > Version du 9 décembre 2026 · Version gratuite de Benthic
+   >
+   > **Le logiciel.** Benthic est un logiciel libre, publié sous la licence publique générale GNU (GPL), version 2. Vous pouvez l’utiliser, l’étudier, le modifier et le redistribuer selon cette licence. Son code source est public.
+   >
+   > **Votre carnet.** Dans la version gratuite, votre carnet est gardé sur cet appareil, ou dans le nuage ou le dépôt git que vous choisissez. Il ne passe jamais par le serveur Benthic. Vous l’exportez en tout temps.
+   >
+   > **Ce qui part vers Benthic.** Rien, sauf les rapports d’erreurs si vous les acceptez : le message d’erreur, la version de l’app et le système de l’appareil. Jamais vos plongées, vos sites ni votre nom. Vous changez d’avis dans Réglages › Avancé.
+   >
+   > **Aucune garantie.** Benthic est fourni tel quel, sans aucune garantie. Il ne remplace ni votre ordinateur de plongée, ni vos tables, ni votre formation. Planifiez et plongez selon votre formation.
+   >
+   > **Quand elles changent.** Si ces conditions changent, Benthic vous les montre au lancement suivant, pour que vous les acceptiez de nouveau.
+
+   Check « Ce qui part vers Benthic » against what an error report really sends (`ErrorReportConsent`, the server's `/v1/error-reports`). If it differs, correct the text and say so in your report.
+5. **iPhone:** the same dialog with the iOS checkbox (5 px corners) and the back chevron.
+
+**Check (tick in your report):**
+- [ ] A new install, phone: « Commencer un carnet » opens the dialog. « J’accepte » goes on to the logbook's name. Box checked → the switch in Réglages › Avancé is on.
+- [ ] The first screen no longer shows the checkbox, on phone and tablet.
+- [ ] Desktop: « Essayer avec un carnet d’exemple » opens the dialog first. Benthic+ sign-in still shows its own dialog only.
+- [ ] Relaunch after accepting: no dialog.
+- [ ] Light and dark match the mock-ups; the full terms exist in fr, en, de and es.
+
+Done in « Add the free version terms at first launch, with Refuser (tasks 565, 566) », with task 566 (which wins where they differ). `components/FreeTermsDialog.svelte` (full screen on a phone, a 560 px dialog, 640 px for the full terms, on a tablet), state in `lib/free-terms.svelte.js`, rules in `lib/free-terms.js`: the accepted version (`FREE_TERMS_VERSION` = 2026-12-09) is kept in the device store under `bc.freeTerms.accepted`. `<ErrorReportConsent />` left `FirstLaunchSteps.svelte`; in the dialog its box is held by the dialog and saved as the switch only on « J’accepte ». Full terms: `app/public/terms/free/{fr,en,de,es}.html`, published by `site/build.mjs` at /free-terms (fr: /fr/conditions-gratuites), linked from the site's footer. **« Ce qui part vers Benthic » corrected**: an error report sends much more than « le message d’erreur, la version de l’app et le système » (its trace, the page open, the app's last log lines, the device model, memory and storage, language, time zone, plan, number of dives, the dive computer model during a download, an install id: `buildReport`/`contextFields` in lib/error-report.js, `REPORT_FIELDS` in the server's api/src/error-reports.js), and the dive computer pictures also come from the Benthic server without an account; the paragraph now says so and points to the privacy policy for the full list. The privacy policy no longer places the box on the first screen. The full-terms header follows the mock-up (« Version gratuite de Benthic · version du 9 décembre 2026 »). Pictures: `tests/visual/free-terms-565.json`.
+- [x] A new install, phone: « Commencer un carnet » opens the dialog; « J’accepte » goes on to the next step; box checked → the switch is on (tests/app/free-terms.test.mjs).
+- [x] The first screen no longer shows the checkbox, on phone and tablet.
+- [x] Desktop: no dialog (task 566); Benthic+ sign-in keeps `SharedSitesTerms` only.
+- [x] Relaunch after accepting: no dialog (the version is read from the device store).
+- [x] Light and dark match the mock-ups, but for the longer corrected paragraph; the full terms exist in fr, en, de and es.
+
+## [x] 2026-12-09-566 Free version terms: a « Refuser » button, never for the sample logbook, no dialog on desktop (corrects 565)
+
+Christian decided this on 9 December 2026. Corrects task 565; everything else in it stands.
+
+**Mock-ups** (updated in `docs/mockups/`):
+- phone: `android-gratuit-conditions`, `ios-gratuit-conditions`;
+- tablet: `android-tablette-gratuit-conditions-paysage`, `android-tablette-gratuit-conditions-completes-paysage`;
+- each with its `-sombre` board. The `bureau-gratuit-conditions*` boards are removed.
+
+1. **« Refuser »:** a text button, in the accent colour, with no fill.
+   - Phone: under « J’accepte les conditions », 48 px high.
+   - Tablet: to the left of « J’accepte », in the dialog and on the full terms page.
+
+   It closes the dialog and returns to the first screen, where the person can still sign in to Benthic+ or « Découvrir Benthic+ ». Nothing is saved, and the box's state is not kept. The dialog opens again the next time the free version is chosen. Android's Back does the same as « Refuser ».
+2. **Sample logbook:** « Essayer avec un carnet d’exemple » never opens the dialog, on any device. Only « Commencer un carnet » and « Importer un carnet » do.
+3. **Desktop:** no free-version terms dialog at all (its only way in without an account is the sample logbook). Undo whatever 565 added to `DesktopFirstLaunch.svelte` for it.
+
+**Check (tick in your report):**
+- [ ] Phone, then tablet: « Refuser » returns to the first screen; « Commencer un carnet » opens the dialog again.
+- [ ] The sample logbook opens with no dialog, on phone, tablet and desktop.
+- [ ] Accepting after a refusal works, and the box's state goes to Réglages › Avancé.
+
+Done with task 565 (see there). « Refuser » and Android's Back (through lib/back-button.js, `bc-free-terms` cancels itself; on the full terms Back first returns to the short ones) close the dialog with nothing kept, the box forgotten; only « Commencer un carnet » and « Importer un carnet » go through it; nothing was added to `DesktopFirstLaunch.svelte`.
+- [x] Phone, then tablet: « Refuser » returns to the first screen; « Commencer un carnet » opens the dialog again (tests/app/free-terms.test.mjs; tests/e2e/navigation.mjs, first launch).
+- [x] The sample logbook opens with no dialog, on phone, tablet and desktop.
+- [x] Accepting after a refusal works, and the box's state goes to Réglages › Avancé.
+
+## [x] 2026-12-10-567 Sign-in to Benthic+: « Quel carnet gardez-vous ? » when the device and the account each have a different logbook (to-do #347)
+
+Christian decided this on 10 December 2026. Work in `main`. This replaces case 4 of `afterServerLookup` (`lib/server-create.js`), where the server's logbook is downloaded without a word.
+
+**Mock-ups** (in `docs/mockups/`), seven screens per device, in this order:
+- `deux-carnets`: the choice, nothing picked yet;
+- `deux-carnets-compte`: the account's logbook picked;
+- `deux-carnets-compte-progres` and `deux-carnets-compte-fin`: keeping the account's logbook;
+- `deux-carnets-appareil-progres` and `deux-carnets-appareil-fin`: keeping the device's logbook;
+- `deux-carnets-echec`: failure.
+
+The files, by device:
+- Android phone: `android-serveur-deux-carnets*`;
+- iPhone: `ios-serveur-deux-carnets*`;
+- Android tablet, landscape: `android-tablette-serveur-deux-carnets*-paysage`;
+- iPad: `ipad-serveur-deux-carnets*`;
+- desktop: `bureau-serveur-deux-carnets*`.
+
+The macOS look follows the other `bureau-serveur-*-macos` screens.
+
+1. **When:** after the server lookup, the server has a logbook and the device has one with dives, and the device's logbook is not already the account's own. A logbook last synced with this same account is not « different »: sync it as today. In every other case nothing changes: `send`, `blank`, `download`.
+2. **The screen**, in the right pane of the sign-in screens, after the code. Pill « Benthic+ », title « Quel carnet gardez-vous ? », and two cards you pick by tapping. A tick in a filled circle marks the picked card, an empty circle the other. The account's card comes first.
+   - Each card has a label: « Sur votre compte · {courriel} », or « Sur ce téléphone / cette tablette / cet ordinateur / cet iPhone / cet iPad ». Then the logbook's name. Then « {n} plongées · {n} sites · dernière plongée il y a … ».
+   - Under each card, a line says what becomes of the other logbook:
+     - account card: « Le carnet de {appareil} est enregistré dans {lieu}, sous « {fichier} », puis retiré de l’app. Vous pourrez le réimporter. »
+     - device card: « Il remplace le carnet du compte. L’ancien reste dans l’historique du compte, et Sauvegarde et restauration permet d’y revenir. »
+   - « Garder ce carnet » (filled, disabled until a card is picked) and « Annuler la connexion » (text button: signs out, and the device's logbook stays as it was).
+3. **Keep the account's logbook:**
+   - First write the device's logbook to a `.benthic` file the person can see. Android and desktop: the Téléchargements folder. iOS: Fichiers › Benthic (the app's Documents folder, visible in Files). Name it « Carnet du {date courte}.benthic », for example « Carnet du 10 déc. 2026.benthic », adding « (2) » if the name is taken.
+   - Only once the file is written, remove the device's logbook from the app. Then download the account's, as the existing « Téléchargement du carnet » does. Its steps: « Enregistrement du carnet de {appareil} » (done, with the file's place and name under it), « Téléchargement du carnet du compte » (progress), « Copie du carnet sur {appareil} ».
+   - End: « Carnet du compte ouvert ». « Le carnet de {appareil} est enregistré dans {lieu}, sous « {fichier} ». Importez-le pour le rouvrir. » Button « Ouvrir le carnet ».
+4. **Keep the device's logbook:** it replaces the account's logbook on the server.
+   - The account's old logbook stays in its history, so « Sauvegarde et restauration » can bring it back. Check that it really does, and say how in your report.
+   - Steps: « Connexion au serveur » (done), then « Envoi du carnet de {appareil} » (progress).
+   - End: « Carnet envoyé ». « Le carnet de {appareil} est maintenant celui du compte. L’ancien est dans Sauvegarde et restauration. » Button « Ouvrir le carnet ».
+5. **Failure** (server unreachable or an error during either way): nothing is erased. The device's logbook is removed only after the `.benthic` file is written and the account's logbook is fully copied. Until then it stays open in the app.
+   - Screen: « Le serveur ne répond pas ». « Rien n’a été effacé. Le carnet de {appareil} est toujours ouvert dans l’app. » « Vérifiez que {appareil} est connecté à Internet, puis réessayez. »
+   - Buttons « Réessayer » (back to the choice) and « Revenir au carnet de {appareil} » (signs out).
+   - If the `.benthic` file was already written, it stays where it is.
+6. « Réunir les deux » is not in this version.
+7. i18n: fr first, then en, de, es. Counts and dates use the app's existing formatters.
+
+**Check (tick in your report):**
+- [ ] Phone: a device logbook with 3 dives, an account with another logbook: the screen shows both. « Garder ce carnet » stays disabled until a card is picked.
+- [ ] Keep the account's: the `.benthic` file is in Téléchargements (Android) or Files › Benthic (iOS), imports back with its 3 dives, and the account's logbook opens.
+- [ ] Keep the device's: the server holds the device's logbook, and Sauvegarde et restauration lists the old one.
+- [ ] Cut the network during each way: the failure screen, nothing lost, « Réessayer » works.
+- [ ] Same account signed in again on the same device: no question.
+- [ ] Tablet, iPad and desktop match their mock-ups.
+
+Done in « Ask which logbook to keep when signing in to Benthic+ with two different logbooks (task 567) ». `afterServerLookup` (lib/server-create.js) returns `choose` when the server has a logbook, the device has dives and the device store key `bc.deviceLogbookAccount` (set when the device logbook is sent to or kept for an account, cleared when it is removed) does not name this account; logic in `lib/two-logbooks.js` (keepAccount: visible `.benthic` file, then download, then removal; keepDevice: adopt the device history, a new commit whose tree is the device logbook on top of the account's, a normal push, a put-back commit if the push fails) and `lib/two-logbooks-file.js`, screen in `FirstLaunchServer.svelte` (step `serverTwoLogbooks`). New native method `saveVisibleFile` (Kotlin: MediaStore Downloads; Swift: Documents, Info.plist gains UIFileSharingEnabled and LSSupportsOpeningDocumentsInPlace; desktop: Downloads) and `deviceLog` action `remove`. The old account logbook stays in the branch history: Sauvegarde et restauration lists it and restores it as a new commit. Progress bars are flat on iOS and desktop; the download step shows a percentage (the core gives no dive count). Pictures: `tests/visual/two-logbooks-567.json`.
+
+## [x] 2026-12-10-569 « Cet appareil contient déjà des données »: new content and containers (replaces « Données d’un autre compte »)
+
+Done in Rework the other-account dialog as « Cet appareil contient déjà des données » (task 569)
+
+Christian decided this on 10 December 2026. It replaces the dialog of task 2026-12-06-520 (`AccountOtherDataDialog`, `docs/account-sync.md` « Another account on a device that already synced »). The engine and the two actions do not change, only the dialog. Mock-ups `docs/mockups/*compte-autre*` (canvases « Benthic — Téléphone », « Benthic — Tablette », « Benthic — Bureau »).
+
+**When it shows.** The diver has just signed in to their Benthic+ account on a device that synced another account. Write the dialog from their side: they want their account; the question is what to do with what is already here.
+
+1. **Containers.** iPhone: a bottom sheet, not an action sheet (« Fermer » top left, the title below it, large, left-aligned). iPad: a form sheet of 540 pt, same layout, not an alert. Android phone: a modal bottom sheet (« Fermer » text button bottom right). Android tablet and desktop: a centred Material dialog of 560 dp. All text is left-aligned. The bottom padding is at least 16 px even when the device has no bottom safe area (iPhone SE, home button), so nothing overlaps the tab bar.
+2. **Texts (fr, en, de in the mock-ups; add every other language).**
+   - Title: « Cet appareil contient déjà des données ».
+   - A card with two rows, each a small label over an address: « Vous êtes connecté à » {signed-in address}, then « Les données de cet appareil viennent de » {previous address}, or « un autre compte » when it is unknown. Each address is written once only.
+   - Under the card: « Vos plongées ne changent pas. »
+   - Only when unsent changes exist: a note with a warning icon, « « Garder seulement les données de mon compte » efface {n} modifications pas encore envoyées. »
+   - First choice (non-destructive, with a chevron, upload icon): « Ajouter les données de cet appareil à mon compte », line below « Les données de votre compte restent. Vous confirmez ensuite les pièces qui se ressemblent. » = the former « Ajouter ces données à … ».
+   - Second choice (destructive: red label, trash icon, its own explanation line; on Android an outlined card apart from the tonal first choice, so it never relies on colour alone): « Garder seulement les données de mon compte », line below « Retire les données de cet appareil. L’autre compte garde les siennes. » = the former « Prendre les données de … ».
+   - No button carries an address.
+3. **Long addresses.** An address is cut in the middle, never at its start or its end: keep the part from the « + » tag (or the last 15 characters when there is none) and shorten the part before it with « … » (`christian.remillard… +test2@gmail.com`). Check with two addresses of 40 characters on an iPhone SE (375 × 667) and an Android phone of 360 dp, in French and German (`compte-autre-se-*-ios`, `compte-autre-long-*-android`).
+4. **Words elsewhere.** The snackbar after the second choice and the « Synchronisation en pause » line keep their behaviour; change any text that still says « Prendre » or « Données d’un autre compte » to the new words. Update `docs/account-sync.md` (the dialog description and the button names).
+
+**Check (tick each in your report):**
+- [ ] Each container matches its mock-up on iPhone (with and without home button), iPad, Android phone, Android tablet in landscape and desktop.
+- [ ] The two choices still call `takeAccount()` and the join, unchanged.
+- [ ] The unsent-changes note shows only when the count is not zero; the unknown address reads « un autre compte ».
+- [ ] 40-character addresses on 375 × 667 and 360 dp, fr and de: nothing overlaps, no address breaks across lines, the bottom margin is there.
+- [ ] Screenshots of each case in the report.
+
+## [x] 2026-12-10-570 « Formats acceptés »: a « Benthic » line and a « Subsurface » line
+
+Christian decided this on 10 December 2026. Mock-ups: every `*importer*` mock-up in `docs/mockups/` and `docs/mockups-release/` (canvases « Benthic — Bureau », « Benthic — Tablette », « Benthic — Téléphone 2 »). The mock-ups now follow `app/src/lib/import-formats.js`; the formats they listed that the code does not read (Liquivision, Cochran, Scubapro, MacDive, Mares, Atomic Cobalt, DiveLog) are gone. Do not add them to the code.
+
+1. In `IMPORT_FORMATS`, split the first entry: « Benthic » with `.benthic` (first line of the « Formats ouverts » column), then « Subsurface » with `.ssrf` and `.xml`. Names are product names, never translated. `.benthic` is imported already (the full-export import); add the line it needs in `docs/import-formats.md` so the test that compares the report and the list passes, and drop the special case for `.benthic` in `importAccept` if the list now covers it.
+2. The count follows: 20 formats. The help line under « Un fichier » (`firstLaunch.…fileHelp`, every language) lists `.benthic` first: « {n} formats : .benthic, .ssrf, .xml, UDDF, FIT, CSV, Suunto, Shearwater et d’autres carnets. »
+3. The public site's « Compatibilité » page already shows the two lines; check that its list and the app's list stay the same.
+
+**Check (tick each in your report):**
+- [x] The dialog shows « Benthic » .benthic and « Subsurface » .ssrf .xml on Android, Android tablet, iPhone and desktop; no « Benthic, Subsurface » left anywhere (`grep -rn "Benthic, Subsurface"`).
+- [x] The help line says 20 formats and starts with .benthic, in every language.
+- [x] `tests/app/import-formats.test.mjs` passes.
+
+## [x] 2026-12-10-571 Desktop dive detail: the header above the tabs follows the Android tablet
+
+Christian decided this on 10 December 2026. Mock-up of reference: `docs/mockups/bureau-carnet-profil-droite.dc.html` (canvas « Benthic — Bureau »); 84 other desktop mock-ups in `docs/mockups/bureau-*` now show the same header behind their dialogs and menus. Source of the layout: `docs/mockups/android-tablette-accueil-paysage.dc.html`. Only what sits above the tabs changes; the tabs and their content do not.
+
+1. **Same view as the Android tablet.** In the desktop detail pane, above the tablist, show the tablet's block: the map behind the top of the pane, the surtitle « N° {n} {weekday} {date} », the title (site name, large), the country line below, the rating stars, then the three figures « {depth} au plus profond », « {duration} sous l’eau », « {temp} eau, minimum ». Remove the former desktop header (the 170 px map strip, its own title and subtitle, the « Prof. moy. » figures).
+2. **Chart card.** The dive chart sits in the tablet's card: the hint « Survolez le profil pour lire les valeurs » on top, depth labels on the y-axis (0 m … max), the temperature axis on the right, the entry and exit times under the x-axis, then the chips (Température, Gaz, ppO₂, Plafond, Tissus). The chart fills the pane width and keeps its ratio (`width: 100%`, `height: auto`), so it never overflows when the pane is narrow.
+3. **Conditions grid** under the card, as on the tablet: Air, Eau, Pression atm., Mode, CNS, OTU. Mode shows the dive's mode (« Circuit ouvert », « Recycleur », « Recycleur semi-fermé », « Apnée »).
+4. **Actions.** The desktop keeps its action buttons (Planifier, Faire signer, Partager, Exporter, Supprimer) top right over the map, as round buttons on a translucent light background (`rgba(244,244,242,0.85)`; dark theme: `rgba(28,29,31,0.85)`), in place of the tablet's ⋮ menu.
+5. **Dark theme** uses the dark colours shown in `bureau-maj-avis-sombre`, `bureau-maj-apropos-telechargement-sombre` and the macOS dark mock-ups.
+6. Share the component with the Android tablet layout if the code allows it, so the two stay the same.
+
+`docs/mockups/bureau-carnet-profil-haut.dc.html` is no longer on the canvas; ignore it.
+
+**Check (tick each in your report):**
+- [ ] Desktop (Windows, macOS, Linux), light and dark: the header matches `bureau-carnet-profil-droite`.
+- [ ] Desktop and Android tablet landscape show the same surtitle, title, figures, chart card and grid for the same dive.
+- [ ] Narrow window (detail pane at its minimum width): the chart shrinks, nothing overflows or overlaps the action buttons.
+- [ ] Each dive mode shows its own label in the grid.
+- [ ] Screenshots of each case in the report.
+
+## [x] 2026-12-11-572 Opening a `.benthic` file from the system: add or replace (every device)
+
+Christian decided this on 11 December 2026. Today the desktop app is associated with `.benthic` (`desktop/package.json` → `fileAssociations`), but `isLogbookFile` in `desktop/logbooks.cjs` keeps only `.ssrf` and `.xml`: a double click on a `.benthic` file does nothing. Mock-ups: `docs/mockups/*ouvrir-benthic*` (51 files; canvases « Benthic — Bureau », page Bureau, row « Ouvrir un fichier .benthic »; « Benthic — Téléphone 2 » and « Benthic — Tablette », page « Pour commencer », rows « Ouvrir un fichier .benthic · Android / iPhone / tablette Android / iPad »).
+
+**How the file arrives.**
+- Desktop: double click, « Open with », or dropping the file on the window. While a `.benthic` file is dragged over the window, show the drop zone (`bureau-ouvrir-benthic-glisser`). All three lead to the same dialog. Target: the logbook of the window that received the file (the focused window for a double click). No logbook open: the existing « Nouveau carnet » import screen.
+- Android and iOS: « Open with Benthic » / share to Benthic from Files, a download or an attachment (register the `.benthic` type: intent filter, `CFBundleDocumentTypes` / UTI). Same dialog, in the platform's container.
+
+**A full export (the dialog `*-choix`).**
+1. Title « Importer un fichier Benthic », the file card, « Ce que le fichier contient » (the rows of `benthic-import-text.js`, every part the file holds), then « Que voulez-vous faire ? » with **two choices only**: « Ajouter à « {logbook} » » (selected by default) and « Remplacer « {logbook} » » (red label, trash icon). The selected row has a check on the right; there are no radio circles. Buttons « Annuler » and « Continuer » (iPhone and iPad: in the sheet's bar).
+2. When « Remplacer » is selected, a blue link « Exporter d’abord « {logbook} » » appears bottom left (phone: « Exporter d’abord », with the export icon), which exports the open logbook as a `.benthic` file through the system's save or share sheet (`*-choix-remplacer`).
+3. Benthic+ logbook open: « Remplacer » is shown greyed, with « Le carnet Benthic+ ne peut pas être remplacé depuis un fichier. » (`*-choix-benthicplus`). Same for a Subsurface cloud or git logbook (`replaceEligibility`).
+4. **Add** (`*-ajouter`): the dives and sites go through the existing import (a dive already in the logbook is not added twice, an identical site is reused); equipment, kits, maintenance, certifications and documents the logbook does not have are added; nothing is replaced; the profile does not change; photos come with the dives added.
+5. **Replace** (`*-remplacer`, a confirmation; iPhone and iPad: a system alert): « Tout « {logbook} » est remplacé par le contenu du fichier : ses {n} plongées, son équipement, son profil, ses brevets et ses photos quittent cet ordinateur (cet appareil). Vous ne pourrez pas annuler. » Buttons « Retour » and « Remplacer » (red). **The whole logbook is replaced**, every group, even a group the file does not hold (today `replaceDeviceLogbook` and `importBenthic` replace only the groups the file brings, and leave photos out: change that). The local git repository keeps the previous commit, but nothing on screen leads back to it, so the export link of step 2 is the only way back.
+6. **Without Benthic+** (free version on phone and tablet; Benthic Bureau on desktop): only dives and sites are imported. « Ce que le fichier contient » still lists everything the file holds; under it, an info note: « Seuls les plongées et les sites sont importés. L’équipement, le profil, les brevets et les photos demandent Benthic+. » The replace line reads « Tout est remplacé : plongées et sites. » and the confirmation « … ses {n} plongées et ses sites quittent … » (`*-choix-remplacer-sans-btplus`, `*-remplacer-sans-btplus`).
+
+**A single shared dive (`*-plongee`).** « Ajouter cette plongée ? » with the dive's card; always added to the open logbook (task 556 behaviour), never a replacement.
+
+**Progress and errors.** `*-progres`: the steps (file check, dives and sites with a count and a bar, equipment and certifications, photos), « Rien n’est enregistré avant la fin. Annuler ne laisse aucune trace. », « Annuler ». `*-erreur`: « Ce fichier ne peut pas être ouvert », the reason (incomplete or damaged, often a download that stopped), « Votre carnet n’a pas changé. », buttons « Choisir un autre fichier » and « OK ».
+
+**Check (tick each in your report):**
+- [x] Desktop (Windows, macOS, Linux): double click, « Open with » and drop each open the dialog, in the right window; the drop zone shows while dragging. (Windows, from the sources: the file on the command line and handed to the running instance; a drop. macOS `open-file` and Linux not tried.)
+- [x] Android and iOS: opening a `.benthic` from Files and from a share opens the dialog. (Android tablet: Files › « Ouvrir avec » › Benthic Log. The share filter now takes `application/vnd.benthic+zip`, not tried on the device. iOS: the existing document type and share path lead to the same dialog; not built or tried, no Mac.)
+- [x] Add: no duplicate dive or site; missing equipment and certifications added; profile unchanged. (tests/app/benthic-import.test.mjs; desktop: the same file added twice gives « Aucune nouvelle plongée ».)
+- [x] Replace: dives, sites, equipment, profile, certifications and photos all come from the file; a group missing from the file is emptied; « Exporter d’abord » saves a `.benthic` file first. (tests/app/benthic-import.test.mjs; desktop: 29 dives replaced by another file's 40. « Exporter d’abord » is the existing full export with photos; its save dialog was not clicked through.)
+- [x] Benthic+, Subsurface cloud and git logbooks: « Remplacer » greyed.
+- [x] Without Benthic+: only dives and sites imported, the note shown.
+- [x] A damaged file shows the error and changes nothing.
+- [x] Screenshots of each case in the report. (tests/visual/open-benthic-572.json: the 51 mock-ups side by side.)
+
+**Done in** `app/src/components/BenthicOpenDialog.svelte` and `app/src/lib/benthic-open.svelte.js` (the dialog, every step and container), `app/src/lib/benthic-open.js` (pure part, `tests/app/benthic-open.test.mjs`), `app/src/lib/benthic-import.js` (`writeData` modes `add` and `replace`: replace empties every Benthic group the file lacks, photos included; dive media lists now in the export), `app/src/lib/shared-file.js` and `open-link.js` (shared files go to the dialog), `desktop/main.cjs`, `preload.cjs`, `logbooks.cjs`, `windows.cjs` (`.benthic` from the system, staged and sent to the focused window), `app/src/pages/DesktopLogbook.svelte` (drop zone of `bureau-ouvrir-benthic-glisser`; « Importer un fichier » of a `.benthic` opens the dialog too). Differences left: the export day follows the date format of Settings (« 20 nov. 2026 », the mock-ups draw « 2026-11-20 »); the drop zone cannot name the dragged file (the system gives the name only on drop). Since 11 December 2026 (Christian), the phone and tablet « Importer un fichier » opens the same dialog; the old « Remplacer ce carnet ? » for a `.benthic` file (task 360, `startBenthicReplace`) is gone.
+
+## [x] 2026-12-11-579 Beta testers' feedback (to-do #353): the « Signaler » tab and dialog in the app
+
+Christian decided this on 11 December 2026. Needs the server's side first (private task 578: `POST /api/feedback` and the account flag `betaTester`). Mock-ups in `docs/mockups/`: `android-feedback-*` (canvas « Téléphone 2 », row « Signaler · Android »), `android-tablette-feedback-*` and `tablette-feedback-*` (canvas « Tablette », rows « Signaler · tablette Android » and « Signaler · iPad »), `bureau-feedback-*` (canvas « Bureau », row « Signaler », under « Ouvrir un fichier .benthic »). Each set: `languette`, `dialogue`, `dialogue-capture`, `envoye`, `hors-reseau`, `echec`. There is no iPhone mock-up: on iPhone, use the iPad's iOS dialog as a full-height sheet (grab bar, Annuler, « Signaler », Envoyer).
+
+1. **Who sees it.** Only when the server says the signed-in account is a beta tester (Benthic+ and the tag « Bêta-testeur »). Never in the free version, in local mode, or for other subscribers. Re-read the flag when the account is refreshed; the tab appears or goes away without a restart.
+2. **The tab.** A small tab stuck to the right edge, vertically centred, on every page: 22 × 56, radius 12 on the left side only, tertiary fill (`--bc-tertiary`, rust #B4530F) with a white flag icon, `aria-label` « Signaler ». Not a FAB. It must not cover the Carnet « + », the Android navigation bar or fields. It is always shown (no way to hide it) except while a keyboard, a sheet or a dialog is open: then it is hidden. On desktop, it sits at the right edge of the window, under the title bar.
+3. **Screenshot.** On touch, before opening the dialog, capture the current screen without the tab (hide it for the capture). Keep it in memory only; it is sent only if the box is checked.
+4. **The dialog.** Android phone: full-screen dialog (✕, title « Signaler », filled « Envoyer » button, disabled until the description has text). Android tablet and desktop: Material 3 dialog, 560 px, « Annuler » and « Envoyer » at the bottom. iPad: centred form sheet, 540 px, « Annuler » and « Envoyer » in the top bar. Content, in this order:
+   - **Type**: Bogue, Interface, Suggestion, Idée; Bogue chosen by default. Android and desktop: filter chips, single choice, the chosen one with a check. iOS: segmented control. No radio buttons.
+   - **Description**: multi-line, required; hint « Ce que vous avez vu, et où. »
+   - **« Joindre une capture de l’écran »**: unchecked by default (Android and desktop: checkbox; iOS: switch). When checked, show the thumbnail and « L’écran Carnet, sans le bouton Signaler. » (with the name of the screen of origin).
+   - **« Envoyé avec »**: the short list of what goes with it: App (version and build), Appareil or Système, Langue, Écran; then « Aucune donnée du carnet. » Nothing from the logbook is sent.
+5. **After « Envoyer ».** Close the dialog and show « Signalement envoyé » (snackbar on Android and desktop, toast on iOS). Offline: keep the feedback in a local queue (with its `clientId` and screenshot) and show « Hors réseau. Envoi au retour du réseau. »; send it when the network is back, without asking. Failure (server error): alert « Envoi impossible », « Le serveur ne répond pas. Votre texte est gardé. », with « Annuler » and « Réessayer »; the text and choices stay for the retry.
+6. **Texts** in French, English, German and Spanish, short, per `docs/ui-writing.md`. Classes `bc-…` and colours `--bc-*` per `docs/system-design.md`. No AI-assistant motif (no sparkle, no chat bubble).
+7. The tester does not see past feedbacks.
+
+**Check (tick each in your report):**
+- [x] The tab shows only for a beta-tester account, on every page, and hides under keyboards, sheets and dialogs.
+- [x] The screenshot is taken before the dialog and without the tab; it is sent only when checked.
+- [x] Envoyer stays disabled until there is text; each type is sent with the right value.
+- [x] Sent, offline (queued and sent later, once only) and failure states work as in the mock-ups.
+- [ ] Android phone, Android tablet, iPad, iPhone and desktop match the mock-ups, or the differences are listed (skipped at Christian's request).
+- [x] Texts in fr, en, de, es.
+- [ ] Screenshots of each state in the report (skipped at Christian's request).
+
+Done on 11 December 2026 (branch feature/feedback-579): components/FeedbackHost.svelte, FeedbackDialog.svelte, lib/feedback.js (+ tests/app/feedback.test.mjs), lib/feedback.svelte.js; the plugin's captureScreen (Kotlin PixelCopy, Swift web view snapshot, desktop capturePage); `POST /v1/feedback` and `betaTester` from benthic-server docs/feedback.md. tests/visual/feedback-579.json lists the side-by-side frames. The full test suite, the visual review and the device checks were skipped at Christian's request.
+
+## [x] 2026-12-11-580 « Benthic+, tout ce qui est inclus »: shorter equipment line
+
+Christian decided this on 11 December 2026. Mock-ups: `docs/mockups/android-btplus-complet.dc.html`, `ios-btplus-complet.dc.html`, `android-tablette-btplus-complet-paysage.dc.html`.
+
+1. In the list of what Benthic+ includes, the equipment line (key `gearText` of that screen) ends after the regulators: remove « pas seulement les types standards ». French: « Vos bouteilles, ordinateurs et détendeurs à vous. » English: « Your own cylinders, computers and regulators. » German: « Deine eigenen Flaschen, Computer und Atemregler. » Spanish: « Tus propias botellas, ordenadores y reguladores. »
+2. Same text on every device and in the site pages that show this list, if any.
+
+**Check (tick each in your report):**
+- [ ] The line matches the mock-ups in the four languages, on phone, tablet and desktop.
+
+## [x] 2026-12-12-581 Beta testers' feedback (to-do #353): the tab becomes a vertical « Feedback » label
+
+Christian decided this on 12 December 2026. Corrects point 2 of task 579 (the tab); the dialog and everything else stay as they are. Mock-ups updated in `docs/mockups/`: `android-feedback-{languette,envoye,hors-reseau}` (canvas « Téléphone 2 »), `android-tablette-feedback-*` and `tablette-feedback-*` with the same three names (canvas « Tablette »), `bureau-feedback-*` with the same three names (canvas « Bureau »).
+
+1. **No icon.** Remove the flag. The tab shows only the word « Feedback », written vertically and read from bottom to top (`writing-mode: vertical-rl` turned 180°).
+2. **Size and shape.** 34 px wide, the height follows the text (about 92 px on phone and desktop, a bit more on tablets with their font): padding 14 px top and bottom, 2 px on the left. Radius 14 on the left side only. Same rust fill (`--bc-tertiary`) and the same small shadow. Text white, 14 px, semi-bold (600), line-height 1, letter-spacing 0.4 px, in the app's font.
+3. **Place.** Unchanged: right edge, vertically centred; on desktop, under the title bar, as today.
+4. **Label.** The visible text and `aria-label`/`title` are « Feedback » in all four languages (fr, en, de, es). The dialog's title stays « Signaler ».
+5. Hiding rules (keyboard, sheet, dialog, menu, screen capture) are unchanged.
+
+**Check (tick each in your report):**
+- [ ] The tab shows « Feedback » vertically, bottom to top, with no icon, on Android phone, Android tablet, iPad, iPhone and desktop.
+- [ ] Size, radius, colour and text style match the mock-ups.
+- [ ] It still hides under keyboards, sheets, dialogs and menus, and is absent from the screenshot.
+- [ ] The label is « Feedback » in fr, en, de and es; the dialog title is unchanged.
+
+## [x] 2026-12-12-582 New logbook: a few cylinder types by default (to-do #354)
+
+Christian decided this on 12 December 2026. No mock-up: the list is the one already drawn in Réglages › Équipement › Types de bouteilles.
+
+1. **When.** When a new logbook is created (first launch « Nouveau carnet », « Nouveau carnet » from the Carnet menu or the desktop, and a new logbook made by an import), add these types to the diver's added types (the files of lib/cylinder-type-files.js, as if the diver had added them). Existing logbooks do not change. A type whose name is already in the list (from the dives or already added) is not added again.
+2. **Which.** Names exactly as in Subsurface's default table (`third_party/subsurface/core/equipment.cpp`, `add_default_tank_infos`), in every language, with its volume and working pressure:
+   - AL40, AL80, LP85, HP100, HP119;
+   - 3L 232 bar, 10L 232 bar, 12L 232 bar, 15L 232 bar, D12 232 bar.
+3. They behave like any added type: the diver can rename or delete them; a deleted one does not come back.
+4. Keep the list in one place in the code, with a comment naming this task.
+
+**Check (tick each in your report):**
+- [x] A new empty logbook shows the ten types; an imported one shows them plus the dives' own types, without duplicates.
+- [x] An existing logbook is unchanged after the update.
+- [x] Names, volumes and pressures match Subsurface's table; the file written is read back by Subsurface.
+- [x] A deleted default type stays deleted after a restart and a sync.
+
+## [x] 2026-12-12-583 Import from divelogs.de: field texts, and the « Lecture des sites et de l’équipement » step while it runs
+
+Christian decided this on 12 December 2026. Mock-ups in `docs/mockups/`: `android-premier-lancement-production-importer-divelogs` (changed) and `android-premier-lancement-production-importer-divelogs-lecture` (new), canvas « Téléphone 2 », page « Pour commencer », group « Depuis divelogs.de ». Code: `components/FirstLaunchDivelogs.svelte`.
+
+1. **The fields.** The form opens with both fields empty. The field labels become « Nom d’utilisateur divelogs.de » and « Mot de passe divelogs.de » (`welcomeSteps.divelogsUser`, `welcomeSteps.divelogsPassword`); while a field is empty and not focused, its label sits inside it, in the muted colour, as in the mock-up. Same texts on every device; translate in en, de and es.
+2. **The reading step running** (`d.phase === 'read'`), per `…-divelogs-lecture`:
+   - « Téléchargement des plongées » gets the green check, its detail reads « 312 plongées » (the number of dives downloaded, plural forms), and its progress bar goes away;
+   - « Lecture des sites et de l’équipement » is the current step (ring with dot, semi-bold), with an indeterminate wavy bar under it, since the core gives no count for this step;
+   - the help text and « Annuler » do not change.
+
+**Check (tick each in your report):**
+- [ ] The form opens empty with the two labels inside the fields; they float above once focused or filled.
+- [ ] During the reading step, the screen matches `…-divelogs-lecture` (check, count, current step, indeterminate bar).
+- [ ] Texts in fr, en, de, es.
+
+## [ ] 2026-12-12-584 Desktop: prepare the Mac App Store version (sandbox, files, dive computers, signing)
+
+**Wait** (Christian, 16 December 2026): the Mac App Store version is on hold. There will be no Mac hardware, only the macOS VM, which never holds an Apple account, so StoreKit and the sandboxed MAS build cannot be tried. Nothing more is done on it until Christian says so. The DMG sold on the site through Paddle covers macOS.
+
+Christian decided this on 12 December 2026: Benthic Bureau will also be offered on the Mac App Store, beside the DMG of the site. This task is the technical groundwork; it does not depend on the mock-ups (to-do #365) nor on the purchase model, which come later. Target: the existing `mas` target of `desktop/package.json`.
+
+1. **App Sandbox.** Turn on the App Sandbox for the `mas` target with only the rights Benthic needs: files the diver chooses (read and write), outgoing network, USB, serial and Bluetooth. `benthic-host` is signed as a child of the sandbox (`com.apple.security.inherit`). List the entitlements in your report and why each one is there.
+2. **Files.** Opening or creating a logbook goes through the system dialogs. Keep a security-scoped bookmark of the logbook, so that « Ouvrir au démarrage : le dernier carnet » still works after a restart. When the bookmark no longer gives access (file moved, permission lost), the app asks the diver to open the logbook again (plain text for now; the screen comes with #365). Export, backups, the sample logbook and Subsurface's XSLT stylesheets work from the sandbox.
+3. **Dive computers.** Download over USB, serial (FTDI cables) and Bluetooth LE from the sandbox, tried on real dive computers. Note in the report the models that do not work and why.
+4. **Signing and package.** Sign and build the MAS `.pkg` (« Apple Distribution » and « Mac Installer Distribution » certificates, provisioning profile) in the `desktop` workflow, started by hand. Secrets in the repository's secrets, never in the code. Do not submit anything to Apple.
+5. **What differs in the MAS build, and only there** (`process.mas`): no self-update (already the case). List every place that links to the site's purchase or to Paddle (« Acheter Benthic Bureau », the purchase page, the read-only banner…); do not remove them yet, #365 decides what replaces them.
+6. **Report:** what fails in the sandbox and the workaround; the package size; and, without concluding, what the licence of the Subsurface core (`third_party/subsurface`, GPL) means for the App Store terms, and whose consent would be needed. Christian decides.
+
+Out of scope: the purchase model (paid app or free app with an in-app purchase), the server recognising an Apple purchase, the diver who already bought on the site, the App Store listing.
+
+**Check (tick each in your report):**
+- [ ] The MAS package installs and starts on macOS (Apple silicon and Intel, or the universal build) with the sandbox on.
+- [ ] Open, create, export and back up a logbook; the last logbook reopens after a restart; a moved file asks to be opened again.
+- [ ] A download works over USB, serial and Bluetooth LE with the computers at hand.
+- [ ] The DMG build and the Windows and Linux builds are unchanged.
+- [ ] The list of purchase links and the licence note are in the report.
+
+**Progress (12 December 2026, branch `feature/mas-sandbox`).** Points 1, 2, 4, 5 and 6 are done as code and notes; the task stays open because nothing could be tried on a Mac or on a dive computer. Done: the entitlements and the sandbox child (`desktop/mas/`, README with the why of each); the bookmarks and the « choose the file again » message (`desktop/mas-access.cjs`, `windows.cjs`, `bridge.cjs`, tests in `tests/desktop/mas-access.test.mjs`; removed on 12 December 2026, branch `feature/desktop-single-logbook`: the desktop keeps one logbook in the app's container, so point 2's bookmarks, the reopening after a restart and « a moved file asks to be opened again » no longer apply, and the entitlement `files.bookmarks.app-scope` is gone; import, export and backups keep `files.user-selected.read-write`); the `mas` job of the `desktop` workflow (signed `.pkg` with the secrets; without them an ad-hoc package, which builds, 115 MB (arm64) and 123 MB (x64) as `.pkg`, but cannot start because the sandbox needs the team's application group). Left: the check boxes above (on a Mac), point 3 (USB and serial downloads do not exist in the desktop code yet, only the entitlements), the universal build (two packages, one per architecture, for now) and the secrets (`APPLE_TEAM_ID`, `MAS_APP_CERT_P12`, `MAS_APP_CERT_PASSWORD`, `MAS_INSTALLER_CERT_P12`, `MAS_INSTALLER_CERT_PASSWORD`, `MAS_PROVISIONING_PROFILE`).
+
+## [ ] 2026-12-12-586 Desktop, Mac App Store version: buy and restore Benthic Bureau with StoreKit
+
+**Wait** (Christian, 16 December 2026): the Mac App Store version is on hold. There will be no Mac hardware, only the macOS VM, which never holds an Apple account, so StoreKit and the sandboxed MAS build cannot be tried. Nothing is done on it until Christian says so. The DMG sold on the site through Paddle covers macOS.
+
+Christian decided this on 12 December 2026 (to-do #365): in the Mac App Store, Benthic is free and Benthic Bureau is unlocked by a one-time in-app purchase, product `app.benthicdivelog.desktop`. The server side is task 585 of `benthic-server`. Builds on task 584 (sandbox, signing). The screens come later with #365: for now, wire the purchase behind the existing purchase entry points, with plain texts.
+
+1. **MAS build only** (`process.mas`): the purchase goes through Electron's `inAppPurchase` (StoreKit), with the signed-in account's appAccountToken (the `username` option, a UUID; the server gives it, as on iPhone). Other builds keep Paddle and the site, unchanged.
+2. **Buying.** The diver must be signed in to a Benthic account first (the purchase belongs to the account). After a successful purchase, the app reports the transaction to the server (task 585, point 3), then refreshes the account: `desktopAccess` opens the app as a web purchase does. Cancelled or failed: back where the diver was, with a short message.
+3. **Restoring.** « Restaurer les achats » in the MAS build: StoreKit's restore, each restored transaction reported to the server.
+4. **Price.** Shown from StoreKit (`getProducts`), in the store's currency, never written in the code.
+5. **No link to the site's purchase or to Paddle in the MAS build** (the places listed in task 584): they lead to the StoreKit purchase instead.
+6. Test with a StoreKit Sandbox account; nothing is submitted to Apple.
+
+**Check (tick each in your report):**
+- [ ] In the MAS build, a Sandbox purchase opens the desktop app on that account; on another Mac, restoring does the same.
+- [ ] A cancelled purchase changes nothing; the message shows.
+- [ ] The price comes from StoreKit.
+- [ ] No link to the site's purchase or to Paddle remains in the MAS build; the DMG, Windows and Linux builds are unchanged.
+
+## [ ] 2026-12-12-587 Desktop: the account button and menu on the « Aucun forfait actif » screens; Mac App Store screens of Benthic Bureau (corrects 586)
+
+**Wait** (Christian, 16 December 2026): the Mac App Store version is on hold. There will be no Mac hardware, only the macOS VM, which never holds an Apple account, so StoreKit and the sandboxed MAS build cannot be tried. The part left (point 4 and « Restaurer les achats ») waits; points 1, 2, 3 and 5 are done. The DMG sold on the site through Paddle covers macOS.
+
+Christian decided this on 12 December 2026 (to-do #365). Corrects task 586 on one point: « Restaurer les achats » is not a link on the screens; it is an entry of the account menu, in the Mac App Store build only. Everything else of 586 stands. Mock-ups in `docs/mockups/`, canvas « Bureau », page « Pour commencer (macOS) », group « Version Mac App Store », and page « Pour commencer »:
+- « Premier lancement · Mac App Store », « Compte sans forfait actif · Mac App Store » (menu open), « Achat de Benthic Bureau annulé · Mac App Store », « Benthic Bureau acheté · Mac App Store » (`bureau-mas-*`);
+- « Compte sans forfait actif (Benthic+ échu), sans carnet sur cet ordinateur · bureau » (menu open) and its macOS version (`bureau-compte-sans-forfait*`).
+
+1. **Account button** on the « Aucun forfait actif » screen, every desktop build: top right of the right pane, the same button as the rail's account button (40 px circle, initial, `#114477`). A red dot on it when a notice needs the diver's attention (here: Benthic+ has ended).
+2. **Account menu**, opened by that button, in the style of the account sheet (`#F5F4F0` panel, radius 24, white cards radius 16):
+   - first card: the account (email, « Aucun forfait actif ») and the notice in red, « Votre abonnement Benthic+ a pris fin le {date}. »;
+   - second card, with icons: « Se connecter avec un autre compte » (signs out, then the sign-in screen), « Restaurer les achats » (Mac App Store build only: StoreKit restore, each restored transaction reported to the server, as in 586), « Se déconnecter ».
+3. **Removed from that screen:** the line « vous@exemple.com · Votre abonnement… » under the title, the link « Utiliser un autre compte » and, in the MAS build, the link « Restaurer les achats ». The read-only data sentence stays.
+4. **Mac App Store build:**
+   - « Pour commencer » (first launch): « Acheter Benthic Bureau » reads « 29,99 $ US, une fois, dans l’App Store. Aussi inclus dans Benthic+. » (the price from StoreKit), with a chevron, not the « opens another app » icon; it starts the StoreKit purchase (signing in first when needed). Same on « Aucun forfait actif ».
+   - Purchase cancelled or failed: back on the screen with « L’achat n’a pas abouti. Rien n’a été facturé. » above the choices.
+   - Purchase done: « Benthic Bureau acheté » screen (« Merci ! », « Benthic Bureau est à vous », « Importer un carnet », « Créer un carnet »).
+   - **Silent check:** at every start, the app reads its current StoreKit entitlements and reports any Benthic Bureau transaction the server does not have yet, without showing anything.
+5. Prices everywhere in US dollars: « 14,99 $ US », « 29,99 $ US ».
+
+**Check (tick each in your report):**
+- [ ] Account button, red dot and menu match the mock-ups on Windows, macOS (site) and the MAS build; « Restaurer les achats » only in the MAS build.
+- [ ] « Se connecter avec un autre compte » and « Se déconnecter » work.
+- [ ] MAS: first launch, purchase, cancelled purchase and success screens match the mock-ups; the silent check reports a missing transaction.
+- [ ] Texts in fr, en, de, es.
+
+**Partly done (13 December 2026, branch `feature/desktop-account-menu`): points 1, 2, 3 and 5, for every desktop build.** `DesktopNoPlanAccount.svelte`: the account button with its red dot (only when Benthic+ has ended), its menu (the notice, « Se connecter avec un autre compte », « Se déconnecter »; arrows, Escape, click outside). The address line and « Utiliser un autre compte » are gone. Prices were already in US dollars. Compared with `bureau-compte-sans-forfait` and its macOS version; e2e in `tests/e2e/desktop-access.mjs`. **Left:** point 4 and « Restaurer les achats » (the Mac App Store build, StoreKit), which need a Mac and the Sandbox, with 586.
+
+## [x] 2026-12-12-588 Desktop, Mac App Store version: account sheet of an App Store buyer, and the logbook to reopen when access is lost
+
+Christian decided this on 12 December 2026 (to-do #365, last two screens). Builds on tasks 584 (security-scoped bookmark of the logbook) and 587. Mock-ups in `docs/mockups/`, canvas « Bureau », page « Pour commencer (macOS) », group « Version Mac App Store »: « Feuille du compte, votre forfait (Benthic Bureau) · Mac App Store » (`bureau-mas-compte-bureau`) and « Rouvrir le carnet, accès à confirmer · Mac App Store » (`bureau-mas-carnet-rouvrir`).
+
+1. **Account sheet.** For a Benthic Bureau bought in the App Store (task 585, source `app_store`), « Votre forfait » reads « Benthic Bureau » and « Achat unique dans l’App Store ». A web purchase keeps « Achat unique ». Every build shows the source this way.
+2. **Logbook access lost (MAS build).** When the bookmark of a recent logbook no longer gives access (task 584, point 2):
+   - in « Carnets récents », its line reads « {dossier} · accès à confirmer » in amber with a padlock, instead of the time it was closed;
+   - at start-up, when it is the logbook to open (« Ouvrir au démarrage : le dernier carnet »), and when the diver clicks that line: the dialog « Rouvrir votre carnet » — « macOS demande de confirmer l’accès à « {fichier} », dans {dossier}. Choisissez-le dans la fenêtre qui s’ouvre ; Benthic s’en souviendra. » — with « Plus tard » and « Choisir le fichier… »;
+   - « Choisir le fichier… » opens the system dialog in that folder with the file selected; once chosen, the bookmark is saved again and the logbook opens. Another file chosen: open it as « Ouvrir un carnet » would, and keep the old line.
+   - A file really gone keeps the existing « Carnet introuvable » dialog.
+3. On « Ouvrir un carnet », « sur cet ordinateur » reads « sur ce Mac » on macOS.
+
+**Check (tick each in your report):**
+- [ ] The account sheet shows « Achat unique dans l’App Store » for an App Store purchase and « Achat unique » for a web one.
+- [ ] With a revoked bookmark, the recent line and the dialog match the mock-up, at start-up and on click; choosing the file reopens it and the next start opens it without asking.
+- [ ] A deleted file still shows « Carnet introuvable ».
+- [ ] Texts in fr, en, de, es.
+
+**Done (13 December 2026, branch `feature/desktop-account-menu`): point 1** (2 and 3 were withdrawn by 590). `GET /v1/account` gives `benthicDesktop.store` (`apple`, `web` or null; benthic-server 5b69f7c); the account sheet, « Votre forfait » and the plan line of « Pour commencer » read « Achat unique dans l’App Store » for `apple`, « Achat unique » otherwise (also with a server that does not say). Compared with `bureau-mas-compte-bureau`. The server must be deployed for the App Store wording to show.
+
+## [x] 2026-12-12-589 Desktop: one logbook in a local git repository, one window
+
+Christian decided this on 12 December 2026. The desktop gets the phone's model: one logbook, kept by Benthic in a local git repository in the app's private storage (the `main` kind of architecture.md, `<userData>/carnet`), and one window. No other internal model depending on the context. Mock-ups in `docs/mockups/`, canvas « Bureau »:
+- « Bureau · carnet fermé, écran d’accueil » (`bureau-carnets-accueil`);
+- « Carnet · bureau macOS, menu Fichier » (`bureau-carnets-menu-fichier-macos`);
+- « Carnet · bureau (Windows, Linux), menu du carnet » (`bureau-carnets-selecteur`);
+- « Nouveau carnet, remplacer le carnet actuel · bureau » (`bureau-nouveau-carnet-remplacer`);
+- « Après la mise à jour : votre carnet passe dans Benthic · bureau » (`bureau-transition-carnet-unique`);
+- « Réglages · bureau, carnet » (`bureau-reglages-carnet`);
+- the start, import and plan screens where the sentence about dropping a file is gone, and the screens without the file name in the window title (`bureau-apres-connexion*`, `bureau-forfait*`, `bureau-premier-lancement-*`, `bureau-importer-*macos`, `bureau-nouveau-carnet-vide`, `bureau-carnets-rail-survol`, `bureau-profil-menu-macos`).
+
+1. **One logbook, one window.** The core always works on the `main` repository. Remove the `file` (`.ssrf`) and `cloud` (personal cloud drive) logbook kinds, the window per logbook (`desktop/windows.cjs`), the recent list (`logbooks.json`), « Ouvrir un carnet… », « Carnets récents » (menu Fichier and the logbook button's menu), opening a file dropped on the window, and the `bc:logbooks` actions that only served them. Files come in only by « Importer » and go out only by « Exporter ». The `git` kind stays alpha-only, as today.
+2. **Menus.** macOS menu Fichier: Nouveau carnet… (⇧⌘N), Renommer le carnet…, Fermer le carnet (⌘W), Nouvelle plongée (⌘N), Importer… (⌘I), Exporter… (⇧⌘E), Imprimer… (⌘P). Windows and Linux, the menu of the logbook name button (« Mon carnet ▾ »): Nouveau carnet… (Ctrl+Maj+N), Renommer le carnet…, Importer… (Ctrl+I), Exporter le carnet… (Ctrl+Maj+E), Fermer le carnet (Ctrl+W). The window title is « Benthic », without a file name.
+3. **Fermer le carnet** closes the logbook and shows the start screen « Carnet fermé »: a card « Mon carnet · {n} plongées · {m} sites · sur cet ordinateur » with « Ouvrir », then « Importer un carnet… » and « Nouveau carnet… », and the sentence that both replace « Mon carnet » after confirmation. The rail sections are disabled there, as today.
+4. **Nouveau carnet…** asks for the name and warns: « « {nom} » et ses {n} plongées seront remplacés par ce carnet vide. Exportez-le d’abord pour le garder. » Buttons « Exporter d’abord… » (the export dialog, then back here), « Annuler », « Remplacer » (red). « Remplacer » empties the logbook (the phone's « Remplacer ce carnet » path, with the same safety copy put back on failure) and names it. **Importer** into a logbook that has dives keeps the existing « Remplacer ce carnet » confirmation.
+5. **Réglages › Carnet:** the section « Fichier du carnet » (Emplacement, « Afficher dans le dossier », « Ouvrir au démarrage ») is gone; the app always opens its logbook.
+6. **Transition for an existing install.** At the first start after the update, when the former logbook was a `.ssrf` file (read from the old descriptors before they are removed): the screen « Benthic garde maintenant votre carnet » with « Importer {fichier} » (its dive count, folder, « le dernier carnet ouvert »), « Importer un autre fichier » and « Commencer avec un carnet vide ». Benthic never writes to that file again and never deletes it. Shown once; no screen when there was no file logbook. A former cloud-drive logbook: the same screen, its line reading the service name, importing a downloaded copy.
+7. Update `docs/architecture.md` (the « Several logbooks » paragraph becomes « One logbook ») and remove the tests of the removed kinds.
+
+**Check (tick each in your report):**
+- [x] Only one window can exist; the menus match the mock-ups on macOS, Windows and Linux.
+- [x] « Fermer le carnet » shows the start screen; « Ouvrir » reopens the logbook.
+- [x] « Nouveau carnet… » and « Importer » replace the logbook only after confirmation; « Exporter d’abord… » works.
+- [x] No setting, menu or screen mentions a logbook file or a recent list; dropping a file on the window does nothing.
+- [x] The transition screen appears once after an update from a file logbook, imports the file on request and leaves the file untouched.
+- [x] Texts in fr, en, de, es.
+
+**Done (12 December 2026, branch `feature/desktop-single-logbook`).** One window, the logbook always `<userData>/carnet`; the menus, « Carnet fermé », « Nouveau carnet… » with « Exporter d’abord… » (the export dialog, then back), Réglages › Carnet without « Fichier du carnet », the transition screen and the title « Benthic » follow the mock-ups; a dropped file does nothing (the « déposer un fichier » sentences are gone). Migration: `adoptLegacyLogbook` (docs/architecture.md, section 10). Checked on the desktop at 1440 × 900 against the mock-ups with `tests/visual/compare.mjs`; The former install was then tried in the real Windows app (13 December 2026, a `logbooks.json` of the old format, real mouse clicks): the import, a restart, « Fermer le carnet », « Ouvrir », « Nouveau carnet… » with « Exporter d’abord… » and « Remplacer ». That run found and fixed: the transition's blue row could not be clicked, its import had no logbook to go into, the sample dives came with it, « Carnet fermé » was hidden under the logbook, and the settings of the device were read before they were loaded in every built app (`keepSettingsFirst` in `app/vite.config.js` now fails such a build). The macOS menus were not tried on a Mac. One difference from the mock-up: the name field of « Nouveau carnet » is the app's shared filled field, not an outlined one.
+
+## [x] 2026-12-12-590 Corrections to tasks 584, 587 and 588 after the one-logbook decision (task 589)
+
+Christian decided this on 12 December 2026.
+
+- [x] **584 (Mac App Store, point 2 « Files »):** no security-scoped bookmark is needed. The logbook lives in the app's container, which the app reaches without asking. Only « Importer » and « Exporter » go through the system dialogs (plus the backups and the sample logbook, inside the container). Remove any bookmark code already merged for reopening a logbook file, and the plain message « open the logbook again ».
+- **587:** nothing changes; check that no screen of it relies on « Ouvrir un carnet » or on the recent list (« Importer un carnet » and « Créer un carnet » on « Benthic Bureau acheté » stay; « Créer un carnet » is « Nouveau carnet » of task 589 on an empty logbook, so no replacement warning there).
+- **588:** point 2 (« Rouvrir votre carnet », « accès à confirmer » in « Carnets récents ») is withdrawn; its mock-up `bureau-mas-carnet-rouvrir` is deleted. Point 3 (« sur ce Mac » on « Ouvrir un carnet ») is withdrawn too: that screen no longer exists. Point 1 (account sheet of an App Store buyer) stays.
+
+**Done (13 December 2026).** 587: none of its mock-ups (`bureau-mas-*`, `bureau-compte-sans-forfait*`) nor its code relies on « Ouvrir un carnet » or on the recent list. 588: only point 1 was built; the mock-up `bureau-mas-carnet-rouvrir` is not in the repository.
+
+## [x] 2026-12-13-591 Desktop « Remplacer ce carnet ? » (.benthic file): one row of buttons, Remplacer filled
+
+Christian decided this on 13 December 2026. Mock-up: `docs/mockups/bureau-carnet-remplacer-benthic.dc.html` (canvas « Bureau », « Remplacer ce carnet par un fichier .benthic · bureau »).
+
+1. Put the three actions on one line at the bottom of the dialog: « Exporter d’abord ce carnet » (text link button) on the left, then « Annuler » and « Remplacer » on the right.
+2. « Remplacer » becomes the filled primary button (`--bc-accent` #114477, white text, 24 px side padding). « Annuler » and « Exporter d’abord ce carnet » stay text buttons.
+3. The dialog's text and buttons use the app's body font (Source Sans 3, `--bc-text`), like the other dialogs; the title keeps the heading font. Check the dialog does not fall back to the system font on macOS, Windows and Linux.
+
+**Check (tick each in your report):**
+- [x] The buttons and fonts match the mock-up on macOS, Windows and Linux. (Same web layer and bundled Source Sans 3 on the three; measured in Chrome with the desktop bridge, not looked at on a Mac or on Linux.)
+- [x] Screenshot in the report. (`tests/visual/desktop-replace-591.json`, side by side with the mock-up.)
+
+**Done (13 December 2026, branch `fix/desktop-replace-dialog`)** in `BenthicOpenDialog.svelte`, desktop only: the confirmation « Remplacer « {carnet} » ? » has the three actions on one row. The mock-up draws the dialog of task 550, which task 572 replaced (11 December): its title and text are older than 572's, so the title and text of 572 stay (they say what leaves the computer, with and without Benthic+). « Annuler » takes the place of « Retour » and closes the dialog; Escape still goes back to the choice. Supersedes the buttons of `bureau-ouvrir-benthic-remplacer*`.
+
+## [x] 2026-12-13-592 Desktop « Voyages » on wide windows: list in one column, the trip on the right
+
+Christian decided this on 13 December 2026. Mock-ups: `docs/mockups/bureau-profil-voyage-large.dc.html` (list and trip) and `bureau-profil-voyage-modifier-large.dc.html` (list and edit), canvas « Bureau », under the « Voyages » row (« Profil, Voyages, … grand écran (1920 px) »). The narrow layout (`bureau-profil-voyages`, `bureau-profil-voyage`, `bureau-profil-voyage-modifier`) stays as it is.
+
+1. When the window is wide enough to show the profile panel, a 400 px list and a trip panel of at least 640 px, « Voyages » becomes a list and detail view:
+   - The trip list goes in one column, 400 px wide, with a 1 px divider on its right; the cards keep their look, grouped by year as today.
+   - The chosen trip shows on the right. Its card in the list gets a 2 px `--bc-accent` ring and `aria-current`. Open the most recent trip by default.
+   - The trip page on the right has no « Retour » arrow; « Modifier » opens the edit form in the same right panel, with the list still visible. ✕ or « Enregistrer » brings back the trip page.
+2. Below that width, keep today's behaviour: the list in two columns, and the trip page and the edit form replace it.
+3. Selecting another trip while the edit form has unsaved changes asks first, as when leaving the form today.
+
+**Check (tick each in your report):**
+- [x] At 1920 px the list and the trip, then the list and the edit form, match the mock-ups.
+- [x] Resizing the window switches between the two layouts without losing the chosen trip or the edit in progress.
+- [x] Keyboard: arrows or Tab move through the list; Enter opens the trip on the right.
+- [x] Screenshots at 1440 and 1920 px in the report.
+
+**Report (13 December 2026).** `components/TripList.svelte` (the list of « Voyages », taken out of the page) is shown in the profile's frame beside the trip (`list="trips"`), from 1466 px (rail 96, profile 330, list 400, trip 640): at 1440 px the narrow layout stays, at 1920 px the two panes show. Each trip keeps its address, so resizing only swaps the layout. The ring uses `--bc-secondary` (#114477, the mock-up's colour): `--bc-accent` does not exist in the app. Checks: `node tests/e2e/navigation.mjs --trips-wide-only` and `tests/visual/trips-wide.json`.
+
+## [x] 2026-12-13-593 « Sauvegarde et restauration », versions of a dive: show the site on each version
+
+Christian decided this on 13 December 2026. Mock-up: `docs/mockups/ios-sauvegarde-plongee.dc.html` (canvas « Téléphone », page iPhone, « Sauvegarde et restauration, versions d’une plongée »). Apply the same on Android, tablets and desktop.
+
+1. Each row of the « Versions » list has three lines: the date and time (as today), then the dive's site in that version (15 px, `--bc-text`; « Site à préciser » in italics when the version has none), then the change (13 px, grey, as today).
+2. Since the site now has its own line, the change line no longer repeats it: « Site choisi, auparavant « Site à préciser » » instead of « Site : Northern Arch, auparavant … ». Same wording in en, de and es.
+3. iOS: « Actuelle » uses the same size as « Restaurer » (17 px), in grey.
+
+**Check (tick each in your report):**
+- [x] Each version shows the site it had at that time, on every device.
+- [x] Texts in fr, en, de and es.
+- [x] Screenshots in the report.
+
+**Report (13 December 2026).** `components/BackupDive.svelte` (one component for every device), `changeText` in `lib/backup-text.js`. A version without a site before the choice also reads « auparavant « Site à préciser » ». Screenshots compared on the Android phone, the iPhone, the Android tablet and the desktop: `tests/visual/dive-versions.json`.
+
+## [x] 2026-12-14-594 macOS desktop: window buttons in the menu bar, menus as drawn, account button size
+
+Christian decided this on 14 December 2026. Canvas « Bureau », new page « Bureau (macOS) »:
+- row « Écrans principaux »: `docs/mockups/bureau-carnet-principal-macos.dc.html`, `bureau-sites-macos.dc.html`, `bureau-stats-macos.dc.html`, `bureau-outils-macos.dc.html`;
+- row « Barre de menus, tous les menus ouverts »: `docs/mockups/bureau-menus-macos.dc.html`.
+Every other macOS mock-up (`*-macos.dc.html`, `bureau-mas-*.dc.html`) was updated the same way.
+
+1. **One bar at the top.** The mock-ups no longer draw a separate window title bar under the menu bar: the three window buttons (close, minimise, zoom) sit at the left of the menu bar, before « Benthic Log », and the app's content starts right under it (the 28–36 px of the title bar go to the content). macOS draws its menu bar itself, so propose how to get closest to this (for example `titleBarStyle: 'hiddenInset'` with the window buttons over the app's own top strip) and say in the report what differs from the mock-up. The separate windows « Mon profil de plongeur » and « Réglages » keep their own title bar.
+2. **Menus.** The menu titles and items are the ones in `desktop/menu.cjs` today; the mock-up only shows them all open at once. The small grey title at the top of each open menu (« Benthic Log », « Fichier », « Édition »…) is only there to tell the menus apart in the mock-up: **do not add these titles to the app's menus.**
+3. **Aide** shows only « À propos de Benthic », without the search field macOS adds to a Help menu. If that field can only be removed by not using `role: 'help'`, do that; say in the report what is lost (for example the search of menu items).
+4. **Account button in the rail:** the mock-ups now draw it as the code does (64 px circle in an 80 px target, initial 28 px), on Windows, Linux and macOS. No change expected; check it matches.
+5. **No « Réglages » in the macOS rail** (it is in the « Benthic Log » menu, ⌘,), as the code does already; the old macOS mock-ups were corrected.
+
+**Check (tick each in your report):**
+- [x] On a Mac, the window buttons and the menu bar are as close as possible to the mock-ups; differences listed.
+- [x] No title inside the open menus.
+- [x] « Aide » without the search field, or the reason it stays.
+- [x] Screenshots on macOS in the report.
+
+Built on 14 December 2026, branch `feature/macos-window-bar-594`; merged the same day: Christian accepted the differences below.
+- **Window.** No title bar (`titleBarStyle: 'hidden'`); the system's buttons lie over the app, 14 px from the left, in the 24 px free above the rail's first item, so nothing in the app moves from the mock-ups. Without the rail (sample band, photos, popups of a low window, « Grande » text in the smallest window) the app leaves their room; in full screen it takes it back. The top 28 px move the window, except on buttons, fields and maps; a double click zooms.
+- **Differences macOS imposes.** The buttons are just under the menu bar, not in it; the sample band's text starts 64 px further right; macOS adds « Remplir », « Démarrer Dictée… », « Emoji et symboles » to « Édition », a second « Plein écran » (fn F) to « Affichage » (its documented switch changed nothing), and its window placement items to « Fenêtre ».
+- **Aide.** No search field: a hidden menu is declared as the Help menu. Lost: the search of menu items from « Aide ». « Fenêtre » was in English (Electron's own menu); its items are now translated.
+- **Checked on macOS 15** (workflow `desktop`, system `mac-screens`, run 49298572160, artifact `desktop-mac-screens`): start screen, sample, four sections, drag, double click, 768x560, full screen, Réglages window, each menu open. The runner's screen is 1024x768 and the app runs from the sources: the 1440 px layout was compared in simulation only, the packaged app was not run, nor was the « Mon profil de plongeur » window.
+- `tests/e2e/macos-window.mjs`: 27 screens in 3 window sizes, nothing under the buttons.
+
+## [ ] 2026-12-14-595 macOS desktop: the app is named « Benthic » (correction to task 594)
+
+Christian decided this on 14 December 2026. Correction to task 594, which still said « Benthic Log ».
+
+1. On macOS the app's name is **« Benthic »**, not « Benthic Log »: in the menu bar (the bold app menu), in that menu's items (« Masquer Benthic », « Quitter Benthic ») and wherever macOS shows the app's name (Dock, ⌘Tab, Finder). Change `productName` (or the macOS bundle name) and the `desktop.macMenu` texts accordingly, in fr, en, de and es. Say in the report what else the change touches (bundle id, install folder, Mac App Store build, updates from the current « Benthic Log » install); do not change the bundle id if that breaks updates or the App Store listing — ask first.
+2. Mock-ups updated: every `docs/mockups/*-macos.dc.html` and `bureau-mas-*.dc.html`, and `bureau-menus-macos.dc.html` for the menus.
+3. Also fixed in the mock-ups: `bureau-carnet-profil-droite.dc.html` (« Carnet · bureau (Windows, Linux) ») had its Windows title bar drawn at the bottom; it is now at the top. No code change.
+
+**Check (tick each in your report):**
+- [x] The menu bar and the app menu read « Benthic » on a Mac.
+- [x] fr, en, de and es.
+- [ ] Updates from an installed « Benthic Log » still work (or the reason, asked first).
+
+**Progress (14 December 2026, branch `feature/macos-app-name-595`).** « Benthic » in the menu bar, « Masquer Benthic », « Quitter Benthic » (fr, en, de, es), seen on macOS 15 (workflow `desktop`, system `mac-screens`, run 49301256097, from the sources). Every macOS build command passes `-c.productName=Benthic` (dmg and zip, Mac App Store, ad hoc); Windows and Linux stay « Benthic Log ».
+- **What the change touches:** the installed file becomes `Benthic.app` (a diver who installs the new .dmg by hand over « Benthic Log.app » keeps both until the old one is put in the Trash). Not touched: the bundle id `app.benthicdivelog`, the diver's data folder (`benthic-desktop`), the file names of the installers, the App Store listing.
+- **Left:** the names of the packaged app (the `mac-app` job now prints them) and the last check: the only published Mac package (0.11.0) is unsigned and macOS updates signed apps only, so it has to be tried from one signed version to the next.
+
+## [x] 2026-12-14-596 Benthic Bureau desktop: the logbook is a document you save (Fichier › Enregistrer), in a file, a git repository or on a WebDAV server
+
+Christian decided this on 14 December 2026, to make Benthic Bureau (the one-time purchase) more attractive. **Read `docs/offre-gratuite.md` in the private benthic-server repository first**, section « Benthic Bureau : le carnet est un fichier qu'on enregistre »: it is the reference for tasks 596 to 599. It replaces, for Benthic Bureau buyers only, the model of task 589 (one logbook kept automatically in a local git repository). **Before writing code, answer in this inbox with your plan and your questions, and wait for Christian's go.** Tasks 597, 598 and 599 depend on this one; do them in order.
+
+Who is concerned: **only the desktop app of a Benthic Bureau buyer** (Windows, Linux, macOS). Benthic+ subscribers on the desktop keep automatic sync, unchanged. Phone and tablet unchanged.
+
+1. **Document model.** The diver opens a logbook, changes it, then saves it himself: Fichier › Enregistrer (Ctrl+S, ⌘S). **No automatic save** for Benthic Bureau. One logbook open at a time: opening another one closes the first, asking to save if it has changes.
+2. **Fichier menu of Benthic Bureau:** Nouveau carnet (Ctrl+Maj+N), Ouvrir… (Ctrl+O), Ouvrir un carnet récent ›, Enregistrer (Ctrl+S), Enregistrer sous… (Ctrl+Maj+S), Fermer le carnet (Ctrl+W), then Nouvelle plongée, Importer…, Exporter…, Imprimer…, Réglages…, Quitter (Windows, Linux). On macOS the same items with ⌘, Réglages and Quitter staying in the « Benthic » menu. Mock-ups: `bureau-menus.dc.html` (Windows, Linux) and `bureau-menus-macos.dc.html`. As in task 594, the small grey title at the top of each open menu only tells the menus apart in the mock-up: **do not add these titles to the app's menus.**
+3. **Where to save.** « Enregistrer sous… » (and « Enregistrer » the first time) first asks where: **Fichier sur cet ordinateur**, **Dépôt git** or **Serveur WebDAV** (`bureau-enregistrer-enregistrer-sous`). « Ouvrir… » asks the same way (`bureau-enregistrer-ouvrir`).
+   - **File:** a `.benthic` file, through the system's save dialog, anywhere the diver chooses. **No « Service cloud » choice, nor any variant**: a diver who wants his logbook in Dropbox, OneDrive or Google Drive picks that service's synced folder himself, as for any document. Benthic connects to none of these services.
+   - **Git repository** (`bureau-enregistrer-git`), in the git format of today (Subsurface's): repository address, branch, user name, token or password. « Enregistrer » makes a version in the local copy and pushes it in one step; offline, the version leaves at the next « Enregistrer » with a network. « Sauvegarde et restauration » shows the versions from the git history.
+   - **WebDAV server** (`bureau-enregistrer-webdav`): server address, file (with « Parcourir… »), user name, password.
+4. **Unsaved changes:** a dot before the window title (« • Mon carnet — Benthic », `bureau-enregistrer-titre`); on macOS the dot in the red button (`bureau-enregistrer-titre-macos`). On closing the logbook or quitting: « Enregistrer les modifications de « Mon carnet » ? » with Ne pas enregistrer, Annuler, Enregistrer (`bureau-enregistrer-modifications`).
+5. **Recovery copy:** if the app stops before an « Enregistrer », the next launch offers to recover the unsaved changes (`bureau-enregistrer-recuperation`).
+6. **Conflict:** if the file, the repository or the WebDAV file changed elsewhere since it was opened, « Enregistrer » warns: Remplacer quand même, Enregistrer sous un autre nom, Annuler (`bureau-enregistrer-conflit`).
+7. Every board above also exists for macOS (`*-macos.dc.html`, canvas page « Bureau (macOS) »).
+
+**Do not:** add autosave for Benthic Bureau; offer a « Service cloud » destination; open two logbooks at once; change anything for Benthic+ or on the phone and tablet.
+
+**Check (tick each in your report):**
+- [x] Your plan and questions answered by Christian before the code.
+- [x] Save, Save as and Open in all three places (file, git, WebDAV), each compared with its mock-up.
+- [x] No save without Ctrl+S / ⌘S or a menu item; the dot in the title; the close/quit question; recovery after a forced stop; the conflict warning.
+- [x] A Benthic+ subscriber's desktop app unchanged (automatic sync, no Ouvrir or Enregistrer).
+- [x] Screenshots in the report: Windows in the real app; macOS with the app's Mac look only (not run on a Mac).
+
+### 596: plan and questions (14 December 2026)
+
+**Christian's go: 14 December 2026. The nine recommended answers are accepted**, with the texts the mock-ups do not have listed below. **Final decision of Christian on the certifications (the same day):** the certifications and the photos of the cards are always written to the `benthic` branch in **clear text**, whether the repository is private or public: no key to carry, so they open on another computer, where they are sealed with that computer's key in the local store, as the `.benthic` import does. Keeping the repository private is the diver's responsibility. At the connection (the check of the git dialog, for a save and for an open, not at each save) the app detects whether the repository is public and the interface warns; it never blocks and never changes what is written. The emergency contact, the blood group, the date of birth and the rest of the profile's encrypted block stay out of git. **Extended by Christian the same day:** the insurance, the medical certificates, the other documents and the files attached to trips go there too, in the same way, with their scans and PDFs. Only the profile's encrypted block and the photos and videos of the dives stay on the computer.
+
+**Texts the mock-ups do not have** (French decided by Christian; then en, de and es, informal address in de and es):
+- in the « Dépôt git » dialog, the photos and videos of the dives stay on this computer;
+- at the first save to a file, the warning about the sensitive data;
+- when the git repository is public: « Ce dépôt est public : tout le monde peut lire votre carnet, vos brevets et vos documents. Pensez à rendre ce dépôt privé. »
+
+**Principle.** The working copy and the saved document are two things. Edits keep going to the local working copy as today (`<userData>/carnet` and the Benthic data beside it), so nothing is lost in a crash. That copy is the recovery copy. Only « Enregistrer » writes the diver's document. Nearly all the screens of the app stay as they are, and the core does not change.
+
+**Plan, in stages (one branch, merged when all of it is checked)**
+
+1. **The document** (`desktop/logbooks.cjs`, `windows.cjs`). For the open logbook: its place (file, git, WebDAV or none yet), the state at the last save (the working copy's commit and a fingerprint of the Benthic data) and the remote version seen then. « Modified » is the difference between the two. The recent logbooks come back. Passwords and tokens are kept encrypted by the system (`safeStorage`), never in the list of recents.
+2. **File.** Save uses the full export (`full-export.js`), open uses the `.benthic` import (`benthic-import.js`): same format, no second one. The new file is written beside the old one, then takes its place, so a failed save never damages the old file. Conflict: size, date, then SHA-256.
+3. **WebDAV.** The WebDAV part of `desktop/cloud.cjs` and its tests come back from the git history (before 662f268b), without Google Drive, OneDrive and Dropbox. Conflict: ETag and `If-Match`.
+4. **Git.** The dives in Subsurface's format on the chosen branch, through the core's git functions. One « Enregistrer », one version, whatever the number of edits since the last one; then the push. « Sauvegarde et restauration » reads that history. Conflict: the remote branch moved since the opening. « Remplacer quand même » adds a version on top of the remote one, never a forced push, so the other version stays in the history.
+5. **Interface:** Fichier menu on macOS, the place, git and WebDAV dialogs, the title and its dot, the close/quit question, the recovery and the conflict, in four languages. All of it only for a Benthic Bureau buyer; a Benthic+ subscriber keeps the code path of today.
+6. **Mac App Store:** the security-scoped bookmarks (`mas-access.cjs`) come back, or a recent file could not be reopened after a restart.
+7. **Tests:** every save and open on a fake WebDAV server and a local git repository, a forced stop, a full disk, a lost network, a conflict in each place, Benthic+ unchanged. Then side by side with each mock-up, on Windows and macOS.
+
+On Windows and Linux the Fichier menu needs the menu bar of task 597, so 596 alone cannot be delivered there.
+
+**Questions** (the recommended answers are the decisions)
+
+1. **Existing buyers.** At the update, what becomes of the logbook the app keeps today? *Recommended:* it opens as « Mon carnet », not saved yet, with the dot; the first « Enregistrer » asks where. Nothing is moved or deleted.
+2. **At start-up.** *Recommended:* reopen the last logbook. If its file or its server cannot be reached, say so and show the start screen with the recent logbooks.
+3. **Photos and videos.** *Recommended:* always in the `.benthic` file, on the computer or on WebDAV, so the file is complete; every save then rewrites the whole file, which is long with large videos over WebDAV. In git: not stored, since a git repository keeps every video for ever; the « Dépôt git » dialog must then say that the photos stay on the computer, a text the mock-up does not have.
+4. **What Subsurface does not know** (equipment, maintenance, the certifications and the other documents) in a git repository. *Recommended:* in a second branch named `benthic`, as on our server; Subsurface ignores it. Without it, a logbook opened from git on another computer would lose these data.
+5. **Sensitive data** (emergency contact, blood group, date of birth, certifications). The full export writes them in clear after a warning. *Recommended:* in clear in the `.benthic` file, as in the export, with the warning once, at the first save; left out of the git repository, which may be public by mistake, except the certifications, the insurance, the medical certificates, the other documents and the files of trips, which go there in clear text with their photos and PDFs (final decision of 14 December 2026, above). A certification this computer cannot open is kept as it is and written back unchanged at the next save. A text to add to the mock-ups.
+6. **« Ignorer » on the recovery.** *Recommended:* the last saved version opens and the unsaved changes are deleted for good, as in any document app.
+7. **« Ne pas enregistrer » on a logbook never saved.** *Recommended:* it asks as drawn and the logbook is then lost, except for an existing buyer's logbook of question 1: set aside in the app's folder, not deleted.
+8. **A buyer whose access cannot be checked** (more than 30 days offline) or who lost it. *Recommended:* the logbook opens read only; « Enregistrer sous… » stays available for unsaved changes.
+9. **Delivery.** *Recommended:* 596, 597, 598 and 599 in one version of the app, the site changes published the same day. Otherwise the site and the app would contradict each other.
+
+## [x] 2026-12-14-597 Desktop, Windows and Linux: a menu bar, no « Mon carnet ▾ » selector, no « Réglages » in the rail
+
+Christian decided this on 14 December 2026, with task 596 (do it after 596). TODO #368 is no longer « à réfléchir ». Read `docs/offre-gratuite.md` in the private benthic-server repository first.
+
+1. **Menu bar on Windows and Linux**, under the window title bar, on every screen, **for both offers**: Fichier, Édition, Affichage, Plongée, Aide. Only the Fichier menu differs: Benthic Bureau as in task 596; **Benthic+** has no Ouvrir and no Enregistrer (automatic sync) and keeps Nouvelle plongée, Importer…, Exporter…, Imprimer…, Réglages…, Quitter. Mock-ups: `bureau-menus.dc.html` (Benthic Bureau, every menu open) and `bureau-menus-btplus.dc.html` (Benthic+: Fichier and Affichage open). Again, **no grey title inside the open menus.**
+2. **Where things go on Windows and Linux:** Réglages… (Ctrl+,) and Quitter (Ctrl+Q) in Fichier; « À propos de Benthic » in Aide; « Mon profil de plongeur » (Ctrl+Maj+P) in Affichage, Benthic+ only.
+3. **No « Réglages » in the rail** on Windows and Linux any more (it is in Fichier), as on macOS.
+4. **The « Mon carnet ▾ » selector is gone** from the blue header of the logbook: the header shows the logbook's name as a plain heading (« Mon carnet »), without pill or chevron; the Fichier menu does its work. The board « Carnet · bureau (Windows, Linux), menu du carnet » (`bureau-carnets-selecteur.dc.html`) is deleted from the repo.
+5. **Window title:** « Mon carnet — Benthic » for Benthic Bureau (with the dot of task 596 when there are changes); « Benthic » for Benthic+.
+6. All Windows mock-ups in `docs/mockups/bureau-*.dc.html` were redrawn with the menu bar (28 px under the title bar; the windows are 928 px high instead of 900), without « Réglages » in the rail and without the selector.
+
+**Check (tick each in your report):**
+- [x] Menu bar on Windows and Linux, contents as drawn, for Benthic Bureau and Benthic+.
+- [x] No grey title inside the open menus.
+- [x] No « Réglages » in the rail; no « Mon carnet ▾ » selector.
+- [x] Screenshots: Windows; on Linux the window frame only (see 601).
+
+## [x] 2026-12-14-598 Desktop: a Benthic Bureau buyer subscribes to Benthic+ — « Conserver « Mon carnet » ? »
+
+Christian decided this on 14 December 2026. Read `docs/offre-gratuite.md` in the private benthic-server repository first. Do it after task 596. Mock-ups (canvas « Bureau », row « Passer à Benthic+ : transférer le carnet », Windows only; macOS follows the same flow with its own chrome): `bureau-transfert-offre`, `bureau-transfert-progres`, `bureau-transfert-termine`.
+
+1. **Right after the subscription**, the app asks « Conserver « Mon carnet » ? ». Benthic+ keeps the logbook on the account and saves it automatically, so the diver cannot keep a local, unsynced logbook: **the dialog has no Annuler, no ✕, and Échap does not close it.** Two buttons only: « Ne pas conserver » and « Conserver » (filled). No « Exporter d'abord » option: the `.benthic` file stays as an archive.
+2. **Conserver:** the open logbook (with its unsaved changes) is sent to the account, with progress (`bureau-transfert-progres`), then « Votre carnet est dans Benthic+ » (`bureau-transfert-termine`). The window title becomes « Benthic »; the Fichier menu becomes the Benthic+ one (task 597).
+3. **Ne pas conserver:** the app opens the account's logbook if there is one (rare), otherwise a new empty one, and syncs.
+4. **In both cases** the file « Mon carnet.benthic » (or the git repository, or the WebDAV file) stays where it is and is no longer used: Benthic does not delete it and does not write to it any more.
+
+**Check (tick each in your report):**
+- [x] The dialog cannot be dismissed without a choice.
+- [x] Conserver: logbook on the account, title « Benthic », Benthic+ menus.
+- [x] Ne pas conserver: account logbook or empty logbook; the old file untouched.
+- [x] Screenshots in the report.
+
+Added, with no mock-up (to confirm): an account that already holds a logbook asks before it is replaced (« Votre compte contient déjà un carnet »); a failure offers « Plus tard » and « Réessayer »; a computer signed in before the subscription asks to sign in again, because its session does not hold the address of the account's logbook.
+
+## [x] 2026-12-14-599 Desktop and site: smaller changes that go with tasks 596–598
+
+Christian decided these on 14 December 2026. Read `docs/offre-gratuite.md` in the private benthic-server repository first. Interface work: open each mock-up and compare before merging.
+
+1. **Show password:** every password field (git, WebDAV, divelogs.de sign-in and error, first launch « Importer depuis divelogs.de », macOS divelogs import) has an eye button at its right that shows the password. Mock-ups: `bureau-enregistrer-git`, `bureau-enregistrer-webdav`, `bureau-carnet-divelogs-connexion`, `bureau-carnet-divelogs-erreur`, `bureau-importer-divelogs-macos`, `bureau-importer-divelogs-erreur-macos`, `bureau-premier-lancement-production-importer-divelogs*`.
+2. **Git, « Branche »** is a combobox: the diver types a name or picks one of the repository's branches; the default branch is marked « par défaut ». Mock-ups: `bureau-enregistrer-git-branche.dc.html` (menu open) and its `-macos` version.
+3. **WebDAV:** the example address is `https://dav.exemple.com`; the « Fichier » field has a « Parcourir… » button that lists the server's folders; under the address, a link « Où trouver cette adresse ? » opens the help (write a short help page: Nextcloud, ownCloud and the usual providers, where each shows its WebDAV address). Mock-ups: `bureau-enregistrer-webdav` and its `-macos` version.
+4. **Texts of the Benthic Bureau offer in the app** (fr, en, de, es). Key sentence: « Votre carnet, enregistré où vous voulez : sur votre ordinateur, dans un dépôt git ou sur un serveur WebDAV. » The « Pour commencer » choices become « Nouveau carnet » (« Vous choisirez où l'enregistrer. ») and « Ouvrir un carnet » (« Un fichier .benthic, un dépôt git, un serveur WebDAV, ou un carnet d'une autre app. »). The account sheet says « Carnet enregistré où vous voulez ». A new empty logbook says « Ce carnet n'est pas encore enregistré : Fichier › Enregistrer (Ctrl+S) pour choisir où le garder. » Mock-ups: `bureau-apres-connexion`, `bureau-forfait`, `bureau-forfait-macos`, `bureau-premier-lancement-macos`, `bureau-compte-forfait-bureau`, `bureau-compte-bureau-macos`, `bureau-mas-compte-bureau`, `bureau-mas-achat-reussi`, `bureau-nouveau-carnet-vide`.
+5. **Site** (`site/`, fr, en, de, es): « Votre carnet, enregistré où vous voulez » replaces « gardé sur votre ordinateur » / « reste sur votre ordinateur » (home, Bureau page, purchase pages, Comparer); the Bureau page has a new FAQ « Où puis-je enregistrer mon carnet ? » and the box « Pas de synchro automatique : enregistrez sur un ordinateur, ouvrez sur l'autre… »; the Aide page explains moving a logbook between two computers with Fichier › Ouvrir. The site alone may give the example « par exemple votre dossier Dropbox ou OneDrive »; the app does not name these services. **Comparer table:** new row « Carnet enregistré où vous voulez (fichier, dépôt git, WebDAV) » (Benthic ✗, Benthic Bureau ✓, Benthic+ ✗, keep the zebra stripes right), and « Historique des versions et restauration » reads « Avec un dépôt git » under Benthic Bureau. Mock-ups: `site-accueil*`, `site-m-accueil*`, `site-bureau*`, `site-m-bureau*`, `site-aide`, `site-m-aide`, `site-comparer`, `site-m-comparer`.
+
+**Check (tick each in your report):**
+- [x] Eye button in every password field (done with 596).
+- [x] Branch combobox; WebDAV « Parcourir… » (done with 596) and help link (to the site's help page, section `#webdav`).
+- [x] App texts in four languages (`bureau-mas-achat-reussi`: that screen is not in the app yet).
+- [x] Site texts in four languages; Comparer table as drawn.
+- [x] Screenshots in the report (side by side with the mock-ups in F:\projets\benthic-claude\visual-599-site, desktop and site).
+
+## [x] 2026-12-14-600 Site: a new download page, « Quoi de neuf ? » and one release-notes list shared by the app and the site
+
+Christian decided this on 14 December 2026. Work in `main`, in `site/` and `app/`. Interface work: open each mock-up and compare before merging. Mock-ups (canvas « Benthic — Site public », copied in `docs/mockups/`; sizes in `site-canvas.json`): `site-telecharger`, `site-quoi-de-neuf`, `site-nouveautes-benthic`, `site-nouveautes-btplus`, `site-nouveautes` (Benthic Bureau), and their `site-m-` versions. The header of every other site page changed too (point 2).
+
+1. **Download page, redrawn** (`site-telecharger`, `site-m-telecharger`). A blue hero like the Benthic Bureau page, with the picture of the app on the right: badge « Benthic Bureau · Version 0.10 », title « Benthic Bureau pour Windows » (the system the page detects, as today), one large button « Télécharger pour Windows ». Under the button, small: « Autres systèmes : macOS · Linux (AppImage) » as plain links, then « Nouveautés de la version 0.10 » (to the Benthic Bureau release-notes page). The cards of the other systems are gone, and so is the sentence « L'app est la même pour Benthic Bureau et pour Benthic+ ». « Après l'installation » becomes three numbered cards (Installez Benthic, Connectez-vous, Entrez le code). On a phone (`site-m-telecharger`): title « Télécharger Benthic Bureau », « Ouvrez cette page sur votre ordinateur pour installer l'app. », then the three systems as a list.
+2. **Menu:** a new entry **« Quoi de neuf ? »** before « Aide », in the header of every page (computer and phone). It is the current entry on the four pages below.
+3. **« Quoi de neuf ? »** (`site-quoi-de-neuf`): three cards, Benthic (free, phone and tablet), Benthic+ and Benthic Bureau; each shows its latest version, one line about the offer, three highlights (the first « Nouveau » lines of its list) and « Toutes les nouveautés › » to its page; under the cards, a link to the changelog on GitHub.
+4. **Release-notes pages** (`site-nouveautes-benthic`, `site-nouveautes-btplus`, `site-nouveautes`): back link « ‹ Quoi de neuf ? », title « Nouveautés de … », « Ce qui a changé dans la version x.y », the notes, a button (Découvrez Benthic / Découvrez Benthic+ / Téléchargez Benthic Bureau) and **« Nouveautés des versions précédentes »**, which leads to `CHANGELOG.md` on GitHub. Only the current version is on the page.
+5. **The notes themselves.** One list per version, written by you from `CHANGELOG.md` at each release, in plain words for divers, in fr, en, de and es. It replaces today's `about.releaseNotes`.
+   - **Groups** by subject (Bureau, Versions d'une plongée, Exports, Compte…), each a heading with a bulleted list, one change per bullet.
+   - **Each bullet starts with a label:** « Nouveau » (a new feature), « Amélioré » (other changes), « Corrigé » (a bug fix); within a group, sorted Nouveau, then Amélioré, then Corrigé. Colours as in the mock-ups.
+   - **A platform marker on the lines that are not for everyone:** « Bureau », « Mobile » or « Benthic+ ». A line that concerns every version has no marker. The marker only filters; the diver never sees it.
+   - **Who sees what:** the desktop app and `site-nouveautes` (Benthic Bureau): lines without marker and « Bureau ». The phone and tablet app and `site-nouveautes-benthic`: lines without marker and « Mobile ». `site-nouveautes-btplus` (Benthic+): every line.
+   - **The app's « À propos › Nouveautés » and the site's page must be identical** for the same platform: same groups, same labels, same words. Build both from the same source file.
+6. The lines in the mock-ups are samples taken from today's list; use the real changelog.
+
+**Check (tick each in your report):**
+- [x] Download page as drawn on a computer and on a phone; system detection kept.
+- [x] « Quoi de neuf ? » in every page's header, current on its four pages.
+- [x] One source for the notes; markers filter as described; app and site identical for the same platform.
+- [x] Labels and sort order; « Nouveautés des versions précédentes » leads to the changelog.
+- [x] fr, en, de, es; screenshots in the report.
+
+**Report (14 December 2026, merged into `main`; site not published yet).** The notes are in `app/src/release-notes.js`: an entry for 0.11.0 and `next`, the version being prepared, which nothing shows. `lib/release-notes.js` filters and sorts for the app, the site and TestFlight's « What to Test »; `tests/app/release-notes.test.mjs` compares the app's list with the built pages for each platform and language. New addresses: `/whats-new`, `/fr/quoi-de-neuf`, `/de/neuheiten`, `/es/novedades`, then `/benthic`, `/benthic-plus`, `/benthic-bureau`. Screenshots beside the mock-ups: `F:/projets/benthic-claude/visual-600` (the app: `tests/visual/about-notes-600.json`).
+Differences from the mock-ups: the pages have the site's shared width (Christian, 14 December 2026); « Synchro impossible… » and « Un changement fait sur un autre appareil… » are Benthic+ lines, so the Benthic Bureau page does not show them; on a phone, the language menu stays on the right, as on the other pages. No mock-up draws the app's « Nouveautés ».
+
+## [x] 2026-12-14-601 Desktop, Windows and Linux: the menus go in the title bar (correction to tasks 597 and 599)
+
+Done in Close inbox task 601: closed by Christian on 16 December 2026, without the GNOME and KDE trial (tried under WSLg only, X11 and Wayland).
+
+Christian decided this on 14 December 2026. **Correction to task 597** (and to the mock-ups listed in 596, 598 and 599): there is no separate menu bar under the window title bar any more. Do this instead of 597's point 1 layout; the menus' contents do not change.
+
+1. **One bar of 36 px** at the top of the window, as VS Code does: on the left the Benthic logo alone (no « Benthic » text: it is not clickable), right after it the menus Fichier, Édition, Affichage, Plongée, Aide; in the middle, the window title when a logbook is open (« Mon carnet — Benthic », « • Mon carnet — Benthic » with unsaved changes); on the right the system's Réduire, Agrandir, Fermer buttons. On screens without a document (Benthic+, Sites, sign-in…) the middle is empty.
+2. **How:** hide the system title bar (`titleBarStyle: 'hidden'`) and keep the system's window buttons with `titleBarOverlay` (Windows and Linux), colours matched to the bar (light and dark themes). Draw the bar and the menus in the app (HTML), not with the native `Menu`. The empty parts of the bar move the window (`-webkit-app-region: drag`, menus and buttons `no-drag`); a double click maximises; on Windows 11 the snap layouts must still show on the Agrandir button.
+3. **The HTML menus must behave like native ones:** Alt shows the underlined letters and puts focus on Fichier; Alt+letter opens a menu; arrows move between menus and items; Enter runs, Échap closes; sub-menus (« Ouvrir un carnet récent ›»); every shortcut of tasks 596–597 still works without opening a menu; screen readers announce `menubar`, `menu`, `menuitem`.
+4. **Linux:** check GNOME and KDE, X11 and Wayland. If `titleBarOverlay` does not work on one of them, keep the native title bar there with the HTML menus right under it, and say which in the report.
+5. **macOS unchanged** (menus in the system's menu bar, task 594).
+6. Mock-ups: every Windows `docs/mockups/bureau-*.dc.html` was redrawn (the windows are 900 px high again); open-menu views: `bureau-menus.dc.html`, `bureau-menus-btplus.dc.html` (again, **no grey title inside the open menus**).
+
+**Check (tick each in your report):**
+- [x] One 36 px bar: logo, menus, title, window buttons, as drawn; light and dark.
+- [x] Drag, double click, snap layouts.
+- [x] Keyboard: Alt, Alt+letter, arrows, Enter, Échap, every shortcut; screen reader roles.
+- [ ] Linux: GNOME/KDE, X11/Wayland, and what differs. Tried on 14 December 2026 under WSLg only (Weston), X11 and Wayland: `titleBarOverlay` works on both (the buttons are 96 px wide, not 137). GNOME and KDE are still to be tried; `--system-title-bar` keeps the desktop's own title bar there if needed.
+- [x] Screenshots on Windows and Linux in the report.
+
+## [x] 2026-12-14-602 Site: Google Analytics with a cookie consent banner (TODO #318)
+
+Christian decided this on 14 December 2026. Work in `main`, in `site/`. Do it after task 600 (the footer and header of 600 are in the same mock-ups). Interface work: open each mock-up and compare before merging. Mock-ups (canvas « Benthic — Site public »): `site-temoins`, `site-m-temoins` (French, on the home page), `site-temoins-langues`, `site-m-temoins-langues` (English, German, Spanish); the footer of every `site-*` page.
+
+1. **Google Analytics** on the public site only (measurement ID `G-YLDTTJQ5FG`), loaded **only after « Accepter »**. Before a choice, and after « Refuser », no Google script, no cookie, no request to Google. Nothing in the app (desktop, phone, tablet).
+2. **Banner** at the bottom of the window on the visitor's first page, until a choice: one sentence, a link to the privacy policy of the page's language (German and Spanish link to the English one), and **two buttons of equal weight**, same style and size, « Refuser » then « Accepter » (en: Decline / Accept; de: Ablehnen / Akzeptieren; es: Rechazar / Aceptar). Texts in the four languages exactly as in the mock-ups. On a phone the text sits above the two buttons, each half the width. No ✕, no « more options »: closing the banner without a choice is not possible, and the page stays usable under it.
+3. **The choice** is kept in the browser (localStorage or a first-party cookie, 12 months), then asked again. « Refuser » must be as easy as « Accepter » (EU, Québec Loi 25).
+4. **Footer:** a new link « Témoins » (en, de, es: « Cookies ») right after the privacy policy, on every page; it opens the banner again to change one's mind. Choosing « Refuser » after « Accepter » removes the Analytics cookies (`_ga*`) and stops measuring.
+5. **Privacy policy** (`app/public/privacy/en.html`, `fr.html`): add a short section on the site's Analytics (what is measured, Google as processor, the choice and how to change it, kept 14 months in Google Analytics). Show Christian the text before merging; the app shows the same files, so say in the section that it concerns the website only.
+
+6. **URL parameter `?no-analytics`** (added by Christian on 14 December 2026): turns Google Analytics off, whatever the choice kept in the browser: no Google script, no request, no cookie, and no banner. It holds for the whole tab (sessionStorage), so the next pages opened from links stay off too; it does not change the kept choice. Agents and scripts that open the public site **always** use it (write it in AGENTS.md and `site/README.md`); a test of the banner itself runs on a local build with the requests to Google blocked.
+
+**Check (tick each in your report):**
+- [x] `?no-analytics`: nothing sent to Google even after « Accepter », on the next pages of the tab too.
+- [x] No Google request before « Accepter » nor after « Refuser » (network tab, screenshots).
+- [x] Banner as drawn, four languages, computer and phone; buttons of equal weight.
+- [x] « Témoins » / « Cookies » in every footer reopens the banner; withdrawing removes the cookies.
+- [x] Privacy policy section shown to Christian.
+
+**Privacy policy text approved by Christian on 14 December 2026** (French word for word; the English file is its translation). New section:
+
+> **Mesure d'audience du site web**
+>
+> Cette section concerne seulement le site benthicdivelog.app, pas l'application.
+>
+> Si vous choisissez « Accepter », le site utilise Google Analytics pour compter les visites : pages vues, site d'où vous venez, pays ou région approximatifs, type d'appareil et de navigateur. Google traite ces données pour nous, et ses serveurs peuvent se trouver hors de votre pays. Elles sont conservées 14 mois.
+>
+> Avant votre choix, ou si vous choisissez « Refuser », rien n'est envoyé à Google et aucun témoin de mesure n'est déposé. Votre choix est gardé 12 mois dans votre navigateur. Pour le changer, ouvrez « Témoins » au bas de chaque page. Si vous refusez après avoir accepté, les témoins de Google Analytics sont effacés.
+
+In « En bref », the line « Pas de publicité, pas de mesure d'audience, pas de traceur. » becomes:
+
+> Pas de publicité. Dans l'application, pas de mesure d'audience ni de traceur. Sur le site web, une mesure d'audience seulement si vous l'acceptez.
+
+Before going online: the data retention of the Google Analytics property must be set to 14 months (Christian).
+
+**Report (14 December 2026, branch `feature/site-analytics-602`).** `site/analytics.js`, checked in Chrome by `tests/visual/site-consent.mjs` (Google answered by a stub, never reached); pictures beside the mock-ups in `F:/projets/benthic-claude/visual-602`. Difference from the mock-ups: German and Spanish say « deiner » and « tu », not « Ihrer » and « su », as the rest of the site. Added: the pages of the app's links and the 404 page are never measured, and Google gets the addresses without their parameters. The retention is set to 14 months in the property (Christian, 14 December 2026).
+
+## [x] 2026-12-15-603 After the sign-in to Benthic+: ask before sending the device's logbook, and « Exporter ce carnet » instead of the automatic copy
+
+Christian decided this on 15 December 2026. It changes the decision of 9 December 2026 (case 2) and task 567 (case 4). After a successful sign-in, the app looks at the device and the account, then:
+
+1. **No logbook on the device (or one without dives) and none on the account:** unchanged, an empty logbook is created on the account. No screen.
+2. **A logbook with dives on the device, none on the account:** no longer sent at once. New screen « Conserver votre carnet ? » (same layout as « Quel carnet gardez-vous ? »): one card for the device's logbook, an amber note, then « Conserver » (filled) and « Ne pas conserver » (outlined).
+   - « Conserver »: the existing upload (createSend, with its progress and stops).
+   - « Ne pas conserver »: an empty logbook replaces it and is synchronised; the device's logbook is removed from the app.
+   - « Exporter ce carnet » (the card's footer): the system's save dialog (Android's file picker, iOS's document picker) for « Mon carnet.benthic »; then back to the same screen, with the message « Carnet exporté : « Mon carnet.benthic » » at the bottom. The user still has to choose.
+3. **A logbook on the account only:** unchanged, it is downloaded. No screen.
+4. **A logbook on both:** « Quel carnet gardez-vous ? » stays, with these changes:
+   - **no automatic copy any more**: keeping the account's logbook removes the device's from the app, without saving it to Téléchargements / Fichiers › Benthic. Remove the « Enregistrement du carnet de … » step from the progress screen; the end screen says « Le carnet du compte est ouvert sur ce téléphone. Celui qui s'y trouvait a été retiré de l'app. » (cette tablette, cet iPhone, cet iPad);
+   - each card has a footer « ⤓ Exporter ce carnet » (separated by a line, inside the card): it exports that logbook (the account's or the device's) as in case 2, and back to this screen with the same message. **Tapping the footer must not select the card** (only the upper part is the radio);
+   - cards redrawn: an icon (cloud for the account, phone for the device), « **312** plongées · **64** sites », « Dernière modification il y a … » on its own line (the logbook's last change, not the last dive), the radio at the top right;
+   - the consequence of each choice in a box inside the card: amber with a warning icon « Si vous gardez ce carnet, celui de ce téléphone est retiré de l'app. »; grey with a history icon « Si vous gardez ce carnet, il remplace celui du compte. L'ancien reste dans Sauvegarde et restauration. »;
+   - full-width buttons; the main one says what it does: « Garder le carnet du compte » / « Garder le carnet de ce téléphone »; « Garder ce carnet » greyed while nothing is chosen.
+5. **Desktop: unchanged** (its transfer dialog of task 598 and its « Quel carnet gardez-vous ? » keep their current behaviour).
+
+**Mock-ups** (in `docs/mockups`): phone `android-serveur-conserver*`, `android-serveur-deux-carnets*`; Android tablet `android-tablette-serveur-conserver*-paysage`, `android-tablette-serveur-deux-carnets*-paysage`; iPhone `ios-serveur-conserver*`, `ios-serveur-deux-carnets*`; iPad `ipad-serveur-conserver*`, `ipad-serveur-deux-carnets*` (the new `-exporte` boards show the message after an export).
+
+**Check (tick each in your report):**
+- [x] The four cases after a sign-in (e-mail code, Google, Apple, after a purchase), on phone, tablet, iPhone, iPad.
+- [x] Case 2: Conserver, Ne pas conserver, export then back to the screen with the message; cancelling the save dialog changes nothing.
+- [x] Case 4: no file written unless « Exporter ce carnet »; the footer does not select the card; both cards export.
+- [x] fr.json texts and the other languages; screenshots beside the mock-ups.
+
+## [x] 2026-12-15-604 Mock-ups brought up to date with the code (TODOs 310, 315, 320, 344, 345, 346, 348, 357)
+
+Done in Close inbox task 604: Christian agreed on 16 December 2026 to every remaining difference listed below; the app stays as it is.
+
+Christian, 14 December 2026. The canvases were updated where they were behind the code; most of these are drawing only, so check that the app matches and say where it does not.
+
+1. **#344**: « Aucun compte n'est créé. » removed from the Benthic+ offer (phone, Android tablet, iPhone); on the tablet offer « Une question ? » stays 16 px above the bottom. The sign-in screens keep their note (still in fr.json).
+2. **#345**: « D'où viennent vos plongées ? » removed under the import title (phone, tablet, iPhone, desktop).
+3. **#346**: the .benthic file card shows the logo alone (no tile) and « 312 plongées et 48 sites » (no count on the right), in every « Importer » / « Ouvrir un carnet Benthic » board.
+4. **#357**: divelogs.de import: « Importer » greyed and disabled while the fields are empty (`android-premier-lancement-production-importer-divelogs`).
+5. **#348**: « Gérer le compte, accès accordé » (pill Benthic+, « Accès bêta-testeur », « Jusqu'au 1 déc. 2035 », « Accordé par Benthic. Rien à payer. », no price, no store link): `compte-android-acces-accorde`, `android-tablette-compte-gerer-acces-accorde-paysage`, `compte-ios-acces-accorde`, `tablette-compte-gerer-acces-accorde`, `bureau-compte-gerer-acces-accorde`.
+6. **#320**: iOS gauge camera, from the implementation: `ios-manometre-{autorisation,photo,illisible,resultat,resultat-deux}`, `tablette-manometre-photo` (iPad, landscape), and the camera button after « Au départ » / « À la sortie » in `ios-detail-bouteille`.
+7. **#315**: StoreKit: `ios-btplus-achat-apple` (the App Store sheet, drawn for reference), the four bottom messages `ios-btplus-{achat-echec,achat-approbation,achat-autre-compte,restaurer-rien}`; iPad `tablette-btplus-{offre,connexion,achat-apple}` (Apple first; « Payé avec votre compte Apple … Restaurer les achats » under the offer).
+8. **#310**: `site-courriel-code` (the sign-in code e-mail, from `api/src/code-mail.js`). The admin dialogs already match the code (selectable list, 10 December 2026): nothing to do.
+
+**Check:** report each difference between the app and these mock-ups, with a screenshot.
+
+Checked on 15 December 2026 (branch `feature/mockups-sync-604`; side-by-side images in `F:\projets\benthic-claude\visual-604\p1-…p8-*`). Fixed in the app: the « Nouveau carnet » file card (pale blue tile, no border, as drawn), the file card of « Importer un fichier Benthic » (logo alone, no tile), the divelogs.de « Importer » greyed while disabled. Still open, waiting for Christian: the phone offer draws « Déjà abonné ? » before « Continuer sans abonnement » (against the order decided on 9 December); the import boards add « CSV » to the formats line (a test forbids it, task 224); the importer-benthic boards' rows, note wording, button and progress title; the grant dialog is drawn 800/760 px wide (the app is 920/880 since the account dialog was widened); the iOS bottom messages drawn in an iOS style (the app has one snackbar style); the iPad sign-in lead text and e-mail button; the gauge sheet's buttons and the frozen photo behind it; the camera screens and `ios-detail-bouteille` not rendered (need an iPhone). `docs/mockups-release/` still holds the older offer and importer boards.
+
+## [x] 2026-12-15-605 « Cet appareil contient déjà des données »: « Garder seulement les données de mon compte » is no longer drawn as destructive
+
+Christian, December 2026 (correction to task 569's look; the texts and the behaviour do not change). In the dialog, the option « Garder seulement les données de mon compte » / “Keep only my account's data” is no longer red with a bin icon: it takes the same look as « Ajouter les données de cet appareil à mon compte », with a download icon (arrow into a tray).
+
+- **Android phone and Android tablet:** both options are the same tonal blue card (`#D4E2F2`-like container, blue title, grey second line), icon on the left.
+- **iPhone and iPad:** both options are blue rows of the inset list, icon on the left, chevron on the right.
+- **Desktop:** same as Android (its mock-ups were already updated with task 601).
+- The amber warning above the options (« … efface N modifications pas encore envoyées. ») stays as it is.
+
+**Mock-ups** (`docs/mockups`): `compte-autre-*-android`, `android-tablette-compte-autre-*-paysage`, `tablette-compte-autre-*` (iPad), `compte-autre-*-ios`, `bureau-compte-autre-*`.
+
+**Check (tick each in your report):**
+- [x] No red and no bin icon left on this option, on the five platforms, light and dark.
+- [x] Both options keep their accessible names and order; the warning is unchanged.
+- [x] Screenshots beside the mock-ups.
+
+Done in « Task 605: the keep-my-account option takes the look of the first choice ». components/AccountOtherDataDialog.svelte: the option has the download icon (arrow into a tray), the tonal blue card of the first choice on the Android phone, the Android tablet and the desktop, a blue row with a chevron on iPhone and iPad; its two colour variables left theme.css. Compared light and dark on the five platforms (tests/visual/other-data-605.json). The iPhone boards (compte-autre-*-ios) were not redrawn and still show the red option with a bin: the app follows the task text there.
+
+## [x] 2026-12-15-606 iPad: the dive profile of the blue half-screen panel must not run to its right edge
+
+Christian, 15 December 2026. On iPad (landscape), the blue panel on the left of the sign-in and Benthic+ screens is narrower than on the Android tablet (620 or 600 px instead of 700), but the dive profile kept its width and ran to the panel's right edge. Size the profile to the panel: the same 56 px margin on the left and on the right, whatever the panel's width (do not draw it at a fixed width); the dot at the deepest point and the two chips (« 32,4 m · Profondeur max. », « 54 min ») follow the curve.
+
+Applies to every screen with this panel on iPad (and check the Android tablet in portrait and any narrow window). Mock-ups redrawn: `ipad-serveur-conserver*`, `ipad-serveur-deux-carnets*`, `tablette-btplus-{offre,connexion,achat-apple}`.
+
+**Check:** screenshots on iPad landscape beside the mock-ups; the curve ends 56 px before the panel's edge.
+
+Done in « iPad: the panel's depth chip follows the dive profile at any width (task 606) ». The profile (components/ReleaseProfile.svelte) already fills the panel between its 56 dp side paddings and is redrawn to its box; the dot and the duration chip were shares of its width, the depth chip now is too (4.8 %, as the mock-ups at 700, 620 and 600 dp). Then, as the mock-ups draw it (« iPad: the blue panel at the mock-ups' width, the profile 300 dp high (task 606) »): on iPad in landscape the panel is 620 dp on the server steps and 600 dp on the Benthic+ sign-in, offer and full list (at most 58 % of the screen), the steps' column takes the rest; on every tablet in landscape 700 dp high or more the title is 48 dp under the brand and the profile 300 dp high, 42 dp under the lead (404 dp from the top on the boards). The Android tablet's panel stays 700 dp.
+
+## [x] 2026-12-16-609 Import of a dive file: show its progress
+
+Christian, 16 December 2026. Importing a file (Subsurface .ssrf, UDDF, FIT, CSV, divelogs.de export…) can take a while, and today nothing shows that it is working. Show a progress screen, the same form as the existing .benthic import progress on each platform:
+
+- **Android phone and tablet, desktop (Windows and Linux):** the screen « Import du carnet » (as `…importer-benthic-progres`): a card for the file (file icon, its name, « <format>, <size> »), then the steps with a check, the current one with « N sur M » and « N s restantes » and the wave progress bar, the next ones greyed: « Lecture du fichier » (« Format <format> reconnu, N plongées »), « Plongées », « Sites », « Équipement et bouteilles » (show only the steps the format has). « Gardez l'app ouverte jusqu'à la fin. Si l'import s'arrête, rien n'est ajouté. » and « Annuler ».
+- **iPhone and iPad:** the « Importation » sheet (as `ios-ouvrir-benthic-progres` / `tablette-ouvrir-benthic-progres`) with the same file card and steps, « Annuler » at the top left.
+- The same screen both at first launch and when importing from the logbook's menu. Cancelling adds nothing.
+- Adjust the steps to what the import really does, and say so in your report.
+
+**Mock-ups** (`docs/mockups`): `android-premier-lancement-production-importer-fichier-progres`, `android-tablette-premier-lancement-production-importer-fichier-progres-paysage`, `ios-importer-fichier-progres`, `tablette-importer-fichier-progres` (iPad), `bureau-premier-lancement-production-importer-fichier-progres`. macOS: same as the desktop one, in the macOS window.
+
+**Check:** a large .ssrf (300+ dives) on each platform; cancel midway adds nothing; screenshots beside the mock-ups.
+
+Done in « Show the progress of a dive file import, the .benthic import's screen ». Three steps, not four: « Lecture du fichier » (the copy into the app, its bytes; done: « Format Subsurface reconnu, 312 plongées », the count when the first launch counted it), « Plongées et sites » (« Plongées » for FIT, Suunto and other computer formats: the core reads dives, sites, cylinders and weights in one call, which reports only the pieces of a big UDDF file, so « Sites » and « Équipement et bouteilles » cannot be separate steps; indeterminate wave otherwise) and « Enregistrement du carnet » (cannot be cancelled). « Annuler » during the core's import undoes its step before anything is saved. Android, Windows and Linux: the first launch's step (FirstLaunchBenthic) and, from the logbook, the overlay of the .benthic replace; iPhone and iPad: the « Importation » sheet (BenthicOpenDialog). Checked with a 348-dive .ssrf (cancel during the copy and during the import: 40 dives stay; full import: 348) through the desktop host; tests/visual/file-import-609.json.
+
+## [x] 2026-12-16-610 Trips: create a trip before it has a dive; Voyages in the Profil home; no floating toolbar on a trip
+
+Christian, 16 December 2026 (TODO #381).
+
+**1. Create a trip from Profil › Voyages.** Today a trip is born from dives grouped in the logbook. Add a way to create one with no dive:
+
+- **List:** « Nouveau voyage » — Android phone and tablet, desktop: an extended FAB at the bottom right of the list; iPhone and iPad: a « + » at the top right. The hint « Un voyage se crée dans le Carnet, en regroupant des plongées. » goes away.
+- **Form « Nouveau voyage »** (Android: full screen with ✕ and « Créer »; iPhone and iPad: sheet with « Annuler » / « Créer »; tablet and desktop: in the detail pane, two columns): cover (« Ajouter une photo de couverture »), Lieu (required: the only required field; « Créer » stays disabled while it is empty), Région, Pays; Type de voyage, Centre de plongée ou bateau, Site Web ou contact, Hébergement; Arrivée, Départ, Fuseau horaire. Under the dates: « Les plongées entre ces dates s'ajoutent d'elles-mêmes au voyage, sauf celles qui font déjà partie d'un voyage. » At the end: « Souvenirs, documents et sécurité sur place se remplissent ensuite dans la fiche du voyage. »
+- **Rules:**
+  - Dates are optional. Once a trip has dates, every dive whose start falls between Arrivée and Départ (in the trip's time zone, inclusive) joins the trip by itself: at creation, when the dates change, and when a dive is downloaded, imported or entered later.
+  - A dive that already belongs to a trip is never moved to another one.
+  - Without dates, nothing joins by itself; dives are added by hand (« Ajouter des plongées »).
+- **Trip with no dive yet:** the trip sheet shows the header (grey cover with a suitcase icon when there is no photo), a card « Aucune plongée pour l'instant » / « Les plongées du 12 au 19 avril 2027 s'y ajouteront d'elles-mêmes, sauf celles qui font déjà partie d'un voyage. » (without dates: « Ajoutez les dates du voyage pour que ses plongées s'y ajoutent d'elles-mêmes. »), then Organisation with « Non indiqué » for empty fields. No stats, map or photos sections while it has no dive. In the list, its card reads « 12 au 19 avril · Aucune plongée ».
+- A trip with no dive is kept in the logbook file like the others (check that Subsurface's file keeps an empty trip, or store it so that it survives a round trip; say what you did in your report).
+
+**2. Voyages in the Profil home.** The row « Voyages » (« N voyages · dernier : <lieu> ») was missing from the Profil home section on the mock-ups; the code (ProfileDiver.svelte) already has it between Entretien and Brevets. Check that it is there on every platform.
+
+**3. No floating toolbar on a trip.** Remove the floating action bar (Modifier, +, ⋮) at the bottom of the trip sheet, on Android phone and tablet (also on the logbook's trip page, `voyage-android`, `android-tablette-voyage-paysage`): the same actions are at the top right. « Ajouter des plongées » moves into the ⋮ menu (first item, as on iPad), and the ⋮ menu drops down under the ⋮ button at the top right.
+
+**Mock-ups** (`docs/mockups`): 
+- Android phone: `profil-accueil-android`, `profil-voyages-android`, `profil-voyage-nouveau-android`, `profil-voyage-vide-android`, `profil-voyage-android`, `profil-voyage-menu-android`, `voyage-android`;
+- iPhone: `ios-profil-accueil`, `ios-profil-voyages`, `ios-profil-voyage-nouveau`, `ios-profil-voyage-vide`;
+- Android tablet: `android-tablette-profil-{accueil,voyages,voyage-nouveau,voyage-vide}-paysage`, `android-tablette-voyage-paysage`;
+- iPad: `tablette-profil-voyages`, `tablette-profil-voyage-nouveau`, `tablette-profil-voyage-vide`;
+- desktop: `bureau-profil-{accueil,voyages,voyage-nouveau,voyage-vide}`. macOS: same as the desktop, in the macOS window.
+
+**Check (tick each in your report):**
+- [x] A trip created with dates picks up the dives in its range, but not one already in another trip.
+- [x] A trip created without dates stays empty until dates are given or dives are added by hand.
+- [ ] The empty trip survives closing and reopening the logbook, and a sync.
+- [x] No floating toolbar left on a trip; the ⋮ menu opens under its button.
+- [x] Screenshots beside the mock-ups, on the five platforms.
+
+Done in « Trips: create a trip before it has a dive, Voyages in the Profil home, no floating toolbar (task 610) ». « Nouveau voyage » (/trips/new, pages/TripEdit.svelte): an extended FAB on the Android phone, the Android tablet and the desktop, a « + » on iPhone and iPad; « Créer » stays off while Lieu is empty. Storage: Subsurface writes a trip only through its dives (save-git.cpp, save-xml.cpp), so a trip with no dive yet is a Benthic file only, trips/<id>.json with `dives: []` and a `location` field; `assignFiles` never matches it to a trip, so the clean-up pass never deletes it. When dives join it, the logbook's trip is created with the file's place (lib/trip-joins.svelte.js) and the file lists them. Dates: `planJoins` (lib/trips.js) gives the dives in no trip whose day is within the dates to the trip; this runs when a trip is created or its dates change, and for dives never seen before (download, import, entry, sync); a dive already in a trip, or taken out of one, is not moved. Checked in the app on the sample logbook: a dated trip took the 2023-05-14 dive, a dive in a trip stayed, an undated trip stayed empty. The empty sheet and the list card follow profil-voyage-vide; the trip sheet has no floating toolbar, « Ajouter des plongées » is the first item of ⋮. tests/visual/trips-610.json. Survival across close and sync rests on the file storage and tests/app (not tried live). TripAlpha (alpha) keeps its toolbar.
+
+## [x] 2026-12-16-611 Rename the logbook from its ⋮ menu (desktop) and the full ⋮ menu on the Android phone
+
+Christian, 16 December 2026 (TODOs #378 and #335, Android phone part).
+
+**1. Desktop (Windows and Linux), both offers.** Since the « Mon carnet ▾ » selector left the logbook's header (task 597), nothing renames the logbook on the desktop. « Renommer le carnet… » goes in the logbook's ⋮ menu (in the blue header, next to the search), **not** in the Fichier menu. Today Logbook.svelte hides « Renommer » there with `!desktopApp`: show it.
+
+- **The ⋮ menu** (`bureau-carnet-menu`), with no selection:
+  - a label with the name and where it is kept (« Mon carnet · dépôt git », « · fichier », « · serveur WebDAV », « · Benthic+ »);
+  - « Renommer le carnet… »;
+  - a separator, then Filtrer, Renuméroter les plongées, Ordinateurs du carnet (not for Benthic+, as today) and Exporter le carnet.
+  - Annuler / Rétablir stay first when they apply.
+- **The dialog « Renommer le carnet »:** field « Nom du carnet », buttons « Annuler » and « Renommer ». « Renommer » is disabled while the name is empty or unchanged. The text under the field depends on where the logbook is kept:
+  - **git repository** (`bureau-renommer-git`): « Le nom s'affiche dans l'en-tête et dans le titre de la fenêtre. Il est gardé dans le dépôt git avec le carnet, au prochain « Enregistrer ». »
+  - **file** (`bureau-renommer-fichier`): « Le fichier est renommé aussi, dans le même dossier : « <nom>.benthic ». » The file on disk is renamed, and the recent list follows it. If a file of that name already exists, say so under the field and keep « Renommer » disabled.
+  - **WebDAV server:** like git (the name is kept with the logbook) unless the server allows renaming the file; say what you did in your report.
+  - **Benthic+** (`bureau-renommer-btplus`): « Le nom s'affiche dans l'en-tête du carnet, sur tous vos appareils. » The new name syncs like any change. The window title stays « Benthic ».
+- After renaming, the header, the window title (Benthic Bureau) and the ⋮ menu's label show the new name. For a git or WebDAV logbook the title gets the unsaved dot.
+- **macOS:** the same entry in the logbook's ⋮ menu, no new item in the macOS menu bar.
+
+**2. Android phone, the logbook's ⋮ menu** (`android-carnet-menu` for Benthic+, `android-carnet-menu-gratuit` for the free version), in this order, as on the Android tablet:
+  1. the label (« Mon carnet · Benthic+ » / « Mon carnet · sur ce téléphone »);
+  2. « Renommer le carnet »;
+  3. a separator, then « Nouveau carnet » and « Importer un carnet… », each with « Remplace « Mon carnet » », now also in the free version;
+  4. a separator, then « Exporter le carnet » (« Les N plongées »; disabled with « Aucune plongée à exporter » when empty);
+  5. a separator, then Filtrer, Renuméroter les plongées, Ordinateurs du carnet.
+
+The code already lists most of these (task 535); align it with the mock-ups and remove the comment about to-do #335 for the phone. iPhone, tablets and iPad do not change in this task.
+
+**Mock-ups** (`docs/mockups`): `bureau-carnet-menu`, `bureau-renommer-git`, `bureau-renommer-fichier`, `bureau-renommer-btplus`, `android-carnet-menu`, `android-carnet-menu-gratuit`.
+
+**Check (tick each in your report):**
+- [ ] Desktop: rename a file logbook (the file is renamed, reopening from the recent list works), a git logbook (name kept after « Enregistrer » and reopening) and a Benthic+ logbook (the new name shows on a second device).
+- [ ] « Renommer le carnet… » is no longer anywhere in the Fichier menu.
+- [ ] Android phone: the ⋮ menu matches the mock-ups, free and Benthic+.
+- [ ] Screenshots beside the mock-ups.
+
+Done in « Task 611: rename the logbook from the desktop's ⋮ menu, its file with it; the Android phone's full ⋮ menu » (after the WIP commit of the same work). Desktop: the ⋮ menu has the label (« Mon carnet · dépôt git / fichier / serveur WebDAV / Benthic+ / sur cet ordinateur »), « Renommer le carnet… », then Filtrer, Renuméroter les plongées, Ordinateurs du carnet (not for Benthic+) and Exporter le carnet; Annuler and Rétablir only when they apply. The dialog (components/RenameLogbook.svelte, outlined field on the desktop) says what the name changes and keeps « Renommer » off while the name is empty, unchanged or taken. A file is renamed in its folder (desktop/document.cjs `rename`: new id, recent list, Mac App Store bookmark). WebDAV: the server renames the file (MOVE, never over another file; refused if the file changed there since), so it behaves like a file, with the file's text. Git: the document is modified (the dot) until « Enregistrer », which writes the name in the `benthic` branch (`logbook/name.json`, only when it differs from the repository's name); opening the repository on another computer takes it. « Renommer le carnet… » left the macOS File menu. Android phone: the tablet's block (label « Mon carnet · Benthic+ » / « · sur ce téléphone », Renommer, Nouveau carnet, Importer un carnet…, Exporter le carnet, then Filtrer, Renuméroter, Ordinateurs). tests/visual/logbook-menu-611.json. Christian, 16 December 2026: the desktop menu's icons (the app's own) and its width (about 15 px narrower than the mock-up) are accepted; on the Android phone « Ordinateurs du carnet » stays hidden for Benthic+ subscribers (task 481), whatever android-carnet-menu draws; the rename in the Mac App Store sandbox, not tried, is accepted.
+
+## [ ] 2026-12-16-612 Download by USB cable: the Android phone and tablet screens, and the missing desktop states
+
+Christian, 16 December 2026. The branch `feature/usb-download` already downloads by USB cable on Android (USB serial cables: FTDI, CP210x, PL2303, CH340…) and on the desktop (serial ports and USB HID computers). Here are the mock-ups it was waiting for. Adapt `Download.svelte` to them, compare side by side, then merge the branch.
+
+**Decisions:**
+- **Choice screen:** a section « Branché par USB » above « À proximité, en Bluetooth », only while a cable is plugged in.
+  - A row shows the computer recognised from the cable (« Petrel 3 », « Shearwater · câble USB », « Télécharger »). When the cable does not tell the model, the row shows the chip's maker (« FTDI · câble USB », « Modèle inconnu », « Choisir le modèle »).
+  - A known computer plugged in by USB stays in « Votre ordinateur », with the USB icon and « Branché par USB, prêt » in place of « À portée, prêt », and is not repeated in the USB section.
+- **« Choisir le modèle »** opens « Choisir le fabricant » (only the makers with computers downloading by USB, with a search), then « Choisir le modèle » (that maker's USB models). Touching a model starts the download. Benthic remembers the model for that cable (its USB vendor/product id and serial number when there is one).
+- **Unsupported cable:** an unknown chip, or a device that is not a dive computer, shows a greyed row that cannot be touched (aria-disabled): « Appareil USB inconnu » (or the name the device gives), « Pas un ordinateur de plongée pris en charge ».
+- **Cable plugged in, Bluetooth off:** only the USB section, plus the line « Le Bluetooth est désactivé : seuls les ordinateurs branchés s'affichent. » with the link « Activer le Bluetooth ». No « Bluetooth désactivé » screen in this case.
+- **Android's USB permission:** no screen before Android's own request. It comes when the row is touched. After a refusal, the screen « Autorisation refusée » (USB icon): « Réessayer » asks Android again, « Choisir un autre ordinateur » goes back to the choice.
+- **Download in progress by USB:** the chip « Gardez le câble branché jusqu'à la fin » (USB icon) replaces the Bluetooth chip « Gardez … près de … ».
+- **Cable unplugged during the download:** « Câble débranché », on the model of « Connexion perdue »: the dives already received stay in the logbook; « Réessayer » resumes where it stopped once the cable is back; « Fermer ».
+- Out of scope: iPhone and iPad (no USB serial on iOS), the computers' photos.
+
+**Mock-ups** (`docs/mockups`):
+- **Android phone:** `android-telechargement-usb-{choix,connu,inconnu,fabricant,modele,non-pris-en-charge,sans-bluetooth,refusee,encours,debranche}`.
+- **Android tablet:** `android-tablette-telechargement-usb-{…}-paysage` (same ten), and `android-tablette-telechargement-usb-choix-portrait`.
+- **Desktop:** `bureau-telechargement-usb-{inconnu,fabricant,modele,non-pris-en-charge,encours,debranche}`. The pickers open inside the same dialog, with a back arrow. There is no permission screen. The choice screen is `bureau-telechargement`, as before. macOS: same as the desktop.
+
+**Texts** (« téléphone » / « tablette » / « cet ordinateur » follow the device; N is the dive count; <maker> and <model> come from the cable or the choice):
+
+| fr | en | de | es |
+|---|---|---|---|
+| Branché par USB | Plugged in by USB | Per USB angeschlossen | Conectado por USB |
+| Branchez l'ordinateur par câble USB, ou mettez-le en mode transfert Bluetooth près du téléphone. | Plug the dive computer in with a USB cable, or put it in Bluetooth transfer mode near the phone. | Schließen Sie den Tauchcomputer per USB-Kabel an oder versetzen Sie ihn in der Nähe des Telefons in den Bluetooth-Übertragungsmodus. | Conecte el ordenador de buceo con un cable USB o póngalo en modo de transferencia Bluetooth cerca del teléfono. |
+| Branché par USB, prêt | Plugged in by USB, ready | Per USB angeschlossen, bereit | Conectado por USB, listo |
+| <maker> · câble USB | <maker> · USB cable | <maker> · USB-Kabel | <maker> · cable USB |
+| Modèle inconnu | Unknown model | Unbekanntes Modell | Modelo desconocido |
+| Choisir le modèle | Choose the model | Modell wählen | Elegir el modelo |
+| Appareil USB inconnu | Unknown USB device | Unbekanntes USB-Gerät | Dispositivo USB desconocido |
+| Pas un ordinateur de plongée pris en charge | Not a supported dive computer | Kein unterstützter Tauchcomputer | No es un ordenador de buceo compatible |
+| Ordinateur branché par câble USB. | Computer plugged in by USB cable. | Computer per USB-Kabel angeschlossen. | Ordenador conectado por cable USB. |
+| Le Bluetooth est désactivé : seuls les ordinateurs branchés s'affichent. | Bluetooth is off: only plugged-in computers are shown. | Bluetooth ist aus: Nur angeschlossene Computer werden angezeigt. | El Bluetooth está desactivado: solo se muestran los ordenadores conectados. |
+| Choisir le fabricant | Choose the manufacturer | Hersteller wählen | Elegir el fabricante |
+| Seuls les fabricants dont les ordinateurs se téléchargent par câble USB sont listés. | Only manufacturers whose computers download by USB cable are listed. | Nur Hersteller, deren Computer sich per USB-Kabel herunterladen lassen, werden aufgeführt. | Solo se muestran los fabricantes cuyos ordenadores se descargan por cable USB. |
+| Rechercher un fabricant | Search manufacturers | Hersteller suchen | Buscar un fabricante |
+| Fabricants | Manufacturers | Hersteller | Fabricantes |
+| Modèles <maker> par câble USB | <maker> models by USB cable | <maker>-Modelle per USB-Kabel | Modelos de <maker> por cable USB |
+| Rechercher un modèle | Search models | Modell suchen | Buscar un modelo |
+| Benthic retient ce modèle pour ce câble : la prochaine fois, il apparaîtra directement. | Benthic remembers this model for this cable: next time it will show up directly. | Benthic merkt sich dieses Modell für dieses Kabel: Beim nächsten Mal erscheint es direkt. | Benthic recuerda este modelo para este cable: la próxima vez aparecerá directamente. |
+| Sans l'autorisation USB, Benthic ne peut pas lire l'ordinateur branché. Touchez Réessayer : Android vous la demandera de nouveau. | Without USB permission, Benthic can't read the plugged-in computer. Tap Try again: Android will ask you again. | Ohne USB-Berechtigung kann Benthic den angeschlossenen Computer nicht lesen. Tippen Sie auf „Erneut versuchen“: Android fragt Sie noch einmal. | Sin el permiso USB, Benthic no puede leer el ordenador conectado. Toque Reintentar: Android se lo volverá a pedir. |
+| Gardez le câble branché jusqu'à la fin | Keep the cable plugged in until the end | Lassen Sie das Kabel bis zum Ende angeschlossen | Mantenga el cable conectado hasta el final |
+| Câble débranché | Cable unplugged | Kabel getrennt | Cable desconectado |
+| Les N plongées reçues sont gardées dans le carnet. Rebranchez le câble : le téléchargement reprendra où il s'est arrêté. | The N dives received are kept in the logbook. Plug the cable back in: the download will resume where it stopped. | Die N empfangenen Tauchgänge bleiben im Logbuch. Schließen Sie das Kabel wieder an: Der Download wird dort fortgesetzt, wo er aufgehört hat. | Las N inmersiones recibidas se guardan en el diario. Vuelva a conectar el cable: la descarga se reanudará donde se detuvo. |
+
+« Autorisation refusée », « Réessayer », « Choisir un autre ordinateur », « Fermer », « Activer le Bluetooth » and « À proximité, en Bluetooth » already exist; reuse them. Check the de and es wording against the existing strings (Tauchcomputer, ordenador de buceo, inmersiones) and keep the app's terms where they differ.
+
+**Check (tick each in your report):**
+- [ ] Android phone and tablet: a recognised cable, an FTDI cable with no model (fabricant then modèle, remembered next time), an unsupported device, Bluetooth off with a cable.
+- [ ] Refusing Android's permission, then « Réessayer ».
+- [ ] Unplugging during a download: the dives received stay, « Réessayer » resumes after replugging.
+- [ ] Desktop: the same states (no permission).
+- [ ] Screenshots beside the mock-ups; then merge `feature/usb-download`.
+
+## [x] 2026-12-16-613 Desktop, dive detail: the actions in a ⋮ menu (compare the app with the mock-ups)
+
+Christian decided this on 16 December 2026; it is already coded in the app. Compare it side by side with the updated mock-ups and fix what differs.
+
+In the Benthic Bureau logbook (Windows, Linux and macOS), the dive detail showed its actions as a row of round icon-only buttons at the top right, over the map. They are replaced by one ⋮ button in the same place: 44 × 44, the same style as the old buttons, tooltip and accessible name « Plus d'options », `aria-haspopup="menu"`.
+
+A click opens the desktop's usual context menu, anchored under the button and aligned to its right edge. The menu has 12 dp corners and 44 dp rows, each with an icon, a name and, on the right, a shortcut when there is one. The rows, in order:
+
+1. Planifier depuis cette plongée
+2. Faire signer la plongée (Benthic+ only)
+3. Partager…
+4. Exporter la plongée… (Ctrl+Maj+E; ⇧⌘E on Mac)
+5. a separator
+6. Supprimer la plongée, in red (Suppr; ⌫ on Mac)
+
+Escape or a click elsewhere closes the menu. Nothing changes in the menu bar (Fichier, Plongée…) nor in the right-click menu on the logbook's rows.
+
+**Mock-ups** (`docs/mockups`):
+- **Menu open:** `bureau-carnet-profil-droite-menu` (Windows/Linux) and `bureau-carnet-macos-menu`.
+- **Menu closed, the ⋮ alone:** `bureau-carnet-profil-droite` and `bureau-carnet-macos`, plus every other desktop board that shows a dive's detail. That covers the detail tabs (`bureau-carnet-onglet-*`), in-place editing (`bureau-carnet-edition-sur-place`), the bottle and site pickers (`bureau-detail-*`), the dialogs over the logbook (save, account, download, sharing, updates, feedback…) and the macOS boards (`*-macos`).
+- The « Pour commencer (macOS) » page was not changed.
+
+**Check (tick each in your report):**
+- [x] The ⋮ replaces the row everywhere the dive detail shows, on Windows, Linux and macOS.
+- [x] The menu's order, icons, shortcuts, red « Supprimer », separator; « Faire signer » only with Benthic+.
+- [x] Escape and a click outside close it; keyboard: Enter or Space opens it, arrows move, focus returns to ⋮.
+- [x] Screenshots beside `bureau-carnet-profil-droite-menu` and `bureau-carnet-macos-menu`.
+
+Done in « Desktop dive detail: the ⋮ menu as bureau-carnet-profil-droite-menu draws it (task 613) ». The ⋮ is the one button of DiveDetail's desktop header (Windows, Linux and macOS share it). Side by side with bureau-carnet-profil-droite-menu, three differences were fixed: the menu now hangs aligned to ⋮'s right edge (DesktopContextMenu `align="end"`), « Faire signer la plongée » carries the « Benthic+ » pill (`badge` of a menu entry), and ⋮ takes the selection's pale blue while its menu is open. Closing the menu (Escape, a click elsewhere, a choice) puts the focus back on ⋮; Enter or Space opens it, the arrows move in it. Not compared: bureau-carnet-macos-menu (the macOS look is not run by the capture harness); the screenshot with Benthic+ (the capture runs without an account).

@@ -26,7 +26,7 @@ import {
 import { t, tIfExists, currentLocale } from './i18n.js';
 import { deviceStore } from './device-store.js';
 import { logbookExportName, localDay } from './logbook-name.js';
-import { settings } from './settings.svelte.js';
+import { getLogbookName, settings } from './settings.svelte.js';
 import { bottomVolumeKey, reserveLegendKey } from './reserve-factor.js';
 import { visibleTags } from './weight-feedback.js';
 
@@ -56,11 +56,15 @@ export function standaloneSvg(svg) {
   });
   // The chart only: its height without the gas band below it.
   const band = copy.querySelector('.bc-dive-profile--gas rect');
-  const w = svg.getAttribute('width') ?? String(svg.clientWidth);
-  const h = band ? String(Number(band.getAttribute('y')) - 2) : (svg.getAttribute('height') ?? String(svg.clientHeight));
+  // The desktop's chart is drawn in a viewBox and scaled to its frame (task 2026-12-10-571): its drawing size is the viewBox's.
+  const box = svg.getAttribute('viewBox')?.split(/[\s,]+/).map(Number);
+  const w = box ? String(box[2]) : (svg.getAttribute('width') ?? String(svg.clientWidth));
+  const h = band ? String(Number(band.getAttribute('y')) - 2) : box ? String(box[3]) : (svg.getAttribute('height') ?? String(svg.clientHeight));
   for (const el of copy.querySelectorAll('.bc-dive-profile--gas, .bc-dive-profile--cursor, .bc-dive-profile--cursor-halo')) el.remove();
   for (const el of [copy, ...copy.querySelectorAll('*')]) el.removeAttribute('class');
   copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  copy.style.removeProperty('height');
+  copy.setAttribute('width', w);
   copy.setAttribute('height', h);
   copy.setAttribute('viewBox', `0 0 ${w} ${h}`);
   return copy;
@@ -120,9 +124,21 @@ function fileName(dive, ext) {
   return `${t('share.filePrefix')}${dive.number ? `-${dive.number}` : ''}-${day}.${ext}`;
 }
 
-/** "Résumé et image". @param {DiveDetail} dive @param {Prefs} prefs @param {SVGSVGElement|null} svg */
+/** The desktop's bridge (desktop/preload.cjs), on the desktop only. @returns {any} */
+const desktopBridge = () => /** @type {any} */ (globalThis).window?.benthicDesktop ?? null;
+
+/**
+ * "Résumé et image": the system's share sheet; on the desktop (bureau-partage.dc.html), the text and the profile image
+ * copied to the clipboard. Resolves true when they were copied.
+ * @param {DiveDetail} dive @param {Prefs} prefs @param {SVGSVGElement|null} svg @returns {Promise<boolean>}
+ */
 export async function shareSummary(dive, prefs, svg) {
   const text = summaryText(dive, prefs);
+  const desktop = desktopBridge();
+  if (desktop?.clipboard) {
+    await desktop.clipboard.write({ text, png: svg ? await profilePng(svg) : '' });
+    return true;
+  }
   /** @type {string[]} */
   const files = [];
   if (svg) {
@@ -131,15 +147,7 @@ export async function shareSummary(dive, prefs, svg) {
     files.push(uri);
   }
   await Share.share({ title: shareTitle(dive), text, files, dialogTitle: t('share.title') });
-}
-
-/**
- * A link that opens a dive or a site in the app (lib/deep-link.js), through the system's share sheet.
- * @param {string} url the https link
- * @param {string} title the subject of a mail
- */
-export async function shareLink(url, title) {
-  await Share.share({ title, url, dialogTitle: t('share.title') });
+  return false;
 }
 
 /** The subject of a mail: the site, else "Plongée n° 5". @param {DiveDetail} dive */
@@ -352,9 +360,9 @@ export async function exportDives(ids, format, anonymize, prefs, whole = false, 
   const ext = format === 'csvProfiles' ? 'csv' : format;
   const name =
     whole && format === 'ssrf'
-      ? logbookExportName(deviceStore.getItem('bc.logbookName') || t('welcomeSteps.defaultName'), day, t('desktop.export.fileLogbook'))
+      ? logbookExportName(getLogbookName() || t('welcomeSteps.defaultName'), day, t('desktop.export.fileLogbook'))
       : `${t('share.exportPrefix', { n: String(ids.length) })}-${day}.${ext}`;
-  const { uri, mime } = await exportFile(ids, format, anonymize, prefs, name, showName);
+  const { uri, mime } = await exportFile(ids, format, anonymize, prefs, name, showName, whole);
   await BenthicCore.grantShareFile({ uri, mime });
   await Share.share({ title: name, files: [uri], dialogTitle: t('share.title') });
 }
@@ -368,9 +376,10 @@ export async function exportDives(ids, format, anonymize, prefs, whole = false, 
  * @param {any} prefs
  * @param {string} name the file's name
  * @param {boolean} [showName] « Mon nom dans l’en-tête » (PDF only; « Anonymiser » removes the name anyway)
+ * @param {boolean} [whole] the whole logbook: a UDDF file then carries the whole inventory and the diver's profile (lib/uddf-export.js)
  * @returns {Promise<{uri: string, mime: string}>}
  */
-export async function exportFile(ids, format, anonymize, prefs, name, showName = true) {
+export async function exportFile(ids, format, anonymize, prefs, name, showName = true, whole = false) {
   let uri;
   if (format === 'pdf') {
     const pages = [];
@@ -385,6 +394,8 @@ export async function exportFile(ids, format, anonymize, prefs, name, showName =
     ({ uri } = await BenthicCore.htmlToPdf({ html, name, letter: letterPaper() }));
   } else {
     ({ uri } = await BenthicCore.exportDives({ ids, format, anonymize, name }));
+    // UDDF: what Benthic keeps and the core's export leaves out, added (to-do #175).
+    if (format === 'uddf') uri = await (await import('./uddf-export.js')).completeUddfFile(ids, anonymize, name, whole, uri);
   }
   const mime = { ssrf: 'application/xml', uddf: 'application/xml', csv: 'text/csv', csvProfiles: 'text/csv', pdf: 'application/pdf' }[format];
   return { uri, mime };
@@ -424,11 +435,92 @@ export async function diverNameFor(anonymize, show) {
   }
 }
 
-/** "Fiche PDF". @param {DiveDetail} dive @param {Prefs} prefs @param {SVGSVGElement|null} svg */
+/** "Fiche PDF": the system's share sheet; the save dialog on the desktop. @param {DiveDetail} dive @param {Prefs} prefs @param {SVGSVGElement|null} svg */
 export async function sharePdf(dive, prefs, svg) {
-  const { uri } = await BenthicCore.htmlToPdf({ html: sheetHtml(dive, prefs, svg, false, await validationItems(dive), await diverNameFor(false, true)), name: fileName(dive, 'pdf'), letter: letterPaper() });
+  const name = fileName(dive, 'pdf');
+  const { uri } = await BenthicCore.htmlToPdf({ html: sheetHtml(dive, prefs, svg, false, await validationItems(dive), await diverNameFor(false, true)), name, letter: letterPaper() });
+  if (desktopBridge()) {
+    await desktopBridge().saveAs({ path: uri, name });
+    return;
+  }
   await BenthicCore.grantShareFile({ uri, mime: 'application/pdf' });
   await Share.share({ title: shareTitle(dive), files: [uri], dialogTitle: t('share.title') });
+}
+
+/**
+ * « Fichier » (task 2026-12-08-556): the dive as a file in the chosen format (lib/dive-file.js), then the system's share
+ * sheet; the desktop's save dialog on the desktop.
+ * @param {DiveDetail} dive @param {import('./dive-file.js').DiveFileFormat} format @param {Prefs} prefs
+ */
+export async function shareDiveFile(dive, format, prefs) {
+  const { diveCsv, diveExportDeps, diveFileName, diveMediaObjects, FORMAT_EXTENSIONS, FORMAT_MIME } = await import('./dive-file.js');
+  const name = diveFileName(dive, t('share.filePrefix'), FORMAT_EXTENSIONS[format]);
+  const desktop = !!(/** @type {any} */ (globalThis).window?.benthicDesktop);
+  if (format === 'benthic') {
+    const { buildExport, defaultDeps, deliverExport, openStagedLogbook } = await import('./full-export.js');
+    const base = await defaultDeps();
+    const deps = await diveExportDeps(base, dive, () => openStagedLogbook(BenthicCore, [dive.id]), () => diveMedia(base.store, dive, diveMediaObjects));
+    const { file } = await buildExport({ fileName: name, scope: 'dive', withMedia: true }, deps);
+    await deliverExport(file);
+    return;
+  }
+  let uri;
+  if (format === 'csv') {
+    const bytes = new TextEncoder().encode(diveCsv(dive, prefs, t));
+    const { toBase64 } = await import('./zip-fit.js');
+    ({ uri } = await BenthicCore.writeShareFile({ name, base64: toBase64(bytes) }));
+  } else {
+    ({ uri } = await BenthicCore.exportDives({ ids: [dive.id], format, anonymize: false, name }));
+  }
+  if (desktop) {
+    await /** @type {any} */ (window).benthicDesktop.saveAs({ path: uri, name });
+    return;
+  }
+  await BenthicCore.grantShareFile({ uri, mime: FORMAT_MIME[format] });
+  await Share.share({ title: shareTitle(dive), files: [uri], dialogTitle: t('share.title') });
+}
+
+/**
+ * The photos and videos of a dive for its .benthic file: each original and thumbnail read from the device's media folder; an
+ * original kept only on the Benthic server is downloaded first, and left out (`skipped` in the manifest) when it cannot be.
+ * @param {import('./file-store.js').FileStore} store @param {DiveDetail} dive
+ * @param {typeof import('./dive-file.js').diveMediaObjects} objectsOf
+ * @returns {Promise<import('./full-export.js').MediaItem[]>}
+ */
+async function diveMedia(store, dive, objectsOf) {
+  const objects = await objectsOf(store, dive);
+  if (!objects.length) return [];
+  const core = /** @type {any} */ (BenthicCore);
+  const { mediaSrc, openOriginal } = await import('./dive-media.svelte.js');
+  /** @type {import('./full-export.js').MediaItem[]} */
+  const out = [];
+  for (const o of objects) {
+    let stat = await core.mediaStat({ hash: o.hash }).catch(() => null);
+    if (!stat?.exists && !o.thumb) {
+      try {
+        await openOriginal(/** @type {any} */ ({ hash: o.hash, mime: o.mime }));
+        stat = await core.mediaStat({ hash: o.hash }).catch(() => null);
+      } catch {
+        // Offline, or not on the server: left out.
+      }
+    }
+    const src = stat?.exists ? mediaSrc({ hash: o.hash, path: stat.path, mime: o.mime }) : '';
+    out.push({
+      name: o.name,
+      size: stat?.exists ? Number(stat.size) : o.size,
+      onDevice: !!stat?.exists,
+      ...(src
+        ? {
+            open: async function* () {
+              const blob = await (await fetch(src)).blob();
+              const piece = 3 * 1024 * 1024;
+              for (let at = 0; at < blob.size; at += piece) yield new Uint8Array(await blob.slice(at, at + piece).arrayBuffer());
+            },
+          }
+        : {}),
+    });
+  }
+  return out;
 }
 
 // --- A plan (spec, "Planner, redesigned", "Partager le plan") -----------------

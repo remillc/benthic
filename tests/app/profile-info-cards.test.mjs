@@ -567,6 +567,19 @@ test('the information page is edited in place: no edit route, and Back stops the
   assert.match(read('pages/EmergencySheet.svelte'), /href="\/profile\/info\?edit=1"/);
 });
 
+test('the emergency sheet: share is a plain link with Material Symbols\' share icon, no button frame', () => {
+  const page = read('pages/EmergencySheet.svelte');
+  assert.match(page, /<a href="#share" class="link icon-only bc-emergency--share" role="button"[\s\S]{0,200}?<Icon name="share" \/><\/a>/);
+  assert.doesNotMatch(page, /<button[^>]*emergency\.share\.title/);
+});
+
+test('the emergency sheet opens its content with a settings icon; the content page says where the values are changed', () => {
+  assert.match(read('pages/EmergencySheet.svelte'), /href="\/profile\/emergency\/content"[^>]*><Icon name="settings" \/>/);
+  const content = read('pages/EmergencyContent.svelte');
+  assert.ok(content.includes('href="/profile/info"') && content.includes('href="/profile/certs/"'));
+  for (const l of ['fr', 'en']) assert.match(JSON.parse(readFileSync(new URL('../../app/src/i18n/' + l + '.json', import.meta.url), 'utf8')).emergency.content.where, /\{info\}.*\{docs\}/);
+});
+
 test('the subscription screens continue directly to the ready step', () => {
   const steps = read('lib/first-launch-steps.js');
   assert.match(steps, /'benthicPlusWelcome:next': 'benthicPlusReady'/);

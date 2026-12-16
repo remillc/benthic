@@ -8,6 +8,7 @@ import { createInventory, emptyEquipment, undersuitIdsOf } from '../../app/src/l
 import { createProfile, emptyInfo } from '../../app/src/lib/profile.js';
 import { createAccountSync, isSyncedPath, workingCopyName } from '../../app/src/lib/account-sync.js';
 import { FakeBgit, FakeRemote } from './git-history-core.mjs';
+import { fixedKeeper } from './key-keeper.mjs';
 
 let tick = Date.UTC(2026, 10, 23, 8, 0, 0);
 /** One clock for every device, so that « later » is the order of the calls. */
@@ -16,7 +17,7 @@ const now = () => new Date((tick += 1000));
 /** @param {number} byte @param {{ hadKey?: boolean }} [o] */
 function boxFor(byte, { hadKey = false } = {}) {
   const key = byte ? toBase64(new Uint8Array(32).fill(byte)) : '';
-  return createSecretBox({ read: async () => key, write: async () => { throw new Error('unexpected key write'); }, hadKey: async () => hadKey });
+  return createSecretBox(fixedKeeper(key, { hadKey }));
 }
 
 /** A device: a store, the app's own writers over it, the sync engine, and a fake core on the shared remote. */
@@ -532,7 +533,7 @@ test('after the subscription ended the device only pulls: nothing is sent, the s
   }
 });
 
-test('a device signed in to a different account is not synced; a device with data meeting an account with data asks to join', async () => {
+test('a device signed in to a different account is not synced; a device with data meeting an account with data joins by itself', async () => {
   const remote = new FakeRemote();
   const a = device(remote, 'a');
   const b = device(remote, 'b');
@@ -540,10 +541,12 @@ test('a device signed in to a different account is not synced; a device with dat
     await a.inventory.saveGear({ name: 'Mask', type: 'mask' });
     await a.sync.run();
     await b.inventory.saveGear({ name: 'My own mask', type: 'mask' });
+    // No question and no wait (task 2026-12-07-534): the join, then the sync, in one run.
     const join = await b.sync.run();
-    assert.equal(join.status, 'joinNeeded');
-    assert.equal(dataCount(remote), 1, 'nothing was uploaded');
-    assert.deepEqual(await names(b), ['My own mask'], 'nothing was changed here');
+    assert.equal(join.status, 'synced');
+    assert.deepEqual(join.joined, { recognised: 0, added: 1, separate: 0 }, 'two masks without brand nor model: nothing to recognise');
+    assert.equal(dataCount(remote), 2, 'the device mask went up');
+    assert.deepEqual(await names(b), ['Mask', 'My own mask']);
 
     await a.store.write('meta/sync.json', { format: 1, accountKey: 'someone-else/repo', head: '' });
     const other = await a.sync.run();

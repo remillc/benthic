@@ -11,7 +11,8 @@ import { t } from './i18n.js';
 import { showSnackbar } from './snackbar.js';
 import { deviceStore } from './device-store.js';
 import { accountDataDeps, loadProfile } from './profile.svelte.js';
-import { createRecoveryKey, recoverAccountKey, startOver } from './account-keys.js';
+import { recoverAccountKey, startOver } from './account-keys.js';
+import { renewRecoveryKey } from './recovery-key-renew.js';
 import { isKeyPath } from './account-sync.js';
 import { adoptAndReseal as adopt, approveRequest, cancelRequest, checkAnswer, clearAnswer, declineRequest, dropOwnDeviceRecord, finishPairing, ownDeviceId, pairedDevices, pendingRequests, requestAccess, touchDeviceRecord } from './account-pairing.js';
 import { notifyAccessRequest } from './access-request-notify.js';
@@ -20,11 +21,9 @@ import { currentDeviceKind, platformOf } from './device-name.js';
 import { showTwoDeviceNotice } from './two-device-notice.js';
 import { accountLock } from './locked-data.svelte.js';
 import { benthicPlusAccount } from './benthic-plus-state.svelte.js';
-import { JOIN_ASKED_KEY, joinAskedFor, withJoinAsked } from './account-sync-screens.js';
+import { joinedReport } from './account-sync-screens.js';
 import {
   accountSync,
-  analyseJoin,
-  applyJoin,
   commitAccountKeyFiles,
   commitPairingFiles,
   eraseAccountOrphans,
@@ -32,11 +31,13 @@ import {
   forgetLastAccount,
   listAccountPaths,
   fetchAccountKeys,
+  keyFileOnServer,
   readAccountKeys,
   syncAccountNow,
+  takeAccountData,
 } from './account-sync.svelte.js';
 
-/** @typedef {'requestEnded'|'approve'|'mismatch'|'paired'|'joined'|'offer'|'show'|'startOver'|'join'|'different'|'orphans'} AccountScreen */
+/** @typedef {'requestEnded'|'approve'|'mismatch'|'paired'|'joined'|'offer'|'show'|'startOver'|'different'|'orphans'|'renew'} AccountScreen */
 
 /**
  * The full-screen encrypted-data step of a device without the account key (inbox task 2026-12-01-466,
@@ -74,17 +75,12 @@ export const accountFlow = $state({
   recoveryKey: '',
   /** The device asking for access (the paired device's question). */
   deviceName: '',
-  /** @type {{ recognised: number, added: number, matches: import('./account-sync-screens.js').AmbiguousMatch[] }} */
-  join: { recognised: 0, added: 0, matches: [] },
-  /** The two lines of the confirmation after the join. @type {string[]} */
+  /** The lines of « Équipement réuni », after the sync joined this device's equipment with the account's. @type {string[]} */
   joinedLines: [],
 });
 
-/**
- * Asked once per run of the app; a later manual sync or a button asks again. The join is also remembered on the device, per
- * account (JOIN_ASKED_KEY): it opens by itself only once, then the account sheet's sync line opens it (joinWaiting).
- */
-const asked = { join: false, different: false, orphans: false };
+/** Asked once per run of the app; a later manual sync or a button asks again. */
+const asked = { different: false, orphans: false };
 /** The recovery key's « Plus tard »: asked again after a week. */
 const RECOVERY_LATER_KEY = 'bc.accountRecoveryLater';
 const RECOVERY_PAUSE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -165,8 +161,8 @@ async function adoptAndReseal(account) {
 /**
  * After the key arrived: « Vos informations chiffrées sont arrivées » at once (the step's last page; a recovery key entered from the
  * locked card, without the step, shows the short confirmation dialog) (the key is held, whatever the server does next), then the sealed items
- * are sent sealed with it and read again in the background. When the sync finds data on both sides the join follows once the
- * confirmation is closed (components/AccountSyncHost.svelte).
+ * are sent sealed with it and read again in the background. When the sync finds data on both sides it joins them by itself, and
+ * « Équipement réuni » follows once the confirmation is closed (components/AccountSyncHost.svelte).
  */
 async function afterUnlocked() {
   accountFlow.unlocked = true;
@@ -541,20 +537,44 @@ export function postponeRecoveryKey() {
   closeScreen();
 }
 
-export async function makeRecoveryKey() {
+/** The first-time offer's « Créer la clé »: the same path as a new key, so a key the server does not hold is never shown. */
+export function makeRecoveryKey() {
+  return makeNewRecoveryKey(false);
+}
+
+/** Whether this device holds the account key (the « Clé de secours » row of « Gérer le compte »). */
+export async function holdsAccountKey() {
+  return !!(await heldAccountKey());
+}
+
+/**
+ * « Gérer le compte » → « Clé de secours » (task 2026-12-06-521): asks first when the account has a key (« Créer une nouvelle
+ * clé de secours ? »), else makes the first one at once.
+ * @param {boolean} replacing the account has a recovery key
+ */
+export function askNewRecoveryKey(replacing) {
+  if (replacing) open('renew');
+  else void makeNewRecoveryKey(false);
+}
+
+/**
+ * Makes a recovery key and shows it once the server holds its file (lib/recovery-key-renew.js). A push that fails puts the
+ * previous file back, shows nothing and says so.
+ * @param {boolean} replacing an older key exists (the snackbar says it still works)
+ */
+export async function makeNewRecoveryKey(replacing) {
   const account = await heldAccountKey();
   if (!account) return closeScreen();
   accountFlow.busy = true;
   try {
-    const made = await createRecoveryKey(account);
-    const result = await commitAccountKeyFiles({ writes: [made.file], message: 'Benthic: recovery key' });
-    if (result.status !== 'synced') throw new Error(result.error ?? result.status);
+    const made = await renewRecoveryKey({ account, fetchKeys: fetchAccountKeys, commitKeyFiles: commitPairingFiles, onServer: keyFileOnServer });
+    accountSync.hasRecovery = true;
     accountFlow.recoveryKey = made.recoveryKey;
     open('show');
   } catch (e) {
-    console.error('Making the recovery key', e);
-    accountFlow.busy = false;
-    say('accountSync.key.failed');
+    console.error('Making the recovery key', /** @type {any} */ (e)?.message ?? e);
+    closeScreen();
+    say(replacing ? 'accountSync.renew.failed' : 'accountSync.key.failed');
   }
 }
 
@@ -575,74 +595,62 @@ export function doneWithRecoveryKey() {
 // ---------------------------------------------------------------------------------------------------------------
 // Joining (item 11), another account, the two-device notice (item 12)
 
-/** @param {string} kind @param {Record<string, any>} item */
-function itemLabel(kind, item) {
-  const parts = {
-    gear: [item.name || [item.brand, item.model].filter(Boolean).join(' ')],
-    kit: [item.name],
-    maintenance: [item.task],
-    certification: [item.title || [item.agency, item.level].filter(Boolean).join(' ')],
-  };
-  return (/** @type {Record<string, string[]>} */ (parts)[kind] ?? [item.name]).filter(Boolean).join(' ') || t('accountSync.item');
+/**
+ * « Équipement réuni » (task 2026-12-07-534): the sync joined this device's equipment with the account's by itself
+ * (lib/account-sync.js, `joined`); the dialog says so once, and not at all when the join had nothing to count.
+ */
+export function announceJoined() {
+  const joined = accountSync.joined;
+  accountSync.joined = null;
+  const lines = joinedReport(joined, t);
+  if (!lines.length) return;
+  open('joined');
+  accountFlow.joinedLines = lines;
 }
 
-/** What joining would do, then the summary. */
-export async function openJoin() {
-  asked.join = true;
-  // The pairing comes first: the join seals and merges with the account key.
-  if (accountSync.keyMissing) return;
-  accountFlow.busy = true;
-  const analysis = await analyseJoin();
-  accountFlow.busy = false;
-  // Another screen opened meanwhile (a button of the diver): the question is asked again after it.
-  if (accountFlow.screen) {
-    asked.join = false;
-    return;
-  }
-  if (analysis.state === 'ready') {
-    accountFlow.join = {
-      recognised: analysis.recognised ?? 0,
-      added: analysis.added ?? 0,
-      matches: (analysis.ambiguous ?? []).map((m) => ({ id: m.key, thisDevice: itemLabel(m.kind, m.local), account: itemLabel(m.kind, m.remote) })),
-    };
-    open('join');
-    deviceStore.setItem(JOIN_ASKED_KEY, withJoinAsked(deviceStore.getItem(JOIN_ASKED_KEY), benthicPlusAccount.email));
-  } else if (analysis.state === 'nothing') {
-    await forgetLastAccount();
-  } else if (analysis.state !== 'DIFFERENT_ACCOUNT') {
-    say('accountSync.join.failed');
-  }
-}
-
-/** @param {{ id: string, same: boolean }[]} answers */
-export async function confirmJoin(answers) {
-  accountFlow.busy = true;
-  const result = await applyJoin(answers.map((a) => ({ key: a.id, choice: a.same ? 'same' : 'two' })));
-  if (result.state === 'joined') {
-    await loadProfile();
-    const confirmed = accountFlow.join.matches.length;
-    const parts = [
-      result.recognised ? t('accountSync.join.doneRecognised', { n: result.recognised }) : '',
-      result.added ? t('accountSync.join.doneAdded', { n: result.added }) : '',
-      confirmed ? t('accountSync.join.doneConfirmed', { n: confirmed }) : '',
-    ].filter(Boolean);
-    const lines = [parts.length ? t('accountSync.join.doneText', { parts: parts.join(', ') }) : t('accountSync.join.doneTextNone'), t('accountSync.join.doneSync')];
-    // The confirmation replaces the summary; the recovery key offer, when due, follows it (the host asks again once it is closed).
-    open('joined');
-    accountFlow.joinedLines = lines;
-  } else {
-    accountFlow.busy = false;
-    say('accountSync.join.failed');
-  }
-}
-
-/** « Utiliser ce compte »: this device's last sync is forgotten, the join step decides what goes where. */
+/**
+ * « Ajouter ces données à … » (task 2026-12-06-520, the former « Utiliser ce compte »): this device's last sync is forgotten, the
+ * join (lib/account-join.js, run by the next sync) decides what goes where; the changes not sent yet go to the signed-in account with it.
+ */
 export async function useThisAccount() {
   closeScreen();
   await forgetLastAccount();
 }
 
+/**
+ * « Garder seulement les données de mon compte » (task 2026-12-06-520): the device's copy of the account data is replaced by the signed-in
+ * account's; the other account keeps its own on the server. Then « Données de … en place ». Offline or on a failure nothing is
+ * changed here and the dialog stays, with a snackbar.
+ */
+export async function takeThisAccount() {
+  const email = benthicPlusAccount.email ?? '';
+  accountFlow.busy = true;
+  try {
+    await takeAccountData();
+    closeScreen();
+    showSnackbar(t('accountSync.different.taken', { email }));
+  } catch (e) {
+    console.error('Taking the account data', e);
+    accountFlow.busy = false;
+    say(codeOf(e) === 'UNREACHABLE' ? 'accountSync.different.offline' : 'accountSync.different.failed');
+  }
+}
+
 export function askDifferentAccount() {
+  asked.different = true;
+  open('different');
+}
+
+/**
+ * The choice is left pending (« Fermer », Back, the scrim): nothing is sent and nothing changes; the account sheets' sync line
+ * says « Synchronisation en pause » with « Choisir » (`choiceWaiting`, `chooseAgain`).
+ */
+export function putAsideChoice() {
+  closeScreen();
+}
+
+/** « Choisir » on the account sheets' sync line: the sheet closes and the dialog opens again. */
+export function chooseAgain() {
   asked.different = true;
   open('different');
 }
@@ -678,7 +686,6 @@ export function wireLockActions() {
 }
 
 
-/** A new sync run began: the questions the diver closed (the join, another account) may be asked again by its result. */
 /** Items sealed under a key nobody holds any more (docs/account-sync.md, « Orphaned items »): asked once per run of the app. */
 export const orphansDue = () => !asked.orphans;
 
@@ -701,8 +708,8 @@ export async function eraseOrphansNow() {
   }
 }
 
+/** A new sync run began: the questions the diver closed (another account) may be asked again by its result. */
 export function resetQuestions() {
-  asked.join = false;
   asked.different = false;
 }
 
@@ -715,14 +722,10 @@ export function modalInTheWay() {
   return !!document.querySelector('.sheet-modal.modal-in, .popup.modal-in, .actions-modal.modal-in, .dialog.modal-in, .bc-md3-dialog');
 }
 
-export const joinDue = () => !asked.join && !joinAskedFor(deviceStore.getItem(JOIN_ASKED_KEY), benthicPlusAccount.email);
-
-/**
- * The join waits for the diver (the dialog was closed): the account sheets' sync line says so and opens it again on a touch.
- * Not while the key is missing (the pairing comes first) nor while another account is asked about.
- */
-export const joinWaiting = () => benthicPlusAccount.signedIn && accountSync.joinNeeded && !accountSync.keyMissing && !accountSync.differentAccount;
 export const differentDue = () => !asked.different;
+
+/** The choice of « Cet appareil contient déjà des données » waits for the diver: the account sheets' sync line says « Synchronisation en pause ». */
+export const choiceWaiting = () => benthicPlusAccount.signedIn && accountSync.differentAccount;
 
 /** The encrypted-data step, on its first page: only at the first launch and when the diver asks (the locked card, Compte), never by itself. */
 export function askUnlock() {

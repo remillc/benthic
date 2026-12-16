@@ -155,7 +155,7 @@
 
 <Page data-bc-scroll class="bc-statistics" onPageInit={keepInSvelteRange}>
   <!-- iPad (task 2026-12-01-470): the bar over the blue header, which holds the title (SectionBand). -->
-  <Navbar large={theme.ios && !ipad()} class={ipad() ? 'bc-band-bar' : theme.ios ? 'bc-ios-bar' : 'bc-band-bar bc-band-titled'} title={t('stats.title')}>
+  <Navbar class={ipad() ? 'bc-band-bar' : 'bc-band-bar bc-band-titled'} title={t('stats.title')}>
     {#snippet left()}<MenuButton />{/snippet}
     <NavRight>
       {#if theme.ios}
@@ -167,8 +167,8 @@
     </NavRight>
   </Navbar>
 
-  {#if !theme.ios}<BandBackdrop short />{/if}
-  <SectionBand bare={!theme.ios} title={t('stats.title')} summary={bandSummary} />
+  {#if !ipad()}<BandBackdrop short />{/if}
+  <SectionBand bare={!ipad()} title={t('stats.title')} summary={bandSummary} />
 
   {#if !logbook.loading && !logbook.dives.length}
     <div class="bc-statistics--empty">
@@ -186,7 +186,7 @@
     {#snippet chartCard(/** @type {string} */ kind, /** @type {import('svelte').Snippet} */ content)}
       {#if layout.split}
         {@const href = chartHref(kind)}
-        <a {href} data-reload-detail="true" class="bc-statistics--chart-card bc-statistics--chart-link" class:bc-statistics--chart-selected={selected === href} aria-current={selected === href ? 'true' : undefined} onclick={select}>
+        <a {href} data-reload-detail="true" class="bc-statistics--chart-card bc-statistics--chart-link bc-press" class:bc-statistics--chart-selected={selected === href} aria-current={selected === href ? 'true' : undefined} onclick={select}>
           {@render content()}
         </a>
       {:else}

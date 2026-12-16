@@ -20,22 +20,27 @@ import { ownLogbookWindow, noLogbookWindow } from './window-logbook.js';
 import { nextProgress } from './sync-progress.js';
 import { transferCount } from './first-launch.js';
 import { failureCause, isRefused, retryDelay } from './sync-failure.js';
-import { applyDeviceSettings, keepDiveComputers, prefsAfterLoad } from './settings.svelte.js';
+import { applyDeviceSettings, keepDiveComputers, prefsAfterLoad, setLogbookName } from './settings.svelte.js';
 import { fitFilesInZip, isZipName, MAX_ZIP_BYTES, toBase64 } from './zip-fit.js';
 import { chronologicalRenumber } from './time-shift.js';
 import { stageFile } from './staged-file.js';
 import { importProgress } from './import-progress.svelte.js';
+import { CANCELLED, isCancelled } from './import-progress.js';
 import { importPayload } from './import-files.js';
 import { isRelease } from './edition.js';
 import { sheetVariant } from './account-sheet.js';
-import { loadBenthicPlusAccount, benthicPlusAccount, benthicPlusSubscriber, setBenthicPlusAccount } from './benthic-plus-state.svelte.js';
+import { loadBenthicPlusAccount, benthicPlusAccount, benthicPlusSubscriber, endDroppedSession, savedSessionToken, setBenthicPlusAccount } from './benthic-plus-state.svelte.js';
 import { isIgnoredCloudAccount } from './subsurface-cloud.js';
 import { isServerRepository } from './server-logbook.js';
+import { afterSignOut } from './sign-out-keep.js';
+import { deviceLogbookAccount, forgetDeviceAccount, sameAccount } from './two-logbooks.js';
 import { signalAccountData } from './account-sync-signal.js';
 import { signOutPush } from './push-notifications.svelte.js';
 import { assignMissingIds, idsLookIncomplete, noteIdsList, useDives } from './dive-id.js';
 import { newId } from './short-id.js';
-import { desktopReadOnly } from './desktop-access.svelte.js';
+import { replaceLogbookContents } from './replace-logbook.js';
+import { desktopReadOnly, mayHaveDocument } from './desktop-access.svelte.js';
+import { doc } from './document-state.svelte.js';
 import { onSessionEnded, reportDevice } from './device-session.js';
 
 /** @typedef {import('benthic-core').Dive} Dive */
@@ -70,6 +75,11 @@ function followRenumbering() {
   forgetAllDives();
 }
 
+// The beta has its own key: after the alpha it starts from its first launch, whatever the alpha chose (the alpha's
+// files and settings stay as they were).
+// Declared before the state below, which reads it as it is made.
+const WELCOME_KEY = isRelease ? 'bc.welcomeBeta' : 'bc.welcome';
+
 export const logbook = $state({
   /** @type {Dive[]} */
   get dives() {
@@ -103,6 +113,11 @@ export const logbook = $state({
    * running (todo 88); the Carnet shows a progress bar meanwhile. Not set by the syncs that follow an edit.
    */
   pulling: false,
+  /**
+   * How many times `pulling` was set. The exchange can end before the screen is drawn again (the desktop asks the server
+   * early, its answer is often there already): the sync line (components/SyncProfileLine.svelte) then still shows that it ran.
+   */
+  pullRuns: 0,
   /**
    * The top of the list as it was at the last load (lib/snapshot.js): drawn
    * while the dives are read at start, never used as data.
@@ -533,18 +548,32 @@ export async function savePlan(request, replaceId = 0, title = '') {
  * @returns {Promise<number>} the number of dives added to the logbook
  */
 export function importFile(file) {
-  // One progress line from the copy to the end of the import (lib/import-progress.js).
-  return importProgress.session(['copy', 'import', 'save'], file.name, async () => {
-    if (isZipName(file.name) && file.size <= MAX_ZIP_BYTES) {
-      const fits = await fitFilesInZip(new Uint8Array(await file.arrayBuffer()));
-      if (fits.length) return importFits(fits);
-    }
-    // The file goes to the app's cache in pieces and the core reads it there: a logbook is never one string
-    // (the plugin's bridge and the Android Java heap cannot hold 100 MB).
-    importProgress.phase('copy', file.size);
-    const staged = await stageFile(BenthicCore, file, undefined, importProgress.reporter('copy'));
-    return importData(file.name, { path: staged.path });
-  });
+  // One progress screen from the copy to the end of the import (lib/import-progress.js, components/FileImportScreen.svelte).
+  return importProgress.session(['copy', 'import', 'save'], file.name, async () => (await stageForImport(file))(), importedFile(file));
+}
+
+/** What the progress screen of a dive file shows on its card. @param {File} file @param {number} [dives] when counted before */
+export function importedFile(file, dives = 0) {
+  return { name: file.name, size: file.size, dives };
+}
+
+/**
+ * The first part of importFile, inside its progress flow: the file copied into the app's cache (« Lecture du fichier », the one
+ * part that writes nothing anywhere), and the import that brings it into the open logbook, to run once the logbook is there (the
+ * first launch copies the file before it makes the logbook, so that « Annuler » during the copy leaves nothing).
+ * @param {File} file
+ * @returns {Promise<() => Promise<number>>} the import: the dives added
+ */
+export async function stageForImport(file) {
+  if (isZipName(file.name) && file.size <= MAX_ZIP_BYTES) {
+    const fits = await fitFilesInZip(new Uint8Array(await file.arrayBuffer()));
+    if (fits.length) return () => importFits(fits);
+  }
+  // The file goes to the app's cache in pieces and the core reads it there: a logbook is never one string
+  // (the plugin's bridge and the Android Java heap cannot hold 100 MB).
+  importProgress.phase('copy', file.size);
+  const staged = await stageFile(BenthicCore, file, undefined, importProgress.reporter('copy'));
+  return () => importData(file.name, { path: staged.path });
 }
 
 /**
@@ -589,6 +618,7 @@ async function importFits(fits) {
     try {
       added += await importData(fit.name, toBase64(fit.data));
     } catch (e) {
+      if (isCancelled(e)) throw e;
       failure = e;
     }
   }
@@ -597,18 +627,44 @@ async function importFits(fits) {
 }
 
 /**
+ * « Annuler » pressed while the core was importing a dive file: its one undoable step is undone and nothing is saved, so the
+ * logbook is as it was (on screen, in its file and in the account). Ends the flow with CANCELLED.
+ * @returns {Promise<never>}
+ */
+async function dropCancelledImport() {
+  const undone = await BenthicCore.undo({ redo: false });
+  invalidateCoreCache();
+  logbook.undoText = undone.undo;
+  logbook.redoText = '';
+  logbook.dives = await BenthicCore.listLoadedDives();
+  logbook.sitesVersion++;
+  throw new Error(CANCELLED);
+}
+
+/**
  * The same import from a file already in the cache (a file another app sent, lib/open-link.js) or from small contents.
  * @param {string} name the file's name; the core reads the format from its extension
  * @param {string|{ path: string }} data base64 contents (a small file), or the staged file the core reads where it is
  *   (a logbook; it is deleted after the import)
+ * @param {import('./import-progress.js').ImportFile|null} [file] a dive file the diver brought (shared with the app): its
+ *   progress screen instead of the line
  * @returns {Promise<number>} the number of dives added to the logbook
  */
-export function importData(name, data) {
+export function importData(name, data, file = null) {
   return importProgress.session(['import', 'save'], name, async () => {
+    if (file) importProgress.describe(file);
     const before = logbook.dives.length;
-    // The core reports nothing inside the import: the segment is indeterminate (« Lecture des plongées… »).
-    importProgress.phase('import');
+    // The core reports nothing inside the import but the pieces of a big UDDF file: else the segment is indeterminate. On the
+    // progress screen of a dive file, « Annuler » stays during the core's import: what it added is undone once it returns.
+    const screen = !!importProgress.state.file;
+    try {
+      importProgress.phase('import', 0, screen);
+    } catch (e) {
+      if (typeof data !== 'string') await BenthicCore.discardImport({ path: data.path }).catch(() => {});
+      throw e;
+    }
     const result = await BenthicCore.importDives(typeof data === 'string' ? { name, data } : { name, path: data.path });
+    if (importProgress.cancelled) await dropCancelledImport();
     importProgress.phase('save');
     logbook.undoText = result.undo;
     logbook.redoText = result.redo ?? '';
@@ -620,6 +676,36 @@ export function importData(name, data) {
 }
 
 /**
+ * The files of a divelogs.de download added to the open logbook (the empty logbook's « Télécharger depuis divelogs.de »),
+ * one undoable step each, without the import line: the progress screen draws the step's own bar. `import` adds one file
+ * and gives the dives it added; `finish` reads the list again and saves once, after the last file (or a failure).
+ * @param {string} name the files' name; the core reads the format from its extension
+ */
+export function quietImporter(name) {
+  let count = logbook.dives.length;
+  let changed = false;
+  return {
+    /** @param {string} path a staged file the core reads where it is (and deletes) */
+    async import(path) {
+      const result = await BenthicCore.importDives({ name, path });
+      changed = true;
+      logbook.undoText = result.undo;
+      logbook.redoText = result.redo ?? '';
+      const after = result.list?.dives ?? count;
+      const added = Math.max(0, after - count);
+      count = after;
+      return added;
+    },
+    async finish() {
+      if (!changed) return;
+      logbook.dives = await BenthicCore.listLoadedDives();
+      logbook.sitesVersion++;
+      await persistChanges();
+    },
+  };
+}
+
+/**
  * A CSV file with the column mapping the diver chose (components/CsvImportDialog.svelte, task 2026-11-16-224):
  * the core's CSV import, one undoable step, saved and synced like any import. The files are staged in the app's
  * cache for the call and discarded after it.
@@ -628,8 +714,14 @@ export function importData(name, data) {
  * @param {File|null} [companion] Poseidon MkVI: the .txt of the same dive
  * @returns {Promise<number>} the number of dives added to the logbook
  */
-export async function importCsvFile(file, params, companion = null) {
+export function importCsvFile(file, params, companion = null) {
+  return importProgress.session(['import', 'save'], file.name, () => csvImport(file, params, companion), importedFile(file));
+}
+
+/** importCsvFile inside its progress flow. @param {File} file @param {import('benthic-core').CsvParams} params @param {File|null} companion */
+async function csvImport(file, params, companion) {
   const before = logbook.dives.length;
+  importProgress.phase('import', 0, true);
   const result = await runCsvImport(
     {
       stage: async (f) => (await stageFile(BenthicCore, f)).path,
@@ -638,6 +730,8 @@ export async function importCsvFile(file, params, companion = null) {
     },
     { file, companion, params, dryRun: false },
   );
+  if (importProgress.cancelled) await dropCancelledImport();
+  importProgress.phase('save');
   logbook.undoText = result.undo;
   logbook.redoText = result.redo ?? '';
   logbook.dives = await BenthicCore.listLoadedDives();
@@ -939,15 +1033,16 @@ async function syncEdits() {
  * chosen, absent before the first start.
  * @returns {string|null}
  */
-// The beta has its own key: after the alpha it starts from its first launch, whatever the alpha chose (the alpha's
-// files and settings stay as they were).
-const WELCOME_KEY = isRelease ? 'bc.welcomeBeta' : 'bc.welcome';
 
 function readWelcomeState() {
-  // A window that holds a logbook of its own (a file or a git repository) or none has no first launch:
-  // that belongs to the logbook of this computer (task 2026-11-15-173).
+  // The desktop's start screen and the sample logbook have no first launch: that belongs to the logbook (task 2026-11-15-173).
   if (ownLogbookWindow()) return 'done';
   try {
+    // The desktop's start screen just made the logbook and the window reloaded on it (lib/desktop-first-launch.js): the first
+    // launch is done.
+    if (globalThis.sessionStorage?.getItem('bc.newLogbook') === '1' && deviceStore.getItem(WELCOME_KEY) !== 'done') deviceStore.setItem(WELCOME_KEY, 'done');
+    // A forced stop can lose what the page wrote in its last seconds: an open document (Benthic Bureau) is past its first launch.
+    if (/** @type {any} */ (globalThis).benthicDesktop?.documentActive === true && deviceStore.getItem(WELCOME_KEY) === null) deviceStore.setItem(WELCOME_KEY, 'done');
     return deviceStore.getItem(WELCOME_KEY);
   } catch {
     return 'done';
@@ -962,6 +1057,9 @@ function readWelcomeState() {
 function readWelcome() {
   return readWelcomeState() !== 'done';
 }
+
+/** The first launch is over: the window starts again on a logbook opened from elsewhere. */
+export const welcomeDone = () => writeWelcomeState('done');
 
 /** @param {'show'|'done'} value */
 function writeWelcomeState(value) {
@@ -1061,20 +1159,77 @@ export async function startApp() {
 
 /**
  * Signs out (spec, section 4, "Sign out"): the core closes the log and forgets
- * the account, the credentials are forgotten, and first launch is shown. The
- * device copy is kept, unless deleteCopy (refused while changes are not sent).
+ * the account, and the credentials are forgotten. The account's device copy is
+ * kept for the next sign-in, unless deleteCopy (refused while changes are not
+ * sent). On the release edition's phones and tablets, without deleteCopy, the
+ * app then stays open on a logbook of this device, without account
+ * (lib/sign-out-keep.js): a copy of the account's logbook, or the device's own;
+ * otherwise first launch is shown.
  * @param {{ deleteCopy?: boolean }} [options]
+ * @returns {Promise<'welcome'|'keep'|'device'>} what is on screen after: first launch, the copy of the account's logbook,
+ *   or the device's own logbook
  */
 export async function signOut({ deleteCopy = false } = {}) {
+  const after = await keepLogbookAtSignOut(deleteCopy);
   await BenthicCore.signOut({ deleteCopy });
-  // The Benthic server's session goes with the logbook that was connected through it (the tokens are erased).
-  if (logbook.benthicPlus || benthicPlusAccount.signedIn) {
+  // The Benthic server's session goes too (the tokens are erased): the one of the logbook connected through it, of the account
+  // shown signed in, and any session this device still holds. « Annuler la connexion » of « Quel carnet gardez-vous ? » comes
+  // after the sign-in saved its session but before anything says signed in: kept, it signed the device in again as soon as
+  // the device's logbook opened, and at every start (15 December 2026).
+  const token = await savedSessionToken();
+  if (logbook.benthicPlus || benthicPlusAccount.signedIn || token) {
     // The server ends the session and drops this device's push tokens (never waited for long, never fatal).
     await signOutPush();
+    // Also when no push token was sent (the push client ends the session only then): the console must not list this device any more.
+    await endDroppedSession(await savedSessionToken());
     await BenthicCore.serverSessionClear();
   }
   setBenthicPlusAccount({ signedIn: false });
-  forgetAccount(true);
+  if (after === 'welcome') {
+    forgetAccount(true);
+    return after;
+  }
+  forgetAccount(false);
+  try {
+    await startWithoutAccount();
+  } catch (e) {
+    // Signed out all the same: the logbook's own error screen says what failed.
+    console.error('Opening the device logbook after signing out', e);
+  }
+  return after;
+}
+
+/**
+ * Before the core closes the account's logbook: what signing out leaves (lib/sign-out-keep.js), and for `keep` the copy of
+ * the account's logbook as this device's own, written while it is still in memory. A copy that fails leaves the first
+ * launch, as before: nothing is lost, the account's hidden copy is still there.
+ * @param {boolean} deleteCopy
+ * @returns {Promise<'welcome'|'keep'|'device'>}
+ */
+async function keepLogbookAtSignOut(deleteCopy) {
+  const desktop = !!(/** @type {any} */ (globalThis).benthicDesktop);
+  if (!isRelease || desktop || deleteCopy) return 'welcome';
+  try {
+    const device = await BenthicCore.deviceLog({ action: 'exists' });
+    const deviceDives = device.exists ? (await BenthicCore.deviceLog({ action: 'count' })).count : 0;
+    const after = afterSignOut({
+      release: isRelease,
+      desktop,
+      deleteCopy,
+      accountOpen: logbook.benthicPlus && !logbook.loading && !logbook.error,
+      deviceExists: !!device.exists,
+      deviceDives,
+      sameAccount: sameAccount(deviceLogbookAccount(), logbook.repository),
+    });
+    if (after !== 'keep') return after;
+    await BenthicCore.deviceLog({ action: 'keepOpen', replace: !!device.exists });
+    // The copy is a logbook of its own: the next sign-in asks which one to keep.
+    forgetDeviceAccount();
+    return 'keep';
+  } catch (e) {
+    console.error('Keeping the logbook on this device', e);
+    return 'welcome';
+  }
 }
 
 /**
@@ -1141,12 +1296,27 @@ export async function replaceDeviceLogbook(name, data, fileName) {
   undoCleared();
   logbook.dives = await BenthicCore.listLoadedDives();
   logbook.sitesVersion++;
-  try {
-    deviceStore.setItem('bc.logbookName', name);
-  } catch {
-    // Not fatal.
-  }
+  await setLogbookName(name).catch(() => {}); // not fatal
   return logbook.dives.length;
+}
+
+/**
+ * « Nouveau carnet » and « Importer un carnet… » of the logbook's menu (task 2026-12-07-535): the open logbook is replaced in
+ * place, on this device or in the Benthic+ account (one more commit of its repository, the previous version kept by
+ * « Sauvegarde et restauration »; the account's other data is not touched). See replaceLogbookContents.
+ * @param {(() => Promise<unknown>)|null} bring the import into the emptied logbook; null for an empty logbook
+ * @returns {Promise<number>} the dives of the new logbook
+ */
+export async function replaceOpenLogbook(bring) {
+  clearTimeout(syncTimer);
+  try {
+    return await replaceLogbookContents({ core: BenthicCore, bring, save: persistChanges });
+  } finally {
+    logbook.dives = await BenthicCore.listLoadedDives();
+    logbook.sitesVersion++;
+    invalidateCoreCache();
+    undoCleared();
+  }
 }
 
 /** Every dive and every site of the open logbook is removed (the core's undoable steps; the caller drops the history). */
@@ -1385,6 +1555,8 @@ if (typeof window !== 'undefined') {
   onSyncAllowedAgain(() => {
     if (logbook.email && logbook.pending && logbook.sync !== 'syncing' && logbook.sync !== 'offline') syncEdits();
   });
+  // The pieces of a big file the core reads for an import: the read and import segments of the import line.
+  BenthicCore.addListener('importProgress', (/** @type {{ done: number, total: number }} */ { done, total }) => importProgress.piece(done, total));
   // Where the sync is: only while one is shown as running.
   BenthicCore.addListener('syncProgress', (/** @type {{ message: string }} */ { message }) => {
     if (logbook.sync === 'syncing') logbook.syncProgress = nextProgress(message, logbook.syncProgress);
@@ -1434,7 +1606,7 @@ let retries = 0;
 onSessionEnded(() => noteFailure(true));
 
 function noteFailure(refused) {
-  logbook.syncFailure = failureCause({ online: navigator.onLine, gitMode: logbook.mode === 'git', refused });
+  logbook.syncFailure = failureCause({ online: navigator.onLine, gitMode: logbook.mode === 'git', refused, benthic: logbook.benthicPlus });
   clearTimeout(retryTimer);
   logbook.retryMinutes = 0;
   // Only the unreachable server is tried again; the other two wait for the diver.
@@ -1560,6 +1732,7 @@ async function loadCloud(force, pre = null) {
       logbook.sync = 'syncing';
       logbook.pulling = true;
       logbook.loading = false;
+      logbook.pullRuns++;
       shownHead = cached.head ?? '';
       knownHead = shownHead;
     }
@@ -1618,11 +1791,18 @@ export async function loadLogbook({ force = false } = {}) {
   undoCleared();
   // The snapshot is for the first load only; a reload shows the loading bars.
   if (loadStarted) logbook.preview = null;
-  const pre = early;
+  let pre = early;
   early = null;
   loadStarted = true;
   logbook.loading = true;
   logbook.error = null;
+  // Benthic Bureau: the logbook is a document, whose start may ask something first (task 2026-12-14-596). Nobody else comes here.
+  if (mayHaveDocument()) {
+    const { documentGate } = await import('./document-ui.svelte.js');
+    if (!(await documentGate())) return;
+    // The core may have started again on the document: what was asked at the very start is asked again.
+    if (doc.on) pre = null;
+  }
   try {
     if (await loadCloud(force, pre)) {
       await countPending();

@@ -77,9 +77,17 @@ export async function regressionFlows(h) {
   await planFromMenu(tab, '.page-current');
   await reach(tab, /^\/plan\/(\d+|[0-9a-hjkmnp-tv-z]{10})$/);
   await settled(tab, 'plans: the planner opened from the dive', { route: /^\/plan\/(\d+|[0-9a-hjkmnp-tv-z]{10})$/, setup: true });
+  // « Retour » goes back to the screen the planner was opened from, here the dive (Christian's report of 27 November 2026; it
+  // used to show the plans list).
   await tapText(tab, '^\\s*(Retour|Back)\\s*$', '.page-current .navbar, .page-current');
+  await reach(tab, dive);
+  await settled(tab, 'plans: Retour shows the dive the planner was opened from', { route: dive });
+  // The plans list replaces the planner when a plan is saved (Planner.svelte, toList): the same page stack as the fault below.
+  await planFromMenu(tab, '.page-current');
+  await reach(tab, /^\/plan\/(\d+|[0-9a-hjkmnp-tv-z]{10})$/);
+  await tab.run(() => { document.querySelector('.views > .view.tab-active').f7View.router.navigate('/plans/', { reloadCurrent: true }); return 1; });
   await reach(tab, '/plans/');
-  await settled(tab, 'plans: Retour shows the plans', { route: '/plans/' });
+  await settled(tab, 'plans: the plans list replaces the planner', { route: '/plans/' });
   await tapText(tab, 'Nouveau plan|New plan');
   await reach(tab, '/plan/new');
   await settled(tab, 'plans: a new plan', { route: '/plan/new', setup: true });

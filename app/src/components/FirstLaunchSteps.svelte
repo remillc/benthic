@@ -1,4 +1,5 @@
 <script>
+  import { setLogbookName } from '../lib/settings.svelte.js';
   // @ts-check
   // The right-hand column of the release edition's first launch, in steps (task 2026-11-15-218; mock-ups
   // docs/mockups/android-tablette-premier-lancement-production-*.dc.html; docs/system-design.md, « Steps of the
@@ -13,9 +14,10 @@
   import ExternalMark from './ExternalMark.svelte';
   import Icon from './Icon.svelte';
   import ReleaseChoiceRow from './ReleaseChoiceRow.svelte';
+  import FreeTermsDialog from './FreeTermsDialog.svelte';
+  import { freeTerms, withFreeTerms } from '../lib/free-terms.svelte.js';
   import ReleaseField from './ReleaseField.svelte';
   import WelcomeHelpLink from './WelcomeHelpLink.svelte';
-  import RecentLogbooks from './RecentLogbooks.svelte';
   import ImportFormats from './ImportFormats.svelte';
   import CsvImportDialog from './CsvImportDialog.svelte';
   import { pickCsvFiles } from '../lib/csv-import.js';
@@ -32,7 +34,8 @@
   import { isBenthicFile, openBenthicFile, runBenthicImport } from '../lib/benthic-import.svelte.js';
   import { BenthicImportError } from '../lib/benthic-import.js';
   import { flow, go, goBack, goBackTo, editName, currentStep, importIsRead, resetFlow } from '../lib/first-launch.svelte.js';
-  import { navigation } from '../lib/navigation.svelte.js';
+  import { leaveFirstLaunch } from '../lib/open-offer.svelte.js';
+  import { goToSection } from '../lib/navigation.svelte.js';
   import { CLOUD_CONNECTION_AVAILABLE, connectionNext } from '../lib/cloud-connection.js';
   import { hasBack, hasLogbookTitle, chooseOutcome, leavesFirstLaunch, offerShowsSignIn, systemBack } from '../lib/first-launch-steps.js';
   import { setWelcomeBack, welcomeBack } from '../lib/first-launch-back.js';
@@ -40,13 +43,15 @@
   import { logbookFileName, nameFromFile, sanitiseLogbookName } from '../lib/logbook-name.js';
   import { summariseImport, summariseScan, summaryText } from '../lib/import-summary.js';
   import { scanBlob, scanLogbook, stageFile } from '../lib/staged-file.js';
-  import { CLOUD_SERVICES, ICLOUD_SERVICE, cloudServices, cloudComing, createDeviceLogbook, downloadedFile, readImportFile } from '../lib/release-welcome.js';
-  import { logbook, startWithoutAccount, removeSample, importFile, importData, importCsvFile, accountReady } from '../lib/logbook.svelte.js';
+  import { CLOUD_SERVICES, ICLOUD_SERVICE, cloudServices, cloudComing, createDeviceLogbook, readImportFile } from '../lib/release-welcome.js';
+  import { logbook, startWithoutAccount, removeSample, importFile, importData, importCsvFile, accountReady, replaceOpenLogbook, quietImporter } from '../lib/logbook.svelte.js';
   import { deviceStore } from '../lib/device-store.js';
   import { importProgress } from '../lib/import-progress.svelte.js';
+  import { addDownloadToLogbook, readFraction } from '../lib/first-launch-import.js';
+  import { offerUndo } from '../lib/undo.js';
   import { isCancelled } from '../lib/import-progress.js';
-  import { alphaLogbookFile, findAlphaLogbooks, markAlphaImportDone } from '../lib/alpha-logbook.js';
   import { isRelease } from '../lib/edition.js';
+  import { importedFile, stageForImport, showFirstLaunchAgain } from '../lib/logbook.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { importErrorKey, isSubsurfaceXml } from '../lib/deep-link.js';
   import { errorCode } from '../lib/account.js';
@@ -55,27 +60,27 @@
   import { deviceKind, deviceKey, iosPhone } from '../lib/first-launch-phone.js';
   import { layout, ios, desktopApp, desktopMac } from '../lib/layout.svelte.js';
   import { noLogbook } from '../lib/desktop-logbooks.svelte.js';
-  import { cloudErrorKey, creationErrorKey } from '../lib/desktop-logbooks.js';
-  import { DROP_STEPS, droppedFiles, nameFromGitUrl, parkPending, pendingFromSource, signInFailure, signInTo, PENDING_IMPORT_KEY } from '../lib/desktop-first-launch.js';
+  import { creationErrorKey } from '../lib/desktop-logbooks.js';
+  import { saveSnapshot } from '../lib/snapshot.js';
+  import { clearDetailSnapshot } from '../lib/detail-snapshot.js';
+  import { nameFromGitUrl, parkPending, pendingFromSource, PENDING_IMPORT_KEY, markNewLogbook, NEW_LOGBOOK_KEY } from '../lib/desktop-first-launch.js';
+  import { addNewLogbookTypes } from '../lib/cylinder-type-library.svelte.js';
   import { t, currentLocale } from '../lib/i18n.js';
   const locale = $derived(currentLocale());
   import { formatInstantDate } from '../lib/format.js';
-  import { desktopReadOnly } from '../lib/desktop-access.svelte.js';
   import DesktopActivation from './DesktopActivation.svelte';
   import DesktopDiscoverPlus from './DesktopDiscoverPlus.svelte';
 
-  /**
-   * `recents`: the desktop window without a logbook, after first use (task 2026-11-16-241): the first step shows the
-   * recent logbooks above the three choices, which are compact and neutral, and no demo link.
-   * @type {{ f7router: any, recents?: boolean, shown?: boolean }}
-   */
-  let { f7router, recents = false, shown = true } = $props();
+  /** @type {{ f7router: any, shown?: boolean }} */
+  let { f7router, shown = true } = $props();
 
   const step = $derived(currentStep());
-  /** The desktop window without a logbook, opened read only (task 2026-11-27-414): nothing here creates or imports a logbook. */
-  const readOnlyBrowse = $derived(desktopApp && desktopReadOnly());
   /** « Retour » of the tablet's offer (task 2026-11-18-282), except right after a sign-in where the code is spent. */
   const tabletOfferBack = $derived(step === 'benthicPlusOffer' && !layout.narrow && !desktopApp && offerShowsSignIn(flow.stack));
+  /** Benthic+ on a tablet and an iPad (task 2026-12-07-533): the offer's column is tightened to fit 800 dp, and « Tout ce qui est
+      inclus » scrolls as one column, without the help link. */
+  const tabletPlusOffer = $derived(step === 'benthicPlusOffer' && !layout.narrow && !desktopApp);
+  const tabletPlusAll = $derived(step === 'benthicPlusAll' && !layout.narrow && !desktopApp);
   /** The desktop app's offer is « Découvrir Benthic+ » (task 2026-12-04-493): its own page, with « Retour » to where it came from. */
   const desktopOffer = $derived(desktopApp && step === 'benthicPlusOffer');
   /** The first step's rows are 12 dp high on an Android phone (mock-up android-premier-lancement-production). */
@@ -85,13 +90,13 @@
   /** The device the texts name: this tablet, phone, iPhone or computer (one `deviceKey` for all). */
   const kind = $derived(deviceKind({ phone: layout.narrow, ios, desktop: desktopApp }));
   /** The icon of the device choice: a computer on the desktop, a phone on a phone, a tablet on a tablet. */
-  const deviceIcon = $derived(kind === 'desktop' ? 'desktop' : layout.narrow ? 'device' : 'tablet');
+  const deviceIcon = $derived(kind === 'desktop' ? 'desktop' : layout.narrow ? 'handsetPlus' : 'tablet');
   /** The services of the lists; iCloud Drive first on an iPhone, before WebDAV on macOS (tasks 2026-11-16-228, 261). */
   const services = $derived(cloudServices({ iphone, mac: desktopMac }));
   const service = $derived([ICLOUD_SERVICE, ...CLOUD_SERVICES].find((s) => s.key === flow.service) ?? CLOUD_SERVICES[0]);
   /**
    * The desktop app's window without a logbook: it takes the logbook this first launch makes (the main process
-   * creates it and the window reloads on it), and the cloud connection is the desktop app's own (desktop/cloud.cjs).
+   * creates it and the window reloads on it).
    */
   const windowTakes = desktopApp && noLogbook;
   const serviceName = $derived(t(service.text));
@@ -167,12 +172,6 @@
   /** @returns {any} the desktop app's bridge (window.benthicDesktop) */
   const bridge = () => /** @type {any} */ (globalThis).benthicDesktop;
 
-  /**
-   * The cloud connection is real in the desktop app's window without a logbook, on the path that creates a logbook:
-   * the main process signs in (desktop/cloud.cjs) and creates the file in the service. Opening a logbook of the
-   * account is not built yet (the main process cannot list an account's logbooks), so that path keeps its message.
-   */
-  const realCloud = $derived(windowTakes && (step === 'cloudConnect' || step === 'cloudConnected'));
   /** Another account is being chosen from the connected screen. */
   let switching = $state(false);
   /** Each sign-in has a number: the answer of one that was cancelled, or left with « Retour », is dropped. */
@@ -180,47 +179,16 @@
 
   /**
    * « Se connecter à {service} » and « Réessayer »: the provider's page opens in the browser and the screen
-   * waits for the answer. In the desktop app's window without a logbook the sign-in is real; elsewhere idea #74 is
-   * not built yet: nothing opens and the message says so.
+   * waits for the answer. Idea #74 is not built yet: nothing opens and the message says so (the desktop app has no cloud
+   * logbooks since 12 December 2026).
    */
   function signIn() {
-    if (realCloud) return void desktopSignIn(step === 'cloudConnected');
     if (!CLOUD_CONNECTION_AVAILABLE) return cloud();
     flow.connection = connectionNext(flow.connection, 'start');
   }
 
-  /** @param {boolean} another « Changer de compte »: the connected screen stays, the account changes */
-  async function desktopSignIn(another) {
-    const run = ++signInRun;
-    const provider = flow.service;
-    if (another) switching = true;
-    else flow.connection = connectionNext(flow.connection, 'start');
-    try {
-      const status = await signInTo(bridge().logbooks, provider, another);
-      if (run !== signInRun) return;
-      flow.account = status.account || serviceName;
-      if (!another) go('connected');
-    } catch (e) {
-      if (run !== signInRun) return;
-      const failure = signInFailure(e);
-      if (failure === 'unavailable') {
-        flow.connection = 'idle';
-        cloud();
-      } else if (failure === 'cancelled') {
-        flow.connection = 'idle';
-      } else if (another) {
-        showSnackbar(t(cloudErrorKey(/** @type {any} */ (e), provider)));
-      } else {
-        flow.connection = connectionNext(flow.connection, 'refused');
-      }
-    } finally {
-      if (run === signInRun) switching = false;
-    }
-  }
-
   /** « Rouvrir la page »: the provider's page again, in the browser. */
   function reopenPage() {
-    if (realCloud) return void bridge().logbooks.cloudReopenSignIn({ provider: flow.service });
     if (!CLOUD_CONNECTION_AVAILABLE) return cloud();
   }
 
@@ -228,7 +196,6 @@
   function abandonSignIn() {
     signInRun++;
     switching = false;
-    if (realCloud && flow.connection === 'waiting') bridge().logbooks.cloudCancelSignIn({ provider: flow.service });
   }
 
   /** « Annuler » of the connection in progress: back to « Se connecter ». */
@@ -247,11 +214,8 @@
 
   /** « Retour » on the first screen of a first launch entered from the logbook's menu: the logbook stays as it was. */
   function leave() {
-    // Opened from the account sheet: leaving shows the sheet again, as it was (its « #compte » entry comes back).
-    const toAccount = flow.returnTo === 'account';
-    logbook.welcome = false;
-    resetFlow();
-    if (toAccount) navigation.accountOpen = true;
+    // Opened from the account sheet: leaving shows the sheet again, as it was.
+    leaveFirstLaunch();
   }
 
   /** « Changer de compte » of « Aucun carnet dans ce compte »: the list of services. */
@@ -267,22 +231,31 @@
     if (source.kind === 'file') return source.csv ? () => importCsvFile(source.file, source.csv.params, source.csv.companion) : () => importFile(source.file);
     // Already in the app's cache: the core reads it where it is (and deletes it).
     if (source.kind === 'staged') return () => importData(source.fileName, { path: source.path });
-    return async () => {
-      // A resumable download is several files (one per batch), each imported then discarded.
-      let added = 0;
-      for (const path of source.paths ?? [source.path]) {
-        const file = await downloadedFile(path, (p) => Capacitor.convertFileSrc(p), (u) => fetch(u));
-        added += await importFile(file);
-        await BenthicCore.discardImport({ path }).catch(() => {});
-      }
-      return added;
-    };
+    // The download is several files (one per batch of ids): one import line for all of them, which counts the files, and
+    // one save after the last (not one line and one save a file).
+    return () =>
+      importProgress.session(['import', 'save'], 'divelogs.dld', async () => {
+        const importer = quietImporter('divelogs.dld');
+        importProgress.phase('import', 1);
+        try {
+          const { added } = await addDownloadToLogbook(
+            { import: (path) => importer.import(path), discard: (o) => BenthicCore.discardImport(o) },
+            source,
+            errorCode,
+            (done, total) => importProgress.report(done, total),
+          );
+          return added;
+        } finally {
+          importProgress.phase('save');
+          await importer.finish();
+        }
+      });
   }
 
   /** The name is kept as the logbook's label on this device (see report: the file itself is not renamed). */
   function rememberName() {
     try {
-      deviceStore.setItem('bc.logbookName', sanitiseLogbookName(flow.name));
+      setLogbookName(sanitiseLogbookName(flow.name)).catch(() => {});
     } catch {
       // Not fatal.
     }
@@ -297,9 +270,10 @@
   }
 
   /**
-   * The desktop app's window without a logbook: the main process creates the logbook (the system's save dialog, a
-   * git repository or a cloud service) and this window reloads on it. What the diver brought is parked first and
-   * imported once the logbook is open (lib/desktop-pending-import.js).
+   * The desktop app's start screen (the logbook closed): the main process makes the new logbook (on this computer, or
+   * the git repository of the Benthic server's account) in place of the one of this computer, once the diver confirmed
+   * « Remplacer le carnet ? », and this window reloads on it (desktop/windows.cjs). What the diver brought is parked
+   * first and imported once the logbook is open (lib/desktop-pending-import.js).
    * @param {Record<string, unknown>} where `where` and what it needs (provider, address…)
    * @param {string} [name] the logbook's name; the one typed by default
    * @returns {Promise<boolean>} false when the diver cancelled (the save dialog)
@@ -313,10 +287,20 @@
         parkPending(sessionStorage, pending);
         parked = true;
       }
+      markNewLogbook(sessionStorage);
+      // The pictures of the logbook shown at the last start (a cache) are not drawn while the new one loads; the window
+      // reloads as soon as the new logbook is made.
+      saveSnapshot(null);
+      clearDetailSnapshot();
       const result = await bridge().logbooks.create({ ...where, name });
       if (result.canceled || !result.opened) throw Object.assign(new Error(result.canceled ? 'CANCELLED' : 'NOT_OPENED'), { cancelled: !!result.canceled });
       return true;
     } catch (e) {
+      try {
+        sessionStorage.removeItem(NEW_LOGBOOK_KEY);
+      } catch {
+        // Not fatal.
+      }
       if (parked) {
         // Nothing was created: what was parked is not needed (the staged files go with the temp folder).
         try {
@@ -330,30 +314,15 @@
     }
   }
 
-  /** The error of a creation in this window, as a message. @param {unknown} e @param {string} [provider] */
-  function creationFailed(e, provider = '') {
+  /** The error of a creation in this window, as a message. @param {unknown} e */
+  function creationFailed(e) {
     console.error('Creating the logbook', /** @type {any} */ (e)?.message);
-    showSnackbar(t(provider ? cloudErrorKey(/** @type {any} */ (e), provider) : creationErrorKey(/** @type {any} */ (e))));
+    showSnackbar(t(creationErrorKey(/** @type {any} */ (e))));
   }
 
-  /** « Créer le carnet » of the connected screen: in the desktop app's window the file is created in the service. */
-  async function createCloud() {
-    // iCloud Drive: the Mac's own account cannot be reached from here yet (no Mac to try it on): the message says so.
-    if (!windowTakes || service.key === 'icloud') return cloud();
-    if (busy || nameInvalid) return;
-    busy = true;
-    try {
-      await createInWindow({ where: 'cloud', provider: flow.service });
-    } catch (e) {
-      creationFailed(e, flow.service);
-    } finally {
-      busy = false;
-    }
-  }
-
-  /** The WebDAV form, in the window without a logbook: the logbook is created on the server, which checks the account. */
-  async function createWebdav() {
-    await createInWindow({ where: 'cloud', provider: 'webdav', server: flow.webdav.url.trim(), username: flow.webdav.user.trim(), password: flow.webdav.password });
+  /** « Créer le carnet » of the connected screen: a logbook in a cloud drive is not built yet, the message says so. */
+  function createCloud() {
+    return cloud();
   }
 
   /** The git form, in the window without a logbook (an empty repository gets the logbook; one that holds it is opened). */
@@ -361,10 +330,36 @@
     await createInWindow({ where: 'git', ...access }, step === 'git' ? sanitiseLogbookName(flow.name) : nameFromGitUrl(access.url, t('welcomeSteps.defaultName')));
   }
 
+  /**
+   * « Nouveau carnet » and « Importer un carnet… » of the logbook's menu (task 2026-12-07-535): « Créer le carnet » or
+   * « Importer le carnet » replaces the open logbook in place, on this device or in the Benthic+ account (one more version of
+   * its repository). The name is kept once the logbook is in place.
+   */
+  async function replaceFromMenu() {
+    busy = true;
+    try {
+      const imports = importer();
+      await replaceOpenLogbook(imports);
+      rememberName();
+      await addNewLogbookTypes();
+      logbook.welcome = false;
+      // « Importer un carnet… » says when it is done, as the .benthic import does (Christian, 10 December 2026).
+      const name = sanitiseLogbookName(flow.name);
+      resetFlow();
+      if (imports) showSnackbar(t(logbook.dives.length ? 'benthicImport.done' : 'benthicImport.doneNoDives', { name, n: logbook.dives.length }));
+    } catch (e) {
+      failed(e);
+    } finally {
+      busy = false;
+    }
+  }
+
   /** « Seulement sur cette tablette »: the logbook is created on the device and opened, no extra screen. */
   async function createOnDevice() {
     if (busy) return;
     if (flow.source?.kind === 'benthic' && !windowTakes) return void runBenthicNew();
+    if ((flow.source?.kind === 'file' || flow.source?.kind === 'staged') && !windowTakes) return void runFileNew();
+    if (flow.replace && !windowTakes) return void replaceFromMenu();
     busy = true;
     if (windowTakes) {
       try {
@@ -378,17 +373,23 @@
     }
     try {
       rememberName();
+      const imports = importer();
       await createDeviceLogbook(
         {
           deviceLogExists: async () => (await BenthicCore.listDives()).exists,
           start: startWithoutAccount,
           sampleIds: () => logbook.dives.map((d) => d.id),
           remove: removeSample,
+          created: addNewLogbookTypes,
         },
-        importer(),
+        imports,
       );
-      if (flow.source?.alpha) markAlphaImportDone(deviceStore);
+      const name = sanitiseLogbookName(flow.name);
       resetFlow();
+      // Signed in with no logbook, the section under the first launch can be Compte: the new logbook shows, as for any import
+      // (Christian, 10 December 2026).
+      await goToSection('logbook');
+      if (imports) showSnackbar(t(logbook.dives.length ? 'benthicImport.done' : 'benthicImport.doneNoDives', { name, n: logbook.dives.length }));
     } catch (e) {
       failed(e);
     } finally {
@@ -411,17 +412,31 @@
     if (source?.kind !== 'benthic' || busy) return;
     busy = true;
     go('benthic');
+    // From the logbook's menu the open logbook is replaced; the Benthic+ account keeps its equipment, certifications and
+    // profile: only the file's logbook is taken (task 2026-12-07-535).
+    const replacing = flow.replace;
     try {
       const result = await runBenthicImport(source.inspection, {
         fileName: source.file.name,
+        logbookOnly: replacing && logbook.benthicPlus,
         applyLogbook: async (staged) => {
+          if (replacing) {
+            // A file without a logbook leaves the dives alone.
+            if (staged) await replaceOpenLogbook(() => importData('logbook.ssrf', { path: staged.path }));
+            if (staged) await addNewLogbookTypes();
+            rememberName();
+            logbook.welcome = false;
+            return;
+          }
           rememberName();
-          await createDeviceLogbook(
+          // A logbook already on this device takes the file's dives as a merge: what it added is the count (none: NO_NEW_DIVES).
+          return createDeviceLogbook(
             {
               deviceLogExists: async () => (await BenthicCore.listDives()).exists,
               start: startWithoutAccount,
               sampleIds: () => logbook.dives.map((d) => d.id),
               remove: removeSample,
+              created: addNewLogbookTypes,
             },
             staged ? () => importData('logbook.ssrf', { path: staged.path }) : null,
           );
@@ -429,8 +444,9 @@
       });
       resetFlow();
       dropStaged(source);
+      if (!replacing) await goToSection('logbook');
       const name = sanitiseLogbookName(source.name);
-      showSnackbar(t(result.dives ? 'benthicImport.done' : 'benthicImport.doneNoDives', { name, n: result.dives }));
+      showSnackbar(t(result.nothingNew ? 'benthicImport.doneNothingNew' : result.dives ? 'benthicImport.done' : 'benthicImport.doneNoDives', { name, n: result.dives }));
       if (result.skipped) showSnackbar(t('benthicImport.mediaSkipped', { n: result.skipped }));
     } catch (e) {
       const code = e instanceof BenthicImportError ? e.code : 'FAILED';
@@ -447,6 +463,71 @@
         f7.dialog.create({ title: t('benthicImport.failedTitle'), text: t(code === 'BAD_LOGBOOK' ? 'benthicImport.badLogbook' : 'benthicImport.failed'), buttons: [{ text: t('dialog.ok') }] }).open();
       }
     } finally {
+      busy = false;
+    }
+  }
+
+  /**
+   * « Importer le carnet » for a dive file (.ssrf, UDDF, FIT, CSV…; task 2026-12-16-609): its progress screen (the .benthic one's
+   * form, FirstLaunchBenthic.svelte), then the logbook. The file is copied into the app before the logbook is made, so that
+   * « Annuler » during the copy leaves nothing; during the core's import it undoes what was added (lib/logbook.svelte.js). A
+   * cancelled or failed import goes back to « Nouveau carnet »; from the logbook's menu, the logbook replaced is put back.
+   */
+  async function runFileNew() {
+    const source = flow.source;
+    if (!source || (source.kind !== 'file' && source.kind !== 'staged') || busy) return;
+    busy = true;
+    const replacing = flow.replace;
+    const file = source.kind === 'file' ? importedFile(source.file, source.summary.dives) : { name: source.fileName, size: 0, dives: source.summary.dives };
+    go('importing');
+    // Making the device's logbook closes the first launch (startWithoutAccount): it stays on screen until the import ends.
+    logbook.welcomeHold = true;
+    try {
+      await importProgress.session(
+        ['copy', 'import', 'save'],
+        file.name,
+        async () => {
+          const bring =
+            source.kind === 'staged'
+              ? () => importData(source.fileName, { path: source.path })
+              : source.csv
+                ? () => importCsvFile(source.file, source.csv.params, source.csv.companion)
+                : await stageForImport(source.file);
+          if (replacing) {
+            await replaceOpenLogbook(bring);
+            await addNewLogbookTypes();
+            rememberName();
+            logbook.welcome = false;
+            return;
+          }
+          rememberName();
+          await createDeviceLogbook(
+            {
+              deviceLogExists: async () => (await BenthicCore.listDives()).exists,
+              start: startWithoutAccount,
+              sampleIds: () => logbook.dives.map((d) => d.id),
+              remove: removeSample,
+              created: addNewLogbookTypes,
+            },
+            bring,
+          );
+        },
+        file,
+      );
+      const name = sanitiseLogbookName(flow.name);
+      logbook.welcomeHold = false;
+      resetFlow();
+      if (!replacing) await goToSection('logbook');
+      showSnackbar(t(logbook.dives.length ? 'benthicImport.done' : 'benthicImport.doneNoDives', { name, n: logbook.dives.length }));
+    } catch (e) {
+      // The logbook made for the import stays closed: the first launch is shown again, on « Nouveau carnet ».
+      if (!replacing && !logbook.welcome) showFirstLaunchAgain();
+      logbook.welcomeHold = false;
+      goBack();
+      if (isCancelled(e)) showSnackbar(t('importFlow.cancelled'));
+      else failed(e);
+    } finally {
+      logbook.welcomeHold = false;
       busy = false;
     }
   }
@@ -522,51 +603,6 @@
     go('file');
   }
 
-  /**
-   * The logbooks the alpha left on this device (decided on 18 November 2026): offered once on « Importer un carnet »,
-   * read from the alpha's local copy, without the network and without an account. Empty when there is none, or once it
-   * was imported; several when the alpha synced more than one account.
-   * @type {import('../lib/alpha-logbook.js').AlphaLogbook[]}
-   */
-  let alphaFound = $state([]);
-  let alphaLooked = false;
-  $effect(() => {
-    if (step !== 'import' || alphaLooked || windowTakes) return;
-    alphaLooked = true;
-    void findAlphaLogbooks(BenthicCore, deviceStore, isRelease).then((found) => (alphaFound = found));
-  });
-
-  /** « Carnet de la version précédente »: its dives become a file in memory, then « Nouveau carnet » as for any file. */
-  /** @param {import('../lib/alpha-logbook.js').AlphaLogbook} found */
-  async function useAlphaLogbook(found) {
-    if (busy) return;
-    busy = true;
-    try {
-      const name = t('welcomeSteps.alphaName');
-      // The core writes the alpha's dives to a file in the app's cache; only its path comes back.
-      await importProgress.session(['read', 'check'], name, async () => {
-        importProgress.phase('read');
-        const staged = await alphaLogbookFile(BenthicCore, found, name);
-        let scan;
-        try {
-          importProgress.phase('check', staged.size);
-          scan = await scanLogbook(BenthicCore, staged.path, staged.size, importProgress.reporter('check'));
-        } catch (e) {
-          await BenthicCore.discardImport({ path: staged.path }).catch(() => {});
-          throw e;
-        }
-        flow.source = { kind: 'staged', path: staged.path, fileName: staged.name, name, summary: summariseScan(found.dives, scan), alpha: true };
-        flow.name = name;
-        go('file');
-      });
-    } catch (e) {
-      if (isCancelled(e)) showSnackbar(t('importFlow.cancelled'));
-      else failed(e);
-    } finally {
-      busy = false;
-    }
-  }
-
   /** « Essayer avec un carnet d’exemple »: only on a device without a logbook (lib/demo.svelte.js). */
   let demoOffered = $state(false);
   // Asked when the steps are on screen, not when they are built: the first-launch popup is built at every start, and the
@@ -580,43 +616,6 @@
     if (demoAsked) return;
     demoAsked = true;
     void canTryDemo().then((yes) => (demoOffered = yes));
-  });
-
-  /** A file is being dragged over the window, on a step that takes it (the drop line lights up). */
-  let dragging = $state(false);
-
-  // Desktop app: a file dropped on the first screen or on « Importer un carnet » starts the import with it. A drop
-  // anywhere is kept from opening the file in the window.
-  onMount(() => {
-    if (!desktopApp) return;
-    const takes = () => DROP_STEPS.includes(currentStep()) && !busy;
-    /** @param {DragEvent} e */
-    const over = (e) => {
-      if (!e.dataTransfer?.types?.includes('Files')) return;
-      e.preventDefault();
-      dragging = takes();
-    };
-    /** @param {DragEvent} e */
-    const drop = (e) => {
-      dragging = false;
-      if (!e.dataTransfer?.types?.includes('Files')) return;
-      e.preventDefault();
-      const files = droppedFiles(e.dataTransfer);
-      if (!files.length || !takes()) return;
-      if (currentStep() === 'start') go('import');
-      void bring(files);
-    };
-    const leave = (/** @type {DragEvent} */ e) => {
-      if (!e.relatedTarget) dragging = false;
-    };
-    window.addEventListener('dragover', over);
-    window.addEventListener('drop', drop);
-    window.addEventListener('dragleave', leave);
-    return () => {
-      window.removeEventListener('dragover', over);
-      window.removeEventListener('drop', drop);
-      window.removeEventListener('dragleave', leave);
-    };
   });
 
   // A logbook file another app shared (« Open with », « Share to », lib/open-link.js): « Importer un carnet »
@@ -659,6 +658,17 @@
       flow.source = { kind: 'benthic', file: { name: shared.name }, stagedPath: shared.path, inspection, name, summary: { dives: inspection.counts.dives, sites: inspection.counts.sites, firstYear: null, lastYear: null } };
       flow.name = name;
       go('file');
+    });
+  });
+
+  // « Importer un carnet… » of the logbook's menu (task 2026-12-07-535): the file the diver picked there, read as on the import
+  // step, then « Nouveau carnet » with its summary.
+  $effect(() => {
+    const file = flow.menuFile;
+    if (!file || busy) return;
+    untrack(() => {
+      flow.menuFile = null;
+      void bring([file]);
     });
   });
 
@@ -737,7 +747,39 @@
 
   /** @param {{ path: string, paths?: string[], dives: number }} read the divelogs.de download, read */
   function divelogsRead(read) {
-    importIsRead({ kind: 'divelogs', path: read.path, paths: read.paths, name: t('welcomeSteps.defaultName'), summary: summariseImport(read.dives) });
+    if (flow.intoOpen) void divelogsIntoOpen(read);
+    else importIsRead({ kind: 'divelogs', path: read.path, paths: read.paths, name: t('welcomeSteps.defaultName'), summary: summariseImport(read.dives) });
+  }
+
+  /**
+   * « Télécharger depuis divelogs.de » of the empty logbook (12 December 2026): the dives read go into the open logbook, as
+   * any import into it (one undoable step a file), then the first launch closes on the logbook with « n plongées importées ».
+   * A failure goes back to the form with its message. The import stays on the progress screen, in the read step's own bar
+   * (no import line over it): one file of the download after the other, saved once at the end.
+   * @param {{ path: string, paths?: string[] }} read
+   */
+  async function divelogsIntoOpen(read) {
+    const importer = quietImporter('divelogs.dld');
+    try {
+      let result;
+      try {
+        result = await addDownloadToLogbook(
+          { import: (path) => importer.import(path), discard: (o) => BenthicCore.discardImport(o) },
+          read,
+          errorCode,
+          (done, total) => (flow.divelogs.read = readFraction('import', done / total, true)),
+        );
+      } finally {
+        await importer.finish();
+      }
+      const { added, steps } = result;
+      leave();
+      if (added) offerUndo(t('logbook.imported', { n: added }), undefined, 6000, steps);
+      else showSnackbar(t('logbook.importNothingNew'));
+    } catch (e) {
+      flow.divelogs.error = t(errorCode(e) === 'WRITE_LOCKED' ? 'edit.writeLocked' : 'importProgress.readFailed');
+      if (currentStep() === 'importProgress') goBack();
+    }
   }
 
   /** « Voir mes carnets »: the logbooks of the account, the only one opened at once (idea #74). */
@@ -759,6 +801,7 @@
     importDivelogs: 'welcomeSteps.divelogsFormTitle',
     importProgress: 'welcomeSteps.divelogsFormTitle',
     importBenthic: 'welcomeSteps.importTitle',
+    importFile: 'fileImport.title',
     open: 'welcomeSteps.openTitle',
     openCloudService: 'welcomeSteps.openTitle',
     openCloudConnect: 'welcomeSteps.openTitle',
@@ -766,13 +809,12 @@
     openChoose: 'welcomeSteps.chooseTitle',
     openWebdav: 'welcomeSteps.openTitle',
     openGit: 'welcomeSteps.openTitle',
-    createChoice: 'serverCreate.title',
     createName: 'serverCreate.nameTitle',
     createSend: 'serverCreate.sendingTitle',
   });
 
   /** The steps that draw their own heading (the server's, the Benthic+ screens and the two stops of an upload). */
-  const OWN_HEADING = ['server', 'serverCode', 'serverDownload', 'serverOffline', 'createInterrupted', 'createOffline', 'benthicPlusConnect', 'benthicPlusOffer', 'benthicPlusAll', 'benthicPlusReady', 'benthicPlusWelcome', 'benthicPlusPair'];
+  const OWN_HEADING = ['server', 'serverCode', 'serverDownload', 'serverTwoLogbooks', 'serverOffline', 'createInterrupted', 'createOffline', 'createFailed', 'benthicPlusConnect', 'benthicPlusOffer', 'benthicPlusAll', 'benthicPlusReady', 'benthicPlusWelcome', 'benthicPlusPair'];
 
   /**
    * « Ouvrir mon carnet » of « Votre carnet est prêt »: the core downloaded the logbook through the git sync (mobile), so
@@ -820,6 +862,7 @@
   async function serverCreated() {
     logbook.welcomeHold = false;
     await accountReady();
+    await addNewLogbookTypes();
     showSnackbar(t(deviceKey('serverCreate.created', kind)));
     resetFlow();
   }
@@ -829,6 +872,16 @@
     logbook.welcomeHold = false;
     await accountReady();
     resetFlow();
+  }
+
+  /**
+   * « Ne pas attendre » before the logbook was made on the server, or the desktop window's creation cancelled: nothing was
+   * sent. Entered from a menu (the account sheet), the first launch closes; else back to the first step.
+   */
+  function serverStopped() {
+    logbook.welcomeHold = false;
+    if (flow.origin === 'menu') leave();
+    else goBackTo('start');
   }
 
   /** « Continuer sans compte » and « Continuer sans abonnement »: back to the first step, nothing was created. */
@@ -893,13 +946,6 @@
     <button type="button" class="bc-first-launch--back" onclick={step === 'start' ? leave : back}>
       <span class="bc-first-launch--back-icon"><Icon name="chevron" size={20} weight={2.2} /></span>{t('welcomeSteps.back')}
     </button>
-  {/if}
-{/snippet}
-
-<!-- Desktop app, task 2026-11-16-228: a logbook file dropped on the window starts the import with that file. -->
-{#snippet dropLine()}
-  {#if desktopApp}
-    <p class="bc-first-launch--drop">{t('welcomeSteps.dropLine')}</p>
   {/if}
 {/snippet}
 
@@ -1005,7 +1051,7 @@
   {/if}
 {/snippet}
 
-<div class="bc-first-launch" class:bc-first-launch--first={step === 'start'} class:bc-first-launch--dragging={dragging} class:bc-first-launch--desktop={desktopApp} class:bc-first-launch--discover={desktopOffer}>
+<div class="bc-first-launch" class:bc-first-launch--first={step === 'start'} class:bc-first-launch--desktop={desktopApp} class:bc-first-launch--discover={desktopOffer} class:bc-first-launch--plus-offer={tabletPlusOffer} class:bc-first-launch--plus-all={tabletPlusAll}>
   <div class="bc-first-launch--stage">
     {#key step}
       <section class="bc-first-launch--step" data-step={step} in:move={{ kind: 'in' }} out:move={{ kind: 'out' }}>
@@ -1013,39 +1059,28 @@
 
         {#if hasLogbookTitle(step)}
           {@render logbookTitle()}
-        {:else if step === 'start' && recents}
-          <RecentLogbooks />
         {:else if !OWN_HEADING.includes(step) && !(step === 'start' && flow.desktopAccess)}
           <h2 class="bc-first-launch--title">{t(titles[step])}</h2>
         {/if}
 
-        {#if step === 'start' && recents}
-          <h3 class="bc-first-launch--or">{t('desktopLogbooks.recents.orElse')}</h3>
-          <nav class="bc-first-launch--rows bc-first-launch--rows-compact" aria-label={t('desktopLogbooks.recents.otherChoices')}>
-            {#if !readOnlyBrowse}
-              <ReleaseChoiceRow compact icon="plus" title={t('welcomeSteps.createTitle')} help={t('welcomeSteps.createHelp')} onclick={() => go('create')} />
-              <ReleaseChoiceRow compact icon="upload" title={t('welcomeSteps.importTitle')} help={t('welcomeSteps.importHelp')} onclick={() => go('import')} />
-            {/if}
-            <ReleaseChoiceRow compact icon="logbook" title={t('welcomeSteps.openTitle')} help={t('welcomeSteps.openHelp')} onclick={() => go('open')} />
-          </nav>
-          {#if !readOnlyBrowse}{@render dropLine()}{/if}
-        {:else if step === 'start' && flow.desktopAccess}
+        {#if step === 'start' && flow.desktopAccess}
           <!-- The desktop app's activation (task 2026-12-03-483): « Pour commencer », the plan line, or « Aucun forfait actif ». -->
           <DesktopActivation />
         {:else if step === 'start'}
           <nav class="bc-first-launch--rows bc-first-launch--rows-start" aria-label={t('welcomeSteps.startTitle')}>
             <!-- Task 2026-11-17-263: sign in (the Benthic+ chip above its title), then a logbook on the device, then the import. -->
-            <ReleaseChoiceRow main prominent plus dense={denseRows} icon="login" title={t('welcomeSteps.signInTitle')} help={t('welcomeSteps.signInHelp')} onclick={() => go('signIn')} />
-            <ReleaseChoiceRow dense={denseRows} icon={deviceIcon} title={t(deviceKey('welcomeSteps.localTitle', kind))} help={t('welcomeSteps.localHelp')} onclick={() => go('create')} />
-            <ReleaseChoiceRow dense={denseRows} icon="upload" title={t('welcomeSteps.importTitle')} help={t('welcomeSteps.importStartHelp')} onclick={() => go('import')} />
+            <ReleaseChoiceRow main prominent plus plusLabel={t('welcomeSteps.signInChip')} dense={denseRows} icon="login" title={t('welcomeSteps.signInTitle')} help={t('welcomeSteps.signInHelp')} onclick={() => go('signIn')} />
+            <!-- Task 2026-12-07-538: « Version gratuite » heads the two choices without an account. -->
+            <h2 class="bc-first-launch--free-heading" class:bc-first-launch--free-heading-ios={iphone}>{t('welcomeSteps.freeHeading')}</h2>
+            <ReleaseChoiceRow dense={denseRows} icon={deviceIcon} title={t(deviceKey('welcomeSteps.localTitle', kind))} help={t('welcomeSteps.localHelp')} onclick={() => withFreeTerms(() => go('create'))} />
+            <ReleaseChoiceRow dense={denseRows} icon="upload" title={t('welcomeSteps.importTitle')} help={t('welcomeSteps.importStartHelp')} onclick={() => withFreeTerms(() => go('import'))} />
           </nav>
           <div class="bc-first-launch--text-buttons">
             {#if demoOffered}
               <button type="button" class="bc-first-launch--text-button" disabled={busy} onclick={() => void tryDemo()}>{t('demoLogbook.link')}</button>
             {/if}
-            <button type="button" class="bc-first-launch--text-button bc-first-launch--text-button-quiet" onclick={() => go('discover')}>{t('welcomeSteps.discoverPlus')}</button>
+            <button type="button" class="bc-first-launch--text-button" onclick={() => go('discover')}>{t('welcomeSteps.discoverPlus')}</button>
           </div>
-          {@render dropLine()}
         {:else if step === 'new' || step === 'importNew'}
           {@render nameStep()}
         {:else if step === 'cloudService'}
@@ -1067,12 +1102,11 @@
           {/if}
         {:else if step === 'webdav'}
           <h3 class="bc-first-launch--subtitle">{t('welcomeSteps.webdavTitle')}</h3>
-          <FirstLaunchWebdav create oncoming={cloud} onsubmit={windowTakes ? createWebdav : undefined} onfail={windowTakes ? (e) => creationFailed(e, 'webdav') : undefined} />
+          <FirstLaunchWebdav create oncoming={cloud} />
         {:else if step === 'git'}
           <h3 class="bc-first-launch--subtitle">{t('welcomeSteps.gitStepTitle')}</h3>
           <FirstLaunchGit create router={f7router} afterConnect={afterGit} onswitch={() => go('openLink')} onconnect={windowTakes ? createGit : undefined} />
         {:else if step === 'import'}
-          <p class="bc-first-launch--lead">{t('welcomeSteps.importQuestion')}</p>
           {#if incomplete}
             <!-- A .benthic file that is incomplete (task 2026-11-23-360): nothing was imported. -->
             <div class="bc-first-launch--error" role="alert" data-error="benthic-incomplete">
@@ -1092,22 +1126,20 @@
               </span>
             </div>
           {/if}
-          <nav class="bc-first-launch--rows" aria-label={t('welcomeSteps.importQuestion')}>
-            {#each alphaFound as found (found.id)}
-              <ReleaseChoiceRow icon="logbook" title={t('welcomeSteps.alphaTitle')} help={alphaFound.length > 1 ? t('welcomeSteps.alphaHelpDated', { n: found.dives, date: formatInstantDate(found.modified * 1000) }) : t('welcomeSteps.alphaHelp', { n: found.dives })} disabled={busy} onclick={() => useAlphaLogbook(found)} />
-            {/each}
+          <nav class="bc-first-launch--rows" aria-label={t('welcomeSteps.importTitle')}>
             <ReleaseChoiceRow main icon="file" title={t('welcomeSteps.fileTitle')} help={t('welcomeSteps.fileHelp', { n: IMPORT_FORMAT_COUNT })} disabled={busy} onclick={() => fileInput?.click()} />
             <!-- Task 2026-11-16-226: the link sits right under « Un fichier », a 48 dp target 4 dp from each row. -->
             <ImportFormats />
             <ReleaseChoiceRow icon="globe" title={t('welcomeSteps.divelogsTitle')} help={t('welcomeSteps.divelogsHelp')} onclick={() => go('divelogs')} />
           </nav>
-          {@render dropLine()}
           <input type="file" multiple accept={importAccept(Capacitor.getPlatform())} class="bc-first-launch--file" tabindex="-1" aria-hidden="true" bind:this={fileInput} onchange={fileChosen} />
           {#if csv}
             <CsvImportDialog file={csv.file} companion={csv.companion} onclose={() => (csv = null)} onconfirm={csvConfirmed} onfail={(e) => { const file = csv?.file; csv = null; failed(e, file); }} />
           {/if}
         {:else if step === 'importBenthic'}
           <FirstLaunchBenthic />
+        {:else if step === 'importFile'}
+          <FirstLaunchBenthic file />
         {:else if step === 'importDivelogs' || step === 'importProgress'}
           <FirstLaunchDivelogs {step} onread={divelogsRead} />
         {:else if step === 'open'}
@@ -1137,7 +1169,7 @@
         {:else if step === 'openChoose'}
           <p class="bc-first-launch--lead">{t('welcomeSteps.chooseHelp', { account: flow.account, service: serviceName })}</p>
           {#if chooseOutcome(flow.found) === 'none'}
-            <!-- Nothing in the OpenDives folder (mock-up …-ouvrir-aucun-carnet-paysage). -->
+            <!-- Nothing in the Benthic folder (mock-up …-ouvrir-aucun-carnet-paysage). -->
             <div class="bc-first-launch--empty">
               <span class="bc-first-launch--empty-tile"><Icon name="logbook" size={24} /></span>
               <p class="bc-first-launch--empty-title">{t('welcomeSteps.noLogbookTitle')}</p>
@@ -1166,10 +1198,10 @@
         {:else if step === 'openGit'}
           <h3 class="bc-first-launch--subtitle">{t('welcomeSteps.gitStepTitle')}</h3>
           <FirstLaunchGit create={false} router={f7router} afterConnect={async () => resetFlow()} onswitch={() => go('createLink')} onconnect={windowTakes ? createGit : undefined} />
-        {:else if step === 'server' || step === 'serverCode' || step === 'serverOffline' || step === 'serverDownload'}
+        {:else if step === 'server' || step === 'serverCode' || step === 'serverOffline' || step === 'serverDownload' || step === 'serverTwoLogbooks'}
           <FirstLaunchServer {step} />
-        {:else if step === 'createChoice' || step === 'createName' || step === 'createSend' || step === 'createInterrupted' || step === 'createOffline'}
-          <FirstLaunchServerCreate {step} {openInWindow} onfinished={serverCreated} onlater={serverLater} />
+        {:else if step === 'createName' || step === 'createSend' || step === 'createInterrupted' || step === 'createOffline' || step === 'createFailed'}
+          <FirstLaunchServerCreate {step} {openInWindow} onfinished={serverCreated} onlater={serverLater} onstop={serverStopped} />
         {:else if desktopOffer}
           <DesktopDiscoverPlus />
         {:else if step === 'benthicPlusConnect' || step === 'benthicPlusOffer' || step === 'benthicPlusAll' || step === 'benthicPlusReady' || step === 'benthicPlusWelcome' || step === 'benthicPlusPair'}
@@ -1180,8 +1212,11 @@
   </div>
 
   <!-- Task 2026-11-15-219: pinned 28 dp above the bottom of the column on every step, so that it does not move. -->
-  <WelcomeHelpLink />
+  {#if !tabletPlusAll}<WelcomeHelpLink />{/if}
 </div>
+
+<!-- The free version's terms (tasks 2026-12-09-565, 566): over the first screen, after « Commencer un carnet » or « Importer un carnet »; never on the desktop app, never for the sample logbook. -->
+{#if freeTerms.open}<FreeTermsDialog />{/if}
 
 <style>
   @layer bc.components {
@@ -1299,6 +1334,26 @@
       }
     }
 
+    /* The Benthic+ offer on a tablet and an iPad (task 2026-12-07-533; android-tablette-btplus-offre-paysage): 40 dp above the
+       column, 56 dp below it (the help link's 48 dp row sits 4 dp above the foot, as on every tablet step). Landscape: the board's.
+       The foot is the system bar's top: the help link stands on --f7-safe-area-bottom (components/WelcomeHelpLink.svelte), so the
+       column does too, else a navigation bar or a home indicator lays the link over the column's last line. */
+    @media (orientation: landscape) {
+      .bc-first-launch.bc-first-launch--plus-offer {
+        padding: 40px 64px calc(56px + var(--f7-safe-area-bottom, 0px));
+      }
+    }
+
+    /* « Tout ce qui est inclus » on a tablet and an iPad: the whole column scrolls, header, list and subscription block included,
+       while the blue panel stays. */
+    .bc-first-launch.bc-first-launch--plus-all {
+      padding: 0;
+
+      .bc-first-launch--step {
+        align-self: start;
+      }
+    }
+
     /* « Découvrir Benthic+ » on the desktop (task 2026-12-04-493): the page fills the column from the top, its price card at the bottom. */
     .bc-first-launch--desktop.bc-first-launch--discover {
       /* The row is the stage's height, not its content's: the price card gives up its room first. */
@@ -1306,11 +1361,14 @@
         grid-template: minmax(0, 1fr) / 1fr;
       }
 
+      /* A window too short for the column (the sign-in button under the card, task 2026-12-08-563): the column scrolls above
+         the help link instead of running under it. */
       .bc-first-launch--step {
         align-self: stretch;
         height: 100%;
         min-height: 0;
         margin-block: 0;
+        overflow-y: auto;
       }
 
       .bc-first-launch--back {
@@ -1398,17 +1456,18 @@
       margin-top: 14px;
     }
 
-    /* The recent logbooks screen (task 2026-11-16-241): « Ou bien » and the three compact choices under the list. */
-    .bc-first-launch--or {
-      margin: 28px 0 10px;
-      font-size: 15px;
+    /* « Version gratuite » (task 2026-12-07-538): 14/20 semibold, 8 dp above, 4 dp less below so it sits on its cards;
+       indented as an iOS section header on the iPhone. */
+    .bc-first-launch--free-heading {
+      margin: 8px 0 -4px 4px;
+      font-size: 14px;
       line-height: 20px;
       font-weight: 600;
       color: var(--bc-text-2);
     }
 
-    .bc-first-launch--rows-compact {
-      gap: 8px;
+    .bc-first-launch--free-heading-ios {
+      margin-left: 16px;
     }
 
     :global(.bc-first-launch--name-field) {
@@ -1869,10 +1928,6 @@
       transition: background-color 0.15s;
       -webkit-tap-highlight-color: transparent;
 
-      &.bc-first-launch--text-button-quiet {
-        color: var(--bc-text-2);
-      }
-
       &:disabled {
         opacity: 0.5;
         cursor: default;
@@ -1888,23 +1943,6 @@
         outline: 2px solid var(--bc-release-link);
         outline-offset: 2px;
       }
-    }
-
-    /* Desktop app (task 2026-11-16-228): the line under the choices of « Pour commencer » and « Importer un carnet »;
-       it lights up while a file is dragged over the window. */
-    :global(.bc-first-launch--drop) {
-      margin: 12px 0 0;
-      font-size: 14px;
-      line-height: 19px;
-      color: var(--bc-text-2);
-    }
-
-    .bc-first-launch--dragging :global(.bc-first-launch--drop) {
-      color: var(--bc-release-link);
-      font-weight: 600;
-      outline: 2px dashed var(--bc-release-link);
-      outline-offset: 8px;
-      border-radius: 4px;
     }
 
     .bc-first-launch--action {
@@ -1994,6 +2032,41 @@
 
     }
 
+    /* A small tablet in landscape (to-do #32; docs/system-design.md, section 7): smaller margins (36 dp, clear of the beta's « Feedback » tab), the two text buttons of the
+       first step side by side, so that it does not scroll. The column ends where the help link starts, above the system bar. */
+    @media (orientation: landscape) and (min-width: 768px) and (min-height: 500px) and (max-height: 699.98px) {
+      :global(html:not(.bc-desktop-app)) {
+        .bc-first-launch:not(.bc-first-launch--plus-all) {
+          padding: max(var(--f7-safe-area-top, 0px), 24px) 36px calc(56px + var(--f7-safe-area-bottom, 0px));
+        }
+
+        .bc-first-launch--rows {
+          gap: 10px;
+        }
+
+        .bc-first-launch--rows-start {
+          margin-top: 8px;
+        }
+
+        .bc-first-launch--free-heading {
+          margin-top: 2px;
+        }
+
+        .bc-first-launch--text-buttons {
+          flex-flow: row wrap;
+          justify-content: center;
+          gap: 0 8px;
+          margin: 8px 0 0;
+        }
+
+        /* 48 dp: side by side, nothing around them enlarges the target. */
+        .bc-first-launch--text-button {
+          height: 48px;
+          border-radius: 24px;
+        }
+      }
+    }
+
     /* Phone (task 2026-11-16-227; mock-ups docs/mockups/android-premier-lancement-production*.dc.html): the column
        has 16 dp side margins (task 2026-11-16-248, MD3 compact) and its content starts at the top (16 dp under the 96 dp band, 20 dp under the
        330 dp one); the page scrolls when a step is taller than the screen, and the help link follows the
@@ -2014,6 +2087,11 @@
 
       .bc-first-launch--step {
         align-self: start;
+      }
+
+      /* The ends and the failure of « Quel carnet gardez-vous ? » are centred in the room, as in their mock-ups. */
+      .bc-first-launch--step:has(:global(.bc-two-logbooks--end)) {
+        align-self: stretch;
       }
 
       .bc-first-launch :global(.bc-welcome-help-link) {

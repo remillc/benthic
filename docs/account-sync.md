@@ -17,6 +17,7 @@ section 11 (11.3 the `benthic` branch and its merge rules, 11.5 encryption) stay
 | Maintenance (reminders and history) | `maintenance/<id>.json` | branch; `history` entries are combined by `id` |
 | What a dive used (its pieces, its kit, its undergarments `undersuitGearIds` in order with the first again as `undersuitGearId` for older versions, task 2026-12-02-476; never written to the Subsurface log, whose one `suit` text stays the dive's suit) | `dive-equipment/<id>.json` (keyed by `diveKey.benthicId`, the dive's Benthic id; `diveKey.start` until moved, « Dive ids ») | branch, plus a clean-up pass: at most one file per `diveKey` |
 | Dive validations | `dive-validations/<id>.json` | branch |
+| Trips (task 2026-12-06-523, « Trips » below) | `trips/<id>.json` = `{ format: 1, id, dives: [benthic ids], createdAt, updatedAt, …fields }`; its documents in `documents/<hash>.json` sealed under the trip id; its own photos in `media/trip-<id>.json` (`diveId` = `trip:<id>`) | branch, same paths; never in the Subsurface log (the place and the notes stay the logbook trip's) |
 | Certifications and documents (data) | `certifications/<id>.json` (sealed) | branch |
 | Card photos, scans, PDFs | `documents/<hash>.json` (sealed base64) | branch (v1), encrypted; photos re-encoded at 1024 px, PDFs capped at about 10 MB; object storage with signed URLs later |
 | Gear and invoice photos | `media/<id>.json` | renamed **`gear-photos/<id>.json`** before anything reaches the server (`media/` is reserved for dive media, 11.6) |
@@ -80,8 +81,24 @@ desktop only the `main` logbook window syncs account data.
   follow the newer `updatedAt`. Natural keys: gear `type` + normalised `brand/model/serial` (serial alone when present;
   computers through `dc-model.js` `sameComputer`); kits: normalised name; maintenance: matched piece + `task`;
   certifications: `kind` + `agency/level/number` (or `title`/`insurer`); `dive-equipment`: `diveKey` (id or start); profile: one file,
-  merged by field. Exact matches merge automatically; ambiguous ones are listed on a summary screen
-  (« 12 pièces reconnues, 3 nouvelles, 2 à confirmer »). One commit, « Joindre cet appareil ».
+  merged by field. Exact matches merge automatically. One commit, « Joindre cet appareil ».
+- **The join runs by itself (task 2026-12-07-534, decided on 7 December 2026).** When the device holds the account key and both
+  sides have data, the engine's first run joins at once (`account-sync.js` `joinThenSync`, which calls `account-join.js` `apply`),
+  then goes on with a normal run, in the same run: no question, no « En attente » state. A local edit made while the join is
+  planned makes it plan again (3 tries, then the run reports `JOIN_BUSY` and retries). Without the key the run still reports
+  `joinNeeded` with `keyMissing`, and joins at the first run after the key arrives (the join seals and merges with it).
+- **Ambiguous matches stay two pieces** (`JOIN_DEFAULT_CHOICE = 'separate'`; an answer `same` still merges, for the tests): a wrong
+  split only duplicates, and the diver merges from the piece's sheet (« Fusionner avec … »); a wrong merge mixes two histories
+  without anyone noticing. The same for certifications.
+- **« Équipement réuni »** (`JoinedDialog`; mock-ups `sync-premier-envoi-android`, `android-tablette-sync-premier-envoi-paysage`,
+  `bureau-sync-premier-envoi`): the run's result carries `joined` `{ recognised, added, separate }`, this device's pieces of
+  equipment (`gear/`) recognised, added, and kept apart because they only looked like one of the account's (one per local piece).
+  The runner keeps it in `accountSync.joined` and reads the data again; the host shows one modal dialog, once, when no other
+  screen is open: « L’équipement de cet appareil est maintenant dans votre compte et se synchronise avec vos autres appareils :
+  {n} pièces reconnues, {m} ajoutées. », then, only with similar pieces, « {k} pièces semblables sont gardées séparément. Si c’est la
+  même pièce, fusionnez-les depuis leur fiche dans Équipement. », and « OK ». No undo. Nothing recognised nor added: no dialog
+  (`joinedReport` in `account-sync-screens.js`). The other kinds (kits, maintenance, certifications, profile…) are joined by the
+  same rules and not counted.
 - **What the account deleted stays deleted.** A local synced file whose path existed at some point in the history of the
   account's `benthic` branch (as cloned by `freshRemote`) but is absent from its head was deleted by the account (a merge of
   two pieces in Profil › Équipement, a deleted kit…): the join does not add it back. `bgitDeletedPaths` (`bgit.cpp`: walks
@@ -91,9 +108,62 @@ desktop only the `main` logbook window syncs account data.
   when exactly one of them is the same piece (`comparePieces`: the merged survivor), else removed (`kits.gearIds`,
   `dive-equipment` `suitGearId`/`undersuitGearIds`/`gearIds`/`kitId`); a maintenance task of a dropped piece is dropped with it;
   the dropped piece's `gear-photos/` file is dropped. A core without `bgitDeletedPaths` joins as before (nothing counts as deleted).
+- **Pieces the app made from the logbook.** A device signed in to a Benthic+ account makes no computer or suit piece from the
+  logbook (`syncComputerPieces`, `syncSuitPieces` in `inventory.svelte.js`; `piecesMayBeMade`) before its first sync or join has
+  completed (`meta/sync.json` holds `accountKey`): it does not hold the account's pieces, retired ones or deletions yet. They run
+  normally after it (the run's `afterRun` reloads the inventory). Local mode and a free account are not asked to wait.
+  Pieces made before that (older builds) are still met by the join, so it also applies these rules:
+  - An *automatic* piece (`auto-pieces.js` `isAutoPiece`: a computer or suit piece whose id is the one derived from the logbook
+    value, `createdAt === updatedAt`, not retired, and no field the plan does not write; any edit moves `updatedAt` or adds a
+    field) never overrides the account's piece it is paired with: the account's file stays as it is, only the references are
+    remapped to it. The diver's own pieces and edited pieces keep the rule above (newer `updatedAt` wins).
+  - A retired piece of the account is never turned back on by the join (`retired: true`, `retiredOn` and `retiredReason` kept,
+    whatever the device holds). « Remettre en service » is the only way back.
+  - An automatic computer piece whose key (`computerKeyOf`: model and serial) is in the account's `dismissed-computers/`, or an
+    automatic suit piece whose texts are all in `dismissed-suits/`, is dropped like a path the account deleted: not added, not
+    counted, its references remapped to the account's matching piece when exactly one exists (same computer; a suit piece
+    holding the same text), else removed. This works on a core without `bgitDeletedPaths`. A piece the diver made or edited is
+    kept even then.
 - Before the first push: `media/` → `gear-photos/`; clear `dateOfBirth`/`fullName` move into `enc` (#136); every existing
   file is added to `meta/pending.json`.
-- Signing in to a different account on a device that synced (`meta/sync.json accountKey` differs): ask; never upload silently.
+- Signing in to a different account on a device that synced (`meta/sync.json accountKey` differs): ask; never upload silently
+  (« Another account on a device that already synced » below).
+
+### Another account on a device that already synced (task 2026-12-06-520)
+
+The device synced its account data with account A, and the diver signs in to account B (a lent tablet, a shared device, one
+person with two accounts). The dives are not concerned. The run stops before anything is read from or sent to either account
+and reports `differentAccount`, with `otherEmail` (A's address, '' when unknown) and `unsentItems` (the account items changed
+here and not sent to A). Nothing runs by itself until the diver chooses (`account-sync-runner.js`).
+
+- **A's address.** Each successful run writes the signed-in address in `meta/sync.json` (`email`, beside `accountKey`; never
+  synced). A device synced before 6 December 2026 has none: the dialog then says « Les données de cet appareil viennent de
+  un autre compte ».
+- **The count of unsent changes** (`pendingItemCount`): one per synced file waiting in `meta/pending.json` (a piece, a kit, a
+  maintenance task, a certification, the profile, the settings file…), never the commits (`unsent()`). The note shows only when
+  it is not zero.
+- **« Cet appareil contient déjà des données »** (`AccountOtherDataDialog`, task 2026-12-10-569, which replaced « Données d’un
+  autre compte » of task 2026-12-06-520; iPhone: a bottom sheet with « Fermer » at the top left; iPad: a form sheet of 540 pt with
+  the same layout; Android phone: a modal bottom sheet with « Fermer » at the bottom right; Android tablet and desktop: a centred
+  Material dialog of 560 dp; mock-ups `compte-autre-*`). A card names each account once, cut in the middle when long:
+  « Vous êtes connecté à » B, « Les données de cet appareil viennent de » A; then « Vos plongées ne changent pas. », and, only
+  with unsent changes, a note « « Garder seulement les données de mon compte » efface {n} modifications pas encore envoyées. ».
+  No button carries an address.
+  - **« Ajouter les données de cet appareil à mon compte »** (the first choice; the former « Ajouter ces données à B »):
+    `forgetLastAccount`, then the next run joins by itself, as above; the unsent changes go to B with the join.
+  - **« Garder seulement les données de mon compte »** (destructive: red, a trash icon, its own line; on Android an outlined card
+    apart from the tonal first choice; the former « Prendre les données de B »): `takeAccount()` in the engine
+    clones B's branch into a fresh working copy first; only then, in one store transaction that checks nothing was edited
+    meanwhile, every synced file B does not hold is removed, every file B holds is written, the synced paths leave
+    `meta/pending.json` (the changes made for A are lost, as the dialog says) and `meta/sync.json` names B. Nothing is written
+    to A or to B; offline nothing changes here. The settings of B's copy then apply as they are (`takenSettings`: B's keys
+    with B's times, a key only this device changed goes back to its default and leaves `bc.settingsSetAt`, so it is not sent
+    to B). Sealed items under B's key follow the usual unlock flow when this device does not hold it. Then the snackbar
+    « Données de B en place ».
+  - **Closing** (« Fermer », Back, the scrim) leaves the choice pending: every account sheet's sync line reads « Synchronisation en
+    pause » / « Choisissez les données à garder sur cet appareil. » with « Choisir », which reopens the dialog (`choiceWaiting`,
+    `chooseAgain`; `compte-autre-choix-attente-*`); the iPad sidebar's account row says « Synchronisation en pause ». There is
+    no « Garder séparé » any more.
 
 ## The data key on a second device
 
@@ -121,8 +191,8 @@ clear.
      read the e-mail). Back and the scrim leave the request for later (not asked again by itself in this run of the app).
    - Only one paired device needs to answer: the request disappears from the others' next look, and a dialog about it closes.
 3. **New device** looks at the server every 3 s: when `keys/pairing/<id>.json` exists, it unwraps with its private key, adopts the
-   key, seals its local items with it (`adoptAndReseal`), deletes the answer and shows « Appareil jumelé »; the join summary
-   follows when due. If its request disappears without an answer it was declined; after 10 minutes it expired. Both give a clear
+   key, seals its local items with it (`adoptAndReseal`), deletes the answer and shows that the information arrived; the next
+   run joins by itself when both sides have data. If its request disappears without an answer it was declined; after 10 minutes it expired. Both give a clear
    message and « Demander de nouveau ».
 
 **How the paired device finds requests.** Without any push channel (instant push between devices is #173), it polls: every 15 s
@@ -134,8 +204,8 @@ when no other screen is open (the same « one screen at a time » rule as the ot
 « Donner accès à « <name> » ? / Code de vérification 482 913. Touchez pour répondre. » is shown, only if the notification
 permission is already granted (`lib/access-request-notify.js`). **A closed app is not woken**: that needs a push through the
 server (not built; Forgejo has no such hook for it). The request then waits (10 minutes) for the next start of the app or its
-next poll. The account sheet has no row for requests any more (task 349); while the data is locked it has « Jumeler cet
-appareil » (`accountLock.locked`), which starts the request.
+next poll. The account sheet has no row for requests any more (task 349); while the data is locked it has « Déverrouiller vos
+données » (`accountLock.locked`), which opens the encrypted-data step.
 
 **Files** (`app/src/lib/account-keys.js`, `account-pairing.js`)
 
@@ -146,8 +216,8 @@ appareil » (`accountLock.locked`), which starts the request.
   ephemeral public key. HKDF-SHA-256 (salt = the id, info `benthic-pair-ecdh-v1`), then AES-256-GCM; the authenticated data is
   `pair|e|<id>|<kid>|<expiresAt>`, so the expiry cannot be extended.
 - `keys/devices/<id>.json`: `{ format: 1, id, name, platform, lastSeenAt }`, written by a paired device after a sync run, at most
-  every 6 hours (`touchDeviceRecord`; its id is kept in `meta/device.json`, never synced). It is what the new device lists as « Vos
-  appareils jumelés » (name and last seen, devices unseen for 180 days left out) and names in « À approuver sur … ». No secret.
+  every 6 hours (`touchDeviceRecord`; its id is kept in `meta/device.json`, never synced). It is what the new device lists as its
+  authorised devices (name and last seen, devices unseen for 180 days left out) and names in « À approuver sur … ». No secret.
 - The clean-up pass of every run deletes the requests and the answers past their time.
 
 **The verification code.** (Task 349 words it as « derived from the hash of both public keys ». That cannot work as written: the
@@ -172,6 +242,17 @@ or a commit step (the new device first publishes only a hash of its key and reve
 own random value, as in ZRTP's short authentication string; one more round trip). Not done in this first version, to keep the
 flow to one approval. The approval dialog also says to approve only if the diver just asked for it, and an answer expires after
 10 minutes.
+
+*Device names (security assessment of 6 December 2026, finding M4).* The name enters the code, so it is kept to one form:
+`cleanDeviceName` (NFC, no control, format, line or paragraph separator characters, i.e. Unicode Cc, Cf, Zl, Zp, trimmed, 60
+characters at most) is applied by the new device, and a paired device refuses a request whose name is not already in that form
+(`PAIRING_REQUEST_INVALID`; a device on an older version that wrote such a name asks again). This removes the invisible variations
+of a name as a grinding space; it does not close the grinding over key pairs described above. The same finding notes a second
+gap of the one-way code: nothing authenticates the answer to the new device, so whoever writes the repository can wrap a key of
+its own to the new device's public key, which would then adopt it. Both are closed only by a code that also covers the paired
+device's key and a nonce from each side (the commit step above, the answer's `epk` being the key the code covered); that changes
+the screens (the new device's code appears only once a paired device has answered, and the notification cannot carry it), so it
+waits for a design decision.
 
 **At sign-in** (tasks 348 and 350). Right after the logbook download, `probeSignInKeys` reads the account's keys (it clones the
 working copy of the `benthic` branch; nothing of the data is received or joined). When `keys/account.json` exists and this device
@@ -204,11 +285,49 @@ strongly at the first sync, not forced.
 - `secret-box.js` gets a keyring: `open` picks the key by `block.kid`, `seal` always uses the account key, and no key is
   ever created when `keys/account.json` exists and the key is missing (`MISSING_DATA_KEY`). A joining device that has its
   own key keeps it in the keyring, opens its items and re-seals them with the account key before upload. Until the key
-  arrives, sensitive items are neither uploaded nor overwritten and show as locked (« Verrouillé : jumelez cet appareil »);
+  arrives, sensitive items are neither uploaded nor overwritten and show as locked;
   the rest syncs. A destructive « Repartir sans les données chiffrées » for the case where every device and the recovery key
   are lost.
 - Bug fixed on the way: Android must never replace an unreadable data key silently (exclude `data-key.bin` from backups
   or treat an unreadable key as missing).
+
+#### The keys of several accounts on one device (task 2026-12-06-520, follow-up)
+
+- The secure storage holds a keyring, not one key: the base64 of `{ v: 2, device, keys: { [kid]: base64 }, tied: { [kid]:
+  accountId } }` (`accountId`: the repository key of the account). `persistAccountKey` adds the key and makes it the
+  device key; the keys of other accounts stay, so taking account B's key never removes account A's, and back on A its key is
+  found. A lone key tied to no account is still written as the 32 bytes older versions read. The native `dataKeyWrite`
+  accepts up to 16 384 characters for this.
+- Older devices: the single key reads as the device key; the first run after the update records it as the key of the account
+  in `meta/sync.json` (the account it last synced with) before anything else.
+- `readKeyState` records the account key of the signed-in account as tied to it. `createAccountKey` (an account without a
+  key) uses the device key only when it is tied to no other account; otherwise a new key is made for this account, so that
+  nothing sealed for another account opens with its key. Local items sealed under the other account's key are sealed again
+  with the new key (`resealHeld`) only when the diver chose « Ajouter les données de cet appareil à mon compte ».
+- `setAccountKid` with another account's key drops the adopted key that sealed for the previous account.
+
+#### A new recovery key (task 2026-12-06-521, to-do #322)
+
+« Gérer le compte » has a « Clé de secours » section between « Vos données » and « Supprimer le compte » (mock-ups
+`compte-android-cle`, `compte-ios-cle`, `android-tablette-compte-cle-paysage`, `tablette-compte-cle`, `bureau-compte-cle`).
+
+- The row shows only on a device that holds the account key (`heldAccountKey()`), and not while the encrypted data are
+  locked (`accountSync.keyMissing`). It reads « Créer une nouvelle clé de secours » / « Si vous avez perdu l’ancienne » when
+  the working copy holds `keys/recovery.json`, else « Créer une clé de secours » / « Pour ouvrir vos informations chiffrées
+  sans autre appareil. ».
+- With a key on the account, a confirmation first (`RecoveryKeyRenewDialog`; mock-ups `*-cle-confirmer*`): « Créer une
+  nouvelle clé de secours ? », « Annuler » / « Créer la clé ». Without one, the key is made at once.
+- `renewRecoveryKey` (`app/src/lib/recovery-key-renew.js`): fetch the keys (offline: nothing is made), make the key, commit
+  `keys/recovery.json` and push it with `keysOnly` (nothing of the diver's data is read or sent). The key is shown
+  (`RecoveryKeyShow`, once) only when the push succeeded. The old key stops working at that moment: the file it unwrapped is
+  replaced.
+- A push that reports an error: the server is asked first (`keyFileOnServer`: pull, no commit left to push, the file is the
+  new one). When it holds the new file, the push did arrive: the key is shown as above. Otherwise the previous file is committed back (or the new one deleted when there was none), so whatever a later
+  push sends ends on the file the server had; nothing is shown and a snackbar says the key was not made. The first-time offer
+  (`RecoveryKeyOffer`) goes through the same path, so a key nobody saw never reaches the server.
+- Limit: git history keeps the old `keys/recovery.json`. Benthic only ever reads the current file, but someone holding the
+  old key and a copy of the repository could still unwrap the account key from history. Only a new account key (the
+  start-over) removes that.
 
 ### Items nobody can open any more (« orphaned »)
 
@@ -251,6 +370,20 @@ the name calls `saveDiverName()` (`lib/diver-name.svelte.js`, rules in `lib/dive
   writes `fullName`); only the app stops writing it with an account.
 - The name is not sealed any more with an account: it shows while the data key is missing (Profil, Informations) and the texts
   no longer say it is encrypted.
+
+## Trips (6 December 2026, task 2026-12-06-523)
+
+A Subsurface trip has no stable id (the core numbers trips again at every load) and no field for anything but its place and notes. Benthic keeps the rest of a trip (cover, region, country, type, centre, accommodation, arrival and departure, time zone, wildlife, favourite dive, rating, companions, certifications earned, rented gear, documents, local emergency numbers) in one file per trip, `trips/<id>.json`, on the `benthic` branch. `<id>` is a Benthic short id; `dives` lists the Benthic ids of the trip's dives. The logbook is never changed: **the Subsurface trip of a file is the one that holds its dives** (`assignFiles` in `app/src/lib/trips.js`).
+
+Rules, all in `lib/trips.js` (pure) and applied by `lib/trip-store.js` `reconcile`:
+
+- **Follow.** The file's `dives` becomes the list of its trip, so dives added to or removed from the trip (in Benthic or in Subsurface desktop) are followed at the next pass. A follow keeps `updatedAt`: two devices write the same bytes.
+- **Split.** Two trips hold dives of one file: the file follows the part with the most of its listed dives; a tie goes to the older part. The other part has no file (its fields start empty).
+- **Merge.** One trip holds the dives of several files: the file whose listed dives start first keeps (then `createdAt`, then id). Wildlife, companions and documents are combined into it; its cover stays (the other's only when it has none); the other files go and their own photos (`media/trip-<id>.json`) are moved into the keeper's. Documents keep their `sealId`, so they still open.
+- **Clean-up.** A file whose dives are in no trip any more (the trip was ungrouped, or its dives deleted) is removed with its documents and photo references, as the equipment file of a deleted dive.
+- **When.** The pass runs on the device's store only when the logbook on screen is the account's, read in full with every Benthic id (`trips.svelte.js` `canReconcile`), 12 s after the trips change (longer than an Undo offer, so an undone merge finds its files), 3 s after a load or a sync; never while the account data is read only. The screens match a trip to its file at once without writing.
+- **Documents** use the store, the 10 MB limit and the sync of « Brevets et documents » (sealed `documents/<hash>.json`); the document clean-up of the sync (`dropUnreferencedDocuments`) counts the trips' documents as referenced. **Photos** are dive media of the id `trip:<id>` (Benthic+ only, like the dive photos).
+- **Export.** The `.benthic` export holds `benthic/trips/<id>.json` with each document opened as `benthic/trips/documents/<id>-<n>.<ext>`; the import seals them again. The `.ssrf` export is unchanged.
 
 ## Dive ids (23 November 2026)
 
@@ -300,11 +433,13 @@ sensitive, so it is not sealed):
   "updatedAt": "2026-11-30T09:15:40.002Z" }
 ```
 
-`app.<name>` is a key of `AppSettings` (`bc.appSettings`) or `app.textSize`; `core.<name>` a key of the core's preferences
+`app.<name>` is a key of `AppSettings` (`bc.appSettings`), `app.textSize` or `app.logbookName`; `core.<name>` a key of the core's preferences
 (`bc.corePrefs`, `setPrefs`). A key is in `setAt` only once the diver changed it on some device: defaults are never written. A key
 in `setAt` without a value was set back to its default (a core preference « forgotten », as `resetCorePrefs` and choosing Métrique
 do for the five units): the other devices forget it too. `updatedAt` is the latest `setAt`, so the same content is the same bytes
 on every device. Keys a newer version adds are kept by the merge and ignored by an older app.
+
+**The logbook's name** (`app.logbookName`, device copy `bc.logbookName`) follows the account like the text size: a rename on one device shows on the others at their next sync, without a restart (`lib/settings.svelte.js`: the reactive `logbookName`, `getLogbookName`, `setLogbookName`; every reader goes through them, none reads `bc.logbookName` directly). A device that already held a name before this is migrated once with `MIGRATED_AT`, so the second device never overwrites the first. A local logbook without an account keeps its name on the device (the copy is never sent). The desktop's several logbooks keep their own file names in the main process (`lib/desktop-logbooks.svelte.js`); this key is the account logbook's label only.
 
 The device keeps its copy where it was (`lib/device-store.js`), read at once at start and used offline, plus `bc.settingsSetAt`
 (the time of each change, ISO with milliseconds). `lib/settings.svelte.js` dates each change in its setters (`setAppSetting`,
@@ -433,7 +568,7 @@ the old (`ownLegacyDeviceId`).
 Built on 23 November 2026 as components driven only by props and callbacks. They import neither the engine nor the key
 modules, and nothing in the app reaches them yet: the wiring step opens them. Every screen is Benthic+ only. All are basic
 dialogs (`Md3Dialog.svelte`: Material 3 on Android, the system's corners on iOS) with no ✕, except the two camera screens.
-Texts are under `accountSync.*` in `fr.json` and `en.json`. The pure rules (recovery key groups, countdown, join answers)
+Texts are under `accountSync.*` in `fr.json` and `en.json`. The pure rules (recovery key groups, countdown, the lines of « Équipement réuni »)
 are in `app/src/lib/account-sync-screens.js`, tested by `tests/app/account-sync-screens.test.mjs`.
 
 | Component (`app/src/components/`) | Item | Props | Callbacks |
@@ -447,7 +582,7 @@ are in `app/src/lib/account-sync-screens.js`, tested by `tests/app/account-sync-
 | `RecoveryKeyOffer` | 9 | `busy` | `oncreate`, `onlater` |
 | `RecoveryKeyShow` | 10 | `recoveryKey` (the 26 characters, any grouping) | `oncopy(text)` (the key in groups of four), `ondone`; Back and the scrim do nothing: the key is never shown again |
 | `EncryptedDataStep`, page `key` | 3 (task 467; was the `RecoveryKeyEnter` dialog) | `keyError` (`''` or `'wrong'`, after a refusal), `busy` | `onkey(key)` (26 upper-case characters, separators removed), `onkeyback` (« Retour », the step's first page) |
-| `JoinSummaryDialog` | 11 | `recognised`, `added`, `matches` (`[{ id, thisDevice, account }]`), `defaultChoice` (`'same'`), `busy` | `onjoin([{ id, same }])`, `oncancel` |
+| `JoinedDialog` | 11 (task 534; the summary `JoinSummaryDialog` is gone) | `lines` (`joinedReport`) | `onclose` (« OK ») |
 | `LockedDataCard` | 5 (task 467) | none | `onpair` (« Les ouvrir sur cet iPhone »; default: the action in `locked-data.svelte.js`) |
 | `StartOverDialog` | 6 | `busy` | `onstartover`, `oncancel` |
 
@@ -461,23 +596,22 @@ Not components:
   `locked` turns on the item 5 look (reworded by task 467): the subtitles of « Fiche d’urgence », « Brevets et documents » and
   « Informations » read a lock and « Chiffré » (`LockedLine`; phone page and the wide left pane), the amber `LockedDataCard` comes
   first on the phone page and replaces the Informations pane and the Brevets pane on a wide screen, and the Brevets « + » and the Informations
-  pencil are hidden. `locked` also shows the account sheet's row « Ouvrir vos informations chiffrées » (lock icon, « À approuver sur un autre de vos appareils » in the pending colour; Android, iPhone and desktop sheets), which calls `onpair` (the encrypted-data step).
+  pencil are hidden. `locked` also shows the account sheet's row « Ouvrir vos informations chiffrées » (lock icon, « À approuver sur un autre de vos appareils » in the pending colour, task 534; Android, iPhone and desktop sheets), which calls `onpair` (the encrypted-data step).
 
 ### Wiring (done on 23 November 2026)
 
 `components/AccountSyncHost.svelte`, mounted once in `App.svelte` (`isRelease` only), picks the screen due from the sync state, one at a
-time and in this order: another account (`AccountDifferentDialog`, new, « Garder séparé » / « Utiliser ce compte » = `forgetLastAccount`),
-the missing key (nothing: the encrypted-data step opens only at the first launch and from the locked card or Compte), the join (`JoinSummaryDialog`, only when the key is held: a device that
-must be paired first is paired first; it opens by itself **once per device and account**, decided on 1 December 2026: the device store's
-`bc.joinAsked` lists the e-mails of the accounts it was shown for, so « Annuler » survives restarts and syncs; while the join waits, the sync
-line of every account sheet (phone, tablet, iPad popover, desktop; `SyncStatus` with `detail`) reads « En attente : jumeler cet appareil »
-and a touch closes the sheet and opens the join again (`joinWaiting`, `openJoin`); the iPad sidebar's account row shows the same words;
-after a successful join, « Appareil jumelé »), the recovery key offer (`RecoveryKeyOffer`, at the first successful sync, asked again after a week
+time and in this order: another account (`AccountOtherDataDialog`, tasks 2026-12-06-520 and 2026-12-10-569: « Garder seulement les données de mon compte » =
+`takeAccountData`, « Ajouter les données de cet appareil à mon compte » = `forgetLastAccount`, « Fermer » leaves « Synchronisation en pause » on the account sheets),
+the missing key (nothing: the encrypted-data step opens only at the first launch and from the locked card or Compte),
+« Équipement réuni » after the sync joined by itself (`JoinedDialog`, from `accountSync.joined`, before any other question; task
+2026-12-07-534 removed the summary, `bc.joinAsked`, `joinWaiting`, `openJoin` and the « En attente » line of the account sheets
+and the iPad sidebar), the recovery key offer (`RecoveryKeyOffer`, at the first successful sync, asked again after a week
 when postponed). It also sets the flags of `locked-data.svelte.js` (`locked` from `accountSync.keyMissing`), looks for access requests (`watchRequests`, only when the device holds the key, is
 signed in and is not pull-only) and writes the device's record (`touchDevice`) and shows the « modifié sur deux appareils » notice from `accountSync.conflicts`.
 `lib/account-sync-flows.svelte.js` is what each button does: the pairing codes and files, adopting the key (`adoptAccountKey`, then
 `resealFiles` into the store as pending writes, then `persistAccountKey`, in that order, so that nothing is lost if the app stops between),
-the recovery key, the start-over, the join. Dialogs own no route: nothing here touches the router.
+the recovery key, the start-over, « Équipement réuni ». Dialogs own no route: nothing here touches the router.
 
 The engine (`lib/account-sync.js`) handles the keys of the working copy: at the first push to a branch without `keys/account.json` it writes
 the kid of the device's own key (a new key only when the device never had one; a key the device had and lost is never replaced); on each
@@ -497,8 +631,8 @@ against them: the texts the task does not give (the help lines under the QR code
 errors, the scanner hints, the account sheet row's second line), the buttons of the pairing dialogs, and the segmented
 button's default. Questions the mock-ups do not answer:
 
-- Join summary: should « Même pièce » or « Deux pièces » be preselected for an ambiguous match? Built with « Même pièce » (the
-  matcher's best guess; `defaultChoice` changes it). A wrong merge loses a distinction, a wrong split only duplicates.
+- Join summary: should « Même pièce » or « Deux pièces » be preselected for an ambiguous match? Answered on 7 December 2026
+  (task 534): there is no summary any more, and an ambiguous match stays two pieces (a wrong split only duplicates).
 - A pairing code that expired: built as « Le code a expiré » with « Nouveau code »; the key rotation (new K, new file) is the engine's.
 - Wrong recovery key, and a code the new device cannot read or that expired: built as a line under the field for the key;
   for pairing, no screen yet (a snackbar would do).

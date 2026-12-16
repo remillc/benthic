@@ -1,6 +1,7 @@
 // @ts-check
 // The buttons of an iPhone action sheet that confirms a destructive action (task 2026-11-19-289).
 import { t } from './i18n.js';
+import { escapeHtml, trustedHtml } from './html.js';
 
 /**
  * iPhone: the confirmation of a destructive action as an action sheet (task 2026-11-19-289, ios-reglages2-bouteille-supprimer):
@@ -18,9 +19,6 @@ export function actionSheetButtons({ text, action, onConfirm, cancel }) {
   ];
 }
 
-/** Framework7 reads a button's text as HTML: the name of a piece is escaped. @param {string} s */
-const escapeHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
-
 /**
  * iPhone: « Retirer le Shearwater Perdix 2 ? » as an action sheet (task 2026-11-19-308, ios-profil-piece-retirer): the explanation in
  * grey, one button for each reason, one without a reason, then « Annuler » apart.
@@ -30,7 +28,8 @@ const escapeHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt
 export function retireSheetButtons({ title, text, reasons, none, onPick, cancel }) {
   return [
     [
-      { text: `<span class="bc-retire-sheet--title">${escapeHtml(title)}</span><br>${escapeHtml(text)}`, label: true },
+      // Framework7 reads a button's text as HTML: the title line is the app's markup, the name of a piece is escaped.
+      { text: trustedHtml(`<span class="bc-retire-sheet--title">${escapeHtml(title)}</span><br>${escapeHtml(text)}`), label: true },
       ...reasons.map((r) => ({ text: r.label, onClick: () => onPick(r.reason) })),
       { text: none, onClick: () => onPick(undefined) },
     ],

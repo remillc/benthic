@@ -8,7 +8,7 @@
   import DesktopPlanPill from './DesktopPlanPill.svelte';
   import Icon from './Icon.svelte';
   import { access } from '../lib/desktop-access.svelte.js';
-  import { manageUrl, planFeatures } from '../lib/desktop-plan.js';
+  import { manageUrl, oneTimeKey, planFeatures } from '../lib/desktop-plan.js';
   import { desktopMac } from '../lib/layout.svelte.js';
   import { formatDateChoice } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
@@ -22,11 +22,11 @@
   const manage = $derived(manageUrl({ store: access.store, mac: desktopMac }));
 </script>
 
-<Md3Dialog class={desktopMac ? 'bc-desktop-plan-sheet bc-desktop-plan-sheet--mac' : 'bc-desktop-plan-sheet'} title={t('desktopPlan.sheet.title')} oncancel={onclose}>
+<Md3Dialog class="bc-desktop-plan-sheet" title={t('desktopPlan.sheet.title')} oncancel={onclose}>
   {#snippet children()}
     <div class="bc-desktop-plan-sheet--kind">
       <DesktopPlanPill {plan} />
-      <span>{t(plan === 'bureau' ? 'desktopPlan.plan.oneTime' : 'desktopPlan.plan.annual')}</span>
+      <span>{t(plan === 'bureau' ? oneTimeKey(access.bureauStore) : 'desktopPlan.plan.annual')}</span>
     </div>
     <ul class="bc-desktop-plan-sheet--list">
       {#each features as key (key)}
@@ -55,12 +55,6 @@
       align-items: flex-start;
       padding-top: 140px;
       box-sizing: border-box;
-    }
-
-    /* On macOS the mock-ups measure the 140 dp from under the menu bar, over the window's 36 dp title bar: 104 dp
-       below the top of the app (bureau-forfait-macos*.dc.html). */
-    :global(.bc-desktop-plan-sheet--mac.bc-md3-dialog) {
-      padding-top: 104px;
     }
 
     :global(.bc-desktop-plan-sheet) :global(.bc-md3-dialog--surface) {

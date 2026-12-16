@@ -1,12 +1,15 @@
 <script>
   // @ts-check
   import Icon from './Icon.svelte';
+  import PasswordToggle from './PasswordToggle.svelte';
+  import { revealedType } from '../lib/password-reveal.js';
   // Text field (spec, section 4, "Text fields"): the MD3 filled variant.
   // Surface-container-highest background (--bc-surface-2), 4 dp top corners,
   // a 1 dp bottom indicator, 2 dp in the primary colour on focus. The label is
   // inside the field: full size when the field is empty and not focused (no
   // placeholder), small above the value on focus or once there is a value.
-  // Helper text under the field; an optional plain icon button at the end.
+  // Helper text under the field; an optional plain icon button at the end. A password field ends with its
+  // show/hide button (to-do 356), kept beside the error icon.
   // In error (invalid): the label and a 2 dp indicator in --bc-alarm, an error
   // icon at the end instead of the button, the helper text in --bc-alarm.
   // Disabled: the whole field at 38 % (MD3).
@@ -32,10 +35,12 @@
    *   compact?: boolean,
    *   onkeydown?: (e: KeyboardEvent) => void,
    *   combobox?: { listId: string, expanded: boolean, activeId: string }|null,
+   *   placeholder?: string,
    * }}
    * keepTrailing: the trailing content stays beside the error icon.
    * compact: the box is as wide as a typed date, not the form (the helper text keeps the full width).
    * combobox: the field drives a list of suggestions (components/SuggestField.svelte): its ARIA combobox attributes.
+   * placeholder: a hint inside the empty field; the label then stays small above it (the trip's « Site Web ou contact »).
    * warning: the helper text is a warning (alarm colour and a triangle) and the field is not in error.
    */
   let {
@@ -56,13 +61,16 @@
     compact = false,
     onkeydown,
     combobox = null,
+    placeholder = '',
   } = $props();
 
   let focused = $state(false);
   /** @type {HTMLInputElement|HTMLTextAreaElement|undefined} */
   let input = $state();
   const id = `bc-field-${Math.random().toString(36).slice(2, 9)}`;
-  const floated = $derived(focused || !!value);
+  const floated = $derived(focused || !!value || !!placeholder);
+  /** A password field's show/hide button (to-do 356). */
+  let shown = $state(false);
 </script>
 
 <div class="bc-text-field bc-text-field--field" class:bc-text-field--focused={focused} class:bc-text-field--invalid={invalid} class:bc-text-field--floated={floated} class:bc-text-field--multiline={multiline} class:bc-text-field--compact={compact} class:disabled>
@@ -77,10 +85,11 @@
         <input
           {id}
           bind:this={input}
-          {type}
+          type={revealedType(type, shown)}
           {inputmode}
           {autocomplete}
           {disabled}
+          placeholder={placeholder || undefined}
           bind:value
           {onchange}
           {oninput}
@@ -101,6 +110,8 @@
     {/if}
     {#if trailing && (keepTrailing || !(invalid && !multiline))}
       <div class="bc-text-field--trailing">{@render trailing()}</div>
+    {:else if type === 'password' && !multiline}
+      <div class="bc-text-field--trailing"><PasswordToggle bind:shown {value} input={/** @type {HTMLInputElement|undefined} */ (input)} controls={id} {disabled} /></div>
     {/if}
   </div>
   {#if supporting}
@@ -216,6 +227,11 @@
       font-size: 16px;
       line-height: 24px;
       font-variant-numeric: tabular-nums;
+    }
+
+    input::placeholder {
+      color: var(--bc-field-placeholder);
+      opacity: 1;
     }
 
     textarea {

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The Developer ID build: every helper (Electron's helper apps and benthic-host, the core's process), same hardened
+     runtime as the main app (entitlements.mac.plist). benthic-host opens the USB dive computers. -->
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+  <key>com.apple.security.cs.disable-library-validation</key>
+  <true/>
+  <key>com.apple.security.device.bluetooth</key>
+  <true/>
+  <key>com.apple.security.device.usb</key>
+  <true/>
+</dict>
+</plist>

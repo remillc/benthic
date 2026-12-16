@@ -80,7 +80,8 @@ test('the fresh session of a purchase that made the logbook is handed to the scr
   const session = /** @type {any} */ ({ sessionToken: 'fresh', user: { email: 'a@b.c' }, repository: { url: 'u', branch: 'main' }, git: { username: 'g', token: 't' } });
   assert.deepEqual(await purchaseSubscription({ store: fakeStore(), api: fakeApi({ session }), sessionToken: 's' }), { status: 'purchased', endsOn: '2027-12-04', session });
   assert.deepEqual(await restorePurchases({ store: fakeStore(), api: fakeApi({ session }), sessionToken: 's' }), { status: 'purchased', endsOn: '2027-12-04', session });
-  const screen = readFileSync(new URL('../../app/src/components/FirstLaunchBenthicPlus.svelte', import.meta.url), 'utf8');
+  // The screens' handling of a store's answer is lib/benthic-plus-purchase.js (the offer and « S’abonner » of the account sheet).
+  const screen = readFileSync(new URL('../../app/src/lib/benthic-plus-purchase.js', import.meta.url), 'utf8');
   assert.ok(screen.includes('const session = answer.session ?? offerSessionOf();'), 'the screen keeps the fresh session first');
 });
 

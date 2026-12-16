@@ -115,6 +115,12 @@ test('every first-launch form is a grouped inset list on an iPhone: rows, 12 pt 
   assert.match(rows, /min-height: 48px/);
   assert.match(rows, /color: var\(--bc-release-ios-help\)/);
   assert.match(rows, /width: 148px/);
+  // A field alone (the Benthic account's e-mail, a logbook's name): the label is the header above the card, so the
+  // typed text starts at the row's left edge instead of after a 148 pt label (TestFlight 0.7.0, 10 December 2026).
+  const lone = field.slice(field.indexOf(':global(.bc-release-field--ios:not(.bc-release-field--ios:not(.bc-release-field--noted) + .bc-release-field--ios):is(.bc-release-field--noted, :not(:has(+ .bc-release-field--ios))))'));
+  assert.ok(lone.length < field.length, 'the lone-field rule exists');
+  assert.match(lone, /position: absolute;\s+top: -24px;/);
+  assert.match(lone, /font-size: 13px;/);
   const theme = src('theme.css');
   assert.match(theme, /--bc-release-ios-help: #6C6C70;/);
   assert.match(theme, /--bc-release-ios-help: #98989D;/, 'dark value');

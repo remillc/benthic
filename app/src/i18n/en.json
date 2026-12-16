@@ -1,4 +1,169 @@
 {
+  "trips": {
+    "entry": "Trips",
+    "line": {
+      "one": "{n} trip · latest: {place}",
+      "other": "{n} trips · latest: {place}"
+    },
+    "none": "No trips",
+    "title": "Trips",
+    "count": {
+      "one": "{n} trip",
+      "other": "{n} trips"
+    },
+    "countries": {
+      "one": "{n} country",
+      "other": "{n} countries"
+    },
+    "dives": {
+      "one": "{n} dive",
+      "other": "{n} dives"
+    },
+    "empty": "No trips yet.",
+    "dates": "{range}",
+    "oneDay": "{date}",
+    "rangeJoin": "",
+    "kinds": {
+      "cruise": "Cruise",
+      "centre": "Dive centre stay",
+      "shore": "Shore diving",
+      "expedition": "Expedition"
+    },
+    "figureDives": {
+      "one": "dive",
+      "other": "dives"
+    },
+    "underWater": "under water",
+    "deepest": "deepest",
+    "sites": "Sites",
+    "sitesCount": {
+      "one": "{n} site",
+      "other": "{n} sites"
+    },
+    "mapLabel": "Map of the trip’s sites, linked in dive order",
+    "photos": "Photos",
+    "photo": "Trip photo",
+    "morePhotos": {
+      "one": "{n} more photo",
+      "other": "{n} more photos"
+    },
+    "memories": "Memories",
+    "wildlife": "Wildlife seen",
+    "favorite": "Favourite dive",
+    "rating": "Rating",
+    "ratingLabel": {
+      "one": "{n} star out of 5",
+      "other": "{n} stars out of 5"
+    },
+    "wouldReturn": "I would go back",
+    "companions": "Travel companions",
+    "organisation": "Organisation",
+    "centre": "Dive centre",
+    "accommodation": "Accommodation",
+    "stay": "Arrival and departure",
+    "timeZone": "Time zone",
+    "onSite": "On site",
+    "certs": "Certifications earned",
+    "rented": "Rented gear",
+    "documents": "Documents",
+    "document": "Document {name}",
+    "safety": "Local safety",
+    "emergencyNumber": "Emergency number",
+    "chamber": "Hyperbaric chamber",
+    "insuranceLine": "Insurance emergency line",
+    "safetyNote": "During the trip, these numbers are added to the emergency card.",
+    "notes": "Notes",
+    "divesTitle": "Dives",
+    "seeAll": "See the {n} dives",
+    "diveLine": "No. {n} · {when}",
+    "changeCover": "Change cover photo",
+    "share": "Share trip",
+    "moreOptions": "More options: add dives, change cover photo, share, merge with another trip, undo the trip",
+    "moreOptionsIos": "More options: change cover photo, add dives, share, merge, undo",
+    "coverLabel": "Cover photo, {place}",
+    "chooseCover": "Cover photo",
+    "fromDevice": "From this device",
+    "noCover": "No cover photo",
+    "edit": {
+      "title": "Edit trip",
+      "save": "Save",
+      "ok": "OK",
+      "cancel": "Cancel",
+      "close": "Close",
+      "place": "Place",
+      "region": "Region",
+      "country": "Country",
+      "countrySearch": "Search for a country",
+      "countryUnknown": "Choose a country from the list.",
+      "tripPhotos": "Trip photos",
+      "tripPhotosHelper": "The photos of the trip’s dives show too.",
+      "addPhotos": "Add photos",
+      "kind": "Trip type",
+      "kindIos": "Type",
+      "centre": "Dive centre or boat",
+      "centreIos": "Centre or boat",
+      "contact": "Website or contact",
+      "contactIos": "Contact",
+      "contactHint": "Website, email or phone",
+      "contactHintIos": "Website, email, phone",
+      "accommodation": "Accommodation",
+      "arrives": "Arrival",
+      "leaves": "Departure",
+      "timeZone": "Time zone",
+      "timeZoneSearch": "Search for a city",
+      "timeZoneHelper": "Benthic points out dives whose time looks shifted.",
+      "add": "Add",
+      "addWildlife": "Add a species",
+      "addCompanion": "Add a companion",
+      "remove": "Remove {name}",
+      "none": "None",
+      "noCert": "None",
+      "emergencyNumber": "Local emergency number",
+      "emergencyNumberIos": "Emergency number",
+      "insuranceIos": "Insurance",
+      "addDocument": "Add a document",
+      "documentName": "Document name",
+      "saved": "Trip saved",
+      "saveFailed": "The trip could not be saved.",
+      "tooLarge": "This file is over 10 MB.",
+      "fileFailed": "This file could not be read.",
+      "leaveTitle": "Leave without saving?",
+      "leaveText": "Your changes will be lost.",
+      "leave": "Leave",
+      "order": "Departure comes after arrival.",
+      "create": "Create",
+      "required": "Required.",
+      "requiredIos": "The place is required.",
+      "dates": "Dates",
+      "datesHelper": "Dives between these dates join the trip by themselves, except those already in a trip.",
+      "later": "Memories, documents and on-site safety are filled in later on the trip’s page.",
+      "created": "Trip created"
+    },
+    "shift": {
+      "offer": "The dive times look like home time: {shift} on site.",
+      "earlier": "{h} earlier",
+      "later": "{h} later",
+      "action": "Shift date and time",
+      "dismiss": "Ignore",
+      "done": "Dive times shifted",
+      "failed": "The times could not be shifted."
+    },
+    "emergencyHeading": "Trip · {place}",
+    "zoneCity": "{city} time",
+    "newTrip": "New trip",
+    "noDives": "No dives",
+    "addCover": "Add a cover photo",
+    "notGiven": "Not set",
+    "emptyTitle": "No dives yet",
+    "emptyDated": "Dives from {range} join this trip by themselves, except those already in a trip.",
+    "emptyUndated": "Add the trip’s dates so that its dives join it by themselves.",
+    "delete": "Delete trip",
+    "deleteTitle": "Delete this trip?",
+    "deleteText": "Its documents and photos are deleted too.",
+    "deleteConfirm": "Delete",
+    "deleted": "Trip deleted",
+    "moreOptionsEmpty": "More options: add dives, change cover photo, delete trip"
+  },
   "docs": {
     "card": {
       "list": "Certification cards",
@@ -273,6 +438,7 @@
       "one": "{n} dive",
       "other": "{n} dives"
     },
+    "selectAll": "Select all",
     "selected": {
       "one": "{n} selected",
       "other": "{n} selected"
@@ -345,10 +511,11 @@
     "emptyDivelogs": "Download from divelogs.de",
     "emptyOthers": "Other ways to add dives",
     "emptyImport": "Import a file",
-    "emptyImportNote": ".ssrf, .xml and other logbooks",
+    "emptyImportNote": ".benthic, .ssrf, .xml and other logbooks",
     "emptyDivelogsNote": "With your divelogs.de username",
     "emptyManual": "Log a dive by hand",
     "emptyManualNote": "Date, depth and time are enough",
+    "emptyScanNote": "A dive shared by a buddy",
     "noFilterResults": "No dive matches the filter.",
     "imported": {
       "one": "{n} dive imported",
@@ -356,7 +523,7 @@
     },
     "importedFrom": {"one": "{n} dive imported from “{name}”", "other": "{n} dives imported from “{name}”"},
     "importTitle": "Import a file",
-    "importNothingNew": "Every dive of this file is already in the logbook. No dive was changed.",
+    "importNothingNew": "No new dives: every dive of this file is already in the logbook.",
     "importNoDives": "This file holds no dive. No dive was changed.",
     "importFailed": "This file could not be read. Files from Subsurface (.ssrf, .xml), divelogs.de, Garmin watches (.fit) and other logbooks are accepted. No dive was changed.",
     "importing": "Importing the file",
@@ -386,7 +553,16 @@
     "emptyLocal": "On this phone · no dives",
     "emptyLocalTablet": "On this tablet · no dives",
     "emptyLocalDesktop": "On this computer · no dives",
-    "emptyServer": "Connected to the Benthic server, no dives"
+    "emptyServer": "Connected to the Benthic server, no dives",
+    "place": {
+      "label": "{name} · {place}",
+      "git": "git repository",
+      "file": "file",
+      "webdav": "WebDAV server",
+      "plus": "Benthic+",
+      "computer": "on this computer",
+      "phone": "on this phone"
+    }
   },
   "sync": {
     "failure": {
@@ -423,6 +599,17 @@
         "rowManualServer": "The Benthic server is not answering",
         "titleServer": "The Benthic server is not answering",
         "introServer": "The network works, but the Benthic server is not answering. It may be under maintenance."
+      },
+      "session": {
+        "row": "Can’t sync: sign in again",
+        "title": "Sign in to your account again",
+        "intro": "The Benthic server no longer accepts this device’s connection.",
+        "stays": {
+          "one": "Your change stays on this device and is sent once you sign in.",
+          "other": "Your {n} changes stay on this device and are sent once you sign in."
+        },
+        "staysNone": "Your dives stay on this device.",
+        "action": "Sign in again"
       },
       "repository": {
         "row": "Can’t sync: git repository refused",
@@ -739,6 +926,7 @@
   },
   "profile": {
     "hint": "Touch the profile to read the values",
+    "hintHover": "Hover over the profile to read the values",
     "entry": "Entry",
     "exit": "Exit",
     "mean": "avg. {depth}",
@@ -964,10 +1152,6 @@
       "minutes": "Degrees, minutes",
       "seconds": "Degrees, minutes, seconds"
     },
-    "invalidDives": {
-      "label": "Show invalid dives",
-      "text": "For example pool dives marked invalid"
-    },
     "extraConditions": {
       "label": "Visibility, current, surface waves, surge and chill",
       "text": "Adds these five conditions to the Information tab"
@@ -1172,6 +1356,9 @@
     },
     "advanced": {
       "resetText": "Goes back to the default values for every setting of this device",
+      "iosNote": "Goes back to the default values for every setting of this device. Planning parameters and trip grouping are not changed.",
+      "privacy": "Privacy",
+      "deviceSettings": "Settings on this device",
       "reset": "Reset all settings",
       "resetTitle": "Reset all settings?",
       "resetConfirm": "The settings of this device go back to their default values: units, display, logbook. Your dives, sites, account and list of cylinders do not change, nor do the planner settings and trip grouping.",
@@ -1494,8 +1681,7 @@
       "rowShort": "{number} · {site}"
     },
     "change": {
-      "site": "Site: {to}, previously “{from}”",
-      "siteSet": "Site: {to}",
+      "site": "Site chosen, previously “{from}”",
       "siteRemoved": "Site removed, previously “{from}”",
       "buddyAdded": "Buddy added: {to}",
       "buddyRemoved": "Buddy removed: {from}",
@@ -1657,7 +1843,6 @@
       "plusDives": {"one": "Benthic+ · {n} dive", "other": "Benthic+ · {n} dives"},
       "gitTitle": "Personal git repository",
       "gitLine": {"one":"{repository} · {n} dive","other":"{repository} · {n} dives"},
-      "changeRepository": "Change repository",
       "backupTextGit": "Following your git repository’s history",
       "upgradeTitle": "Upgrade to Benthic+",
       "upgradeText": "Your diver profile, equipment and sync with your phone",
@@ -1690,6 +1875,15 @@
       "storeNote": "Google Play manages your subscription: payment method, receipts and automatic renewal.",
       "storeNoteDesktop": "Google Play manages your subscription, on the phone used to buy it: payment method, receipts and automatic renewal.",
       "storeNoteApple": "The App Store manages your subscription: payment method, receipts and automatic renewal, in Settings › your name › Subscriptions.",
+      "grant": {
+        "beta": "Beta tester access",
+        "partner": "Partner access",
+        "customer": "Customer access",
+        "gesture": "Complimentary access",
+        "other": "Granted access"
+      },
+      "grantUntil": "Until {date}",
+      "grantNote": "Granted by Benthic. Nothing to pay.",
       "space": "Space",
       "photosVideos": "Photos and videos",
       "sizeMb": "{value} MB",
@@ -1699,16 +1893,22 @@
       "spaceUsed": "Space used, {n} %",
       "spaceNote": "The logbook itself does not count toward this space.",
       "data": "Your data",
-      "export": "Download my data",
+      "export": "Export my data",
       "exportText": "Logbook, equipment, certifications, in an open format",
-      "exportUnavailable": "Downloading your data is not available yet.",
+      "exportUnavailable": "Exporting your data is not available yet.",
       "signOut": "Sign out",
       "signOutText": "The logbook stays on this device",
       "signOutTextIphone": "The logbook stays on this iPhone",
+      "recovery": "Recovery key",
+      "recoveryNew": "Create a new recovery key",
+      "recoveryNewText": "If you lost the old one",
+      "recoveryFirst": "Create a recovery key",
+      "recoveryFirstText": "To open your encrypted information without another device.",
       "delete": "Delete the account",
       "deleteSupporting": "Deletes the account and the data kept on the server",
       "deleteTitle": "Delete the account?",
       "deleteText": "The account, the whole history of the logbook (deleted dives included), and the photos and videos kept on the server are deleted and cannot be recovered. The logbook stays on this device. The subscription is not cancelled: cancel it in {store}.",
+      "deleteTextGranted": "The account, the whole history of the logbook (deleted dives included), and the photos and videos kept on the server are deleted and cannot be recovered. The logbook stays on this device.",
       "deleteConfirm": "Delete the account",
       "deleteFailed": "The account could not be deleted. Try again later.",
       "deleted": "Account deleted"
@@ -1756,8 +1956,8 @@
     "accountTitle": "Your Benthic account",
     "accountHelp": "Enter your e-mail address: a code is sent to it. No password to remember.",
     "emailLabel": "E-mail address",
-    "emailHelp": "If there is no account at this address, it is created with the code.",
-    "emailHelpDesktop": "If there is no account at this address, our plans will be presented to you.",
+    "emailHelp": "No account yet? The code creates one for you.",
+    "emailHelpDesktop": "No account yet? We’ll show you our plans.",
     "invalidAddress": "Invalid address. Check the part after the @.",
     "getCode": "Get a code",
     "codeTitle": "Check your e-mail",
@@ -1779,11 +1979,15 @@
     "offlineHelpPhone": "Check that this phone is connected to the internet, then try again. If the problem continues, the server may be down for maintenance.",
     "offlineHelpIphone": "Check that this iPhone is connected to the internet, then try again. If the problem continues, the server may be down for maintenance.",
     "offlineHelpDesktop": "Check that this computer is connected to the internet, then try again. If the problem continues, the server may be down for maintenance.",
+    "serverErrorTitle": "Server error",
+    "serverErrorHelp": "The Benthic server answered with an error. Try again. If the problem comes back, write to us.",
+    "localErrorTitle": "App error",
+    "localErrorHelp": "Benthic could not finish this step on this device. The server is not the cause. Try again. If the problem comes back, write to us.",
     "retry": "Try again",
     "otherPlace": "Choose another place",
     "progressConnect": "Connecting to the server",
     "progressDownload": "Downloading the logbook",
-    "progressCount": "{done} of {total}",
+    "progressPercent": "{n} %",
     "progressListing": "Looking at the repository",
     "progressCopy": "Copying the logbook to this tablet",
     "progressCopyPhone": "Copying the logbook to this phone",
@@ -1837,7 +2041,6 @@
     "dropbox": "Dropbox",
     "webdav": "WebDAV or Nextcloud",
     "icloudAccountDesktop": "iCloud account of this Mac",
-    "dropLine": "You can also drop a logbook file on this window.",
     "connectTitle": "Connecting to {service}",
     "notConnected": "Not connected yet",
     "connect": "Sign in to {service}",
@@ -1860,23 +2063,26 @@
     "gitTokenLink": "Create an access token",
     "gitNote": "The repository must be empty. If it already holds a logbook, use {link}.",
     "gitNotEmpty": "This repository already holds a logbook.",
-    "importQuestion": "Where do your dives come from?",
     "fileTitle": "A file",
-    "fileHelp": "{n} formats: .ssrf, .xml, UDDF, FIT, Suunto, Shearwater and other logbooks.",
+    "fileHelp": "{n} formats: .benthic, .ssrf, .xml, UDDF, FIT, Suunto, Shearwater and other logbooks.",
     "fileUnreadable": "This file could not be read",
     "fileUnreadableHelp": "“{name}” is not a recognised logbook. Choose a .ssrf, .xml, UDDF or FIT file, or a file from another logbook.",
     "otherFile": "Other file",
     "divelogsTitle": "divelogs.de",
     "divelogsHelp": "With your divelogs.de login.",
     "divelogsFormTitle": "Import from divelogs.de",
-    "divelogsUser": "User name",
-    "divelogsPassword": "Password",
+    "divelogsUser": "divelogs.de user name",
+    "divelogsPassword": "divelogs.de password",
     "credentialsNote": "Benthic does not keep these credentials.",
     "importAction": "Import",
     "progressConnect": "Connecting to divelogs.de",
     "progressAccount": "Account “{user}”",
     "progressDownload": "Downloading dives",
     "progressCount": "{done} of {total}",
+    "progressDives": {
+      "one": "{n} dive",
+      "other": "{n} dives"
+    },
     "progressRead": "Reading sites and gear",
     "progressHelp": "Keep the app open until it is done. Nothing is added yet: you will choose where to keep the logbook next.",
     "progressHelpDesktop": "Keep the app open until it is done. Nothing is added before the end.",
@@ -1908,6 +2114,7 @@
     "keptGit": "Git repository",
     "keptCloud": "Cloud",
     "keptDevice": "on this tablet",
+    "keptDeviceIpad": "on this iPad",
     "bandNoDives": "No dives",
     "connectHint": "The service’s sign-in page opens.\nYou come back here afterwards.",
     "connecting": "Connecting…",
@@ -1940,7 +2147,6 @@
     },
     "resume": "Resume",
     "menuRename": "Rename the logbook",
-    "menuOpenOther": "Open another logbook",
     "menuNew": "New logbook",
     "menuExport": "Export the logbook",
     "menuExportNone": "No dives to export",
@@ -1948,9 +2154,42 @@
       "one": "The only dive",
       "other": "The {n} dives"
     },
+    "menuImport": "Import a logbook…",
+    "menuReplaces": "Replaces “{name}”",
+    "menuReplace": {
+      "title": "Replace the logbook?",
+      "devicePhone": {
+        "one": "“{name}” and its dive are kept only on this phone. The new logbook replaces them, and they will be lost.",
+        "other": "“{name}” and its {n} dives are kept only on this phone. The new logbook replaces them, and they will be lost."
+      },
+      "deviceTablet": {
+        "one": "“{name}” and its dive are kept only on this tablet. The new logbook replaces them, and they will be lost.",
+        "other": "“{name}” and its {n} dives are kept only on this tablet. The new logbook replaces them, and they will be lost."
+      },
+      "deviceIphone": {
+        "one": "“{name}” and its dive are kept only on this iPhone. The new logbook replaces them, and they will be lost.",
+        "other": "“{name}” and its {n} dives are kept only on this iPhone. The new logbook replaces them, and they will be lost."
+      },
+      "deviceIpad": {
+        "one": "“{name}” and its dive are kept only on this iPad. The new logbook replaces them, and they will be lost.",
+        "other": "“{name}” and its {n} dives are kept only on this iPad. The new logbook replaces them, and they will be lost."
+      },
+      "deviceHint": "Export them first to find them again later.",
+      "plus": "“{name}” is the logbook of your Benthic+ account: it will be replaced on all your devices. Your equipment, certifications and profile do not change.",
+      "plusHint": "You can go back to the old logbook from Backup and restore.",
+      "exportFirst": "Export first",
+      "action": "Replace",
+      "deviceDesktop": {
+        "one": "“{name}” and its dive are kept only on this computer. The new logbook replaces them, and they will be lost.",
+        "other": "“{name}” and its {n} dives are kept only on this computer. The new logbook replaces them, and they will be lost."
+      },
+      "deviceHintDesktop": "To keep them, cancel, open the logbook and export it first."
+    },
     "cloudSoon": "The cloud is coming in a later version.",
     "signInTitle": "Sign in",
     "signInHelp": "Or create an account.",
+    "signInChip": "Benthic+ subscription",
+    "freeHeading": "Free version",
     "discoverPlus": "Discover Benthic+",
     "importLogbook": "Import the logbook",
     "localTitle": "Start a logbook on this tablet",
@@ -1958,16 +2197,6 @@
     "localTitleIphone": "Start a logbook on this iPhone",
     "localHelp": "Kept here, even without a network.",
     "importStartHelp": "A file from Benthic or another app, or divelogs.de.",
-    "alphaName": "Previous logbook",
-    "alphaTitle": "Previous version’s logbook",
-    "alphaHelp": {
-      "one": "1 dive, copied into a new logbook.",
-      "other": "{n} dives, copied into a new logbook."
-    },
-    "alphaHelpDated": {
-      "one": "1 dive, last changed {date}, copied into a new logbook.",
-      "other": "{n} dives, last changed {date}, copied into a new logbook."
-    },
     "localTitleDesktop": "Start a logbook on this computer",
     "keptServer": "Benthic server"
   },
@@ -2002,9 +2231,17 @@
     },
     "titleServer": "Sign out of the Benthic server?",
     "textNoneServer": "The logbook stays on the server. A copy stays on this device, not shown, and is used if you sign in again. The access is erased from this device.",
+    "textNoneErased": "The logbook stays in the cloud. Its copy is deleted from this device.",
+    "textNoneGitErased": "The logbook stays in the repository. Its copy and the token are deleted from this device.",
+    "textNoneServerErased": "The logbook stays on the server. Its copy is deleted from this device.",
     "textPendingServer": {
       "one": "{n} change is not sent to the server yet. If you sign out anyway, it will be sent the next time you sign in from this device. The access is erased from this device.",
       "other": "{n} changes are not sent to the server yet. If you sign out anyway, they will be sent the next time you sign in from this device. The access is erased from this device."
+    },
+    "textNoneServerKept": "The logbook stays on the server. This device keeps a copy, open without an account: your changes stay here, nothing is sent.",
+    "textPendingServerKept": {
+      "one": "{n} change is not sent to the server yet. If you sign out anyway, it will be sent the next time you sign in from this device. This device keeps a copy of the logbook, open without an account.",
+      "other": "{n} changes are not sent to the server yet. If you sign out anyway, they will be sent the next time you sign in from this device. This device keeps a copy of the logbook, open without an account."
     }
   },
   "deleteAccount": {
@@ -2130,7 +2367,6 @@
     },
     "summaryWeight": "weights {value}",
     "computersGroup": "Dive computers",
-    "advancedGroup": "Advanced",
     "saved": "Change saved",
     "undo": "Undo",
     "undone": "Change undone",
@@ -2205,8 +2441,6 @@
     "waterType": "Water type",
     "notSet": "Not set",
     "atmPressure": "Atm. pressure",
-    "invalid": "Invalid dive",
-    "invalidText": "Left out of statistics and hidden depending on the setting",
     "invalidValue": "Value out of range",
     "uses": {
       "OC-gas": "Open circuit",
@@ -2274,6 +2508,7 @@
   },
   "sites": {
     "title": "Sites",
+    "bandEmpty": "No sites · no dives",
     "map": "Map of the sites",
     "noName": "No name",
     "newSite": "New site",
@@ -2607,16 +2842,25 @@
     "ok": "OK",
     "cancel": "Cancel"
   },
-  "errorReport": {
-    "title": "An error occurred",
-    "titleCrash": "The app stopped",
-    "text": "This report helps fix the error. It contains no dive, site, name or account.",
-    "contents": "Report contents",
-    "send": "Send",
-    "sending": "Sending…",
-    "decline": "Don’t send",
-    "later": "Later",
-    "offline": "No connection. The report is kept and will be offered again."
+  "errorReports": {
+    "label": "Send error reports",
+    "firstLaunchHelp": "A report goes out on its own when the app crashes. Never your dives, your sites or your name.",
+    "help": "When the app crashes, a report goes to Benthic on its own to help us fix the error. Never your dives, your sites or your name.",
+    "changeLater": "You can change your mind in Settings."
+  },
+  "freeTerms": {
+    "title": "Before you start",
+    "lead": "The Benthic terms of use, in short.",
+    "freeTitle": "Free software",
+    "freeText": "Benthic is published under the GPL license. Its source code is public.",
+    "yoursTitle": "Your logbook stays yours",
+    "yoursText": "It is kept on this device. Your dives never go through Benthic.",
+    "warrantyTitle": "No warranty",
+    "warrantyText": "Benthic is provided as is. It replaces neither your dive computer nor your training.",
+    "readAll": "Read the full terms",
+    "fullTitle": "Terms of use",
+    "accept": "I accept the terms",
+    "refuse": "Decline"
   },
   "common": {
     "back": "Back",
@@ -2958,7 +3202,7 @@
     "versionDated": "Version {version} ({date})",
     "author": "By {name}",
     "diveSites": "Dive site data",
-    "diveSitesText": "© OpenDiving Commons and OpenStreetMap contributors; Wikidata; NOAA Florida Keys and Thunder Bay; Florida Fish and Wildlife Conservation Commission (FWC-FWRI). Database licensed under ODbL 1.0.",
+    "diveSitesText": "© OpenDiving Commons and OpenStreetMap contributors; Wikidata; NOAA Florida Keys and Thunder Bay; Florida Fish and Wildlife Conservation Commission (FWC-FWRI); British Columbia (OGL-BC); Queensland (CC BY 4.0); Michigan Underwater Preserves Council. Database licensed under ODbL 1.0.",
     "copyright": "© {year} {name}.",
     "tagline": "Open-source dive logbook, built on the solid, proven foundations of Subsurface.",
     "desktopText": "Open-source dive logbook, built on the solid, proven foundations of Subsurface. The app’s code is on GitHub: anyone can read it, change it and share it. Exportable at any time, your logbook belongs to you.",
@@ -2970,16 +3214,11 @@
     "rateTextIos": "Give a rating in the App Store",
     "feedback": "Give feedback",
     "feedbackText": "On the project page, in GitHub",
-    "releaseNotes": [
-      "Benthic+ in the App Store and Google Play: subscribe on iPhone, iPad and Android with your store account.",
-      "Benthic Bureau: new start screens to sign in and choose between Benthic Bureau and Benthic+, a “Your plan” page, a notice when the computer is offline, and dive downloads over Bluetooth, with pairing codes, or a USB cable.",
-      "Account: one optional name for your account; the same settings on all your devices; language changes apply at once; a larger account button on phones; an explanation in My profile of how to receive the key to your encrypted information.",
-      "Dive: weight suggested from your previous dive; optional suit and any number of undergarments; dive computer clock set after each download; duplicate computers merged in Profile › Equipment (Benthic+); downloads over a USB cable on Android phones and tablets.",
-      "Planner: date and time of a new dive on every device; faster starting-dive list; decompression model on one row; time axis under the profile; “Undo simplification” in the menu.",
-      "iPhone and iPad: iOS back button on every page and forms as iOS lists; planner in Tools on iPad; dive computer downloads over Bluetooth.",
-      "Android tablets: one pane at a time on small tablets; taller planner profile.",
-      "Settings: segmented buttons now look the same on every device."
-    ],
+    "releaseLabels": {
+      "new": "New",
+      "improved": "Improved",
+      "fixed": "Fixed"
+    },
     "source": "Source code",
     "issues": "Question / report a problem",
     "issuesText": "By email, with the technical details",
@@ -3101,7 +3340,8 @@
       "computer": "Changes made to this computer will be lost.",
       "filter": "Changes made to this filter will be lost.",
       "site": "Changes made to this site will be lost.",
-      "statistic": "Changes made to this statistic will be lost."
+      "statistic": "Changes made to this statistic will be lost.",
+      "trip": "Changes made to this trip will be lost."
     }
   },
   "plan": {
@@ -3549,15 +3789,31 @@
       "none": "No dive received yet",
       "reading": "Reading the {product}…",
       "readingAll": "Reading every dive of the {product}…",
-      "readingNoName": "Reading the dive computer…"
+      "readingNoName": "Reading the dive computer…",
+      "withTime": "{received} · {time}",
+      "timeLeft": {
+        "less": "less than a minute left",
+        "min": {
+          "one": "about {n} min left",
+          "other": "about {n} min left"
+        }
+      }
     },
     "keepNear": {
+      "phone": "Keep your phone near the {product}",
+      "iphone": "Keep your iPhone near the {product}",
+      "tablet": "Keep your tablet near the {product}",
+      "desktop": "Keep the {product} near this computer"
+    },
+    "keepNearNoName": {
       "phone": "Keep the phone near the dive computer.",
       "iphone": "Keep the iPhone near the dive computer.",
       "tablet": "Keep the tablet near the dive computer.",
       "desktop": "Keep the dive computer near this computer."
     },
     "newChip": "New",
+    "diveNumber": "Dive {n}",
+    "diveWhen": "{date}, {time}",
     "lost": {
       "title": "Connection lost",
       "text": {
@@ -3899,16 +4155,19 @@
   },
   "share": {
     "title": "Share",
+    "diveTitle": "Share dive no. {number}",
+    "diveTitlePlain": "Share the dive",
     "pdf": "PDF sheet",
     "pdfText": "One page: profile, gas, equipment, people and notes",
+    "pdfTextDesktop": "One page: profile, gas, equipment, people and notes. Save or print.",
     "summary": "Summary and image",
     "summaryText": "A short text and the profile image",
+    "summaryTextDesktop": "A short text and the profile image, copied to the clipboard",
+    "summaryCopied": "Summary and image copied",
     "failed": "The dive could not be shared.",
-    "link": "Link",
-    "linkText": "A web address that opens this dive in Benthic",
     "qr": "QR code",
-    "qrText": "For a companion who has Benthic, without internet",
-    "siteLinkText": "A web address that opens this site in Benthic",
+    "qrText": "For a nearby companion who has Benthic",
+    "qrTextDesktop": "For a companion who has Benthic on their phone",
     "siteFailed": "The site could not be shared.",
     "filePrefix": "Benthic-dive",
     "sheetNumber": "Dive no. {number}",
@@ -3919,7 +4178,58 @@
     "cylinder": "Cylinder",
     "gas": "Gas",
     "footer": "Sheet made with Benthic on {date}",
-    "exportPrefix": "Benthic-{n}-dives"
+    "exportPrefix": "Benthic-{n}-dives",
+    "file": "File",
+    "fileText": ".benthic, UDDF, .ssrf or CSV",
+    "formatTitle": "Choose the format",
+    "formats": {
+      "benthic": "Everything, photos and gear included, for Benthic",
+      "uddf": "For another dive log",
+      "ssrf": "For Subsurface, without gear or profile",
+      "csv": "Summary and profile, for a spreadsheet"
+    },
+    "csv": {
+      "date": "Date",
+      "time": "Time",
+      "site": "Site",
+      "maxDepth": "Max depth ({unit})",
+      "duration": "Duration (min)",
+      "gases": "Gases",
+      "waterTemperature": "Water temperature ({unit})",
+      "sampleTime": "Time (s)",
+      "depth": "Depth ({unit})",
+      "temperature": "Temperature ({unit})"
+    }
+  },
+  "siteShare": {
+    "title": "Share site",
+    "pdfText": "One page: map, coordinates, depths and dives",
+    "file": "File",
+    "fileText": "UDDF, GPX, KML, CSV or GeoJSON",
+    "formatTitle": "Choose a format",
+    "formatTexts": {
+      "uddf": "For another dive log",
+      "gpx": "For a GPS or a navigation app",
+      "kml": "For virtual globes and online maps",
+      "csv": "For a spreadsheet",
+      "geojson": "For web maps and GIS tools"
+    },
+    "noCoordinates": "This site has no coordinates",
+    "sheetOver": "Dive site",
+    "depths": "Depths",
+    "depthRange": "{min} to {max}",
+    "dives": "Dives",
+    "columnNumber": "No.",
+    "columnDate": "Date",
+    "columnDepth": "Max. depth",
+    "columnDuration": "Duration",
+    "formats": {
+      "uddf": "UDDF",
+      "gpx": "GPX",
+      "kml": "KML",
+      "csv": "CSV",
+      "geojson": "GeoJSON"
+    }
   },
   "export": {
     "title": {
@@ -4164,6 +4474,8 @@
     "imageLabel": "QR code {n} of {total}",
     "helpDive": "On the other phone, open Benthic, tap “+” then “Scan a QR code”. The codes scroll by themselves. Keep this screen facing the camera until the end.",
     "helpPlan": "On the other phone, open Benthic, tap “+” then “Scan a QR code”. Keep this screen facing the camera.",
+    "helpDiveDevice": "On the other device, open Benthic, tap “+” then “Scan a QR code”. The codes scroll by themselves. Keep this screen facing the camera until the end.",
+    "helpPlanDevice": "On the other device, open Benthic, tap “+” then “Scan a QR code”. Keep this screen facing the camera.",
     "done": "Done",
     "preparing": "Preparing the codes…",
     "failed": "The QR codes could not be made.",
@@ -4209,7 +4521,12 @@
     "corrupt": "The codes could not be put together. Scan them again.",
     "unreadable": "The codes do not hold a dive.",
     "addedDive": "Dive added",
-    "addedPlan": "Plan added to the planned dives"
+    "addedPlan": "Plan added to the planned dives",
+    "kindSite": "Site",
+    "addedSite": "Site added: {name}",
+    "sitePresent": "“{name}” is already in your sites",
+    "unreadableSite": "The codes hold no site.",
+    "addSiteFailed": "The site could not be added."
   },
   "planShare": {
     "slate": "Slate for the water",
@@ -4223,7 +4540,7 @@
     "textText": "Levels, stops, gases and volumes",
     "ssrfFailed": "The logbook file could not be created.",
     "qr": "QR code",
-    "qrText": "For a companion who has Benthic, without internet"
+    "qrText": "For a nearby companion who has Benthic"
   },
   "slate": {
     "title": "Slate for the water",
@@ -4461,111 +4778,26 @@
       "title": "Rename logbook",
       "name": "Logbook name",
       "save": "Rename",
-      "failed": "The logbook could not be renamed."
-    },
-    "selector": {
-      "label": "Logbook",
-      "change": "Switch logbook",
-      "recentTitle": "Recent logbooks · each opens in its own window",
-      "newLogbook": "New logbook…",
-      "openLogbook": "Open a logbook…",
-      "closeLogbook": "Close the logbook",
-      "noRecent": "No recent logbook"
+      "failed": "The logbook could not be renamed.",
+      "menu": "Rename logbook…",
+      "noteGit": "The name shows in the header and in the window title. It is kept in the git repository with the logbook at the next “Save”.",
+      "noteFile": "The file is renamed too, in the same folder: “{file}”.",
+      "notePlus": "The name shows in the logbook header on all your devices.",
+      "noteComputer": "The name shows in the header and in the window title.",
+      "exists": "A file with this name is already in this folder.",
+      "changed": "The file changed on the server. Open it again, then rename it."
     },
     "menu": {
+      "newDocument": "New Logbook",
+      "open": "Open…",
+      "openRecent": "Open Recent Logbook",
+      "save": "Save",
+      "saveAs": "Save As…",
       "newLogbook": "New Logbook…",
-      "openLogbook": "Open a Logbook…",
-      "recentLogbooks": "Recent Logbooks",
-      "clearRecent": "Clear List",
       "closeLogbook": "Close Logbook",
-      "noRecent": "No Recent Logbook"
-    },
-    "main": {
-      "missingTitle": "“{name}” cannot be found",
-      "missingText": "The file was moved or deleted. It is removed from the recent logbooks.",
-      "ok": "OK",
-      "openTitle": "Open a logbook",
-      "fileFilter": "Logbook",
-      "newFileTitle": "New logbook",
-      "folderTitle": "Choose the folder"
-    },
-    "start": {
-      "empty": "No logbook open in this window",
-      "open": "Open a logbook…",
-      "newLogbook": "New logbook…",
-      "recent": "Recent logbooks",
-      "drop": "You can also drop a logbook file on this window.",
-      "notALogbook": "This file is not a logbook (.ssrf or .xml).",
-      "openFailed": "This logbook could not be opened.",
-      "dropHere": "Drop the file to open it",
-      "forget": "Remove from the list",
-      "openHint": "An .ssrf or .xml file, or a git repository folder.",
-      "newHint": "You will then choose where to keep it."
-    },
-    "recents": {
-      "title": "Recent logbooks",
-      "orElse": "Or",
-      "missingIn": "Not found in {place}",
-      "missingTitle": "Logbook not found",
-      "missingText": "“{file}” is no longer in {place}. It may have been moved, renamed or deleted.",
-      "remove": "Remove from the list",
-      "search": "Look for the file…",
-      "otherChoices": "Other choices"
-    },
-    "source": {
-      "device": "This computer",
-      "file": "File",
-      "git": "Git repository",
-      "googleDrive": "Google Drive",
-      "oneDrive": "Microsoft OneDrive",
-      "dropbox": "Dropbox",
-      "iCloudDrive": "iCloud Drive",
-      "webdav": "WebDAV or Nextcloud"
-    },
-    "when": {
-      "openNow": "open now",
-      "closedNow": "closed just now",
-      "closedMinutes": "closed {n} min ago",
-      "closedHours": "closed {n} h ago",
-      "openedOn": "opened {date}"
+      "label": "Logbook “{name}”"
     },
     "new": {
-      "step": "Step {n} of {total}",
-      "stepNamed": "Step {n} of {total} · {name}",
-      "title": "New logbook",
-      "nameLabel": "Logbook name",
-      "nameHelp": "It shows in the top bar and in the recent logbooks.",
-      "defaultName": "My logbook",
-      "whereLabel": "Where to keep it?",
-      "computer": "On this computer",
-      "computerHelp": "A logbook file (.ssrf), in the folder you choose",
-      "cloud": "In your cloud",
-      "cloudHelp": "{services} · synced between your devices",
-      "cloudServices": "Google Drive, OneDrive, Dropbox or WebDAV",
-      "cloudServicesMac": "Google Drive, OneDrive, Dropbox, iCloud Drive or WebDAV",
-      "git": "In a git repository",
-      "gitHelp": "Your own repository · full history of changes",
-      "answer": "Answer",
-      "continue": "Continue",
-      "cancel": "Cancel",
-      "back": "Back",
-      "closeLabel": "Cancel creating the logbook",
-      "closeTip": "Cancel (Esc)",
-      "providerIntro": "Choose the service to keep the logbook in.",
-      "connectTitle": "Sign in to {service}",
-      "connectTitleServer": "Sign in to your server",
-      "create": "Create the logbook",
-      "creating": "Creating…",
-      "notAvailable": "Not available yet",
-      "folderLabel": "Folder",
-      "gitUrl": "Repository address",
-      "gitUrlPlaceholder": "https://github.com/you/logbook.git",
-      "gitBranch": "Branch",
-      "gitToken": "Access token",
-      "gitTokenHelp": "The token stays on this computer.",
-      "gitTokenLink": "Create an access token",
-      "gitNote": "The repository must be empty or already hold a logbook. If it holds one, it opens as it is.",
-      "errorUrl": "The address must start with https://",
       "errors": {
         "BAD_ADDRESS": "No repository found at this address.",
         "BAD_CREDENTIALS": "The token is refused.",
@@ -4575,87 +4807,52 @@
         "CREATE_FAILED": "The logbook could not be created in this repository.",
         "NOT_EMPTY": "This repository already holds something other than a logbook.",
         "NETWORK": "The server does not answer. Check the connection.",
-        "EXISTS": "A file with this name already exists in this folder.",
         "other": "The logbook could not be created."
-      }
+      },
+      "title": "New logbook",
+      "name": "Logbook name",
+      "defaultName": "Logbook {year}",
+      "replaces": "“{name}” and its {n} dives will be replaced by this empty logbook. Export it first to keep it.",
+      "replacesOne": "“{name}” and its dive will be replaced by this empty logbook. Export it first to keep it.",
+      "exportFirst": "Export first…",
+      "replace": "Replace",
+      "create": "Create",
+      "failed": "The logbook could not be replaced."
     },
     "ready": {
       "title": "Your logbook is ready",
-      "whereComputer": "“{name}” is kept on this computer, in {where}. Add your first dives:",
-      "whereCloud": "“{name}” is kept in {where}. Add your first dives:",
-      "whereGit": "“{name}” is kept in the repository {where}. Add your first dives:",
       "download": "Download my dives",
       "downloadHelp": "Bluetooth or USB cable",
       "import": "Import a file",
       "importHelp": "Subsurface, UDDF, divelogs.de, Garmin .fit…",
       "manual": "Log a dive by hand",
       "manualHelp": "For a dive without a computer",
-      "drop": "You can also drop a file on this window."
-    }
-  },
-  "desktopCloud": {
-    "browserPage": {
-      "done": "Connected",
-      "doneText": "You can close this tab and go back to Benthic.",
-      "failed": "Sign-in failed",
-      "failedText": "Go back to Benthic and try again."
+      "whereDevice": "“{name}” is kept on this computer. Add your first dives:",
+      "whereAccount": "“{name}” is kept in your Benthic+ account. Add your first dives:",
+      "whereUnsaved": "This logbook is not saved yet: {menu} › Save ({shortcut}) to choose where to keep it. Add your first dives:",
+      "whereSaved": "Add your first dives:"
     },
-    "conflict": {
-      "title": "“{name}” changed in two places",
-      "local": "This computer’s copy",
-      "remote": "The copy on {service}",
-      "later": "Decide later",
-      "modified": "modified {date}",
-      "warning": "The copy you do not keep is replaced."
+    "closed": {
+      "title": "Logbook closed",
+      "open": "Open",
+      "import": "Import a logbook…",
+      "note": "Importing a logbook or creating a new one replaces “{name}”, after you confirm. Export it first to keep it.",
+      "dives": "{n} dives",
+      "diveOne": "1 dive",
+      "sites": "{n} sites",
+      "siteOne": "1 site",
+      "here": "on this computer"
     },
-    "connect": {
-      "notYet": "Not signed in yet",
-      "notYetText": "Sign in to {service} in your browser, then come back here to create the logbook.",
-      "waiting": "Signing in, in your browser…",
-      "waitingText": "The sign-in page of {service} is open in your browser.",
-      "ready": "The logbook “{file}” will be created in a Benthic folder of this account.",
-      "noAccount": "Account signed in",
-      "switchAccount": "Switch account",
-      "signIn": "Sign in to {service}",
-      "cancel": "Cancel sign-in",
-      "reopen": "Open the page again",
-      "privacy": "Benthic only reaches the files it creates or that you open.",
-      "linkSign": "Link between Benthic and {service}"
-    },
-    "webdav": {
-      "intro": "Benthic will create the file “{file}” in a Benthic folder of your server.",
-      "server": "Server address",
-      "serverPlaceholder": "https://cloud.example.com",
-      "username": "Username",
-      "password": "Password",
-      "passwordHelp": "In Nextcloud, create an app password in Settings › Security. It stays on this computer.",
-      "errorAddress": "This address is not valid."
-    },
-    "errors": {
-      "NOT_SIGNED_IN": "Sign in to this service first.",
-      "NOT_AVAILABLE": "This service is not available yet.",
-      "SIGN_IN_DENIED": "The sign-in was refused.",
-      "SIGN_IN_TIMEOUT": "The sign-in did not finish. Try again.",
-      "SIGN_IN_EXPIRED": "The sign-in has expired. Sign in again.",
-      "STATE_MISMATCH": "The browser’s answer does not belong to this sign-in. Try again.",
-      "PORT_BUSY": "Another program uses the sign-in address. Close it and try again.",
-      "CREDENTIALS_NOT_SAVED": "This computer cannot keep the sign-in safely.",
-      "DENIED": "The service refuses access to this folder.",
-      "NETWORK": "The service does not answer. Check the connection.",
-      "EXISTS": "A file with this name already exists in this folder.",
-      "other": "The logbook could not be created.",
-      "SIGN_IN_CANCELLED": "The sign-in was cancelled.",
-      "BAD_ADDRESS": "This address is not a WebDAV or Nextcloud server.",
-      "INSECURE_ADDRESS": "The address must start with https://. http:// is only accepted for this computer.",
-      "BAD_CREDENTIALS": "The username or the password is refused.",
-      "SERVER": "The server answered with an error. Try again later.",
-      "NETWORK_SERVER": "No answer at this address. Check the address and the connection."
-    },
-    "startup": {
-      "label": "Open at start",
-      "text": "The last logbook reopens each logbook that was open at quit, in its own window",
-      "last": "The last logbook",
-      "ask": "Choose each time"
+    "transition": {
+      "title": "Benthic now keeps your logbook",
+      "text": "As on the phone, your logbook lives in Benthic. Your file “{file}” stays in {folder}, untouched: import it to go on with your dives.",
+      "textCloud": "As on the phone, your logbook lives in Benthic. Your file “{file}” stays in {service}, untouched: import the downloaded copy to go on with your dives.",
+      "importFile": "Import {file}",
+      "importOther": "Import another file",
+      "importOtherHelp": "A .ssrf, .xml, UDDF or FIT file, or your divelogs.de account.",
+      "empty": "Start with an empty logbook",
+      "emptyHelp": "You can import later.",
+      "last": "the last logbook opened"
     }
   },
   "desktopDetail": {
@@ -4664,8 +4861,7 @@
       "notesHelp": "Tap the text to edit it; tap elsewhere to save it.",
       "weightTotal": "Total weight",
       "ratingTags": "Rating and tags",
-      "location": "Location",
-      "statistics": "Statistics"
+      "location": "Location"
     },
     "openInMaps": "Open in Maps",
     "addToTripShort": "Add to a trip",
@@ -4920,11 +5116,6 @@
       "normal": "Normal",
       "large": "Large",
       "keys": "{plus} and {minus}"
-    },
-    "file": {
-      "title": "Logbook file",
-      "location": "Location",
-      "show": "Show in folder"
     },
     "account": {
       "sheet": "Account",
@@ -5192,7 +5383,18 @@
     "recentDivesLine": "These dives are part of the calculation. Click one to open it."
   },
   "desktop": {
-    "yearLine": "{year} · {dives}",
+    "menuBar": {
+      "label": "Menu bar",
+      "file": "File",
+      "undo": "Undo",
+      "paste": "Paste",
+      "view": "View",
+      "profile": "My Diver Profile",
+      "quit": "Quit",
+      "ctrl": "Ctrl",
+      "shift": "Shift",
+      "deleteKey": "Del"
+    },
     "dateTime": "{date} · {time}",
     "noSite": "Site not set",
     "selected": {
@@ -5203,10 +5405,8 @@
     "changeFailed": "The change could not be made. The logbook has not changed.",
     "newTrip": "New trip",
     "columns": "Columns",
-    "dropNote": "Drag a logbook file (.ssrf, .xml, .fit…) onto the window to import it.",
     "noMatch": "No dive matches the search.",
     "resize": "Logbook width",
-    "dropHere": "Drop the file to import it",
     "numbers": "No. {numbers}",
     "underWater": "{n} min under water",
     "deepest": "{depth} at the deepest",
@@ -5252,10 +5452,10 @@
       "settings": "Settings…",
       "profile": "My diver profile…",
       "services": "Services",
-      "hide": "Hide Benthic Log",
+      "hide": "Hide Benthic",
       "hideOthers": "Hide Others",
       "showAll": "Show All",
-      "quit": "Quit Benthic Log",
+      "quit": "Quit Benthic",
       "file": "File",
       "newDive": "New Dive",
       "import": "Import…",
@@ -5286,6 +5486,9 @@
       "split": "Split",
       "addToTrip": "Add to a Trip…",
       "window": "Window",
+      "minimize": "Minimize",
+      "zoom": "Zoom",
+      "bringAllToFront": "Bring All to Front",
       "help": "Help",
       "helpAbout": "About Benthic"
     },
@@ -5364,8 +5567,7 @@
       },
       "savedLogbook": "Logbook exported",
       "fileDives": "dives",
-      "fileLogbook": "logbook",
-      "logbook": "Export the logbook…"
+      "fileLogbook": "logbook"
     },
     "resizeColumn": "Resize the “{column}” column"
   },
@@ -5500,7 +5702,7 @@
       "signIn": "Sign in",
       "signInHelp": "With your Benthic Bureau purchase or your Benthic+ subscription.",
       "buy": "Buy Benthic Bureau",
-      "buyHelp": "$29.99, once, on benthicdivelog.app. Also included in Benthic+.",
+      "buyHelp": "$29.99 US, once, on benthicdivelog.app. Also included in Benthic+.",
       "sample": "Try with a sample logbook",
       "sampleHelp": "No account. Your own logbook needs the purchase.",
       "discover": "Discover Benthic+",
@@ -5514,38 +5716,43 @@
     },
     "plan": {
       "oneTime": "One-time purchase",
+      "oneTimeAppStore": "One-time purchase in the App Store",
       "annual": "Annual subscription",
       "annualUntil": "Annual subscription · Until {date}",
       "until": "Until {date}",
-      "bureauLine": "Your logbook is kept on this computer.",
-      "bureauLineMac": "Your logbook is kept on this Mac.",
+      "bureauLine": "Your logbook, saved where you want: on your computer, in a git repository or on a WebDAV server.",
       "plusLine": "Your logbook, synced and backed up on all your devices.",
       "included": "What is included",
       "noLogbook": "Your account has no logbook yet.",
       "create": "Start a logbook on this computer",
       "createMac": "Start a logbook on this Mac",
-      "createBureauHelp": "Kept here, even offline.",
+      "createBureau": "New logbook",
+      "createBureauHelp": "You will choose where to save it.",
       "createPlusHelp": "Synced with your other devices.",
       "import": "Import a logbook",
-      "importHelp": "A file from Benthic or another app, or divelogs.de."
+      "importHelp": "A file from Benthic or another app, or divelogs.de.",
+      "open": "Open a logbook",
+      "openHelp": "A .benthic file, a git repository, a WebDAV server, or a logbook from another app."
     },
     "noPlan": {
       "title": "No active plan",
-      "ended": "{email} · Your Benthic+ subscription ended on {date}.",
+      "ended": "Your Benthic+ subscription ended on {date}.",
       "renew": "Renew Benthic+",
-      "renewAppStore": "$14.99 ($1.25 a month) in the App Store",
-      "renewGooglePlay": "$14.99 ($1.25 a month) in Google Play",
-      "renewDevice": "$14.99 ($1.25 a month), on your phone or tablet",
+      "renewAppStore": "$14.99 US ($1.25 a month) in the App Store",
+      "renewGooglePlay": "$14.99 US ($1.25 a month) in Google Play",
+      "renewDevice": "$14.99 US ($1.25 a month), on your phone or tablet",
       "sampleHelp": "Your own logbook needs a plan.",
-      "otherAccount": "Use another account",
+      "otherAccount": "Sign in with another account",
+      "account": "Account: {email}",
+      "accountNotice": "Account: {email}, one notice",
+      "menu": "Account",
       "dataKept": "Your Benthic+ data (gear, certifications) stays read only until {date}, then it is deleted. Renew to keep it."
     },
     "sheet": {
       "title": "Your plan",
       "bureauApp": "The Benthic app on this computer",
       "bureauAppMac": "The Benthic app on this Mac",
-      "bureauLogbook": "Your logbook, kept on this computer",
-      "bureauLogbookMac": "Your logbook, kept on this Mac",
+      "bureauLogbook": "Your logbook, saved where you want: on your computer, in a git repository or on a WebDAV server",
       "bureauFiles": "Export and import of logbooks",
       "bureauMore": "Benthic+ adds sync between devices, automatic backup, gear and certifications.",
       "plusDevices": "Benthic on all your devices, computers included",
@@ -5563,13 +5770,13 @@
         "one": "Benthic Bureau · {n} dive",
         "other": "Benthic Bureau · {n} dives"
       },
-      "kept": "Logbook kept on this computer",
-      "keptMac": "Logbook kept on this Mac",
+      "kept": "Logbook saved where you want",
       "checkedAt": "Plan checked at {time}"
     },
     "sample": {
       "title": "Sample logbook.",
       "text": "Explore freely: nothing is kept. Your own logbook needs Benthic Bureau or Benthic+.",
+      "compare": "Compare the plans",
       "buy": "Buy Benthic Bureau",
       "signIn": "Sign in"
     },
@@ -5586,9 +5793,10 @@
       "certifications": "Certifications and documents",
       "certificationsText": "Your certification cards and your documents, always with you.",
       "more": "And also",
-      "kits": "Gear kits",
-      "otherGear": "Undersuits and other gear",
-      "emergency": "Emergency sheet",
+      "kits": "Equipment kits",
+      "otherGear": "Undergarment and other equipment",
+      "emergency": "Emergency card",
+      "trips": "Trips",
       "encrypted": "End-to-end encrypted information",
       "media": "Photos and videos, 10 GB",
       "garmin": "Import from Garmin Connect",
@@ -5597,14 +5805,49 @@
       "sitesMap": "World map of dive sites",
       "buddySignature": "Signed by a dive buddy",
       "desktopApp": "The desktop app included",
-      "price": "US $14.99",
+      "planName": "Benthic+",
+      "price": "$14.99 US",
       "per": "a year",
       "priceDetail": "That is {monthly} a month · Cancel any time",
       "monthly": "$1.25",
-      "bureauIncluded": "Benthic Bureau included, worth $29.99",
       "onDevice": "Subscribe in the Benthic app on your phone or tablet, from Account.",
       "signIn": "Already subscribed? Sign in",
       "appStore": "Subscribe in the App Store"
+    }
+  },
+  "desktopUpdates": {
+    "notice": {
+      "ready": "Benthic {version} is ready. It installs the next time Benthic starts.",
+      "readyAdmin": "Benthic {version} is ready. Windows will ask for an administrator’s permission to install it.",
+      "later": "Later"
+    },
+    "restart": "Restart now",
+    "checkNow": "Check now",
+    "retry": "Try again",
+    "current": {
+      "title": "Benthic is up to date",
+      "text": "Checked {ago}.",
+      "textNow": "Checked just now."
+    },
+    "checking": {
+      "title": "Checking for an update…",
+      "text": "Last checked {ago}.",
+      "textNow": "Last checked just now."
+    },
+    "downloading": {
+      "title": "Downloading version {version}",
+      "text": "{percent}% · {done} MB of {total} MB. You can keep working."
+    },
+    "ready": {
+      "title": "Version {version} is ready",
+      "text": "It installs the next time Benthic starts.",
+      "textAdmin": "Benthic is installed for all users: Windows will ask for an administrator’s permission."
+    },
+    "failed": {
+      "title": "The update failed",
+      "check": "Benthic could not check for updates. Your current version still works.",
+      "download": "Benthic could not download version {version}. Your current version still works.",
+      "install": "Benthic could not install version {version}. Your current version still works."
     }
   },
   "desktopAccess": {
@@ -5637,24 +5880,25 @@
     "providerUnavailable": "Signing in with {provider} is not available yet. Use your e-mail address.",
     "providerFailed": "Signing in with {provider} did not work. Try again or use your e-mail address.",
     "purchaseUnavailable": "Subscribing is not available in this version yet.",
+    "subscriptionsClosed": "Not available during the beta tests.",
     "purchaseFailed": "The purchase could not be confirmed. Try again, or tap “Restore purchases”.",
     "purchasePending": "The purchase is waiting for approval. Benthic+ opens as soon as it arrives.",
     "purchaseOtherAccount": "This subscription belongs to another Benthic account. Sign in with that account.",
     "restoreNothing": "No Benthic+ subscription to restore for this Apple account.",
     "connect": {
       "title": "Sign in or create an account",
-      "lead": "Already subscribed? Sign in in one tap, with no password to remember.",
+      "lead": "Already subscribed? Sign in with the account of your subscription: Google, Apple or e-mail.",
       "google": "Continue with Google",
       "apple": "Continue with Apple",
       "email": "Continue with my e-mail",
       "note": "Not subscribed yet? Benthic+ will be presented to you. No account is created until you subscribe.",
       "without": "Continue without an account",
-    "leadDesktop": "Have Benthic Bureau or Benthic+? Sign in in one step, with no password to remember.",
+    "leadDesktop": "Have Benthic Bureau or Benthic+? Sign in with the account of your purchase: Google, Apple or e-mail.",
     "noteDesktop": "Not a customer yet? Benthic Bureau and Benthic+ will be presented to you. No account is created before the purchase.",
     "sampleDesktop": "Try with a sample logbook"
     },
     "offer": {
-      "title": "Your logbook, everywhere and safe",
+      "title": "Your logbook,\neverywhere and safe",
       "pill": "The Benthic+ plan",
       "lead": "Your logbook, safe on all your devices.",
       "seeAll": "See everything included",
@@ -5666,16 +5910,17 @@
       "backupText": "Automatic, encrypted copy.",
       "gear": "Gear",
       "gearText": "Cylinders, kits, computers.",
-      "certifications": "Certifications",
-      "certificationsText": "Your cards, always with you.",
+      "certifications": "Certifications and documents",
+      "certificationsText": "Your cards and documents, always with you.",
       "maintenance": "Service reminders",
       "maintenanceText": "Regulator, cylinder, vest: notified 30 days before they are due.",
-      "price": "US $14.99",
+      "trips": "Trips",
+      "tripsText": "Photos, memories and documents for each trip.",
+      "price": "$14.99 US",
       "per": "a year",
       "priceDetail": "that is $1.25 a month",
       "subscribe": "Subscribe",
       "without": "Continue without subscribing",
-      "noAccount": "No account is created.",
       "restore": "Restore purchases",
       "termsPhone": "Paid with your Apple account. Renews automatically; cancel in the App Store at least 24 hours before the end of the period.",
       "terms": "The subscription renews automatically every year at {price}, unless it is cancelled at least 24 hours before the end of the period. Payment is charged to your Apple account when you confirm the purchase. You manage or cancel the subscription in Settings › your name › Subscriptions.",
@@ -5696,6 +5941,8 @@
       "syncTextDesktop": "No longer only on this computer: the same logbook on all your devices.",
       "backup": "Backed up",
       "backupText": "No more exporting by hand: an encrypted copy is made on its own.",
+      "encrypted": "End-to-end encrypted information",
+      "encryptedText": "Certifications, documents and emergency card encrypted: no one else can read them.",
       "restore": "Backup and restore",
       "restoreText": "Go back to an earlier version, even after a mistake or a deletion.",
       "media": "Photos and videos",
@@ -5704,25 +5951,30 @@
       "watchImportIos": "Import from Apple Health and Garmin Connect",
       "watchImportText": "The dives of your watch, added to your logbook.",
       "desktop": "The desktop app",
-      "desktopText": "Included, instead of $29.99 on its own. Windows, macOS and Linux.",
+      "desktopText": "Included, instead of $29.99 US on its own. Windows, macOS and Linux.",
       "gear": "Gear inventory and servicing",
-      "gearText": "Your own cylinders, computers and kits, not only the standard types.",
+      "gearText": "Your own cylinders, computers and regulators.",
+      "kits": "Equipment kits",
+      "kitsText": "Your equipment grouped by type of dive, added in one tap.",
+      "otherGear": "Undergarment and other equipment",
+      "otherGearText": "What you wore on each dive, noted with it.",
       "maintenance": "Service reminders",
       "maintenanceText": "The app notifies you 30 days before the due date, without you having to think of it.",
-      "certifications": "Certifications",
-      "certificationsText": "Your certification cards in the app, instead of in your wallet.",
-      "info": "Diver profile",
+      "certifications": "Certifications and documents",
+      "certificationsText": "Your certification cards and documents in the app, instead of in your wallet.",
+      "info": "Emergency card",
       "infoText": "Your emergency contact, ready to show when you travel.",
+      "trips": "Trips",
+      "tripsText": "Each trip with its cover, memories, documents and local emergency numbers.",
       "gasAnalysis": "Gas analyses",
       "gasAnalysisText": "The measured mix is noted with the dive, instead of on a scrap of paper.",
       "gaugePhoto": "Gauge reading from a photo",
       "gaugePhotoText": "A photo of the gauge, instead of typing it by hand.",
       "divers": "World map of dive sites",
       "diversText": "Including the sites noted by other divers.",
-      "verified": "Dive validation by a buddy",
-      "verifiedText": "A buddy or an instructor confirms your dive, which can be checked later.",
-      "publicProfile": "Public profile",
-      "publicProfileText": "Show your certifications and your number of dives with a link or a QR code, if you want to."
+      "verified": "Signed by a dive buddy",
+      "verifiedText": "A buddy or an instructor signs your dive, verifiable later.",
+      "alwaysFree": "Always free, without a subscription: downloading dive computers, the planner, the gas tools, the statistics and exporting the logbook."
     },
     "ready": {
       "title": "Your logbook is ready",
@@ -5772,6 +6024,30 @@
     "cancel": "Cancel",
     "cancelled": "Import cancelled. No dive was changed."
   },
+  "fileImport": {
+    "title": "Logbook import",
+    "stepRead": "Reading the file",
+    "stepDives": "Dives",
+    "stepDivesSites": "Dives and sites",
+    "stepSave": "Saving the logbook",
+    "readDone": {
+      "one": "{format} format recognised, {count} dive",
+      "other": "{format} format recognised, {count} dives"
+    },
+    "readFormat": "{format} format recognised",
+    "readDives": {
+      "one": "{count} dive",
+      "other": "{count} dives"
+    },
+    "card": "{format}, {size}",
+    "group": "File import progress"
+  },
+  "exportFlow": {
+    "prepare": "Preparing the logbook",
+    "write": "Creating the file",
+    "group": "Export progress",
+    "cancelled": "Export cancelled. No file was created."
+  },
   "timeLeft": {
     "seconds": "{n} s left",
     "minutes": "{n} min left",
@@ -5785,20 +6061,6 @@
     }
   },
   "serverCreate": {
-    "title": "No logbook on your account",
-    "lead": "Your Benthic+ account is ready, but it holds no logbook yet. Create one, or send a logbook you already have.",
-    "blankTitle": "Create an empty logbook",
-    "blankHelp": "You add your dives afterwards.",
-    "importTitle": "Import a Subsurface file",
-    "importHelp": "An .ssrf or .xml file, added to your new logbook.",
-    "sendTitle": "Send the logbook of this tablet",
-    "sendTitlePhone": "Send the logbook of this phone",
-    "sendTitleIphone": "Send the logbook of this iPhone",
-    "sendTitleDesktop": "Send the logbook of this computer",
-    "sendHelp": {
-      "one": "“{name}”, {n} dive, already on this device.",
-      "other": "“{name}”, {n} dives, already on this device."
-    },
     "nameTitle": "New logbook",
     "nameHelp": "It will be kept on the Benthic server and on this tablet.",
     "nameHelpPhone": "It will be kept on the Benthic server and on this phone.",
@@ -5826,6 +6088,8 @@
     "offlineHelpIphone": "The logbook could not be created: the Benthic server is not responding. Check the connection of this iPhone, then try again.",
     "offlineHelpDesktop": "The logbook could not be created: the Benthic server is not responding. Check the connection of this computer, then try again.",
     "offlineNote": "Nothing was created.",
+    "failedTitle": "Logbook not created",
+    "failedHelp": "The logbook could not be created on the server. Try again. If the problem comes back, write to us.",
     "interruptedTitle": "Upload interrupted",
     "interruptedHelp": "The connection dropped. Nothing is lost: the whole logbook is still on this tablet, and the sending resumes where it stopped.",
     "interruptedHelpPhone": "The connection dropped. Nothing is lost: the whole logbook is still on this phone, and the sending resumes where it stopped.",
@@ -6135,6 +6399,10 @@
       "retiredMany": {
         "one": "{n} piece retired",
         "other": "{n} pieces retired"
+      },
+      "restoredMany": {
+        "one": "{n} piece back in service",
+        "other": "{n} pieces back in service"
       },
       "deletedMany": {
         "one": "{n} piece deleted",
@@ -6719,8 +6987,8 @@
       "dob": "Date of birth",
       "fullName": "Full name",
       "fullNameLabel": "Full name (optional)",
-      "fullNameHint": "On your emergency sheet, your PDFs and when you confirm another diver’s dive.",
-      "fullNameHintAccount": "Your account’s name. On your emergency sheet, your PDFs and when you confirm another diver’s dive.",
+      "fullNameHint": "On your emergency card, your PDFs and when you confirm another diver’s dive.",
+      "fullNameHintAccount": "Your account’s name. On your emergency card, your PDFs and when you confirm another diver’s dive.",
       "emergency": "Emergency contact",
       "nameRelation": "Name and relationship",
       "phone": "Phone",
@@ -6834,7 +7102,7 @@
   "benthicImport": {
     "fileCardDetail": "Full Benthic export, {date}",
     "contentsTitle": "What the file contains",
-    "rowDives": "Dives and sites",
+    "rowDivesSites": "{dives} and {sites}",
     "rowEquipment": "Equipment, kits and maintenance",
     "rowProfile": "Profile, certifications and documents",
     "rowMedia": "Dive photos and videos",
@@ -6895,15 +7163,12 @@
     "cancelled": "Import cancelled. Nothing was changed.",
     "done": "Logbook “{name}” imported: {n} dives.",
     "doneNoDives": "Logbook “{name}” imported.",
+    "doneNothingNew": "No new dives: every dive of “{name}” is already in the logbook.",
     "mediaSkipped": {
       "one": "{n} photo or video of the file was not imported: this device does not keep them yet.",
       "other": "{n} photos and videos of the file were not imported: this device does not keep them yet."
     },
     "replace": {
-      "title": "Replace this logbook?",
-      "text": "This device keeps one logbook only. “{logbook}” ({dives}) leaves this device and is replaced by “{file}”: {contents}.",
-      "personal": "The personal information in the file will be encrypted on this device.",
-      "personalDesktop": "The personal information in the file will be encrypted on this computer.",
       "equipment": "the equipment",
       "profile": "the profile",
       "certs": "the certifications",
@@ -7009,7 +7274,7 @@
     "pdfSection": "Validations"
   },
   "emergency": {
-    "title": "Emergency sheet",
+    "title": "Emergency card",
     "diver": "DIVER",
     "blood": "BLOOD",
     "contact": "Emergency contact",
@@ -7038,7 +7303,7 @@
     "nothingYet": "Nothing saved yet.",
     "back": "Back to My diver profile",
     "share": {
-      "title": "Share the emergency sheet",
+      "title": "Share the emergency card",
       "lead": "For example, to hand it to the dive centre or the boat before a trip.",
       "health": " The sheet contains your blood type.",
       "image": "As an image",
@@ -7049,13 +7314,14 @@
       "failed": "Sharing failed."
     },
     "edit": "Choose the content of the sheet",
-    "entry": "Emergency sheet",
+    "entry": "Emergency card",
     "entryText": "Contact, blood type, insurance. Available without a network.",
     "unknownBlood": "?",
     "open": "Open {title}",
     "content": {
       "title": "Sheet content",
-      "lead": "Choose what the person who opens your emergency sheet sees. Your name is always shown.",
+      "lead": "Choose what the person who opens your emergency card sees. Your name is always shown.",
+      "where": "Change this information in Profile › {info} and Profile › {docs}.",
       "birth": "Date of birth",
       "birthText": "And the age",
       "blood": "Blood type",
@@ -7066,7 +7332,7 @@
       "medical": "Medical certificate",
       "medicalText": "Valid until {date}",
       "certificate": "Most recent certificate",
-      "back": "Back to the emergency sheet"
+      "back": "Back to the emergency card"
     }
   },
   "sharedSites": {
@@ -7107,8 +7373,8 @@
       "yoursText": "Export it at any time. Cancel whenever you want.",
       "encryptedTitle": "Your data is encrypted",
       "encryptedText": "Profile, health and documents are kept encrypted on the Benthic server.",
-      "sharedTitle": "The world map of sites",
-      "sharedText": "The sites in your logbook feed the shared base. Their names and positions are published as open data. Never your notes, never your name.",
+      "sharedTitle": "The shared map of sites",
+      "sharedText": "The sites in your logbook feed Benthic’s shared base of dive sites: name, position, country, water type and depth. Never your notes, never your name.",
       "readAll": "Read the full terms",
       "fullTitle": "Terms of use",
       "accept": "I accept the terms",
@@ -7161,6 +7427,7 @@
   },
   "accountSync": {
     "push": {
+      "answer": "Answer",
       "askTitle": "Get notified of access requests",
       "askText": "When a new device asks for access to your encrypted data, Benthic notifies you on this device, even when it is closed. You compare the code and answer.",
       "askNote": "The Benthic server sends no other notification.",
@@ -7174,7 +7441,7 @@
     },
     "encrypted": {
       "welcomeTitle": "Your logbook is here. Your encrypted information is still to open.",
-      "welcomeText": "Your certifications, your documents (insurance, medical certificate) and your emergency sheet (date of birth, emergency contact, blood type) are encrypted: only your devices hold the key, not even Benthic can read them. To open them on {device}:",
+      "welcomeText": "Your certifications, your documents (insurance, medical certificate) and your emergency card (date of birth, emergency contact, blood type) are encrypted: only your devices hold the key, not even Benthic can read them. To open them on {device}:",
       "approveTitle": "Approve on another device",
       "approveLine": "On {devices}: the simplest way.",
       "ask": "Ask for approval",
@@ -7194,12 +7461,12 @@
       "waitNote": "The code does not match? Tap “The codes are different” on {theDevice}: nothing will be shared.",
       "cancel": "Cancel",
       "doneTitle": "Your encrypted information has arrived",
-      "doneText": "Your certifications, your documents and your emergency sheet now show on {device}. {Device} can in turn approve your next devices.",
+      "doneText": "Your certifications, your documents and your emergency card now show on {device}. {Device} can in turn approve your next devices.",
       "continue": "Continue",
       "lostTitle": "Without a device or the recovery key, nobody can open this information",
       "lostText": "Not even Benthic: that is how encryption works. First check an old phone, a tablet or a computer where you have opened Benthic, and the place where you wrote down the recovery key.",
       "lostLead": "If you start over without them:",
-      "lostBox": "Benthic erases your certifications, your documents and your emergency sheet from the account, on all your devices. Your logbook, your equipment, your kits and the maintenance stay intact. You can add your certifications and documents again.",
+      "lostBox": "Benthic erases your certifications, your documents and your emergency card from the account, on all your devices. Your logbook, your equipment, your kits and the maintenance stay intact. You can add your certifications and documents again.",
       "searchAgain": "Keep looking",
       "erase": "Erase and start over",
       "keyScreenTitle": "Enter your recovery key",
@@ -7235,7 +7502,7 @@
       "endedText": "The answer could not be read. Ask again.",
       "approveTitle": "{Device} is asking for your encrypted information",
       "approveTitleNamed": "“{name}” is asking for your encrypted information",
-      "approveText": "If this is you, check that it shows this code, then approve. It will be able to read your certifications, your documents and your emergency sheet.",
+      "approveText": "If this is you, check that it shows this code, then approve. It will be able to read your certifications, your documents and your emergency card.",
       "mismatch": "The codes are different",
       "refuse": "Decline",
       "allow": "Approve",
@@ -7243,7 +7510,7 @@
       "mismatchText": "The codes did not match: the request may not have come from your device. “{name}” did not get access, and nothing was shared.",
       "mismatchAdvice": "If you did not ask for anything, check who can read your e-mail: signing in to Benthic uses a code sent by e-mail.",
       "doneTitle": "Encrypted information opened",
-      "doneText": "Your certifications, your documents and your emergency sheet now show on this device.",
+      "doneText": "Your certifications, your documents and your emergency card now show on this device.",
       "lockedEntry": "Open your encrypted information",
       "lockedLine": "To approve on another of your devices",
       "approved": "“{name}” now has access to the encrypted data.",
@@ -7270,31 +7537,26 @@
       "errorWrong": "This key does not unlock this account.",
       "failed": "Could not finish. Try again."
     },
-    "join": {
-      "title": "Pair this device",
-      "recognised": "Recognised",
-      "added": "New",
-      "toConfirm": "To confirm",
-      "thisDevice": "This device: {name}",
-      "account": "Your account: {name}",
-      "same": "Same piece",
-      "two": "Two pieces",
+    "renew": {
+      "title": "Create a new recovery key?",
+      "text": "The old key will stop working. The new one is shown only once: have something ready to write it down.",
       "cancel": "Cancel",
-      "join": "Pair",
-      "doneTitle": "Device paired",
-      "waiting": "Waiting: pair this device",
-      "intro": "This device already had equipment. Benthic compared it with the equipment of your account.",
+      "create": "Create the key",
+      "failed": "The new key was not created: the old one still works."
+    },
+    "join": {
+      "doneTitle": "Equipment combined",
+      "doneText": "This device’s equipment is now in your account and syncs with your other devices: {recognised}, {added}.",
       "doneRecognised": { "one": "{n} piece recognised", "other": "{n} pieces recognised" },
-      "doneAdded": { "one": "{n} new piece added", "other": "{n} new pieces added" },
-      "doneConfirmed": { "one": "{n} confirmed", "other": "{n} confirmed" },
-      "doneText": "The data of this device is merged with that of your account: {parts}.",
-      "doneTextNone": "The data of this device is merged with that of your account.",
-      "doneSync": "It now syncs with your other devices.",
-      "failed": "Could not join this device. Try again."
+      "doneAdded": { "one": "{n} added", "other": "{n} added" },
+      "doneSeparate": {
+        "one": "{n} similar piece is kept separate. If it is the same piece, merge them from its page in Equipment.",
+        "other": "{n} similar pieces are kept separate. If they are the same piece, merge them from their page in Equipment."
+      }
     },
     "locked": {
       "title": "{Device} doesn’t have the key to your encrypted information yet",
-      "text": "Your emergency sheet, your certifications and your documents are encrypted: only your authorised devices can read them, not even Benthic.",
+      "text": "Your emergency card, your certifications and your documents are encrypted: only your authorised devices can read them, not even Benthic.",
       "textWide": "{Device} must receive the key first.",
       "otherTitle": "With another device",
       "otherText": "Give your approval from a device where they already show.",
@@ -7309,7 +7571,7 @@
     },
     "startOver": {
       "title": "Start over without the encrypted data",
-      "text": "Emergency sheets, certifications and documents are erased from the account, on all your devices. The logbook, gear, kits and maintenance are kept.",
+      "text": "Emergency cards, certifications and documents are erased from the account, on all your devices. The logbook, gear, kits and maintenance are kept.",
       "cancel": "Cancel",
       "confirm": "Erase and start over",
       "failed": "Could not start over. Try again."
@@ -7326,10 +7588,461 @@
     "itemProfile": "The profile",
     "itemSettings": "A setting",
     "different": {
-      "title": "Another account",
-      "text": "This device last synced with another account. “Use this account” adds this device’s data to it; “Keep separate” sends nothing.",
-      "keep": "Keep separate",
-      "use": "Use this account"
+      "title": "This device already has data",
+      "signedIn": "You’re signed in as",
+      "device": "The data on this device comes from",
+      "unknown": "another account",
+      "dives": "Your dives don’t change.",
+      "unsent": {
+        "one": "“Keep only my account’s data” erases {n} change not yet sent.",
+        "other": "“Keep only my account’s data” erases {n} changes not yet sent."
+      },
+      "add": "Add this device’s data to my account",
+      "addText": "Your account’s data stays. You then confirm the items that look alike.",
+      "take": "Keep only my account’s data",
+      "takeText": "Removes the data on this device. The other account keeps its own.",
+      "close": "Close",
+      "taken": "{email} data now on this device",
+      "offline": "Server out of reach: nothing changed on this device.",
+      "failed": "The data could not be taken: nothing changed on this device.",
+      "paused": "Sync paused",
+      "pausedText": "Choose which data to keep on this device.",
+      "choose": "Choose"
     }
+  },
+  "twoLogbooks": {
+    "title": "Which logbook do you keep?",
+    "accountLabel": "On your account · {email}",
+    "accountName": "Logbook",
+    "dives": {
+      "one": "{n} dive",
+      "other": "{n} dives"
+    },
+    "sites": {
+      "one": "{n} site",
+      "other": "{n} sites"
+    },
+    "last": "last dive {ago}",
+    "deviceNote": "It replaces the account’s logbook. The old one stays in the account’s history, and Backup and restore can bring it back.",
+    "keep": "Keep this logbook",
+    "cancel": "Cancel sign-in",
+    "fileName": "Logbook of {date}",
+    "placeDownloads": "Downloads",
+    "placeFiles": "Files › Benthic",
+    "filePath": "{place} › {file}",
+    "downloadStep": "Downloading the account’s logbook",
+    "keepOpen": "Keep the app open until the end.",
+    "accountDoneTitle": "Account’s logbook open",
+    "deviceDoneTitle": "Logbook sent",
+    "open": "Open the logbook",
+    "changed": "Last changed {ago}",
+    "accountKeep": "Keep the account’s logbook",
+    "deviceKeepNote": "If you keep this logbook, it replaces the account’s. The old one stays in Backup and restore.",
+    "export": "Export this logbook",
+    "exported": "Logbook exported: “{file}”",
+    "exportFailed": "The export failed. Nothing has changed.",
+    "oneTitle": "Keep your logbook?",
+    "oneNote": "If you don’t keep it, an empty logbook replaces it and this one is removed from the app.",
+    "oneKeep": "Keep",
+    "oneDrop": "Don’t keep",
+    "device": {
+      "phone": {
+        "label": "On this phone",
+        "accountNote": "The logbook of this phone is saved in {place} as “{file}”, then removed from the app. You can import it again.",
+        "saving": "Saving the logbook of this phone",
+        "copy": "Copying the logbook to this phone",
+        "sending": "Sending the logbook of this phone",
+        "accountDone": "The logbook of this phone is saved in {place} as “{file}”. Import it to open it again.",
+        "deviceDone": "The logbook of this phone is now the account’s logbook. The old one is in Backup and restore.",
+        "failed": "Nothing was erased. The logbook of this phone is still open in the app.",
+        "check": "Check that this phone is connected to the internet, then try again.",
+        "back": "Back to the logbook of this phone",
+        "keepNote": "If you keep this logbook, the one on this phone is removed from the app.",
+        "keepDevice": "Keep the logbook of this phone",
+        "removed": "The account’s logbook is open on this phone. The one that was here has been removed from the app.",
+        "oneLead": "Your account has no logbook yet. Keep the one on this phone to send it there."
+      },
+      "tablet": {
+        "label": "On this tablet",
+        "accountNote": "The logbook of this tablet is saved in {place} as “{file}”, then removed from the app. You can import it again.",
+        "saving": "Saving the logbook of this tablet",
+        "copy": "Copying the logbook to this tablet",
+        "sending": "Sending the logbook of this tablet",
+        "accountDone": "The logbook of this tablet is saved in {place} as “{file}”. Import it to open it again.",
+        "deviceDone": "The logbook of this tablet is now the account’s logbook. The old one is in Backup and restore.",
+        "failed": "Nothing was erased. The logbook of this tablet is still open in the app.",
+        "check": "Check that this tablet is connected to the internet, then try again.",
+        "back": "Back to the logbook of this tablet",
+        "keepNote": "If you keep this logbook, the one on this tablet is removed from the app.",
+        "keepDevice": "Keep the logbook of this tablet",
+        "removed": "The account’s logbook is open on this tablet. The one that was here has been removed from the app.",
+        "oneLead": "Your account has no logbook yet. Keep the one on this tablet to send it there."
+      },
+      "iphone": {
+        "label": "On this iPhone",
+        "accountNote": "The logbook of this iPhone is saved in {place} as “{file}”, then removed from the app. You can import it again.",
+        "saving": "Saving the logbook of this iPhone",
+        "copy": "Copying the logbook to this iPhone",
+        "sending": "Sending the logbook of this iPhone",
+        "accountDone": "The logbook of this iPhone is saved in {place} as “{file}”. Import it to open it again.",
+        "deviceDone": "The logbook of this iPhone is now the account’s logbook. The old one is in Backup and restore.",
+        "failed": "Nothing was erased. The logbook of this iPhone is still open in the app.",
+        "check": "Check that this iPhone is connected to the internet, then try again.",
+        "back": "Back to the logbook of this iPhone",
+        "keepNote": "If you keep this logbook, the one on this iPhone is removed from the app.",
+        "keepDevice": "Keep the logbook of this iPhone",
+        "removed": "The account’s logbook is open on this iPhone. The one that was here has been removed from the app.",
+        "oneLead": "Your account has no logbook yet. Keep the one on this iPhone to send it there."
+      },
+      "ipad": {
+        "label": "On this iPad",
+        "accountNote": "The logbook of this iPad is saved in {place} as “{file}”, then removed from the app. You can import it again.",
+        "saving": "Saving the logbook of this iPad",
+        "copy": "Copying the logbook to this iPad",
+        "sending": "Sending the logbook of this iPad",
+        "accountDone": "The logbook of this iPad is saved in {place} as “{file}”. Import it to open it again.",
+        "deviceDone": "The logbook of this iPad is now the account’s logbook. The old one is in Backup and restore.",
+        "failed": "Nothing was erased. The logbook of this iPad is still open in the app.",
+        "check": "Check that this iPad is connected to the internet, then try again.",
+        "back": "Back to the logbook of this iPad",
+        "keepNote": "If you keep this logbook, the one on this iPad is removed from the app.",
+        "keepDevice": "Keep the logbook of this iPad",
+        "removed": "The account’s logbook is open on this iPad. The one that was here has been removed from the app.",
+        "oneLead": "Your account has no logbook yet. Keep the one on this iPad to send it there."
+      },
+      "desktop": {
+        "label": "On this computer",
+        "accountNote": "The logbook of this computer is saved in {place} as “{file}”, then removed from the app. You can import it again.",
+        "saving": "Saving the logbook of this computer",
+        "copy": "Copying the logbook to this computer",
+        "sending": "Sending the logbook of this computer",
+        "accountDone": "The logbook of this computer is saved in {place} as “{file}”. Import it to open it again.",
+        "deviceDone": "The logbook of this computer is now the account’s logbook. The old one is in Backup and restore.",
+        "failed": "Nothing was erased. The logbook of this computer is still open in the app.",
+        "check": "Check that this computer is connected to the internet, then try again.",
+        "back": "Back to the logbook of this computer",
+        "keepNote": "If you keep this logbook, the one on this computer is removed from the app.",
+        "keepDevice": "Keep the logbook of this computer",
+        "removed": "The account’s logbook is open on this computer. The one that was here has been removed from the app.",
+        "oneLead": "Your account has no logbook yet. Keep the one on this computer to send it there."
+      }
+    }
+  },
+  "openBenthic": {
+    "title": "Import a Benthic file",
+    "titleIos": "Import",
+    "question": "What do you want to do?",
+    "choices": "What to do with this file",
+    "add": "Add to « {logbook} »",
+    "addText": "Dives already in the logbook are not added twice.",
+    "replace": "Replace « {logbook} »",
+    "replaceText": "Everything is replaced: dives, equipment, profile, certifications and photos.",
+    "replaceTextFree": "Everything is replaced: dives and sites.",
+    "replaceLockedServer": "The Benthic+ logbook cannot be replaced from a file.",
+    "replaceLockedAccount": "The logbook of a Subsurface account cannot be replaced from a file.",
+    "freeNote": "Only dives and sites are imported. Equipment, profile, certifications and photos need Benthic+.",
+    "exportFirst": "Export « {logbook} » first",
+    "exportFirstShort": "Export first",
+    "exportFailed": "The export could not be made. Nothing was replaced.",
+    "continue": "Continue",
+    "back": "Back",
+    "addLead": "Nothing is removed or replaced in your logbook.",
+    "added": "What is added",
+    "addDives": "A dive already in the logbook is not added twice; an identical site is reused.",
+    "addEquipment": "The pieces and kits the logbook does not have. Your pieces keep their settings.",
+    "addCertsTitle": "Certifications and documents",
+    "addCerts": "The missing ones. Your profile does not change.",
+    "addMedia": "{size}, with the dives added.",
+    "addAction": "Add the dives",
+    "addActionIos": "Add",
+    "replaceTitle": "Replace « {logbook} »?",
+    "replaceConfirm": {
+      "one": "All of « {logbook} » is replaced by the file’s contents: its dive, equipment, profile, certifications and photos leave this device. You cannot undo this.",
+      "other": "All of « {logbook} » is replaced by the file’s contents: its {n} dives, equipment, profile, certifications and photos leave this device. You cannot undo this."
+    },
+    "replaceConfirmDesktop": {
+      "one": "All of « {logbook} » is replaced by the file’s contents: its dive, equipment, profile, certifications and photos leave this computer. You cannot undo this.",
+      "other": "All of « {logbook} » is replaced by the file’s contents: its {n} dives, equipment, profile, certifications and photos leave this computer. You cannot undo this."
+    },
+    "replaceConfirmFree": {
+      "one": "All of « {logbook} » is replaced by the file’s contents: its dive and sites leave this device. You cannot undo this.",
+      "other": "All of « {logbook} » is replaced by the file’s contents: its {n} dives and sites leave this device. You cannot undo this."
+    },
+    "replaceConfirmFreeDesktop": {
+      "one": "All of « {logbook} » is replaced by the file’s contents: its dive and sites leave this computer. You cannot undo this.",
+      "other": "All of « {logbook} » is replaced by the file’s contents: its {n} dives and sites leave this computer. You cannot undo this."
+    },
+    "replaceAction": "Replace",
+    "progressTitle": "Importing",
+    "progressTitleIos": "Importing",
+    "progressAdd": "Adding to « {logbook} »",
+    "progressReplace": "Replacing « {logbook} »",
+    "progressNote": "Nothing is saved before the end. Cancel leaves no trace.",
+    "stepVerify": "Checking the file",
+    "stepDives": "Dives and sites",
+    "stepData": "Equipment and certifications",
+    "stepDataReplace": "Equipment, profile and certifications",
+    "stepMedia": "Photos and videos",
+    "errorTitle": "This file cannot be opened",
+    "errorCard": "Benthic file, {size}",
+    "errorDamaged": "The file is incomplete or damaged, often because the download stopped before the end. Download it again, then open it again. Your logbook has not changed.",
+    "errorTooNew": "The file comes from a newer version of Benthic. Update Benthic, then open it again. Your logbook has not changed.",
+    "errorNotBenthic": "This is not a Benthic file. Your logbook has not changed.",
+    "otherFile": "Choose another file",
+    "diveTitle": "Add this dive?",
+    "diveTitleIos": "Add a dive",
+    "diveLead": "It goes into « {logbook} », the logbook of this device.",
+    "diveLeadDesktop": "It goes into « {logbook} », the logbook of this window.",
+    "diveCard": "Dive shared from Benthic",
+    "diveSection": "The dive",
+    "diveNumber": "No. {n} · {site}",
+    "diveFigures": "{depth} deepest · {time} underwater",
+    "diveGear": "Equipment used",
+    "divePhotos": "Photos",
+    "diveNote": "If the dive is already in the logbook, nothing is added. The pieces of equipment you do not have are added.",
+    "diveAction": "Add",
+    "doneAdd": {
+      "one": "{n} dive added to « {name} ».",
+      "other": "{n} dives added to « {name} »."
+    }
+  },
+  "feedback": {
+    "tab": "Feedback",
+    "title": "Report",
+    "send": "Send",
+    "close": "Cancel",
+    "type": "Type",
+    "types": {
+      "bug": "Bug",
+      "ui": "Interface",
+      "suggestion": "Suggestion",
+      "idea": "Idea"
+    },
+    "description": "Description",
+    "hint": "What you saw, and where.",
+    "attach": "Attach a screenshot",
+    "captureNote": "The {screen} screen, without the Report button.",
+    "captureAlt": "Screenshot of the {screen} screen",
+    "sentWith": "Sent with",
+    "app": "App",
+    "device": "Device",
+    "system": "System",
+    "language": "Language",
+    "screen": "Screen",
+    "noLogbook": "No logbook data.",
+    "sent": "Report sent",
+    "offline": "Offline. Sends when the network is back.",
+    "failedTitle": "Could not send",
+    "failedText": "Try again later. Your text is kept.",
+    "retry": "Try again"
+  },
+  "document": {
+    "save": "Save",
+    "open": "Open",
+    "places": {
+      "saveTitle": "Where do you want to save “{name}”?",
+      "openTitle": "Open a logbook",
+      "openText": "“{name}” will close. You have no changes to save.",
+      "openTextDiscard": "“{name}” will close. Its changes are not saved.",
+      "file": "File on this computer",
+      "git": "Git repository",
+      "webdav": "WebDAV server",
+      "fileSave": "A .benthic file, in the folder you choose.",
+      "gitSave": "Each save keeps a version.",
+      "webdavSave": "Your server or your host’s.",
+      "fileOpen": "A .benthic file, or a logbook from another app.",
+      "gitOpen": "The address of the repository where the logbook is saved.",
+      "webdavOpen": "The address of the server and the file.",
+      "filter": "Dive logbooks"
+    },
+    "git": {
+      "saveTitle": "Save to a git repository",
+      "openTitle": "Open from a git repository",
+      "address": "Repository address",
+      "branch": "Branch",
+      "branches": "Branches of the repository",
+      "suggestions": "Branch suggestions",
+      "default": "default",
+      "username": "User name",
+      "token": "Token or password",
+      "note": "Each save adds a version to the repository. Offline, it is sent with the next save.",
+      "media": "The photos and videos of the dives stay on this computer.",
+      "public": "This repository is public: anyone can read your logbook, your certifications and your documents. Consider making it private."
+    },
+    "webdav": {
+      "saveTitle": "Save to a WebDAV server",
+      "openTitle": "Open from a WebDAV server",
+      "address": "Server address",
+      "example": "https://dav.example.com",
+      "file": "File",
+      "browse": "Browse…",
+      "username": "User name",
+      "password": "Password",
+      "where": "Where do I find this address?",
+      "folderTitle": "Choose a folder",
+      "fileTitle": "Choose a file",
+      "up": "Parent folder",
+      "empty": "No folder or logbook here.",
+      "choose": "Choose this folder",
+      "loading": "Reading the folder…"
+    },
+    "checking": "Connecting to the server…",
+    "question": {
+      "title": "Save the changes to “{name}”?",
+      "text": "If you don’t save, the changes made since the last save are lost.",
+      "textNever": "This logbook was never saved. If you don’t save it, it is lost.",
+      "textAside": "This logbook was never saved. If you don’t save it, Benthic keeps it in its folder on this computer.",
+      "dont": "Don’t save"
+    },
+    "recovery": {
+      "title": "Recover the unsaved changes?",
+      "text": "Benthic closed before you saved “{name}”. The changes made until {date} at {time} can be recovered.",
+      "textNoTime": "Benthic closed before you saved “{name}”. The changes can be recovered.",
+      "ignore": "Discard",
+      "recover": "Recover"
+    },
+    "conflict": {
+      "title": "“{name}” changed elsewhere",
+      "text": "Another version was saved there since you opened it, for example on another computer. Replacing it erases those changes.",
+      "existsTitle": "There is already a logbook there",
+      "existsText": "Replacing it erases its content.",
+      "existsTextGit": "Your logbook becomes the last version of the repository. The earlier versions stay in its history.",
+      "replace": "Replace anyway",
+      "as": "Save under another name",
+      "pendingText": "This computer has versions that are not in the repository yet, and another version was saved there. Which one do you want to open?",
+      "mine": "This computer’s",
+      "theirs": "The repository’s"
+    },
+    "password": {
+      "title": "Password for “{name}”",
+      "text": "{place} asks for the password or token of {user}.",
+      "textNoUser": "{place} asks for a password or token."
+    },
+    "personal": {
+      "title": "This file holds sensitive data",
+      "text": "Anyone who has the file can read your profile, your emergency contact, your blood group, your certifications and your documents."
+    },
+    "progress": {
+      "saving": "Saving “{name}”",
+      "opening": "Opening the logbook",
+      "prepare": "Preparing the file…",
+      "send": "Writing the logbook…",
+      "fetch": "Reading the logbook…",
+      "verify": "Checking the file…",
+      "media": "Copying the photos and videos…",
+      "build": "Reading the dives…"
+    },
+    "saved": "Logbook saved",
+    "savedOffline": "Version kept on this computer. It is sent with the next save online.",
+    "savedMissing": "Logbook saved. Photos or videos not on this computer: {n}.",
+    "savedPassword": "Logbook saved. The password will be asked at the next start.",
+    "offline": "Offline: this computer’s last version",
+    "unreachable": {
+      "title": "“{name}” cannot be opened",
+      "retry": "Try again",
+      "others": "Other logbooks"
+    },
+    "closed": {
+      "recent": "Recent logbooks",
+      "none": "No recent logbook",
+      "forget": "Remove “{name}” from the list"
+    },
+    "transfer": {
+      "signInTitle": "Sign in to Benthic+ again",
+      "signInText": "Your subscription is active. Sign in again on this computer to open your account’s logbook.",
+      "signIn": "Sign in",
+      "later": "Later",
+      "title": "Keep “{name}”?",
+      "text": "With Benthic+, Benthic keeps your logbook on your account and saves it automatically. Keep “{name}” to send it to your account. Otherwise, Benthic opens your account’s logbook, or an empty one if there is none.",
+      "file": "In both cases, the file “{file}” stays on your computer and will no longer be used.",
+      "webdav": "In both cases, the file “{file}” stays on {host} and will no longer be used.",
+      "git": "In both cases, the repository {repository} stays as it is and will no longer be used.",
+      "none": "“{name}” is not saved anywhere. If you don’t keep it, Benthic leaves it in its folder on this computer.",
+      "modified": "If you keep it, your unsaved changes are sent with it.",
+      "dont": "Don’t keep",
+      "keep": "Keep",
+      "replaceTitle": "Your account already has a logbook",
+      "replaceText": {
+        "one": "Your account’s logbook has {n} dive. “{name}” replaces it on all your devices. The old one stays in the account’s history, and Backup and restore can bring it back.",
+        "other": "Your account’s logbook has {n} dives. “{name}” replaces it on all your devices. The old one stays in the account’s history, and Backup and restore can bring it back."
+      },
+      "replace": "Replace",
+      "progressTitle": "Transferring the logbook",
+      "sending": "Transferring “{name}”",
+      "count": {
+        "one": "{done} of {n} dive",
+        "other": "{done} of {n} dives"
+      },
+      "openingTitle": "Opening the logbook",
+      "opening": "Opening your account’s logbook",
+      "keepOpen": "Keep the app open until the end.",
+      "failedTitle": "The transfer did not finish",
+      "failedText": "“{name}” is intact on this computer.",
+      "failedPlain": "Nothing was changed on this computer.",
+      "UNREACHABLE": "The Benthic server does not answer. Check the Internet connection.",
+      "SERVER": "The Benthic server answered with an error.",
+      "REFUSED": "The server refused this access. Sign in to Benthic+ again.",
+      "FAILED": "An error occurred on this computer.",
+      "retry": "Try again",
+      "doneTitle": "Your logbook is in Benthic+",
+      "doneText": {
+        "one": "Your dive now syncs to all your devices. No need to save any more: Benthic keeps each change right away.",
+        "other": "Your {n} dives now sync to all your devices. No need to save any more: Benthic keeps each change right away."
+      },
+      "doneTextNone": "Your logbook now syncs to all your devices. No need to save any more: Benthic keeps each change right away.",
+      "doneFile": "The file “{file}” is no longer used. Keep it as a copy or delete it.",
+      "doneGit": "The repository {repository} is no longer used. Keep it as a copy or delete it."
+    },
+    "backup": {
+      "name": "Logbook saved in this git repository",
+      "note": "A version is kept each time you save. Nothing is lost when you restore: the current logbook is kept too."
+    },
+    "errors": {
+      "saveTitle": "The logbook is not saved",
+      "openTitle": "The logbook does not open",
+      "otherTitle": "The action was not done",
+      "kept": "Your changes are kept in Benthic.",
+      "required": "This field is required.",
+      "fileName": "This file name is not valid.",
+      "UNSAVED": "This logbook has unsaved changes.",
+      "NO_PLACE": "Choose where to save this logbook.",
+      "CONFLICT": "Another version was saved there.",
+      "UNSENT": "This logbook has versions that are not in its repository yet. Open it and save it online first.",
+      "NO_VERSION": "This logbook has no saved version.",
+      "NO_DOCUMENT": "No logbook is open.",
+      "NOT_AVAILABLE": "This logbook cannot be saved elsewhere.",
+      "NOT_A_LOGBOOK": "There is no dive logbook there.",
+      "BAD_LOGBOOK": "This logbook cannot be read.",
+      "NOT_BENTHIC": "This file is not a Benthic logbook.",
+      "INCOMPLETE": "This file is damaged or incomplete.",
+      "TOO_NEW": "This logbook comes from a newer version of Benthic. Update the app.",
+      "CANCELLED": "Operation cancelled.",
+      "NOT_SAVED_LOCALLY": "The last change could not be written on this computer. Check the free space.",
+      "CREDENTIALS_NEEDED": "The password is needed.",
+      "BAD_CREDENTIALS": "The user name, password or token is refused.",
+      "DENIED": "This account is not allowed to write there.",
+      "BAD_ADDRESS": "This address is not valid.",
+      "INSECURE_ADDRESS": "The address must start with https://.",
+      "BAD_BRANCH": "This branch name is not valid.",
+      "NETWORK": "The server does not answer. Check the internet connection.",
+      "SERVER": "The server refused the request. Try again later.",
+      "NOT_FOUND": "Nothing was found there. The logbook may have been moved or deleted.",
+      "NOT_READABLE": "Benthic is not allowed to read this file.",
+      "NOT_WRITABLE": "Benthic is not allowed to write in this folder.",
+      "DISK_FULL": "There is not enough free space.",
+      "BUSY": "The logbook is in use by another operation or another app. Try again in a moment.",
+      "WRITE_FAILED": "The file could not be written. The old one is intact.",
+      "TOO_BIG": "A document is too big for this repository (100 MB at most on GitHub). Remove it, or save the logbook to a file.",
+      "NO_REPOSITORY": "This logbook is not in a git repository.",
+      "UNKNOWN_COMMIT": "This version no longer exists.",
+      "FAILED": "An unexpected error occurred. Try again."
+    }
+  },
+  "oldWebView": {
+    "title": "Update Android System WebView",
+    "text": "Benthic needs a newer version of this Android component. Update it in Google Play, then reopen Benthic.",
+    "chromeTitle": "Update Google Chrome",
+    "chromeText": "Benthic needs a newer version of Google Chrome to run. Update it in Google Play, then reopen Benthic.",
+    "action": "Open Google Play"
   }
 }

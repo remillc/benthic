@@ -32,7 +32,7 @@ export async function externalLinksFlows(h) {
         href: a.getAttribute('href') ?? '',
         name: (a.getAttribute('aria-label') ?? a.textContent ?? '').replace(/\s+/g, ' ').trim(),
         mark: !!a.querySelector('.bc-external-mark svg'),
-        last: a.lastElementChild?.classList.contains('bc-external-mark') || !!a.querySelector('.item-after > .bc-external-mark:last-child'),
+        last: a.lastElementChild?.classList.contains('bc-external-mark') || !!a.querySelector('.item-after > .bc-external-mark:last-child, .bc-about-card--row-after > .bc-external-mark:last-child'),
       }));
 
   const about = async (name, tab, desktop) => {
@@ -54,13 +54,14 @@ export async function externalLinksFlows(h) {
       return Math.round(mark.left - range.getBoundingClientRect().right);
     });
     expect(`${name}: the mark is 6 px after the text`, true, gap >= 5 && gap <= 7);
-    const rows = await tab.run(readLinks, '.bc-about nav.list a.item-link');
+    // The list layout's rows, or the card layout's (desktop dialog, Android tablet in landscape: bureau-maj-apropos-a-jour).
+    const rows = await tab.run(readLinks, '.bc-about nav.list a.item-link, .bc-about .bc-about-card--row');
     const outside = rows.filter((r) => /^https?:|^#rate$/.test(r.href));
     const inside = rows.filter((r) => r.href.startsWith('/about/'));
     expect(`${name}: the rows that leave the app show the mark and say « Ouvre une autre app »`, { some: true, all: true }, { some: outside.length >= 4, all: outside.every((r) => r.mark && SPOKEN.test(r.name)) });
     expect(`${name}: Nouveautés, Licence, Bibliothèques libres and Confidentialité show no mark`, { count: 4, none: true }, { count: inside.length, none: inside.every((r) => !r.mark && !SPOKEN.test(r.name)) });
     await snap(tab, `${name}-about`);
-    await tab.run(() => [...document.querySelectorAll('.bc-about nav.list')].at(-1)?.scrollIntoView({ block: 'end' }));
+    await tab.run(() => [...document.querySelectorAll('.bc-about nav.list, .bc-about .bc-about-card--group')].at(-1)?.scrollIntoView({ block: 'end' }));
     await sleep(400);
     await snap(tab, `${name}-about-rows`);
     if (desktop) return;

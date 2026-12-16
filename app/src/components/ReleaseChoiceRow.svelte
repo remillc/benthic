@@ -17,6 +17,7 @@
    *   prominent?: boolean,
    *   dense?: boolean,
    *   plus?: boolean,
+   *   plusLabel?: string,
    *   disabled?: boolean,
    *   dimmed?: boolean,
    *   href?: string,
@@ -26,15 +27,16 @@
    * }}
    * `href`: a page outside Benthic (task 2026-12-03-483, « Acheter Benthic Bureau »): the row is a link, with the « Ouvre une autre
    * app » mark in place of the chevron. `dimmed`: shown but inactive (the activation screen offline); `trailing: 'none'`: no chevron
-   * (a row that only tells, « Renouveler Benthic+ » on the phone or tablet).
+   * (a row that only tells, « Renouveler Benthic+ » on the phone or tablet). `plusLabel`: the chip's text when it is not « Benthic+ »
+   * (« Abonnement Benthic+ » on « Se connecter », task 2026-12-07-538).
    */
-  let { icon, title, help = '', main = false, compact = false, prominent = false, dense = false, plus = false, disabled = false, dimmed = false, href = '', trailing = 'chevron', class: extra = '', onclick } = $props();
+  let { icon, title, help = '', main = false, compact = false, prominent = false, dense = false, plus = false, plusLabel = '', disabled = false, dimmed = false, href = '', trailing = 'chevron', class: extra = '', onclick } = $props();
 </script>
 
 {#snippet content()}
   <span class="bc-release-row--tile"><Icon name={/** @type {any} */ (icon)} size={24} /></span>
   <span class="bc-release-row--text">
-    {#if plus}<span class="bc-release-row--plus"><BenthicPlusChip /></span>{/if}
+    {#if plus}<span class="bc-release-row--plus"><BenthicPlusChip label={plusLabel} /></span>{/if}
     <span class="bc-release-row--title">{title}</span>
     {#if help}<span class="bc-release-row--help">{help}</span>{/if}
   </span>
@@ -48,7 +50,7 @@
 {#if href && !dimmed && !disabled}
   <a class="bc-release-row external {extra}" class:bc-release-row--main={main} class:bc-release-row--compact={compact} class:bc-release-row--prominent={prominent} class:bc-release-row--dense={dense} {href} target="_blank" rel="noopener noreferrer" {onclick}>{@render content()}</a>
 {:else}
-  <button type="button" class="bc-release-row {extra}" class:bc-release-row--main={main} class:bc-release-row--compact={compact} class:bc-release-row--prominent={prominent} class:bc-release-row--dense={dense} class:bc-release-row--dimmed={dimmed} class:bc-release-row--static={trailing === 'none' && !href} disabled={disabled || dimmed} aria-disabled={dimmed || undefined} {onclick}>{@render content()}</button>
+  <button type="button" class="bc-release-row {extra}" class:bc-release-row--main={main} class:bc-release-row--compact={compact} class:bc-release-row--prominent={prominent} class:bc-release-row--dense={dense} class:bc-release-row--dimmed={dimmed} class:bc-release-row--static={trailing === 'none' && !href && !onclick} disabled={disabled || dimmed} aria-disabled={dimmed || undefined} {onclick}>{@render content()}</button>
 {/if}
 
 <style>
@@ -213,6 +215,20 @@
         .bc-release-row--help {
           font-size: 16px;
           line-height: 22px;
+        }
+      }
+    }
+
+    /* A small tablet in landscape (to-do #32): 20 sp titles and 12 dp above and below, so that the first step does not scroll. */
+    @media (orientation: landscape) and (min-width: 768px) and (min-height: 500px) and (max-height: 699.98px) {
+      :global(html:not(.bc-desktop-app)) {
+        .bc-release-row {
+          padding-block: 12px;
+        }
+
+        .bc-release-row--title {
+          font-size: 20px;
+          line-height: 26px;
         }
       }
     }

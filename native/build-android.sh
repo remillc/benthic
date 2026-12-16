@@ -29,4 +29,6 @@ cp "$(dirname "$0")/../core/sample/SampleLogbook.ssrf" "$OUT/assets/SampleDivesV
 rm -rf "$OUT/assets/xslt"
 mkdir -p "$OUT/assets/xslt"
 cp "$SS"/xslt/*.xsl* "$OUT/assets/xslt/"
+# Benthic's own copies (core/compat/xslt/) replace Subsurface's of the same name.
+cp "$(dirname "$0")"/../core/compat/xslt/*.xsl* "$OUT/assets/xslt/"
 ls -l "$OUT"/jniLibs/*/libbenthic.so

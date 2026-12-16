@@ -47,7 +47,20 @@ export function sampleWindow() {
   const g = /** @type {any} */ (globalThis);
   return !!g.benthicDesktop && new URLSearchParams(g.location?.search ?? '').has('sample');
 }
-const KNOWN_GIT_CODES = new Set(['BAD_ADDRESS', 'BAD_CREDENTIALS', 'BAD_BRANCH', 'DENIED', 'NO_LOG', 'CREATE_FAILED', 'LOG_EXISTS', 'NOT_EMPTY']);
+const KNOWN_GIT_CODES = new Set(['BAD_ADDRESS', 'BAD_CREDENTIALS', 'BAD_BRANCH', 'DENIED', 'NO_LOG', 'CREATE_FAILED', 'LOG_EXISTS', 'NOT_EMPTY', 'LOCAL_COPY_EXISTS', 'NO_REPOSITORY', 'SERVER_ERROR']);
+
+/**
+ * The code gitConnect rejects with (as gitFailureCode on Android). NETWORK only when the server could not be reached (the
+ * core's raw libgit2 message: name, connection, TLS, timeout); a server that answered with an error is SERVER_ERROR, any
+ * other failure of the core CORE_ERROR (10 December 2026: a refusal showed « Serveur injoignable »).
+ * @param {string} code the part of the core's message before its first colon
+ */
+export function gitFailureCode(code) {
+  if (KNOWN_GIT_CODES.has(code)) return code;
+  if (code === 'SERVER') return 'SERVER_ERROR';
+  if (code !== 'NETWORK' && /^[A-Z][A-Z_]+$/.test(code)) return 'CORE_ERROR';
+  return 'NETWORK';
+}
 
 /** The separator a path uses (Windows paths come with backslashes). @param {string} p */
 const separator = (p) => (p.includes('\\') && !p.includes('/') ? '\\' : '/');
@@ -133,6 +146,8 @@ export class BenthicCoreDesktop extends WebPlugin {
       this.eventsBound = true;
       // The messages of the cloud log's git work, as the Android plugin's "syncProgress" ({message}).
       bridge.onCoreEvent('syncProgress', (/** @type {any} */ data) => this.notifyListeners('syncProgress', data));
+      // The pieces of a big file read by the core, as the Android plugin's "importProgress" ({done, total}).
+      bridge.onCoreEvent('importProgress', (/** @type {any} */ data) => this.notifyListeners('importProgress', data));
       bridge.onCoreEvent('gitProgress', (/** @type {any} */ data) => this.notifyListeners('gitProgress', data));
       // The push channel's stream (bridge.cjs).
       bridge.onCoreEvent('pushStream', (/** @type {any} */ data) => this.notifyListeners('pushStream', data));
@@ -163,14 +178,11 @@ export class BenthicCoreDesktop extends WebPlugin {
     return `${this.repoDir}[main]`;
   }
   /**
-   * Where the core keeps this window's logbook (task 2026-11-15-173): <userData>/carnet for the logbook
-   * of this computer (the only one before there were several), <userData>/logbooks/<id>/repo for a file
-   * logbook (a git copy the bridge writes back to the .ssrf file).
+   * Where the core keeps the logbook: <userData>/carnet (one logbook since 12 December 2026, desktop/logbooks.cjs), or
+   * the sample's own folder.
    */
   get repoDir() {
     if (sampleWindow()) return joinPath(this.bridge.paths.userData, 'sample', SAMPLE_RUN);
-    const logbook = this.bridge.logbook;
-    if (logbook && logbook.kind !== 'main') return joinPath(this.bridge.paths.userData, 'logbooks', logbook.id, 'repo');
     return joinPath(this.bridge.paths.userData, 'carnet');
   }
   /** The logbook this window holds; null on the start screen (no logbook open), undefined outside the desktop app. */
@@ -595,7 +607,7 @@ export class BenthicCoreDesktop extends WebPlugin {
       await this.restoreAfterFailedGitConnect(previous);
       const message = String(e?.message ?? '');
       const code = message.includes('Credentials rejected') ? 'DENIED' : message.split(':')[0] || 'CORE_ERROR';
-      const final = KNOWN_GIT_CODES.has(code) ? code : 'NETWORK';
+      const final = gitFailureCode(code);
       throw reject(final);
     }
   }
@@ -617,13 +629,15 @@ export class BenthicCoreDesktop extends WebPlugin {
 
   /**
    * Downloads the divelogs.de logbook once into the temp folder. `user` and `password` are only
-   * passed to the core. Resolves {dives, path}; with no dive, no file (path empty).
-   * @param {{user?: string, password?: string}} options
+   * passed to the core. Resolves {dives, path}; with no dive, no file (path empty). `ids`: one batch of the list
+   * divelogsCheck gave (the app's download batch by batch, its progress); none: every dive.
+   * @param {{user?: string, password?: string, ids?: string[]}} options
    */
   async divelogsDownload(options) {
     const target = joinPath(this.importDir, `${IMPORT_PREFIX}${Date.now()}.dld`);
+    const ids = Array.isArray(options?.ids) ? options.ids.join(',') : '';
     try {
-      const result = JSON.parse(await this.core('divelogsDownload', { user: options?.user ?? '', password: options?.password ?? '', outPath: target }));
+      const result = JSON.parse(await this.core('divelogsDownload', { user: options?.user ?? '', password: options?.password ?? '', ids, outPath: target }));
       const dives = Number(result.dives) || 0;
       return { dives, path: dives > 0 ? target : '' };
     } catch (e) {
@@ -802,6 +816,13 @@ export class BenthicCoreDesktop extends WebPlugin {
       if (!exists) throw reject('NO_DIVES');
       return { json: await this.core('importDives', { file: this.repo, source: 'this device' }) };
     }
+    if (options?.action === 'remove') {
+      // « Quel carnet gardez-vous ? », the account's (to-do #347): called only once the device's logbook is written to a
+      // .benthic file and the account's logbook is on the computer.
+      const fs = this.bridge.fs;
+      if (await fs.exists({ path: this.repoDir })) await fs.removeTree({ path: this.repoDir });
+      return { removed: exists };
+    }
     throw reject('BAD_REQUEST');
   }
 
@@ -843,8 +864,8 @@ export class BenthicCoreDesktop extends WebPlugin {
   }
 
   /** The dives of the log in memory, without loading anything. */
-  async listLoadedDives(options) {
-    return { json: await this.core('listLoadedDives', options ?? {}) };
+  async listLoadedDives() {
+    return { json: await this.core('listLoadedDives', {}) };
   }
 
   /** Desktop only: the logbook table's extra columns (dive_columns, benthic.h). */
@@ -1026,6 +1047,35 @@ export class BenthicCoreDesktop extends WebPlugin {
     return { uri: fileUrl(path) };
   }
 
+  /**
+   * A staged file copied to the Downloads folder under a free name (core-api.js, saveVisibleFile).
+   * @param {{uri?: string, name?: string}} options
+   */
+  async saveVisibleFile(options) {
+    if (!options?.uri || !options?.name) throw reject('Missing uri or name', 'BAD_ARGUMENT');
+    try {
+      return await this.bridge.saveVisible({ path: options.uri, name: options.name });
+    } catch (e) {
+      throw reject(String(/** @type {any} */ (e)?.message ?? e), /BAD_ARGUMENT/.test(String(/** @type {any} */ (e)?.message ?? e)) ? 'BAD_ARGUMENT' : 'FAILED');
+    }
+  }
+
+  /**
+   * The system's save dialog for a staged file (core-api.js, saveFileAs).
+   * @param {{uri?: string, name?: string}} options
+   */
+  async saveFileAs(options) {
+    if (!options?.uri || !options?.name) throw reject('Missing uri or name', 'BAD_ARGUMENT');
+    let result;
+    try {
+      result = await this.bridge.saveAs({ path: options.uri, name: options.name });
+    } catch (e) {
+      throw reject(String(/** @type {any} */ (e)?.message ?? e), /BAD_ARGUMENT/.test(String(/** @type {any} */ (e)?.message ?? e)) ? 'BAD_ARGUMENT' : 'FAILED');
+    }
+    if (!result?.saved) return { saved: false };
+    return { saved: true, name: String(result.path ?? options.name).split(/[\\/]/).pop() || options.name };
+  }
+
   /** There is no share sheet to grant access to on the desktop. @param {{uri?: string}} options */
   async grantShareFile(options) {
     if (!options?.uri) throw reject('Missing uri', 'BAD_ARGUMENT');
@@ -1057,6 +1107,12 @@ export class BenthicCoreDesktop extends WebPlugin {
       // A staged file: only its path comes back (read it with readFileChunk, import it, discard it).
       const staged = joinPath(this.importDir, `${IMPORT_PREFIX}${Date.now()}-${name.replace(/[^A-Za-z0-9._-]/g, '_')}`);
       await this.core('exportDives', { ids, format, anonymize: options.anonymize === true, path: staged });
+      if (options.deflate === true) {
+        // The file becomes its raw DEFLATE stream (a ZIP entry as it is); size is then the compressed size.
+        const info = JSON.parse(await this.core('deflateFile', { path: staged }));
+        const { size } = await this.bridge.fs.readChunk({ path: staged, offset: 0, length: 0 });
+        return { uri: '', path: staged, size, deflated: true, uncompressedSize: info.size, crc32: info.crc32, sha256: info.sha256 };
+      }
       const { size } = await this.bridge.fs.readChunk({ path: staged, offset: 0, length: 0 });
       return { uri: '', path: staged, size };
     }
@@ -1096,6 +1152,11 @@ export class BenthicCoreDesktop extends WebPlugin {
 
   async clearCrashReport() {
     await this.bridge.crash?.clear?.();
+  }
+
+  /** What an error report says of the computer (task 2026-12-06-528): the main process reads it (crash-reports.cjs, deviceInfo). */
+  async reportDeviceInfo() {
+    return (await this.bridge.crash?.deviceInfo?.()) ?? {};
   }
 
   /** No mobile data on a desktop: online means connected. */
@@ -1378,6 +1439,19 @@ export class BenthicCoreDesktop extends WebPlugin {
     await this.keepAwake('screen', options?.on === true);
   }
 
+  /**
+   * A picture of the window (task 2026-12-11-579): Electron's capturePage, made a JPEG by the main process (desktop/main.cjs).
+   * @param {{maxSide?: number}} [options]
+   */
+  async captureScreen(options) {
+    const capture = this.bridge.capturePage;
+    if (typeof capture !== 'function') throw reject('No screen capture here', 'UNAVAILABLE');
+    return capture({ maxSide: options?.maxSide ?? 1600 });
+  }
+
+  /** No status bar to colour on the desktop. */
+  async statusBarStyle() {}
+
   /** Not from a store. */
   async installSource() {
     return { store: false, installer: '' };
@@ -1408,9 +1482,16 @@ export class BenthicCoreDesktop extends WebPlugin {
     throw unavailable('The QR scanner');
   }
 
-  /** Sign in with Apple exists on iPhone and iPad only. */
-  async appleSignIn() {
-    return { action: 'unavailable' };
+  /** Sign in with Apple, web flow: the system browser (desktop/provider-sign-in.cjs); 'unavailable' without a Services ID. @param {{nonceHash: string, servicesId?: string, callbackUrl?: string}} options */
+  async appleSignIn(options) {
+    if (!this.bridge?.signIn) return { action: 'unavailable' };
+    return this.bridge.signIn.apple({ nonceHash: options?.nonceHash, servicesId: options?.servicesId, callbackUrl: options?.callbackUrl });
+  }
+
+  /** Sign in with Google: the system browser and a loopback address (desktop/provider-sign-in.cjs); 'unavailable' without the client in oauth-clients.local.json. @param {{nonce: string}} options */
+  async googleSignIn(options) {
+    if (!this.bridge?.signIn) return { action: 'unavailable' };
+    return this.bridge.signIn.google({ nonce: options?.nonce });
   }
 
   /** The store's subscription (StoreKit, Google Play Billing) exists on iPhone, iPad and Android only: the desktop sells Benthic Bureau on the web. */

@@ -1,4 +1,169 @@
 {
+  "trips": {
+    "entry": "Voyages",
+    "line": {
+      "one": "{n} voyage · dernier : {place}",
+      "other": "{n} voyages · dernier : {place}"
+    },
+    "none": "Aucun voyage",
+    "title": "Voyages",
+    "count": {
+      "one": "{n} voyage",
+      "other": "{n} voyages"
+    },
+    "countries": {
+      "one": "{n} pays",
+      "other": "{n} pays"
+    },
+    "dives": {
+      "one": "{n} plongée",
+      "other": "{n} plongées"
+    },
+    "empty": "Aucun voyage pour l’instant.",
+    "dates": "du {range}",
+    "oneDay": "le {date}",
+    "rangeJoin": " au ",
+    "kinds": {
+      "cruise": "Croisière",
+      "centre": "Séjour en centre de plongée",
+      "shore": "Plongée du bord",
+      "expedition": "Expédition"
+    },
+    "figureDives": {
+      "one": "plongée",
+      "other": "plongées"
+    },
+    "underWater": "sous l’eau",
+    "deepest": "au plus profond",
+    "sites": "Sites",
+    "sitesCount": {
+      "one": "{n} site",
+      "other": "{n} sites"
+    },
+    "mapLabel": "Carte des sites du voyage, reliés dans l’ordre des plongées",
+    "photos": "Photos",
+    "photo": "Photo du voyage",
+    "morePhotos": {
+      "one": "{n} autre photo",
+      "other": "{n} autres photos"
+    },
+    "memories": "Souvenirs",
+    "wildlife": "Faune observée",
+    "favorite": "Plongée favorite",
+    "rating": "Note",
+    "ratingLabel": {
+      "one": "{n} étoile sur 5",
+      "other": "{n} étoiles sur 5"
+    },
+    "wouldReturn": "J’y retournerais",
+    "companions": "Compagnons de voyage",
+    "organisation": "Organisation",
+    "centre": "Centre de plongée",
+    "accommodation": "Hébergement",
+    "stay": "Arrivée et départ",
+    "timeZone": "Fuseau horaire",
+    "onSite": "Sur place",
+    "certs": "Brevets obtenus",
+    "rented": "Équipement loué",
+    "documents": "Documents",
+    "document": "Document {name}",
+    "safety": "Sécurité sur place",
+    "emergencyNumber": "Numéro d’urgence",
+    "chamber": "Caisson hyperbare",
+    "insuranceLine": "Ligne d’urgence de l’assurance",
+    "safetyNote": "Pendant le voyage, ces numéros s’ajoutent à la fiche d’urgence.",
+    "notes": "Notes",
+    "divesTitle": "Plongées",
+    "seeAll": "Voir les {n} plongées",
+    "diveLine": "N° {n} · {when}",
+    "changeCover": "Changer la photo de couverture",
+    "share": "Partager le voyage",
+    "moreOptions": "Plus d’options : ajouter des plongées, changer la photo de couverture, partager, fusionner avec un autre voyage, défaire le voyage",
+    "moreOptionsIos": "Plus d’options : changer la photo de couverture, ajouter des plongées, partager, fusionner, défaire",
+    "coverLabel": "Photo de couverture, {place}",
+    "chooseCover": "Photo de couverture",
+    "fromDevice": "Depuis l’appareil",
+    "noCover": "Sans photo de couverture",
+    "edit": {
+      "title": "Modifier le voyage",
+      "save": "Enregistrer",
+      "ok": "OK",
+      "cancel": "Annuler",
+      "close": "Fermer",
+      "place": "Lieu",
+      "region": "Région",
+      "country": "Pays",
+      "countrySearch": "Rechercher un pays",
+      "countryUnknown": "Choisissez un pays de la liste.",
+      "tripPhotos": "Photos du voyage",
+      "tripPhotosHelper": "Les photos des plongées du voyage s’affichent aussi.",
+      "addPhotos": "Ajouter des photos",
+      "kind": "Type de voyage",
+      "kindIos": "Type",
+      "centre": "Centre de plongée ou bateau",
+      "centreIos": "Centre ou bateau",
+      "contact": "Site Web ou contact",
+      "contactIos": "Contact",
+      "contactHint": "Site Web, courriel ou téléphone",
+      "contactHintIos": "Site Web, courriel, téléphone",
+      "accommodation": "Hébergement",
+      "arrives": "Arrivée",
+      "leaves": "Départ",
+      "timeZone": "Fuseau horaire",
+      "timeZoneSearch": "Rechercher une ville",
+      "timeZoneHelper": "Benthic signale les plongées dont l’heure semble décalée.",
+      "add": "Ajouter",
+      "addWildlife": "Ajouter une espèce",
+      "addCompanion": "Ajouter un compagnon",
+      "remove": "Retirer {name}",
+      "none": "Aucune",
+      "noCert": "Aucun",
+      "emergencyNumber": "Numéro d’urgence local",
+      "emergencyNumberIos": "Numéro d’urgence",
+      "insuranceIos": "Assurance",
+      "addDocument": "Ajouter un document",
+      "documentName": "Nom du document",
+      "saved": "Voyage enregistré",
+      "saveFailed": "Le voyage n’a pas pu être enregistré.",
+      "tooLarge": "Ce fichier dépasse 10 Mo.",
+      "fileFailed": "Ce fichier n’a pas pu être lu.",
+      "leaveTitle": "Quitter sans enregistrer ?",
+      "leaveText": "Vos changements seront perdus.",
+      "leave": "Quitter",
+      "order": "Le départ suit l’arrivée.",
+      "create": "Créer",
+      "required": "Obligatoire.",
+      "requiredIos": "Le lieu est obligatoire.",
+      "dates": "Dates",
+      "datesHelper": "Les plongées entre ces dates s’ajoutent d’elles-mêmes au voyage, sauf celles qui font déjà partie d’un voyage.",
+      "later": "Souvenirs, documents et sécurité sur place se remplissent ensuite dans la fiche du voyage.",
+      "created": "Voyage créé"
+    },
+    "shift": {
+      "offer": "Les heures des plongées semblent à l’heure de chez vous : {shift} sur place.",
+      "earlier": "{h} plus tôt",
+      "later": "{h} plus tard",
+      "action": "Décaler la date et l’heure",
+      "dismiss": "Ignorer",
+      "done": "Heures des plongées décalées",
+      "failed": "Les heures n’ont pas pu être décalées."
+    },
+    "emergencyHeading": "Voyage · {place}",
+    "zoneCity": "heure de {city}",
+    "newTrip": "Nouveau voyage",
+    "noDives": "Aucune plongée",
+    "addCover": "Ajouter une photo de couverture",
+    "notGiven": "Non indiqué",
+    "emptyTitle": "Aucune plongée pour l’instant",
+    "emptyDated": "Les plongées du {range} s’y ajouteront d’elles-mêmes, sauf celles qui font déjà partie d’un voyage.",
+    "emptyUndated": "Ajoutez les dates du voyage pour que ses plongées s’y ajoutent d’elles-mêmes.",
+    "delete": "Supprimer le voyage",
+    "deleteTitle": "Supprimer ce voyage ?",
+    "deleteText": "Ses documents et ses photos sont supprimés aussi.",
+    "deleteConfirm": "Supprimer",
+    "deleted": "Voyage supprimé",
+    "moreOptionsEmpty": "Plus d’options : ajouter des plongées, changer la photo de couverture, supprimer le voyage"
+  },
   "docs": {
     "card": {
       "list": "Cartes de brevet",
@@ -273,6 +438,7 @@
       "one": "{n} plongée",
       "other": "{n} plongées"
     },
+    "selectAll": "Tout sélectionner",
     "selected": {
       "one": "{n} sélectionnée",
       "other": "{n} sélectionnées"
@@ -345,10 +511,11 @@
     "emptyDivelogs": "Télécharger depuis divelogs.de",
     "emptyOthers": "Autres façons d'ajouter des plongées",
     "emptyImport": "Importer un fichier",
-    "emptyImportNote": ".ssrf, .xml et autres carnets",
+    "emptyImportNote": ".benthic, .ssrf, .xml et autres carnets",
     "emptyDivelogsNote": "Avec votre identifiant divelogs.de",
     "emptyManual": "Noter une plongée à la main",
     "emptyManualNote": "Date, profondeur et durée suffisent",
+    "emptyScanNote": "Une plongée partagée par un compagnon",
     "noFilterResults": "Aucune plongée ne correspond au filtre.",
     "imported": {
       "one": "{n} plongée importée",
@@ -356,7 +523,7 @@
     },
     "importedFrom": {"one": "{n} plongée importée depuis « {name} »", "other": "{n} plongées importées depuis « {name} »"},
     "importTitle": "Importer un fichier",
-    "importNothingNew": "Toutes les plongées de ce fichier sont déjà dans le carnet. Aucune plongée n'a été modifiée.",
+    "importNothingNew": "Aucune nouvelle plongée : toutes celles de ce fichier sont déjà dans le carnet.",
     "importNoDives": "Ce fichier ne contient aucune plongée. Aucune plongée n'a été modifiée.",
     "importFailed": "Ce fichier n'a pas pu être lu. Les fichiers de Subsurface (.ssrf, .xml), de divelogs.de, des montres Garmin (.fit) et d'autres carnets sont acceptés. Aucune plongée n'a été modifiée.",
     "importing": "Import du fichier en cours",
@@ -386,7 +553,16 @@
     "emptyLocal": "Sur ce téléphone · aucune plongée",
     "emptyLocalTablet": "Sur cette tablette · aucune plongée",
     "emptyLocalDesktop": "Sur cet ordinateur · aucune plongée",
-    "emptyServer": "Connecté au serveur Benthic, aucune plongée"
+    "emptyServer": "Connecté au serveur Benthic, aucune plongée",
+    "place": {
+      "label": "{name} · {place}",
+      "git": "dépôt git",
+      "file": "fichier",
+      "webdav": "serveur WebDAV",
+      "plus": "Benthic+",
+      "computer": "sur cet ordinateur",
+      "phone": "sur ce téléphone"
+    }
   },
   "sync": {
     "failure": {
@@ -423,6 +599,17 @@
         "rowManualServer": "Le serveur Benthic ne répond pas",
         "titleServer": "Le serveur Benthic ne répond pas",
         "introServer": "Le réseau fonctionne, mais le serveur Benthic ne répond pas. Il est peut-être en maintenance."
+      },
+      "session": {
+        "row": "Synchro impossible : reconnectez-vous",
+        "title": "Reconnectez-vous à votre compte",
+        "intro": "Le serveur Benthic n’accepte plus la connexion de cet appareil.",
+        "stays": {
+          "one": "Votre modification reste sur cet appareil et partira après la reconnexion.",
+          "other": "Vos {n} modifications restent sur cet appareil et partiront après la reconnexion."
+        },
+        "staysNone": "Vos plongées restent sur cet appareil.",
+        "action": "Se reconnecter"
       },
       "repository": {
         "row": "Synchro impossible : dépôt git refusé",
@@ -739,6 +926,7 @@
   },
   "profile": {
     "hint": "Touchez le profil pour lire les valeurs",
+    "hintHover": "Survolez le profil pour lire les valeurs",
     "entry": "Entrée",
     "exit": "Sortie",
     "mean": "moy. {depth}",
@@ -964,10 +1152,6 @@
       "minutes": "Degrés, minutes",
       "seconds": "Degrés, minutes, secondes"
     },
-    "invalidDives": {
-      "label": "Afficher les plongées invalides",
-      "text": "Par exemple les plongées en piscine marquées invalides"
-    },
     "extraConditions": {
       "label": "Visibilité, courant, vagues de surface, flux-reflux et froid",
       "text": "Ajoute ces cinq conditions à l’onglet Informations"
@@ -1172,6 +1356,9 @@
     },
     "advanced": {
       "resetText": "Revient aux valeurs par défaut pour tous les réglages de cet appareil",
+      "iosNote": "Revient aux valeurs par défaut pour tous les réglages de cet appareil. Les paramètres de planification et le regroupement en voyages ne sont pas modifiés.",
+      "privacy": "Confidentialité",
+      "deviceSettings": "Réglages de cet appareil",
       "reset": "Réinitialiser tous les réglages",
       "resetTitle": "Réinitialiser tous les réglages ?",
       "resetConfirm": "Les réglages de cet appareil reviennent à leurs valeurs par défaut : unités, affichage, carnet. Vos plongées, vos sites, votre compte et votre liste de bouteilles ne changent pas, ni les paramètres du planificateur et le regroupement en voyages.",
@@ -1494,8 +1681,7 @@
       "rowShort": "{number} · {site}"
     },
     "change": {
-      "site": "Site : {to}, auparavant « {from} »",
-      "siteSet": "Site : {to}",
+      "site": "Site choisi, auparavant « {from} »",
       "siteRemoved": "Site retiré, auparavant « {from} »",
       "buddyAdded": "Compagnon ajouté : {to}",
       "buddyRemoved": "Compagnon retiré : {from}",
@@ -1657,7 +1843,6 @@
       "plusDives": {"one": "Benthic+ · {n} plongée", "other": "Benthic+ · {n} plongées"},
       "gitTitle": "Dépôt git personnel",
       "gitLine": {"one":"{repository} · {n} plongée","other":"{repository} · {n} plongées"},
-      "changeRepository": "Changer de dépôt",
       "backupTextGit": "Selon l’historique de votre dépôt git",
       "upgradeTitle": "Passer à Benthic+",
       "upgradeText": "Votre profil de plongeur, l’équipement et la synchro avec le téléphone",
@@ -1690,6 +1875,15 @@
       "storeNote": "Google Play gère votre abonnement : mode de paiement, reçus et renouvellement automatique.",
       "storeNoteDesktop": "Google Play gère votre abonnement, sur le téléphone qui a servi à l’achat : mode de paiement, reçus et renouvellement automatique.",
       "storeNoteApple": "L’App Store gère votre abonnement : mode de paiement, reçus et renouvellement automatique, dans Réglages › votre nom › Abonnements.",
+      "grant": {
+        "beta": "Accès bêta-testeur",
+        "partner": "Accès partenaire",
+        "customer": "Accès client",
+        "gesture": "Accès offert",
+        "other": "Accès accordé"
+      },
+      "grantUntil": "Jusqu’au {date}",
+      "grantNote": "Accordé par Benthic. Rien à payer.",
       "space": "Espace",
       "photosVideos": "Photos et vidéos",
       "sizeMb": "{value} Mo",
@@ -1699,16 +1893,22 @@
       "spaceUsed": "Espace utilisé, {n} %",
       "spaceNote": "Le carnet lui-même ne compte pas dans cet espace.",
       "data": "Vos données",
-      "export": "Télécharger mes données",
+      "export": "Exporter mes données",
       "exportText": "Carnet, équipement, brevets, dans un format ouvert",
-      "exportUnavailable": "Le téléchargement des données n’est pas encore disponible.",
+      "exportUnavailable": "L’exportation des données n’est pas encore disponible.",
       "signOut": "Se déconnecter",
       "signOutText": "Le carnet reste sur cet appareil",
       "signOutTextIphone": "Le carnet reste sur cet iPhone",
+      "recovery": "Clé de secours",
+      "recoveryNew": "Créer une nouvelle clé de secours",
+      "recoveryNewText": "Si vous avez perdu l’ancienne",
+      "recoveryFirst": "Créer une clé de secours",
+      "recoveryFirstText": "Pour ouvrir vos informations chiffrées sans autre appareil.",
       "delete": "Supprimer le compte",
       "deleteSupporting": "Supprime le compte et les données gardées sur le serveur",
       "deleteTitle": "Supprimer le compte ?",
       "deleteText": "Le compte, tout l’historique du carnet (les plongées supprimées comprises), les photos et les vidéos gardés sur le serveur sont supprimés, sans retour possible. Le carnet reste sur cet appareil. L’abonnement n’est pas résilié : résiliez-le dans {store}.",
+      "deleteTextGranted": "Le compte, tout l’historique du carnet (les plongées supprimées comprises), les photos et les vidéos gardés sur le serveur sont supprimés, sans retour possible. Le carnet reste sur cet appareil.",
       "deleteConfirm": "Supprimer le compte",
       "deleteFailed": "Le compte n’a pas pu être supprimé. Réessayez plus tard.",
       "deleted": "Compte supprimé"
@@ -1756,8 +1956,8 @@
     "accountTitle": "Votre compte Benthic",
     "accountHelp": "Entrez votre adresse courriel : un code vous y est envoyé. Pas de mot de passe à retenir.",
     "emailLabel": "Adresse courriel",
-    "emailHelp": "Sans compte à cette adresse, il est créé avec le code.",
-    "emailHelpDesktop": "Sans compte à cette adresse, on vous présentera nos forfaits.",
+    "emailHelp": "Pas encore de compte ? Le code vous en crée un.",
+    "emailHelpDesktop": "Pas encore de compte ? Nous vous présenterons nos forfaits.",
     "invalidAddress": "Adresse non valide. Vérifiez la partie après le @.",
     "getCode": "Recevoir un code",
     "codeTitle": "Vérifiez vos courriels",
@@ -1779,11 +1979,15 @@
     "offlineHelpPhone": "Vérifiez que ce téléphone est connecté à Internet, puis réessayez. Si le problème continue, le serveur est peut-être en maintenance.",
     "offlineHelpIphone": "Vérifiez que cet iPhone est connecté à Internet, puis réessayez. Si le problème continue, le serveur est peut-être en maintenance.",
     "offlineHelpDesktop": "Vérifiez que cet ordinateur est connecté à Internet, puis réessayez. Si le problème continue, le serveur est peut-être en maintenance.",
+    "serverErrorTitle": "Erreur du serveur",
+    "serverErrorHelp": "Le serveur Benthic a répondu par une erreur. Réessayez. Si le problème revient, écrivez-nous.",
+    "localErrorTitle": "Erreur de l’app",
+    "localErrorHelp": "Benthic n’a pas pu terminer cette étape sur cet appareil. Le serveur n’est pas en cause. Réessayez. Si le problème revient, écrivez-nous.",
     "retry": "Réessayer",
     "otherPlace": "Choisir un autre endroit",
     "progressConnect": "Connexion au serveur",
     "progressDownload": "Téléchargement du carnet",
-    "progressCount": "{done} sur {total}",
+    "progressPercent": "{n} %",
     "progressListing": "Examen du dépôt",
     "progressCopy": "Copie du carnet sur cette tablette",
     "progressCopyPhone": "Copie du carnet sur ce téléphone",
@@ -1837,7 +2041,6 @@
     "dropbox": "Dropbox",
     "webdav": "WebDAV ou Nextcloud",
     "icloudAccountDesktop": "Compte iCloud de ce Mac",
-    "dropLine": "Vous pouvez aussi déposer un fichier carnet sur cette fenêtre.",
     "connectTitle": "Connexion à {service}",
     "notConnected": "Pas encore connecté",
     "connect": "Se connecter à {service}",
@@ -1860,23 +2063,26 @@
     "gitTokenLink": "Créer un jeton d’accès",
     "gitNote": "Le dépôt doit être vide. S’il contient déjà un carnet, passez par {link}.",
     "gitNotEmpty": "Ce dépôt contient déjà un carnet.",
-    "importQuestion": "D’où viennent vos plongées ?",
     "fileTitle": "Un fichier",
-    "fileHelp": "{n} formats : .ssrf, .xml, UDDF, FIT, Suunto, Shearwater et d’autres carnets.",
+    "fileHelp": "{n} formats : .benthic, .ssrf, .xml, UDDF, FIT, Suunto, Shearwater et d’autres carnets.",
     "fileUnreadable": "Ce fichier n’a pas pu être lu",
     "fileUnreadableHelp": "« {name} » n’est pas un carnet reconnu. Choisissez un fichier .ssrf, .xml, UDDF, FIT ou d’un autre carnet.",
     "otherFile": "Autre fichier",
     "divelogsTitle": "divelogs.de",
     "divelogsHelp": "Avec votre identifiant divelogs.de.",
     "divelogsFormTitle": "Importer depuis divelogs.de",
-    "divelogsUser": "Nom d’utilisateur",
-    "divelogsPassword": "Mot de passe",
+    "divelogsUser": "Nom d’utilisateur divelogs.de",
+    "divelogsPassword": "Mot de passe divelogs.de",
     "credentialsNote": "Benthic ne garde pas ces identifiants.",
     "importAction": "Importer",
     "progressConnect": "Connexion à divelogs.de",
     "progressAccount": "Compte « {user} »",
     "progressDownload": "Téléchargement des plongées",
     "progressCount": "{done} sur {total}",
+    "progressDives": {
+      "one": "{n} plongée",
+      "other": "{n} plongées"
+    },
     "progressRead": "Lecture des sites et de l’équipement",
     "progressHelp": "Gardez l’app ouverte jusqu’à la fin. Rien n’est encore ajouté : vous choisirez ensuite où garder le carnet.",
     "progressHelpDesktop": "Gardez l’app ouverte jusqu’à la fin. Rien n’est ajouté avant la fin.",
@@ -1908,6 +2114,7 @@
     "keptGit": "Dépôt git",
     "keptCloud": "Nuage",
     "keptDevice": "sur cette tablette",
+    "keptDeviceIpad": "sur cet iPad",
     "bandNoDives": "Aucune plongée",
     "connectHint": "La page de connexion du service s’ouvre.\nVous revenez ici ensuite.",
     "connecting": "Connexion en cours…",
@@ -1940,7 +2147,6 @@
     },
     "resume": "Reprendre",
     "menuRename": "Renommer le carnet",
-    "menuOpenOther": "Ouvrir un autre carnet",
     "menuNew": "Nouveau carnet",
     "menuExport": "Exporter le carnet",
     "menuExportNone": "Aucune plongée à exporter",
@@ -1948,9 +2154,42 @@
       "one": "La plongée du carnet",
       "other": "Les {n} plongées"
     },
+    "menuImport": "Importer un carnet…",
+    "menuReplaces": "Remplace « {name} »",
+    "menuReplace": {
+      "title": "Remplacer le carnet ?",
+      "devicePhone": {
+        "one": "« {name} » et sa plongée ne sont gardés que sur ce téléphone. Le nouveau carnet les remplace, et ils seront perdus.",
+        "other": "« {name} » et ses {n} plongées ne sont gardés que sur ce téléphone. Le nouveau carnet les remplace, et ils seront perdus."
+      },
+      "deviceTablet": {
+        "one": "« {name} » et sa plongée ne sont gardés que sur cette tablette. Le nouveau carnet les remplace, et ils seront perdus.",
+        "other": "« {name} » et ses {n} plongées ne sont gardés que sur cette tablette. Le nouveau carnet les remplace, et ils seront perdus."
+      },
+      "deviceIphone": {
+        "one": "« {name} » et sa plongée ne sont gardés que sur cet iPhone. Le nouveau carnet les remplace, et ils seront perdus.",
+        "other": "« {name} » et ses {n} plongées ne sont gardés que sur cet iPhone. Le nouveau carnet les remplace, et ils seront perdus."
+      },
+      "deviceIpad": {
+        "one": "« {name} » et sa plongée ne sont gardés que sur cet iPad. Le nouveau carnet les remplace, et ils seront perdus.",
+        "other": "« {name} » et ses {n} plongées ne sont gardés que sur cet iPad. Le nouveau carnet les remplace, et ils seront perdus."
+      },
+      "deviceHint": "Exportez-les d’abord pour pouvoir les retrouver plus tard.",
+      "plus": "« {name} » est celui de votre compte Benthic+ : il sera remplacé sur tous vos appareils. Votre équipement, vos brevets et votre profil ne changent pas.",
+      "plusHint": "Vous pourrez revenir à l’ancien carnet depuis Sauvegarde et restauration.",
+      "exportFirst": "Exporter d’abord",
+      "action": "Remplacer",
+      "deviceDesktop": {
+        "one": "« {name} » et sa plongée ne sont gardés que sur cet ordinateur. Le nouveau carnet les remplace, et ils seront perdus.",
+        "other": "« {name} » et ses {n} plongées ne sont gardés que sur cet ordinateur. Le nouveau carnet les remplace, et ils seront perdus."
+      },
+      "deviceHintDesktop": "Pour les garder, annulez, ouvrez le carnet et exportez-le d’abord."
+    },
     "cloudSoon": "Le nuage arrive dans une prochaine version.",
     "signInTitle": "Se connecter",
     "signInHelp": "Ou créer un compte.",
+    "signInChip": "Abonnement Benthic+",
+    "freeHeading": "Version gratuite",
     "discoverPlus": "Découvrir Benthic+",
     "importLogbook": "Importer le carnet",
     "localTitle": "Commencer un carnet sur cette tablette",
@@ -1958,16 +2197,6 @@
     "localTitleIphone": "Commencer un carnet sur cet iPhone",
     "localHelp": "Gardé ici, même sans réseau.",
     "importStartHelp": "Un fichier de Benthic ou d’une autre app, ou divelogs.de.",
-    "alphaName": "Carnet précédent",
-    "alphaTitle": "Carnet de la version précédente",
-    "alphaHelp": {
-      "one": "1 plongée, copiée dans un nouveau carnet.",
-      "other": "{n} plongées, copiées dans un nouveau carnet."
-    },
-    "alphaHelpDated": {
-      "one": "1 plongée, dernière modification le {date}, copiée dans un nouveau carnet.",
-      "other": "{n} plongées, dernière modification le {date}, copiées dans un nouveau carnet."
-    },
     "localTitleDesktop": "Commencer un carnet sur cet ordinateur",
     "keptServer": "Serveur Benthic"
   },
@@ -2002,9 +2231,17 @@
     },
     "titleServer": "Se déconnecter du serveur Benthic ?",
     "textNoneServer": "Le carnet reste sur le serveur. Une copie reste sur cet appareil, non affichée, et sert si vous vous reconnectez. L’accès est effacé de cet appareil.",
+    "textNoneErased": "Le carnet reste dans le cloud. Sa copie est effacée de cet appareil.",
+    "textNoneGitErased": "Le carnet reste dans le dépôt. Sa copie et le jeton sont effacés de cet appareil.",
+    "textNoneServerErased": "Le carnet reste sur le serveur. Sa copie est effacée de cet appareil.",
     "textPendingServer": {
       "one": "{n} modification n’est pas encore envoyée au serveur. Si vous vous déconnectez quand même, elle sera envoyée à votre prochaine connexion depuis cet appareil. L’accès est effacé de cet appareil.",
       "other": "{n} modifications ne sont pas encore envoyées au serveur. Si vous vous déconnectez quand même, elles seront envoyées à votre prochaine connexion depuis cet appareil. L’accès est effacé de cet appareil."
+    },
+    "textNoneServerKept": "Le carnet reste sur le serveur. Cet appareil en garde une copie, ouverte sans compte : vos modifications restent ici, rien n’est envoyé.",
+    "textPendingServerKept": {
+      "one": "{n} modification n’est pas encore envoyée au serveur. Si vous vous déconnectez quand même, elle sera envoyée à votre prochaine connexion depuis cet appareil. Cet appareil garde une copie du carnet, ouverte sans compte.",
+      "other": "{n} modifications ne sont pas encore envoyées au serveur. Si vous vous déconnectez quand même, elles seront envoyées à votre prochaine connexion depuis cet appareil. Cet appareil garde une copie du carnet, ouverte sans compte."
     }
   },
   "deleteAccount": {
@@ -2130,7 +2367,6 @@
     },
     "summaryWeight": "lest {value}",
     "computersGroup": "Ordinateurs",
-    "advancedGroup": "Avancé",
     "saved": "Modification enregistrée",
     "undo": "Annuler",
     "undone": "Modification annulée",
@@ -2205,8 +2441,6 @@
     "waterType": "Type d’eau",
     "notSet": "Non précisé",
     "atmPressure": "Pression atm.",
-    "invalid": "Plongée invalide",
-    "invalidText": "Exclue des statistiques et masquée selon le réglage",
     "invalidValue": "Valeur hors limites",
     "uses": {
       "OC-gas": "Circuit ouvert",
@@ -2274,6 +2508,7 @@
   },
   "sites": {
     "title": "Sites",
+    "bandEmpty": "Aucun site · aucune plongée",
     "map": "Carte des sites",
     "noName": "Sans nom",
     "newSite": "Nouveau site",
@@ -2607,16 +2842,25 @@
     "ok": "OK",
     "cancel": "Annuler"
   },
-  "errorReport": {
-    "title": "Une erreur s’est produite",
-    "titleCrash": "L’app s’est arrêtée",
-    "text": "Ce rapport sert à corriger l’erreur. Il ne contient ni plongée, ni site, ni nom, ni compte.",
-    "contents": "Contenu du rapport",
-    "send": "Envoyer",
-    "sending": "Envoi…",
-    "decline": "Ne pas envoyer",
-    "later": "Plus tard",
-    "offline": "Pas de connexion. Le rapport est gardé et vous sera proposé de nouveau."
+  "errorReports": {
+    "label": "Envoyer les rapports d’erreurs",
+    "firstLaunchHelp": "Un rapport part tout seul quand l’app plante. Jamais vos plongées, vos sites ni votre nom.",
+    "help": "Quand l’app plante, un rapport part tout seul vers Benthic pour nous aider à corriger l’erreur. Jamais vos plongées, vos sites ni votre nom.",
+    "changeLater": "Vous pourrez changer d’avis dans les Réglages."
+  },
+  "freeTerms": {
+    "title": "Avant de commencer",
+    "lead": "Les conditions d’utilisation de Benthic, en bref.",
+    "freeTitle": "Un logiciel libre",
+    "freeText": "Benthic est publié sous la licence GPL. Son code source est public.",
+    "yoursTitle": "Votre carnet reste à vous",
+    "yoursText": "Il est gardé sur cet appareil. Vos plongées ne passent jamais par Benthic.",
+    "warrantyTitle": "Sans garantie",
+    "warrantyText": "Benthic est fourni tel quel. Il ne remplace ni votre ordinateur de plongée ni votre formation.",
+    "readAll": "Lire les conditions complètes",
+    "fullTitle": "Conditions d’utilisation",
+    "accept": "J’accepte les conditions",
+    "refuse": "Refuser"
   },
   "common": {
     "back": "Retour",
@@ -2958,7 +3202,7 @@
     "versionDated": "Version {version} ({date})",
     "author": "Par {name}",
     "diveSites": "Données des sites de plongée",
-    "diveSitesText": "© contributeurs OpenDiving Commons et OpenStreetMap ; Wikidata ; NOAA Florida Keys et Thunder Bay ; Florida Fish and Wildlife Conservation Commission (FWC-FWRI). Base sous licence ODbL 1.0.",
+    "diveSitesText": "© contributeurs OpenDiving Commons et OpenStreetMap ; Wikidata ; NOAA Florida Keys et Thunder Bay ; Florida Fish and Wildlife Conservation Commission (FWC-FWRI) ; Colombie-Britannique (OGL-BC) ; Queensland (CC BY 4.0) ; Michigan Underwater Preserves Council. Base sous licence ODbL 1.0.",
     "copyright": "© {year} {name}.",
     "tagline": "Carnet de plongée libre, bâti sur les bases solides et éprouvées de Subsurface.",
     "desktopText": "Carnet de plongée libre, bâti sur les bases solides et éprouvées de Subsurface. Le code de l’app est sur GitHub : chacun peut le lire, le modifier et le partager. Exportable en tout temps, votre carnet vous appartient.",
@@ -2970,16 +3214,11 @@
     "rateTextIos": "Donner une note dans l’App Store",
     "feedback": "Donner votre avis",
     "feedbackText": "Sur la page du projet, dans GitHub",
-    "releaseNotes": [
-      "Benthic+ dans l’App Store et Google Play : abonnement sur iPhone, iPad et Android avec votre compte du magasin.",
-      "Benthic Bureau : nouveaux écrans de départ pour se connecter et choisir entre Benthic Bureau et Benthic+, page « Votre forfait », avis quand l’ordinateur est hors ligne, et téléchargement des plongées en Bluetooth, avec code d’appairage, ou par câble USB.",
-      "Compte : un seul nom pour votre compte, facultatif ; réglages identiques sur tous vos appareils ; changement de langue immédiat ; bouton du compte plus grand sur téléphone ; explication dans Mon profil pour recevoir la clé des informations chiffrées.",
-      "Plongée : lest suggéré d’après la plongée précédente ; combinaison facultative et sous-vêtements sans limite ; horloge de l’ordinateur de plongée mise à l’heure après chaque téléchargement ; fusion des ordinateurs en double dans Profil › Équipement (Benthic+) ; téléchargement par câble USB sur téléphone et tablette Android.",
-      "Planificateur : date et heure d’une nouvelle plongée sur tous les appareils ; liste des plongées de départ plus rapide ; modèle de décompression sur une seule ligne ; axe du temps sous le profil ; « Annuler la simplification » dans le menu.",
-      "iPhone et iPad : bouton retour d’iOS sur chaque page et formulaires en listes iOS ; planificateur dans Outils sur iPad ; téléchargement depuis l’ordinateur de plongée en Bluetooth.",
-      "Tablettes Android : un seul volet à la fois sur les petites tablettes ; profil du planificateur plus grand.",
-      "Réglages : harmonisation de la présentation des boutons segmentés sur tous les appareils."
-    ],
+    "releaseLabels": {
+      "new": "Nouveau",
+      "improved": "Amélioré",
+      "fixed": "Corrigé"
+    },
     "source": "Code source",
     "issues": "Question / signaler un problème",
     "issuesText": "Par e-mail, avec les informations techniques",
@@ -3101,7 +3340,8 @@
       "computer": "Les changements apportés à cet ordinateur seront perdus.",
       "filter": "Les changements apportés à ce filtre seront perdus.",
       "site": "Les changements apportés à ce site seront perdus.",
-      "statistic": "Les changements apportés à cette statistique seront perdus."
+      "statistic": "Les changements apportés à cette statistique seront perdus.",
+      "trip": "Les changements apportés à ce voyage seront perdus."
     }
   },
   "plan": {
@@ -3549,15 +3789,31 @@
       "none": "Aucune plongée reçue pour l’instant",
       "reading": "Lecture du {product}…",
       "readingAll": "Lecture de toutes les plongées du {product}…",
-      "readingNoName": "Lecture de l’ordinateur…"
+      "readingNoName": "Lecture de l’ordinateur…",
+      "withTime": "{received} · {time}",
+      "timeLeft": {
+        "less": "moins d’une minute restante",
+        "min": {
+          "one": "environ {n} min restante",
+          "other": "environ {n} min restantes"
+        }
+      }
     },
     "keepNear": {
+      "phone": "Gardez le téléphone près du {product}",
+      "iphone": "Gardez l’iPhone près du {product}",
+      "tablet": "Gardez la tablette près du {product}",
+      "desktop": "Gardez le {product} près de cet ordinateur"
+    },
+    "keepNearNoName": {
       "phone": "Gardez le téléphone près de l’ordinateur.",
       "iphone": "Gardez l’iPhone près de l’ordinateur.",
       "tablet": "Gardez la tablette près de l’ordinateur.",
       "desktop": "Gardez l’ordinateur de plongée près de cet ordinateur."
     },
     "newChip": "Nouvelle",
+    "diveNumber": "Plongée {n}",
+    "diveWhen": "{date}, {time}",
     "lost": {
       "title": "Connexion perdue",
       "text": {
@@ -3899,16 +4155,19 @@
   },
   "share": {
     "title": "Partager",
+    "diveTitle": "Partager la plongée N° {number}",
+    "diveTitlePlain": "Partager la plongée",
     "pdf": "Fiche PDF",
     "pdfText": "Une page : profil, gaz, équipement, personnes et notes",
+    "pdfTextDesktop": "Une page : profil, gaz, équipement, personnes et notes. Enregistrer ou imprimer.",
     "summary": "Résumé et image",
     "summaryText": "Un court texte et l’image du profil",
+    "summaryTextDesktop": "Un court texte et l’image du profil, copiés dans le presse-papiers",
+    "summaryCopied": "Résumé et image copiés",
     "failed": "La plongée n’a pas pu être partagée.",
-    "link": "Lien",
-    "linkText": "Une adresse web qui ouvre cette plongée dans Benthic",
     "qr": "Code QR",
-    "qrText": "Pour un compagnon qui a Benthic, sans internet",
-    "siteLinkText": "Une adresse web qui ouvre ce site dans Benthic",
+    "qrText": "Pour un compagnon à proximité qui a Benthic",
+    "qrTextDesktop": "Pour un compagnon qui a Benthic sur son téléphone",
     "siteFailed": "Le site n’a pas pu être partagé.",
     "filePrefix": "Benthic-plongee",
     "sheetNumber": "Plongée n° {number}",
@@ -3919,7 +4178,58 @@
     "cylinder": "Bouteille",
     "gas": "Gaz",
     "footer": "Fiche créée avec Benthic le {date}",
-    "exportPrefix": "Benthic-{n}-plongees"
+    "exportPrefix": "Benthic-{n}-plongees",
+    "file": "Fichier",
+    "fileText": ".benthic, UDDF, .ssrf ou CSV",
+    "formatTitle": "Choisir le format",
+    "formats": {
+      "benthic": "Tout, photos et équipement compris, pour Benthic",
+      "uddf": "Pour un autre carnet de plongée",
+      "ssrf": "Pour Subsurface, sans l’équipement ni le profil",
+      "csv": "Résumé et profil, pour un tableur"
+    },
+    "csv": {
+      "date": "Date",
+      "time": "Heure",
+      "site": "Site",
+      "maxDepth": "Profondeur max ({unit})",
+      "duration": "Durée (min)",
+      "gases": "Gaz",
+      "waterTemperature": "Température de l’eau ({unit})",
+      "sampleTime": "Temps (s)",
+      "depth": "Profondeur ({unit})",
+      "temperature": "Température ({unit})"
+    }
+  },
+  "siteShare": {
+    "title": "Partager le site",
+    "pdfText": "Une page : carte, coordonnées, profondeurs et plongées",
+    "file": "Fichier",
+    "fileText": "UDDF, GPX, KML, CSV ou GeoJSON",
+    "formatTitle": "Choisir le format",
+    "formatTexts": {
+      "uddf": "Pour un autre carnet de plongée",
+      "gpx": "Pour un GPS ou une app de navigation",
+      "kml": "Pour les globes virtuels et cartes en ligne",
+      "csv": "Pour un tableur",
+      "geojson": "Pour les cartes web et les outils SIG"
+    },
+    "noCoordinates": "Ce site n’a pas de coordonnées",
+    "sheetOver": "Site de plongée",
+    "depths": "Profondeurs",
+    "depthRange": "{min} à {max}",
+    "dives": "Plongées",
+    "columnNumber": "N°",
+    "columnDate": "Date",
+    "columnDepth": "Profondeur max.",
+    "columnDuration": "Durée",
+    "formats": {
+      "uddf": "UDDF",
+      "gpx": "GPX",
+      "kml": "KML",
+      "csv": "CSV",
+      "geojson": "GeoJSON"
+    }
   },
   "export": {
     "title": {
@@ -4164,6 +4474,8 @@
     "imageLabel": "Code QR {n} sur {total}",
     "helpDive": "Sur l’autre téléphone, ouvrez Benthic, touchez « + » puis « Scanner un code QR ». Les codes défilent tout seuls. Gardez cet écran face à la caméra jusqu’à la fin.",
     "helpPlan": "Sur l’autre téléphone, ouvrez Benthic, touchez « + » puis « Scanner un code QR ». Gardez cet écran face à la caméra.",
+    "helpDiveDevice": "Sur l’autre appareil, ouvrez Benthic, touchez « + » puis « Scanner un code QR ». Les codes défilent tout seuls. Gardez cet écran face à la caméra jusqu’à la fin.",
+    "helpPlanDevice": "Sur l’autre appareil, ouvrez Benthic, touchez « + » puis « Scanner un code QR ». Gardez cet écran face à la caméra.",
     "done": "Terminé",
     "preparing": "Préparation des codes…",
     "failed": "Les codes QR n’ont pas pu être créés.",
@@ -4209,7 +4521,12 @@
     "corrupt": "Les codes n’ont pas pu être assemblés. Scannez-les de nouveau.",
     "unreadable": "Les codes ne contiennent pas de plongée.",
     "addedDive": "Plongée ajoutée",
-    "addedPlan": "Plan ajouté aux plongées planifiées"
+    "addedPlan": "Plan ajouté aux plongées planifiées",
+    "kindSite": "Site",
+    "addedSite": "Site ajouté : {name}",
+    "sitePresent": "« {name} » est déjà dans vos sites",
+    "unreadableSite": "Les codes ne contiennent pas de site.",
+    "addSiteFailed": "Le site n’a pas pu être ajouté."
   },
   "planShare": {
     "slate": "Ardoise pour l’eau",
@@ -4223,7 +4540,7 @@
     "textText": "Niveaux, paliers, gaz et volumes",
     "ssrfFailed": "Le fichier de carnet n’a pas pu être créé.",
     "qr": "Code QR",
-    "qrText": "Pour un compagnon qui a Benthic, sans internet"
+    "qrText": "Pour un compagnon à proximité qui a Benthic"
   },
   "slate": {
     "title": "Ardoise pour l’eau",
@@ -4461,111 +4778,26 @@
       "title": "Renommer le carnet",
       "name": "Nom du carnet",
       "save": "Renommer",
-      "failed": "Le carnet n’a pas pu être renommé."
-    },
-    "selector": {
-      "label": "Carnet",
-      "change": "Changer de carnet",
-      "recentTitle": "Carnets récents · chacun s'ouvre dans sa fenêtre",
-      "newLogbook": "Nouveau carnet…",
-      "openLogbook": "Ouvrir un carnet…",
-      "closeLogbook": "Fermer le carnet",
-      "noRecent": "Aucun carnet récent"
+      "failed": "Le carnet n’a pas pu être renommé.",
+      "menu": "Renommer le carnet…",
+      "noteGit": "Le nom s’affiche dans l’en-tête et dans le titre de la fenêtre. Il est gardé dans le dépôt git avec le carnet, au prochain « Enregistrer ».",
+      "noteFile": "Le fichier est renommé aussi, dans le même dossier : « {file} ».",
+      "notePlus": "Le nom s’affiche dans l’en-tête du carnet, sur tous vos appareils.",
+      "noteComputer": "Le nom s’affiche dans l’en-tête et dans le titre de la fenêtre.",
+      "exists": "Un fichier de ce nom existe déjà dans ce dossier.",
+      "changed": "Le fichier a changé sur le serveur. Ouvrez-le de nouveau, puis renommez-le."
     },
     "menu": {
+      "newDocument": "Nouveau carnet",
+      "open": "Ouvrir…",
+      "openRecent": "Ouvrir un carnet récent",
+      "save": "Enregistrer",
+      "saveAs": "Enregistrer sous…",
       "newLogbook": "Nouveau carnet…",
-      "openLogbook": "Ouvrir un carnet…",
-      "recentLogbooks": "Carnets récents",
-      "clearRecent": "Effacer la liste",
       "closeLogbook": "Fermer le carnet",
-      "noRecent": "Aucun carnet récent"
-    },
-    "main": {
-      "missingTitle": "«  {name}  » est introuvable",
-      "missingText": "Le fichier a été déplacé ou supprimé. Il est retiré des carnets récents.",
-      "ok": "OK",
-      "openTitle": "Ouvrir un carnet",
-      "fileFilter": "Carnet",
-      "newFileTitle": "Nouveau carnet",
-      "folderTitle": "Choisir le dossier"
-    },
-    "start": {
-      "empty": "Aucun carnet ouvert dans cette fenêtre",
-      "open": "Ouvrir un carnet…",
-      "newLogbook": "Nouveau carnet…",
-      "recent": "Carnets récents",
-      "drop": "Vous pouvez aussi déposer un fichier carnet sur cette fenêtre.",
-      "notALogbook": "Ce fichier n'est pas un carnet (.ssrf ou .xml).",
-      "openFailed": "Ce carnet n'a pas pu s'ouvrir.",
-      "dropHere": "Déposez le fichier pour l'ouvrir",
-      "forget": "Retirer de la liste",
-      "openHint": "Un fichier .ssrf ou .xml, ou un dossier de dépôt git.",
-      "newHint": "Vous choisirez ensuite où le garder."
-    },
-    "recents": {
-      "title": "Carnets récents",
-      "orElse": "Ou bien",
-      "missingIn": "Introuvable dans {place}",
-      "missingTitle": "Carnet introuvable",
-      "missingText": "« {file} » n’est plus dans {place}. Il a peut-être été déplacé, renommé ou supprimé.",
-      "remove": "Retirer de la liste",
-      "search": "Chercher le fichier…",
-      "otherChoices": "Autres choix"
-    },
-    "source": {
-      "device": "Cet ordinateur",
-      "file": "Fichier",
-      "git": "Dépôt git",
-      "googleDrive": "Google Drive",
-      "oneDrive": "Microsoft OneDrive",
-      "dropbox": "Dropbox",
-      "iCloudDrive": "iCloud Drive",
-      "webdav": "WebDAV ou Nextcloud"
-    },
-    "when": {
-      "openNow": "ouvert maintenant",
-      "closedNow": "fermé à l'instant",
-      "closedMinutes": "fermé il y a {n} min",
-      "closedHours": "fermé il y a {n} h",
-      "openedOn": "ouvert le {date}"
+      "label": "Carnet « {name} »"
     },
     "new": {
-      "step": "Étape {n} sur {total}",
-      "stepNamed": "Étape {n} sur {total} · {name}",
-      "title": "Nouveau carnet",
-      "nameLabel": "Nom du carnet",
-      "nameHelp": "Il s'affiche dans la barre du haut et dans les carnets récents.",
-      "defaultName": "Mon carnet",
-      "whereLabel": "Où le garder ?",
-      "computer": "Sur cet ordinateur",
-      "computerHelp": "Un fichier carnet (.ssrf), dans le dossier de votre choix",
-      "cloud": "Dans votre nuage",
-      "cloudHelp": "{services} · synchronisé entre vos appareils",
-      "cloudServices": "Google Drive, OneDrive, Dropbox ou WebDAV",
-      "cloudServicesMac": "Google Drive, OneDrive, Dropbox, iCloud Drive ou WebDAV",
-      "git": "Dans un dépôt git",
-      "gitHelp": "Votre propre dépôt · historique complet des changements",
-      "answer": "Répondre",
-      "continue": "Continuer",
-      "cancel": "Annuler",
-      "back": "Retour",
-      "closeLabel": "Annuler la création du carnet",
-      "closeTip": "Annuler (Échap)",
-      "providerIntro": "Choisissez le service où garder le carnet.",
-      "connectTitle": "Connexion à {service}",
-      "connectTitleServer": "Connexion à votre serveur",
-      "create": "Créer le carnet",
-      "creating": "Création…",
-      "notAvailable": "Pas encore disponible",
-      "folderLabel": "Dossier",
-      "gitUrl": "Adresse du dépôt",
-      "gitUrlPlaceholder": "https://github.com/vous/carnet.git",
-      "gitBranch": "Branche",
-      "gitToken": "Jeton d'accès",
-      "gitTokenHelp": "Le jeton reste sur cet ordinateur.",
-      "gitTokenLink": "Créer un jeton d'accès",
-      "gitNote": "Le dépôt doit être vide ou contenir déjà un carnet. S'il contient un carnet, il sera ouvert tel quel.",
-      "errorUrl": "L'adresse doit commencer par https://",
       "errors": {
         "BAD_ADDRESS": "Ce dépôt est introuvable à cette adresse.",
         "BAD_CREDENTIALS": "Le jeton est refusé.",
@@ -4575,87 +4807,52 @@
         "CREATE_FAILED": "Le carnet n'a pas pu être créé dans ce dépôt.",
         "NOT_EMPTY": "Ce dépôt contient déjà autre chose qu'un carnet.",
         "NETWORK": "Le serveur ne répond pas. Vérifiez la connexion.",
-        "EXISTS": "Un fichier de ce nom existe déjà dans ce dossier.",
         "other": "Le carnet n'a pas pu être créé."
-      }
+      },
+      "title": "Nouveau carnet",
+      "name": "Nom du carnet",
+      "defaultName": "Carnet {year}",
+      "replaces": "« {name} » et ses {n} plongées seront remplacés par ce carnet vide. Exportez-le d’abord pour le garder.",
+      "replacesOne": "« {name} » et sa plongée seront remplacés par ce carnet vide. Exportez-le d’abord pour le garder.",
+      "exportFirst": "Exporter d’abord…",
+      "replace": "Remplacer",
+      "create": "Créer",
+      "failed": "Le carnet n’a pas pu être remplacé."
     },
     "ready": {
       "title": "Votre carnet est prêt",
-      "whereComputer": "«  {name}  » est gardé sur cet ordinateur, dans {where}. Ajoutez vos premières plongées :",
-      "whereCloud": "«  {name}  » est gardé dans {where}. Ajoutez vos premières plongées :",
-      "whereGit": "«  {name}  » est gardé dans le dépôt {where}. Ajoutez vos premières plongées :",
       "download": "Télécharger mes plongées",
       "downloadHelp": "Bluetooth ou câble USB",
       "import": "Importer un fichier",
       "importHelp": "Subsurface, UDDF, divelogs.de, Garmin .fit…",
       "manual": "Noter une plongée à la main",
       "manualHelp": "Pour une plongée sans ordinateur",
-      "drop": "Vous pouvez aussi déposer un fichier sur cette fenêtre."
-    }
-  },
-  "desktopCloud": {
-    "browserPage": {
-      "done": "Connexion réussie",
-      "doneText": "Vous pouvez fermer cet onglet et revenir à Benthic.",
-      "failed": "Connexion impossible",
-      "failedText": "Revenez à Benthic et réessayez."
+      "whereDevice": "« {name} » est gardé sur cet ordinateur. Ajoutez vos premières plongées :",
+      "whereAccount": "« {name} » est gardé dans votre compte Benthic+. Ajoutez vos premières plongées :",
+      "whereUnsaved": "Ce carnet n’est pas encore enregistré : {menu} › Enregistrer ({shortcut}) pour choisir où le garder. Ajoutez vos premières plongées :",
+      "whereSaved": "Ajoutez vos premières plongées :"
     },
-    "conflict": {
-      "title": "« {name} » a changé à deux endroits",
-      "local": "La copie de cet ordinateur",
-      "remote": "La copie de {service}",
-      "later": "Décider plus tard",
-      "modified": "modifiée le {date}",
-      "warning": "La copie que vous ne gardez pas est remplacée."
+    "closed": {
+      "title": "Carnet fermé",
+      "open": "Ouvrir",
+      "import": "Importer un carnet…",
+      "note": "Importer un carnet ou en créer un nouveau remplace « {name} », après confirmation. Exportez-le d’abord pour le garder.",
+      "dives": "{n} plongées",
+      "diveOne": "1 plongée",
+      "sites": "{n} sites",
+      "siteOne": "1 site",
+      "here": "sur cet ordinateur"
     },
-    "connect": {
-      "notYet": "Pas encore connecté",
-      "notYetText": "Connectez-vous à {service} dans votre navigateur, puis revenez ici pour créer le carnet.",
-      "waiting": "Connexion dans le navigateur…",
-      "waitingText": "La page de connexion de {service} est ouverte dans votre navigateur.",
-      "ready": "Le carnet « {file} » sera créé dans un dossier Benthic de ce compte.",
-      "noAccount": "Compte connecté",
-      "switchAccount": "Changer de compte",
-      "signIn": "Se connecter à {service}",
-      "cancel": "Annuler la connexion",
-      "reopen": "Rouvrir la page",
-      "privacy": "Benthic n’a accès qu’aux fichiers qu’il crée ou que vous ouvrez.",
-      "linkSign": "Lien entre Benthic et {service}"
-    },
-    "webdav": {
-      "intro": "Benthic créera le fichier « {file} » dans un dossier Benthic de votre serveur.",
-      "server": "Adresse du serveur",
-      "serverPlaceholder": "https://cloud.exemple.com",
-      "username": "Nom d’utilisateur",
-      "password": "Mot de passe",
-      "passwordHelp": "Dans Nextcloud, créez un mot de passe d’application dans Réglages › Sécurité. Il reste sur cet ordinateur.",
-      "errorAddress": "Cette adresse n’est pas valable."
-    },
-    "errors": {
-      "NOT_SIGNED_IN": "Connectez-vous d’abord à ce service.",
-      "NOT_AVAILABLE": "Ce service n’est pas encore disponible.",
-      "SIGN_IN_DENIED": "La connexion a été refusée.",
-      "SIGN_IN_TIMEOUT": "La connexion n’a pas abouti. Réessayez.",
-      "SIGN_IN_EXPIRED": "La connexion a expiré. Connectez-vous de nouveau.",
-      "STATE_MISMATCH": "La réponse du navigateur ne correspond pas à cette connexion. Réessayez.",
-      "PORT_BUSY": "Un autre programme utilise l’adresse de connexion. Fermez-le et réessayez.",
-      "CREDENTIALS_NOT_SAVED": "Cet ordinateur ne peut pas garder la connexion de façon sûre.",
-      "DENIED": "Le service refuse l’accès à ce dossier.",
-      "NETWORK": "Le service ne répond pas. Vérifiez la connexion.",
-      "EXISTS": "Un fichier de ce nom existe déjà dans ce dossier.",
-      "other": "Le carnet n’a pas pu être créé.",
-      "SIGN_IN_CANCELLED": "La connexion a été annulée.",
-      "BAD_ADDRESS": "Cette adresse n’est pas celle d’un serveur WebDAV ou Nextcloud.",
-      "INSECURE_ADDRESS": "L’adresse doit commencer par https://. http:// n’est accepté que pour cet ordinateur.",
-      "BAD_CREDENTIALS": "Le nom d’utilisateur ou le mot de passe est refusé.",
-      "SERVER": "Le serveur a répondu par une erreur. Réessayez plus tard.",
-      "NETWORK_SERVER": "Aucune réponse à cette adresse. Vérifiez l’adresse et la connexion."
-    },
-    "startup": {
-      "label": "Ouvrir au démarrage",
-      "text": "Le dernier carnet rouvre chaque carnet ouvert à la fermeture, dans sa fenêtre",
-      "last": "Le dernier carnet",
-      "ask": "Choisir à chaque fois"
+    "transition": {
+      "title": "Benthic garde maintenant votre carnet",
+      "text": "Comme sur le téléphone, votre carnet vit dans Benthic. Votre fichier « {file} » reste dans {folder}, intact : importez-le pour continuer avec vos plongées.",
+      "textCloud": "Comme sur le téléphone, votre carnet vit dans Benthic. Votre fichier « {file} » reste dans {service}, intact : importez la copie téléchargée pour continuer avec vos plongées.",
+      "importFile": "Importer {file}",
+      "importOther": "Importer un autre fichier",
+      "importOtherHelp": "Un fichier .ssrf, .xml, UDDF ou FIT, ou votre compte divelogs.de.",
+      "empty": "Commencer avec un carnet vide",
+      "emptyHelp": "Vous pourrez importer plus tard.",
+      "last": "le dernier carnet ouvert"
     }
   },
   "desktopDetail": {
@@ -4664,8 +4861,7 @@
       "notesHelp": "Touchez le texte pour le modifier ; touchez ailleurs pour l’enregistrer.",
       "weightTotal": "Lest total",
       "ratingTags": "Appréciation et étiquettes",
-      "location": "Emplacement",
-      "statistics": "Statistiques"
+      "location": "Emplacement"
     },
     "openInMaps": "Ouvrir dans Maps",
     "addToTripShort": "Ajouter à un voyage",
@@ -4920,11 +5116,6 @@
       "normal": "Normale",
       "large": "Grande",
       "keys": "{plus} et {minus}"
-    },
-    "file": {
-      "title": "Fichier du carnet",
-      "location": "Emplacement",
-      "show": "Afficher dans le dossier"
     },
     "account": {
       "sheet": "Compte",
@@ -5192,7 +5383,18 @@
     "recentDivesLine": "Ces plongées entrent dans le calcul. Cliquez-en une pour l’ouvrir."
   },
   "desktop": {
-    "yearLine": "{year} · {dives}",
+    "menuBar": {
+      "label": "Barre de menus",
+      "file": "Fichier",
+      "undo": "Annuler",
+      "paste": "Coller",
+      "view": "Affichage",
+      "profile": "Mon profil de plongeur",
+      "quit": "Quitter",
+      "ctrl": "Ctrl",
+      "shift": "Maj",
+      "deleteKey": "Suppr"
+    },
     "dateTime": "{date} · {time}",
     "noSite": "Site à préciser",
     "selected": {
@@ -5203,10 +5405,8 @@
     "changeFailed": "La modification n'a pas pu être faite. Le carnet n'a pas changé.",
     "newTrip": "Nouveau voyage",
     "columns": "Colonnes",
-    "dropNote": "Glissez un fichier de carnet (.ssrf, .xml, .fit…) sur la fenêtre pour l'importer.",
     "noMatch": "Aucune plongée ne correspond à la recherche.",
     "resize": "Largeur du carnet",
-    "dropHere": "Déposez le fichier pour l'importer",
     "numbers": "N° {numbers}",
     "underWater": "{n} min sous l'eau",
     "deepest": "{depth} au plus profond",
@@ -5252,10 +5452,10 @@
       "settings": "Réglages…",
       "profile": "Mon profil de plongeur…",
       "services": "Services",
-      "hide": "Masquer Benthic Log",
+      "hide": "Masquer Benthic",
       "hideOthers": "Masquer les autres",
       "showAll": "Tout afficher",
-      "quit": "Quitter Benthic Log",
+      "quit": "Quitter Benthic",
       "file": "Fichier",
       "newDive": "Nouvelle plongée",
       "import": "Importer…",
@@ -5286,6 +5486,9 @@
       "split": "Séparer",
       "addToTrip": "Ajouter à un voyage…",
       "window": "Fenêtre",
+      "minimize": "Réduire",
+      "zoom": "Zoom",
+      "bringAllToFront": "Tout ramener au premier plan",
       "help": "Aide",
       "helpAbout": "À propos de Benthic"
     },
@@ -5364,8 +5567,7 @@
       },
       "savedLogbook": "Carnet exporté",
       "fileDives": "plongees",
-      "fileLogbook": "carnet",
-      "logbook": "Exporter le carnet…"
+      "fileLogbook": "carnet"
     },
     "resizeColumn": "Redimensionner la colonne « {column} »"
   },
@@ -5500,7 +5702,7 @@
       "signIn": "Se connecter",
       "signInHelp": "Avec votre achat de Benthic Bureau ou votre abonnement Benthic+.",
       "buy": "Acheter Benthic Bureau",
-      "buyHelp": "29,99 $, une fois, sur benthicdivelog.app. Aussi inclus dans Benthic+.",
+      "buyHelp": "29,99 $ US, une fois, sur benthicdivelog.app. Aussi inclus dans Benthic+.",
       "sample": "Essayer avec un carnet d’exemple",
       "sampleHelp": "Sans compte. Votre propre carnet demande l’achat.",
       "discover": "Découvrir Benthic+",
@@ -5514,38 +5716,43 @@
     },
     "plan": {
       "oneTime": "Achat unique",
+      "oneTimeAppStore": "Achat unique dans l’App Store",
       "annual": "Abonnement annuel",
       "annualUntil": "Abonnement annuel · Jusqu’au {date}",
       "until": "Jusqu’au {date}",
-      "bureauLine": "Votre carnet est gardé sur cet ordinateur.",
-      "bureauLineMac": "Votre carnet est gardé sur ce Mac.",
+      "bureauLine": "Votre carnet, enregistré où vous voulez : sur votre ordinateur, dans un dépôt git ou sur un serveur WebDAV.",
       "plusLine": "Votre carnet, synchronisé et sauvegardé sur tous vos appareils.",
       "included": "Ce qui est inclus",
       "noLogbook": "Votre compte n’a pas encore de carnet.",
       "create": "Commencer un carnet sur cet ordinateur",
       "createMac": "Commencer un carnet sur ce Mac",
-      "createBureauHelp": "Gardé ici, même sans réseau.",
+      "createBureau": "Nouveau carnet",
+      "createBureauHelp": "Vous choisirez où l’enregistrer.",
       "createPlusHelp": "Synchronisé avec vos autres appareils.",
       "import": "Importer un carnet",
-      "importHelp": "Un fichier de Benthic ou d’une autre app, ou divelogs.de."
+      "importHelp": "Un fichier de Benthic ou d’une autre app, ou divelogs.de.",
+      "open": "Ouvrir un carnet",
+      "openHelp": "Un fichier .benthic, un dépôt git, un serveur WebDAV, ou un carnet d’une autre app."
     },
     "noPlan": {
       "title": "Aucun forfait actif",
-      "ended": "{email} · Votre abonnement Benthic+ a pris fin le {date}.",
+      "ended": "Votre abonnement Benthic+ a pris fin le {date}.",
       "renew": "Renouveler Benthic+",
-      "renewAppStore": "14,99 $ (1,25 $ par mois) dans l’App Store",
-      "renewGooglePlay": "14,99 $ (1,25 $ par mois) dans Google Play",
-      "renewDevice": "14,99 $ (1,25 $ par mois), sur votre téléphone ou votre tablette",
+      "renewAppStore": "14,99 $ US (1,25 $ par mois) dans l’App Store",
+      "renewGooglePlay": "14,99 $ US (1,25 $ par mois) dans Google Play",
+      "renewDevice": "14,99 $ US (1,25 $ par mois), sur votre téléphone ou votre tablette",
       "sampleHelp": "Votre propre carnet demande un forfait.",
-      "otherAccount": "Utiliser un autre compte",
+      "otherAccount": "Se connecter avec un autre compte",
+      "account": "Compte : {email}",
+      "accountNotice": "Compte : {email}, un avis",
+      "menu": "Compte",
       "dataKept": "Vos données Benthic+ (équipement, brevets) restent en lecture seule jusqu’au {date}, puis sont supprimées. Renouvelez pour les garder."
     },
     "sheet": {
       "title": "Votre forfait",
       "bureauApp": "L’app Benthic sur cet ordinateur",
       "bureauAppMac": "L’app Benthic sur ce Mac",
-      "bureauLogbook": "Votre carnet, gardé sur cet ordinateur",
-      "bureauLogbookMac": "Votre carnet, gardé sur ce Mac",
+      "bureauLogbook": "Votre carnet, enregistré où vous voulez : sur votre ordinateur, dans un dépôt git ou sur un serveur WebDAV",
       "bureauFiles": "Exportation et importation de carnets",
       "bureauMore": "Benthic+ ajoute la synchro entre appareils, la sauvegarde automatique, l’équipement et les brevets.",
       "plusDevices": "Benthic sur tous vos appareils, ordinateurs compris",
@@ -5563,13 +5770,13 @@
         "one": "Benthic Bureau · {n} plongée",
         "other": "Benthic Bureau · {n} plongées"
       },
-      "kept": "Carnet gardé sur cet ordinateur",
-      "keptMac": "Carnet gardé sur ce Mac",
+      "kept": "Carnet enregistré où vous voulez",
       "checkedAt": "Forfait vérifié à {time}"
     },
     "sample": {
       "title": "Carnet d’exemple.",
       "text": "Explorez librement : rien n’est gardé. Votre propre carnet demande Benthic Bureau ou Benthic+.",
+      "compare": "Comparer les offres",
       "buy": "Acheter Benthic Bureau",
       "signIn": "Se connecter"
     },
@@ -5589,6 +5796,7 @@
       "kits": "Kits d’équipement",
       "otherGear": "Sous-vêtement et autre équipement",
       "emergency": "Fiche d’urgence",
+      "trips": "Voyages",
       "encrypted": "Informations chiffrées de bout en bout",
       "media": "Photos et vidéos, 10 Go",
       "garmin": "Importation de Garmin Connect",
@@ -5597,14 +5805,49 @@
       "sitesMap": "Carte mondiale des sites de plongée",
       "buddySignature": "Signature par un buddy de plongée",
       "desktopApp": "L’app de bureau incluse",
+      "planName": "Benthic+",
       "price": "14,99 $ US",
       "per": "par an",
       "priceDetail": "Soit {monthly} par mois · Résiliable en tout temps",
       "monthly": "1,25 $",
-      "bureauIncluded": "Benthic Bureau inclus, une valeur de 29,99 $",
       "onDevice": "Abonnez-vous dans l’app Benthic sur votre téléphone ou votre tablette, depuis Compte.",
       "signIn": "Déjà abonné ? Se connecter",
       "appStore": "S’abonner dans l’App Store"
+    }
+  },
+  "desktopUpdates": {
+    "notice": {
+      "ready": "La version {version} de Benthic est prête. Elle s’installe au prochain démarrage.",
+      "readyAdmin": "La version {version} de Benthic est prête. Windows demandera l’autorisation d’un administrateur pour l’installer.",
+      "later": "Plus tard"
+    },
+    "restart": "Redémarrer maintenant",
+    "checkNow": "Rechercher maintenant",
+    "retry": "Réessayer",
+    "current": {
+      "title": "Benthic est à jour",
+      "text": "Vérifié {ago}.",
+      "textNow": "Vérifié à l’instant."
+    },
+    "checking": {
+      "title": "Recherche d’une mise à jour…",
+      "text": "Dernière vérification {ago}.",
+      "textNow": "Dernière vérification à l’instant."
+    },
+    "downloading": {
+      "title": "Téléchargement de la version {version}",
+      "text": "{percent} % · {done} Mo sur {total} Mo. Vous pouvez continuer à travailler."
+    },
+    "ready": {
+      "title": "La version {version} est prête",
+      "text": "Elle s’installe au prochain démarrage de Benthic.",
+      "textAdmin": "Benthic est installé pour tous les utilisateurs : Windows demandera l’autorisation d’un administrateur."
+    },
+    "failed": {
+      "title": "La mise à jour a échoué",
+      "check": "Benthic n’a pas pu vérifier les mises à jour. Votre version actuelle fonctionne toujours.",
+      "download": "Benthic n’a pas pu télécharger la version {version}. Votre version actuelle fonctionne toujours.",
+      "install": "Benthic n’a pas pu installer la version {version}. Votre version actuelle fonctionne toujours."
     }
   },
   "desktopAccess": {
@@ -5637,24 +5880,25 @@
     "providerUnavailable": "La connexion avec {provider} n’est pas encore disponible. Utilisez votre courriel.",
     "providerFailed": "La connexion avec {provider} n’a pas abouti. Réessayez ou utilisez votre courriel.",
     "purchaseUnavailable": "L’abonnement n’est pas encore disponible dans cette version.",
+    "subscriptionsClosed": "Option non disponible pendant les tests bêta.",
     "purchaseFailed": "L’achat n’a pas pu être confirmé. Réessayez, ou touchez « Restaurer les achats ».",
     "purchasePending": "L’achat attend une approbation. Benthic+ s’ouvre dès qu’elle arrive.",
     "purchaseOtherAccount": "Cet abonnement appartient à un autre compte Benthic. Connectez-vous avec ce compte.",
     "restoreNothing": "Aucun abonnement Benthic+ à restaurer pour ce compte Apple.",
     "connect": {
       "title": "Se connecter ou créer un compte",
-      "lead": "Vous êtes abonné ? Connectez-vous en un geste, sans mot de passe à retenir.",
+      "lead": "Vous êtes abonné ? Connectez-vous avec le compte de votre abonnement : Google, Apple ou courriel.",
       "google": "Continuer avec Google",
       "apple": "Continuer avec Apple",
       "email": "Continuer avec mon courriel",
       "note": "Pas encore abonné ? On vous présentera Benthic+. Aucun compte n’est créé tant que vous ne vous abonnez pas.",
       "without": "Continuer sans compte",
-    "leadDesktop": "Vous avez Benthic Bureau ou Benthic+ ? Connectez-vous en un geste, sans mot de passe à retenir.",
+    "leadDesktop": "Vous avez Benthic Bureau ou Benthic+ ? Connectez-vous avec le compte de votre achat : Google, Apple ou courriel.",
     "noteDesktop": "Pas encore client ? On vous présentera Benthic Bureau et Benthic+. Aucun compte n’est créé avant l’achat.",
     "sampleDesktop": "Essayer avec un carnet d’exemple"
     },
     "offer": {
-      "title": "Votre carnet, partout et en sécurité",
+      "title": "Votre carnet,\npartout et en sécurité",
       "pill": "L’offre Benthic+",
       "lead": "Votre carnet à l’abri, sur tous vos appareils.",
       "seeAll": "Voir tout ce qui est inclus",
@@ -5666,16 +5910,17 @@
       "backupText": "Copie automatique, chiffrée.",
       "gear": "Équipement",
       "gearText": "Bouteilles, kits, ordinateurs.",
-      "certifications": "Brevets",
-      "certificationsText": "Vos cartes, toujours sur vous.",
+      "certifications": "Brevets et documents",
+      "certificationsText": "Vos cartes et documents, toujours sur vous.",
       "maintenance": "Rappels d’entretien",
       "maintenanceText": "Détendeur, bouteille, veste : prévenu 30 jours avant l’échéance.",
+      "trips": "Voyages",
+      "tripsText": "Photos, souvenirs et documents de chaque voyage.",
       "price": "14,99 $ US",
       "per": "par an",
       "priceDetail": "soit 1,25 $ par mois",
       "subscribe": "S’abonner",
       "without": "Continuer sans abonnement",
-      "noAccount": "Aucun compte n’est créé.",
       "restore": "Restaurer les achats",
       "termsPhone": "Payé avec votre compte Apple. Renouvellement automatique, à annuler dans l’App Store au moins 24 h avant la fin de la période.",
       "terms": "L’abonnement se renouvelle automatiquement chaque année, au prix de {price}, sauf résiliation au moins 24 heures avant la fin de la période. Le paiement est prélevé sur votre compte Apple à la confirmation de l’achat. Vous gérez ou résiliez l’abonnement dans Réglages › votre nom › Abonnements.",
@@ -5688,7 +5933,7 @@
       "carnet": "Votre carnet",
       "profile": "Votre profil de plongeur",
       "sites": "Sites",
-      "friends": "Avec vos compagnons",
+      "friends": "Avec vos buddies",
       "sync": "Synchronisé",
       "syncText": "Plus seulement sur cette tablette : le même carnet sur tous vos appareils.",
       "syncTextPhone": "Plus seulement sur ce téléphone : le même carnet sur tous vos appareils.",
@@ -5696,6 +5941,8 @@
       "syncTextDesktop": "Plus seulement sur cet ordinateur : le même carnet sur tous vos appareils.",
       "backup": "Sauvegardé",
       "backupText": "Plus besoin d’exporter à la main : une copie chiffrée se fait toute seule.",
+      "encrypted": "Informations chiffrées de bout en bout",
+      "encryptedText": "Brevets, documents et fiche d’urgence chiffrés : personne d’autre ne peut les lire.",
       "restore": "Sauvegarde et restauration",
       "restoreText": "Revenez à une version d’avant, même après une erreur ou une suppression.",
       "media": "Photos et vidéos",
@@ -5704,25 +5951,30 @@
       "watchImportIos": "Importation d’Apple Santé et de Garmin Connect",
       "watchImportText": "Les plongées de votre montre, ajoutées à votre carnet.",
       "desktop": "L’app de bureau",
-      "desktopText": "Incluse, plutôt que 29,99 $ à part. Windows, macOS et Linux.",
+      "desktopText": "Incluse, plutôt que 29,99 $ US à part. Windows, macOS et Linux.",
       "gear": "Inventaire de l’équipement et entretiens",
-      "gearText": "Vos bouteilles, ordinateurs et kits à vous, pas seulement les types standards.",
+      "gearText": "Vos bouteilles, ordinateurs et détendeurs à vous.",
+      "kits": "Kits d’équipement",
+      "kitsText": "Votre équipement regroupé par type de plongée, ajouté en un geste.",
+      "otherGear": "Sous-vêtement et autre équipement",
+      "otherGearText": "Ce que vous portiez à chaque plongée, noté avec elle.",
       "maintenance": "Rappels d’entretien",
       "maintenanceText": "L’app vous prévient 30 jours avant l’échéance, sans que vous ayez à y penser.",
-      "certifications": "Brevets",
-      "certificationsText": "Vos cartes de certification dans l’app, plutôt que dans votre portefeuille.",
-      "info": "Profil du plongeur",
+      "certifications": "Brevets et documents",
+      "certificationsText": "Vos cartes de certification et vos documents dans l’app, plutôt que dans votre portefeuille.",
+      "info": "Fiche d’urgence",
       "infoText": "Votre contact en cas d’urgence, prêt à montrer en voyage.",
+      "trips": "Voyages",
+      "tripsText": "Chaque voyage avec sa couverture, ses souvenirs, ses documents et ses numéros d’urgence sur place.",
       "gasAnalysis": "Analyses de gaz",
       "gasAnalysisText": "Le mélange mesuré est noté avec la plongée, plutôt que sur un bout de papier.",
       "gaugePhoto": "Lecture du manomètre par photo",
       "gaugePhotoText": "Une photo du manomètre, plutôt que la saisie à la main.",
       "divers": "Carte mondiale des sites de plongée",
       "diversText": "Y compris les sites notés par les autres plongeurs.",
-      "verified": "Validation d’une plongée par un compagnon",
-      "verifiedText": "Un compagnon ou un moniteur confirme votre plongée, vérifiable plus tard.",
-      "publicProfile": "Profil public",
-      "publicProfileText": "Montrez vos brevets et votre nombre de plongées par lien ou code QR, si vous le voulez."
+      "verified": "Signature par un buddy de plongée",
+      "verifiedText": "Un buddy ou un moniteur signe votre plongée, vérifiable plus tard.",
+      "alwaysFree": "Toujours gratuit, sans abonnement : le téléchargement des ordinateurs de plongée, le planificateur, les outils de gaz, les statistiques et l’exportation du carnet."
     },
     "ready": {
       "title": "Votre carnet est prêt",
@@ -5772,6 +6024,30 @@
     "cancel": "Annuler",
     "cancelled": "Import annulé. Aucune plongée n’a été modifiée."
   },
+  "fileImport": {
+    "title": "Import du carnet",
+    "stepRead": "Lecture du fichier",
+    "stepDives": "Plongées",
+    "stepDivesSites": "Plongées et sites",
+    "stepSave": "Enregistrement du carnet",
+    "readDone": {
+      "one": "Format {format} reconnu, {count} plongée",
+      "other": "Format {format} reconnu, {count} plongées"
+    },
+    "readFormat": "Format {format} reconnu",
+    "readDives": {
+      "one": "{count} plongée",
+      "other": "{count} plongées"
+    },
+    "card": "{format}, {size}",
+    "group": "Progression de l’import du fichier"
+  },
+  "exportFlow": {
+    "prepare": "Préparation du carnet",
+    "write": "Création du fichier",
+    "group": "Progression de l’export",
+    "cancelled": "Export annulé. Aucun fichier n’a été créé."
+  },
   "timeLeft": {
     "seconds": {
       "one": "{n} s restante",
@@ -5788,20 +6064,6 @@
     }
   },
   "serverCreate": {
-    "title": "Aucun carnet sur votre compte",
-    "lead": "Votre compte Benthic+ est prêt, mais il ne contient pas encore de carnet. Créez-en un, ou envoyez un carnet que vous avez déjà.",
-    "blankTitle": "Créer un carnet vide",
-    "blankHelp": "Vous y ajouterez vos plongées ensuite.",
-    "importTitle": "Importer un fichier Subsurface",
-    "importHelp": "Un fichier .ssrf ou .xml, ajouté à votre nouveau carnet.",
-    "sendTitle": "Envoyer le carnet de cette tablette",
-    "sendTitlePhone": "Envoyer le carnet de ce téléphone",
-    "sendTitleIphone": "Envoyer le carnet de cet iPhone",
-    "sendTitleDesktop": "Envoyer le carnet de cet ordinateur",
-    "sendHelp": {
-      "one": "« {name} », {n} plongée, déjà sur cet appareil.",
-      "other": "« {name} », {n} plongées, déjà sur cet appareil."
-    },
     "nameTitle": "Nouveau carnet",
     "nameHelp": "Il sera gardé sur le serveur Benthic et sur cette tablette.",
     "nameHelpPhone": "Il sera gardé sur le serveur Benthic et sur ce téléphone.",
@@ -5829,6 +6091,8 @@
     "offlineHelpIphone": "Le carnet n’a pas pu être créé : le serveur Benthic ne répond pas. Vérifiez la connexion de cet iPhone, puis réessayez.",
     "offlineHelpDesktop": "Le carnet n’a pas pu être créé : le serveur Benthic ne répond pas. Vérifiez la connexion de cet ordinateur, puis réessayez.",
     "offlineNote": "Rien n’a été créé.",
+    "failedTitle": "Carnet non créé",
+    "failedHelp": "Le carnet n’a pas pu être créé sur le serveur. Réessayez. Si le problème revient, écrivez-nous.",
     "interruptedTitle": "Envoi interrompu",
     "interruptedHelp": "La connexion s’est coupée. Rien n’est perdu : le carnet complet est toujours sur cette tablette, et l’envoi reprendra là où il s’est arrêté.",
     "interruptedHelpPhone": "La connexion s’est coupée. Rien n’est perdu : le carnet complet est toujours sur ce téléphone, et l’envoi reprendra là où il s’est arrêté.",
@@ -6138,6 +6402,10 @@
       "retiredMany": {
         "one": "{n} pièce retirée",
         "other": "{n} pièces retirées"
+      },
+      "restoredMany": {
+        "one": "{n} pièce remise en service",
+        "other": "{n} pièces remises en service"
       },
       "deletedMany": {
         "one": "{n} pièce supprimée",
@@ -6487,7 +6755,7 @@
       }
     },
     "line": {
-      "overdueOn": "Due le {date}",
+      "overdueOn": "Prévue le {date}",
       "overdueDives": "Les {n} plongées sont atteintes",
       "on": "Le {date}",
       "onOrDives": {
@@ -6837,7 +7105,7 @@
   "benthicImport": {
     "fileCardDetail": "Export complet de Benthic, {date}",
     "contentsTitle": "Ce que le fichier contient",
-    "rowDives": "Plongées et sites",
+    "rowDivesSites": "{dives} et {sites}",
     "rowEquipment": "Équipement, kits et entretien",
     "rowProfile": "Profil, brevets et documents",
     "rowMedia": "Photos et vidéos des plongées",
@@ -6898,15 +7166,12 @@
     "cancelled": "Import annulé. Rien n’a été modifié.",
     "done": "Carnet « {name} » importé : {n} plongées.",
     "doneNoDives": "Carnet « {name} » importé.",
+    "doneNothingNew": "Aucune nouvelle plongée : toutes celles de « {name} » sont déjà dans le carnet.",
     "mediaSkipped": {
       "one": "{n} photo ou vidéo du fichier n’a pas été importée : cet appareil ne les garde pas encore.",
       "other": "{n} photos et vidéos du fichier n’ont pas été importées : cet appareil ne les garde pas encore."
     },
     "replace": {
-      "title": "Remplacer ce carnet ?",
-      "text": "Cet appareil ne garde qu’un carnet. « {logbook} » ({dives}) quitte cet appareil et est remplacé par « {file} » : {contents}.",
-      "personal": "Les informations personnelles du fichier seront chiffrées sur cet appareil.",
-      "personalDesktop": "Les informations personnelles du fichier seront chiffrées sur cet ordinateur.",
       "equipment": "l’équipement",
       "profile": "le profil",
       "certs": "les brevets",
@@ -7059,6 +7324,7 @@
     "content": {
       "title": "Contenu de la fiche",
       "lead": "Choisissez ce que voit la personne qui ouvre votre fiche d’urgence. Votre nom est toujours affiché.",
+      "where": "Ces informations se modifient dans Profil › {info} et Profil › {docs}.",
       "birth": "Date de naissance",
       "birthText": "Et l’âge",
       "blood": "Groupe sanguin",
@@ -7110,8 +7376,8 @@
       "yoursText": "Vous l’exportez en tout temps. Vous pouvez résilier quand vous voulez.",
       "encryptedTitle": "Vos données sont chiffrées",
       "encryptedText": "Profil, santé et documents sont gardés chiffrés sur le serveur Benthic.",
-      "sharedTitle": "La carte mondiale des sites",
-      "sharedText": "Les sites de votre carnet alimentent la base commune. Leur nom et leur position sont publiés en données ouvertes. Jamais vos notes, jamais votre nom.",
+      "sharedTitle": "La carte commune des sites",
+      "sharedText": "Les sites de votre carnet alimentent la base commune des sites de plongée de Benthic : nom, position, pays, type d’eau et profondeur. Jamais vos notes, jamais votre nom.",
       "readAll": "Lire les conditions complètes",
       "fullTitle": "Conditions d’utilisation",
       "accept": "J’accepte les conditions",
@@ -7164,6 +7430,7 @@
   },
   "accountSync": {
     "push": {
+      "answer": "Répondre",
       "askTitle": "Être prévenu des demandes d’accès",
       "askText": "Quand un nouvel appareil demande l’accès à vos données chiffrées, Benthic vous prévient sur cet appareil, même s’il est fermé. Vous comparez le code et répondez.",
       "askNote": "Le serveur Benthic n’envoie aucune autre notification.",
@@ -7273,27 +7540,22 @@
       "errorWrong": "Cette clé ne déverrouille pas ce compte.",
       "failed": "Opération impossible. Réessayez."
     },
-    "join": {
-      "title": "Jumeler cet appareil",
-      "recognised": "Reconnues",
-      "added": "Nouvelles",
-      "toConfirm": "À confirmer",
-      "thisDevice": "Cet appareil : {name}",
-      "account": "Votre compte : {name}",
-      "same": "Même pièce",
-      "two": "Deux pièces",
+    "renew": {
+      "title": "Créer une nouvelle clé de secours ?",
+      "text": "L’ancienne clé cessera de fonctionner. La nouvelle ne s’affiche qu’une fois : préparez de quoi la noter.",
       "cancel": "Annuler",
-      "join": "Jumeler",
-      "doneTitle": "Appareil jumelé",
-      "waiting": "En attente : jumeler cet appareil",
-      "intro": "Cet appareil avait déjà de l’équipement. Benthic l’a comparé avec celui de votre compte.",
+      "create": "Créer la clé",
+      "failed": "La nouvelle clé n’a pas été créée : l’ancienne fonctionne toujours."
+    },
+    "join": {
+      "doneTitle": "Équipement réuni",
+      "doneText": "L’équipement de cet appareil est maintenant dans votre compte et se synchronise avec vos autres appareils : {recognised}, {added}.",
       "doneRecognised": { "one": "{n} pièce reconnue", "other": "{n} pièces reconnues" },
-      "doneAdded": { "one": "{n} nouvelle ajoutée", "other": "{n} nouvelles ajoutées" },
-      "doneConfirmed": { "one": "{n} confirmée", "other": "{n} confirmées" },
-      "doneText": "Les données de cet appareil sont réunies avec celles de votre compte : {parts}.",
-      "doneTextNone": "Les données de cet appareil sont réunies avec celles de votre compte.",
-      "doneSync": "Elles se synchronisent maintenant avec vos autres appareils.",
-      "failed": "Impossible de joindre cet appareil. Réessayez."
+      "doneAdded": { "one": "{n} ajoutée", "other": "{n} ajoutées" },
+      "doneSeparate": {
+        "one": "{n} pièce semblable est gardée séparément. Si c’est la même pièce, fusionnez-les depuis leur fiche dans Équipement.",
+        "other": "{n} pièces semblables sont gardées séparément. Si c’est la même pièce, fusionnez-les depuis leur fiche dans Équipement."
+      }
     },
     "locked": {
       "title": "{Device} n’a pas encore la clé de vos informations chiffrées",
@@ -7329,10 +7591,461 @@
     "itemProfile": "Le profil",
     "itemSettings": "Un réglage",
     "different": {
-      "title": "Un autre compte",
-      "text": "Cet appareil a été synchronisé avec un autre compte. « Utiliser ce compte » y ajoute les données de cet appareil ; « Garder séparé » n’envoie rien.",
-      "keep": "Garder séparé",
-      "use": "Utiliser ce compte"
+      "title": "Cet appareil contient déjà des données",
+      "signedIn": "Vous êtes connecté à",
+      "device": "Les données de cet appareil viennent de",
+      "unknown": "un autre compte",
+      "dives": "Vos plongées ne changent pas.",
+      "unsent": {
+        "one": "« Garder seulement les données de mon compte » efface {n} modification pas encore envoyée.",
+        "other": "« Garder seulement les données de mon compte » efface {n} modifications pas encore envoyées."
+      },
+      "add": "Ajouter les données de cet appareil à mon compte",
+      "addText": "Les données de votre compte restent. Vous confirmez ensuite les pièces qui se ressemblent.",
+      "take": "Garder seulement les données de mon compte",
+      "takeText": "Retire les données de cet appareil. L’autre compte garde les siennes.",
+      "close": "Fermer",
+      "taken": "Données de {email} en place",
+      "offline": "Serveur injoignable : rien n’a changé sur cet appareil.",
+      "failed": "Les données n’ont pas pu être prises : rien n’a changé sur cet appareil.",
+      "paused": "Synchronisation en pause",
+      "pausedText": "Choisissez les données à garder sur cet appareil.",
+      "choose": "Choisir"
     }
+  },
+  "twoLogbooks": {
+    "title": "Quel carnet gardez-vous ?",
+    "accountLabel": "Sur votre compte · {email}",
+    "accountName": "Carnet",
+    "dives": {
+      "one": "{n} plongée",
+      "other": "{n} plongées"
+    },
+    "sites": {
+      "one": "{n} site",
+      "other": "{n} sites"
+    },
+    "last": "dernière plongée {ago}",
+    "deviceNote": "Il remplace le carnet du compte. L’ancien reste dans l’historique du compte, et Sauvegarde et restauration permet d’y revenir.",
+    "keep": "Garder ce carnet",
+    "cancel": "Annuler la connexion",
+    "fileName": "Carnet du {date}",
+    "placeDownloads": "Téléchargements",
+    "placeFiles": "Fichiers › Benthic",
+    "filePath": "{place} › {file}",
+    "downloadStep": "Téléchargement du carnet du compte",
+    "keepOpen": "Gardez l’app ouverte jusqu’à la fin.",
+    "accountDoneTitle": "Carnet du compte ouvert",
+    "deviceDoneTitle": "Carnet envoyé",
+    "open": "Ouvrir le carnet",
+    "changed": "Dernière modification {ago}",
+    "accountKeep": "Garder le carnet du compte",
+    "deviceKeepNote": "Si vous gardez ce carnet, il remplace celui du compte. L’ancien reste dans Sauvegarde et restauration.",
+    "export": "Exporter ce carnet",
+    "exported": "Carnet exporté : « {file} »",
+    "exportFailed": "L’export n’a pas pu être fait. Rien n’a changé.",
+    "oneTitle": "Conserver votre carnet ?",
+    "oneNote": "Si vous ne le conservez pas, un carnet vide le remplace et celui-ci est retiré de l’app.",
+    "oneKeep": "Conserver",
+    "oneDrop": "Ne pas conserver",
+    "device": {
+      "phone": {
+        "label": "Sur ce téléphone",
+        "accountNote": "Le carnet de ce téléphone est enregistré dans {place}, sous « {file} », puis retiré de l’app. Vous pourrez le réimporter.",
+        "saving": "Enregistrement du carnet de ce téléphone",
+        "copy": "Copie du carnet sur ce téléphone",
+        "sending": "Envoi du carnet de ce téléphone",
+        "accountDone": "Le carnet de ce téléphone est enregistré dans {place}, sous « {file} ». Importez-le pour le rouvrir.",
+        "deviceDone": "Le carnet de ce téléphone est maintenant celui du compte. L’ancien est dans Sauvegarde et restauration.",
+        "failed": "Rien n’a été effacé. Le carnet de ce téléphone est toujours ouvert dans l’app.",
+        "check": "Vérifiez que ce téléphone est connecté à Internet, puis réessayez.",
+        "back": "Revenir au carnet de ce téléphone",
+        "keepNote": "Si vous gardez ce carnet, celui de ce téléphone est retiré de l’app.",
+        "keepDevice": "Garder le carnet de ce téléphone",
+        "removed": "Le carnet du compte est ouvert sur ce téléphone. Celui qui s’y trouvait a été retiré de l’app.",
+        "oneLead": "Votre compte n’a pas encore de carnet. Conservez celui de ce téléphone pour l’y envoyer."
+      },
+      "tablet": {
+        "label": "Sur cette tablette",
+        "accountNote": "Le carnet de cette tablette est enregistré dans {place}, sous « {file} », puis retiré de l’app. Vous pourrez le réimporter.",
+        "saving": "Enregistrement du carnet de cette tablette",
+        "copy": "Copie du carnet sur cette tablette",
+        "sending": "Envoi du carnet de cette tablette",
+        "accountDone": "Le carnet de cette tablette est enregistré dans {place}, sous « {file} ». Importez-le pour le rouvrir.",
+        "deviceDone": "Le carnet de cette tablette est maintenant celui du compte. L’ancien est dans Sauvegarde et restauration.",
+        "failed": "Rien n’a été effacé. Le carnet de cette tablette est toujours ouvert dans l’app.",
+        "check": "Vérifiez que cette tablette est connectée à Internet, puis réessayez.",
+        "back": "Revenir au carnet de cette tablette",
+        "keepNote": "Si vous gardez ce carnet, celui de cette tablette est retiré de l’app.",
+        "keepDevice": "Garder le carnet de cette tablette",
+        "removed": "Le carnet du compte est ouvert sur cette tablette. Celui qui s’y trouvait a été retiré de l’app.",
+        "oneLead": "Votre compte n’a pas encore de carnet. Conservez celui de cette tablette pour l’y envoyer."
+      },
+      "iphone": {
+        "label": "Sur cet iPhone",
+        "accountNote": "Le carnet de cet iPhone est enregistré dans {place}, sous « {file} », puis retiré de l’app. Vous pourrez le réimporter.",
+        "saving": "Enregistrement du carnet de cet iPhone",
+        "copy": "Copie du carnet sur cet iPhone",
+        "sending": "Envoi du carnet de cet iPhone",
+        "accountDone": "Le carnet de cet iPhone est enregistré dans {place}, sous « {file} ». Importez-le pour le rouvrir.",
+        "deviceDone": "Le carnet de cet iPhone est maintenant celui du compte. L’ancien est dans Sauvegarde et restauration.",
+        "failed": "Rien n’a été effacé. Le carnet de cet iPhone est toujours ouvert dans l’app.",
+        "check": "Vérifiez que cet iPhone est connecté à Internet, puis réessayez.",
+        "back": "Revenir au carnet de cet iPhone",
+        "keepNote": "Si vous gardez ce carnet, celui de cet iPhone est retiré de l’app.",
+        "keepDevice": "Garder le carnet de cet iPhone",
+        "removed": "Le carnet du compte est ouvert sur cet iPhone. Celui qui s’y trouvait a été retiré de l’app.",
+        "oneLead": "Votre compte n’a pas encore de carnet. Conservez celui de cet iPhone pour l’y envoyer."
+      },
+      "ipad": {
+        "label": "Sur cet iPad",
+        "accountNote": "Le carnet de cet iPad est enregistré dans {place}, sous « {file} », puis retiré de l’app. Vous pourrez le réimporter.",
+        "saving": "Enregistrement du carnet de cet iPad",
+        "copy": "Copie du carnet sur cet iPad",
+        "sending": "Envoi du carnet de cet iPad",
+        "accountDone": "Le carnet de cet iPad est enregistré dans {place}, sous « {file} ». Importez-le pour le rouvrir.",
+        "deviceDone": "Le carnet de cet iPad est maintenant celui du compte. L’ancien est dans Sauvegarde et restauration.",
+        "failed": "Rien n’a été effacé. Le carnet de cet iPad est toujours ouvert dans l’app.",
+        "check": "Vérifiez que cet iPad est connecté à Internet, puis réessayez.",
+        "back": "Revenir au carnet de cet iPad",
+        "keepNote": "Si vous gardez ce carnet, celui de cet iPad est retiré de l’app.",
+        "keepDevice": "Garder le carnet de cet iPad",
+        "removed": "Le carnet du compte est ouvert sur cet iPad. Celui qui s’y trouvait a été retiré de l’app.",
+        "oneLead": "Votre compte n’a pas encore de carnet. Conservez celui de cet iPad pour l’y envoyer."
+      },
+      "desktop": {
+        "label": "Sur cet ordinateur",
+        "accountNote": "Le carnet de cet ordinateur est enregistré dans {place}, sous « {file} », puis retiré de l’app. Vous pourrez le réimporter.",
+        "saving": "Enregistrement du carnet de cet ordinateur",
+        "copy": "Copie du carnet sur cet ordinateur",
+        "sending": "Envoi du carnet de cet ordinateur",
+        "accountDone": "Le carnet de cet ordinateur est enregistré dans {place}, sous « {file} ». Importez-le pour le rouvrir.",
+        "deviceDone": "Le carnet de cet ordinateur est maintenant celui du compte. L’ancien est dans Sauvegarde et restauration.",
+        "failed": "Rien n’a été effacé. Le carnet de cet ordinateur est toujours ouvert dans l’app.",
+        "check": "Vérifiez que cet ordinateur est connecté à Internet, puis réessayez.",
+        "back": "Revenir au carnet de cet ordinateur",
+        "keepNote": "Si vous gardez ce carnet, celui de cet ordinateur est retiré de l’app.",
+        "keepDevice": "Garder le carnet de cet ordinateur",
+        "removed": "Le carnet du compte est ouvert sur cet ordinateur. Celui qui s’y trouvait a été retiré de l’app.",
+        "oneLead": "Votre compte n’a pas encore de carnet. Conservez celui de cet ordinateur pour l’y envoyer."
+      }
+    }
+  },
+  "openBenthic": {
+    "title": "Importer un fichier Benthic",
+    "titleIos": "Importer",
+    "question": "Que voulez-vous faire ?",
+    "choices": "Que faire de ce fichier",
+    "add": "Ajouter à « {logbook} »",
+    "addText": "Les plongées déjà dans le carnet ne sont pas ajoutées deux fois.",
+    "replace": "Remplacer « {logbook} »",
+    "replaceText": "Tout est remplacé : plongées, équipement, profil, brevets et photos.",
+    "replaceTextFree": "Tout est remplacé : plongées et sites.",
+    "replaceLockedServer": "Le carnet Benthic+ ne peut pas être remplacé depuis un fichier.",
+    "replaceLockedAccount": "Le carnet d’un compte Subsurface ne peut pas être remplacé depuis un fichier.",
+    "freeNote": "Seuls les plongées et les sites sont importés. L’équipement, le profil, les brevets et les photos demandent Benthic+.",
+    "exportFirst": "Exporter d’abord « {logbook} »",
+    "exportFirstShort": "Exporter d’abord",
+    "exportFailed": "L’export n’a pas pu être fait. Rien n’a été remplacé.",
+    "continue": "Continuer",
+    "back": "Retour",
+    "addLead": "Rien n’est retiré ni remplacé dans votre carnet.",
+    "added": "Ce qui est ajouté",
+    "addDives": "Une plongée déjà dans le carnet n’est pas ajoutée deux fois ; un site identique est réutilisé.",
+    "addEquipment": "Les pièces et les kits que le carnet n’a pas. Vos pièces gardent leurs réglages.",
+    "addCertsTitle": "Brevets et documents",
+    "addCerts": "Ceux qui manquent. Votre profil ne change pas.",
+    "addMedia": "{size}, avec les plongées ajoutées.",
+    "addAction": "Ajouter les plongées",
+    "addActionIos": "Ajouter",
+    "replaceTitle": "Remplacer « {logbook} » ?",
+    "replaceConfirm": {
+      "one": "Tout « {logbook} » est remplacé par le contenu du fichier : sa plongée, son équipement, son profil, ses brevets et ses photos quittent cet appareil. Vous ne pourrez pas annuler.",
+      "other": "Tout « {logbook} » est remplacé par le contenu du fichier : ses {n} plongées, son équipement, son profil, ses brevets et ses photos quittent cet appareil. Vous ne pourrez pas annuler."
+    },
+    "replaceConfirmDesktop": {
+      "one": "Tout « {logbook} » est remplacé par le contenu du fichier : sa plongée, son équipement, son profil, ses brevets et ses photos quittent cet ordinateur. Vous ne pourrez pas annuler.",
+      "other": "Tout « {logbook} » est remplacé par le contenu du fichier : ses {n} plongées, son équipement, son profil, ses brevets et ses photos quittent cet ordinateur. Vous ne pourrez pas annuler."
+    },
+    "replaceConfirmFree": {
+      "one": "Tout « {logbook} » est remplacé par le contenu du fichier : sa plongée et ses sites quittent cet appareil. Vous ne pourrez pas annuler.",
+      "other": "Tout « {logbook} » est remplacé par le contenu du fichier : ses {n} plongées et ses sites quittent cet appareil. Vous ne pourrez pas annuler."
+    },
+    "replaceConfirmFreeDesktop": {
+      "one": "Tout « {logbook} » est remplacé par le contenu du fichier : sa plongée et ses sites quittent cet ordinateur. Vous ne pourrez pas annuler.",
+      "other": "Tout « {logbook} » est remplacé par le contenu du fichier : ses {n} plongées et ses sites quittent cet ordinateur. Vous ne pourrez pas annuler."
+    },
+    "replaceAction": "Remplacer",
+    "progressTitle": "Importation en cours",
+    "progressTitleIos": "Importation",
+    "progressAdd": "Ajout à « {logbook} »",
+    "progressReplace": "Remplacement de « {logbook} »",
+    "progressNote": "Rien n’est enregistré avant la fin. Annuler ne laisse aucune trace.",
+    "stepVerify": "Vérification du fichier",
+    "stepDives": "Plongées et sites",
+    "stepData": "Équipement et brevets",
+    "stepDataReplace": "Équipement, profil et brevets",
+    "stepMedia": "Photos et vidéos",
+    "errorTitle": "Ce fichier ne peut pas être ouvert",
+    "errorCard": "Fichier Benthic, {size}",
+    "errorDamaged": "Le fichier est incomplet ou abîmé, souvent parce que le téléchargement s’est arrêté avant la fin. Téléchargez-le à nouveau, puis rouvrez-le. Votre carnet n’a pas changé.",
+    "errorTooNew": "Le fichier vient d’une version plus récente de Benthic. Mettez Benthic à jour, puis rouvrez-le. Votre carnet n’a pas changé.",
+    "errorNotBenthic": "Ce n’est pas un fichier Benthic. Votre carnet n’a pas changé.",
+    "otherFile": "Choisir un autre fichier",
+    "diveTitle": "Ajouter cette plongée ?",
+    "diveTitleIos": "Ajouter une plongée",
+    "diveLead": "Elle va dans « {logbook} », le carnet de cet appareil.",
+    "diveLeadDesktop": "Elle va dans « {logbook} », le carnet de cette fenêtre.",
+    "diveCard": "Plongée partagée depuis Benthic",
+    "diveSection": "La plongée",
+    "diveNumber": "N° {n} · {site}",
+    "diveFigures": "{depth} au plus profond · {time} sous l’eau",
+    "diveGear": "Équipement utilisé",
+    "divePhotos": "Photos",
+    "diveNote": "Si la plongée est déjà dans le carnet, rien n’est ajouté. Les pièces d’équipement que vous n’avez pas sont ajoutées.",
+    "diveAction": "Ajouter",
+    "doneAdd": {
+      "one": "{n} plongée ajoutée à « {name} ».",
+      "other": "{n} plongées ajoutées à « {name} »."
+    }
+  },
+  "feedback": {
+    "tab": "Feedback",
+    "title": "Signaler",
+    "send": "Envoyer",
+    "close": "Annuler",
+    "type": "Type",
+    "types": {
+      "bug": "Bogue",
+      "ui": "Interface",
+      "suggestion": "Suggestion",
+      "idea": "Idée"
+    },
+    "description": "Description",
+    "hint": "Ce que vous avez vu, et où.",
+    "attach": "Joindre une capture de l’écran",
+    "captureNote": "L’écran {screen}, sans le bouton Signaler.",
+    "captureAlt": "Capture de l’écran {screen}",
+    "sentWith": "Envoyé avec",
+    "app": "App",
+    "device": "Appareil",
+    "system": "Système",
+    "language": "Langue",
+    "screen": "Écran",
+    "noLogbook": "Aucune donnée du carnet.",
+    "sent": "Signalement envoyé",
+    "offline": "Hors réseau. Envoi au retour du réseau.",
+    "failedTitle": "Envoi impossible",
+    "failedText": "Réessayez plus tard. Votre texte est gardé.",
+    "retry": "Réessayer"
+  },
+  "document": {
+    "save": "Enregistrer",
+    "open": "Ouvrir",
+    "places": {
+      "saveTitle": "Enregistrer « {name} » où ?",
+      "openTitle": "Ouvrir un carnet",
+      "openText": "« {name} » se ferme. Vous n’avez pas de modifications à enregistrer.",
+      "openTextDiscard": "« {name} » se ferme. Ses modifications ne sont pas enregistrées.",
+      "file": "Fichier sur cet ordinateur",
+      "git": "Dépôt git",
+      "webdav": "Serveur WebDAV",
+      "fileSave": "Un fichier .benthic, dans le dossier de votre choix.",
+      "gitSave": "Chaque enregistrement garde une version.",
+      "webdavSave": "Votre serveur ou celui de votre hébergeur.",
+      "fileOpen": "Un fichier .benthic, ou un carnet d’une autre app.",
+      "gitOpen": "L’adresse du dépôt où le carnet est enregistré.",
+      "webdavOpen": "L’adresse du serveur et du fichier.",
+      "filter": "Carnets de plongée"
+    },
+    "git": {
+      "saveTitle": "Enregistrer dans un dépôt git",
+      "openTitle": "Ouvrir depuis un dépôt git",
+      "address": "Adresse du dépôt",
+      "branch": "Branche",
+      "branches": "Branches du dépôt",
+      "suggestions": "Suggestions de branches",
+      "default": "par défaut",
+      "username": "Identifiant",
+      "token": "Jeton ou mot de passe",
+      "note": "Chaque enregistrement ajoute une version au dépôt. Hors ligne, elle part au prochain enregistrement.",
+      "media": "Les photos et les vidéos des plongées restent sur cet ordinateur.",
+      "public": "Ce dépôt est public : tout le monde peut lire votre carnet, vos brevets et vos documents. Pensez à rendre ce dépôt privé."
+    },
+    "webdav": {
+      "saveTitle": "Enregistrer sur un serveur WebDAV",
+      "openTitle": "Ouvrir depuis un serveur WebDAV",
+      "address": "Adresse du serveur",
+      "example": "https://dav.exemple.com",
+      "file": "Fichier",
+      "browse": "Parcourir…",
+      "username": "Identifiant",
+      "password": "Mot de passe",
+      "where": "Où trouver cette adresse ?",
+      "folderTitle": "Choisir un dossier",
+      "fileTitle": "Choisir un fichier",
+      "up": "Dossier parent",
+      "empty": "Aucun dossier ni carnet ici.",
+      "choose": "Choisir ce dossier",
+      "loading": "Lecture du dossier…"
+    },
+    "checking": "Connexion au serveur…",
+    "question": {
+      "title": "Enregistrer les modifications de « {name} » ?",
+      "text": "Si vous n’enregistrez pas, les modifications faites depuis le dernier enregistrement sont perdues.",
+      "textNever": "Ce carnet n’a jamais été enregistré. Si vous ne l’enregistrez pas, il est perdu.",
+      "textAside": "Ce carnet n’a jamais été enregistré. Si vous ne l’enregistrez pas, Benthic le garde dans son dossier sur cet ordinateur.",
+      "dont": "Ne pas enregistrer"
+    },
+    "recovery": {
+      "title": "Récupérer les modifications non enregistrées ?",
+      "text": "Benthic s’est fermé avant que vous enregistriez « {name} ». Les modifications faites jusqu’au {date} à {time} peuvent être récupérées.",
+      "textNoTime": "Benthic s’est fermé avant que vous enregistriez « {name} ». Les modifications peuvent être récupérées.",
+      "ignore": "Ignorer",
+      "recover": "Récupérer"
+    },
+    "conflict": {
+      "title": "« {name} » a changé ailleurs",
+      "text": "Une autre version a été enregistrée à cet endroit depuis que vous l’avez ouvert, par exemple sur un autre ordinateur. La remplacer efface ces changements.",
+      "existsTitle": "Un carnet existe déjà à cet endroit",
+      "existsText": "Le remplacer efface son contenu.",
+      "existsTextGit": "Votre carnet devient la dernière version du dépôt. Les versions précédentes restent dans l’historique.",
+      "replace": "Remplacer quand même",
+      "as": "Enregistrer sous un autre nom",
+      "pendingText": "Cet ordinateur a des versions qui ne sont pas encore dans le dépôt, et une autre version y a été enregistrée. Laquelle ouvrir ?",
+      "mine": "Celle de cet ordinateur",
+      "theirs": "Celle du dépôt"
+    },
+    "password": {
+      "title": "Mot de passe de « {name} »",
+      "text": "{place} demande le mot de passe ou le jeton de {user}.",
+      "textNoUser": "{place} demande un mot de passe ou un jeton."
+    },
+    "personal": {
+      "title": "Ce fichier contient des données sensibles",
+      "text": "Toute personne qui a le fichier peut lire votre profil, votre contact d’urgence, votre groupe sanguin, vos brevets et vos documents."
+    },
+    "progress": {
+      "saving": "Enregistrement de « {name} »",
+      "opening": "Ouverture du carnet",
+      "prepare": "Préparation du fichier…",
+      "send": "Écriture du carnet…",
+      "fetch": "Lecture du carnet…",
+      "verify": "Vérification du fichier…",
+      "media": "Copie des photos et des vidéos…",
+      "build": "Lecture des plongées…"
+    },
+    "saved": "Carnet enregistré",
+    "savedOffline": "Version gardée sur cet ordinateur. Elle part au prochain enregistrement en ligne.",
+    "savedMissing": "Carnet enregistré. Photos ou vidéos absentes de cet ordinateur : {n}.",
+    "savedPassword": "Carnet enregistré. Le mot de passe sera demandé au prochain démarrage.",
+    "offline": "Hors ligne : dernière version de cet ordinateur",
+    "unreachable": {
+      "title": "« {name} » ne peut pas être ouvert",
+      "retry": "Réessayer",
+      "others": "Autres carnets"
+    },
+    "closed": {
+      "recent": "Carnets récents",
+      "none": "Aucun carnet récent",
+      "forget": "Retirer « {name} » de la liste"
+    },
+    "transfer": {
+      "signInTitle": "Reconnectez-vous à Benthic+",
+      "signInText": "Votre abonnement est actif. Reconnectez-vous sur cet ordinateur pour ouvrir le carnet de votre compte.",
+      "signIn": "Se connecter",
+      "later": "Plus tard",
+      "title": "Conserver « {name} » ?",
+      "text": "Avec Benthic+, Benthic garde votre carnet sur votre compte et l’enregistre automatiquement. Conservez « {name} » pour l’envoyer à votre compte. Sinon, Benthic ouvre le carnet de votre compte, ou un carnet vide s’il n’y en a pas.",
+      "file": "Dans les deux cas, le fichier « {file} » reste sur votre ordinateur et ne sera plus utilisé.",
+      "webdav": "Dans les deux cas, le fichier « {file} » reste sur {host} et ne sera plus utilisé.",
+      "git": "Dans les deux cas, le dépôt {repository} reste tel quel et ne sera plus utilisé.",
+      "none": "« {name} » n’est enregistré nulle part. Si vous ne le conservez pas, Benthic le garde dans son dossier sur cet ordinateur.",
+      "modified": "Si vous le conservez, vos modifications non enregistrées partent avec lui.",
+      "dont": "Ne pas conserver",
+      "keep": "Conserver",
+      "replaceTitle": "Votre compte contient déjà un carnet",
+      "replaceText": {
+        "one": "Le carnet de votre compte a {n} plongée. « {name} » le remplace sur tous vos appareils. L’ancien reste dans l’historique du compte, et Sauvegarde et restauration permet d’y revenir.",
+        "other": "Le carnet de votre compte a {n} plongées. « {name} » le remplace sur tous vos appareils. L’ancien reste dans l’historique du compte, et Sauvegarde et restauration permet d’y revenir."
+      },
+      "replace": "Remplacer",
+      "progressTitle": "Transfert du carnet",
+      "sending": "Transfert de « {name} »",
+      "count": {
+        "one": "{done} sur {n} plongée",
+        "other": "{done} sur {n} plongées"
+      },
+      "openingTitle": "Ouverture du carnet",
+      "opening": "Ouverture du carnet de votre compte",
+      "keepOpen": "Gardez l’app ouverte jusqu’à la fin.",
+      "failedTitle": "Le transfert n’a pas abouti",
+      "failedText": "« {name} » est intact sur cet ordinateur.",
+      "failedPlain": "Rien n’a été modifié sur cet ordinateur.",
+      "UNREACHABLE": "Le serveur Benthic ne répond pas. Vérifiez la connexion à Internet.",
+      "SERVER": "Le serveur Benthic a répondu par une erreur.",
+      "REFUSED": "Le serveur a refusé cet accès. Reconnectez-vous à Benthic+.",
+      "FAILED": "Une erreur s’est produite sur cet ordinateur.",
+      "retry": "Réessayer",
+      "doneTitle": "Votre carnet est dans Benthic+",
+      "doneText": {
+        "one": "Votre plongée se synchronise maintenant sur tous vos appareils. Plus besoin d’enregistrer : Benthic garde chaque modification tout de suite.",
+        "other": "Vos {n} plongées se synchronisent maintenant sur tous vos appareils. Plus besoin d’enregistrer : Benthic garde chaque modification tout de suite."
+      },
+      "doneTextNone": "Votre carnet se synchronise maintenant sur tous vos appareils. Plus besoin d’enregistrer : Benthic garde chaque modification tout de suite.",
+      "doneFile": "Le fichier « {file} » n’est plus utilisé. Gardez-le comme copie ou supprimez-le.",
+      "doneGit": "Le dépôt {repository} n’est plus utilisé. Gardez-le comme copie ou supprimez-le."
+    },
+    "backup": {
+      "name": "Carnet enregistré dans ce dépôt git",
+      "note": "Une version est gardée à chaque enregistrement. Rien n’est perdu en restaurant : le carnet actuel est gardé lui aussi."
+    },
+    "errors": {
+      "saveTitle": "Le carnet n’est pas enregistré",
+      "openTitle": "Le carnet ne s’ouvre pas",
+      "otherTitle": "L’action n’a pas été faite",
+      "kept": "Vos modifications sont gardées dans Benthic.",
+      "required": "Ce champ est obligatoire.",
+      "fileName": "Ce nom de fichier n’est pas valable.",
+      "UNSAVED": "Ce carnet a des modifications non enregistrées.",
+      "NO_PLACE": "Choisissez où enregistrer ce carnet.",
+      "CONFLICT": "Une autre version a été enregistrée à cet endroit.",
+      "UNSENT": "Ce carnet a des versions qui ne sont pas encore dans son dépôt. Ouvrez-le et enregistrez-le en ligne d’abord.",
+      "NO_VERSION": "Ce carnet n’a pas de version enregistrée.",
+      "NO_DOCUMENT": "Aucun carnet n’est ouvert.",
+      "NOT_AVAILABLE": "Ce carnet ne peut pas être enregistré ailleurs.",
+      "NOT_A_LOGBOOK": "Il n’y a pas de carnet de plongée à cet endroit.",
+      "BAD_LOGBOOK": "Ce carnet ne peut pas être lu.",
+      "NOT_BENTHIC": "Ce fichier n’est pas un carnet Benthic.",
+      "INCOMPLETE": "Ce fichier est abîmé ou incomplet.",
+      "TOO_NEW": "Ce carnet vient d’une version plus récente de Benthic. Mettez l’app à jour.",
+      "CANCELLED": "Opération annulée.",
+      "NOT_SAVED_LOCALLY": "La dernière modification n’a pas pu être écrite sur cet ordinateur. Vérifiez l’espace libre.",
+      "CREDENTIALS_NEEDED": "Le mot de passe est nécessaire.",
+      "BAD_CREDENTIALS": "L’identifiant, le mot de passe ou le jeton est refusé.",
+      "DENIED": "Ce compte n’a pas le droit d’écrire à cet endroit.",
+      "BAD_ADDRESS": "Cette adresse n’est pas valable.",
+      "INSECURE_ADDRESS": "L’adresse doit commencer par https://.",
+      "BAD_BRANCH": "Ce nom de branche n’est pas valable.",
+      "NETWORK": "Le serveur ne répond pas. Vérifiez la connexion à Internet.",
+      "SERVER": "Le serveur a refusé la demande. Réessayez plus tard.",
+      "NOT_FOUND": "Rien n’a été trouvé à cet endroit. Le carnet a peut-être été déplacé ou supprimé.",
+      "NOT_READABLE": "Benthic n’a pas le droit de lire ce fichier.",
+      "NOT_WRITABLE": "Benthic n’a pas le droit d’écrire dans ce dossier.",
+      "DISK_FULL": "Il n’y a pas assez d’espace libre.",
+      "BUSY": "Le carnet est utilisé par une autre opération ou une autre app. Réessayez dans un instant.",
+      "WRITE_FAILED": "Le fichier n’a pas pu être écrit. L’ancien est intact.",
+      "TOO_BIG": "Un document est trop gros pour ce dépôt (100 Mo au plus sur GitHub). Retirez-le, ou enregistrez le carnet dans un fichier.",
+      "NO_REPOSITORY": "Ce carnet n’est pas dans un dépôt git.",
+      "UNKNOWN_COMMIT": "Cette version n’existe plus.",
+      "FAILED": "Une erreur inattendue s’est produite. Réessayez."
+    }
+  },
+  "oldWebView": {
+    "title": "Mettez à jour Android System WebView",
+    "text": "Benthic a besoin d’une version plus récente de ce composant d’Android. Mettez-le à jour dans Google Play, puis rouvrez Benthic.",
+    "chromeTitle": "Mettez à jour Google Chrome",
+    "chromeText": "Benthic a besoin d’une version plus récente de Google Chrome pour fonctionner. Mettez-le à jour dans Google Play, puis rouvrez Benthic.",
+    "action": "Ouvrir Google Play"
   }
 }

@@ -2,7 +2,7 @@
   // @ts-check
   // « Sauvegarde et restauration » of a subscriber whose logbook is still on the device: the versions live in the logbook's
   // repository on the Benthic server, so there is nothing to list yet. The one button starts the first launch's step that
-  // sends the logbook of this device (« Aucun carnet sur votre compte »).
+  // sends the logbook of this device (lib/open-offer.svelte.js).
   import './backup.css';
   import Icon from './Icon.svelte';
   import { openMoveToServer } from '../lib/open-offer.svelte.js';
@@ -11,7 +11,7 @@
 
   function send() {
     navigation.backupOpen = false;
-    openMoveToServer();
+    void openMoveToServer();
   }
 </script>
 

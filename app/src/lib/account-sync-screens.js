@@ -1,7 +1,7 @@
 // @ts-check
 // The pure rules behind the account sync screens (inbox task 2026-11-23-338, docs/account-sync.md, « Screens »):
-// the recovery key as the diver reads and types it, the time left on a pairing code, and the answers of the
-// join summary. No engine, no key module: the components get these values as props.
+// the recovery key as the diver reads and types it, the time left on a pairing code, and the lines of
+// « Équipement réuni » after the join. No engine, no key module: the components get these values as props.
 
 const NBSP = ' ';
 
@@ -71,88 +71,38 @@ export function remainingText(remainingMs) {
 export const remainingMs = (expiresAt, now) => Math.max(0, expiresAt - now);
 
 /**
- * @typedef {object} AmbiguousMatch
- * @property {string} id the matcher's id of the pair (stable, used in the answer)
- * @property {string} thisDevice what this device has (« Détendeur Apeks MTX-R »)
- * @property {string} account what the account has
+ * The lines of « Équipement réuni » (task 2026-12-07-534): what the sync's join did with this device's pieces (`joined` of
+ * lib/account-sync.js), then, when some only looked like one of the account's, that they were kept apart. No line (no dialog)
+ * when the join recognised and added nothing.
+ * @param {{ recognised?: number, added?: number, separate?: number }|null|undefined} joined
+ * @param {(key: string, params?: Record<string, unknown>) => string} tr
+ * @returns {string[]}
  */
-
-/** @typedef {'same'|'two'} MatchChoice */
-
-/**
- * The answers sent to `account-join.js`: one entry per ambiguous match, `same` true to merge the two pieces.
- * A match with no answer yet takes `fallback`.
- * @param {AmbiguousMatch[]} matches
- * @param {Record<string, MatchChoice|undefined>} choices
- * @param {MatchChoice} [fallback]
- * @returns {{ id: string, same: boolean }[]}
- */
-export function joinResolutions(matches, choices, fallback = 'same') {
-  return matches.map((m) => ({ id: m.id, same: (choices[m.id] ?? fallback) === 'same' }));
-}
-
-/**
- * The three counters of the join summary.
- * @param {{ recognised: number, added: number, matches: AmbiguousMatch[] }} summary
- * @returns {{ id: 'recognised'|'added'|'toConfirm', value: number }[]}
- */
-export function joinCounters({ recognised, added, matches }) {
-  return [
-    { id: 'recognised', value: recognised },
-    { id: 'added', value: added },
-    { id: 'toConfirm', value: matches.length },
-  ];
+export function joinedReport(joined, tr) {
+  const recognised = joined?.recognised ?? 0;
+  const added = joined?.added ?? 0;
+  const separate = joined?.separate ?? 0;
+  if (!recognised && !added) return [];
+  const lines = [tr('accountSync.join.doneText', { recognised: tr('accountSync.join.doneRecognised', { n: recognised }), added: tr('accountSync.join.doneAdded', { n: added }) })];
+  if (separate) lines.push(tr('accountSync.join.doneSeparate', { n: separate }));
+  return lines;
 }
 
 /**
  * Which screen of the account sync is due now, one at a time and in this order: another account, the missing key (the
- * pairing), the join, the recovery key. While the account key is missing the join is never offered: it comes after the key is
- * held (the join seals and merges with it). `due` says which questions were not asked yet in this run.
+ * pairing), the recovery key. The join asks nothing (task 2026-12-07-534): the sync joins by itself once the key is held.
+ * `due` says which questions were not asked yet in this run.
  * `orphaned` (items sealed under a key nobody holds any more) comes before the recovery key offer.
- * @param {{ status: string, differentAccount: boolean, keyMissing: boolean, joinNeeded: boolean, pullOnly: boolean, orphaned?: string[] }} state
- * @param {{ different: boolean, unlock: boolean, join: boolean, recovery: boolean, orphans?: boolean }} due
- * @returns {'different'|'unlock'|'join'|'orphans'|'recovery'|''}
+ * @param {{ status: string, differentAccount: boolean, keyMissing: boolean, pullOnly: boolean, orphaned?: string[] }} state
+ * @param {{ different: boolean, unlock: boolean, recovery: boolean, orphans?: boolean }} due
+ * @returns {'different'|'unlock'|'orphans'|'recovery'|''}
  */
 export function dueScreen(state, due) {
   if (state.differentAccount) return due.different ? 'different' : '';
   if (state.keyMissing) return due.unlock && state.status !== 'error' ? 'unlock' : '';
-  if (state.joinNeeded) return due.join ? 'join' : '';
   if (state.status === 'synced' && !state.pullOnly && state.orphaned?.length && due.orphans) return 'orphans';
   if (state.status === 'synced' && !state.pullOnly && due.recovery) return 'recovery';
   return '';
-}
-
-/**
- * « Jumeler cet appareil » opens by itself once per device and account (Christian's decision of 1 December 2026): the device
- * store keeps, under JOIN_ASKED_KEY, the e-mails of the accounts it was shown for. After that only the account sheet's sync
- * line (« En attente : jumeler cet appareil ») opens it.
- */
-export const JOIN_ASKED_KEY = 'bc.joinAsked';
-
-/** Whether the join was already shown for this account on this device. @param {string|null|undefined} raw @param {string} email */
-export function joinAskedFor(raw, email) {
-  const id = email.trim().toLowerCase();
-  if (!raw || !id) return false;
-  try {
-    const list = JSON.parse(raw);
-    return Array.isArray(list) && list.includes(id);
-  } catch {
-    return false;
-  }
-}
-
-/** The stored list with this account added. @param {string|null|undefined} raw @param {string} email */
-export function withJoinAsked(raw, email) {
-  const id = email.trim().toLowerCase();
-  /** @type {string[]} */
-  let list = [];
-  try {
-    const parsed = JSON.parse(raw ?? '[]');
-    if (Array.isArray(parsed)) list = parsed.filter((x) => typeof x === 'string');
-  } catch {
-    // An unreadable value starts again.
-  }
-  return JSON.stringify(id && !list.includes(id) ? [...list, id] : list);
 }
 
 /** The 6-digit verification code as the diver compares it: `042 913` (a non-breaking space in the middle). @param {string} code */

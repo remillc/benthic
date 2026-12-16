@@ -10,6 +10,8 @@ const loaders = {
   fr: () => import('../i18n/fr.json'),
   'fr-CA': () => import('../i18n/fr-CA.json'),
   en: () => import('../i18n/en.json'),
+  de: () => import('../i18n/de.json'),
+  es: () => import('../i18n/es.json'),
 };
 /** @type {Record<string, Record<string, any>>} the catalogs loaded so far */
 export const catalogs = {};

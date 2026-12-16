@@ -66,7 +66,8 @@
 </script>
 
 <Page class="bc-statistics-result">
-  <Navbar large={theme.ios} {title}>
+  <!-- iOS too: the plain bar of the Android version, no large title (task 2026-12-05-516). -->
+  <Navbar {title}>
     {#snippet left()}
       <Link back iconOnly={!theme.ios}>
         <i class="icon icon-back"></i>

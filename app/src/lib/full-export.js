@@ -1,5 +1,5 @@
 // @ts-check
-// « Télécharger mes données » (task 2026-11-18-57): the full export, the diver's own copy of everything. The engine
+// « Exporter mes données » (task 2026-11-18-57): the full export, the diver's own copy of everything. The engine
 // only; the screens (account, warning, progress) call it. Decided on 18 November 2026:
 //  - a ZIP archive in open formats, written chunk by chunk to a file in the app's cache (or the desktop's temp
 //    folder), never held in memory and never written anywhere public;
@@ -19,6 +19,8 @@
 //   benthic/certifications/<id>.json              decrypted, `documents` point at the photos
 //   benthic/certifications/photos/<id>-<side>.jpg   (<id>-page-<n>.jpg for the pages of a document, .pdf for a PDF)
 //   benthic/gear-photos/<id>.jpg                    the photos of pieces and invoices
+//   benthic/trips/<id>.json                         a trip (task 2026-12-06-523), its `documents` pointing at the files below
+//   benthic/trips/documents/<id>-<n>.<ext>          its documents, opened (.pdf or .jpg)
 //   benthic/settings.json                          the device's settings and the core's preferences
 //   dive-media/<name>                                the dives' original photos and videos (only when asked)
 // Everything the engine needs from the platform is given in `deps` (the tests give fakes); `defaultDeps()` wires
@@ -43,8 +45,10 @@ const enc = new TextEncoder();
 /**
  * The logbook as the core wrote it to a file; read in order, deleted by `dispose`.
  * @typedef {Object} LogbookFile
- * @property {number} size bytes
+ * @property {number} size bytes of what `chunks` gives (the compressed size when `deflated`)
  * @property {() => AsyncIterable<Uint8Array>} chunks
+ * @property {{ size: number, crc32: number, sha256: string }} [deflated] the core already compressed the file (a raw DEFLATE
+ *   stream, ZIP method 8): `size`, `crc32` and `sha256` are those of the uncompressed bytes; the archive copies it as it is
  * @property {() => Promise<unknown>} dispose
  */
 
@@ -77,7 +81,8 @@ const enc = new TextEncoder();
 /**
  * @typedef {Object} ExportDeps
  * @property {import('./file-store.js').FileStore} store the Benthic data (gear, kits, maintenance...)
- * @property {import('./profile.js').Profile} profile the diver profile and the certifications, with their key
+ * @property {import('./profile.js').Profile|null} profile the diver profile and the certifications, with their key; null leaves
+ *   them out (one dive shared as a file, lib/dive-file.js)
  * @property {() => string} [diverName] the diver's one name (lib/diver-name.svelte.js: the account's with an account); the
  *   profile's own when missing
  * @property {string} appVersion
@@ -85,16 +90,22 @@ const enc = new TextEncoder();
  * @property {{ diveCount: () => Promise<number>, siteCount?: () => Promise<number>, read?: () => Promise<Uint8Array|null>, open?: () => Promise<LogbookFile|null> }} logbook
  *   `open` is the `.ssrf` as a file in the app's cache that is read in pieces (a logbook can be 100 MB: it never
  *   crosses the plugin's bridge as one string); `read` is the same in memory, for a small one (the tests); null when there is no logbook
- * @property {() => Promise<Record<string, unknown>>} settings the device's settings and the core's preferences
+ * @property {(() => Promise<Record<string, unknown>>)|null} settings the device's settings and the core's preferences; null leaves
+ *   them out
  * @property {() => Promise<MediaItem[]>} [media] the originals of the dives; none when missing
  * @property {(name: string) => Promise<SinkFile>} openFile where the archive is written
+ * @property {import('./trip-store.js').TripStore} [trips] the trip files, to open their documents; copied as stored when missing
+ * @property {boolean} [mediaRefs] the store's `media/` reference files are copied as stored (one dive shared as a file, whose
+ *   originals go in `dive-media/`: lib/dive-file.js)
+ * @property {boolean} [keepSealed] the diver's logbook document (lib/desktop-document.js): an item this device cannot open does not
+ *   stop the export and is not left out, its file is copied as it is stored, still sealed, under `benthic/sealed/`
  */
 
 /**
  * One file of the Benthic data, with its size known before it is read.
  * @typedef {Object} DataEntry
  * @property {string} path path in the archive
- * @property {string} area gear, kits, maintenance, diveEquipment, profile, certifications, certificationPhotos, media, settings, other
+ * @property {string} area gear, kits, maintenance, diveEquipment, profile, certifications, certificationPhotos, trips, tripDocuments, media, settings, other
  * @property {number} size
  * @property {boolean} sensitive in clear here, sealed on the device
  * @property {() => Promise<Uint8Array>} data
@@ -133,11 +144,40 @@ export async function collectData(deps) {
 
   // What the logbook format keeps in clear: copied as stored (unknown fields included).
   for (const path of await store.list('')) {
-    if (HANDLED_APART.some((p) => path.startsWith(p))) continue;
+    if ((HANDLED_APART.some((p) => path.startsWith(p)) && !(deps.mediaRefs && path.startsWith('media/'))) || (deps.trips && path.startsWith('trips/'))) continue;
     const value = await store.read(path);
     if (value == null) continue;
     const area = { gear: 'gear', kits: 'kits', maintenance: 'maintenance', 'dive-equipment': 'diveEquipment' }[path.split('/')[0]] ?? 'other';
     out.push(jsonEntry(`benthic/${path}`, area, value));
+  }
+
+  // The trips, their documents opened (the photos are dive media: `dive-media/` when asked).
+  if (deps.trips) {
+    const trips = deps.trips;
+    for (const trip of await trips.list()) {
+      const documents = [];
+      let n = 0;
+      for (const d of trip.documents ?? []) {
+        if (deps.keepSealed && !(await trips.readDocument(d))) {
+          documents.push(d);
+          continue;
+        }
+        const file = `trips/documents/${trip.id}-${++n}.${fileExtension(d.mime)}`;
+        documents.push({ name: d.name, mime: d.mime, size: d.size, file });
+        out.push({
+          path: `benthic/${file}`,
+          area: 'tripDocuments',
+          size: d.size,
+          sensitive: false,
+          data: async () => {
+            const bytes = await trips.readDocument(d);
+            if (!bytes) throw new Error(`EXPORT_DOCUMENT_UNREADABLE:${trip.id}`);
+            return bytes;
+          },
+        });
+      }
+      out.push(jsonEntry(`benthic/trips/${trip.id}.json`, 'trips', { ...trip, ...(documents.length ? { documents } : {}) }));
+    }
   }
 
   // Photos of pieces and invoices (data URLs in the store): real image files.
@@ -148,12 +188,56 @@ export async function collectData(deps) {
     out.push({ path: `benthic/gear-photos/${file.id ?? path.slice('gear-photos/'.length, -5)}.${ext}`, area: 'media', size: bytes.length, sensitive: false, data: async () => bytes });
   }
 
+  if (profile) out.push(...(await profileData(deps, profile)));
+  if (profile && deps.keepSealed) out.push(...(await sealedLeftOvers(deps, profile)));
+
+  // The settings of the device.
+  if (deps.settings) out.push(jsonEntry('benthic/settings.json', 'settings', { format: 1, ...(await deps.settings()) }));
+  return out.sort((a, b) => a.path.localeCompare(b.path));
+}
+
+/**
+ * What the rest of the export could not open, as it is stored: the profile's block, a certification, a document that no card nor
+ * trip it opened names.
+ * @param {ExportDeps} deps @param {import('./profile.js').Profile} profile
+ * @returns {Promise<DataEntry[]>}
+ */
+async function sealedLeftOvers({ store, trips }, profile) {
+  /** @type {string[]} */
+  const paths = [];
+  if (!(await profile.canOpenInfo())) paths.push('profile/diver.json');
+  const opened = new Set();
+  for (const path of await store.list('certifications/')) {
+    const card = await profile.openCertification(await store.read(path));
+    if (!card) paths.push(path);
+    for (const d of card?.documents ?? []) if (await profile.readPhoto(card.id, d.hash)) opened.add(d.hash);
+  }
+  for (const trip of (await trips?.list()) ?? []) for (const d of trip.documents ?? []) if (await trips?.readDocument(d)) opened.add(d.hash);
+  for (const path of await store.list('documents/')) if (!opened.has(path.slice('documents/'.length, -'.json'.length))) paths.push(path);
+  /** @type {DataEntry[]} */
+  const out = [];
+  for (const path of paths) {
+    const value = await store.read(path);
+    if (value) out.push(jsonEntry(`benthic/sealed/${path}`, 'other', value));
+  }
+  return out;
+}
+
+/**
+ * The diver profile and the certifications, opened, with their card photos.
+ * @param {ExportDeps} deps @param {import('./profile.js').Profile} profile
+ * @returns {Promise<DataEntry[]>}
+ */
+async function profileData(deps, profile) {
+  const { store } = deps;
+  /** @type {DataEntry[]} */
+  const out = [];
   // The diver profile, opened.
   const info = await profile.readInfo();
   const fullName = deps.diverName?.() || info.fullName;
   const consent = await profile.readConsent();
   const diverFile = await store.read('profile/diver.json');
-  if (diverFile) {
+  if (diverFile && (!deps.keepSealed || (await profile.canOpenInfo()))) {
     out.push(
       jsonEntry(
         'benthic/profile/diver.json',
@@ -176,6 +260,7 @@ export async function collectData(deps) {
   for (const c of await profile.listCertifications()) {
     const documents = [];
     for (const d of c.documents) {
+      if (deps.keepSealed && !(await profile.readPhoto(c.id, d.hash))) continue;
       // A page of a medical certificate is `<id>-page-2.jpg`; a PDF keeps its extension (task 2026-11-19-309).
       const file = `certifications/photos/${c.id}-${d.side}${d.page ? `-${d.page}` : ''}.${fileExtension(d.mime)}`;
       documents.push({ side: d.side, ...(d.page ? { page: d.page } : {}), mime: d.mime, size: d.size, file });
@@ -193,10 +278,7 @@ export async function collectData(deps) {
     }
     out.push(jsonEntry(`benthic/certifications/${c.id}.json`, 'certifications', { format: 1, ...c, documents }, true));
   }
-
-  // The settings of the device.
-  out.push(jsonEntry('benthic/settings.json', 'settings', { format: 1, ...(await deps.settings()) }));
-  return out.sort((a, b) => a.path.localeCompare(b.path));
+  return out;
 }
 
 /**
@@ -206,6 +288,7 @@ export async function collectData(deps) {
  */
 export async function containsSensitive(deps) {
   deps ??= await defaultDeps();
+  if (!deps.profile) return { any: false, kinds: [] };
   /** @type {('dateOfBirth'|'emergencyContact'|'bloodGroup'|'certifications'|'certificationPhotos')[]} */
   const kinds = [];
   const info = await deps.profile.readInfo();
@@ -254,6 +337,9 @@ export async function planExport({ withMedia = false } = {}, deps) {
   };
 }
 
+/** Where the format of the archive is written down (docs/benthic-format.md), for the README of every archive. */
+export const FORMAT_SPEC_URL = 'https://github.com/remillc/benthic/blob/main/docs/benthic-format.md';
+
 const README = `Benthic: all my data
 ======================
 
@@ -262,10 +348,27 @@ logbook/logbook.ssrf       the dive log in Subsurface's format (open it with Sub
 benthic/                 what only Benthic keeps, as JSON: gear, kits, maintenance, what each dive used,
                            the diver profile, the certifications, the settings of the device
 benthic/gear-photos/     the photos of pieces and of invoices
+benthic/media/           the list of each dive's photos and videos (only with them)
 dive-media/                the original photos and videos of the dives (only when they were asked for)
 
 This archive is NOT encrypted. The date of birth, the emergency contact, the blood group and the
 certifications with their card photos are written in clear text. Keep it somewhere safe.
+
+The format is open. Specification: ${FORMAT_SPEC_URL}
+`;
+
+/** The README of one dive shared as a file (lib/dive-file.js): no personal data in it. */
+const DIVE_README = `Benthic: one dive
+=================
+
+manifest.json              every file of this archive with its size and its SHA-256
+logbook/logbook.ssrf       the dive and its site, in the XML logbook format
+benthic/                 what the dive used, as JSON: its equipment record, those pieces, its kit
+benthic/gear-photos/     the photos of those pieces
+benthic/media/           the list of the dive's photos and videos
+dive-media/                the dive's photos and videos (and their thumbnails), named by the hash of their content
+
+The format is open. Specification: ${FORMAT_SPEC_URL}
 `;
 
 /** A file name that is safe in an archive: no folders, no control characters. @param {string} name */
@@ -279,7 +382,8 @@ export const exportFileName = (logbookName = '') => benthicExportName(logbookNam
 
 /**
  * @typedef {Object} ExportProgress
- * @property {'logbook'|'data'|'media'|'finish'} phase
+ * @property {'prepare'|'logbook'|'data'|'media'|'finish'} phase `prepare`: the Benthic data are gathered and the core writes (and
+ *   compresses) the logbook, in one call that reports nothing inside; the bytes are counted from the next phase on
  * @property {string} file the file being written
  * @property {number} doneBytes
  * @property {number} totalBytes
@@ -290,12 +394,15 @@ export const exportFileName = (logbookName = '') => benthicExportName(logbookNam
 /**
  * Writes the archive. Progress is in bytes of content (`doneBytes` of `totalBytes`), so that the time-left
  * estimator (lib/time-left.js) can be fed with them. On cancel or failure the file is deleted and the error is
- * thrown (an `AbortError` for a cancel).
- * @param {{ withMedia?: boolean, onProgress?: (p: ExportProgress) => void, signal?: AbortSignal, zip64At?: number, logbookName?: string }} [options] `logbookName` names the file
+ * thrown (an `AbortError` for a cancel). A cancel during `prepare` takes effect when the core's call returns: its
+ * staged file is deleted and no archive is created.
+ * @param {{ withMedia?: boolean, onProgress?: (p: ExportProgress) => void, signal?: AbortSignal, zip64At?: number, logbookName?: string, fileName?: string, scope?: 'dive' }} [options]
+ *   `logbookName` names the file, unless `fileName` gives the name itself; `scope: 'dive'` is one dive shared as a file (lib/dive-file.js): its
+ *   own README, and `scope` in the manifest
  * @param {ExportDeps} [deps] the real services when missing
  * @returns {Promise<{ file: ExportFile, manifest: any, skipped: { path: string, reason: string }[] }>}
  */
-export async function buildExport({ withMedia = false, onProgress, signal, zip64At, logbookName = '' } = {}, deps) {
+export async function buildExport({ withMedia = false, onProgress, signal, zip64At, logbookName = '', fileName = '', scope } = {}, deps) {
   deps ??= await defaultDeps();
   const now = (deps.now ?? (() => new Date()))();
   const aborted = () => signal?.aborted === true;
@@ -303,9 +410,18 @@ export async function buildExport({ withMedia = false, onProgress, signal, zip64
     if (aborted()) throw signal?.reason instanceof Error ? signal.reason : new DOMException('The export was cancelled', 'AbortError');
   };
   check();
+  onProgress?.({ phase: 'prepare', file: '', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
 
-  const data = await collectData(deps);
+  // With the photos and videos, the list of each dive's (`media/`) goes too: the import attaches them to their dives again
+  // (task 2026-12-11-572).
+  const data = await collectData(withMedia && !deps.mediaRefs ? { ...deps, mediaRefs: true } : deps);
+  check();
   const logbookFile = deps.logbook.open ? await deps.logbook.open() : null;
+  if (aborted()) {
+    // Cancelled while the core wrote the logbook: its staged file goes, nothing else was created.
+    await logbookFile?.dispose().catch(() => {});
+    check();
+  }
   const logbookBytes = logbookFile ? null : ((await deps.logbook.read?.()) ?? null);
   const logbookSize = logbookFile?.size ?? logbookBytes?.length ?? 0;
   const hasLogbook = !!logbookFile || !!logbookBytes;
@@ -319,7 +435,7 @@ export async function buildExport({ withMedia = false, onProgress, signal, zip64
     return false;
   });
 
-  const readme = enc.encode(README);
+  const readme = enc.encode(scope === 'dive' ? DIVE_README : README);
   const totalBytes = logbookSize + data.reduce((n, e) => n + e.size, 0) + media.reduce((n, m) => n + m.size, 0) + readme.length;
   const totalFiles = (hasLogbook ? 1 : 0) + data.length + media.length + 2;
   let doneBytes = 0;
@@ -330,7 +446,7 @@ export async function buildExport({ withMedia = false, onProgress, signal, zip64
   /** @type {SinkFile} */
   let sink;
   try {
-    sink = await deps.openFile(exportFileName(logbookName));
+    sink = await deps.openFile(fileName || exportFileName(logbookName));
   } catch (e) {
     await logbookFile?.dispose().catch(() => {});
     throw e;
@@ -383,7 +499,22 @@ export async function buildExport({ withMedia = false, onProgress, signal, zip64
       report(phase, path);
     };
 
-    if (logbookFile) await addFile('logbook/logbook.ssrf', logbookFile.chunks(), logbookFile.size, true, 'logbook');
+    if (logbookFile?.deflated) {
+      const { size: plainSize, crc32, sha256 } = logbookFile.deflated;
+      check();
+      report('logbook', 'logbook/logbook.ssrf');
+      const counted = (async function* () {
+        for await (const chunk of logbookFile.chunks()) {
+          yield chunk;
+          doneBytes += chunk.length;
+          report('logbook', 'logbook/logbook.ssrf');
+        }
+      })();
+      const r = await zip.addDeflated('logbook/logbook.ssrf', counted, { size: plainSize, compressedSize: logbookFile.size, crc32, sha256, signal });
+      files.push({ path: 'logbook/logbook.ssrf', size: r.size, sha256: r.sha256 });
+      doneFiles++;
+      report('logbook', 'logbook/logbook.ssrf');
+    } else if (logbookFile) await addFile('logbook/logbook.ssrf', logbookFile.chunks(), logbookFile.size, true, 'logbook');
     else if (logbookBytes) await addFile('logbook/logbook.ssrf', logbookBytes, logbookBytes.length, true, 'logbook');
     await addFile('README.txt', readme, readme.length, true, 'data');
     for (const e of data) await addFile(e.path, await e.data(), e.size, e.path.endsWith('.json'), 'data');
@@ -398,6 +529,7 @@ export async function buildExport({ withMedia = false, onProgress, signal, zip64
       app: 'Benthic',
       appVersion: deps.appVersion,
       exportedAt: now.toISOString(),
+      ...(scope ? { scope } : {}),
       withMedia,
       containsSensitive: sensitive,
       sensitiveInClear: sensitive,
@@ -430,14 +562,18 @@ export async function buildExport({ withMedia = false, onProgress, signal, zip64
 // Where the archive is written: the phone's cache, the desktop's temp folder.
 // ---------------------------------------------------------------------------
 
+/** 32 random hex digits: the name of a share subfolder, so that a shared file's address cannot be guessed. */
+const randomFolder = () => [...globalThis.crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+
 /**
- * The phone: the app's cache folder through @capacitor/filesystem (the one the share sheet may read).
+ * The phone: the app's cache folder through @capacitor/filesystem, in the share folder (cache/share, the only one
+ * Android's FileProvider opens to the share sheet), in a subfolder with a random name.
  * @param {{ Filesystem: any, Directory: { Cache: any }, folder?: string }} plugin
  * @returns {(name: string) => Promise<SinkFile>}
  */
-export function capacitorSink({ Filesystem, Directory, folder = 'exports' }) {
+export function capacitorSink({ Filesystem, Directory, folder = 'share' }) {
   return async (name) => {
-    const path = `${folder}/${safeName(name)}`;
+    const path = `${folder}/${randomFolder()}/${safeName(name)}`;
     const directory = Directory.Cache;
     await Filesystem.deleteFile({ path, directory }).catch(() => {});
     let started = false;
@@ -497,6 +633,26 @@ export function desktopSink(bridge) {
 // ---------------------------------------------------------------------------
 
 /**
+ * The logbook as the core writes it to a staged file, ready for `deps.logbook.open`. The core is asked to deflate it
+ * (raw DEFLATE with the CRC-32 and SHA-256 of the plain bytes); a plugin that does not know `deflate` ignores it and
+ * answers the plain file (no `deflated`), which the archive then compresses itself.
+ * @param {any} core the plugin (exportDives, readFileChunk, discardImport)
+ * @param {number[]} ids
+ * @returns {Promise<LogbookFile|null>}
+ */
+export async function openStagedLogbook(core, ids) {
+  const done = await core.exportDives({ ids, format: 'ssrf', anonymize: false, name: 'logbook.ssrf', stage: true, deflate: true });
+  const { path = '', size = 0 } = done;
+  if (!path) return null;
+  const { readChunks } = await import('./staged-file.js');
+  const file = { size, chunks: () => readChunks(core, path, size), dispose: () => core.discardImport({ path }) };
+  if (done.deflated === true && typeof done.uncompressedSize === 'number' && typeof done.crc32 === 'number' && done.sha256) {
+    return { ...file, deflated: { size: done.uncompressedSize, crc32: done.crc32, sha256: done.sha256 } };
+  }
+  return file;
+}
+
+/**
  * The deps wired to the app: its local stores, the core, the platform's file writer. The originals of the dives are
  * not listed yet (the core does not expose the picture paths): `media` is empty until a provider is given.
  * @param {{ media?: ExportDeps['media'] }} [overrides]
@@ -514,7 +670,8 @@ export async function defaultDeps(overrides = {}) {
   // on the device without an account, so a cloud or Benthic+ logbook was exported with no dive (30 November 2026),
   // and it would load that other logbook into the core under the one shown.
   const shownIds = () => shown.dives.map((d) => d.id);
-  const { store, profile } = services();
+  const { store, profile, box } = services();
+  const { createTripStore } = await import('./trip-store.js');
   const bridge = /** @type {any} */ (globalThis).window?.benthicDesktop ?? null;
   /** @type {ExportDeps['openFile']} */
   let openFile;
@@ -526,23 +683,23 @@ export async function defaultDeps(overrides = {}) {
   return {
     store,
     profile,
+    trips: createTripStore(store, box),
     diverName,
     appVersion: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '',
     logbook: {
       async diveCount() {
         return shownIds().length;
       },
-      // The core writes the .ssrf to a file of the cache; the archive reads it in pieces of 3 MB.
+      // The core writes the .ssrf to a file of the cache; the archive reads it in pieces of 3 MB. When the plugin knows
+      // `deflate`, the core also compresses it (raw DEFLATE, with the CRC-32 and SHA-256 of the plain bytes), so the
+      // archive reads and copies a sixth of the bytes and compresses nothing in JavaScript.
       async siteCount() {
         return (/** @type {unknown[]} */ (await BenthicCore.siteQuery({ kind: 'list' }))).length;
       },
       async open() {
         const ids = shownIds();
         if (!ids.length) return null;
-        const { path = '', size = 0 } = await BenthicCore.exportDives({ ids, format: 'ssrf', anonymize: false, name: 'logbook.ssrf', stage: true });
-        if (!path) return null;
-        const { readChunks } = await import('./staged-file.js');
-        return { size, chunks: () => readChunks(BenthicCore, path, size), dispose: () => BenthicCore.discardImport({ path }) };
+        return openStagedLogbook(BenthicCore, ids);
       },
     },
     async settings() {

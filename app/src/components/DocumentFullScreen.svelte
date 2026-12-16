@@ -61,7 +61,7 @@
   @layer bc.components {
     .bc-doc-full {
       position: fixed;
-      inset: 0;
+      inset: var(--bc-menu-bar-h) 0 0;
       z-index: 20000;
       display: flex;
       flex-direction: column;
@@ -70,7 +70,7 @@
     }
 
     .bc-doc-full--top {
-      padding: calc(12px + var(--bc-safe-top, 0px)) 8px 8px 20px;
+      padding: calc(12px + var(--bc-safe-top, 0px)) 8px 8px max(20px, var(--bc-window-buttons-width));
       display: flex;
       align-items: flex-start;
       gap: 12px;

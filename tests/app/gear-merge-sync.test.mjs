@@ -10,6 +10,7 @@ import { createInventory } from '../../app/src/lib/inventory.js';
 import { createAccountSync, isSyncedPath } from '../../app/src/lib/account-sync.js';
 import { planComputerPieces } from '../../app/src/lib/computer-pieces.js';
 import { FakeBgit, FakeRemote } from './git-history-core.mjs';
+import { fixedKeeper } from './key-keeper.mjs';
 
 let tick = Date.UTC(2026, 10, 23, 8, 0, 0);
 /** @param {number} [day] a fixed day of November 2026, so that two devices read different dates */
@@ -19,7 +20,7 @@ function device(remote, name, now = clock()) {
   const core = new FakeBgit({ remote, name });
   const store = createFileStore(memoryBackend());
   const key = toBase64(new Uint8Array(32).fill(7));
-  const box = createSecretBox({ read: async () => key, write: async () => { throw new Error('unexpected key write'); }, hadKey: async () => false });
+  const box = createSecretBox(fixedKeeper(key));
   const inventory = createInventory(store, { now });
   const sync = createAccountSync({ core, store, box, now });
   return { core, store, inventory, sync };

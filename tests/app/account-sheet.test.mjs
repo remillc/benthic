@@ -8,8 +8,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolveBenthicPlusAccount, isSubscribed } from '../../app/src/lib/benthic-plus-state.js';
 import { formatStorageSize } from '../../app/src/lib/storage-format.js';
-import { accountEmail, sheetVariant, profileRow, storeSubscriptionsUrl, subscriptionStore, spaceUse, SPACE_LIMIT_BYTES } from '../../app/src/lib/account-sheet.js';
-import { forward, menuEntry, enterOffer, back, hasBack, leavesFirstLaunch, offerShowsSignIn } from '../../app/src/lib/first-launch-steps.js';
+import { accountEmail, sheetVariant, profileRow, storeSubscriptionsUrl, subscriptionDisplay, subscriptionStore, spaceUse, SPACE_LIMIT_BYTES } from '../../app/src/lib/account-sheet.js';
+import { forward, menuEntry, enterOffer, enterWelcome, enterDownload, back, hasBack, leavesFirstLaunch, offerShowsSignIn, systemBack } from '../../app/src/lib/first-launch-steps.js';
+import { afterSubscribeSignIn, subscribeRoute } from '../../app/src/lib/benthic-plus.js';
 import { evaluate, overdueCount, todayIso } from '../../app/src/lib/maintenance.js';
 import { createServerApi, overviewOf } from '../../app/src/lib/server-api.js';
 
@@ -84,14 +85,21 @@ test('the Compte button stays for a free diver: named « Compte, réglages et à
   assert.match(avatar, /nav\.accountLabelFree/);
   // The disc already draws the account icon (the silhouette) when there is no e-mail.
   assert.match(avatar, /\{#if initial\}\{initial\}\{:else\}<Icon name="account"/);
+  // Signed out, the silhouette even when the logbook still remembers an e-mail (Christian, 12 December 2026).
+  assert.match(avatar, /const initial = \$derived\(connected \? /);
+  assert.match(avatar, /const connected = \$derived\(benthicPlusAccount\.signedIn \|\| \(!isRelease && !!logbook\.email\)\)/);
 });
 
 // --- The free sheet's routes ---
 
-test('free sheet: « S’abonner » opens the offer, « Se connecter » opens the sign-in screen, both Benthic+ rows open the offer', () => {
-  const android = sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content">'));
+test('free sheet: « S’abonner » goes to the subscription, « Se connecter » opens the sign-in screen, both Benthic+ rows open the offer', () => {
+  const android = sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content"'));
   const free = android.slice(android.indexOf('{#if free}'), android.indexOf('{:else}\n    <div class="bc-account-sheet--card bc-account-sheet--identity">'));
-  assert.match(free, /bc-account-sheet--subscribe" onclick=\{\(\) => plus\('offer'\)\}/);
+  // Christian, 10 December 2026: « S’abonner » no longer opens the offer page (lib/subscribe-direct.js), on the phone and the tablets.
+  assert.match(free, /bc-account-sheet--subscribe" onclick=\{subscribe\}/);
+  assert.equal([...sheet.matchAll(/bc-account-sheet--subscribe" onclick=\{subscribe\}/g)].length, 2, 'Android and the iPhone / iPad body');
+  assert.ok(!sheet.includes(`bc-account-sheet--subscribe" onclick={() => plus('offer')}`));
+  assert.match(sheet, /function subscribe\(\) \{\s*void subscribeFromAccount\(\{\s*desktop: desktopApp,/);
   assert.match(free, /bc-account-sheet--sign-in" onclick=\{\(\) => plus\('signIn'\)\}/);
   assert.equal([...free.matchAll(/bc-account-sheet--plus-row" onclick=\{\(e\) => \(e\.preventDefault\(\), plus\('offer'\)\)\}/g)].length, 2);
   assert.equal([...free.matchAll(/<BenthicPlusChip onSheet \/>/g)].length, 2, 'the chip is above each title');
@@ -109,11 +117,46 @@ test('the offer and the sign-in screen are the first launch entered from the men
   assert.equal(leavesFirstLaunch(menuEntry('offer'), true), true);
   assert.equal(leavesFirstLaunch(['start', 'benthicPlusOffer', 'benthicPlusConnect'], true), false, 'from the offer, Retour returns to the offer');
   assert.equal(leavesFirstLaunch(['start', 'benthicPlusConnect'], false), false, 'never outside the menu entry');
-  assert.deepEqual(menuEntry('move'), ['start', 'createChoice'], 'sending the logbook of the device to the server');
-  assert.equal(leavesFirstLaunch(['start', 'createChoice'], true), true);
+  // « Envoyer le carnet au serveur » starts the upload at once (9 December 2026: no choice screen); its « Ne pas attendre » leaves.
+  assert.deepEqual(menuEntry('move'), ['start', 'createSend'], 'sending the logbook of the device to the server');
+  assert.equal(leavesFirstLaunch(['start', 'createSend'], true), false);
   assert.deepEqual(back(['start', 'benthicPlusOffer', 'benthicPlusConnect']), ['start', 'benthicPlusOffer']);
   const steps = read('components/FirstLaunchSteps.svelte');
   assert.match(steps, /if \(flow\.origin === 'menu'\) leave\(\);\n\s+else goBackTo\('start'\)/, '« Continuer sans compte » closes the first launch');
+});
+
+test('« S’abonner » of the free sheet: the store’s sheet when signed in, else the e-mail sign-in then the store’s sheet; the desktop keeps its offer (10 December 2026)', () => {
+  assert.equal(subscribeRoute({ signedIn: true, desktop: false }), 'purchase', 'a signed-in account: the store’s purchase sheet at once');
+  assert.equal(subscribeRoute({ signedIn: false, desktop: false }), 'signIn', 'no account on the device: the e-mail sign-in first');
+  assert.equal(subscribeRoute({ signedIn: false, desktop: true }), 'offer', 'the desktop app sells nothing in the app');
+  assert.equal(subscribeRoute({ signedIn: true, desktop: true }), 'offer');
+  // The sign-in is « Votre compte Benthic » (the address step), its « Retour » and the system Back back to the account sheet.
+  assert.deepEqual(menuEntry('subscribe'), ['start', 'server']);
+  assert.equal(hasBack('server', true), true);
+  assert.equal(leavesFirstLaunch(menuEntry('subscribe'), true), true);
+  assert.equal(systemBack(menuEntry('subscribe'), true).kind, 'leave');
+  assert.equal(leavesFirstLaunch(['start', 'open', 'server'], true), false, 'the address step of « Ouvrir » still goes back one step');
+  // After the code: the purchase instead of the offer, only when reached from « S’abonner ».
+  assert.equal(afterSubscribeSignIn({ subscribed: false }, false, true), 'purchase');
+  assert.equal(afterSubscribeSignIn({ subscribed: false }, false, false), 'offer', 'the other sign-ins still show the offer');
+  assert.equal(afterSubscribeSignIn({ subscribed: true }, false, true), 'download', 'a subscriber goes to the logbook');
+  assert.equal(afterSubscribeSignIn({ subscribed: false }, true, true), 'offer', 'never a store purchase in the desktop app');
+  // Bought: « Bienvenue dans Benthic+ » over the address step, then the account's logbook (the download, lib/server-create.js).
+  assert.deepEqual(enterWelcome(['start', 'server', 'serverCode']), ['start', 'server', 'benthicPlusWelcome']);
+  assert.equal(systemBack(['start', 'server', 'benthicPlusWelcome'], true).kind, 'ignore', 'a purchase is not undone by a gesture');
+  assert.deepEqual(menuEntry('welcome'), ['start', 'benthicPlusWelcome'], 'bought from the sheet of a signed-in account');
+  assert.deepEqual(enterDownload(menuEntry('welcome')), ['start', 'benthicPlusWelcome', 'server', 'serverDownload']);
+  // The wiring: the code step buys at once; a cancel or a refusal drops the sign-in's session and shows the sheet again.
+  const server = read('components/FirstLaunchServer.svelte');
+  assert.match(server, /afterSubscribeSignIn\(session\.user, desktopApp, flow\.subscribe\)/);
+  assert.match(server, /if \(next === 'purchase'\) await purchaseAfterSignIn\(\);\s*else goOffer\(\);/);
+  const direct = read('lib/subscribe-direct.js');
+  assert.match(direct, /if \(outcome === 'purchased'\) \{\s*goWelcome\(\);\s*return;\s*\}[\s\S]*endDroppedSession[\s\S]*leaveFirstLaunch\(\);/);
+  assert.match(direct, /function openSignIn\(\) \{\s*enterFromMenu\('subscribe'\);\s*flow\.returnTo = 'account';\s*flow\.subscribe = true;/);
+  // The welcome goes on to the logbook when the purchase kept the session (kept in the flow: each step mounts anew).
+  assert.match(offer, /if \(flow\.plus\.purchased\) \{\s*goDownload\(\);/);
+  // The desktop window's own sheet keeps « Découvrir Benthic+ » (Benthic+ is bought in a store, never in the desktop app).
+  assert.match(desktopSheet, /bc-desktop-account--subscribe" onclick=\{\(\) => plus\('offer'\)\}/);
 });
 
 test('the offer’s « Déjà abonné ? Se connecter » opens « Se connecter ou créer un compte », and is hidden right after signing in', () => {
@@ -125,8 +168,17 @@ test('the offer’s « Déjà abonné ? Se connecter » opens « Se connecter ou
   assert.match(offer, /bc-plus--link" onclick=\{\(\) => go\('signIn'\)\}/);
   assert.equal(langs.fr.benthicPlus.offer.already, 'Déjà abonné ?');
   assert.equal(langs.fr.benthicPlus.offer.signIn, 'Se connecter');
-  // The offer's order: « Aucun compte n’est créé. » then the line.
-  assert.ok(offer.indexOf("benthicPlus.offer.noAccount") < offer.indexOf('offerShowsSignIn(flow.stack)'));
+  // The phone offer's order: « Continuer sans abonnement » then the line; no « Aucun compte n’est créé. » (Christian, 9 December 2026).
+  const markup = offer.slice(offer.indexOf("{:else if step === 'benthicPlusOffer'}"));
+  assert.ok(markup.indexOf("benthicPlus.offer.without") < markup.indexOf('{#if offerShowsSignIn(flow.stack)}'));
+  assert.ok(!offer.includes('benthicPlus.offer.noAccount') && !offer.includes('bc-plus--no-account'));
+  // A tablet and an iPad (task 2026-12-07-533): the shared subscription block, the line right under « S’abonner », hidden the same way.
+  assert.match(offer, /const signInLink = \$derived\(offerShowsSignIn\(flow\.stack\) \? \(\) => go\('signIn'\) : null\);/);
+  const block = read('components/BenthicPlusSubscribe.svelte');
+  assert.ok(block.indexOf("benthicPlus.offer.subscribe") < block.indexOf("benthicPlus.offer.already"));
+  assert.ok(block.indexOf("benthicPlus.offer.already") < block.indexOf("benthicPlus.offer.without"));
+  assert.ok(!block.includes('benthicPlus.offer.noAccount') && !block.includes('bc-plus-subscribe--no-account'));
+  assert.match(block, /\{#if onsignin\}/);
 });
 
 test('tablet and desktop: « Continuer sans compte » is centred across the 440 px of the three buttons', () => {
@@ -174,7 +226,7 @@ test('the Profil badge is red with white text, hidden at 0, and labelled with th
 });
 
 test('Android phone: the ✕ of the sheet is on the right at the logo’s height, none on the left', () => {
-  const android = sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content">'));
+  const android = sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content"'));
   const head = android.slice(android.indexOf('<div class="bc-account-sheet--head">'), android.indexOf('{#if free}'));
   assert.ok(head.indexOf('bc-account-sheet--brand') < head.indexOf('bc-account-sheet--close'), 'the cross comes after the logo');
   assert.equal([...head.matchAll(/bc-account-sheet--close/g)].length, 1);
@@ -207,6 +259,53 @@ test('the store link: Google Play’s subscription page for this app, the App St
   assert.ok(!/cancelSubscription|updatePayment|purchaseSubscription/i.test(manage));
   assert.equal(langs.fr.account.manage.manageGooglePlay, 'Gérer dans Google Play');
   assert.equal(langs.en.account.manage.manageGooglePlay, 'Manage in Google Play');
+});
+
+test('a Benthic+ given by hand in the console is not shown as a store subscription', () => {
+  // The account of 9 December 2026: no store subscription, a « Bêta-testeur » grant to 1 December 2035 (benthic-server's answer).
+  const granted = overviewOf({
+    subscription: { subscribed: true, store: null, renewsOn: '2035-12-01' },
+    benthicPlus: { active: true, endsOn: '2035-12-01', endedOn: null, manualUntil: '2035-12-01', manualReason: 'beta', store: false, storeName: null },
+  });
+  assert.deepEqual(subscriptionDisplay(granted, false), { kind: 'grant', reason: 'beta', endsOn: '2035-12-01' });
+  assert.deepEqual(subscriptionDisplay(granted, true), { kind: 'grant', reason: 'beta', endsOn: '2035-12-01' }, 'the same on iPhone and iPad');
+  for (const reason of ['customer', 'partner', 'gesture', 'other']) {
+    assert.equal(subscriptionDisplay({ benthicPlus: { active: true, store: false, manualUntil: '2027-01-01', manualReason: reason } }, false).reason, reason);
+  }
+  // A server deployed before manualReason: still a grant, « Accès accordé »; an unknown reason too.
+  assert.deepEqual(subscriptionDisplay({ benthicPlus: { active: true, store: false, manualUntil: '2027-01-01' } }, false), { kind: 'grant', reason: 'other', endsOn: '2027-01-01' });
+  assert.equal(subscriptionDisplay({ benthicPlus: { active: true, store: false, manualUntil: '2027-01-01', manualReason: 'staff' } }, false).reason, 'other');
+  assert.deepEqual(subscriptionDisplay({ benthicPlus: { active: true, store: false, manualReason: 'beta' } }, false), { kind: 'grant', reason: 'beta', endsOn: '' }, 'no end date: the line is left out');
+  // A store subscription keeps today's display, even with a grant running beside it; an older answer is a store subscription.
+  const bought = { subscription: { subscribed: true, store: 'google', price: '14,99 $ US', renewsOn: '2027-11-18' }, benthicPlus: { active: true, store: true, storeName: 'google', manualUntil: '2035-12-01', manualReason: 'beta' } };
+  assert.deepEqual(subscriptionDisplay(bought, false), { kind: 'store', store: 'google', price: '14,99 $ US', renewsOn: '2027-11-18' });
+  assert.deepEqual(subscriptionDisplay({ subscription: { subscribed: true, renewsOn: '2027-11-18' } }, true), { kind: 'store', store: 'apple', price: '', renewsOn: '2027-11-18' });
+  assert.deepEqual(subscriptionDisplay(null, false), { kind: 'store', store: 'google', price: '', renewsOn: '' });
+  assert.equal(subscriptionDisplay({ benthicPlus: { active: false, store: false, manualReason: 'beta' } }, false).kind, 'store', 'not active: not a grant');
+
+  // The screen: no price, no store, no « Gérer dans … » for a grant; its own note; a deletion text without a store.
+  assert.match(manage, /const plan = \$derived\(subscriptionDisplay\(overview, ios\)\)/);
+  assert.match(manage, /\{#if plan\.kind === 'grant'\}[\s\S]*account\.manage\.grant\.\$\{plan\.reason\}[\s\S]*\{#if plan\.endsOn\}[\s\S]*account\.manage\.grantUntil[\s\S]*\{:else\}[\s\S]*account\.manage\.perYear/);
+  assert.match(manage, /\{#if !granted\}\s*<a class="bc-account-manage--store external"/);
+  assert.match(manage, /granted \? 'account\.manage\.grantNote'/);
+  assert.match(manage, /granted \? t\('account\.manage\.deleteTextGranted'\)/);
+  assert.equal(langs.fr.account.manage.grant.beta, 'Accès bêta-testeur');
+  assert.equal(langs.fr.account.manage.grant.partner, 'Accès partenaire');
+  assert.equal(langs.fr.account.manage.grant.gesture, 'Accès offert');
+  assert.equal(langs.fr.account.manage.grant.other, 'Accès accordé');
+  assert.equal(langs.fr.account.manage.grantUntil, 'Jusqu’au {date}');
+  assert.equal(langs.fr.account.manage.grantNote, 'Accordé par Benthic. Rien à payer.');
+  for (const lang of ['en', 'de', 'es']) {
+    const m = JSON.parse(read(`i18n/${lang}.json`)).account.manage;
+    assert.ok(m.grant.beta && m.grant.customer && m.grant.partner && m.grant.gesture && m.grant.other && m.grantUntil.includes('{date}') && m.grantNote && m.deleteTextGranted, lang);
+    assert.ok(!m.deleteTextGranted.includes('{store}'), lang);
+  }
+});
+
+test('on a tablet, « Gérer le compte » keeps two equal columns: a long e-mail is cut, not widening its column', () => {
+  assert.match(manage, /\.bc-account-manage--columns \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(manage, /\.bc-account-manage--column \{\s*min-width: 0;/);
+  assert.match(manage, /\.bc-account-manage--email \{[^}]*white-space: nowrap;\s*overflow: hidden;\s*text-overflow: ellipsis;/);
 });
 
 test('the photo space is 10 GB and shows its use; unknown use is a placeholder, never a number', () => {
@@ -259,7 +358,7 @@ test('deleting the account asks first; the server is called only after the confi
   await assert.rejects(() => refused.deleteAccount('tok'), { code: 'UNREACHABLE' }, 'a server without the route: the account is not deleted');
 });
 
-test('« Télécharger mes données » is a seam until the full export (to-do #57) exists: it says so', async () => {
+test('« Exporter mes données » is a seam until the full export (to-do #57) exists: it says so', async () => {
   const { downloadMyData } = await import('../../app/src/lib/benthic-plus-account.js').catch(() => ({ downloadMyData: null }));
   // The module imports the native plugin; in node it may not load: the source then says the same thing.
   const src = read('lib/benthic-plus-account.js');
@@ -326,7 +425,14 @@ test('the subscriber sheet shows the round « + » chip after the name, read « 
 test('the tablet offer: the blue panel carries the chip, title and lead; the phone hero stays on phones; Retour except right after a sign-in', () => {
   const release = read('pages/WelcomeStartRelease.svelte');
   const steps = read('components/FirstLaunchSteps.svelte');
-  assert.match(release, /offerPanel\b[\s\S]*<BenthicPlusChip label=\{t\('benthicPlus\.offer\.pill'\)\} \/>[\s\S]*t\('benthicPlus\.offer\.title'\)[\s\S]*t\('benthicPlus\.offer\.lead'\)/);
+  // The board's chip (task 2026-12-07-533, android-tablette-btplus-offre-paysage): 28 dp high, the four-pointed star.
+  assert.match(release, /offerPanel\b[\s\S]*<BenthicPlusChip label=\{t\('benthicPlus\.offer\.pill'\)\} large sparkle \/>[\s\S]*t\('benthicPlus\.offer\.title'\)[\s\S]*t\('benthicPlus\.offer\.lead'\)/);
+  // The panel's layout in landscape: the chip 32 dp under the lockup, the title 16 dp under it with its line break, the lead 18/28,
+  // then the 300 dp profile 24 dp under the lead.
+  assert.match(release, /\.bc-welcome-release--intro-offer \{\s*margin-top: 16px;\s*font-size: 18px;\s*line-height: 28px;/);
+  assert.match(release, /\.bc-welcome-release--profile-offer \{\s*flex: none;\s*height: 300px;\s*min-height: 0;\s*margin: 24px 0 0;/);
+  assert.equal(langs.fr.benthicPlus.offer.title, 'Votre carnet,\npartout et en sécurité');
+  assert.equal(langs.en.benthicPlus.offer.title, 'Your logbook,\neverywhere and safe');
   assert.match(offer, /\{#if layout\.narrow \|\| desktopApp\}\{@render hero\('offer'\)\}\{\/if\}/);
   assert.match(steps, /tabletOfferBack = \$derived\(step === 'benthicPlusOffer' && !layout\.narrow && !desktopApp && offerShowsSignIn\(flow\.stack\)\)/);
   assert.equal(hasBack('benthicPlusOffer', true), false, 'the phone offer keeps no Retour');
@@ -339,8 +445,9 @@ test('the tablet offer: the blue panel carries the chip, title and lead; the pho
 
 test('the free sheet opens the offer for both Benthic+ rows; the subscriber sheets open the backup page and the profile', () => {
   // Free: the two rows open the offer (phone, iPhone, desktop).
-  // The iPhone's free sheet has its own two rows (task 289), so six in all.
-  assert.equal((sheet.match(/plus\('offer'\)/g) ?? []).length, 6);
+  // The iPhone's free sheet has its own two rows (task 289), so four in all; « S’abonner » no longer opens the offer
+  // (Christian, 10 December 2026: it goes to the subscription, lib/subscribe-direct.js).
+  assert.equal((sheet.match(/plus\('offer'\)/g) ?? []).length, 4);
   assert.match(sheet, /href="#offer-sync"[^\n]*plus\('offer'\)/);
   assert.match(sheet, /href="#offer-profile"[^\n]*plus\('offer'\)/);
   assert.match(desktopSheet, /plus-row" onclick=\{\(\) => plus\('offer'\)\}[\s\S]*plus-row" onclick=\{\(\) => plus\('offer'\)\}/);
@@ -351,7 +458,7 @@ test('the free sheet opens the offer for both Benthic+ rows; the subscriber shee
   assert.doesNotMatch(desktopSheet, /leaveTo\(openProfile\)/);
   assert.match(read('lib/navigation.svelte.js'), /export function openBackup\(\) \{\s*if \(layout\.desktop\) navigation\.backupOpen = true;\s*else openOver\('\/account\/backup'\);/);
   // The subscriber's entries carry no chip, whatever the platform; the history icon and the new texts are on all three sheets.
-  for (const [name, source] of [['Android', sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content">'))], ['iPhone', sheet.slice(0, sheet.indexOf('<div class="bc-account-sheet--content">'))], ['desktop', desktopSheet]]) {
+  for (const [name, source] of [['Android', sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content"'))], ['iPhone', sheet.slice(0, sheet.indexOf('<div class="bc-account-sheet--content"'))], ['desktop', desktopSheet.slice(desktopSheet.indexOf('navigation.accountOpen && subscriber}'))]]) {
     const at = source.indexOf("t('account.sheet.backup')");
     const profileAt = source.lastIndexOf("t('gear.profile.title')", at + 2000) >= 0 && source.indexOf("t('gear.profile.title')", at - 1500) >= 0 ? source.indexOf("t('gear.profile.title')", at - 1500) : at;
     const rows = source.slice(Math.min(at, profileAt) - 400, Math.max(at, profileAt) + 400);
@@ -493,6 +600,34 @@ test('the iPhone free sheet follows ios-compte-gratuit: disc, icons, « + Benthi
   assert.match(sheet, /\.bc-account-sheet--subscribe \{\s*width: 100%;\s*height: 44px;\s*padding: 0 16px;\s*border-radius: 12px;\s*background: var\(--bc-secondary\);/);
   assert.match(read('theme.css'), /--bc-account-free-avatar: #6E6D69;/);
   // The Android free sheet keeps its icons and chip.
-  const android = sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content">'));
+  const android = sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content"'));
   assert.ok(android.includes('<Icon name="cloudDownload" />') && android.includes('<Icon name="briefcase" />') && !android.includes('onSheet ios'));
+});
+
+// Task 2026-12-07-547 (android-tablette-compte-gratuit-paysage, android-tablette-carnet-vide-compte-paysage,
+// bureau-compte-gratuit): the account menu on tablets and the desktop takes the phone's look. The header centred over a
+// 40 px « × », three white boxes with 16 px corners on the menu's grey, a full-width line between two items of a box.
+test('tablet and desktop: the free account menu has the header, three white boxes and lines inside boxes 2 and 3', () => {
+  const theme = read('theme.css');
+  assert.match(theme, /--bc-account-menu-divider: #E3E1DC;/);
+  // Tablet: the phone's sheet, made wide by the rail; the phone keeps its own sizes.
+  assert.match(sheet, /<div class="bc-account-sheet--content" class:bc-account-sheet--wide=\{layout\.rail\}>/);
+  const wide = sheet.slice(sheet.indexOf('.bc-account-sheet--content.bc-account-sheet--wide {'));
+  assert.match(wide, /\.bc-account-sheet--logo \{\s*width: 28px;\s*height: 28px;/);
+  assert.match(wide, /\.bc-account-sheet--title \{\s*font-size: 20px;\s*line-height: 28px;\s*font-weight: 600;/);
+  assert.match(wide, /\.bc-account-sheet--close \{\s*justify-self: end;\s*width: 40px;\s*height: 40px;/);
+  assert.match(wide, /\.bc-account-sheet--card \{\s*margin: 0 12px;\s*padding: 4px 0;\s*border-radius: 16px;/);
+  assert.match(wide, /background: var\(--bc-account-menu-divider\);/);
+  // Desktop: the free variant is its own menu.
+  const menu = desktopSheet.slice(desktopSheet.indexOf('{:else if navigation.accountOpen && free}'), desktopSheet.indexOf('{:else if navigation.accountOpen}\n'));
+  assert.match(menu, /bc-desktop-account--menu-head[\s\S]*bc-desktop-account--menu-title[\s\S]*bc-desktop-account--close" onclick=\{close\}/);
+  assert.equal([...menu.matchAll(/<div class="bc-desktop-account--box">/g)].length, 3, 'three boxes');
+  assert.ok(menu.indexOf("t('account.free.sync')") < menu.indexOf("t('settings.title')"));
+  assert.ok(!menu.includes('bc-desktop-account--divider'), 'no line between the boxes');
+  assert.match(desktopSheet, /\.bc-desktop-account--box \{\s*margin: 0 12px;\s*padding: 4px 0;\s*border-radius: 16px;/);
+  assert.match(desktopSheet, /& \+ \.bc-desktop-account--row \{\s*border-top: 1px solid var\(--bc-account-menu-divider\);/);
+  assert.match(desktopSheet, /\.bc-desktop-account--menu \{[^}]*background: var\(--bc-drawer\);/);
+  // The empty logbook says « Aucune plongée ».
+  assert.equal(langs.fr.welcomeSteps.bandNoDives, 'Aucune plongée');
+  for (const source of [sheet, menu]) assert.match(source, /logbook\.dives\.length \? t\('logbook\.count', \{ n: logbook\.dives\.length \}\) : t\('welcomeSteps\.bandNoDives'\)/);
 });

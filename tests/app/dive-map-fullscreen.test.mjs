@@ -18,12 +18,12 @@ test('Back and Escape close the full-screen map through the shared mechanisms', 
   assert.match(map, /full && e\.key === 'Escape'\) setFull\(false\)/);
 });
 
-test('the map is 5:3 on a tablet, 220 px on a phone and 300 px on the desktop', () => {
+test('the map is 5:3 on a tablet, 380 px on a phone and 300 px on the desktop', () => {
   assert.match(fields, /const tabletMap = \$derived\(!layout\.phone && !desktopApp\)/);
   assert.match(fields, /ratio=\{tabletMap \? 5 \/ 3 : 0\}/);
-  assert.match(fields, /height=\{layout\.phone \? '220px' : '300px'\}/);
+  assert.match(fields, /height=\{layout\.phone \? '380px' : '300px'\}/);
   assert.match(fields, /--map\.bc-desktop-dive-fields--map-tablet \{\s*height: auto;/);
-  assert.match(fields, /--map\.bc-desktop-dive-fields--map-phone \{\s*height: 220px;/);
+  assert.match(fields, /--map\.bc-desktop-dive-fields--map-phone \{\s*height: 380px;/);
 });
 
 test('« Ouvrir dans Maps » is an accent text link with the open-externally icon, after Coordonnées', () => {
@@ -51,17 +51,23 @@ test('the Carte tab has no « Voir le site dans Sites » link; the site chooser 
   assert.doesNotMatch(fields, /openSiteLink/);
   const chooser = readFileSync(new URL('../../app/src/components/DiveSiteChooser.svelte', import.meta.url), 'utf8');
   assert.match(chooser, /max-height: min\(720px, calc\(100% - 96px\)\)/);
-  assert.match(chooser, /\.bc-dive-site-chooser--columns \{[^}]*overflow: auto;[\s\S]*?&::-webkit-scrollbar \{\s*width: 8px;/);
+  // Each column scrolls by itself, not the two together (Christian, 13 December 2026).
+  assert.match(chooser, /\.bc-dive-site-chooser--column \{[^}]*overflow: auto;[\s\S]*?&::-webkit-scrollbar \{\s*width: 8px;/);
 });
 
-test('phone and tablet: the Carte tab is one card with its header, Site and Coordonnées side by side with labels above (mock-ups detail-onglets-android, android-tablette-detail-onglet-carte-paysage)', () => {
+test('phone and tablet: the Carte tab is one card with its header, Site and Coordonnées with labels above (side by side on a tablet) (mock-ups detail-onglets-android, android-tablette-detail-onglet-carte-paysage)', () => {
   const fr = JSON.parse(read('app/src/i18n/fr.json'));
   assert.equal(fr.desktopDetail.card.map, 'Carte');
   assert.equal(fr.desktopDetail.openInMaps, 'Ouvrir dans Maps');
   assert.match(fields, /<DesktopEquipmentCard name="map" title=\{t\('desktopDetail\.card\.map'\)\}>\s*\{#snippet icon\(\)\}<Icon name="map"/);
-  assert.match(fields, /<div class="bc-desktop-dive-fields--map-fields">\s*<DesktopEditField stacked tall chevron name="site"[\s\S]*?<DesktopEditField stacked boxed kind="text" readonly label=\{t\('desktopDetail\.label\.coordinates'\)\}/);
+  assert.match(fields, /<div class="bc-desktop-dive-fields--map-fields" class:bc-desktop-dive-fields--map-fields-phone=\{layout\.phone\}>\s*<DesktopEditField stacked tall chevron name="site"[\s\S]*?<DesktopEditField stacked boxed kind="text" readonly label=\{t\('desktopDetail\.label\.coordinates'\)\}/);
   assert.match(fields, /\.bc-desktop-dive-fields--map-fields \{[^}]*grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);[^}]*gap: 12px;/);
   assert.match(fields, /\.bc-desktop-dive-fields--map\.bc-desktop-dive-fields--map-card \{[^}]*border-radius: 16px;/);
+});
+
+test('phone: Site above Coordonnées in the Carte card, each full width, 12 px apart; tablets keep two columns (task 2026-12-07-540, mock-ups detail3-ios, detail3-android)', () => {
+  assert.match(fields, /\.bc-desktop-dive-fields--map-fields\.bc-desktop-dive-fields--map-fields-phone \{\s*grid-template-columns: minmax\(0, 1fr\);\s*\}/);
+  assert.match(fields, /\.bc-desktop-dive-fields--map-fields \{[^}]*grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);[^}]*gap: 12px;/);
 });
 
 test('Carte: the Site field has a right chevron and opens « Site de la plongée », in both layouts (task 2026-11-27-417)', () => {

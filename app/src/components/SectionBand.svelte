@@ -12,12 +12,12 @@
 
   // iPad (task 2026-12-01-470): the list panes of Carnet, Sites, Statistiques and Outils open with the band too, its `title`
   // white and 34 pt above the summary; the top bar above it only holds the sidebar button and the « ⋯ + » capsule.
-  /** @type {{ summary?: string, title?: string, placeholder?: boolean, tall?: boolean, overMap?: boolean, pill?: boolean, chip?: boolean, bare?: boolean, summaryKey?: unknown, syncLine?: boolean, desktop?: boolean, class?: string, children?: import('svelte').Snippet }} */
-  import { ios, ipad } from '../lib/layout.svelte.js';
+  /** @type {{ syncLine?: boolean, summary?: string, title?: string, placeholder?: boolean, tall?: boolean, overMap?: boolean, pill?: boolean, chip?: boolean, bare?: boolean, summaryKey?: unknown, desktop?: boolean, class?: string, children?: import('svelte').Snippet }} */
+  import { ipad } from '../lib/layout.svelte.js';
   import { BAND_PROFILE } from '../lib/band-profile.js';
   import { overlayScrollbar } from '../lib/overlay-scrollbar.js';
   import SyncProfileLine from './SyncProfileLine.svelte';
-  let { summary = '', title = '', placeholder = false, tall = false, overMap = false, pill = false, chip = false, bare = false, summaryKey = undefined, syncLine = false, desktop = false, class: extra = '', children } = $props();
+    let { syncLine = false, summary = '', title = '', placeholder = false, tall = false, overMap = false, pill = false, chip = false, bare = false, summaryKey = undefined, desktop = false, summaryHidden = false, class: extra = '', children } = $props();
 
   /** @type {HTMLElement|undefined} */
   let band = $state();
@@ -78,10 +78,11 @@
    * A summary's parts (« 1 358 plongées », « 236 sites », « dernière plongée il y a 3 jours »), joined by « · ». When a
    * part starts a new line (a narrow band: the tablet's list), the « · » before it is hidden and its first letter is a
    * capital (to-do #211): « 1 358 plongées · 236 sites » / « Dernière plongée il y a 3 jours ». Measured after layout and
-   * again when the band's width or the summary changes. The separator is hidden, not removed, so the lines stay the same.
-   * @param {HTMLElement} node @param {string} _summary
+   * again when the band's width or the summary changes, or when the placeholder gives way to the parts (the same text: the
+   * summary alone did not change, and the parts were never measured). The separator is hidden, not removed, so the lines stay the same.
+   * @param {HTMLElement} node @param {string} _key the placeholder state and the summary
    */
-  function wrapMarks(node, _summary) {
+  function wrapMarks(node, _key) {
     let frame = 0;
     const mark = () => {
       frame = 0;
@@ -96,34 +97,25 @@
     const observer = new ResizeObserver(later);
     observer.observe(node);
     later();
+    // A web font that arrives later changes where the lines break without always changing the summary's size.
+    document.fonts?.ready.then(later);
     return { update: later, destroy: () => { observer.disconnect(); if (frame) cancelAnimationFrame(frame); } };
   }
 </script>
 
 {#snippet summaryText()}
-  <p class="bc-section-band--summary bc-value" aria-hidden={placeholder || undefined} use:wrapMarks={summary}>
+  <p class="bc-section-band--summary bc-value" class:bc-section-band--summary-hidden={summaryHidden} aria-hidden={placeholder || summaryHidden || undefined} use:wrapMarks={`${placeholder}|${summary}`}>
     {#if placeholder}
       <span class="bc-section-band--placeholder">{summary}</span>
     {:else}
       <!-- The parts are cut at « · » with a space or a no-break space around it; the « · » keeps to the part before it (no-break
-           space), so a line can only break after it. -->
-      {#each summary.split(/\s·\s/) as part, i (i)}{#if i}<span class="bc-section-band--sep">{'\u00A0· '}</span>{/if}<span class="bc-section-band--part">{part}</span>{/each}
+           space), so a line can only break after it. A summary of two lines (« Mon carnet · sur cette tablette » then
+           « Aucune plongée », the empty logbook) breaks at its line feed. -->
+      {#each summary.split('\n') as line, l (l)}{#if l}<br />{/if}{#each line.split(/\s·\s/) as part, i (i)}{#if i}<span class="bc-section-band--sep">{'\u00A0· '}</span>{/if}<span class="bc-section-band--part">{part}</span>{/each}{/each}
     {/if}
   </p>
 {/snippet}
 
-{#if ios && !overMap && !desktop && !ipad()}
-  <!-- iPhone (task 289, ios-carnet.dc.html): no band; the summary under the large title, then what the page puts there
-       (the search field). -->
-  <div class="bc-section-band bc-section-band--ios">
-    {#key summaryKey}
-      {#if summary}{@render summaryText()}{/if}
-    {/key}
-    {@render children?.()}
-    <!-- No band here: the faint profile and the sync progress line go under the header (task 2026-11-23-340). -->
-    {#if syncLine}<SyncProfileLine edge />{/if}
-  </div>
-{:else}
 <div bind:this={band} class="bc-section-band bc-section-band--band {extra}" class:bc-section-band--desktop={desktop} class:bc-section-band--tall={tall} class:bc-section-band--over-map={overMap} class:bc-section-band--pill={pill} class:bc-section-band--with-chip={chip} class:bc-section-band--bare={bare} class:bc-section-band--ipad={ipad() && !desktop}>
   {#if !bare}
     <svg class="bc-section-band--profile" width="300" height="34" viewBox="0 0 300 140" preserveAspectRatio="none" aria-hidden="true">
@@ -136,6 +128,9 @@
   {:else if !overMap && !bare}
     <svg class="bc-section-band--wave" width="300" height="18" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 11 Q37.5 2 75 11 T150 11 T225 11 T300 11 V18 H0 Z" /></svg>
   {/if}
+  <!-- iPad: the blue band has a profile of its own, the sync line runs on it as on the phones' band (tasks 2026-11-23-340
+       and 2026-12-05-516). -->
+  {#if syncLine && ipad() && !desktop && !bare}<SyncProfileLine />{/if}
   {#if title && ipad()}<h1 class="bc-section-band--title">{title}</h1>{/if}
   <!-- A new summaryKey cross-fades to the new summary (Sites: the search count). -->
   {#key summaryKey}
@@ -143,7 +138,6 @@
   {/key}
   {@render children?.()}
 </div>
-{/if}
 
 <style>
   @layer bc.components {
@@ -278,19 +272,6 @@
       }
     }
 
-    /* iPhone: the summary and the search field under the large title, no band. */
-    .bc-section-band--ios {
-      position: relative;
-      padding: 0 16px 8px;
-
-      .bc-section-band--summary {
-        color: var(--bc-text-2);
-        font-size: 13px;
-        line-height: 18px;
-        margin-bottom: 10px;
-      }
-    }
-
     /* The line's place while the logbook loads: its text drawn as blocks (Framework7's skeleton text), in the band's colour. */
     .bc-section-band--placeholder {
       color: transparent;
@@ -325,6 +306,20 @@
       color: var(--bc-on-band-2);
       /* The folding search box fades it while it rises (FoldingSearch.svelte). */
       opacity: var(--bc-summary-opacity, 1);
+      transition:
+        filter var(--bc-motion-effects-default-ms, 200ms) var(--bc-motion-effects-default, ease),
+        translate var(--bc-motion-spatial-default-ms, 300ms) var(--bc-motion-spatial-default, ease);
+
+      /* The page hides it (the logbook's selection mode): it fades out rising, its place kept, and comes back after. */
+      /* filter, not opacity: the folding search box keeps its own fade, with no transition. */
+      &.bc-section-band--summary-hidden {
+        filter: opacity(0);
+        translate: 0 -8px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        translate: none !important;
+      }
     }
   }
 </style>

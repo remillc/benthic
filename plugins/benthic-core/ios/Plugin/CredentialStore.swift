@@ -120,17 +120,21 @@ struct ServerSession {
 
 struct ServerSessionStore {
     private let item = KeychainText(account: "server-session")
+    /// The fields that are never empty: the address, the session token and the branch. An account without Benthic+ (an ended
+    /// subscription) has no logbook on the server: its repository address, git user and git token are empty, and its session
+    /// is kept all the same (12 December 2026).
+    private static let required = [0, 1, 3]
 
     func read() -> ServerSession? {
         guard let text = item.read() else { return nil }
         let parts = text.components(separatedBy: "\n")
-        if parts.count != 6 || parts.contains(where: { $0.isEmpty }) { return nil }
+        if parts.count != 6 || ServerSessionStore.required.contains(where: { parts[$0].isEmpty }) { return nil }
         return ServerSession(email: parts[0], sessionToken: parts[1], repositoryUrl: parts[2], branch: parts[3], gitUsername: parts[4], gitToken: parts[5])
     }
 
     func write(_ session: ServerSession) throws {
         let fields = [session.email, session.sessionToken, session.repositoryUrl, session.branch, session.gitUsername, session.gitToken]
-        if fields.contains(where: { $0.isEmpty || $0.contains("\n") }) { throw Failure("BAD_ARGUMENT", "BAD_ARGUMENT") }
+        if ServerSessionStore.required.contains(where: { fields[$0].isEmpty }) || fields.contains(where: { $0.contains("\n") }) { throw Failure("BAD_ARGUMENT", "BAD_ARGUMENT") }
         try item.write(fields.joined(separator: "\n"))
     }
 

@@ -5,6 +5,9 @@
          device without a camera still installs the app: the gallery and manual entry work. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- The share sheet's report of the chosen app (grantShareFile): only a sender signed like this app may deliver it. -->
+    <permission android:name="${applicationId}.permission.SHARE_TARGET" android:protectionLevel="signature" />
+    <uses-permission android:name="${applicationId}.permission.SHARE_TARGET" />
     <application>
         <activity
             android:name="app.benthicdivelog.core.GaugeCameraActivity"
@@ -40,12 +43,4 @@
             tools:node="merge" />
     </application>
 
-    <!-- Sharing a dive: the apps that can receive a file, to grant them read
-         access before the share sheet opens (grantShareFile). -->
-    <queries>
-        <intent>
-            <action android:name="android.intent.action.SEND" />
-            <data android:mimeType="*/*" />
-        </intent>
-    </queries>
 </manifest>

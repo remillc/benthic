@@ -217,7 +217,7 @@
 </script>
 
 {#snippet criterionRow(/** @type {string} */ row, /** @type {string} */ title, /** @type {string} */ value, /** @type {boolean} */ active, nested = false)}
-  <a href="/filter/{row}" class="bc-filter--row" class:bc-filter--row-set={active} class:bc-filter--row-nested={nested}>
+  <a href="/filter/{row}" class="bc-press bc-filter--row" class:bc-filter--row-set={active} class:bc-filter--row-nested={nested}>
     <span class="bc-filter--row-text">
       <span class="bc-filter--row-title">{title}</span>
       <span class="bc-filter--row-value">{value}</span>
@@ -334,7 +334,7 @@
         {#each others as g (g.group)}
           {@const open = opened[g.group] || !!search.trim()}
           <div class="bc-filter--group">
-            <button type="button" class="bc-filter--row" aria-expanded={open} onclick={() => (opened[g.group] = !opened[g.group])}>
+            <button type="button" class="bc-press bc-filter--row" aria-expanded={open} onclick={() => (opened[g.group] = !opened[g.group])}>
               <span class="bc-filter--row-text">
                 <span class="bc-filter--row-title">
                   {t(`filter.groups.${g.group}`)}

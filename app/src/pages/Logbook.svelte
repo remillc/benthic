@@ -4,11 +4,14 @@
   // free filter, dive count, sync status, "+" button, and the states: loading,
   // error, empty logbook, offline with pending changes, sync conflict. A log can hold thousands of dives:
   // the list is virtual, only the rows near the screen are in the document.
+  import { logbookName as logbookNameState, getLogbookName, setLogbookName } from '../lib/settings.svelte.js';
   import { onDestroy, tick, untrack } from 'svelte';
   import { diveUrl } from '../lib/dive-id.js';
   import { currentDiveId, currentDiveIds, onDiveIdsRenumbered } from '../lib/dive-ids.js';
   import { Page, Navbar, NavRight, Link, Searchbar, List, ListItem, Block, Button, Popover, f7, theme } from 'framework7-svelte';
   import { showSnackbar } from '../lib/snackbar.js';
+  import { importSitesUddf } from '../lib/site-receive.js';
+  import { siteChange } from '../lib/sites.svelte.js';
   import SyncStatus from '../components/SyncStatus.svelte';
   import SyncFailureRow from '../components/SyncFailureRow.svelte';
   import SyncPill from '../components/SyncPill.svelte';
@@ -16,7 +19,6 @@
   import TripRow from '../components/TripRow.svelte';
   import BandBackdrop from '../components/BandBackdrop.svelte';
   import Icon from '../components/Icon.svelte';
-  import DecorativeProfile from '../components/DecorativeProfile.svelte';
   import FabMenu from '../components/FabMenu.svelte';
   import { scanQr } from '../lib/qr-receive.svelte.js';
   import { benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
@@ -39,13 +41,15 @@
   import RenameLogbook from '../components/RenameLogbook.svelte';
   import ExportSheet from '../components/ExportSheet.svelte';
   import { exportDives } from '../lib/share.js';
-  import { replaceEligibility, replacementFromFile } from '../lib/replace-logbook.js';
-  import { benthicProblemDialog, startBenthicReplace, startReplace } from '../lib/replace-logbook-ui.js';
-  import { isBenthicFile, openBenthicFile } from '../lib/benthic-import.svelte.js';
+  import { replaceEligibility, replacementFromFile, replaceQuestion, replaceDialog, confirmReplace } from '../lib/replace-logbook.js';
+  import { startReplace } from '../lib/replace-logbook-ui.js';
+  import { isBenthicFile } from '../lib/benthic-import.svelte.js';
+  import { openBenthicFromFile } from '../lib/benthic-open.svelte.js';
   import { importErrorKey } from '../lib/deep-link.js';
   import CsvImportDialog from '../components/CsvImportDialog.svelte';
   import { pickCsvFiles } from '../lib/csv-import.js';
   import { guardedAdd } from '../lib/demo.svelte.js';
+  import { camera } from '../lib/camera.svelte.js';
   import { logbook, loadLogbook, importFiles, importCsvFile, undoLastChange, reopenConflict, deleteDives, mergeDives, tripChange, isSubscriber } from '../lib/logbook.svelte.js';
   import { canMerge, mergeErrorKey } from '../lib/multi-dive.js';
   import { conflictDiveCount } from '../lib/conflict-choices.js';
@@ -53,7 +57,7 @@
   import { shownTrip } from '../lib/trip-shown.js';
   import { filter, loadOptions, applyFilter, isEmpty } from '../lib/filter.svelte.js';
   import ValidationDialog from '../components/ValidationDialog.svelte';
-  import { layout, deviceKind, desktopApp, ipad } from '../lib/layout.svelte.js';
+  import { layout, deviceKind, desktopApp, ipad, iphone } from '../lib/layout.svelte.js';
   import FoldingSearch from '../components/FoldingSearch.svelte';
   import { deviceKey } from '../lib/first-launch.js';
   import { navigation, onSectionReset } from '../lib/navigation.svelte.js';
@@ -73,7 +77,7 @@
   import { isCancelled } from '../lib/import-progress.js';
   import { longPressFeedback } from '../lib/haptics.js';
   import { Capacitor } from '@capacitor/core';
-  import { importAccept } from '../lib/import-formats.js';
+  import { importAccept, logbookAccept } from '../lib/import-formats.js';
   import { BenthicCore } from 'benthic-core';
 
   /** @typedef {import('benthic-core').Dive} Dive */
@@ -243,6 +247,16 @@
   }
 
   const checkedIds = $derived(Object.keys(checked).filter((id) => checked[Number(id)]).map(Number));
+
+  /** Selection mode: every dive on screen (the search results, else the list) is checked. */
+  const allChecked = $derived(selecting && (results ?? sorted).every((d) => checked[d.id]));
+
+  /** The box above the list: checks every dive on screen, or unchecks them all (which ends the selection). */
+  function toggleAllChecked() {
+    if (allChecked) return endSelection();
+    for (const d of results ?? sorted) checked[d.id] = true;
+    logbook.checkedDiveIds = checkedIds;
+  }
 
   /** The dives of a trip. @param {number} tripId */
   const diveIdsOfTrip = (tripId) => logbook.dives.filter((d) => d.trip?.id === tripId).map((d) => d.id);
@@ -456,10 +470,9 @@
   async function exportFromSheet(format, anonymize, showName = true, withMedia = true) {
     try {
       if (format === 'benthic') {
-        // The archive of « Télécharger mes données » (lib/full-export.js), through the share sheet.
-        const { buildExport, deliverExport } = await import('../lib/full-export.js');
-        const { file } = await buildExport({ withMedia, logbookName: deviceStore.getItem('bc.logbookName') || t('welcomeSteps.defaultName') });
-        await deliverExport(file);
+        // The archive of « Exporter mes données » (lib/full-export.js), its progress shown, through the share sheet.
+        const { runBenthicExport } = await import('../lib/export-progress.svelte.js');
+        await runBenthicExport({ withMedia, logbookName: getLogbookName() || t('welcomeSteps.defaultName') });
         return;
       }
       const ids = exportWhole ? logbook.dives.map((d) => d.id) : checkedIds;
@@ -1013,37 +1026,106 @@
    */
   /** The logbook's menu on a tablet: its name and the logbook-level commands (not the desktop's, which has its own menus). */
   const tabletMenu = $derived(!layout.phone && !desktopApp);
+  /**
+   * The logbook's own commands as a block at the top of the menu (Renommer, Nouveau carnet, Importer un carnet…, Exporter le
+   * carnet): tablets, iPhone and the Android phone (mock-ups android-tablette-carnet-menu-paysage, ipad-carnet-menu, ios-carnet-menu,
+   * android-carnet-menu, android-carnet-menu-gratuit; task 2026-12-16-611 for the phone).
+   */
+  const logbookBlock = $derived(!desktopApp);
+  /** The Android phone: the label and the two-line items of the tablet's menu. */
+  const androidPhoneMenu = $derived(!desktopApp && layout.phone && !theme.ios);
   const releaseEmpty = $derived(isRelease && layout.split && !logbook.loading && !logbook.error && logbook.dives.length === 0);
 
   let renaming = $state(false);
-  let logbookName = $state(deviceStore.getItem('bc.logbookName') || '');
-  $effect(() => {
-    logbook.welcome;
-    logbook.dives;
-    logbookName = deviceStore.getItem('bc.logbookName') || '';
-  });
+  /** The name follows the account: a name another device set arrives through the settings sync (lib/settings.svelte.js). */
+  const logbookName = $derived(logbookNameState.value);
 
   /** @param {string} name */
   async function rename(name) {
-    await deviceStore.setItemConfirmed('bc.logbookName', name);
-    logbookName = name;
+    await setLogbookName(name);
   }
 
   /**
-   * « Ouvrir un autre carnet » and « Nouveau carnet »: the first launch opens at its step; « Retour » on its first
-   * screen leaves it.
-   * @param {'open'|'new'} first
+   * « Nouveau carnet » and « Importer un carnet… » (task 2026-12-07-535): the open logbook is replaced at the end. With dives,
+   * « Remplacer le carnet ? » asks first (a logbook of this device is lost, the Benthic+ one is replaced on every device);
+   * an empty logbook goes straight on. Not in the desktop app, which keeps several logbooks.
    */
-  function openFirstLaunch(first) {
-    enterFromMenu(first);
+  const replaceKind = $derived(replaceQuestion({ email: logbook.email, benthicPlus: logbook.benthicPlus, repository: logbook.repository, dives: logbook.dives.length }));
+  /** « Remplace « Mon carnet » » under both items, when the logbook has dives. */
+  const replacesLine = $derived(replaceKind ? t('welcomeSteps.menuReplaces', { name: logbookName || t('welcomeSteps.defaultName') }) : '');
+
+  /** @param {'device'|'plus'} kind @returns {Promise<'cancel'|'export'|'replace'>} */
+  function askReplace(kind) {
+    const device = iphone() ? 'iphone' : ipad() ? 'ipad' : layout.phone ? 'phone' : 'tablet';
+    const d = replaceDialog({ kind, name: logbookName || t('welcomeSteps.defaultName'), n: logbook.dives.length, device, ios: theme.ios }, t);
+    return new Promise((resolve) => {
+      f7.dialog
+        .create({
+          title: d.title,
+          // Two paragraphs, as the mock-ups set them (the texts are the app's own, escaped).
+          content: `<div class="dialog-text">${d.text.split('\n\n').map((x) => `<p>${escapeHtml(x)}</p>`).join('')}</div>`,
+          verticalButtons: d.vertical,
+          cssClass: 'bc-replace-logbook',
+          buttons: d.buttons.map((b) => ({ text: b.text, bold: b.bold, cssClass: b.danger ? 'bc-dialog-danger' : undefined, onClick: () => resolve(b.value) })),
+        })
+        .open();
+    });
+  }
+
+  /** @param {string} x */
+  const escapeHtml = (x) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
+
+  /** Called when « Exporter le carnet » opened by « Exporter d’abord » is closed. @type {(() => void)|null} */
+  let exportClosed = null;
+  /** « Exporter d’abord »: « Exporter le carnet », then « Remplacer le carnet ? » again once it is closed. */
+  function exportFirst() {
+    return new Promise((resolve) => {
+      exportClosed = () => resolve(undefined);
+      exportWhole = true;
+      exporting = true;
+    });
+  }
+
+  /** @returns {Promise<boolean>} */
+  function replaceAsked() {
+    const kind = replaceKind;
+    return confirmReplace({ kind, ask: () => askReplace(kind || 'device'), exportFirst });
+  }
+
+  /** « Nouveau carnet »: the name step of the first launch; « Créer le carnet » replaces the open logbook with an empty one. */
+  async function newLogbook() {
+    if (!(await replaceAsked())) return;
+    enterFromMenu('new', { replace: true });
+    logbook.welcome = true;
+  }
+
+  /** @type {HTMLInputElement|undefined} */
+  let logbookFileInput = $state();
+  /** « Importer un carnet… »: the file picker for a .benthic or .ssrf file, then the first launch's import of a whole logbook. */
+  async function importLogbook() {
+    if (!(await replaceAsked())) return;
+    logbookFileInput?.click();
+  }
+
+  function logbookFileChosen() {
+    const file = logbookFileInput?.files?.[0];
+    if (logbookFileInput) logbookFileInput.value = '';
+    if (!file) return;
+    enterFromMenu('import', { replace: true, file });
     logbook.welcome = true;
   }
 
   /** « Mon carnet · Dépôt git » then « Aucune plongée »: the logbook's name and where it is kept. */
-  const emptyBand = $derived.by(() => {
+  const keptWhere = $derived(
+    logbook.email || logbook.repository ? (logbook.mode === 'git' ? t(logbook.benthicPlus ? 'welcomeSteps.keptServer' : 'welcomeSteps.keptGit') : t('welcomeSteps.keptCloud')) : t(ipad() ? 'welcomeSteps.keptDeviceIpad' : 'welcomeSteps.keptDevice'),
+  );
+  const emptyBand = $derived(`${logbookName || t('welcomeSteps.defaultName')} · ${keptWhere}\n${t('welcomeSteps.bandNoDives')}`);
+
+  /** The Android phone's menu label (android-carnet-menu, android-carnet-menu-gratuit): « Mon carnet · Benthic+ », « · sur ce téléphone ». */
+  const phoneMenuLabel = $derived.by(() => {
     const name = logbookName || t('welcomeSteps.defaultName');
-    const where = logbook.email || logbook.repository ? (logbook.mode === 'git' ? t(logbook.benthicPlus ? 'welcomeSteps.keptServer' : 'welcomeSteps.keptGit') : t('welcomeSteps.keptCloud')) : t('welcomeSteps.keptDevice');
-    return `${name} · ${where}\n${t('welcomeSteps.bandNoDives')}`;
+    const where = logbook.benthicPlus ? t('logbook.place.plus') : logbook.email || logbook.repository ? keptWhere : t('logbook.place.phone');
+    return t('logbook.place.label', { name, place: where });
   });
 
   /**
@@ -1124,8 +1206,8 @@
   /** The month shown under the top bar, null while the band is fully visible. */
   let sticky = $state(/** @type {string|null} */ (null));
   let stickyFrame = 0;
-  /** Android phone: the search box folds into a magnifier while the list scrolls (task 2026-11-23-339). */
-  const foldSearch = $derived(!theme.ios && layout.phone && !desktopApp);
+  /** Phones: the search box folds into a magnifier while the list scrolls (task 2026-11-23-339; iPhone since its blue band). */
+  const foldSearch = $derived((!theme.ios || iphone()) && layout.phone && !desktopApp);
   /** The search box is there while the logbook has dives or is loading. */
   const hasSearch = $derived(logbook.dives.length > 0 || logbook.loading);
   const stickyGroup = $derived(sticky ? monthGroups.find((g) => g.key === sticky) : undefined);
@@ -1136,7 +1218,7 @@
 
   function updateSticky() {
     stickyFrame = 0;
-    if (theme.ios || !vl || !listEl) return;
+    if ((theme.ios && !iphone()) || !vl || !listEl) return;
     const bar = listEl.closest('.page')?.querySelector('.navbar');
     if (!bar) return;
     const edge = bar.getBoundingClientRect().bottom;
@@ -1228,24 +1310,38 @@
   /**
    * The empty logbook (task 2026-11-15-204): the dive computer has its own
    * large button; these are the other ways to add dives.
-   * @type {{ key: string, icon: 'download'|'cloud'|'edit', text: string, note: string }[]}
+   * « Scanner un code QR » (task 2026-12-08-552) only where the device has a camera.
+   * @type {{ key: string, icon: 'download'|'cloud'|'edit'|'qr', text: string, note: string }[]}
    */
   const emptyChoices = $derived([
     { key: 'import', icon: 'download', text: t('logbook.emptyImport'), note: t('logbook.emptyImportNote') },
     { key: 'divelogs', icon: 'cloud', text: t('logbook.emptyDivelogs'), note: t('logbook.emptyDivelogsNote') },
+    ...(camera.present && !desktopApp ? [{ key: 'scan', icon: /** @type {'qr'} */ ('qr'), text: t('logbook.addScan'), note: t('logbook.emptyScanNote') }] : []),
     { key: 'manual', icon: 'edit', text: t('logbook.emptyManual'), note: t('logbook.emptyManualNote') },
   ]);
 
   /**
    * Where each choice leads. The download from the dive computer is built
    * for Android only: elsewhere it still says it is not available.
+   * divelogs.de: the alpha's account flow (« Nouveau compte · étape 2 sur 2 »); the beta has no such account and opens
+   * the first launch's divelogs.de form instead (`openDivelogs`), with no route: Framework7 follows a link's address
+   * even when its click is prevented.
    */
   const routes = /** @type {Record<string, string>} */ ({
     download: downloadRoute,
     manual: '/dives/new',
-    divelogs: '/welcome/import',
+    ...(isRelease ? {} : { divelogs: '/welcome/import' }),
     health: '/health',
   });
+
+  /**
+   * « Télécharger depuis divelogs.de » in the beta (12 December 2026): the first launch's divelogs.de form and progress, over
+   * the logbook; the dives read are added to this logbook (lib/first-launch.svelte.js, `intoOpen`).
+   */
+  function openDivelogs() {
+    enterFromMenu('divelogs', { intoOpen: true });
+    logbook.welcome = true;
+  }
 
   /**
    * @param {string} key download, import, manual, divelogs
@@ -1255,6 +1351,7 @@
     guardedAdd(() => {
       if (key === 'import') fileInput?.click();
       else if (key === 'scan') scanQr();
+      else if (key === 'divelogs' && isRelease) openDivelogs();
       else f7router.navigate(routes[key]);
     });
   }
@@ -1284,6 +1381,11 @@
 
   /** @param {unknown} e */
   function csvFailed(e) {
+    if (isCancelled(e)) {
+      csv = null;
+      showSnackbar(t('importFlow.cancelled'));
+      return;
+    }
     const code = String(/** @type {any} */ (e)?.message ?? '');
     console.error('Import a CSV file', code);
     csv = null;
@@ -1341,6 +1443,23 @@
     return true;
   }
 
+  /**
+   * A UDDF file of sites and no dive (a site shared by « Partager le site », task 2026-12-08-555): its sites join the
+   * logbook's, as a shared sites file. True when the file was one.
+   * @param {File} file
+   */
+  async function importedSites(file) {
+    try {
+      const done = await importSitesUddf(file, { listSites: () => BenthicCore.siteQuery({ kind: 'list' }), siteChange });
+      if (!done) return false;
+      showSnackbar(done.added || done.completed ? t('link.sitesDone', done) : t('link.sitesNothing'));
+    } catch (e) {
+      console.error('Import a sites file', e);
+      showSnackbar(t('link.sitesFailed'));
+    }
+    return true;
+  }
+
   async function fileChosen() {
     // Several files at once (a Suunto .json and its .fit are read as one dive); a .csv opens the CSV dialog.
     const files = Array.from(fileInput?.files ?? []);
@@ -1351,18 +1470,11 @@
       csv = { file: picked.csv, companion: picked.companion };
       return;
     }
-    // A .benthic file (the full export): « Remplacer ce carnet ? », then the progress (task 2026-11-23-360).
-    if (files.length === 1 && (await isBenthicFile(files[0]))) {
-      let inspection;
-      try {
-        inspection = await openBenthicFile(files[0]);
-      } catch (e) {
-        benthicProblemDialog(files[0].name, e);
-        return;
-      }
-      await startBenthicReplace(files[0], inspection);
-      return;
-    }
+    // A .benthic file (the full export, or one dive shared from its page): « Importer un fichier Benthic », add or replace, the
+    // same dialog as a file opened from the system (task 2026-12-11-572, components/BenthicOpenDialog.svelte); one dive is always
+    // added (task 2026-12-08-556).
+    if (files.length === 1 && (await isBenthicFile(files[0]))) return void openBenthicFromFile(files[0]);
+    if (files.length === 1 && (await importedSites(files[0]))) return;
     // A phone or a tablet keeps one logbook: a Subsurface logbook file can also replace the open one.
     if (files.length === 1 && logbook.dives.length && (await offerReplace(files[0]))) return;
     importing = true;
@@ -1415,7 +1527,7 @@
 
 <Page data-bc-scroll class="bc-logbook" onPageInit={keepInSvelteRange}>
   <!-- iPad (task 2026-12-01-470): the bar over the blue header, which holds the title (SectionBand). -->
-  <Navbar large={theme.ios && !ipad()} class="{ipad() ? 'bc-band-bar bc-band-tall' : theme.ios ? 'bc-ios-bar' : 'bc-band-bar bc-band-tall bc-band-titled'} {showPill && !theme.ios ? 'bc-band-pill' : ''}" title={barTitle}>
+  <Navbar class="{ipad() ? 'bc-band-bar bc-band-tall' : 'bc-band-bar bc-band-tall bc-band-titled'} {showPill && !ipad() ? 'bc-band-pill' : ''}" title={barTitle}>
     {#snippet left()}<MenuButton />{/snippet}
     <NavRight>
       <!-- Scrolled, with the month headers in the band (Android, task 2026-11-14-125): the search
@@ -1435,7 +1547,7 @@
       {#if releaseEmpty}
         <!-- The empty logbook of the release edition on a tablet: the logbook's own menu (task 224). -->
         <Link iconOnly popoverOpen=".bc-logbook-empty-menu">
-          <Icon name="more" weight={4} />
+          {#if theme.ios}<Icon name="ellipsis" size={28} />{:else}<Icon name="more" weight={4} />{/if}
           <span class="bc-sr-only">{t('detail.moreOptions')}</span>
         </Link>
       {:else if !desktopApp || logbook.dives.length || logbook.preview}
@@ -1452,8 +1564,8 @@
     </NavRight>
   </Navbar>
 
-  {#if !theme.ios}<BandBackdrop pill={showPill} group={stickyGroup} syncLine />{/if}
-  <SectionBand tall pill={showPill} bare={!theme.ios} syncLine={theme.ios} summary={bandSummary} placeholder={summaryLoading} title={barTitle}>
+  {#if !ipad()}<BandBackdrop pill={showPill} group={stickyGroup} syncLine />{/if}
+  <SectionBand tall pill={showPill} bare={!ipad()} syncLine={ipad()} summary={bandSummary} summaryHidden={selecting} placeholder={summaryLoading} title={barTitle}>
     {#if showPill}
       {#if conflictWaits}
         <SyncPill icon="sync" text={stoppedText} onclick={reopenConflict} />
@@ -1473,7 +1585,7 @@
         inline
         customSearch
         backdrop={false}
-        class={theme.ios && !ipad() ? 'bc-ios-search' : 'bc-band-search'}
+        class="bc-band-search"
         placeholder={t('logbook.search')}
         onSearchbarSearch={(/** @type {any} */ _sb, /** @type {string} */ q) => (query = q)}
         onSearchbarClear={() => (query = '')}
@@ -1489,7 +1601,15 @@
     {#if filtered}
       <ActiveFilter prefs={logbook.prefs} dives={logbook.dives} shown={results ? results.length : sorted.length} />
     {:else if sorted.length && (results || selecting)}
-      <p class="bc-logbook--count bc-value" role="status">{count}{#if selecting}<span class="bc-logbook--separator" aria-hidden="true">·</span><span class="bc-logbook--count-selected">{t('logbook.selected', { n: checkedCount })}</span>{/if}</p>
+      <div class="bc-logbook--count-row" class:bc-logbook--count-row-selecting={selecting}>
+        <!-- Selection mode: one box above the rows' boxes checks or unchecks every dive on screen; the count moves right. -->
+        {#if selecting}
+          <label class="bc-logbook--select-all checkbox">
+            <input type="checkbox" checked={allChecked} onchange={toggleAllChecked} aria-label={t('logbook.selectAll')} /><i class="icon-checkbox"></i>
+          </label>
+        {/if}
+        <p class="bc-logbook--count bc-value" role="status">{count}{#if selecting}<span class="bc-logbook--separator" aria-hidden="true">·</span><span class="bc-logbook--count-selected">{t('logbook.selected', { n: checkedCount })}</span>{/if}</p>
+      </div>
     {/if}
     {#if filter.failed}<p class="bc-logbook--count bc-logbook--failed" role="status">{t('logbook.filterFailed')}</p>{/if}
     <!--
@@ -1516,7 +1636,7 @@
             {#if cards}
               {#each previewRows as row (row.key)}
                 {#if row.kind === 'year'}
-                  <li class="bc-logbook--year"><h2 class="bc-logbook--year-title">{theme.ios && layout.phone ? t('logbook.yearHeader', { year: row.year, n: row.count }) : row.year}</h2></li>
+                  <li class="bc-logbook--year"><h2 class="bc-logbook--year-title">{row.year}</h2></li>
                 {:else if row.kind === 'trip'}
                   <TripRow dives={row.dives} location={row.location} prefs={logbook.preview.prefs} expanded={false} ontoggle={() => {}} card cardFirst={row.cardFirst} cardLast={row.cardLast} gapBefore={row.gapBefore} />
                 {:else}
@@ -1582,18 +1702,14 @@
   {:else if logbook.dives.length === 0}
     <!-- Empty logbook (docs/mockups/*-etat-vide): the choices of "+" directly. -->
     {#if releaseEmpty}
+      <!-- Tablets (task 2026-12-07-546): the empty list area is a white card under the band, with nothing inside. -->
+      <div class="bc-logbook--empty-card" aria-hidden="true"></div>
       <ReleaseEmptyLogbook downloadRoute={downloadRoute} choices={emptyChoices} {routes} onchoose={choose} />
     {:else}
     {#if logbook.email}<p class="bc-logbook--count">{t(logbook.mode === 'git' ? (logbook.benthicPlus ? 'logbook.emptyServer' : 'logbook.emptyGit') : 'logbook.emptyCloud')}</p>
     {:else if !theme.ios}<!-- Without an account, on Android (tasks 2026-11-16-233 and 239): where the logbook is. -->
       <p class="bc-logbook--count">{t(deviceKey('logbook.emptyLocal', deviceKind()))}</p>{/if}
     <div class="bc-logbook--empty">
-      <div class="bc-logbook--empty-illustration" aria-hidden="true">
-        <DecorativeProfile trace class="bc-logbook--empty-profile" />
-        <span class="bc-logbook--empty-bubble bc-logbook--empty-bubble-1"></span>
-        <span class="bc-logbook--empty-bubble bc-logbook--empty-bubble-2"></span>
-        <span class="bc-logbook--empty-bubble bc-logbook--empty-bubble-3"></span>
-      </div>
       <h2 class="bc-state-title bc-logbook--empty-title">{t('logbook.emptyTitle')}</h2>
       <p class="bc-logbook--empty-text">{t(theme.ios ? 'logbook.emptyTextIos' : 'logbook.emptyText')}</p>
       <a href={downloadRoute} class="bc-logbook--empty-pair">
@@ -1629,8 +1745,8 @@
         <li class="bc-menu-label">{emptyBand.split('\n')[0]}</li>
         <MenuItem icon="edit" text={t('welcomeSteps.menuRename')} onclick={() => (renaming = true)} />
         <li class="bc-menu-divider" role="separator"></li>
-        <MenuItem icon="notebook" text={t('welcomeSteps.menuOpenOther')} onclick={() => openFirstLaunch('open')} />
-        <MenuItem icon="plus" text={t('welcomeSteps.menuNew')} onclick={() => openFirstLaunch('new')} />
+        <MenuItem icon="plus" text={t('welcomeSteps.menuNew')} onclick={newLogbook} />
+        <MenuItem icon="download" text={t('welcomeSteps.menuImport')} onclick={importLogbook} />
         <li class="bc-menu-divider" role="separator"></li>
         <MenuItem icon="upload" text={t('welcomeSteps.menuExport')} supporting={t('welcomeSteps.menuExportNone')} disabled />
       </List>
@@ -1642,7 +1758,7 @@
     the trip above / below.
   -->
   <Popover class="bc-menu bc-logbook-menu" backdrop={false}>
-    <List noChevron mediaList={tabletMenu}>
+    <List noChevron mediaList={tabletMenu || androidPhoneMenu}>
       <!-- Undo and Redo always come first. -->
       {#if logbook.dives.length && logbook.undoText}
         <MenuItem icon="undo" text={t('logbook.menuUndo')} onclick={() => undoRedo(false)} />
@@ -1654,19 +1770,24 @@
         <!-- Tablet (task 2026-11-22-324, mock-up android-tablette-carnet-menu-paysage): the logbook's name and where it is kept,
              then what can be done with the logbook itself. -->
         <li class="bc-menu-label bc-logbook-menu--label">{emptyBand.split('\n')[0]}</li>
+      {:else if androidPhoneMenu && !selecting}
+        <li class="bc-menu-label bc-logbook-menu--label">{phoneMenuLabel}</li>
       {/if}
       {#if !desktopApp && !selecting}
         <MenuItem icon="edit" text={t('welcomeSteps.menuRename')} onclick={() => (renaming = true)} />
       {/if}
-      {#if tabletMenu && !selecting}
+      {#if logbookBlock && !selecting}
+        <!-- Task 2026-12-07-535 (tablets, iPhone, and the Android phone since task 611): « Nouveau carnet » and « Importer un carnet… »
+             replace the open logbook. -->
         <li class="bc-menu-divider" role="separator"></li>
-        <MenuItem icon="notebook" text={t('welcomeSteps.menuOpenOther')} onclick={() => openFirstLaunch('open')} />
-        <MenuItem icon="plus" text={t('welcomeSteps.menuNew')} onclick={() => openFirstLaunch('new')} />
+        <MenuItem icon="plus" text={t('welcomeSteps.menuNew')} supporting={replacesLine} twoLines onclick={newLogbook} />
+        <MenuItem icon="download" text={t('welcomeSteps.menuImport')} supporting={replacesLine} twoLines onclick={importLogbook} />
         <li class="bc-menu-divider" role="separator"></li>
         <MenuItem
           icon="upload"
           text={t('welcomeSteps.menuExport')}
           supporting={logbook.dives.length ? t('welcomeSteps.menuExportCount', { n: logbook.dives.length }) : t('welcomeSteps.menuExportNone')}
+          twoLines
           disabled={logbook.loading || !!logbook.error || !logbook.dives.length}
           onclick={() => ((exportWhole = true), (exporting = true))}
         />
@@ -1697,7 +1818,7 @@
         <MenuItem icon="renumber" text={t('logbook.menuRenumber')} onclick={() => (renumbering = true)} />
         <!-- Benthic+: the computers are pieces of Profil › Équipement, which settles their duplicates (task 2026-12-03-481). -->
         {#if !isSubscriber()}<MenuItem icon="computer" text={t('settings.logbookComputers.title')} link="/settings/computers/" />{/if}
-        {#if !tabletMenu}<MenuItem icon="upload" text={t('welcomeSteps.menuExport')} supporting={!logbook.dives.length ? t('welcomeSteps.menuExportNone') : ''} disabled={logbook.loading || !!logbook.error || !logbook.dives.length} onclick={() => ((exportWhole = true), (exporting = true))} />{/if}
+        {#if !logbookBlock}<MenuItem icon="upload" text={t('welcomeSteps.menuExport')} supporting={!logbook.dives.length ? t('welcomeSteps.menuExportNone') : ''} disabled={logbook.loading || !!logbook.error || !logbook.dives.length} onclick={() => ((exportWhole = true), (exporting = true))} />{/if}
       {:else}
         <MenuItem icon="renumber" text={t('logbook.menuRenumberChecked', { n: checkedCount })} onclick={() => (renumbering = true)} />
         {#if checkedCount === 1}
@@ -1738,7 +1859,13 @@
   </Popover>
 
   {#if exporting}
-    <ExportSheet count={exportWhole ? logbook.dives.length : checkedCount} ids={exportWhole ? logbook.dives.map((d) => d.id) : checkedIds} whole={exportWhole} logbookName={logbookName || t('welcomeSteps.defaultName')} onexport={exportFromSheet} onclose={() => ((exporting = false), (exportWhole = false))} />
+    <ExportSheet count={exportWhole ? logbook.dives.length : checkedCount} ids={exportWhole ? logbook.dives.map((d) => d.id) : checkedIds} whole={exportWhole} logbookName={logbookName || t('welcomeSteps.defaultName')} onexport={exportFromSheet} onclose={() => {
+      exporting = false;
+      exportWhole = false;
+      const after = exportClosed;
+      exportClosed = null;
+      after?.();
+    }} />
   {/if}
 
   {#if !logbook.loading && !logbook.error && rows.length}
@@ -1747,7 +1874,7 @@
         {#each visible.items as row (row.key)}
           {#if row.kind === 'year'}
             <li class="bc-logbook--year" data-virtual-list-index={row.index} style:top="{visible.topPosition}px">
-              <h2 class="bc-logbook--year-title">{theme.ios && layout.phone ? t('logbook.yearHeader', { year: row.year, n: row.count }) : row.year}</h2>
+              <h2 class="bc-logbook--year-title">{row.year}</h2>
             </li>
           {:else if row.kind === 'trip'}
             <TripRow
@@ -1816,7 +1943,9 @@
   {/if}
 
   <!-- The file picker of "Import a file" (hidden; any file: the core tells what it can read). -->
-  <input type="file" multiple accept={importAccept(Capacitor.getPlatform())} class="bc-sr-only" tabindex="-1" aria-hidden="true" bind:this={fileInput} onchange={fileChosen} />
+  <input type="file" multiple accept={importAccept(Capacitor.getPlatform())} class="bc-sr-only bc-logbook--import-file" tabindex="-1" aria-hidden="true" bind:this={fileInput} onchange={fileChosen} />
+  <!-- « Importer un carnet… » of the logbook's menu: one .benthic or .ssrf file. -->
+  <input type="file" accept={logbookAccept(Capacitor.getPlatform())} class="bc-sr-only bc-logbook--logbook-file" tabindex="-1" aria-hidden="true" bind:this={logbookFileInput} onchange={logbookFileChosen} />
   {#if csv}
     <CsvImportDialog file={csv.file} companion={csv.companion} onclose={() => (csv = null)} onconfirm={csvConfirmed} onfail={csvFailed} />
   {/if}
@@ -1834,7 +1963,8 @@
         </button>
         <span class="bc-logbook--selection-count bc-value" role="status">{t('logbook.selected', { n: checkedCount })}</span>
         {#if theme.ios}
-          <a href="#" class="link icon-only bc-logbook--popover-open bc-logbook--selection-more" data-popover=".bc-logbook-menu" role="button">
+          <!-- popover-open: Framework7 opens data-popover on a click of this class (its name, not ours). -->
+          <a href="#" class="link icon-only popover-open bc-logbook--selection-more" data-popover=".bc-logbook-menu" role="button">
             <Icon name="ellipsis" size={28} />
             <span class="bc-sr-only">{t('detail.moreOptions')}</span>
           </a>
@@ -1911,6 +2041,24 @@
       & .bc-logbook--separator {
         margin: 0 0.4em;
       }
+    }
+
+    /* Selection mode: the select-all box at the left, aligned with the rows' boxes, and the count at the right. */
+    .bc-logbook--count-row-selecting {
+      display: flex;
+      align-items: center;
+      margin: 8px 16px 0 24px;
+
+      .bc-logbook--count {
+        margin: 0 0 0 auto;
+      }
+    }
+
+    .bc-logbook--select-all {
+      flex: none;
+      /* A 48 dp target around the box. */
+      padding: 12px;
+      margin: -12px;
     }
 
     /* Selection mode: the number of dives checked, beside the total. */
@@ -2068,8 +2216,9 @@
       font-weight: 600;
       color: var(--bc-text-2);
 
-      /* iPhone (docs/mockups/ios-carnet): « 2026 · 1 plongée » in small capitals. */
-      :global(.ios) & {
+      /* iPad: the year in small capitals, as the iOS list headers. The iPhone has Android's year title (Christian, 6 December
+         2026). */
+      :global(.bc-ipad) & {
         font-size: 13px;
         line-height: 18px;
         font-weight: 400;
@@ -2077,7 +2226,7 @@
       }
     }
 
-    :global(.ios li.bc-logbook--year) {
+    :global(.bc-ipad li.bc-logbook--year) {
       padding: 10px 32px 6px;
     }
 
@@ -2109,55 +2258,45 @@
       border-radius: 50%;
     }
 
-    /* Empty logbook (task 2026-11-15-204): a column of at most 440 dp, centred. */
+    /* The release edition's empty logbook on a tablet (task 2026-12-07-546; mock-ups android-tablette-carnet-vide-paysage,
+       ipad-carnet-vide): under the band, a white card 12 dp from every edge fills the rest of the list column. The page's
+       content becomes a column so that the card takes the height left. */
+    :global(.page-content:has(> .bc-logbook--empty-card)) {
+      display: flex;
+      flex-direction: column;
+
+      & > :global(*) {
+        flex-shrink: 0;
+      }
+    }
+
+    .bc-logbook--empty-card {
+      flex: 1 0 auto;
+      margin: 12px;
+      border-radius: 16px;
+      background: var(--bc-surface);
+
+      :global(.ios) & {
+        border-radius: 12px;
+      }
+
+      /* Portrait: the list pane takes the whole width and holds the empty column itself (ReleaseEmptyLogbook). */
+      @media (orientation: portrait) {
+        display: none;
+      }
+    }
+
+    /* Empty logbook (task 2026-11-15-204): a column of at most 440 dp, centred; no drawing above the title, which starts
+       24 dp under the band (task 2026-12-07-546). */
     .bc-logbook--empty {
       max-width: 440px;
-      margin: 16px auto 0;
+      margin: 24px auto 0;
       padding: 0 24px 24px;
       box-sizing: border-box;
     }
 
-    .bc-logbook--empty-illustration {
-      position: relative;
-      height: 104px;
-    }
-
-    :global(.bc-logbook--empty-profile) {
-      height: 104px;
-    }
-
-    /* Three white outlines rising in the water of the descent, the smallest lowest. */
-    .bc-logbook--empty-bubble {
-      position: absolute;
-      box-sizing: border-box;
-      border: 1.5px solid var(--bc-bubble);
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-    }
-
-    .bc-logbook--empty-bubble-1 {
-      left: 18.1%;
-      top: 67.3%;
-      width: 5px;
-      height: 5px;
-    }
-
-    .bc-logbook--empty-bubble-2 {
-      left: 19.9%;
-      top: 53.8%;
-      width: 7px;
-      height: 7px;
-    }
-
-    .bc-logbook--empty-bubble-3 {
-      left: 18.4%;
-      top: 38.5%;
-      width: 9px;
-      height: 9px;
-    }
-
     .bc-logbook--empty-title {
-      margin: 20px 0 0;
+      margin: 0;
       font-size: 24px;
       line-height: 32px;
       font-weight: 500;

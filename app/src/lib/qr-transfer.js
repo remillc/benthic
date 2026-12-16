@@ -1,16 +1,16 @@
 // @ts-check
-// Sharing a dive or a plan by QR code, phone to phone, without a network
+// Sharing a dive, a plan or a site by QR code, phone to phone, without a network
 // (inbox task 2026-11-13-102). Pure functions: the screens (QrShare.svelte, the
-// received dive) and the native scanner (QrScanActivity.kt, which counts the codes
+// received dive) and the native scanners (QrScanActivity.kt, QrScanController.swift, which count the codes
 // with the same header) rely on this format.
 //
-// A transfer is the core's .ssrf XML of one dive or one plan, compressed (raw
+// A transfer is the core's .ssrf XML of one dive or one plan, or a <divesites> document with one site, compressed (raw
 // deflate) and cut into chunks; each chunk is one QR code, a text of printable ASCII:
 //
 //   OD1~<kind>~<transfer>~<index>~<total>~<crc>~<label>~<data>
 //
 // - OD1: the magic and the format version (a later, incompatible format says OD2);
-// - kind: "d" a dive, "p" a plan;
+// - kind: "d" a dive, "p" a plan, "s" a site (task 2026-12-08-555);
 // - transfer: an id of 6 characters [0-9a-z], the same on every chunk of one transfer;
 // - index: 1 to total; total: the number of chunks;
 // - crc: CRC-32 of the whole compressed stream, 8 hex digits (checks the assembly);
@@ -20,7 +20,7 @@
 // - data: base64url of this chunk's slice of the compressed stream.
 //
 // "~" never appears in base64url, so the header splits on it. Keep the scanner's header
-// parsing (QrScanActivity.parseChunk) in line with parseChunk below.
+// parsing (QrScanActivity.parseHeader, QrScanController.parseHeader) in line with parseChunk below.
 
 export const QR_MAGIC = 'OD1';
 /**
@@ -32,8 +32,14 @@ export const QR_MAGIC = 'OD1';
 export const CHUNK_BYTES = 250;
 /** Longest label, in characters. */
 export const LABEL_MAX = 40;
+/**
+ * The most a transfer may inflate to (security assessment F6): a crafted set of codes must not inflate to gigabytes.
+ * One dive of ten hours sampled every second is about 2 MB of XML, and a transfer the sender cuts holds at most
+ * 999 codes of 250 bytes (about 1 to 2.5 MB once inflated): 16 MB is far above any real transfer.
+ */
+export const MAX_TRANSFER_BYTES = 16 * 1024 * 1024;
 
-/** @typedef {'d'|'p'} TransferKind a dive, a plan */
+/** @typedef {'d'|'p'|'s'} TransferKind a dive, a plan, a site */
 
 /**
  * @typedef {Object} Chunk
@@ -84,11 +90,33 @@ export function crc32(bytes) {
 /**
  * @param {Uint8Array} bytes
  * @param {'compress'|'decompress'} direction
+ * @param {number} [limit] the most bytes the output may have: past it, the stream is stopped and Error('TOO_BIG') thrown
  * @returns {Promise<Uint8Array>}
  */
-async function pipe(bytes, direction) {
+async function pipe(bytes, direction, limit = Infinity) {
   const stream = new Blob([/** @type {BlobPart} */ (bytes)]).stream().pipeThrough(direction === 'compress' ? new CompressionStream('deflate-raw') : new DecompressionStream('deflate-raw'));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  const reader = stream.getReader();
+  /** @type {Uint8Array[]} */
+  const parts = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > limit) throw new Error('TOO_BIG');
+      parts.push(value);
+    }
+  } finally {
+    reader.cancel().catch(() => {});
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const part of parts) {
+    out.set(part, at);
+    at += part.length;
+  }
+  return out;
 }
 
 /** A new transfer id. @returns {string} */
@@ -139,9 +167,9 @@ export function parseChunk(text) {
   const total = Number(n);
   const bytes = fromBase64Url(data);
   const label = fromBase64Url(head);
-  if ((kind !== 'd' && kind !== 'p') || !/^[0-9a-z]{6}$/.test(transfer) || !/^[0-9a-f]{8}$/.test(crc)) return { ok: false, reason: 'foreign' };
+  if (!['d', 'p', 's'].includes(kind) || !/^[0-9a-z]{6}$/.test(transfer) || !/^[0-9a-f]{8}$/.test(crc)) return { ok: false, reason: 'foreign' };
   if (!Number.isInteger(index) || !Number.isInteger(total) || index < 1 || total < 1 || index > total || total > 999 || !bytes || !label) return { ok: false, reason: 'foreign' };
-  return { ok: true, chunk: { kind, transfer, index, total, crc, label: new TextDecoder().decode(label), bytes } };
+  return { ok: true, chunk: { kind: /** @type {TransferKind} */ (kind), transfer, index, total, crc, label: new TextDecoder().decode(label), bytes } };
 }
 
 /**
@@ -197,7 +225,8 @@ export const missing = (receiver) => Array.from({ length: receiver.total }, (_, 
 
 /**
  * The text of the dive or plan, once every code is read. Rejects with Error('INCOMPLETE')
- * or Error('CORRUPT') (the codes do not make the stream they announced).
+ * or Error('CORRUPT') (the codes do not make the stream they announced, or it inflates past
+ * MAX_TRANSFER_BYTES).
  * @param {Receiver} receiver
  * @returns {Promise<{kind: TransferKind, label: string, xml: string}>}
  */
@@ -213,7 +242,7 @@ export async function decodeTransfer(receiver) {
   if (crc32(packed) !== receiver.crc) throw new Error('CORRUPT');
   let raw;
   try {
-    raw = await pipe(packed, 'decompress');
+    raw = await pipe(packed, 'decompress', MAX_TRANSFER_BYTES);
   } catch {
     throw new Error('CORRUPT');
   }

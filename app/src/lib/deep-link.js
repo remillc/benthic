@@ -145,14 +145,6 @@ export function diveIdLink(benthicId) {
   return /^[0-9a-hjkmnp-tv-z]{10}$/.test(benthicId ?? '') ? `https://${LINK_HOST}/dives/${benthicId}` : null;
 }
 
-/**
- * The https link to a site.
- * @param {number} uuid
- */
-export function siteLink(uuid) {
-  return `https://${LINK_HOST}/sites/${uuid}`;
-}
-
 // --- A file sent to the app -----------------------------------------------------
 
 /** A logbook file is streamed into the app's cache and read by the core from there: nothing larger than this is opened. */

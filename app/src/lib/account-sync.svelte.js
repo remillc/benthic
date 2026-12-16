@@ -10,20 +10,21 @@
 import { BenthicCore } from 'benthic-core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { createAccountSync } from './account-sync.js';
-import { createAccountJoin } from './account-join.js';
 import { createAccountSyncRunner, initialState } from './account-sync-runner.js';
 import { onAccountData } from './account-sync-signal.js';
 import { isRelease } from './edition.js';
 import { benthicPlusAccount } from './benthic-plus-state.svelte.js';
+import { doc } from './document-state.svelte.js';
 import { autoSyncing, logbook } from './logbook.svelte.js';
 import { onSyncAllowedAgain } from './sync-network.svelte.js';
 import { onPushLive } from './push-state.js';
 import { accountDataDeps, loadProfile } from './profile.svelte.js';
 import { loadInventory } from './inventory.svelte.js';
+import { loadTrips, scheduleTripReconcile } from './trips.svelte.js';
 import { startToIdMap } from './dive-id-migration.js';
 import { sideWindow } from './layout.svelte.js';
 import { refreshMedia } from './dive-media.svelte.js';
-import { syncSettingsCopy } from './settings-account.js';
+import { syncSettingsCopy, takeAccountSettings } from './settings-account.js';
 
 /**
  * What the screens read: `status` (idle, syncing, synced, offline, error), `locked` (sealed items waiting for the data
@@ -34,8 +35,6 @@ export const accountSync = $state(initialState());
 
 /** @type {ReturnType<typeof createAccountSyncRunner>|null} */
 let runner = null;
-/** @type {ReturnType<typeof createAccountJoin>|null} */
-let joiner = null;
 /** @type {ReturnType<typeof createAccountSync>|null} */
 let syncEngine = null;
 let started = false;
@@ -43,19 +42,21 @@ let started = false;
 /** Whether this device may sync its account data at all now. @param {{ manual: boolean }} options */
 function allowed({ manual }) {
   if (!isRelease || sideWindow) return false;
+  // The logbook is still a document of Benthic Bureau: its data goes to the account only once the diver answered « Conserver » (task 2026-12-14-598).
+  if (doc.on) return false;
   // Signed in without a subscription (its Benthic+ ended): nothing is synced.
   if (!benthicPlusAccount.signedIn || !benthicPlusAccount.subscribed) return false;
   if (logbook.loading || logbook.welcome || logbook.error || logbook.browsing) return false;
   return manual || autoSyncing();
 }
 
-/** The engine, the join and the runner over the profile's store and box, made once. */
+/** The engine (which runs the join, lib/account-join.js) and the runner over the profile's store and box, made once. */
 function build() {
-  if (runner && joiner && syncEngine) return { runner, joiner, engine: syncEngine };
+  if (runner && syncEngine) return { runner, engine: syncEngine };
   const { store, box, profile } = accountDataDeps();
   const core = /** @type {any} */ (BenthicCore);
   // A date of birth still in clear is sealed before anything leaves the device (the engine calls this before each pass).
-  const engine = createAccountSync({ core, store, box, sealClear: () => profile.migrateBirthDate(), diveIds: () => startToIdMap(logbook.dives) });
+  const engine = createAccountSync({ core, store, box, sealClear: () => profile.migrateBirthDate(), diveIds: () => startToIdMap(logbook.dives), accountEmail: () => benthicPlusAccount.email ?? '' });
   syncEngine = engine;
   // The settings (docs/account-sync.md, « Settings »): the account's copy is brought up to date before each run, so that
   // what is sent is current, and what another device set is applied after it.
@@ -72,13 +73,13 @@ function build() {
     hasPending: async () => ((await store.read('meta/pending.json'))?.paths?.length ?? 0) > 0,
     afterRun: async () => {
       await Promise.all([loadInventory(), loadProfile(), settingsCopy(), reloadValidations()]);
+      reloadTrips();
       // Dive photos and videos: new references from another device, uploads waiting (quiet, never blocks).
       refreshMedia();
     },
   });
   runner = base;
-  joiner = createAccountJoin({ core, store, box });
-  return { runner: base, joiner, engine };
+  return { runner: base, engine };
 }
 
 /**
@@ -93,6 +94,13 @@ async function reloadValidations() {
   } catch (e) {
     console.error('Validations after a sync', e);
   }
+}
+
+/** The trips another device changed (task 2026-12-06-523): read again, then the files kept in line soon. Never fails a run. */
+function reloadTrips() {
+  loadTrips()
+    .then(() => scheduleTripReconcile(3000))
+    .catch((e) => console.error('Trips after a sync', e));
 }
 
 /**
@@ -189,6 +197,11 @@ export function commitPairingFiles(changes) {
   return build().engine.commitKeyFiles({ ...changes, keysOnly: true });
 }
 
+/** Whether the server holds the key file `path` with exactly `json` (a push that reported an error may have reached it). @param {string} path @param {any} json */
+export function keyFileOnServer(path, json) {
+  return build().engine.keyFileOnServer(path, json);
+}
+
 /** Every path of the account's working copy (the start-over lists what to drop). */
 export function listAccountPaths() {
   return build().engine.paths();
@@ -204,32 +217,42 @@ export async function commitAccountKeyFiles(changes) {
   const { engine, runner: r } = build();
   const result = await engine.commitKeyFiles(changes);
   r.record(result);
-  if (result.status === 'synced' && (result.received || result.conflicts?.length)) await Promise.all([loadInventory(), loadProfile(), settingsCopy(), reloadValidations()]);
-  return result;
-}
-
-/** The join summary: what recognising this device's data would do (nothing is changed). */
-export function analyseJoin() {
-  return build().joiner.analyse();
-}
-
-/**
- * Joins this device to the account (one commit, « Joindre cet appareil »); then the screens read again and the sync goes on.
- * @param {import('./account-join.js').JoinResolution[]} [resolutions]
- */
-export async function applyJoin(resolutions = []) {
-  const { runner: r, joiner: j } = build();
-  const result = await j.apply(resolutions);
-  if (result.state === 'joined') {
+  if (result.status === 'synced' && (result.received || result.conflicts?.length)) {
     await Promise.all([loadInventory(), loadProfile(), settingsCopy(), reloadValidations()]);
-    r.resolved();
+    reloadTrips();
   }
   return result;
 }
 
 /**
- * The diver answered « use this account » or « keep the other » after `differentAccount`: forget the device's last sync so the
- * join step decides what happens to the data (the screen of task 338 asks first).
+ * « Garder seulement les données de mon compte » (task 2026-12-06-520): the device's account data become the signed-in account's, fetched from
+ * the server (lib/account-sync.js, takeAccount); the account's settings apply as they are; the screens read everything again
+ * and the sync goes on. Nothing is written to the other account. Rejects (nothing changed here) when the server cannot be reached.
+ * @returns {Promise<import('./account-sync.js').SyncResult>}
+ */
+export async function takeAccountData() {
+  const { engine, runner: r } = build();
+  const result = await engine.takeAccount();
+  r.record(result);
+  accountSync.differentAccount = false;
+  accountSync.joinNeeded = false;
+  accountSync.otherEmail = '';
+  accountSync.unsentItems = 0;
+  try {
+    await takeAccountSettings();
+  } catch (e) {
+    console.error('Settings of the account taken', e);
+  }
+  await Promise.all([loadInventory(), loadProfile(), reloadValidations()]);
+  reloadTrips();
+  refreshMedia();
+  r.resolved();
+  return result;
+}
+
+/**
+ * « Ajouter ces données à … » after `differentAccount` (task 2026-12-06-520), or the join that found nothing to join: forget the
+ * device's last sync so that the next run's join decides what happens to the data.
  */
 export async function forgetLastAccount() {
   const { store } = accountDataDeps();

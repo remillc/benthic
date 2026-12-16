@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: GPL-2.0
+// Benthic — the part of QUrl that Subsurface's core uses: host() (git-access.cpp compares the host of a
+// remote with the cloud servers'). Like QUrl in its default tolerant mode, the host is the authority's
+// (after "scheme://" or "//") without user info and port, lowercased; a text without an authority (a path,
+// "user@host:path") has no host, and neither has a host with characters a host name cannot hold.
+#pragma once
+#include "qtshim.h"
+#include <cctype>
+
+class QUrl {
+public:
+	QUrl() = default;
+	explicit QUrl(const QString &url) : host_(parse_host(url.toStdString())) {}
+	QString host() const { return QString::fromStdString(host_); }
+
+private:
+	std::string host_;
+
+	static std::string parse_host(const std::string &url)
+	{
+		size_t pos = 0;
+		// Optional scheme: a letter, then letters, digits, '+', '-' or '.', then ':'.
+		if (!url.empty() && isalpha((unsigned char)url[0])) {
+			size_t i = 1;
+			while (i < url.size() && (isalnum((unsigned char)url[i]) || url[i] == '+' || url[i] == '-' || url[i] == '.'))
+				i++;
+			if (i < url.size() && url[i] == ':')
+				pos = i + 1;
+		}
+		if (url.compare(pos, 2, "//") != 0)
+			return std::string();
+		pos += 2;
+		size_t end = url.find_first_of("/?#", pos);
+		std::string authority = url.substr(pos, end == std::string::npos ? std::string::npos : end - pos);
+		size_t at = authority.rfind('@');
+		std::string host = at == std::string::npos ? authority : authority.substr(at + 1);
+		if (!host.empty() && host[0] == '[') {
+			size_t close = host.find(']');
+			if (close == std::string::npos)
+				return std::string();
+			host = host.substr(1, close - 1);
+		} else {
+			size_t colon = host.rfind(':');
+			if (colon != std::string::npos)
+				host.resize(colon);
+		}
+		for (char &c: host) {
+			unsigned char u = (unsigned char)c;
+			if (u <= ' ' || c == '<' || c == '>' || c == '"' || c == '\\' || c == '^' || c == '`' || c == '{' ||
+			    c == '|' || c == '}')
+				return std::string();
+			if (u < 0x80)
+				c = (char)tolower(u);
+		}
+		return host;
+	}
+};

@@ -190,13 +190,22 @@ test('tablets and the desktop open the validation as a dialog, the phone keeps i
   assert.match(logbook, /function validateChecked\(\) \{\s*if \(layout\.split \|\| layout\.desktop\) validating = \[\.\.\.checkedIds\];\s*else f7router\.navigate\(`\/validate\?ids=\$\{checkedIds\.join\(','\)\}`\)/);
   assert.match(logbook, /<ValidationDialog ids={validating}/);
   // Task 2026-11-24-382: « Faire signer la plongée » is no longer in the ⋮ menu; it is « Faire signer » of the Signatures card (Benthic+),
-  // which calls startValidation. The desktop header button (between Plan and Share) stays, Benthic+ only.
+  // which calls startValidation. On the desktop, « Faire signer la plongée » stays in the detail's ⋮ menu (between Plan and Share), Benthic+ only.
   assert.doesNotMatch(detail, /text=\{t\('validation\.menuOne'\)\}\s+onclick/);
   assert.match(detail, /onsign: startValidation/);
-  const header = detail.slice(detail.indexOf('bc-dive-detail--desk-head'));
+  const header = detail.slice(detail.indexOf('const deskMoreEntries'));
   const at = (key) => header.indexOf(key);
-  assert.ok(at('desktopDetail.plan') < at('desktopDetail.validate') && at('desktopDetail.validate') < at('desktopDetail.share'));
-  assert.match(detail, /\{#if benthicPlusSubscriber\(\)\}\s+<button[^\n]*desk-action[^\n]*desktopDetail\.validate/);
+  assert.ok(at('desktopDetail.plan') < at('validation.menuOne') && at('validation.menuOne') < at('desktopDetail.share'));
+  assert.match(detail, /benthicPlusSubscriber\(\) \? \[\{ key: 'validate', label: 'validation\.menuOne'/);
+  assert.match(detail, /else if \(key === 'validate'\) startValidation\(\);/);
+  // Task 613 (bureau-carnet-profil-droite-menu): the « Benthic+ » pill after the name, the menu under ⋮ aligned to its right edge,
+  // the focus back on ⋮ when it closes.
+  assert.match(detail, /key: 'validate', label: 'validation\.menuOne', icon: 'seal', badge: 'benthicPlus\.chip'/);
+  assert.match(detail, /entries=\{deskMoreEntries\} align="end" onchoose=\{deskMoreChoose\} onclose=\{closeDeskMore\}/);
+  assert.match(detail, /function closeDeskMore\(\) \{\s*deskMoreAt = null;\s*deskMoreButton\?\.focus\(\);/);
+  const menu = readFileSync(new URL('../../app/src/components/DesktopContextMenu.svelte', import.meta.url), 'utf8');
+  assert.match(menu, /align === 'end' \? x - width : x/);
+  assert.match(menu, /\{#if entry\.badge\}<span class="bc-context-menu--badge">\{t\(entry\.badge\)\}<\/span>\{\/if\}/);
   assert.match(detail, /<ValidationDialog ids=\{\[dive\.id\]\}/);
   const dialog = readFileSync(new URL('../../app/src/components/ValidationDialog.svelte', import.meta.url), 'utf8');
   assert.match(dialog, /<ValidationSteps /);
@@ -224,6 +233,7 @@ test('the privacy policy says what is kept about a signer, in both languages', (
 test('the validations are read again after an account sync run (a new device shows the signatures of its first sync)', async () => {
   const { readFileSync } = await import('node:fs');
   const source = readFileSync(new URL('../../app/src/lib/account-sync.svelte.js', import.meta.url), 'utf8');
-  assert.equal((source.match(/Promise\.all\(\[loadInventory\(\), loadProfile\(\), settingsCopy\(\), reloadValidations\(\)\]\)/g) || []).length, 3);
+  // Two places since task 534 removed applyJoin: the join now runs inside the sync, whose end reloads them.
+  assert.equal((source.match(/Promise\.all\(\[loadInventory\(\), loadProfile\(\), settingsCopy\(\), reloadValidations\(\)\]\)/g) || []).length, 2);
   assert.match(source, /async function reloadValidations\(\) \{[\s\S]*?if \(validations\.ready\) await loadValidations\(\);/);
 });

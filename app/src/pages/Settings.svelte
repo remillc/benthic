@@ -30,13 +30,12 @@
   import ButtonGroup from '../components/ButtonGroup.svelte';
   import MenuButton from '../components/MenuButton.svelte';
   import { layout, ios, ipad, bottomNav, desktopApp, desktopMac } from '../lib/layout.svelte.js';
-  import { navigation } from '../lib/navigation.svelte.js';
+  import { navigation, leaveSettings } from '../lib/navigation.svelte.js';
   import WheelDialog from '../components/WheelDialog.svelte';
   import { t, tIfExists, deviceLanguage, currentLocale } from '../lib/i18n.js';
   const locale = $derived(currentLocale());
   import { MENU, CATEGORIES, categoryOf, searchBlocks, highlightParts, categoriesOf, TEXT_SIZES, textSizeOf } from '../lib/desktop-settings.js';
   import { textSize, setTextSize } from '../lib/text-size.svelte.js';
-  import { STARTUP_MODES } from '../lib/desktop-logbooks.js';
   import { logbook, isSubscriber } from '../lib/logbook.svelte.js';
   import { diveMediaEnabled } from '../lib/dive-media.svelte.js';
   import { policyOf, DEFAULT_POLICY } from '../lib/dive-media.js';
@@ -66,6 +65,8 @@
   import DesktopWeightTypes from '../components/DesktopWeightTypes.svelte';
   import NotifyRefusedBanner from '../components/NotifyRefusedBanner.svelte';
   import { pushState, refreshPushPermission } from '../lib/push-notifications.svelte.js';
+  import { escapeHtml } from '../lib/html.js';
+  import { reportConsent, setReportConsent } from '../lib/error-reports.svelte.js';
 
   /** @typedef {import('benthic-core').CorePrefValues} CorePrefValues */
   /** @typedef {{ value: string, label: string, example?: string, short?: string }} Option */
@@ -83,13 +84,6 @@
 
   onMount(async () => {
     void refreshPushPermission();
-    if (desktopApp) {
-      try {
-        startupMode = (await /** @type {any} */ (window).benthicDesktop.logbooks.startup()).mode;
-      } catch (e) {
-        console.error('Reading the start-up choice', e);
-      }
-    }
     // Tablet: the overview opens with its first subpage beside it; a subpage marks its row.
     if (section) selected.id = section;
     try {
@@ -117,8 +111,6 @@
   const section = f7route?.params?.section ?? '';
 
   let search = $state('');
-  /** « Ouvrir au démarrage » (desktop): kept by the main process, read here when the page opens. @type {'last'|'ask'} */
-  let startupMode = $state('last');
   const UNIT_SYSTEMS = /** @type {const} */ (['metric', 'imperial', 'personalize']);
 
   /** @type {{ kind: 'choice', row: Extract<Row, {kind: 'choice'}>, options: Option[], anchor: HTMLElement } | { kind: 'number', row: Extract<Row, {kind: 'number'}> } | null} */
@@ -160,7 +152,7 @@
   })();
 
   /** @type {Record<string, string>} */
-  const languageNames = { fr: 'Français', 'fr-CA': 'Français (Canada)', en: 'English' };
+  const languageNames = { fr: 'Français', 'fr-CA': 'Français (Canada)', en: 'English', de: 'Deutsch', es: 'Español' };
 
   /** @param {number} mbar @param {number} decimals */
   const bar = (mbar, decimals) => formatPartialPressure(mbar / 1000, decimals);
@@ -282,8 +274,10 @@
             { value: 'fr', label: languageNames.fr },
             { value: 'fr-CA', label: languageNames['fr-CA'] },
             { value: 'en', label: languageNames.en },
+            { value: 'de', label: languageNames.de },
+            { value: 'es', label: languageNames.es },
           ],
-          set: (v) => setAppSetting('language', /** @type {'system'|'fr'|'fr-CA'|'en'} */ (v)),
+          set: (v) => setAppSetting('language', /** @type {'system'|'fr'|'fr-CA'|'en'|'de'|'es'} */ (v)),
         },
         {
           kind: 'choice',
@@ -542,15 +536,6 @@
       id: 'logbook',
       title: t('settings.groups.logbook'),
       rows: [
-        { kind: 'switch', id: 'displayInvalidDives', label: t('settings.invalidDives.label'), text: t('settings.invalidDives.text'), checked: p.displayInvalidDives, set: async (v) => {
-          await setCore({ displayInvalidDives: v });
-          // The core's list leaves invalid dives out unless this is on.
-          try {
-            logbook.dives = await BenthicCore.listLoadedDives();
-          } catch (e) {
-            failed(e);
-          }
-        } },
         { kind: 'switch', id: 'extraEnvironmental', label: t('settings.extraConditions.label'), text: t('settings.extraConditions.text'), checked: p.extraEnvironmental, set: (v) => setCore({ extraEnvironmental: v }) },
         // Benthic+ only (task 2026-11-23-359): which originals of the synced photos and videos this device downloads on Wi-Fi.
         ...(diveMediaEnabled() ? /** @type {const} */ (['mediaPhotos', 'mediaVideos']).map((key) => ({
@@ -866,8 +851,11 @@
         computers.some((c) => matches({ label: `${c.vendor} ${c.product}` }, t('settings.groups.download')))),
   );
   const advancedShown = $derived(!query || matches({ label: t('settings.advanced.reset'), text: t('settings.advanced.resetText') }, t('settings.groups.advanced')));
+  /** « Envoyer les rapports d’erreurs » (task 2026-12-06-528; reglages-avance-android, ios-reglages-avance): off until the diver turns it on. */
+  const consentRow = $derived({ kind: /** @type {const} */ ('switch'), id: 'errorReports', label: t('errorReports.label'), text: t('errorReports.help'), checked: reportConsent.on, set: setReportConsent });
+  const privacyShown = $derived(!query || matches(consentRow, t('settings.advanced.privacy')));
   const decoWarningShown = $derived(shown.find((g) => g.id === 'deco')?.rows.length);
-  const nothingShown = $derived(!shown.some((g) => g.rows.length) && !unitsShown && !computersShown && !advancedShown);
+  const nothingShown = $derived(!shown.some((g) => g.rows.length) && !unitsShown && !computersShown && !advancedShown && !privacyShown);
 
   /** @param {string} id */
   const group = (id) => /** @type {{ id: string, title: string, rows: Row[] }} */ (shown.find((g) => g.id === id));
@@ -1034,8 +1022,8 @@
     const icon = `<svg class="bc-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${f7.theme === 'ios' ? 1.8 : 2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l1 13h9l1-13M9.5 7V4.5h5V7"/></svg>`;
     const item = (/** @type {string} */ action, /** @type {string} */ label) =>
       f7.theme === 'ios'
-        ? `<li><a href="#" class="item-link item-content popover-close destructive" data-action="${action}"><div class="item-inner"><div class="item-title">${label}</div><div class="item-after">${icon}</div></div></a></li>`
-        : `<li><a href="#" class="item-link item-content popover-close" data-action="${action}"><div class="item-media">${icon}</div><div class="item-inner"><div class="item-title">${label}</div></div></a></li>`;
+        ? `<li><a href="#" class="item-link item-content popover-close destructive" data-action="${action}"><div class="item-inner"><div class="item-title">${escapeHtml(label)}</div><div class="item-after">${icon}</div></div></a></li>`
+        : `<li><a href="#" class="item-link item-content popover-close" data-action="${action}"><div class="item-media">${icon}</div><div class="item-inner"><div class="item-title">${escapeHtml(label)}</div></div></a></li>`;
     const target = /** @type {HTMLElement} */ (e.currentTarget);
     const popover = f7.popover.create({
       targetEl: target,
@@ -1101,21 +1089,6 @@
   /** « Ctrl++ et Ctrl+- » (⌘ on the Mac): the keys of « Taille du texte ». */
   const textKeys = $derived(t('desktopSettings.textSize.keys', desktopMac ? { plus: '⌘+', minus: '⌘-' } : { plus: 'Ctrl++', minus: 'Ctrl+-' }));
 
-  /** Where the logbook is kept on this computer: the folder the bridge calls userData, then carnet. */
-  const logbookPath = (() => {
-    const base = /** @type {any} */ (typeof window === 'undefined' ? null : window).benthicDesktop?.paths?.userData ?? '';
-    return base ? `${base}${base.includes('\\') ? '\\' : '/'}carnet` : '';
-  })();
-
-  /** « Afficher dans le dossier »: the system's file manager, on the logbook's folder. */
-  async function showLogbookFolder() {
-    try {
-      await /** @type {any} */ (window).benthicDesktop.showInFolder({ path: logbookPath });
-    } catch (e) {
-      failed(e);
-    }
-  }
-
   /**
    * One block of the category pages: a group of the phone's rows, or one of the few rows that
    * exist on the desktop only. null when there is nothing to show.
@@ -1136,35 +1109,6 @@
       // card of its own, without a line between the two: Christian, 30 November 2026).
       case 'textSize':
         return null;
-      case 'startup':
-        return desktopApp
-          ? {
-              title: '',
-              rows: [
-                {
-                  kind: 'choice',
-                  id: 'startup',
-                  label: t('desktopCloud.startup.label'),
-                  text: t('desktopCloud.startup.text'),
-                  value: t(`desktopCloud.startup.${startupMode}`),
-                  current: startupMode,
-                  options: () => STARTUP_MODES.map((mode) => ({ value: mode, label: t(`desktopCloud.startup.${mode}`) })),
-                  set: async (/** @type {string} */ v) => {
-                    try {
-                      startupMode = (await /** @type {any} */ (window).benthicDesktop.logbooks.setStartup({ mode: v })).mode;
-                    } catch (e) {
-                      failed(e);
-                    }
-                  },
-                },
-              ],
-            }
-          : null;
-      // « Fichier du carnet »: the location, then « Ouvrir au démarrage » in the same card (bureau-reglages-carnet).
-      case 'logbookFile': {
-        const rows = [...(logbookPath ? [{ kind: 'file', id: 'logbookLocation', label: t('desktopSettings.file.location'), value: logbookPath }] : []), ...(deskBlock('startup')?.rows ?? [])];
-        return desktopApp && rows.length ? { title: t('desktopSettings.file.title'), rows } : null;
-      }
       // The remembered computers are rows of « Téléchargement », each with « Oublier » (bureau-reglages-ordinateurs).
       case 'computersKnown':
         return null;
@@ -1179,6 +1123,9 @@
             }
           : null;
       // bureau-reglages-avance: a titled card, « Réinitialiser… » on its row, the note under the card.
+      // « Confidentialité »: the error reports' switch, as on the phones (task 2026-12-06-528).
+      case 'privacy':
+        return { title: t('settings.advanced.privacy'), rows: [consentRow] };
       case 'reset':
         return { title: t('settings.groups.advanced'), rows: [{ kind: 'reset', id: 'reset', label: t('settings.advanced.reset'), text: t('desktopSettings.advanced.resetText') }], aside: t('desktopSettings.advanced.note') };
       // Équipement (task 2026-11-19-287, bureau-reglages-equipement): the cylinders added to new dives, then the
@@ -1469,10 +1416,9 @@
   >
     <span class="bc-desktop-settings--texts">
       <span class="bc-desktop-settings--label">{@render hl(row.label)}</span>
-      {#if lead || (row.text && row.kind !== 'file' && !sample)}
-        <span class="bc-desktop-settings--helper">{#if lead}{lead}{#if row.text && row.kind !== 'file' && !sample}{' · '}{/if}{/if}{#if row.kind !== 'file' && !sample}{@render hl(row.text ?? '')}{/if}</span>
+      {#if lead || (row.text && !sample)}
+        <span class="bc-desktop-settings--helper">{#if lead}{lead}{#if row.text && !sample}{' · '}{/if}{/if}{#if !sample}{@render hl(row.text ?? '')}{/if}</span>
       {/if}
-      {#if row.kind === 'file'}<span class="bc-desktop-settings--helper bc-desktop-settings--path">{@render hl(row.value)}</span>{/if}
     </span>
     <span class="bc-desktop-settings--control" class:bc-desktop-settings--control-system={row.kind === 'unitSystem'}>
       {#if row.kind === 'switch'}
@@ -1490,8 +1436,6 @@
         <ButtonGroup ariaLabel={row.label} value={textSize.id} outlined look="desktop" options={TEXT_SIZES.map((s) => ({ value: s.id, label: t(`desktopSettings.textSize.${s.id}`) }))} onchange={(v) => setTextSize(textSizeOf(v))} />
       {:else if row.kind === 'bailout'}
         <button type="button" class="bc-desktop-settings--button" onclick={() => f7.views.current.router.navigate(row.href)}>{t('settings.defaultCylinder.bailoutEdit')}</button>
-      {:else if row.kind === 'file'}
-        <button type="button" class="bc-desktop-settings--button bc-desktop-settings--button-soft" onclick={showLogbookFolder}>{t('desktopSettings.file.show')}</button>
       {:else if row.kind === 'computer'}
         <!-- « Oublier » on the row (bureau-reglages-ordinateurs). -->
         <button
@@ -1670,7 +1614,8 @@
 {:else}
 <Page data-bc-scroll class="bc-settings" onPageAfterIn={openFirstSubpage} onPageBeforeIn={() => (navigation.page = 'settings')} onPageBeforeOut={() => (navigation.page = '')}>
   <!-- A subpage on iPhone: the app's iOS bar, the « ‹ Réglages » capsule and the title on the left (ios-reglages-*, task 2026-12-02-479). -->
-  <Navbar class={section ? 'bc-settings-subbar' : ''} large={ios && !section && (!layout.split || ipad())} title={section ? t(`settings.sections.${section}`) : t('settings.title')}>
+  <!-- ios-reglages-avance (task 2026-12-06-528): Avancé on iPhone keeps the flat bar it draws, « ‹ Réglages » as plain text, the title centred. -->
+  <Navbar class={section ? `bc-settings-subbar${ios && section === 'advanced' && !layout.split ? ' bc-settings-flat-bar' : ''}` : ''} large={ios && !section && (!layout.split || ipad())} title={section ? t(`settings.sections.${section}`) : t('settings.title')}>
     {#snippet left()}
       {#if section && layout.split}
         <!-- Beside the overview on a tablet: nothing to go back to. -->
@@ -1681,7 +1626,8 @@
         <!-- ios-reglages-langue and ios-reglages-profil-deco (a long title) draw the chevron alone; every other subpage « ‹ Réglages ». -->
         <BackLink label={section === 'language' || section === 'decompression' ? '' : t('settings.title')} name={t('detail.back')} />
       {:else}
-        <Link back iconOnly>
+        <!-- Back to where the diver was before opening Réglages (lib/navigation.svelte.js, leaveSettings). -->
+        <Link iconOnly onClick={() => void leaveSettings(f7router)}>
           <i class="icon icon-back"></i>
           <span class="bc-sr-only">{t('detail.back')}</span>
         </Link>
@@ -1705,7 +1651,7 @@
       <div class="bc-settings--surface" role="list">
         {#each card.rows as row (row.id)}
           <div role="listitem">
-            <a href={row.href} class="bc-settings--overview-row" class:bc-settings--overview-selected={layout.split && selected.id === row.id} data-reload-detail={layout.split ? 'true' : undefined}>
+            <a href={row.href} class="bc-press bc-settings--overview-row" class:bc-settings--overview-selected={layout.split && selected.id === row.id} data-reload-detail={layout.split ? 'true' : undefined}>
               <span class="bc-settings--overview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={row.icon}></path></svg></span>
               <span class="bc-settings--texts">
                 <span class="bc-settings--label">{t(`settings.sections.${row.id}`)}</span>
@@ -1887,15 +1833,35 @@
     {/if}
   {/if}
 
-  {#if inPage('advanced') && advancedShown}
+  {#if inPage('advanced') && (advancedShown || privacyShown)}
     {#if !section}<h2 class="bc-settings--title">{t('settings.groups.advanced')}</h2>{/if}
-    <div class="bc-settings--surface">
-      <p class="bc-settings--action-text">{t('settings.advanced.resetText')}</p>
-      <div class="bc-settings--action">
-        <button type="button" class="bc-outlined-button" onclick={confirmReset}>{t('settings.advanced.reset')}</button>
-      </div>
+  {/if}
+  {#if inPage('advanced') && privacyShown}
+    <!-- « Confidentialité » (task 2026-12-06-528): Android, a heading in the secondary colour and the helper in the row
+         (reglages-avance-android); iPhone and iPad, the group's title above it and the helper as its footer (ios-reglages-avance). -->
+    <h3 class="bc-settings--group-heading">{t('settings.advanced.privacy')}</h3>
+    <div class="bc-settings--surface bc-settings--privacy" role="list">
+      <div role="listitem">{@render rowView(ios ? { ...consentRow, text: '' } : consentRow)}</div>
     </div>
-    <p class="bc-settings--note">{t('settings.advanced.note')}</p>
+    {#if ios}<p class="bc-settings--note bc-settings--privacy-note">{consentRow.text}</p>{/if}
+  {/if}
+  {#if inPage('advanced') && advancedShown}
+    {#if !ios && privacyShown}<h3 class="bc-settings--group-heading bc-settings--group-heading-next">{t('settings.advanced.deviceSettings')}</h3>{/if}
+    {#if ios}
+      <!-- ios-reglages-avance: a red row, what it does in the footer. -->
+      <div class="bc-settings--surface" class:bc-settings--after-note={privacyShown}>
+        <button type="button" class="bc-settings--row bc-settings--destructive" onclick={confirmReset}>{t('settings.advanced.reset')}</button>
+      </div>
+      <p class="bc-settings--note">{t('settings.advanced.iosNote')}</p>
+    {:else}
+      <div class="bc-settings--surface">
+        <p class="bc-settings--action-text">{t('settings.advanced.resetText')}</p>
+        <div class="bc-settings--action">
+          <button type="button" class="bc-outlined-button" onclick={confirmReset}>{t('settings.advanced.reset')}</button>
+        </div>
+      </div>
+      <p class="bc-settings--note">{t('settings.advanced.note')}</p>
+    {/if}
   {/if}
 
   {#if !section && nothingShown}<p class="bc-settings--note bc-settings--empty">{t('settings.noResult', { text: search.trim() })}</p>{/if}
@@ -1958,6 +1924,68 @@
 
     :global(.ios .bc-settings .bc-settings--note) {
       margin: 6px 32px 0;
+    }
+
+    /* ios-reglages-avance: « CONFIDENTIALITÉ » as the other groups' titles, its footer, then « Réinitialiser… » 34 pt below. */
+    :global(.ios .bc-settings .bc-settings--group-heading) {
+      margin: 0;
+      padding: 22px 32px 6px;
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 400;
+      text-transform: uppercase;
+      color: var(--bc-ios-secondary-label);
+    }
+
+    :global(.ios .bc-settings .bc-settings--after-note) {
+      margin-top: 34px;
+    }
+
+    /* iPad: the heading on the centred column's footers. */
+    @media (min-width: 768px) {
+      :global(.ios .bc-settings .page-content .bc-settings--group-heading) {
+        padding-inline: max(32px, calc((100% - 600px) / 2 + 32px));
+      }
+    }
+
+    :global(.ios .bc-settings .bc-settings--destructive) {
+      justify-content: center;
+      font-size: 17px;
+      line-height: 22px;
+      color: var(--bc-ios-destructive);
+    }
+
+    /* ios-reglages-avance: the flat bar (#F9F9F7 and its line), « ‹ Réglages » as plain blue text with no glass capsule,
+       the title centred in 17 pt semibold. */
+    :global(html.ios .navbar.bc-settings-flat-bar) {
+      --f7-navbar-link-color: var(--bc-secondary);
+    }
+
+    :global(html.ios .navbar.bc-settings-flat-bar .navbar-bg) {
+      background: var(--bc-ios-bar);
+      border-bottom: 0.5px solid var(--bc-separator);
+    }
+
+    :global(html.ios .navbar.bc-settings-flat-bar .navbar-bg::before),
+    :global(html.ios .navbar.bc-settings-flat-bar .navbar-bg::after) {
+      display: none;
+    }
+
+    :global(html.ios .navbar.bc-settings-flat-bar .left) {
+      background: none;
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    :global(html.ios .navbar.bc-settings-flat-bar .left .link) {
+      padding-left: 0;
+      color: var(--bc-secondary);
+    }
+
+    :global(html.ios .navbar.bc-settings-flat-bar .title) {
+      font-size: 17px;
+      font-weight: 600;
     }
 
     :global(.ios .bc-settings .bc-settings--value) {
@@ -2392,6 +2420,41 @@
     }
 
     /* An overline on the page background, above a card (task 2026-11-12-51). */
+    /* A group's heading inside a section page (reglages-avance-android: « Confidentialité », « Réglages de cet appareil »). */
+    .bc-settings--group-heading {
+      margin: 0 20px 8px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--bc-secondary);
+    }
+
+    .bc-settings--group-heading-next {
+      margin-top: 24px;
+    }
+
+    /* The error reports' row: 12 px above and below, 16 px between the texts and the switch, a 14 px helper (reglages-avance-android). */
+    :global(.md) .bc-settings--privacy {
+      .bc-settings--row {
+        padding: 12px 16px;
+        gap: 16px;
+      }
+
+      .bc-settings--texts {
+        gap: 2px;
+      }
+
+      .bc-settings--label {
+        font-size: 16px;
+        line-height: 24px;
+      }
+
+      .bc-settings--supporting {
+        font-size: 14px;
+        line-height: 20px;
+      }
+    }
+
     .bc-settings--overline {
       margin: 16px 32px 8px;
       font-size: 14px;
@@ -2478,6 +2541,11 @@
 
       .bc-settings--note {
         margin-inline: 0;
+      }
+
+      .bc-settings--group-heading {
+        margin-inline: 0;
+        padding-inline: max(20px, calc((100% - 600px) / 2 + 20px));
       }
     }
 
@@ -2906,10 +2974,6 @@
       line-height: 18px;
       color: var(--bc-text-2);
     }
-    .bc-desktop-settings--path {
-      overflow-wrap: anywhere;
-      user-select: text;
-    }
     .bc-desktop-settings--control {
       flex: none;
       display: flex;
@@ -3037,10 +3101,6 @@
         outline: 2px solid var(--bc-text);
         outline-offset: 2px;
       }
-    }
-    .bc-desktop-settings--button-soft {
-      height: 40px;
-      border-color: var(--bc-language-divider);
     }
     .bc-desktop-settings--button-strong {
       font-size: 14px;

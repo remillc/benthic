@@ -1,21 +1,23 @@
 <script>
   // @ts-check
-  // « Votre carnet est prêt » (task 2026-11-15-173; docs/mockups/bureau-nouveau-carnet-vide.dc.html): what an empty
-  // logbook of a window shows in the Carnet, after « Nouveau carnet »: where the logbook is kept and the three
-  // ways to add dives with their shortcuts. The page decides when to show it (an empty logbook that is not
-  // the one of this computer) and what each way does.
+  // « Votre carnet est prêt » (task 2026-11-15-173; docs/mockups/bureau-nouveau-carnet-vide.dc.html): what the empty
+  // logbook shows in the Carnet (after « Nouveau carnet », or before the first dive): where the logbook is kept and the
+  // three ways to add dives with their shortcuts. The page decides when to show it and what each way does.
   import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';
   import { desktopMac } from '../lib/layout.svelte.js';
-  import { windowLogbook } from '../lib/desktop-logbooks.svelte.js';
-  import { displayName, keptIn } from '../lib/desktop-logbooks.js';
+  import { doc } from '../lib/document-state.svelte.js';
+  import { logbook } from '../lib/logbook.svelte.js';
+  import { getLogbookName } from '../lib/settings.svelte.js';
 
   /** @type {{ ondownload: () => void, onimport: () => void, onmanual: () => void }} */
   let { ondownload, onimport, onmanual } = $props();
 
-  const entry = $derived(windowLogbook());
-  const kept = $derived(entry ? keptIn(entry, t) : null);
+  /** One logbook (12 December 2026): on this computer, or the Benthic+ account's. A document (Benthic Bureau) says when it is not saved yet (task 2026-12-14-599). */
+  const kept = $derived(logbook.benthicPlus ? 'whereAccount' : !doc.on ? 'whereDevice' : doc.saved ? 'whereSaved' : 'whereUnsaved');
   const mod = desktopMac ? '⌘' : 'Ctrl+';
+  /** « Fichier › Enregistrer (Ctrl+S) », as the menu bar writes them. */
+  const save = $derived({ menu: t(desktopMac ? 'desktop.macMenu.file' : 'desktop.menuBar.file'), shortcut: desktopMac ? '⌘S' : `${t('desktop.menuBar.ctrl')}+S` });
   const ways = [
     // « Télécharger mes plongées » with the dive computer icon, as the empty logbook (task 2026-11-15-220).
     { key: 'download', icon: 'diveComputer', shortcut: `${mod}D`, run: ondownload },
@@ -26,9 +28,7 @@
 
 <section class="bc-logbook-ready" aria-labelledby="bc-logbook-ready-title">
   <h2 id="bc-logbook-ready-title" class="bc-logbook-ready--title">{t('desktopLogbooks.ready.title')}</h2>
-  {#if entry && kept}
-    <p class="bc-logbook-ready--where">{t(`desktopLogbooks.ready.${kept.key}`, { name: displayName(entry, t), where: kept.where })}</p>
-  {/if}
+  <p class="bc-logbook-ready--where">{t(`desktopLogbooks.ready.${kept}`, { name: getLogbookName() || t('desktopLogbooks.mainName'), ...save })}</p>
   <ul class="bc-logbook-ready--list">
     {#each ways as way (way.key)}
       <li>
@@ -43,7 +43,6 @@
       </li>
     {/each}
   </ul>
-  <p class="bc-logbook-ready--drop">{t('desktopLogbooks.ready.drop')}</p>
 </section>
 
 <style>
@@ -64,8 +63,7 @@
       line-height: 32px;
       font-weight: 500;
     }
-    .bc-logbook-ready--where,
-    .bc-logbook-ready--drop {
+    .bc-logbook-ready--where {
       margin: 0;
       font-size: 15px;
       line-height: 20px;

@@ -56,6 +56,22 @@ test('a staged file becomes the object of its hash, once', async () => {
   assert.equal((await media.call('stat', { hash: sha('x') })).exists, false);
 });
 
+test('an object is read in pieces, by its hash only', async () => {
+  const { media } = setup();
+  const bytes = randomBytes(5 * 1024 * 1024);
+  const { hash } = await media.call('putBytes', { base64: bytes.toString('base64') });
+  const parts = [];
+  for (let offset = 0; ; offset += parts.at(-1).length) {
+    const { data } = await media.call('readChunk', { hash, offset });
+    if (!data) break;
+    parts.push(Buffer.from(data, 'base64'));
+  }
+  assert.equal(parts.length, 2);
+  assert.ok(Buffer.concat(parts).equals(bytes));
+  await assert.rejects(media.call('readChunk', { hash: sha('x') }), /NOT_FOUND/);
+  await assert.rejects(media.call('readChunk', { hash: '../carnet' }), /BAD_REQUEST/);
+});
+
 test('only a staged file, a valid hash and a local or https address are accepted', async () => {
   const { media, root } = setup();
   const outside = path.join(root, 'secret.txt');

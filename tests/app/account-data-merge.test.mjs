@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mergeAccountFile, mergeEncryptedAccountFile } from '../../app/src/lib/account-data-merge.js';
 import { createSecretBox, toBase64 } from '../../app/src/lib/secret-box.js';
+import { fixedKeeper } from './key-keeper.mjs';
 
 test('merges independent fields and preserves unknown data', () => {
   const base = { name: 'A', tags: ['old'], future: { retained: true }, updatedAt: '2026-01-01T00:00:00Z' };
@@ -52,7 +53,7 @@ test('preserves unknown JSON keys that have special meaning to JavaScript object
 
 function boxFor(byte) {
   const key = toBase64(new Uint8Array(32).fill(byte));
-  return createSecretBox({ read: async () => key, write: async () => { throw new Error('unexpected key write'); } });
+  return createSecretBox(fixedKeeper(key));
 }
 
 test('merges the encrypted profile fields without encrypting its ordinary fields', async () => {

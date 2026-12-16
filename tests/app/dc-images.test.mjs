@@ -2,7 +2,7 @@
 // without a picture gives nothing. The server is not configured under node, so nothing is fetched.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getCatalog, computerImage, useStorage, sizeFor } from '../../app/src/lib/dc-images.js';
+import { getCatalog, computerImage, useStorage, sizeFor, validEntries, entryImage } from '../../app/src/lib/dc-images.js';
 
 const catalog = [
   { vendor: 'Shearwater', product: 'Perdix AI', slug: 'shearwater-perdix-ai', hasImage: true },
@@ -62,4 +62,29 @@ test('saving a piece photo writes to the inventory only, never to the dive compu
   // The catalog photo of the model is untouched.
   assert.equal(await computerImage('Shearwater Perdix AI', 128), 'kept://128/shearwater-perdix-ai.webp');
   assert.deepEqual(sharedWrites, []);
+});
+
+// Security assessment F8: the slug comes from the server and names a file under dc-images/.
+test('a catalog entry whose slug could leave the folder is skipped', async () => {
+  const hostile = [
+    ...catalog,
+    { vendor: 'X', product: 'Up', slug: '../../files/carnet', hasImage: true },
+    { vendor: 'X', product: 'Slash', slug: 'a/b', hasImage: true },
+    { vendor: 'X', product: 'Upper', slug: 'Shearwater', hasImage: true },
+    { vendor: 'X', product: 'Long', slug: 'a'.repeat(65), hasImage: true },
+    { vendor: 'X', product: 'Empty', slug: '', hasImage: true },
+    { vendor: 'X', product: 'None', hasImage: true },
+    { vendor: 'X', product: 'Number', slug: 42, hasImage: true },
+  ];
+  assert.deepEqual(validEntries(hostile).map((e) => e.slug), ['shearwater-perdix-ai', 'shearwater-nerd']);
+  assert.equal(validEntries({ slug: 'x' }).length, 0);
+  assert.equal(validEntries([{ slug: 'a'.repeat(64) }]).length, 1);
+
+  const names = [];
+  const storage = kept();
+  await storage.putText('catalog.json', JSON.stringify(hostile));
+  useStorage({ ...storage, imageUrl: async (n) => (names.push(n), storage.imageUrl(n)), putImage: async (n, x) => (names.push(n), storage.putImage(n, x)) });
+  assert.equal((await getCatalog()).length, 2);
+  assert.deepEqual(await entryImage(hostile[2], 128), { src: null, cached: false });
+  assert.ok(names.every((n) => !n.includes('..') && n.split('/').length === 2), names.join(', '));
 });

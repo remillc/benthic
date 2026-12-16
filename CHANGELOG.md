@@ -6,6 +6,466 @@ All notable changes to Benthic are listed here, newest first. The format follows
 each release; the app's own "What's new" list (About) describes the current version
 in fewer words.
 
+## [Unreleased]
+
+## [0.12.0] - 2026-12-15
+
+### Added
+
+- Phones and tablets, signing in to Benthic+ (task 603): with no logbook on the account, « Conserver votre carnet ? »
+  asks before the device's logbook is sent; with a logbook on both, « Quel carnet gardez-vous ? » no longer saves a copy
+  in Téléchargements or Fichiers, and « Exporter ce carnet » under each logbook saves a copy where the diver chooses.
+- Benthic Bureau on the desktop: the logbook is a document the diver saves with « Enregistrer » (Ctrl+S, ⌘S), in a
+  `.benthic` file, a git repository or on a WebDAV server. « Ouvrir… », « Ouvrir un carnet récent » and « Enregistrer
+  sous… »; a dot before the name when there are unsaved changes, and a question before they are left; after a forced stop,
+  the next start offers to recover them; a warning when the logbook changed elsewhere; progress and « Annuler » for a long
+  save. The logbook a buyer already has opens as an unsaved document; nothing is moved or deleted (task 596).
+- Benthic Bureau, after a subscription to Benthic+: « Conserver « Mon carnet » ? ». « Conserver » sends the logbook, with its
+  unsaved changes, to the account; « Ne pas conserver » opens the account's logbook or a new one. The file, git repository or
+  WebDAV file is neither changed nor deleted, and a transfer that stops starts again (task 598).
+- Benthic Bureau: « Sauvegarde et restauration » shows the versions of a logbook kept in a git repository (task 596).
+- Windows and Linux: the menus Fichier, Édition, Affichage, Plongée and Aide, with their keyboard shortcuts (tasks 597
+  and 601).
+- Android: with an « Android System WebView » older than version 111, which cannot run the app, a page says so and opens
+  Google Play on it (on Google Chrome for Android 7 to 9), instead of the app failing at start.
+- Site: « Quoi de neuf ? », in the menu of every page, with a page of release notes for Benthic, Benthic+ and Benthic
+  Bureau, in English, French, German and Spanish (task 600).
+- Site: Google Analytics, only after « Accepter » in a banner; « Témoins » in the footer changes the choice, and
+  `?no-analytics` in an address turns the measurement off for the tab. The privacy policy has a section about it. The app
+  measures nothing (task 602). The steps of a purchase of Benthic Bureau and the clicks on its installers are measured too.
+
+### Changed
+
+- Phones and tablets: after « Se déconnecter » of Benthic+ (without « Effacer aussi la copie de cet appareil »), and after
+  deleting the account, the logbook stays open on the device without an account; nothing is sent.
+- Tablet in landscape: the Carnet's list of dives is about 30 % wider (468 dp on Android, 442 pt on iPad); the iPad's two
+  Équipement columns start at 900 pt.
+- « Cet appareil contient déjà des données »: « Garder seulement les données de mon compte » is no longer red, and has the
+  look of the other choice (task 605). The Benthic file card shows the logo alone; divelogs.de's « Importer » stays greyed
+  while its fields are empty (task 604).
+- Terms of sale of Benthic Bureau (15 December 2026): the logbook is saved where the buyer chooses (the computer, a git
+  repository or a WebDAV server). Privacy policy: without Benthic+, the logbook stays on the device or where the diver
+  saves it; the server keeps the app's language, for the emails it sends unasked. Comparison table: « Équipement et
+  plongeur » and « Compagnons » start on a grey row, as the mock-ups draw them (task 599).
+- Benthic Bureau: the app says the logbook is saved where the diver wants (computer, git repository, WebDAV server); the first choices
+  are « Nouveau carnet » and « Ouvrir un carnet », and a new logbook says it is not saved yet. WebDAV: « Où trouver cette
+  adresse ? » opens the help page of the site (task 599).
+- Desktop, edit a trip: « Pays » is typed and completed (a text that names no country cannot be saved); « Région » is completed
+  from the regions of the trips, then of the logbook's sites.
+- Edit a trip: the helper « Aussi dans le carnet Subsurface. » is gone (phones, tablets, desktop).
+- Windows and Linux: one 36 px title bar holds the logo, the menus, the logbook's name and the window's buttons.
+  « Réglages » leaves the rail for « Fichier », « À propos de Benthic » is in « Aide », and the « Mon carnet ▾ » selector is
+  now a plain heading (tasks 597 and 601).
+- « À propos », « Nouveautés »: the changes are grouped by subject, each with a label « Nouveau », « Amélioré » or « Corrigé », and
+  each app shows the changes of its platform. The app and the site read the same list (task 600).
+- Site, download page: one button for the visitor's system, the other systems as links, the picture of the app, and the
+  three steps after the installation (task 600).
+- Site: Benthic Bureau saves the logbook where the diver wants (a file, a git repository or a WebDAV server), on the home
+  page, the Benthic Bureau page, its purchase page, Help and the comparison, which has a new row for it. The Benthic Bureau
+  page answers « Où puis-je enregistrer mon carnet ? », and Help says where Nextcloud, ownCloud, kDrive, Koofr, pCloud and
+  Synology show their WebDAV address (task 599).
+- macOS desktop: the main window has no title bar any more. The system's three buttons lie over the
+  top left of the app, whose content starts at the top of the window; the strip at the top moves the
+  window. « Aide » holds « À propos de Benthic » only, without the search field macOS adds, and the items of « Fenêtre » follow the app's language
+  (task 594).
+- macOS: the app is named « Benthic », no longer « Benthic Log », in the menu bar, the Dock and the Finder
+  (task 595).
+- Desktop: the messages at the bottom of the window are centred (to-do 376).
+- Windows: uninstalling Benthic signs this device out first (to-do 369). The uninstaller starts the installed program once,
+  with no window, to end the Benthic server session of this device (the same call as « Se déconnecter », which also drops its
+  push tokens) and to delete the stored credentials (server session, git access, Subsurface cloud account), whether or not the
+  data are deleted; the logbook and the data key stay when the data are kept. Offline, or with a server that does not answer,
+  the credentials are still deleted and the uninstall waits 8 seconds at most. An update never signs out. The Microsoft
+  Store, macOS and Linux packages have no uninstall step: their session stays listed until it is ended or expires.
+
+### Fixed
+
+- « Quel carnet gardez-vous ? »: « Annuler la connexion » really signs out, and the device's logbook stays as it was; the
+  server session is ended too.
+- « Gérer le compte »: after « Se déconnecter » the page closes and the Carnet shows.
+- Android phone: the bottom bar (Carnet, Sites, Statistiques, Outils) shows as soon as the logbook opens after the first
+  launch.
+- « Se déconnecter »: with « Effacer aussi la copie de cet appareil » checked, the text says the copy is erased.
+- Site: the picture of Benthic Bureau no longer shows the logbook menu « Mon carnet ▾ » removed with task 597, nor the
+  « Feedback » tab, in English, French, German and Spanish. The German footer stays on one row at 1440 px, with
+  « Témoins » (« Cookies ») aligned with the other links.
+- Small tablet in landscape (under 700 px high): « Pour commencer » fits without scrolling, and the help link no longer
+  lies over the column above a navigation bar (to-do #32).
+- Desktop, profile, « Voyages » beside the trip: choosing a trip low in a long list no longer sends the list back to its top.
+- Terms of the free version, in the app and on the site: the logbook is kept on the device; they no longer name the cloud or
+  a git repository.
+- « Doublons possibles »: the pair being merged leaves the list as soon as the merge is confirmed. On a
+  large logbook the merge takes several seconds, and a second one could start on a site already gone.
+
+## [0.11.0] - 2026-12-13
+
+### Added
+
+- The UDDF export of the whole logbook also holds the equipment and the diver's profile
+  (certifications, insurance, medical certificates), and each dive lists the gear it used
+  (to-do 175).
+- The « Fichier Benthic » export shows its progress while the file is built, with « Annuler »,
+  which deletes the partial file (to-do 323).
+- Every password field has a button that shows or hides the password (to-do 356).
+- Versions of a dive: each version names the site the dive had at that version, and the history is
+  read with a progress bar (task 593).
+- Desktop, wide windows: « Voyages » shows the list and, on the right, the chosen trip or its form
+  (task 592).
+- Desktop: the « Sauvegarde et restauration » dialog moves by its header.
+- Windows uninstaller: offers to delete all the user data (logbook, accounts, settings). « No » is
+  the default, and an update never asks.
+
+### Changed
+
+- Desktop: one logbook in one window. The diver changes logbook by importing one that replaces the
+  current one. « Fermer le carnet » shows a closed-logbook screen, and « Nouveau carnet… » offers
+  to export first. After the update, the former logbook file is offered for import once, unless it
+  is empty, and is never changed (tasks 589 and 591).
+- Desktop: the account sheet says « Se déconnecter » instead of « Changer de dépôt »; « Aucun
+  forfait actif » has the account menu; « Votre forfait » says when Benthic Bureau was bought in the
+  App Store (tasks 587 and 588).
+- Desktop: the sign-in opened over a logbook follows its mock-up, and « Revenir à l'accueil »
+  returns to the logbook.
+- Dive site dialog: the world map's sites read like the logbook's (country and dives), with one
+  scrollbar per column.
+- The « Feedback » tab shows the press, slides out to the right when tapped, and comes back when the
+  dialog closes.
+- iPhone: « Annuler » is on the left in « Site de la plongée » and « Décaler l'heure »; the field
+  names of the divelogs.de form are one-line placeholders.
+- Android tablet: « À propos » keeps its margins when opened from the first launch, lines its
+  buttons up with the columns and fits without scrolling in landscape.
+- Mac: one universal package, signed and notarised.
+
+### Removed
+
+- Desktop: « Ouvrir un carnet… », « Carnets récents », « Ouvrir au démarrage », the logbooks kept in
+  a file or a personal cloud, opening a .ssrf file as a logbook, and importing a file dropped on
+  the window.
+
+### Fixed
+
+- Versions of a dive: the page asks the server for its latest state, and waits for a running sync,
+  before reading the history, so a change made on another device is listed.
+- iOS: the stream that announces the changes of the other devices stays open between two pings of
+  the server; it was cut after 15 seconds without data.
+- iOS: the app starts on iPhone and iPad with the modules loaded one after the other; since the
+  split of the start files, after 0.10.0, it could stay on a blank screen.
+- When the Benthic server refuses a device's access, the app asks to sign in again and leaves the
+  logbook and its unsent changes as they are.
+- Windows: « Garder seulement les données de mon compte » no longer fails on read-only files, nor
+  after an interrupted try or when another program holds the folder.
+- Profile: the date of birth is saved even when the server does not respond, and choosing a month or
+  a year in the calendar moves the date.
+- divelogs.de import: a connection cut short is reported as a network error, no longer as an
+  unreadable logbook; a refused sign-in no longer sends an error report.
+- Desktop: the logbook menu is drawn above the column headers.
+- iPad: the « Entretien » title of a service reminder sits at the top of its own pane.
+
+## [0.10.0] - 2026-12-12
+
+### Added
+
+- A new logbook starts with ten common cylinder types from Subsurface's default table (AL40,
+  AL80, LP85, HP100, HP119, 3L 232 bar, 10L 232 bar, 12L 232 bar, 15L 232 bar, D12 232 bar),
+  with their volumes and working pressures. They are added when the logbook is created (empty,
+  from an import, or a new Benthic+ logbook), never to an existing logbook; a name already in the
+  list is not added twice. They can be renamed or deleted like any added type, and a deleted one
+  does not come back (task 582).
+- Every « Feedback » report carries the app's technical log (the last 40 log lines and the last
+  60 navigation steps, each cut to 300 characters, personal data removed), shown to the team in
+  the console. The privacy policy (English and French) says so.
+- On Android, every pressable element shows the Material 3 pressed state: menu options, tabs,
+  account sheet and settings rows, filter rows, Tools cards, statistics cards, the « Centrer sur
+  ma position » map button; the navigation bar and rail show a pressed layer on their pill.
+
+### Changed
+
+- The « Feedback » description is optional: a report can be sent with only a screen capture or
+  the log.
+- divelogs.de import form: the field names sit inside the empty fields, with the mock-up's 12 dp
+  between the title and the first field; a « Lecture des sites et de l'équipement » step is shown
+  while the downloaded dives are read.
+- Dives marked invalid (for example by Subsurface on a computer) are shown and counted like any
+  other dive, statistics included. The « Plongée invalide » switch and the « Afficher les
+  plongées invalides » setting are removed. The mark itself is kept in the logbook, so Subsurface
+  reads it as before (to-do 27).
+
+### Fixed
+
+- « Télécharger depuis divelogs.de » on the empty logbook no longer fails at the end with an
+  error: it opens the divelogs.de form and adds the dives to the open logbook, with Undo.
+- « Le serveur ne répond pas » is shown only when the server gave no answer; an answer the app
+  cannot use, or a local error, now says « Erreur de l'app ». An account with no logbook on the
+  server signs in, on the phone and on the desktop.
+- When divelogs.de sends an answer that cannot be read, the app's log keeps its HTTP status, its
+  size and its first 300 characters, so a report shows what went wrong.
+
+## [0.9.2] - 2026-12-12
+
+### Changed
+
+- The report tab on the right edge is now a vertical « Feedback » label, read from bottom to top,
+  with no icon (34 px wide, rust fill, white semi-bold text). Its label is « Feedback » in every
+  language; the dialog it opens keeps its title « Signaler ». Its place and the rules that hide it
+  (keyboard, sheets, dialogs, menus, screen capture) are unchanged.
+- The privacy policy (English and French) and the release notes name the tab « Feedback ».
+
+## [0.9.1] - 2026-12-11
+
+### Changed
+
+- The « Signaler » (Report) tab is shown in every version of the app, free version and local mode
+  included, signed in or not; it no longer needs Benthic+ or the beta tester status. Without an
+  account, a report is sent anonymously and carries no account. A report written while signed in
+  goes with that account only if it is still signed in when the report is sent; otherwise it goes
+  anonymously. An offline report waits on the device as before.
+- When a report cannot be sent, the dialog says « Réessayez plus tard. Votre texte est gardé. »
+  instead of naming the server.
+- The privacy policy (English and French) describes the Report tab with or without an account, and
+  how the IP address limits abuse (counted in memory only, forgotten after 24 hours, never stored
+  with the report).
+- « Benthic+, tout ce qui est inclus »: the equipment line ends after the regulators (« Vos
+  bouteilles, ordinateurs et détendeurs à vous. »), in every language.
+
+## [0.9.0] - 2026-12-11
+
+Everything since 0.8.0 (11 December 2026).
+
+### Added
+
+- **Beta testers' feedback:** an account holding Benthic+ and tagged « Bêta-testeur » sees a small
+  « Signaler » tab on the right edge of every page (hidden under keyboards, sheets and dialogs).
+  It opens a dialog: type (Bogue, Interface, Suggestion, Idée), a required description, an
+  optional screenshot of the screen of origin taken without the tab, and the list of what goes
+  with it (app version, device or system, language, screen; no logbook data). Full-screen dialog
+  on Android phones, Material 3 dialog on Android tablets and the desktop, form sheet on iPad,
+  full-height sheet on iPhone. Sent to the server's `POST /v1/feedback`; offline, it waits in a
+  queue and leaves once when the network is back; a server failure shows « Envoi impossible »
+  with « Réessayer » and keeps the text (task 579). New plugin method `captureScreen` (PixelCopy
+  on Android, the web view's snapshot on iOS, `capturePage` on the desktop).
+
+### Changed
+
+- **iOS build:** on GitHub's macos-26 runner with the newest Xcode 26 or later (a warning says so
+  until Xcode 27 is there).
+- **TestFlight:** each new build is sent to the external testers automatically; an older build
+  still waiting for Beta App Review is expired first.
+
+### Fixed
+
+- **Microsoft Store:** the package carries Benthic's tiles instead of Electron's defaults
+  (certification rule 10.1.1.11).
+
+## [0.8.0] - 2026-12-11
+
+Everything since 0.7.0 (9 December 2026).
+
+### Added
+
+- **Benthic Bureau, dive detail:** the header above the tabs is the Android tablet's: the site's
+  map behind it, « N° {n} {weekday} {date} », the site name, its country, the rating, the three
+  figures (deepest, time under water, coldest water), the profile in its card with its hint, axes,
+  entry and exit times and chips, then the conditions grid (Air, Eau, Pression atm., Mode, CNS,
+  OTU). The actions (Planifier, Faire signer, Partager, Exporter, Supprimer) are round buttons
+  over the map. The chart shrinks with the pane and never overflows (task 571).
+- **Opening a .benthic file** from the system on every device: a double click, « Open with » or a
+  drop on the window on the desktop (a drop zone shows while dragging); « Open with » or a share
+  to Benthic on Android and iOS. The same dialog, « Importer un fichier Benthic », opens for a
+  .benthic file imported from inside the app. It lists what the file holds and offers « Ajouter »
+  (only what the logbook lacks: dives, sites, equipment, kits, maintenance, certifications,
+  documents; the profile does not change) or « Remplacer » (the whole logbook, photos included;
+  a group the file does not hold is emptied), with « Exporter d’abord » to save the open logbook
+  first. « Remplacer » is greyed for a Benthic+, Subsurface cloud or git logbook. Without Benthic+
+  only dives and sites are imported, and a note says so. A single shared dive asks « Ajouter
+  cette plongée ? ». A damaged file shows why it cannot be opened and changes nothing. The full
+  export now carries each dive's photo list (task 572).
+- **Benthic Bureau, sample logbook:** the banner links to the site's plan comparison
+  (« Comparer les offres »).
+
+### Changed
+
+- **Benthic+ sign-in:** the device's logbook is sent with no choice screen; with no dive on the
+  device an empty logbook is created. When the device and the account each have a different
+  logbook, « Quel carnet gardez-vous ? » asks which to keep: keeping the account's first saves the
+  device's logbook to a visible .benthic file (Téléchargements on Android and the desktop, Files ›
+  Benthic on iOS); keeping the device's replaces the account's logbook, whose former version stays
+  in Sauvegarde et restauration. Nothing is erased on a failure (task 567).
+- **« Cet appareil contient déjà des données »** (formerly « Données d’un autre compte »): a
+  bottom sheet on phones, a form sheet on iPad, a Material dialog on tablets and the desktop; each
+  account named once, long addresses shortened in the middle; « Ajouter les données de cet
+  appareil à mon compte » and « Garder seulement les données de mon compte » (task 569).
+- **« S’abonner »** of the free account sheet opens the store purchase directly, after the sign-in
+  if needed. While subscriptions are closed (the beta tests), it shows « Option non disponible
+  pendant les tests bêta. »
+- **Import:** a big UDDF file is read in pieces of whole dives (Subsurface's UDDF transform takes a
+  time that grows with the square of the file's size): 206 dives in about 6 s instead of over
+  10 minutes, with the same logbook as a reading in one piece. The import's progress bar follows
+  the pieces read. « Importer un carnet… » accepts every import format on every platform, as do
+  the desktop's « Envoyer un carnet » (except .benthic) and the other import pickers. « Formats
+  acceptés » has a « Benthic » line (.benthic) and a « Subsurface » line (.ssrf, .xml): 20 formats.
+- **Subsurface core updated** (pin 258beb446 → a156ece90, 8 December 2026; its libdivecomputer
+  617ffd77e → 66c395283). Dive computer downloads: each cylinder gets the gas mix the computer
+  links to its tank; a stage cylinder logged with a closed valve starts at its full pressure;
+  the Suunto remaining bottom time is read in minutes; a reported no-decompression limit clears
+  the previous stop time; the Cressi Raffaello is in the list; fixes for the Suunto EON Steel
+  (tank count, imperial tanks), Shearwater (T3 and T4 transmitter battery, logs behind a deleted
+  dive), Aqualung i330R, i770R, Apeks DSX, Mares, OSTC, Halcyon Symbios, Pelagic and Oceanic
+  Geo Air (gas mix). Subsurface cloud: a server that fails the connection check is not tried
+  again in the same check, and the other servers are tried in a fixed order; a log counts as
+  Subsurface cloud by its server name only, never by text in its address.
+- **Website, search engines and sharing:** titles and descriptions per page and language,
+  canonical links, absolute hreflang with x-default, a sitemap, Open Graph and Twitter
+  cards with a picture per language, structured data (the apps, Help's questions,
+  breadcrumbs), a year of cache for the fingerprinted files, and the hero picture loaded
+  first. The store badges lead to the published apps (App Store and Google Play), and
+  Safari offers the iPhone app on the pages about it. New copy for the home, compatibility and
+  comparison pages; an anonymised sample UDDF logbook at /carnet-exemple.uddf.
+
+### Fixed
+
+- Benthic Bureau no longer shows the last logbook for a moment before « Pour commencer »: the
+  window stays plain until the account's right is read.
+- « Réessayer » after « Serveur injoignable » restarts the connection or the sending.
+- A server that answers with an error is no longer reported as unreachable.
+- Creating the logbook works on a server repository that only holds the Benthic branch; a stale
+  local copy is moved aside when the server repository is empty; a re-created account with the
+  same address can send its logbook again.
+- An access granted in the console shows as granted access, not as a Google Play subscription.
+- Importing a file whose dives are all in the logbook says « Aucune nouvelle plongée » instead of
+  « Import impossible »; « Importer un carnet » has no question under its title and no « Carnet
+  de la version précédente » rows; importing a logbook from the logbook menu confirms when done
+  and lands on the logbook; a name ending in a browser-added extension (« .uddf.xml ») is cleaned.
+- iPhone: a lone field's label sits above the field; the terms screens fit the width with their
+  buttons after the text; the logbook name uses the title row up to the buttons; action sheets
+  show every choice on one line (smaller text when needed); no « + » mark on the account avatar.
+- Android: the wavy progress bar while sending the logbook to the Benthic server.
+- Tablets: wider account dialog; Benthic+ terms in one scroll area with the button under the text;
+  the Benthic+ offer keeps a margin above the system bar.
+- The .benthic file card shows the logo alone and « 312 plongées et 48 sites ».
+
+## [0.7.0] - 2026-12-09
+
+Everything since 0.6.1 (8 December 2026). The sharing below was merged after the 0.6.1 tag:
+it ships in this version.
+
+### Added
+
+- **Sharing:** a dive as a .benthic, UDDF, .ssrf or CSV file; a site as a PDF sheet, a QR code
+  (« Pour un compagnon à proximité qui a Benthic ») or a UDDF, GPX, KML, CSV or GeoJSON file; a
+  one-dive .benthic file received is added to the open logbook with its photos. The share sheets
+  follow their mock-ups on tablets and the desktop.
+- **Benthic Bureau updates:** the version downloaded from the website updates itself, with an
+  « Mise à jour prête » notice; About shows the update state.
+- **Free version terms:** shown at first launch and before importing a logbook, with
+  « Refuser »; they hold the choice to send error reports or not.
+
+### Changed
+
+- **Benthic Bureau:** About and « Découvrir Benthic+ » redrawn after their mock-ups (official
+  logo, an « x » in the title row, the Benthic+ pill above the price); the logbook in rounded
+  blocks for trips and runs of dives, with year headings that stay at the top and the month in
+  the blue band while scrolling; the keyboard moves through trips.
+- Android tablets in landscape: About shows its links in two columns.
+- The Benthic+ price is the app's own text (« 14,99 $ US », "$14.99 US"), never the store's
+  price.
+- The QR share dialog fits on the screen and its codes turn faster.
+- German: « Offenes System » for open circuit; task names keep their capital.
+- French: an overdue maintenance reads « Prévue le ».
+
+### Fixed
+
+- The dive profile ends at the exit, with no empty band after it.
+- On Android tablets, the Settings back arrow returns to the screen they were opened from,
+  never to an empty right pane.
+- Every dive opens on Informations, on tablets and on the desktop.
+- The sample logbook opens over an empty device logbook.
+- Benthic Bureau on Windows: the UDDF export works.
+
+## [0.6.1] - 2026-12-08
+
+Everything since 0.6.0 (6 December 2026).
+
+### Added
+
+- **German and Spanish:** the app follows the device language, or the language chosen in
+  Settings.
+- **Benthic+ offer:** an updated list of features, with trips, equipment kits, undergarments,
+  encrypted information and buddy signatures; the offer and the full list redrawn on tablets
+  and iPad.
+- **Account:** choose which data to keep when another account signs in on a device that already
+  synced; a new recovery key when the old one is lost; « Exporter mes données »; a device's
+  equipment joins the account's on its own, with an « Équipement combiné » summary; the first
+  logbook download shows the percentage received, then the copy to the device.
+- **Trips:** names on the map when zoomed in; editing in two columns on tablets and computers.
+- **Logbook:** « Scanner un code QR » in the empty logbook; a confirmation before replacing a
+  logbook that has dives.
+- **Error reports** sent on their own, only with your consent (off at first), chosen on the
+  first screen, in the Benthic+ conditions or in Settings › Advanced.
+
+### Changed
+
+- The account menu on tablets and computers is laid out as on phones.
+- The empty logbook has no drawing; on tablets and iPad, the empty logbook and the empty Sites
+  use a white card.
+- « Importer un carnet… » replaces « Ouvrir un autre carnet » in the logbook menu.
+- First launch: « Abonnement Benthic+ » on « Se connecter » and a « Version gratuite » heading;
+  a clearer line under the e-mail field.
+- A dive's map on phones: the site and the coordinates one under the other.
+- Sharing a dive: orange icons, no « Lien » option.
+
+### Fixed
+
+- **Benthic Bureau on Windows:** « Continuer avec Google » and the personal clouds (Google
+  Drive, OneDrive, Dropbox) work in the installed app; the 0.6.0 installer lacked their
+  sign-in settings.
+- Importing a .benthic file on Android is about four times faster, with progress shown at every
+  step.
+- The logbook name follows the account between devices.
+
+## [0.6.0] - 2026-12-06
+
+Everything since 0.5.0 (4 December 2026).
+
+### Added
+
+- **Trips:** every trip of the logbook in Profile, with a cover photo, a map of its sites,
+  memories, organisation, documents and the local emergency numbers.
+- **Benthic+ in Google Play and the App Store:** subscribe on Android, iPhone and iPad with your
+  store account.
+- **Sign in with Google** (Android, iPhone, iPad, computer) and **with Apple** (Android,
+  computer), with the account of your subscription.
+- **Benthic Bureau:** start screens to sign in and choose between Benthic Bureau and Benthic+,
+  a « Votre forfait » page, a notice when the computer has been offline too long, and dive
+  computer downloads over Bluetooth with pairing codes.
+- **Languages:** a language change applies at once, without a restart.
+- **Account:** one optional name; the same settings on all your devices; the key to your encrypted information explained in My profile and shown at
+  sign-in.
+- **Dive:** weight suggested from the previous dive; an optional suit and any number of
+  undergarments; the dive computer's clock set after each download; duplicate computers merged
+  in Profile › Equipment (Benthic+); « Remettre en service » in the ⋮ menu of a retired piece.
+- **Logbook:** « Tout sélectionner » while selecting.
+- **iPhone and iPad:** the blue header band on iPhone, with the current month kept in view; the
+  site list as a sheet over the map; the iOS back button on every page and forms as iOS lists;
+  dive computer downloads over Bluetooth; reading a gauge from a photo; the planner in Tools on
+  iPad.
+
+### Changed
+
+- Planner: date and time of a new dive on every device, a faster starting-dive list, the
+  decompression model on one row, the time axis under the profile, « Annuler la
+  simplification » in the menu.
+- The download in progress shows the time left and the dive computer's name.
+- Android tablets: one pane at a time on small tablets; a taller planner profile.
+- Segmented buttons look the same on every device; a larger account button on phones.
+- Emergency sheet: Share without a frame, a settings icon and links to the information to
+  change. The site sources line of the world map moved to About.
+
+### Fixed
+
+- ⋮ menus open on every tap; the logbook year reads « 2026 », never « 2 026 ».
+- Every text the interface shows as HTML is escaped, and the app and the desktop windows have a
+  Content-Security-Policy.
+
 ## [0.5.0] - 2026-12-04
 
 Everything since 0.4.0 (29 November 2026).

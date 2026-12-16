@@ -29,12 +29,16 @@
 #include "core/dive.h"
 #include "core/divecomputer.h"
 #include "core/divelog.h"
+#include "core/divesite.h"
+#include "core/taxonomy.h"
 #include "core/file.h"
 #include "core/sample.h"
 
 #include <algorithm>
 #include <cstdio>
 #include <fstream>
+#include <map>
+#include <set>
 #include <regex>
 #include <sstream>
 #include <string>
@@ -72,21 +76,21 @@ static const Sample samples[] = {
 	{ "abitofeverything.ssrf", "ssrf", 18, true, "", 0 },
 	{ "test1.xml", "xml", 1, true, "", 0 },
 	// UDDF, UDCF
-	{ "test42.uddf", "uddf", 1, true, "test-42-uddf-import-reference.xml", 0 },
+	{ "test42.uddf", "uddf", 1, true, "test-42-uddf-import-reference.xml", 4 }, // site: uuid and divesiteid (Benthic's uddf.xslt)
 	{ "test-uddf-ccr-3.2.uddf", "uddf", 1, true, "test-uddf-ccr-reference.xml", 0 },
 	{ "test-uddf-ccr-3.1.uddf", "uddf", 1, true, "test-uddf-ccr-reference.xml", 0 },
 	{ "test-uddf-export-events.uddf", "uddf", 1, true, "test-uddf-export-events-import-reference.xml", 0 },
 	{ "test-uddf-zero-before-positive.uddf", "uddf", 1, true, "test-uddf-zero-before-positive-reference.xml", 0 },
 	// Subsurface's own test expects no dive here: the namespace is not a UDDF one.
 	{ "test-uddf-non-version-namespace.uddf", "uddf", 0, true, "", 0 },
-	{ "test-apd-inspiration.uddf", "apd", 1, true, "test-apd-inspiration-reference.xml", 0 },
+	{ "test-apd-inspiration.uddf", "apd", 1, true, "test-apd-inspiration-reference.xml", 5 }, // site: uuid, divesiteid, the location in the taxonomy
 	{ "TestDiveDivelogsDE.udcf", "udcf", 1, true, "", 0 },
 	// Suunto Dive Manager
 	{ "TestDiveDM3.SDE", "dm3", 1, true, "", 0 },
 	{ "TestDiveDM4.db", "dm4", 1, true, "TestDiveDM4.xml", 0 },
 	{ "TestDiveDM5.db", "dm5", 4, true, "TestDiveDM5.xml", 0 },
 	// divelogs.de, JDiveLog
-	{ "TestDiveDivelogsDE.DLD", "dld", 1, true, "TestDiveDivelogsDE.xml", 0 },
+	{ "TestDiveDivelogsDE.DLD", "dld", 1, true, "TestDiveDivelogsDE.xml", 5 }, // site: name SITE only, LOCATION in the taxonomy, uuid, divesiteid
 	{ "test40.divelogs", "divelogs", 1, true, "", 0 },
 	{ "TestDiveJDiveLog.jlb", "jlb", 1, true, "", 0 },
 	// Databases
@@ -324,6 +328,55 @@ int main(int argc, char **argv)
 		printf("result: %s: reference %s\n%s", what.c_str(), (d ? std::to_string(d) + " lines differ" : std::string("identical")).c_str(),
 		       detail.str().c_str());
 		check(d == 0, what + ": identical to the reference");
+	}
+	// Benthic names a site after its most specific field and puts the place in the taxonomy (xslt/MacDive.xslt, benthic-geo.xsl).
+	// Two files read together each number their sites 1, 2: their sites must not be joined (read_import_file renumbers them),
+	// and the dives of one site in a file share it.
+	{
+		auto dive_xml = [](int id, const char *country, const char *location, const char *name) {
+			return "<dive><identifier>" + std::to_string(id) + "</identifier><date>2020-03-0" + std::to_string(id) +
+			       " 10:00:00</date><duration>3000</duration><maxDepth>20</maxDepth><site><country>" + country + "</country><location>" +
+			       location + "</location><name>" + name + "</name></site></dive>\n";
+		};
+		auto write = [&](const std::string &path, const std::string &body) {
+			std::ofstream(path) << "<?xml version=\"1.0\"?>\n<dives><units>Metric</units>\n" << body << "</dives>\n";
+		};
+		std::string a = folder + "/sites-a.xml", b = folder + "/sites-b.xml";
+		write(a, dive_xml(1, "Egypt", "Red Sea", "Blue Hole") + dive_xml(2, "Egypt", "Red Sea", "Blue Hole"));
+		write(b, dive_xml(3, "Belize", "", "Blue Hole") + dive_xml(4, "Mexique", "Cozumel", "Palancar"));
+		std::string log = folder + "/log-sites[main]";
+		error.clear();
+		if (import_file(dives + "/test1.xml", log, error) <= 0) {
+			check(false, "the logbook to import into (" + error + ")");
+			return 1;
+		}
+		std::vector<const dive *> known;
+		for (const auto &x: divelog.dives)
+			known.push_back(x.get());
+		std::string what = "two MacDive files, sites";
+		if (import_dives_files({ a, b }, "multiple files", result, error)) {
+			check(false, what + ": refused (" + error + ")");
+		} else {
+			std::set<const dive_site *> sites;
+			std::map<std::string, std::string> countries; // site name + country -> region
+			int added = 0;
+			for (const auto &x: divelog.dives) {
+				if (std::find(known.begin(), known.end(), x.get()) != known.end())
+					continue;
+				added++;
+				if (!x->dive_site)
+					continue;
+				sites.insert(x->dive_site);
+				countries[x->dive_site->name + "|" + taxonomy_get_value(x->dive_site->taxonomy, TC_COUNTRY)] =
+					taxonomy_get_value(x->dive_site->taxonomy, TC_ADMIN_L1);
+			}
+			check(added == 4, what + ": 4 dives added (got " + std::to_string(added) + ")");
+			check(sites.size() == 3, what + ": 3 sites (the two Blue Hole of Egypt are one, the one of Belize is another) (got " +
+						 std::to_string(sites.size()) + ")");
+			check(countries["Blue Hole|Egypt"] == "Red Sea", what + ": Blue Hole, Egypt, region Red Sea");
+			check(countries.count("Blue Hole|Belize") == 1, what + ": Blue Hole, Belize");
+			check(countries["Palancar|Mexico"] == "Cozumel", what + ": Palancar, Mexico (from \"Mexique\"), region Cozumel");
+		}
 	}
 	// Nothing readable in any file: a refusal, as for one file.
 	{

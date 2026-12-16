@@ -16,17 +16,22 @@ test('the device copy is shown first, then the pull runs: the flag covers exactl
   assert.match(logbook, /logbook\.sync = 'syncing';\s*logbook\.pulling = true;\s*logbook\.loading = false;[\s\S]*const server = await probe;/);
   // Cleared when the load ends, whatever happened.
   assert.match(logbook, /\} finally \{\s*logbook\.loading = false;\s*logbook\.pulling = false;/);
+  // Each run is counted, so that the line shows one that ended before the screen was drawn again (the desktop at start).
+  assert.match(logbook, /logbook\.pulling = true;\s*logbook\.loading = false;\s*logbook\.pullRuns\+\+;/);
+  assert.match(line, /const runs = logbook\.pullRuns;[\s\S]*phase = 'running';[\s\S]*SYNC_LINE\.minRunMs/);
   // Not set by the syncs that follow an edit.
   assert.equal([...logbook.matchAll(/logbook\.pulling = true/g)].length, 1);
 });
 
-test('the Carnet draws the line on its band (Material look) or under its header (iPhone, iPad), not as a bar in the list', () => {
+test('the Carnet draws the line on its band (phones, iPhone and iPad), not as a bar in the list', () => {
   // Changed with task 2026-11-23-340: PullProgress (a bar lying over the list) is replaced by the line on the profile.
   assert.doesNotMatch(page, /PullProgress/);
   assert.match(page, /<BandBackdrop [^>]*syncLine \/>/);
-  assert.match(page, /<SectionBand [^>]*syncLine=\{theme\.ios\}/);
+  assert.match(page, /\{#if !ipad\(\)\}<BandBackdrop /);
   assert.match(backdrop, /\{#if syncLine\}<SyncProfileLine \/>\{\/if\}/);
-  assert.match(band, /\{#if syncLine\}<SyncProfileLine edge \/>\{\/if\}/);
+  // iPad (task 2026-12-05-516): its band is a SectionBand with a profile of its own; the line runs on it there only.
+  assert.match(page, /<SectionBand [^>]*syncLine=\{ipad\(\)\}/);
+  assert.match(band, /\{#if syncLine && ipad\(\) && !desktop && !bare\}<SyncProfileLine \/>\{\/if\}/);
   // The list shows only while pulling with the list on screen; the line follows that condition.
   assert.match(line, /logbook\.pulling && !logbook\.loading && !logbook\.error/);
 });

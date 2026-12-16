@@ -186,12 +186,10 @@ test('deleteDive takes one id or several; renumberDives needs a start', async ()
   assert.deepEqual(lastCall().args, { ids: [], start: 3, numbers: [] });
 });
 
-test('the loaded dive list can include hidden invalid dives', async () => {
+test('the loaded dive list is asked without options', async () => {
   install({ listLoadedDives: '[]' });
   await plugin.listLoadedDives();
   assert.deepEqual(lastCall().args, {});
-  await plugin.listLoadedDives({ includeInvalid: true });
-  assert.deepEqual(lastCall().args, { includeInvalid: true });
 });
 
 test('site identifiers above 2^31 reach the core as numbers', async () => {
@@ -448,6 +446,14 @@ test('syncProgress and coreRestarted reach the listeners of the plugin', async (
   assert.deepEqual(seen, [['p', 'Transfer from storage (3/8)'], ['r']]);
 });
 
+test('importProgress reaches the listeners of the plugin', async () => {
+  const seen = [];
+  await plugin.bridge;
+  await plugin.addListener('importProgress', (d) => seen.push([d.done, d.total]));
+  bridge.emit('importProgress', { done: 3, total: 8 });
+  assert.deepEqual(seen, [[3, 8]]);
+});
+
 test('what a desktop cannot do: the answers the app copes with', async () => {
   assert.deepEqual(await plugin.networkStatus(), { wifi: true });
   assert.deepEqual(await plugin.contrastLevel(), { level: 0 });
@@ -456,11 +462,25 @@ test('what a desktop cannot do: the answers the app copes with', async () => {
   assert.deepEqual(await plugin.requestReview(), { requested: false });
   await plugin.contentShown();
   await plugin.keepScreenAwake({ on: true });
+  await plugin.statusBarStyle({ light: true });
   assert.equal((await rejection(plugin.startBluetoothScan())).message, 'NO_BLUETOOTH');
   assert.equal((await rejection(plugin.downloadDives({}))).message, 'NO_BLUETOOTH');
   for (const method of ['openStorePage', 'openAppSettings', 'readSharedFile', 'gaugeCamera', 'qrScan', 'healthDives']) {
     assert.equal((await rejection(plugin[method]({}))).code, 'UNAVAILABLE', method);
   }
+});
+
+test('captureScreen asks the main process for the window, 1600 px by default (task 2026-12-11-579)', async () => {
+  const asked = [];
+  bridge.capturePage = async (options) => {
+    asked.push(options);
+    return { image: 'AAAA', width: 1600, height: 1000 };
+  };
+  assert.deepEqual(await plugin.captureScreen(), { image: 'AAAA', width: 1600, height: 1000 });
+  await plugin.captureScreen({ maxSide: 800 });
+  assert.deepEqual(asked, [{ maxSide: 1600 }, { maxSide: 800 }]);
+  delete bridge.capturePage;
+  assert.equal((await rejection(plugin.captureScreen())).code, 'UNAVAILABLE');
 });
 
 test('helpers: paths, file addresses, env files', () => {
@@ -471,14 +491,16 @@ test('helpers: paths, file addresses, env files', () => {
   assert.deepEqual(parseEnv('# c\nA=1\r\n\nB=x=y\nbad'), { A: '1', B: 'x=y' });
 });
 
-test('error reports: the crash the main process saved is offered, then cleared', async () => {
+test('error reports: the crash the main process saved is read, then cleared; the device information', async () => {
   let saved = '{"message":"Main process: Error: boom"}';
-  bridge.crash = { pending: async () => saved, clear: async () => { saved = ''; } };
+  bridge.crash = { pending: async () => saved, clear: async () => { saved = ''; }, deviceInfo: async () => ({ memoryFree: 1, memoryTotal: 2, storageFree: 3 }) };
+  assert.deepEqual(await plugin.reportDeviceInfo(), { memoryFree: 1, memoryTotal: 2, storageFree: 3 });
   assert.deepEqual(await plugin.pendingCrashReport(), { json: '{"message":"Main process: Error: boom"}' });
   await plugin.clearCrashReport();
   assert.deepEqual(await plugin.pendingCrashReport(), { json: '' });
   delete bridge.crash;
   assert.deepEqual(await plugin.pendingCrashReport(), { json: '' });
+  assert.deepEqual(await plugin.reportDeviceInfo(), {});
 });
 
 test('Bluetooth through Web Bluetooth: status, scan reports, the download request, progress', async () => {

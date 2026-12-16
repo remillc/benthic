@@ -28,11 +28,20 @@ export function siteGpx(site) {
 
 /** A file name from the site's name: letters and digits kept, the rest a dash. @param {string} name @param {string} fallback */
 export function siteGpxName(name, fallback) {
+  return siteFileName(name, fallback, 'gpx');
+}
+
+/**
+ * A site's file name, in every format (« Partager le site », task 2026-12-08-555): the name without accents, in lower
+ * case, letters and digits kept and the rest a dash, then the format's extension.
+ * @param {string} name @param {string} fallback when nothing is left of the name @param {string} ext without the dot
+ */
+export function siteFileName(name, fallback, ext) {
   const slug = name
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
-  return `${slug || fallback}.gpx`;
+  return `${slug || fallback}.${ext}`;
 }

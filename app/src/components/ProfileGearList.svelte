@@ -61,6 +61,8 @@
   $effect(() => {
     if (selected && retired.some((g) => g.id === selected)) retiredOpen = true;
   });
+  /** While pieces are checked the retired ones show too, with their boxes: they can be checked as well. */
+  const retiredShown = $derived(retiredOpen || selection.active);
   /** A retired piece's line: the day and the reason, as on the phone's page. @param {import('../lib/inventory.js').Gear} g */
   const retiredLine = (g) => [g.retiredOn ? t('gear.retire.retiredOn', { date: formatDate(g.retiredOn) }) : t('gear.retire.retired'), g.retiredReason ? t(`gear.retire.reason.${g.retiredReason}`) : ''].filter(Boolean).join(' · ');
 
@@ -178,18 +180,19 @@
       {/each}
     {/each}
     {#if retired.length && !searching}
-      <button type="button" class="bc-gear-list--row bc-gear-list--retired" aria-expanded={retiredOpen} aria-controls="bc-gear-list-retired" onclick={() => (retiredOpen = !retiredOpen)}>
+      <button type="button" class="bc-gear-list--row bc-gear-list--retired" aria-expanded={retiredShown} aria-controls="bc-gear-list-retired" onclick={() => (retiredOpen = !retiredShown)}>
         <span class="bc-gear-list--tile"><Icon name="archive" size={22} /></span>
         <span class="bc-gear-list--texts">
           <span class="bc-gear-list--name">{t('gear.inventory.retiredRow')}</span>
           <span class="bc-gear-list--supporting">{t('gear.inventory.retiredCount', { n: retired.length })}</span>
         </span>
-        <span class="bc-gear-list--disclosure" class:bc-gear-list--disclosure-open={retiredOpen} aria-hidden="true"><Icon name="chevron" size={20} /></span>
+        <span class="bc-gear-list--disclosure" class:bc-gear-list--disclosure-open={retiredShown} aria-hidden="true"><Icon name="chevron" size={20} /></span>
       </button>
-      {#if retiredOpen}
+      {#if retiredShown}
         <div id="bc-gear-list-retired">
           {#each retired as g (g.id)}
-            <button type="button" class="bc-gear-list--row" class:bc-gear-list--on={selected === g.id} aria-current={selected === g.id ? 'true' : undefined} onclick={() => showProfilePath(`/profile/gear/${g.id}`)}>
+            <button type="button" class="bc-gear-list--row" data-gear={g.id} class:bc-gear-list--on={selected === g.id && !selection.active} aria-current={selected === g.id ? 'true' : undefined} aria-pressed={selection.active ? selection.isChecked(g.id) : undefined} aria-label={selection.active ? t('gear.inventory.selectPiece', { name: g.name }) : undefined} onclick={() => showProfilePath(`/profile/gear/${g.id}`)}>
+              {#if selection.active}<span class="bc-gear-list--check" class:bc-gear-list--check-on={selection.isChecked(g.id)} aria-hidden="true">{#if selection.isChecked(g.id)}<Icon name="check" size={16} weight={3} />{/if}</span>{/if}
               <span class="bc-gear-list--tile" style:background={toneOf(g.type)}><GearIcon type={g.type} name={g.name} size={22} piece={g} tile={40} /></span>
               <span class="bc-gear-list--texts">
                 <span class="bc-gear-list--name">{g.name}</span>

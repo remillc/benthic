@@ -108,7 +108,7 @@ export async function deleteServerAccount() {
 }
 
 /**
- * « Télécharger mes données » (to-do #57, not built).
+ * « Exporter mes données » (to-do #57, not built).
  * @returns {Promise<{ status: 'unavailable' }>}
  */
 export async function downloadMyData() {

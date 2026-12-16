@@ -17,11 +17,13 @@
   import { t } from '../lib/i18n.js';
   import { accountLock } from '../lib/locked-data.svelte.js';
   import { layout, ios, desktopApp } from '../lib/layout.svelte.js';
+  import { choiceWaiting } from '../lib/account-sync-flows.svelte.js';
   import { isRelease } from '../lib/edition.js';
   import { devAccounts } from '../lib/dev-switch.js';
   import BenthicPlusChip from './BenthicPlusChip.svelte';
   import { openManageAccount } from '../lib/navigation.svelte.js';
   import { openBenthicPlus } from '../lib/open-offer.svelte.js';
+  import { subscribeFromAccount } from '../lib/subscribe-direct.js';
   import { openBackup } from '../lib/navigation.svelte.js';
   import { loadProfile } from '../lib/profile.svelte.js';
   import { diverName } from '../lib/diver-name.svelte.js';
@@ -34,6 +36,9 @@
   const initial = $derived((fullName || email) ? (fullName || email).trim().charAt(0).toLocaleUpperCase() : '');
   const accountName = $derived(fullName || email || t('menu.noAccount'));
   const accountEmail = $derived(fullName ? email : '');
+  // Android tablet (android-tablette-compte-autre-choix-attente-paysage, task 2026-12-06-520): the paused sync, right under the
+  // account and before « Gérer le compte ».
+  const pausedFirst = $derived(layout.rail && !ios && !desktopApp && choiceWaiting() && !logbook.loading && !logbook.error);
   const accountLine = $derived(
     t(logbook.email ? (logbook.mode === 'git' ? (logbook.benthicPlus ? 'menu.serverDives' : 'menu.gitDives') : 'menu.cloudDives') : 'menu.localDives', { n: logbook.dives.length }),
   );
@@ -70,6 +75,20 @@
     navigation.accountOpen = false;
     closeSidebar();
     openBenthicPlus(screen, 'account');
+  }
+
+  /**
+   * « S'abonner » (Christian, 10 December 2026): straight to the subscription, not the offer: the store's purchase sheet for a
+   * signed-in account, else the e-mail sign-in first (lib/subscribe-direct.js). The Benthic+ rows still open the offer.
+   */
+  function subscribe() {
+    void subscribeFromAccount({
+      desktop: desktopApp,
+      close: () => {
+        navigation.accountOpen = false;
+        closeSidebar();
+      },
+    });
   }
 
   /**
@@ -134,7 +153,7 @@
           </span>
         </div>
         <div class="bc-account-sheet--ios-offer">
-          <button type="button" class="bc-account-sheet--subscribe" onclick={() => plus('offer')}>{t('benthicPlus.offer.subscribe')}</button>
+          <button type="button" class="bc-account-sheet--subscribe" onclick={subscribe}>{t('benthicPlus.offer.subscribe')}</button>
           <span class="bc-account-sheet--already">{t('benthicPlus.offer.already')}&nbsp;<button type="button" class="bc-account-sheet--sign-in" onclick={() => plus('signIn')}>{t('benthicPlus.offer.signIn')}</button></span>
           {#if benthicPlusAccount.signedIn}<button type="button" class="bc-outlined-button bc-account-sheet--manage-expired" data-row="manage-expired" onclick={() => go(openManageAccount)}>{t('nav.manageAccount')}</button>{/if}
         </div>
@@ -267,7 +286,9 @@
   {#if ios}
   {@render iosBody(false)}
   {:else}
-  <div class="bc-account-sheet--content">
+  <!-- Tablet (task 2026-12-07-547, android-tablette-compte-gratuit-paysage): the phone's menu with a larger header, white boxes
+       with 16 dp corners 12 dp from both sides, a full-width line between two items of a box. -->
+  <div class="bc-account-sheet--content" class:bc-account-sheet--wide={layout.rail}>
     <div class="bc-account-sheet--head">
       <span aria-hidden="true"></span>
       <!-- Centred on the sheet's width: an empty 48 dp slot on the left balances the ✕ on the right (task 2026-11-18-281).
@@ -295,11 +316,11 @@
         <span class="bc-account-sheet--initial bc-account-sheet--silhouette" aria-hidden="true"><Icon name="account" size={22} weight={2} /></span>
         <span class="bc-account-sheet--texts">
           <span class="bc-account-sheet--name">{t('account.free.device')}</span>
-          <span class="bc-account-sheet--line">{t('logbook.count', { n: logbook.dives.length })}</span>
+          <span class="bc-account-sheet--line">{logbook.dives.length ? t('logbook.count', { n: logbook.dives.length }) : t('welcomeSteps.bandNoDives')}</span>
         </span>
       </div>
       <div class="bc-account-sheet--offer">
-        <button type="button" class="bc-account-sheet--subscribe" onclick={() => plus('offer')}>{t('benthicPlus.offer.subscribe')}</button>
+        <button type="button" class="bc-account-sheet--subscribe" onclick={subscribe}>{t('benthicPlus.offer.subscribe')}</button>
         <span class="bc-account-sheet--already">{t('benthicPlus.offer.already')}&nbsp;<button type="button" class="bc-account-sheet--sign-in" onclick={() => plus('signIn')}>{t('benthicPlus.offer.signIn')}</button></span>
         {#if benthicPlusAccount.signedIn}<button type="button" class="bc-outlined-button bc-account-sheet--manage-expired" data-row="manage-expired" onclick={() => go(openManageAccount)}>{t('nav.manageAccount')}</button>{/if}
       </div>
@@ -307,21 +328,21 @@
     {#if devAccounts}{#await import('./DevToolsRow.svelte') then dev}{@const DevToolsRow = dev.default}<DevToolsRow />{/await}{/if}
     {#if isRelease && !desktopApp}
       <div class="bc-account-sheet--card">
-        <a href="#offer-sync" class="bc-account-sheet--row bc-account-sheet--plus-row" onclick={(e) => (e.preventDefault(), plus('offer'))}>
+        <a href="#offer-sync" class="bc-press bc-account-sheet--row bc-account-sheet--plus-row" onclick={(e) => (e.preventDefault(), plus('offer'))}>
           <Icon name="cloudDownload" />
           <span class="bc-account-sheet--row-label">
             <BenthicPlusChip onSheet />
-            {t('account.free.sync')}
+            <span class="bc-account-sheet--row-title">{t('account.free.sync')}</span>
             <span class="bc-account-sheet--row-line">{t('account.free.syncText')}</span>
           </span>
           <Icon name="chevron" size={20} />
         </a>
         <div class="bc-account-sheet--divider bc-account-sheet--margin"></div>
-        <a href="#offer-profile" class="bc-account-sheet--row bc-account-sheet--plus-row" onclick={(e) => (e.preventDefault(), plus('offer'))}>
+        <a href="#offer-profile" class="bc-press bc-account-sheet--row bc-account-sheet--plus-row" onclick={(e) => (e.preventDefault(), plus('offer'))}>
           <Icon name="briefcase" />
           <span class="bc-account-sheet--row-label">
             <BenthicPlusChip onSheet />
-            {t('gear.profile.title')}
+            <span class="bc-account-sheet--row-title">{t('gear.profile.title')}</span>
             <span class="bc-account-sheet--row-line">{t('gear.profile.cardLine')}</span>
           </span>
           <Icon name="chevron" size={20} />
@@ -340,11 +361,13 @@
           <span class="bc-account-sheet--line">{accountLine}</span>
         </span>
       </div>
-      <div class="bc-account-sheet--manage">
-        <button type="button" class="bc-outlined-button" onclick={manage}>{t('nav.manageAccount')}</button>
-      </div>
+      {#if !pausedFirst}
+        <div class="bc-account-sheet--manage">
+          <button type="button" class="bc-outlined-button" onclick={manage}>{t('nav.manageAccount')}</button>
+        </div>
+      {/if}
       {#if !logbook.loading && !logbook.error}
-        <div class="bc-account-sheet--divider"></div>
+        {#if !pausedFirst}<div class="bc-account-sheet--divider"></div>{/if}
         <div class="bc-account-sheet--sync">
           {#if logbook.syncFailure}
             <SyncFailureRow />
@@ -357,6 +380,11 @@
           {/if}
         </div>
       {/if}
+      {#if pausedFirst}
+        <div class="bc-account-sheet--manage">
+          <button type="button" class="bc-outlined-button" onclick={manage}>{t('nav.manageAccount')}</button>
+        </div>
+      {/if}
     </div>
 
     {#if devAccounts}{#await import('./DevToolsRow.svelte') then dev}{@const DevToolsRow = dev.default}<DevToolsRow />{/await}{/if}
@@ -366,7 +394,7 @@
     {#if isRelease && !desktopApp}
       <div class="bc-account-sheet--card">
         {#if subscriber}
-          <a href="#backup" class="bc-account-sheet--row bc-account-sheet--profile" onclick={(e) => (e.preventDefault(), go(openBackup))}>
+          <a href="#backup" class="bc-press bc-account-sheet--row bc-account-sheet--profile" onclick={(e) => (e.preventDefault(), go(openBackup))}>
             <Icon name="history" />
             <span class="bc-account-sheet--row-label">
               {t('account.sheet.backup')}
@@ -376,7 +404,7 @@
           </a>
           {#if accountLock.locked}
             <div class="bc-account-sheet--divider bc-account-sheet--margin"></div>
-            <a href="#pair" class="bc-account-sheet--row bc-account-sheet--profile" data-row="pair" onclick={(e) => (e.preventDefault(), go(accountLock.onpair))}>
+            <a href="#pair" class="bc-press bc-account-sheet--row bc-account-sheet--profile" data-row="pair" onclick={(e) => (e.preventDefault(), go(accountLock.onpair))}>
               <Icon name="lock" />
               <span class="bc-account-sheet--row-label">
                 {t('accountSync.pair.lockedEntry')}
@@ -393,13 +421,13 @@
     <!-- Desktop: Réglages and À propos leave the sheet (rail, or the Mac's menu bar; task 2026-11-15-169). -->
     {#if !desktopApp}
     <div class="bc-account-sheet--card">
-      <a href="#settings" class="bc-account-sheet--row" onclick={(e) => (e.preventDefault(), go(openSettings))}>
+      <a href="#settings" class="bc-press bc-account-sheet--row" onclick={(e) => (e.preventDefault(), go(openSettings))}>
         <Icon name="settings" />
         <span class="bc-account-sheet--row-label">{t('settings.title')}</span>
         <Icon name="chevron" size={20} />
       </a>
       <div class="bc-account-sheet--divider bc-account-sheet--inset"></div>
-      <a href="#about" class="bc-account-sheet--row" onclick={(e) => (e.preventDefault(), go(openAbout))}>
+      <a href="#about" class="bc-press bc-account-sheet--row" onclick={(e) => (e.preventDefault(), go(openAbout))}>
         <Icon name="info" />
         <span class="bc-account-sheet--row-label">{t('about.title')}</span>
         <Icon name="chevron" size={20} />
@@ -878,7 +906,7 @@
       color: var(--bc-text-2);
     }
 
-    /* « Données chiffrées verrouillées sur cet appareil »: the warning colour (pending). */
+    /* « À approuver sur un autre de vos appareils »: the warning colour (pending). */
     .bc-account-sheet--row-line-locked {
       color: var(--bc-pending);
     }
@@ -975,6 +1003,133 @@
         margin-bottom: 2px;
         border-radius: 11px;
         padding: 0 8px 0 6px;
+      }
+    }
+
+    /* Tablet (task 2026-12-07-547, android-tablette-compte-gratuit-paysage, android-tablette-carnet-vide-compte-paysage): a
+       380 dp menu with 20 dp corners, the logo (28 dp) and « Benthic » (20 sp, 600) centred over a 40 dp « × », three white
+       boxes with 16 dp corners, 12 dp from the sides and 8 dp apart, and a full-width line between the two items of a box. */
+    :global(.sheet-modal.bc-account-sheet.bc-account-sheet--floating) {
+      min-width: 380px;
+      border-radius: 20px;
+      box-shadow: 0 8px 28px rgb(0 0 0 / 0.25);
+    }
+
+    .bc-account-sheet--content.bc-account-sheet--wide {
+      padding: 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+
+      .bc-account-sheet--head {
+        height: auto;
+        min-height: 40px;
+        grid-template-columns: 56px minmax(0, 1fr) 56px;
+      }
+
+      .bc-account-sheet--brand {
+        gap: 10px;
+      }
+
+      .bc-account-sheet--logo {
+        width: 28px;
+        height: 28px;
+      }
+
+      .bc-account-sheet--title {
+        font-size: 20px;
+        line-height: 28px;
+        font-weight: 600;
+      }
+
+      .bc-account-sheet--close {
+        justify-self: end;
+        width: 40px;
+        height: 40px;
+        margin-right: 8px;
+        border-radius: 20px;
+
+        :global(.bc-icon) {
+          width: 22px;
+          height: 22px;
+        }
+      }
+
+      .bc-account-sheet--card {
+        margin: 0 12px;
+        padding: 4px 0;
+        border-radius: 16px;
+      }
+
+      .bc-account-sheet--account {
+        padding: 12px 16px;
+        gap: 14px;
+      }
+
+      .bc-account-sheet--initial {
+        width: 48px;
+        height: 48px;
+        border-radius: 24px;
+
+        :global(.bc-icon) {
+          width: 26px;
+          height: 26px;
+        }
+      }
+
+      .bc-account-sheet--name {
+        font-weight: 600;
+      }
+
+      .bc-account-sheet--line {
+        font-size: 13px;
+      }
+
+      .bc-account-sheet--offer {
+        padding-left: 78px;
+      }
+
+      .bc-account-sheet--subscribe,
+      .bc-account-sheet--sign-in {
+        font-weight: 600;
+      }
+
+      .bc-account-sheet--manage {
+        padding-left: 78px;
+      }
+
+      .bc-account-sheet--row {
+        min-height: 56px;
+        padding: 8px 16px;
+        gap: 14px;
+        box-sizing: border-box;
+        font-size: 15px;
+
+        > :global(.bc-icon:first-child) {
+          width: 22px;
+          height: 22px;
+        }
+      }
+
+      .bc-account-sheet--row-label {
+        gap: 0;
+        font-size: 15px;
+      }
+
+      .bc-account-sheet--row-title {
+        font-weight: 600;
+      }
+
+      .bc-account-sheet--row-line {
+        font-size: 13px;
+        line-height: normal;
+      }
+
+      /* The line between the two items of a box runs across the whole box. */
+      .bc-account-sheet--divider.bc-account-sheet--margin,
+      .bc-account-sheet--divider.bc-account-sheet--inset {
+        margin: 0;
+        background: var(--bc-account-menu-divider);
       }
     }
   }

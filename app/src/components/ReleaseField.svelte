@@ -2,8 +2,13 @@
   // @ts-check
   // An outlined text field of the release edition's first launch (task 2026-11-15-218; mock-ups
   // docs/mockups/android-tablette-premier-lancement-production-*.dc.html): 1 dp outline, 2 dp in the blue on
-  // focus, the label on the outline, 12 dp corners. 52 dp high (56 dp for the logbook's name).
+  // focus, the label on the outline, 12 dp corners. 52 dp high (56 dp for the logbook's name). `inset` (task 2026-12-12-583;
+  // mock-up android-premier-lancement-production-importer-divelogs): while the field is empty and not focused, its label
+  // sits inside it in the muted colour, and floats onto the outline once focused or filled. On an iPhone, `inset` makes
+  // the label the row's placeholder on one line instead of a left column that wrapped (Christian, 12 December 2026).
   import Icon from './Icon.svelte';
+  import PasswordToggle from './PasswordToggle.svelte';
+  import { revealedType } from '../lib/password-reveal.js';
   import { iosPhone } from '../lib/first-launch-phone.js';
   import { layout, ios } from '../lib/layout.svelte.js';
 
@@ -16,6 +21,7 @@
    *   type?: string,
    *   mono?: boolean,
    *   tall?: boolean,
+   *   inset?: boolean,
    *   error?: string,
    *   help?: string,
    *   disabled?: boolean,
@@ -32,6 +38,7 @@
     type = 'text',
     mono = false,
     tall = false,
+    inset = false,
     error = '',
     help = '',
     disabled = false,
@@ -46,17 +53,24 @@
   const iphone = $derived(iosPhone(ios, layout.narrow));
 
   const id = `bc-release-field-${Math.random().toString(36).slice(2, 8)}-${uid++}`;
+
+  /** A password field's show/hide button (to-do 356). */
+  let shown = $state(false);
+  /** @type {HTMLInputElement|undefined} */
+  let input = $state();
 </script>
 
-<div class="bc-release-field {extra}" class:bc-release-field--error={!!error} class:bc-release-field--tall={tall} class:bc-release-field--ios={iphone} class:bc-release-field--noted={!!error || !!help}>
+<div class="bc-release-field {extra}" class:bc-release-field--error={!!error} class:bc-release-field--tall={tall} class:bc-release-field--inset={inset && !iphone} class:bc-release-field--ios={iphone} class:bc-release-field--noted={!!error || !!help} class:bc-release-field--secret={type === 'password'}>
   <div class="bc-release-field--box">
     <input
       {id}
       class="bc-release-field--input"
       class:bc-release-field--mono={mono}
-      {type}
+      type={revealedType(type, shown)}
+      bind:this={input}
       {disabled}
       {autocomplete}
+      placeholder={inset ? (iphone ? label : ' ') : undefined}
       autocapitalize="off"
       autocorrect="off"
       spellcheck="false"
@@ -69,8 +83,14 @@
         if (e.key === 'Enter' && onenter) onenter();
       }}
     />
-    <label class="bc-release-field--label" for={id}>{label}</label>
+    {#if inset && iphone}
+      <!-- iPhone: the name is the row's placeholder, on one line; the label stays for screen readers. -->
+      <label class="bc-sr-only" for={id}>{label}</label>
+    {:else}
+      <label class="bc-release-field--label" for={id}>{label}</label>
+    {/if}
     {#if error}<span class="bc-release-field--error-icon" aria-hidden="true"><Icon name="error" size={20} /></span>{/if}
+    {#if type === 'password'}<PasswordToggle class="bc-release-field--reveal" bind:shown {value} {input} controls={id} {disabled} />{/if}
   </div>
   {#if error}
     <p class="bc-release-field--note bc-release-field--note-error" id="{id}-help" role="alert">{error}</p>
@@ -147,6 +167,32 @@
 
     .bc-release-field--input:focus + .bc-release-field--label {
       color: var(--bc-release-row-main);
+    }
+
+    /* `inset`: the label inside the empty field, at the place of the text (the placeholder is one space, so
+       :placeholder-shown means empty). */
+    .bc-release-field--inset {
+      .bc-release-field--label {
+        transition:
+          top 0.15s,
+          font-size 0.15s,
+          line-height 0.15s;
+      }
+
+      .bc-release-field--input:placeholder-shown:not(:focus) + .bc-release-field--label {
+        top: 0;
+        bottom: 0;
+        display: flex;
+        align-items: center;
+        background: none;
+        font-size: 16px;
+        line-height: 20px;
+        font-weight: 400;
+      }
+
+      &:not(.bc-release-field--error) .bc-release-field--input:placeholder-shown:not(:focus) + .bc-release-field--label {
+        color: var(--bc-text-2);
+      }
     }
 
     /* The error mark at the end of the field (mock-up …-webdav-erreur-paysage). */
@@ -228,6 +274,11 @@
         caret-color: var(--bc-release-row-main);
       }
 
+      .bc-release-field--input::placeholder {
+        color: var(--bc-release-ios-help);
+        opacity: 1;
+      }
+
       .bc-release-field--mono {
         font-size: 15px;
       }
@@ -261,6 +312,29 @@
 
     }
 
+    /* A field alone, with no row joined before or after it (the Benthic account's e-mail, a logbook's name): its label
+       is the header above the card, as on an iOS grouped list, and the value fills the row from its left edge. An
+       inline label pushed the typed text to the middle of a lone row (TestFlight 0.7.0, 10 December 2026). */
+    :global(.bc-release-field--ios:not(.bc-release-field--ios:not(.bc-release-field--noted) + .bc-release-field--ios):is(.bc-release-field--noted, :not(:has(+ .bc-release-field--ios)))) {
+      :global(.bc-release-field--box) {
+        margin-top: 24px;
+      }
+
+      :global(.bc-release-field--label) {
+        position: absolute;
+        top: -24px;
+        left: 16px;
+        width: auto;
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--bc-release-ios-help);
+      }
+
+      &:global(.bc-release-field--error .bc-release-field--label) {
+        color: var(--bc-alarm);
+      }
+    }
+
     /* Joined rows: no gap, square inner corners and a hairline inset 16 pt from the left. The neighbours are other
        instances of this component, which Svelte cannot see: the sibling selectors are global. */
     :global(.bc-release-field--ios:not(.bc-release-field--noted):has(+ .bc-release-field--ios) .bc-release-field--box) {
@@ -282,8 +356,45 @@
       }
     }
 
+    /* A password field (to-do 356): the show/hide button at the end, 48 dp in a 52 dp field, the error mark before it. */
+    .bc-release-field--secret {
+      .bc-release-field--input,
+      .bc-release-field--input:focus {
+        padding-right: 52px;
+      }
+
+      .bc-release-field--error-icon {
+        right: 52px;
+      }
+
+      :global(.bc-release-field--reveal) {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        right: 2px;
+        margin: auto 0;
+      }
+
+      &.bc-release-field--ios {
+        .bc-release-field--input,
+        .bc-release-field--input:focus {
+          padding-right: 0;
+        }
+
+        .bc-release-field--box {
+          padding-right: 6px;
+        }
+
+        :global(.bc-release-field--reveal) {
+          position: static;
+          margin-left: -8px;
+        }
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .bc-release-field--input {
+      .bc-release-field--input,
+      .bc-release-field--inset .bc-release-field--label {
         transition: none;
       }
     }

@@ -1,0 +1,180 @@
+[
+ {
+  "name": "tablet-premier-lancement",
+  "mockup": "docs/mockups/android-tablette-premier-lancement-production-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/first-launch.svelte.js').then((f) => { f.resetFlow(); return import('/src/lib/logbook.svelte.js'); }).then((l) => { l.logbook.welcome = true; return 1; })"
+   },
+   {
+    "wait": 2600
+   }
+  ]
+ },
+ {
+  "name": "tablet-premier-lancement-importer",
+  "mockup": "docs/mockups/android-tablette-premier-lancement-production-importer-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/first-launch.svelte.js').then((f) => { f.resetFlow(); return import('/src/lib/logbook.svelte.js'); }).then((l) => { l.logbook.welcome = true; return 1; })"
+   },
+   {
+    "wait": 1200
+   },
+   {
+    "click": ".bc-first-launch button, .bc-first-launch a",
+    "text": "Importer|Import"
+   },
+   {
+    "wait": 2600
+   }
+  ]
+ },
+ {
+  "name": "tablet-premier-lancement-en",
+  "note": "English (the mock-up is French)",
+  "mockup": "docs/mockups/android-tablette-premier-lancement-production-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "eval": "import('/src/lib/first-launch.svelte.js').then((f) => { f.resetFlow(); return import('/src/lib/logbook.svelte.js'); }).then((l) => { l.logbook.welcome = true; return 1; })"
+   },
+   {
+    "wait": 2600
+   }
+  ]
+ },
+ {
+  "name": "tablet-premier-lancement-importer-en",
+  "note": "English (the mock-up is French)",
+  "mockup": "docs/mockups/android-tablette-premier-lancement-production-importer-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "eval": "import('/src/lib/first-launch.svelte.js').then((f) => { f.resetFlow(); return import('/src/lib/logbook.svelte.js'); }).then((l) => { l.logbook.welcome = true; return 1; })"
+   },
+   {
+    "wait": 1200
+   },
+   {
+    "click": ".bc-first-launch button, .bc-first-launch a",
+    "text": "Importer|Import"
+   },
+   {
+    "wait": 2600
+   }
+  ]
+ },
+ {
+  "name": "ipad-premier-lancement",
+  "note": "iPad follows the Android tablet board",
+  "mockup": "docs/mockups/android-tablette-premier-lancement-production-paysage.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/first-launch.svelte.js').then((f) => { f.resetFlow(); return import('/src/lib/logbook.svelte.js'); }).then((l) => { l.logbook.welcome = true; return 1; })"
+   },
+   {
+    "wait": 2600
+   }
+  ]
+ },
+ {
+  "name": "ipad-premier-lancement-importer",
+  "note": "iPad follows the Android tablet board",
+  "mockup": "docs/mockups/android-tablette-premier-lancement-production-importer-paysage.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/first-launch.svelte.js').then((f) => { f.resetFlow(); return import('/src/lib/logbook.svelte.js'); }).then((l) => { l.logbook.welcome = true; return 1; })"
+   },
+   {
+    "wait": 1200
+   },
+   {
+    "click": ".bc-first-launch button, .bc-first-launch a",
+    "text": "Importer|Import"
+   },
+   {
+    "wait": 2600
+   }
+  ]
+ },
+ {
+  "name": "ipad-premier-lancement-en",
+  "note": "iPad follows the Android tablet board; English (the mock-up is French)",
+  "mockup": "docs/mockups/android-tablette-premier-lancement-production-paysage.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "eval": "import('/src/lib/first-launch.svelte.js').then((f) => { f.resetFlow(); return import('/src/lib/logbook.svelte.js'); }).then((l) => { l.logbook.welcome = true; return 1; })"
+   },
+   {
+    "wait": 2600
+   }
+  ]
+ },
+ {
+  "name": "ipad-premier-lancement-importer-en",
+  "note": "iPad follows the Android tablet board; English (the mock-up is French)",
+  "mockup": "docs/mockups/android-tablette-premier-lancement-production-importer-paysage.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "eval": "import('/src/lib/first-launch.svelte.js').then((f) => { f.resetFlow(); return import('/src/lib/logbook.svelte.js'); }).then((l) => { l.logbook.welcome = true; return 1; })"
+   },
+   {
+    "wait": 1200
+   },
+   {
+    "click": ".bc-first-launch button, .bc-first-launch a",
+    "text": "Importer|Import"
+   },
+   {
+    "wait": 2600
+   }
+  ]
+ }
+]

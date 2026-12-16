@@ -44,7 +44,7 @@
     width={260}
     above
     onclose={() => (open = false)}
-    onselect={(v) => setAppSetting('language', /** @type {'system'|'fr'|'fr-CA'|'en'} */ (v))}
+    onselect={(v) => setAppSetting('language', /** @type {'system'|'fr'|'fr-CA'|'en'|'de'|'es'} */ (v))}
   />
 {/if}
 

@@ -888,8 +888,6 @@
     tripSheet = false;
     await saveTrip(value);
   }
-  /** « Plongée invalide »: excluded from the statistics, hidden as the setting says. @param {boolean} on */
-  const saveInvalid = (on) => write({ invalid: on ? 1 : 0 });
 
   // --- Informations and Carte: the site card. -------------------------------------------------
   const siteRow = $derived(sites.find((x) => x.name === dive.site));
@@ -912,8 +910,8 @@
   /**
    * The Équipement tab in two columns (task 2026-12-02-478; mock-ups bureau-carnet-onglet-equipement-large and
    * tablette-plongee-equipement-large): Kit, Ordinateurs de plongée and Lest at the left, Protection thermique and Autre
-   * équipement at the right. On the desktop from a dive pane of 900 px, on iPad from about 1000 pt (a 13-inch iPad in
-   * landscape); the width is the pane's (the fields' first laid-out parent: the detail's body is display: contents), followed
+   * équipement at the right. On the desktop from a dive pane of 900 px, on iPad from 900 pt too (a 13-inch iPad in
+   * landscape, 924 pt beside the 442 pt list; 1000 pt until the wider list of 15 December 2026, Christian's choice); the width is the pane's (the fields' first laid-out parent: the detail's body is display: contents), followed
    * live, so dragging the table's handle switches it.
    */
   let hostWidth = $state(0);
@@ -925,7 +923,7 @@
     observer.observe(host);
     return () => observer.disconnect();
   });
-  const gearColumns = $derived(twoColumns || (layout.desktop && !reading && hostWidth >= 900) || (reading && hostWidth >= 1000));
+  const gearColumns = $derived(twoColumns || (layout.desktop && !reading && hostWidth >= 900) || (reading && hostWidth >= 900));
   /** Lest in the first column: with the two columns, and in the iPad's one column (its mock-ups' order). */
   const weightsFirst = $derived(gearColumns || reading);
   const wideReading = $derived(reading && gearColumns && tab === 'equipment');
@@ -941,9 +939,10 @@
   {#if tab === 'info'}
     <!--
       Informations (tasks 2026-11-23-376 and 2026-11-27-420; mock-ups android-tablette-detail-onglets-paysage, detail-onglets-android):
-      a tablet in landscape has two columns as drawn (task 2026-11-27-422), Date et heure, Site, Appréciation, Étiquettes and
-      Plongée invalide on the left, Personnes, Signatures and Conditions on the right. Elsewhere one column in the phone's order:
-      Date et heure, Site, Personnes, Signatures, Appréciation, Étiquettes, Conditions, Plongée invalide.
+      a tablet in landscape has two columns as drawn (task 2026-11-27-422), Date et heure, Site, Appréciation and Étiquettes
+      on the left, Personnes, Signatures and Conditions on the right. Elsewhere one column in the phone's order:
+      Date et heure, Site, Personnes, Signatures, Appréciation, Étiquettes, Conditions. The mock-ups' « Plongée invalide »
+      card is left out: Benthic ignores the mark (to-do 27, decided on 12 December 2026).
     -->
     {#snippet datetimeCard()}
       <DesktopEquipmentCard name="datetime" title={t('desktopDetail.card.datetime')}>
@@ -1028,7 +1027,7 @@
         <DesktopChipsField name="tags" variant="tag" showLabel={false} label={t('desktopDetail.label.tags')} value={/** @type {string[]} */ (fieldValue(dive, 'tags', prefs))} known={known.tag} newLabel={t('desktopDetail.newTag')} onsave={(v) => save('tags', v)} />
       </DesktopEquipmentCard>
     {/snippet}
-    <!-- iPad (tablette-plongee-lecture-page): the rating and the tags in one section, « Plongée invalide » as a row under « Statistiques ». -->
+    <!-- iPad (tablette-plongee-lecture-page): the rating and the tags in one section (no « Plongée invalide » row, to-do 27). -->
     {#snippet readingRatingTagsCard()}
       <DesktopEquipmentCard name="rating-tags" title={t('desktopDetail.reading.ratingTags')}>
         {#snippet icon()}<Icon name="star" size={22} />{/snippet}
@@ -1036,28 +1035,9 @@
         <DesktopChipsField name="tag-list" variant="tag" showLabel={false} label={t('desktopDetail.label.tags')} value={/** @type {string[]} */ (fieldValue(dive, 'tags', prefs))} known={known.tag} newLabel={t('desktopDetail.newTag')} onsave={(v) => save('tags', v)} />
       </DesktopEquipmentCard>
     {/snippet}
-    {#snippet readingInvalidCard()}
-      <!-- iPad: under a « Statistiques » title, one row with its switch (tablette-plongee-lecture-page). -->
-      <DesktopEquipmentCard name="invalid-row" title={t('desktopDetail.reading.statistics')}>
-        {#snippet icon()}<svg class="bc-desktop-dive-fields--invalid-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M5.6 5.6l12.8 12.8" /></svg>{/snippet}
-        <label class="bc-desktop-dive-fields--switch-row">
-          <span class="bc-desktop-dive-fields--switch-texts"><span>{t('edit.invalid')}</span><span class="bc-desktop-dive-fields--switch-line">{t('edit.invalidText')}</span></span>
-          <span class="toggle"><input type="checkbox" role="switch" aria-label={t('edit.invalid')} checked={dive.invalid} disabled={preview} onchange={(e) => saveInvalid(e.currentTarget.checked)} /><span class="toggle-icon"></span></span>
-        </label>
-      </DesktopEquipmentCard>
-    {/snippet}
-    {#snippet invalidCard()}
-      <!-- Ends the tab (mock-up detail-onglets-android): a switch that excludes the dive from the statistics. -->
-      <DesktopEquipmentCard name="invalid" title={t('edit.invalid')} subtitle={t('edit.invalidText')}>
-        {#snippet icon()}<svg class="bc-desktop-dive-fields--invalid-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M5.6 5.6l12.8 12.8" /></svg>{/snippet}
-        {#snippet action()}
-          <label class="toggle"><input type="checkbox" role="switch" aria-label={t('edit.invalid')} checked={dive.invalid} disabled={preview} onchange={(e) => saveInvalid(e.currentTarget.checked)} /><span class="toggle-icon"></span></label>
-        {/snippet}
-      </DesktopEquipmentCard>
-    {/snippet}
     {#if reading}
       <!-- iPad (tablette-plongee-lecture-page): Date et heure, Site, Personnes, Conditions, the rating and the tags in one
-           section, Signatures, then Statistiques. -->
+           section, then Signatures. -->
       <div class="bc-desktop-dive-fields--info bc-desktop-dive-fields--equipment">
         {@render datetimeCard()}
         {@render siteCard()}
@@ -1065,7 +1045,6 @@
         {@render conditionsCard()}
         {@render readingRatingTagsCard()}
         {@render signaturesCard()}
-        {@render readingInvalidCard()}
       </div>
     {:else}
     {#if columns}
@@ -1075,7 +1054,6 @@
           {@render siteCard()}
           {@render ratingCard()}
           {@render tagsCard()}
-          {@render invalidCard()}
         </div>
         <div class="bc-desktop-dive-fields--info-column">
           {@render peopleCard()}
@@ -1092,7 +1070,6 @@
         {@render ratingCard()}
         {@render tagsCard()}
         {@render conditionsCard()}
-        {@render invalidCard()}
       </div>
     {/if}
     {/if}
@@ -1269,7 +1246,8 @@
   {:else if tab === 'map'}
     <!-- Carte (mock-ups bureau-carnet-onglet-carte, android-tablette-detail-onglet-carte-paysage, detail-onglets-android; tasks 2026-11-27-415
          and 416). Phone and tablet: one white card with its « Carte » header, the map (220 px on a phone, 5:3 on a tablet), Site and
-         Coordonnées side by side with their labels above, then « Ouvrir dans Maps ». Desktop: the map 300 px high, then the fields in rows. -->
+         Coordonnées with their labels above (side by side on a tablet, one under the other on a phone: task 2026-12-07-540), then
+         « Ouvrir dans Maps ». Desktop: the map 300 px high, then the fields in rows. -->
     <!-- « Copier les coordonnées » (task 2026-11-27-418): copies them as shown, in the Settings' format; never opens the field. -->
     {#snippet copyButton()}
       <button type="button" class="bc-desktop-dive-fields--copy" aria-label={t('desktopDetail.copyCoordinates')} title={t('desktopDetail.copyCoordinates')} onclick={copyCoordinates}><Icon name="copy" size={20} /></button>
@@ -1330,12 +1308,12 @@
         {#snippet icon()}<Icon name="map" size={22} />{/snippet}
         {#if dive.siteCoordinates}
           <div class="bc-desktop-dive-fields--map bc-desktop-dive-fields--map-card" class:bc-desktop-dive-fields--map-phone={layout.phone} class:bc-desktop-dive-fields--map-tablet={tabletMap}>
-            <SiteMap pin={dive.siteCoordinates} height={layout.phone ? '220px' : '300px'} ratio={tabletMap ? 5 / 3 : 0} roundButton />
+            <SiteMap pin={dive.siteCoordinates} height={layout.phone ? '380px' : '300px'} ratio={tabletMap ? 5 / 3 : 0} roundButton />
           </div>
         {:else}
           <p class="bc-desktop-dive-fields--no-map">{t('desktop.noMap')}</p>
         {/if}
-        <div class="bc-desktop-dive-fields--map-fields">
+        <div class="bc-desktop-dive-fields--map-fields" class:bc-desktop-dive-fields--map-fields-phone={layout.phone}>
           <DesktopEditField stacked tall chevron name="site" kind="site" label={t('desktopDetail.label.site')} value={dive.site} invitation={t('desktopDetail.invitation.site')} note={country} onpick={openSiteChooser} picking={siteChooser || !!siteDialog} />
           {#if dive.siteCoordinates}
             <DesktopEditField stacked boxed kind="text" readonly label={t('desktopDetail.label.coordinates')} value={formatCoordinates(dive.siteCoordinates.latUdeg, dive.siteCoordinates.lonUdeg)} trailing={copyButton} />
@@ -1744,14 +1722,6 @@
       justify-content: center;
     }
 
-    .bc-desktop-dive-fields--invalid-icon {
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
     .bc-desktop-dive-fields--total {
       display: inline-flex;
       align-items: baseline;
@@ -1805,9 +1775,9 @@
       color: var(--bc-text-2);
     }
 
-    /* The map keeps its height: it never shrinks in the pane. A phone's is 220 px; a tablet's keeps 5:3 (task 2026-11-27-416). */
+    /* The map keeps its height: it never shrinks in the pane. A phone's is 380 px, as the detail3 mock-ups draw it (task 2026-12-07-540); a tablet's keeps 5:3 (task 2026-11-27-416). */
     .bc-desktop-dive-fields--map.bc-desktop-dive-fields--map-phone {
-      height: 220px;
+      height: 380px;
     }
 
     .bc-desktop-dive-fields--map.bc-desktop-dive-fields--map-tablet {
@@ -1860,11 +1830,16 @@
       border-radius: 16px;
     }
 
-    /* Site and Coordonnées side by side, their labels above. */
+    /* Site and Coordonnées side by side (tablet), their labels above. */
     .bc-desktop-dive-fields--map-fields {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 12px;
+    }
+
+    /* Phones: Site above Coordonnées, each full width, 12 px apart (mock-ups detail3-ios, detail3-android; task 2026-12-07-540). */
+    .bc-desktop-dive-fields--map-fields.bc-desktop-dive-fields--map-fields-phone {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     /* The map keeps its height: it never shrinks in the pane. */

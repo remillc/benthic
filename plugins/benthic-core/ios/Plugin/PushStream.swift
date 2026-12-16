@@ -8,6 +8,10 @@ import Foundation
 final class PushStream: NSObject, URLSessionDataDelegate {
     typealias Listener = (_ id: Int, _ kind: String, _ line: String?, _ status: Int, _ message: String?) -> Void
 
+    /// The longest wait for data, in seconds. It must stay above the server's ping (25 s): at 15 s iOS ended every quiet
+    /// stream. The page's own watchdog (lib/push-events.js: 70 s of silence, a limit on the connection) acts first.
+    private static let quietLimit: TimeInterval = 90
+
     private let listener: Listener
     private let lock = NSLock()
     private var session: URLSession?
@@ -29,13 +33,12 @@ final class PushStream: NSObject, URLSessionDataDelegate {
         status = 0
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
-        request.timeoutInterval = 15
+        request.timeoutInterval = PushStream.quietLimit
         request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
         request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         let configuration = URLSessionConfiguration.ephemeral
-        // The stream is quiet between pushes: no limit on the wait for data; the page's watchdog ends a dead one.
-        configuration.timeoutIntervalForRequest = 15
+        configuration.timeoutIntervalForRequest = PushStream.quietLimit
         configuration.timeoutIntervalForResource = TimeInterval(Int32.max)
         configuration.waitsForConnectivity = false
         let session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)

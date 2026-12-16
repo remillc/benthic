@@ -150,6 +150,12 @@ int alpha_cache_open(const std::string &id, std::string &json, std::string &erro
 // The app forgets the stored credentials itself.
 int cloud_sign_out(bool delete_copy, std::string &error);
 
+// Signing out of Benthic+ without erasing the copy (15 December 2026): the log in memory (the account's) is saved as a
+// new log without account at `log` ("path[branch]"), as cloud_delete_account keeps the dives: every dive, trip, site
+// and setting, written by Subsurface's own save, local only (no remote). Refused when a log is already there
+// (KEEP_TARGET_EXISTS); the log in memory is not changed. The account's own local copy is not touched.
+int keep_open_log(const std::string &log, std::string &error);
+
 // Deletes the cloud account (spec, section 4, "Delete the account"). NEVER
 // called by automated tests. `password` is the password typed again; it must
 // be the account's (WRONG_PASSWORD, no request). Refused while changes are not
@@ -219,7 +225,7 @@ std::string divelogs_request_body(const std::string &user, const std::string &pa
 divelogs_list divelogs_parse_list(const std::string &xml);
 
 // Checks the divelogs.de credentials with the first request of the download
-// (the list of dives), before anything else: writes {"dives":n}. Same errors
+// (the list of dives), before anything else: writes {"dives":n, "ids":[…]}. Same errors
 // as divelogs_download, LOGIN_FAILED when divelogs.de refuses them.
 int divelogs_check(const std::string &user, const std::string &password, std::string &json, std::string &error);
 
@@ -230,6 +236,11 @@ int divelogs_check(const std::string &user, const std::string &password, std::st
 // LOGIN_FAILED, INVALID_RESPONSE, INVALID_ARCHIVE, WRITE_FAILED.
 int divelogs_download(const std::string &user, const std::string &password, const std::string &out_path,
 		      std::string &json, std::string &error);
+// The same download for some of the dives only: `ids`, comma-separated, as divelogs_check lists them (one batch of the
+// app's resumable download, which reports its progress batch by batch). The list is not asked for again; an empty
+// `ids` downloads every dive. Writes {"dives": number of ids, "bytes":…}.
+int divelogs_download(const std::string &user, const std::string &password, const std::string &ids,
+		      const std::string &out_path, std::string &json, std::string &error);
 
 // Read-only, network only: asks the server for the head of the log branch of
 // the account set by cloud_configure(). Writes {"exists":…, "head":…}.
@@ -268,6 +279,8 @@ int cloud_branch_status(const std::string &url, bool &exists, std::string &head,
 //   "ok"      accepted;
 //   "denied"  refused (wrong token, no right on this repository, or missing);
 //   "none"    as above.
+// "server" (either way): the server answered with an HTTP status or a reply
+// that is not git's; it was reached (git_create_log: SERVER_ERROR).
 // "branches" are the names under refs/heads/; "empty" is true when the
 // repository holds no reference at all. Errors (-1): BAD_ADDRESS (not HTTPS,
 // or holding credentials, '[', ']', spaces), BAD_CREDENTIALS.
@@ -286,10 +299,12 @@ int git_check(const std::string &url, const std::string &username, const std::st
 int git_configure(const std::string &url, const std::string &username, const std::string &token,
 		  const std::string &branch, std::string &address, std::string &error);
 
-// The first log of a repository that holds no reference yet: the core creates
-// the branch with an empty commit and pushes it (the one write that
-// git_configure() allows without a log on the server). Refused (LOG_EXISTS,
-// NOT_EMPTY) when the repository is not empty, or unreachable (NETWORK).
+// The first log of a repository that holds no reference yet, or only
+// Benthic's own branch `benthic`: the core creates the branch with an empty
+// commit and pushes it (the one write that git_configure() allows without a
+// log on the server). Refused (LOG_EXISTS, NOT_EMPTY) when the repository
+// holds anything else, SERVER_ERROR when the server answered with an error,
+// NETWORK only when it could not be reached.
 // Writes the same object as cloud_list_dives.
 int git_create_log(std::string &json, std::string &error);
 
@@ -405,6 +420,11 @@ void set_xslt_dir(const std::string &dir);
 // not changed. Errors: NOT_FOUND, BAD_REQUEST, EXPORT_FAILED: <message>.
 int export_dives(const std::vector<int> &ids, const std::string &format, bool anonymize, const std::string &path,
 		 std::string &error);
+// Replaces the file `path` (a staged export) by its raw DEFLATE stream (zlib, windowBits -15: what ZIP method 8 holds),
+// streamed in pieces, and gives {"size":<uncompressed>,"compressedSize":<bytes now in the file>,"crc32":<of the
+// uncompressed bytes>,"sha256":"<hex, of the uncompressed bytes>"}. Errors: NOT_FOUND, FAILED: <what>; the file is kept
+// as it was on failure.
+int deflate_file(const std::string &path, std::string &json, std::string &error);
 // The whole loaded log written to `path` as a plain .ssrf file, with the function
 // File > Save As uses in Subsurface (save_dives): every dive, the dive sites, the
 // trips, the log's settings (computer nicknames, autogroup) and the filter
@@ -610,7 +630,7 @@ int shift_time(const std::vector<int> &ids, long long seconds, std::string &resu
 // key and the shape are in internal.h; "benthicId" in list_dives(), get_dive() and list_plans()). The core never makes
 // an id: the app does (app/src/lib/short-id.js) and passes them, so that there is one generator.
 //
-// benthic_ids_json(): every dive of the log, hidden ones (planned, invalid) included, as
+// benthic_ids_json(): every dive of the log, plans included, as
 // [{"id":<core id>,"benthicId":"..."|"","when":<start>,"plan":true|false}], in table order: the app finds out which dives
 // have none and which share one.
 int benthic_ids_json(std::string &json);
@@ -859,6 +879,13 @@ int sync(std::string &status_json, std::string &error);
 using sync_progress = void (*)(const char *message);
 void set_sync_progress(sync_progress progress);
 
+// Progress of reading a big file in pieces (a UDDF file of 2 MB or more is cut, edit.cpp): `progress`
+// receives (pieces done, pieces in all) on the thread doing the read, first with done 0, then after each
+// piece. A file read whole reports nothing. Used by import_count, import_dives and import_dives_files;
+// the caller knows which of them is running. nullptr stops it.
+using import_progress = void (*)(int done, int total);
+void set_import_progress(import_progress progress);
+
 // Local commits of the cloud log not yet on the server, newest first:
 // [{"id":…, "summary":…, "message":…}]. Empty for a log without account.
 int pending_changes(std::string &json);
@@ -874,8 +901,8 @@ int pending_changes(std::string &json);
 int history_call(const std::string &action, const std::vector<std::string> &args, std::string &json, std::string &error);
 
 // The dives of the log in memory, as list_dives() returns them, without
-// loading anything. include_invalid includes hidden invalid dives, but not plans.
-int list_loaded_dives(std::string &json, bool include_invalid = false);
+// loading anything (plans left out).
+int list_loaded_dives(std::string &json);
 
 // Cloud write lock (plan, section 4). Writing to a cloud log is refused
 // unless the account email equals `email` (the test account), or writes

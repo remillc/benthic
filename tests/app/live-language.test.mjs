@@ -26,6 +26,13 @@ test('t() follows the language at once', async () => {
   assert.equal(currentLocale(), 'fr-CA');
 });
 
+test('a year parameter is never grouped like a number (« 2026 · 3 plongées », not « 2 026 »)', async () => {
+  await setLanguage('fr');
+  assert.equal(t('logbook.yearHeader', { year: 2026, n: 3 }), '2026 · 3 plongées');
+  await setLanguage('en');
+  assert.match(t('logbook.yearHeader', { year: 2026, n: 1353 }), /^2026 · 1,353/);
+});
+
 test('the formats follow the locale: dates and numbers made again for the new one', async () => {
   const before = settings.dateFormat;
   settings.dateFormat = 'system';
@@ -105,7 +112,6 @@ const ALLOWED = new Set([
   'components/DatePickerDialog.svelte: formatDateInput(selected, locale, settings.dateFormat)',
   'components/DesktopBestMix.svelte: formatNumber(logbook.prefs.bestMixEndMm / mmPerUnit, feet ? 0 : 1)',
   'pages/GasBestMix.svelte: formatNumber(logbook.prefs.bestMixEndMm / mmPerUnit, feet ? 0 : 1)',
-  "components/DesktopNewLogbook.svelte: t('desktopLogbooks.new.defaultName')",
   "lib/first-launch.svelte.js: t('welcomeSteps.defaultName')",
 ]);
 // Where the language is first read.

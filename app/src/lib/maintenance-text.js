@@ -1,14 +1,17 @@
 // @ts-check
 // Words of the maintenance screens that more than one place needs.
-import { t } from './i18n.js';
+import { currentLanguage, t } from './i18n.js';
 
 /** The name of a reminder's task: the diver's own words for a custom one. @param {{ task: string, label?: string }} item */
 export const taskLabel = (item) => (item.task === 'custom' ? (item.label ?? '') : t(`maintenance.task.${item.task}`));
 
-/** Sentence-case text in the middle of a line (« Apeks XTX50 · entretien »). @param {{ task: string, label?: string }} item */
+/**
+ * Sentence-case text in the middle of a line (« Apeks XTX50 · entretien »). German keeps the capital: its task names
+ * are nouns (« Atemregler · Wartung »). @param {{ task: string, label?: string }} item
+ */
 export const taskInline = (item) => {
   const s = taskLabel(item);
-  return item.task === 'custom' ? s : s.charAt(0).toLocaleLowerCase() + s.slice(1);
+  return item.task === 'custom' || currentLanguage().startsWith('de') ? s : s.charAt(0).toLocaleLowerCase() + s.slice(1);
 };
 
 /**

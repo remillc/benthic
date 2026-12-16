@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The Mac App Store build's main app (task 2026-12-12-584). Why each right is here: mas/README.md.
+     The application identifier and the team identifier come from the provisioning profile: the workflow adds them
+     (desktop/scripts/mas-entitlements.cjs) when the signing secrets are there; an ad-hoc package has neither. -->
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.app-sandbox</key>
+  <true/>
+  <key>com.apple.security.files.user-selected.read-write</key>
+  <true/>
+  <key>com.apple.security.network.client</key>
+  <true/>
+  <key>com.apple.security.network.server</key>
+  <true/>
+  <key>com.apple.security.device.usb</key>
+  <true/>
+  <key>com.apple.security.device.bluetooth</key>
+  <true/>
+  <key>com.apple.security.device.serial</key>
+  <true/>
+</dict>
+</plist>

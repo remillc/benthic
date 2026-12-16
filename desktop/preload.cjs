@@ -3,7 +3,7 @@
 // Preload of the desktop app: window.benthicDesktop, the only door between the
 // renderer and the main process (the contract is documented at the top of
 // desktop/bridge.cjs). Sandbox-compatible: it uses only electron's modules.
-const { contextBridge, ipcRenderer, webUtils, webFrame } = require('electron');
+const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
 /** Calls a handler of the bridge; its { ok, value } answer becomes a resolved value or an Error. */
 async function invoke(channel, ...args) {
@@ -25,13 +25,44 @@ ipcRenderer.on('bc:core-event', (_event, name, data) => {
   }
 });
 
-// `logbook`: what this window holds (bridge.cjs, logbooks.cjs); null: the start screen.
-const { platform, logbook, ...paths } = ipcRenderer.sendSync('bc:paths');
+// The .benthic files the system opened (onOpenBenthic): kept until the page listens.
+/** @type {{ path: string, size: number, name: string }[]} */
+const openBenthicQueue = [];
+/** @type {((file: { path: string, size: number, name: string }) => void) | null} */
+let openBenthicListener = null;
+ipcRenderer.on('bc:open-benthic', (_event, file) => {
+  if (openBenthicListener) openBenthicListener(file);
+  else openBenthicQueue.push(file);
+});
 
-contextBridge.exposeInMainWorld('benthicDesktop', {
+// The Mac's main window enters or leaves full screen (windows.cjs): kept until the page listens.
+let fullScreen = false;
+/** @type {((on: boolean) => void) | null} */
+let fullScreenListener = null;
+ipcRenderer.on('bc:full-screen', (_event, on) => {
+  fullScreen = on === true;
+  fullScreenListener?.(fullScreen);
+});
+
+// `logbook`: what this window holds (bridge.cjs, logbooks.cjs); null: the start screen.
+// A page that is not the app's (a window led away from it) gets no answer from the main process (web-security.cjs):
+// it gets no bridge either.
+const fromApp = ipcRenderer.sendSync('bc:paths');
+const documentActive = !!fromApp && ipcRenderer.sendSync('bc:document-active') === true;
+const { platform, logbook, adoptedFrom, transitionPending, ...paths } = fromApp || {};
+
+if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
   platform,
+  /** Who draws the title bar: 'page' (Windows and Linux, components/MenuBar.svelte), or 'system' (the Mac, and a Linux desktop that keeps its own). */
+  titleBar: process.platform === 'darwin' || process.argv.includes('--bc-system-title-bar') ? 'system' : 'page',
   paths,
   logbook,
+  /** The id of the logbook of an older version that became the single logbook (logbooks.cjs adoptLegacyLogbook), or null. */
+  adoptedFrom,
+  /** The transition screen of a former file or cloud logbook is still to be answered (task 2026-12-12-589). */
+  transitionPending: transitionPending === true,
+  /** The logbook of this computer is a document (document.cjs), even for an account that has Benthic+ since (task 2026-12-14-598). */
+  documentActive,
   core: (method, args) => invoke('bc:core', method, args),
   onCoreEvent(name, callback) {
     if (typeof callback !== 'function') return () => {};
@@ -68,6 +99,8 @@ contextBridge.exposeInMainWorld('benthicDesktop', {
   },
   /** The USB serial ports for the download (desktop/usb-ports.cjs): [{address, vid, pid, manufacturer, name, driver}]. */
   usb: { serialPorts: () => invoke('bc:usb', 'serialPorts') },
+  /** « Continuer avec Google » and « Continuer avec Apple » (desktop/provider-sign-in.cjs): the system browser, the answer of the plugin's googleSignIn / appleSignIn. */
+  signIn: { google: (options) => invoke('bc:signin', 'google', options), apple: (options) => invoke('bc:signin', 'apple', options) },
   /** Release edition: a call to the Benthic server (main process, no CORS): resolves { status, text }. */
   server: { request: (options) => invoke('bc:server', options) },
   /** Dive photos and videos by hash (bridge.cjs, `media`): one call, the operation named. */
@@ -88,6 +121,8 @@ contextBridge.exposeInMainWorld('benthicDesktop', {
     deleteDevEnv: (options) => invoke('bc:fs', 'deleteDevEnv', options),
   },
   htmlToPdf: (options) => invoke('bc:htmlToPdf', options),
+  /** A picture of this window for a beta tester's feedback (task 2026-12-11-579): `{ image, width, height }`, `image` a base64 JPEG. */
+  capturePage: (options) => invoke('bc:capturePage', options),
   /** « Taille du texte » (task 2026-11-15-202): the window's zoom factor, 1 = normal. */
   setZoom: (factor) => webFrame.setZoomFactor(Number(factor) || 1),
   /** « Afficher dans le dossier »: the logbook's folder in the system's file manager. */
@@ -98,6 +133,7 @@ contextBridge.exposeInMainWorld('benthicDesktop', {
   openProfileWindow: () => invoke('bc:profileWindow'),
   setProfileAvailable: (on) => invoke('bc:profileAvailable', !!on),
   saveAs: (options) => invoke('bc:saveAs', options),
+  saveVisible: (options) => invoke('bc:saveVisible', options),
   /** Copy and paste of dives (task 2026-11-15-178): text plus the private type application/x-benthic-dives. */
   clipboard: {
     write: (options) => invoke('bc:clipboard', 'write', options),
@@ -109,6 +145,22 @@ contextBridge.exposeInMainWorld('benthicDesktop', {
     const listener = (_event, command) => callback(command);
     ipcRenderer.on('bc:menu', listener);
     return () => ipcRenderer.removeListener('bc:menu', listener);
+  },
+  /** The Mac's main window in full screen or not: called now, then at each change. */
+  onFullScreen(callback) {
+    if (typeof callback !== 'function') return;
+    fullScreenListener = callback;
+    callback(fullScreen);
+  },
+  /** A .benthic file the system opened (main.cjs `openBenthic`, task 2026-12-11-572): `{ path, size, name, choice }` of its staged copy in
+   *  the import folder (`choice`: the file itself, for a window whose logbook is a document). One that comes before the page listens is kept and given to the first listener. Returns an unsubscribe. */
+  onOpenBenthic(callback) {
+    if (typeof callback !== 'function') return () => {};
+    openBenthicListener = callback;
+    for (const file of openBenthicQueue.splice(0)) callback(file);
+    return () => {
+      if (openBenthicListener === callback) openBenthicListener = null;
+    };
   },
   /** The connection type (network.cjs): 'metered', 'unmetered' or 'unknown' (cached; asked again when the network changes). */
   network: {
@@ -137,37 +189,60 @@ contextBridge.exposeInMainWorld('benthicDesktop', {
   crash: {
     pending: () => invoke('bc:crash', 'pending'),
     clear: () => invoke('bc:crash', 'clear'),
+    deviceInfo: () => invoke('bc:crash', 'deviceInfo'),
+  },
+  /** Updates (updates.cjs): the state ({ status: 'off' } in a store package or in development), « Rechercher maintenant »,
+   *  « Réessayer », « Plus tard » on the notice, « Redémarrer maintenant »; `onChange(cb)` gives each new state. */
+  updates: {
+    state: () => invoke('bc:updates', 'state'),
+    check: () => invoke('bc:updates', 'check'),
+    retry: () => invoke('bc:updates', 'retry'),
+    answerNotice: () => invoke('bc:updates', 'answerNotice'),
+    restart: () => invoke('bc:updates', 'restart'),
+    onChange(callback) {
+      if (typeof callback !== 'function') return () => {};
+      const listener = (_event, state) => callback(state);
+      ipcRenderer.on('bc:updates', listener);
+      return () => ipcRenderer.removeListener('bc:updates', listener);
+    },
   },
   placesSearch: (options) => invoke('bc:placesSearch', options),
-  /** Several logbooks (task 2026-11-15-173): one window per logbook; windows.cjs answers. */
+  /** The logbook document of Benthic Bureau (document.cjs `ops`, task 2026-12-14-596). Answers `{ ok, value }` or `{ ok: false, code, error,
+   *  reason, modified }` as they are: an Error would lose its fields on the way to the page (app/src/lib/desktop-document.svelte.js). */
+  document: (op, options) => ipcRenderer.invoke('bc:document', op, options),
+  /** What a transfer with a WebDAV server sent or received: `{ phase, done, total }`, in bytes. Returns an unsubscribe. */
+  onDocumentProgress(callback) {
+    if (typeof callback !== 'function') return () => {};
+    const listener = (_event, progress) => callback(progress);
+    ipcRenderer.on('bc:document-progress', listener);
+    return () => ipcRenderer.removeListener('bc:document-progress', listener);
+  },
+  /** What the window says of its document (windows.cjs `windowState`): `{ on, name, modified, recents }`, the title and the question before closing. */
+  setDocumentWindow: (options) => invoke('bc:documentWindow', options),
+  /** The window is asked to close (its button, « Quitter », the system): the page asks its question, then answers with `setDocumentWindow`. Returns an unsubscribe. */
+  onClosing(callback) {
+    if (typeof callback !== 'function') return () => {};
+    const listener = () => callback();
+    ipcRenderer.on('bc:closing', listener);
+    return () => ipcRenderer.removeListener('bc:closing', listener);
+  },
+  /** What the in-app menu bar of Windows and Linux asks of the window: 'cut', 'copy', 'paste', 'fullScreen', 'quit'; and 'titleBar' with `{ dark, dimmed }`,
+   *  the colours of the system's buttons over the page's bar. */
+  windowAction: (action, look) => invoke('bc:windowAction', action, look),
+  /** The logbook (one logbook, one window since 12 December 2026); windows.cjs answers. */
   logbooks: {
+    /** The logbook as the start screen lists it: [] before it was ever opened. */
     recent: () => invoke('bc:logbooks', 'recent'),
-    open: (options) => invoke('bc:logbooks', 'open', options),
-    pickAndOpen: () => invoke('bc:logbooks', 'pickAndOpen'),
-    openPath: (options) => invoke('bc:logbooks', 'openPath', options),
-    close: () => invoke('bc:logbooks', 'close'),
+    /** The start screen opens the logbook again in this window. */
+    open: () => invoke('bc:logbooks', 'open'),
+    /** « Fermer le carnet »: the counts are what the « Carnet fermé » screen shows. @param {{ dives?: number, sites?: number }} [counts] */
+    close: (counts) => invoke('bc:logbooks', 'close', counts),
     rename: (options) => invoke('bc:logbooks', 'rename', options),
-    clearRecent: () => invoke('bc:logbooks', 'clearRecent'),
-    forget: (options) => invoke('bc:logbooks', 'forget', options),
-    exists: () => invoke('bc:logbooks', 'exists'),
-    relocate: (options) => invoke('bc:logbooks', 'relocate', options),
-    /** The personal clouds: { provider, available, connected, account } for each, never a token. */
-    cloudStatus: () => invoke('bc:logbooks', 'cloudStatus'),
-    cloudSignIn: (options) => invoke('bc:logbooks', 'cloudSignIn', options),
-    cloudSignOut: (options) => invoke('bc:logbooks', 'cloudSignOut', options),
-    cloudCancelSignIn: (options) => invoke('bc:logbooks', 'cloudCancelSignIn', options),
-    cloudReopenSignIn: (options) => invoke('bc:logbooks', 'cloudReopenSignIn', options),
-    /** « Ouvrir au démarrage »: { mode: 'last' | 'ask' }, kept in the main process. */
-    startup: () => invoke('bc:logbooks', 'startup'),
-    setStartup: (options) => invoke('bc:logbooks', 'setStartup', options),
+    /** The former file or cloud logbook the transition screen offers to import, or null (task 2026-12-12-589). */
+    transition: () => invoke('bc:logbooks', 'transition'),
+    transitionStage: () => invoke('bc:logbooks', 'transitionStage'),
+    transitionDone: () => invoke('bc:logbooks', 'transitionDone'),
+    /** The start screen's new logbook, which replaces the one of this computer once the diver confirmed. */
     create: (options) => invoke('bc:logbooks', 'create', options),
-    /** The path of a file dropped on the window (the renderer cannot read it). */
-    pathForFile: (file) => {
-      try {
-        return webUtils.getPathForFile(file);
-      } catch {
-        return '';
-      }
-    },
   },
 });

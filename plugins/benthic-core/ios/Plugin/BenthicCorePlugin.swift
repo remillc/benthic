@@ -4,6 +4,7 @@ import Foundation
 import Network
 import StoreKit
 import UIKit
+import WebKit
 
 /// A call to reject with a given code (the JavaScript branches on the codes).
 struct Failure: Error {
@@ -93,6 +94,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "placesSearch", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "pendingCrashReport", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clearCrashReport", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "reportDeviceInfo", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "networkStatus", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "contrastLevel", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cancelConflictResolution", returnType: CAPPluginReturnPromise),
@@ -119,15 +121,19 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "requestBluetoothPermission", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "enableBluetooth", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openAppSettings", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "gaugeCamera", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "qrScan", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scanDocument", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "appleSignIn", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "googleSignIn", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "storeProducts", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "storePurchase", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "storeFinish", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "storeSync", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "storeUnfinished", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keepScreenAwake", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "captureScreen", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "statusBarStyle", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "installSource", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openStorePage", returnType: CAPPluginReturnPromise),
@@ -151,6 +157,8 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "cancelDownload", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "writeShareFile", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "grantShareFile", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "saveVisibleFile", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "saveFileAs", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "exportDives", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "htmlToPdf", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openNotificationSettings", returnType: CAPPluginReturnPromise),
@@ -229,6 +237,10 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
             // The messages of the cloud log's git work, while it syncs.
             BenthicNative.setSyncProgress { [weak self] message in
                 self?.notifyListeners("syncProgress", data: ["message": message])
+            }
+            // The pieces of a big file the core reads for an import.
+            BenthicNative.setImportProgress { [weak self] done, total in
+                self?.notifyListeners("importProgress", data: ["done": done, "total": total])
             }
             // iOS cannot export its trust store: the Mozilla bundle ships with the plugin.
             if let certificates = resources.path(forResource: "cacert", ofType: "pem") {
@@ -518,7 +530,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func listLoadedDives(_ call: CAPPluginCall) {
         onCoreThread(call) {
-            call.resolve(["json": BenthicNative.listLoadedDives(includeInvalid: call.getBool("includeInvalid") ?? false)])
+            call.resolve(["json": BenthicNative.listLoadedDives()])
         }
     }
 
@@ -729,13 +741,29 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
 
     /// The dives logged on this device without an account, once an account is used:
     /// "count" reads them apart; "import" adds them to the account's log in memory.
+    /// When the device's logbook last changed (ms since 1970, 0 when unknown): every save is a commit, which rewrites the
+    /// branch's reference (or its reflog), so the newest of those files is the last change.
+    private func deviceLogChanged() -> Double {
+        let names = ["refs/heads/main", "packed-refs", "logs/HEAD", "logs/refs/heads/main"]
+        var newest: Double = 0
+        for name in names {
+            for path in [repoDir.appendingPathComponent(name), repoDir.appendingPathComponent(".git").appendingPathComponent(name)] {
+                if let date = (try? FileManager.default.attributesOfItem(atPath: path.path))?[.modificationDate] as? Date {
+                    newest = max(newest, (date.timeIntervalSince1970 * 1000).rounded())
+                }
+            }
+        }
+        return newest
+    }
+
     @objc func deviceLog(_ call: CAPPluginCall) {
         let action = call.getString("action")
         onCoreThread(call) { [self] in
             let exists = BenthicNative.logExists(repo)
             switch action {
             case "exists":
-                call.resolve(["exists": exists])
+                // `changed`: when the logbook last changed (ms), for « Dernière modification » (inbox task 2026-12-15-603).
+                call.resolve(["exists": exists, "changed": exists ? deviceLogChanged() : 0])
             case "count":
                 let count = exists ? try BenthicNative.countDives(repo).intValue : 0
                 call.resolve(["count": count])
@@ -745,6 +773,41 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
                     return
                 }
                 call.resolve(["json": try BenthicNative.importDives(file: repo, source: "this device")])
+            case "remove":
+                // « Quel carnet gardez-vous ? », the account's (to-do #347): the web layer calls it only once the device's
+                // logbook is written to a .benthic file and the account's logbook is on the device.
+                if FileManager.default.fileExists(atPath: repoDir.path) {
+                    do {
+                        try FileManager.default.removeItem(at: repoDir)
+                    } catch {
+                        call.reject("FAILED", "FAILED")
+                        return
+                    }
+                }
+                call.resolve(["removed": exists])
+            case "keepOpen":
+                // « Se déconnecter » of Benthic+, the copy kept (15 December 2026): the account's logbook in memory becomes
+                // this device's own, saved apart (carnet.new, then moved). The account's local copy is not touched. A device
+                // logbook already there is replaced only when the web layer says so, and is moved aside, never deleted.
+                if exists && !call.getBool("replace", false) {
+                    call.reject("EXISTS", "EXISTS")
+                    return
+                }
+                let fileManager = FileManager.default
+                let kept = home.appendingPathComponent("carnet.new")
+                if fileManager.fileExists(atPath: kept.path) { try? fileManager.removeItem(at: kept) }
+                try BenthicNative.keepOpenLog(kept.path + "[main]")
+                do {
+                    if fileManager.fileExists(atPath: repoDir.path) {
+                        try fileManager.moveItem(at: repoDir, to: home.appendingPathComponent("carnet.before-\(timestamp())"))
+                    }
+                    try fileManager.moveItem(at: kept, to: repoDir)
+                } catch {
+                    try? fileManager.removeItem(at: kept)
+                    call.reject("FAILED", "FAILED")
+                    return
+                }
+                call.resolve(["kept": true])
             default:
                 call.reject("BAD_REQUEST", "BAD_REQUEST")
             }
@@ -1202,14 +1265,15 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         ])
     }
 
-    /// The device's data key for the sensitive items (section 11.5 of the architecture): base64, or "" when there is none.
+    /// The device's data keys for the sensitive items (section 11.5 of the architecture): base64 (one key, or the JSON keyring of
+    /// lib/secret-box.js), or "" when there is none.
     @objc func dataKeyRead(_ call: CAPPluginCall) {
         call.resolve(["key": KeychainText(account: "data-key").read() ?? ""])
     }
 
     @objc func dataKeyWrite(_ call: CAPPluginCall) {
         let key = call.getString("key") ?? ""
-        guard key.count >= 16, key.count <= 128, key.range(of: "^[A-Za-z0-9+/=]+$", options: .regularExpression) != nil else {
+        guard key.count >= 16, key.count <= 16384, key.range(of: "^[A-Za-z0-9+/=]+$", options: .regularExpression) != nil else {
             call.reject("BAD_ARGUMENT", "BAD_ARGUMENT")
             return
         }
@@ -1329,10 +1393,17 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
                 } else if code.isEmpty {
                     code = "CORE_ERROR"
                 }
+                // NETWORK only when the server could not be reached (the core's raw libgit2 message); a server that answered
+                // with an error is SERVER_ERROR, any other failure of the core CORE_ERROR (as gitFailureCode on Android).
                 let known: Set<String> = [
                     "BAD_ADDRESS", "BAD_CREDENTIALS", "BAD_BRANCH", "DENIED", "NO_LOG", "CREATE_FAILED", "LOG_EXISTS", "NOT_EMPTY",
+                    "LOCAL_COPY_EXISTS", "NO_REPOSITORY", "SERVER_ERROR",
                 ]
-                let final = known.contains(code) ? code : "NETWORK"
+                let isCode = code.count > 1 && code.allSatisfy { ($0 >= "A" && $0 <= "Z") || $0 == "_" }
+                let final = known.contains(code) ? code
+                    : code == "SERVER" ? "SERVER_ERROR"
+                    : code != "NETWORK" && isCode ? "CORE_ERROR"
+                    : "NETWORK"
                 call.reject(final, final)
             }
         }
@@ -1352,14 +1423,16 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
     // MARK: - Import (divelogs.de, files) and the account's first logbook
 
     /// Import, step 1: downloads the divelogs.de logbook once into the app's cache.
-    /// The credentials are only passed to the core, never kept or logged.
+    /// The credentials are only passed to the core, never kept or logged. `ids` (optional): one batch of the list
+    /// divelogsCheck gave, the app's download batch by batch (its progress).
     @objc func divelogsDownload(_ call: CAPPluginCall) {
         let user = call.getString("user") ?? ""
         let password = call.getString("password") ?? ""
+        let ids = (call.getArray("ids") ?? []).compactMap { $0 as? String }.joined(separator: ",")
         onCoreThread(call) { [self] in
             let target = cacheDir.appendingPathComponent("\(importPrefix)\(timestamp()).dld")
             do {
-                let json = try BenthicNative.divelogsDownload(user: user, password: password, outPath: target.path)
+                let json = try BenthicNative.divelogsDownload(user: user, password: password, ids: ids, outPath: target.path)
                 let dives = parseObject(json)["dives"] as? Int ?? 0
                 call.resolve(["dives": dives, "path": dives > 0 ? target.path : ""])
             } catch {
@@ -1492,7 +1565,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     /// iCloud Drive (task 2026-11-16-261; UNTESTED: written without a Mac, to be run on a device signed in to
-    /// iCloud). Creates `<name>` in the OpenDives folder of the app's ubiquity container, so that it shows in the
+    /// iCloud). Creates `<name>` in the folder of the app's ubiquity container, so that it shows in the
     /// Files app under iCloud Drive › Benthic. No sign-in: the container belongs to the device's Apple account.
     /// `url(forUbiquityContainerIdentifier:)` may block, so it runs off the main thread; it returns nil when iCloud
     /// Drive is off, the account is signed out, or the iCloud entitlement is missing (NOT_AVAILABLE).
@@ -1599,6 +1672,11 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         call.resolve()
     }
 
+    /// Error reports (task 2026-12-06-528): memory, free storage and install time, for the web layer's report.
+    @objc func reportDeviceInfo(_ call: CAPPluginCall) {
+        call.resolve(CrashReporter.deviceInfo())
+    }
+
     @objc func networkStatus(_ call: CAPPluginCall) {
         let monitor = NWPathMonitor()
         var answered = false
@@ -1678,6 +1756,21 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         call.resolve()
     }
 
+    /// The gauge camera (GaugeCameraController): reads cylinder pressures from a photo. The options carry every
+    /// visible text and `nothingRead` (open on the alert). Resolves with {action: "cancelled"}, {action: "manual"} or
+    /// {action: "photo", thumbnail (base64 JPEG), blocks: [{text, left, top, right, bottom, confidence}]}, as on Android.
+    @objc func gaugeCamera(_ call: CAPPluginCall) {
+        let options = call.options as? [String: Any] ?? [:]
+        DispatchQueue.main.async { [self] in
+            guard let host = bridge?.viewController else {
+                call.reject("No screen to show the camera", "FAILED")
+                return
+            }
+            let camera = GaugeCameraController(options: options) { result in call.resolve(result) }
+            host.present(camera, animated: true)
+        }
+    }
+
     /// The QR scanner (QrScanController): the codes of a dive or a plan from another phone.
     /// Resolves with {action: "cancelled"} or {action: "done", codes: [...]}.
     @objc func qrScan(_ call: CAPPluginCall) {
@@ -1711,6 +1804,27 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
                 return
             }
             AppleSignIn(anchor: window) { result in call.resolve(result) }.start(nonceHash: nonceHash)
+        }
+    }
+
+    /// Sign in with Google (GoogleWebSignIn.swift: the system web sign-in session and PKCE, no SDK). `clientId` is the Google iOS client
+    /// id; `nonce` the raw nonce. Resolves {action: "done", idToken, email, name}, "cancelled", "unavailable" (no client id) or
+    /// {action: "failed", message}.
+    @objc func googleSignIn(_ call: CAPPluginCall) {
+        guard let nonce = call.getString("nonce"), nonce.count >= 16 else {
+            call.reject("nonce is required", "BAD_ARGUMENT")
+            return
+        }
+        guard let clientId = call.getString("clientId"), !clientId.isEmpty else {
+            call.resolve(["action": "unavailable"])
+            return
+        }
+        DispatchQueue.main.async { [self] in
+            guard let window = bridge?.viewController?.view.window else {
+                call.reject("No screen to show the sign-in", "FAILED")
+                return
+            }
+            GoogleWebSignIn(anchor: window) { result in call.resolve(result) }.start(clientId: clientId, nonce: nonce)
         }
     }
 
@@ -1846,6 +1960,47 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
                 savedBrightness = nil
             }
             call.resolve()
+        }
+    }
+
+    /// White status bar icons over the blue band of the four sections (task 2026-12-05-516); the system's own style
+    /// (dark on paper, white in dark mode) everywhere else. The page decides from what lies under the icons.
+    @objc func statusBarStyle(_ call: CAPPluginCall) {
+        let light = call.getBool("light", false)
+        bridge?.statusBarStyle = light ? .lightContent : .default
+        call.resolve()
+    }
+
+    /// A picture of what the app shows now, for a beta tester's feedback (task 2026-12-11-579): the web view's snapshot,
+    /// answered as a base64 JPEG whose long side is at most `maxSide` pixels, with its size.
+    @objc func captureScreen(_ call: CAPPluginCall) {
+        let maxSide = CGFloat(min(4000, max(200, call.getInt("maxSide") ?? 1600)))
+        DispatchQueue.main.async { [weak self] in
+            guard let webView = self?.bridge?.webView else {
+                call.reject("No web view to capture", "UNAVAILABLE")
+                return
+            }
+            let config = WKSnapshotConfiguration()
+            config.afterScreenUpdates = true
+            webView.takeSnapshot(with: config) { image, _ in
+                guard let image = image else {
+                    call.reject("The screen could not be captured", "CAPTURE_FAILED")
+                    return
+                }
+                let pixels = CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
+                let scale = min(1, maxSide / max(pixels.width, pixels.height, 1))
+                let target = CGSize(width: max(1, (pixels.width * scale).rounded()), height: max(1, (pixels.height * scale).rounded()))
+                let format = UIGraphicsImageRendererFormat()
+                format.scale = 1
+                let resized = UIGraphicsImageRenderer(size: target, format: format).image { _ in
+                    image.draw(in: CGRect(origin: .zero, size: target))
+                }
+                guard let data = resized.jpegData(compressionQuality: 0.85) else {
+                    call.reject("The screen could not be captured", "CAPTURE_FAILED")
+                    return
+                }
+                call.resolve(["image": data.base64EncodedString(), "width": Int(target.width), "height": Int(target.height)])
+            }
         }
     }
 
@@ -2195,6 +2350,86 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    /// A file of the app's cache copied to the app's Documents folder, which the Files app shows as « Benthic »
+    /// (UIFileSharingEnabled and LSSupportsOpeningDocumentsInPlace in Info.plist; to-do #347: the device's logbook written
+    /// to a .benthic file before the account's replaces it). A taken name becomes « name (2).ext »… Resolves
+    /// { name, place: "files" }; rejects BAD_ARGUMENT or FAILED.
+    @objc func saveVisibleFile(_ call: CAPPluginCall) {
+        let source = call.getString("uri") ?? ""
+        let name = ((call.getString("name") ?? "") as NSString).lastPathComponent
+        DispatchQueue.global(qos: .userInitiated).async {
+            let fm = FileManager.default
+            let url = (source.hasPrefix("file:") ? URL(string: source) : URL(fileURLWithPath: source))?.standardizedFileURL.resolvingSymlinksInPath()
+            let caches = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0].standardizedFileURL.resolvingSymlinksInPath().path + "/"
+            let temporary = fm.temporaryDirectory.standardizedFileURL.resolvingSymlinksInPath().path + "/"
+            guard let file = url, !name.isEmpty, fm.fileExists(atPath: file.path),
+                  file.path.hasPrefix(caches) || file.path.hasPrefix(temporary) else {
+                call.reject("Not a file of the app's cache", "BAD_ARGUMENT")
+                return
+            }
+            do {
+                let documents = fm.urls(for: .documentDirectory, in: .userDomainMask)[0]
+                try fm.createDirectory(at: documents, withIntermediateDirectories: true)
+                let ext = (name as NSString).pathExtension
+                let stem = (name as NSString).deletingPathExtension
+                var chosen = name
+                var n = 2
+                while fm.fileExists(atPath: documents.appendingPathComponent(chosen).path) {
+                    chosen = ext.isEmpty ? "\(stem) (\(n))" : "\(stem) (\(n)).\(ext)"
+                    n += 1
+                }
+                try fm.copyItem(at: file, to: documents.appendingPathComponent(chosen))
+                call.resolve(["name": chosen, "place": "files"])
+            } catch {
+                call.reject("FAILED", "FAILED")
+            }
+        }
+    }
+
+    /// « Exporter ce carnet » (inbox task 2026-12-15-603): the system's document picker (export mode) for a file of the app's
+    /// cache, offered under `name`. The file is first copied under that name to a folder of its own in the temporary directory
+    /// (the picker names the copy after the file), removed once the picker closes. Resolves { saved: false } when the picker is
+    /// closed, { saved: true, name } with the name kept; rejects BAD_ARGUMENT or FAILED. The cache file stays.
+    @objc func saveFileAs(_ call: CAPPluginCall) {
+        let source = call.getString("uri") ?? ""
+        let name = ((call.getString("name") ?? "") as NSString).lastPathComponent
+        let fm = FileManager.default
+        let url = (source.hasPrefix("file:") ? URL(string: source) : URL(fileURLWithPath: source))?.standardizedFileURL.resolvingSymlinksInPath()
+        let caches = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0].standardizedFileURL.resolvingSymlinksInPath().path + "/"
+        let temporary = fm.temporaryDirectory.standardizedFileURL.resolvingSymlinksInPath().path + "/"
+        guard let file = url, !name.isEmpty, fm.fileExists(atPath: file.path),
+              file.path.hasPrefix(caches) || file.path.hasPrefix(temporary) else {
+            call.reject("Not a file of the app's cache", "BAD_ARGUMENT")
+            return
+        }
+        let folder = fm.temporaryDirectory.appendingPathComponent("save-\(UUID().uuidString)", isDirectory: true)
+        let named = folder.appendingPathComponent(name)
+        do {
+            try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+            try fm.copyItem(at: file, to: named)
+        } catch {
+            try? fm.removeItem(at: folder)
+            call.reject("FAILED", "FAILED")
+            return
+        }
+        DispatchQueue.main.async { [self] in
+            guard let host = bridge?.viewController else {
+                try? fm.removeItem(at: folder)
+                call.reject("No screen to show the picker", "FAILED")
+                return
+            }
+            let picker = SaveFileController(file: named) { kept in
+                try? fm.removeItem(at: folder)
+                if let kept {
+                    call.resolve(["saved": true, "name": kept.isEmpty ? name : kept])
+                } else {
+                    call.resolve(["saved": false])
+                }
+            }
+            host.present(picker.viewController, animated: true)
+        }
+    }
+
     /// Android grants read access to the apps that can receive the file; the iOS
     /// share sheet hands the file over itself, so there is nothing to grant.
     @objc func grantShareFile(_ call: CAPPluginCall) {
@@ -2222,8 +2457,17 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
                 let clean = (name as NSString).lastPathComponent.replacingOccurrences(of: "[^A-Za-z0-9._-]", with: "_", options: .regularExpression)
                 let staged = cacheDir.appendingPathComponent("\(importPrefix)\(timestamp())-\(clean)")
                 try BenthicNative.exportDives(ids: numbers(ids), format: format, anonymize: anonymize, path: staged.path)
-                let size = (try? staged.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-                call.resolve(["uri": "", "path": staged.path, "size": size])
+                var result: [String: Any] = ["uri": "", "path": staged.path]
+                if call.getBool("deflate", false) {
+                    // The file becomes its raw DEFLATE stream (a ZIP entry as it is); size is then the compressed size.
+                    let info = parseObject(try BenthicNative.deflateFile(path: staged.path))
+                    result["deflated"] = true
+                    result["uncompressedSize"] = info["size"] ?? 0
+                    result["crc32"] = info["crc32"] ?? 0
+                    result["sha256"] = info["sha256"] ?? ""
+                }
+                result["size"] = (try? staged.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+                call.resolve(JSTypes.coerceDictionaryToJSObject(result) ?? [:])
                 return
             }
             let file = shareDir.appendingPathComponent((name as NSString).lastPathComponent)

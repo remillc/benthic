@@ -23,16 +23,38 @@ import { createSha256 } from './zip-stream.js';
 
 /** The size of one read of an entry's bytes. */
 export const READ_CHUNK = 1024 * 1024;
-/** An entry up to this size is hashed with the platform's SHA-256 (one buffer); a bigger one is hashed as it streams. */
-const WHOLE_HASH_LIMIT = 32 * 1024 * 1024;
+/**
+ * An entry up to this size is hashed with the platform's SHA-256 (one buffer); a bigger one is hashed as it streams. The
+ * platform's is about twenty times faster: on a Galaxy Tab, 50 MB in 0.09 s against 2 s in JavaScript (8 December 2026).
+ */
+const WHOLE_HASH_LIMIT = 64 * 1024 * 1024;
+
+// Size caps (security assessment F6): a crafted archive must not make the app allocate, or write to the cache, what its
+// headers announce. The largest real `.benthic` file is a full export: the logbook (a logbook of thousands of dives
+// is about 100 MB as .ssrf), small JSON files, gear photos and documents (10 MB each at most), and the photos and videos
+// of the dives (a Benthic+ account holds 10 GB of them; a free logbook keeps its own on the device). The caps are far
+// above that, so that no real export reaches them; an archive over them is refused as unreadable.
+/** The most one entry may announce once inflated: a single video longer than any phone records. */
+export const MAX_ENTRY_SIZE = 16 * 1024 * 1024 * 1024;
+/** The most all the entries together may announce: six times the account's storage, plus the logbook. */
+export const MAX_TOTAL_SIZE = 64 * 1024 * 1024 * 1024;
+/** The most an entry read whole into memory (readEntry: the manifest, JSON files, gear photos) may announce. */
+export const MAX_MEMORY_ENTRY = 64 * 1024 * 1024;
+/** The most the central directory may take (about 100 bytes an entry: hundreds of thousands of files). */
+export const MAX_DIRECTORY_SIZE = 64 * 1024 * 1024;
 
 /** An archive that cannot be read as a ZIP file: truncated, or not a ZIP. */
 export class ZipError extends Error {
-  /** @param {string} code `NOT_ZIP`, `ZIP_TRUNCATED`, `ZIP_UNSUPPORTED`, `ZIP_ENTRY` */
+  /** @param {string} code `NOT_ZIP`, `ZIP_TRUNCATED`, `ZIP_UNSUPPORTED`, `ZIP_ENTRY`, `ZIP_TOO_BIG` (over a size cap) */
   constructor(code, detail = '') {
     super(detail ? `${code}:${detail}` : code);
     this.code = code;
   }
+}
+
+/** Bytes in memory. @param {Uint8Array} bytes @returns {ByteSource} */
+export function bytesSource(bytes) {
+  return { size: bytes.length, read: async (offset, length) => bytes.subarray(offset, Math.min(bytes.length, offset + length)) };
 }
 
 /** @param {Blob} blob @returns {ByteSource} */
@@ -108,11 +130,13 @@ export async function readCentralDirectory(source) {
     cdOffset = Number(hv.getBigUint64(48, true));
   }
   if (cdOffset + cdSize > size) throw new ZipError('ZIP_TRUNCATED');
+  if (cdSize > MAX_DIRECTORY_SIZE) throw new ZipError('ZIP_TOO_BIG', 'directory');
   const cd = await readExact(source, cdOffset, cdSize);
   const v = view(cd);
   const names = new TextDecoder();
   /** @type {ZipEntry[]} */
   const entries = [];
+  let total = 0;
   let p = 0;
   for (let i = 0; i < count; i++) {
     if (p + 46 > cd.length || v.getUint32(p, true) !== 0x02014b50) throw new ZipError('ZIP_TRUNCATED');
@@ -139,6 +163,9 @@ export async function readCentralDirectory(source) {
       }
       x += 4 + length;
     }
+    if (usize > MAX_ENTRY_SIZE) throw new ZipError('ZIP_TOO_BIG', name);
+    total += usize;
+    if (total > MAX_TOTAL_SIZE) throw new ZipError('ZIP_TOO_BIG', 'total');
     entries.push({ name, method, flags, crc, csize, size: usize, offset });
     p += 46 + nameLength + extraLength + commentLength;
   }
@@ -169,6 +196,7 @@ export async function* entryChunks(source, entry) {
   if (entry.method === 0) {
     for await (const chunk of compressed) {
       produced += chunk.length;
+      if (produced > entry.size) throw new ZipError('ZIP_ENTRY', entry.name);
       yield chunk;
     }
   } else {
@@ -192,6 +220,8 @@ export async function* entryChunks(source, entry) {
         const { done, value } = await reader.read();
         if (done) break;
         produced += value.length;
+        // More than announced: stopped at once (a deflate stream can inflate a thousandfold).
+        if (produced > entry.size) throw new ZipError('ZIP_ENTRY', entry.name);
         yield value;
       }
     } finally {
@@ -235,6 +265,7 @@ export async function hashEntry(source, entry, onBytes) {
 
 /** The whole contents of a small entry. @param {ByteSource} source @param {ZipEntry} entry @returns {Promise<Uint8Array>} */
 export async function readEntry(source, entry) {
+  if (entry.size > MAX_MEMORY_ENTRY) throw new ZipError('ZIP_TOO_BIG', entry.name);
   const out = new Uint8Array(entry.size);
   let at = 0;
   for await (const chunk of entryChunks(source, entry)) {

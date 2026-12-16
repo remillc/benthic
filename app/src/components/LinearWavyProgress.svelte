@@ -6,7 +6,8 @@
   // 4 dp gap, the flat track and a stop dot; indeterminate: moving wave
   // segments. Geometry: lib/progress-geometry.js. With "Remove animations"
   // there is no wave: the determinate one stands still, the indeterminate one is
-  // a plain bar that slides (task 2026-11-14-130).
+  // a plain bar that slides (task 2026-11-14-130). `paused`: a determinate one whose work stopped (an interrupted upload)
+  // keeps its wave, standing still.
   import { onMount } from 'svelte';
   import { WAVY, determinatePieces, indeterminatePieces, piecePath } from '../lib/progress-geometry.js';
   import { watchReducedMotion } from '../lib/reduced-motion.js';
@@ -15,12 +16,13 @@
    * @type {{
    *   value?: number,
    *   indeterminate?: boolean,
+   *   paused?: boolean,
    *   label: string,
    *   class?: string,
    * }}
    * `value`: 0..1, when the progress is known. `label`: what TalkBack reads.
    */
-  let { value = 0, indeterminate = false, label, class: extraClass = '' } = $props();
+  let { value = 0, indeterminate = false, paused = false, label, class: extraClass = '' } = $props();
 
   let width = $state(0);
   let phase = $state(0);
@@ -46,8 +48,8 @@
       cancelAnimationFrame(frame);
       phase = 0;
       cycle = 0.5;
-      // Reduced motion: nothing moves but the indeterminate bar, flat, sliding.
-      if (r && !indeterminate) return;
+      // Reduced motion or paused: nothing moves but the indeterminate bar.
+      if ((r || paused) && !indeterminate) return;
       const start = performance.now();
       const tick = (/** @type {number} */ now) => {
         const ms = now - start;

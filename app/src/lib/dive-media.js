@@ -15,6 +15,9 @@
 /** The longest side of a thumbnail, in pixels. */
 export const THUMB_SIZE = 256;
 
+/** The file extension of a photo or a video in an exported archive, by its type. */
+export const MEDIA_EXTENSIONS = /** @type {Record<string, string>} */ ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/heic': 'heic', 'image/heif': 'heif', 'image/webp': 'webp', 'image/gif': 'gif', 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/x-m4v': 'm4v' });
+
 /** @typedef {{ hash: string, mime: string, size: number, takenAt: string, caption: string, thumb: string, addedAt?: string, camera?: string, durationMs?: number, width?: number, height?: number, name?: string }} MediaItem */
 /** @typedef {{ format: number, diveId: string, updatedAt?: string, items: MediaItem[], removed?: { hash: string, removedAt: string }[] }} MediaFile */
 /** @typedef {'all'|'recent'|'onDemand'} DownloadPolicy */

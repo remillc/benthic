@@ -43,13 +43,16 @@
   import { errorCode } from '../lib/account.js';
   import { askReviewAfterDownload } from '../lib/review-prompt.js';
   import { addressFor, announceDownload, diveIdsNow, keepReceived, startQuickEntry, lastAttempt, macOf } from '../lib/download.js';
+  import { setReportComputer } from '../lib/error-reports.svelte.js';
   import { ProgressSmoother } from '../lib/progress-smoothing.js';
+  import { TimeLeft, expectedNumbers, keepNearKey, overUsb } from '../lib/download-progress.js';
   import { formatDateTime, formatInstantDate } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
   import DcTile from '../components/DcTile.svelte';
   import PairingCodeField from '../components/PairingCodeField.svelte';
   import { boxCount, pairingCodeComplete, pinLength } from '../lib/pairing-code.js';
   import { isPlugged, usbChoices, usbRows, usbTransportOf } from '../lib/usb.js';
+  import { escapeHtml } from '../lib/html.js';
 
   /** @typedef {import('../lib/download.js').Computer} Computer */
   /** @typedef {import('benthic-core').BluetoothDevice} BluetoothDevice */
@@ -89,6 +92,14 @@
   /** The fraction shown, smoothed. */
   let fraction = $state(0);
   const smoother = new ProgressSmoother();
+  /** The time left under the ring (lib/download-progress.js): null when it is not shown. */
+  const timeLeftEstimate = new TimeLeft();
+  let timeLeft = $state(/** @type {import('../lib/download-progress.js').TimeLeftValue|null} */ (null));
+  /** Moves the bar on and the time left with it. @param {number} now */
+  function tickProgress(now) {
+    fraction = smoother.tick(now);
+    timeLeft = timeLeftEstimate.update({ now, fraction, dives: received.length });
+  }
   /** @type {ReceivedDive[]} */
   let received = $state([]);
   let leaving = false;
@@ -307,20 +318,26 @@
     stopping = false;
     fraction = 0;
     smoother.reset();
+    timeLeftEstimate.reset();
+    timeLeft = null;
     if (!resume) {
       received = [];
       earlier = 0;
       divesBefore = diveIdsNow();
+      lastBefore = lastOfLogbook();
     }
     phase = 'downloading';
     scanning = false;
     clockCard = null;
     console.info('Download from', c.vendor, c.product, c.address);
+    // An error report of this path names the computer (task 2026-12-06-528).
+    setReportComputer(`${c.vendor} ${c.product}`);
     try {
       const syncTime = settings.syncComputerClock;
       const call = BenthicCore.downloadDives({ ...c, forceDownload, defaultSalinity: downloadSalinity(settings.downloadWater), syncTime });
       running = call.catch(() => {});
       const result = await call;
+      setReportComputer(`${c.vendor} ${c.product}`, result.firmware);
       await afterDownload(result);
       if (leaving || run !== runs) return;
       clockCard = takeClockCard(result, syncTime);
@@ -422,6 +439,17 @@
 
   /** The dive ids before the download, to tell the new dives. @type {Set<number>} */
   let divesBefore = new Set();
+  /** The logbook's highest number and latest dive before the download: the numbers the new dives will take. */
+  let lastBefore = { number: 0, date: '' };
+  function lastOfLogbook() {
+    let number = 0;
+    let date = '';
+    for (const d of logbook.dives) {
+      if ((d.number ?? 0) > number) number = d.number ?? 0;
+      if (d.date > date) date = d.date;
+    }
+    return { number, date };
+  }
 
   /** The download that ended (new dives, or none). @type {import('benthic-core').DownloadResult|null} */
   let finished = $state(null);
@@ -573,14 +601,16 @@
           received = [];
           fraction = 0;
           smoother.reset();
+          timeLeftEstimate.reset();
+          timeLeft = null;
           return;
         }
         connected = p.state === 'connected';
         const now = Date.now();
         smoother.report(p.fraction, now);
         for (let i = 0; i < p.newDives.length; i++) smoother.diveReceived(now);
-        fraction = smoother.tick(now);
         if (p.newDives.length) received = [...p.newDives.slice().reverse(), ...received];
+        tickProgress(now);
       }),
     );
     try {
@@ -608,11 +638,12 @@
   // The bar moves on between the core's reports (lib/progress-smoothing.js).
   $effect(() => {
     if (phase !== 'downloading') return;
-    const timer = setInterval(() => (fraction = smoother.tick(Date.now())), 250);
+    const timer = setInterval(() => tickProgress(Date.now()), 250);
     return () => clearInterval(timer);
   });
 
   onDestroy(() => {
+    setReportComputer('');
     // Left with Back or the menu while downloading: the download stops.
     const downloading = (phase === 'downloading' || phase === 'pairing') && !leaving;
     navigation.downloadPanes--;
@@ -631,11 +662,20 @@
     (chooserModels.find((m) => m.vendor === chosenVendor)?.products ?? []).map((p) => ({ value: p.name, label: p.name })),
   );
   /** Which device the texts and the frame are for (« le téléphone », « l’iPhone », « la tablette »; the desktop dialog). */
-  const kind = $derived(desktopApp ? 'desktop' : layout.split ? 'tablet' : theme.ios ? 'iphone' : 'phone');
+  const kind = $derived(desktopApp ? 'desktop' : !layout.phone ? 'tablet' : theme.ios ? 'iphone' : 'phone');
   /** Which system's words: the permission texts name Android or iOS, the settings are those of the Android device, the iPhone or the iPad. */
   const system = $derived(!theme.ios ? 'android' : layout.split ? 'ipad' : 'iphone');
   const percent = $derived(Math.round(fraction * 100));
   const product = $derived(computer?.product ?? '');
+  /** The hint pill under the ring; none over USB (task 2026-12-05-515). */
+  const keepNear = $derived(keepNearKey(kind, product, overUsb(computer)));
+  /** « 2 plongées reçues », with « · environ 1 min restante » when the time left shows. */
+  const receivedLine = $derived.by(() => {
+    const count = received.length ? t('download.progress.received', { n: received.length }) : t('download.progress.none');
+    if (!timeLeft) return count;
+    const time = timeLeft.unit === 'less' ? t('download.progress.timeLeft.less') : t('download.progress.timeLeft.min', { n: timeLeft.n });
+    return t('download.progress.withTime', { received: count, time });
+  });
 
   /** The first time and nothing seen yet: the search step (the desktop dialog lists its sections instead). */
   const searching = $derived(phase === 'choose' && !desktopApp && !remembered.length && !nearby.length && !usbList.length);
@@ -650,7 +690,10 @@
   /** The dives of the list, newest first; once they are in the logbook, with their number. */
   const diveRows = $derived.by(() => {
     const numbers = new Map(phase === 'finished' || phase === 'lost' ? logbook.dives.filter((d) => !divesBefore.has(d.id)).map((d) => [d.date, d.number]) : []);
-    return received.map((d, i) => ({ key: `${d.date}-${i}`, ...d, number: numbers.get(d.date) }));
+    const rows = received.map((d, i) => ({ key: `${d.date}-${i}`, ...d, number: numbers.get(d.date) }));
+    // While the download runs, the numbers the dives will take (« Plongée 12 », mock-ups *-telechargement-encours).
+    const expected = expectedNumbers(rows, lastBefore);
+    return rows.map((r, i) => ({ ...r, number: r.number || expected[i] }));
   });
 
   /** « Shearwater · dernier téléchargement le … », or the vendor alone before any download from this device. @param {Computer} c */
@@ -683,20 +726,20 @@
     f7.dialog
       .create({
         title: t('download.help'),
-        content: `<div class="dialog-text"><ol class="bc-download--help">${steps.map((s) => `<li>${s}</li>`).join('')}</ol></div>`,
+        content: `<div class="dialog-text"><ol class="bc-download--help">${steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol></div>`,
         buttons: [{ text: t('download.helpClose') }],
       })
       .open();
   }
 </script>
 
-{#snippet avatar(/** @type {string} */ vendor, /** @type {string} */ product, /** @type {number} */ size = 40, /** @type {'bluetooth'|'usb'} */ link = 'bluetooth')}
+{#snippet avatar(/** @type {string} */ vendor, /** @type {string} */ product, /** @type {number} */ size = 40, /** @type {'bluetooth'|'usb'} */ link = 'bluetooth', /** @type {number|undefined} */ radius = undefined)}
   {#snippet bluetoothAvatar()}
     <span class="bc-download--avatar" style:--bc-download-avatar="{size}px" aria-hidden="true"><Icon name={link} size={Math.round(size / 2)} /></span>
   {/snippet}
   <!-- A model with a photo shows it (40 dp tile in the rows, 72 dp on the remembered computer's card); the others keep the Bluetooth or USB circle (tasks 2026-11-19-303). -->
   {#if product}
-    <span class="bc-download--photo" aria-hidden="true"><DcTile model={product} {vendor} {size} fallback={bluetoothAvatar} /></span>
+    <span class="bc-download--photo" aria-hidden="true"><DcTile model={product} {vendor} {size} {radius} fallback={bluetoothAvatar} /></span>
   {:else}
     {@render bluetoothAvatar()}
   {/if}
@@ -787,13 +830,13 @@
 
   {#snippet diveList(/** @type {boolean} */ chip, /** @type {boolean} */ heading = true, /** @type {string} */ title = t('download.received'))}
     {#if received.length}
-      {#if heading}<h2 class="bc-download--subheader">{title}</h2>{/if}
+      {#if heading}<h2 class="bc-download--subheader bc-download--list-heading">{title}</h2>{/if}
       <div class="bc-download--dives"><DownloadDives dives={diveRows} prefs={logbook.prefs} {chip} /></div>
     {/if}
   {/snippet}
 
   {#snippet actions()}
-    <div class="bc-download--actions" class:bc-download--actions-bar={!desktopApp}>
+    <div class="bc-download--actions" class:bc-download--actions-bar={!desktopApp} class:bc-download--actions-hug={phase === 'downloading'}>
       {#if phase === 'permission'}
         <button type="button" class="bc-download--filled" onclick={askPermission}>{t('download.permission.button')}</button>
       {:else if phase === 'denied'}
@@ -979,19 +1022,20 @@
           {#if kind !== 'desktop'}<p class="bc-download--text">{t(`download.connect.pairing.${kind}`)}</p>{/if}
         </div>
       {:else if phase === 'downloading'}
-        <div class="bc-download--center">
-          <DownloadRing value={fraction} percent={fraction > 0 ? `${percent} %` : ''} label={t('download.progressLabel')} size={200}>
-            {@render avatar(computer?.vendor ?? '', product, 72)}
+        <div class="bc-download--center bc-download--progress">
+          <DownloadRing value={fraction} percent={fraction > 0 ? `${percent} %` : ''} label={t('download.progressLabel')} size={168}>
+            {@render avatar(computer?.vendor ?? '', product, 72, undefined, 16)}
           </DownloadRing>
-          <h1 class="bc-download--title">{received.length ? t('download.progress.received', { n: received.length }) : t('download.progress.none')}</h1>
-          <p class="bc-download--text">
+          <!-- Task 2026-12-05-515: what is happening, the dives received and the time left, the hint pill (none over USB). -->
+          <h1 class="bc-download--reading">
             {#if product}
               {forceDownload ? t('download.progress.readingAll', { product }) : t('download.progress.reading', { product })}
             {:else}
               {t('download.progress.readingNoName')}
             {/if}
-          </p>
-          <p class="bc-download--text">{t(`download.keepNear.${kind}`)}</p>
+          </h1>
+          <p class="bc-download--received">{receivedLine}</p>
+          {#if keepNear}<p class="bc-download--keep-near"><Icon name="bluetooth" size={16} />{t(keepNear, { product })}</p>{/if}
           {#if retrying}<p class="bc-download--retrying" role="status">{t('download.retryingClassic')}</p>{/if}
         </div>
         {@render diveList(true)}
@@ -1130,6 +1174,11 @@
         justify-content: center;
         text-align: center;
       }
+    }
+
+    /* « Arrêter le téléchargement » at its text width, centred (mock-ups *-telechargement-encours). */
+    .bc-download--actions-hug {
+      justify-items: center;
     }
 
     :global(.bc-download--desktop) {
@@ -1525,6 +1574,59 @@
       }
     }
 
+    /* The progress (task 2026-12-05-515, mock-ups *-telechargement-encours): what is happening 20 px under the ring
+       (22 px semibold), the dives received and the time left 4 px under it (16 px secondary, tabular figures), the
+       hint pill 14 px under them (32 px high, 16 px corners, 14 px semibold, the Bluetooth icon 16 px). */
+    .bc-download--progress {
+      margin-top: 8px;
+      gap: 0;
+
+      /* Android phone: the ring 8 px under a 72 px bar, as drawn (the bar here is 64). */
+      :global(.md .bc-download--phone) & {
+        margin-top: 16px;
+      }
+
+      /* The desktop dialog: the ring right under its title row. */
+      :global(.bc-download--desktop) & {
+        margin-top: 0;
+      }
+    }
+
+    .bc-download--reading {
+      margin: 20px 0 0;
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 600;
+    }
+
+    .bc-download--received {
+      margin: 4px 0 0;
+      font-size: 16px;
+      line-height: 24px;
+      color: var(--bc-text-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bc-download--keep-near {
+      margin: 14px 0 0;
+      box-sizing: border-box;
+      min-height: 32px;
+      padding: 6px 14px;
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bc-download-hint);
+      color: var(--bc-on-download-hint);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+
+      :global(svg) {
+        flex: none;
+      }
+    }
+
     /* The pairing steps of the desktop (task 2026-12-05-501, mock-ups bureau-telechargement-code*): a 96 px disc, the title 20 px
        under it, the text 8 px under the title; the code's help, then a white note card; 40 px buttons in the foot. */
     .bc-download--pairing {
@@ -1707,6 +1809,17 @@
 
     .bc-download--dives {
       margin: 0 16px;
+    }
+
+    /* « Reçues jusqu’ici », « Plongées reçues » over the dives' card (mock-ups *-telechargement-encours, *-fin*): the same on every device. */
+    .bc-download--subheader.bc-download--list-heading {
+      margin: 20px 0 0;
+      padding: 0 16px;
+      min-height: 40px;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0;
     }
 
     :global(.bc-download--help) {

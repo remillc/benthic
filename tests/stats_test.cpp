@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0
 // Statistics of the façade (core/libbenthic/stats.cpp) on Subsurface's
 // sample log, against figures read from the log's dives (durations, depths)
-// and Subsurface's own rules (invalid dives left out).
+// and Subsurface's own rules, except that Benthic counts invalid dives like any
+// other (to-do 27) and keeps their mark.
 // usage: stats <log, e.g. third_party/subsurface/dives/SampleDivesV2.ssrf>
 #include "../core/libbenthic/benthic.h"
 
 #include <cstdio>
 #include <cstdlib>
 #include <string>
+#include <unistd.h>
 
 static int failed = 0;
 
@@ -118,6 +120,35 @@ int main(int argc, char **argv)
 	benthic::stats_values("trip", json, error);
 	check_true("trip key is its first dive's date",
 		   json.find("{\"key\":\"2013-06-01T10:15:23\",\"dives\":11,\"location\":\"Koror, Palau\"}") != std::string::npos);
+
+	// A dive marked invalid (by desktop Subsurface, say) is listed and counted
+	// like any other, and the mark survives the statistics and a save.
+	const std::string id = std::to_string(first_id);
+	check_true("mark invalid", benthic::edit_dive(first_id, "{\"invalid\":1}", json, error) == 0);
+	benthic::list_loaded_dives(json);
+	check_true("invalid dive listed", json.find("{\"id\":" + id + ",") != std::string::npos);
+	benthic::stats("{}", json, error);
+	check("invalid dive counted", number(json, "dives", json.find("\"total\"")), 29);
+	check("invalid dive in log dives", number(json, "logDives"), 29);
+	check_true("invalid dive in diveIds", json.find("\"diveIds\":[" + id + ",") != std::string::npos);
+	benthic::stats_values("buddy", json, error);
+	check("invalid dive in values", number(json, "dives", json.find("{\"key\":\"Linus\"")), 24);
+	benthic::get_dive(first_id, json, error);
+	check_true("mark kept after the statistics", json.find("\"invalid\":true") != std::string::npos);
+	char saved[] = "/tmp/bc-stats-invalid-XXXXXX";
+	int fd = mkstemp(saved);
+	if (fd >= 0)
+		close(fd);
+	const std::string path = std::string(saved) + ".ssrf";
+	check_true("save", fd >= 0 && benthic::save_logbook_file(path, error) == 0);
+	std::string list2;
+	check_true("reload", benthic::list_dives(path, list2, error) == 0);
+	size_t p = list2.rfind("{\"id\":", list2.find(",\"number\":"));
+	check_true("mark kept by the save", p != std::string::npos &&
+		   benthic::get_dive(atoi(list2.c_str() + p + 6), json, error) == 0 &&
+		   json.find("\"invalid\":true") != std::string::npos);
+	unlink(saved);
+	unlink(path.c_str());
 
 	// Refused: an unknown field (weight is never offered).
 	check_true("weight refused", benthic::stats("{\"weight\":[\"1\"]}", json, error) == -1);

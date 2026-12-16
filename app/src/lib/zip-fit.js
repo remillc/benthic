@@ -100,6 +100,9 @@ async function inflate(raw) {
  * @param {Uint8Array} bytes
  */
 export function toBase64(bytes) {
+  // The platform's when it has one (Chrome 140 and later): on a Galaxy Tab, 50 MB in pieces of 3 MB took 3.5 s by hand.
+  const native = /** @type {any} */ (bytes).toBase64;
+  if (typeof native === 'function') return native.call(bytes);
   let binary = '';
   for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(binary);

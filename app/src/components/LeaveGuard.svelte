@@ -10,6 +10,7 @@
   // - `dirty()`: the values differ from those at opening (lib/leave-guard.js).
   // - `save()`: the form's own "Enregistrer"; it leaves by itself when it works.
   // - `leave()`: leaves the form, as the ← did before.
+  // - `onstay()`: the diver stays on the form.
   // The Android Back key goes through lib/back-button.js (backThroughGuard).
   // iOS: a dirty page takes `no-swipeback` (Framework7 cannot cancel a swipe
   // back once started), and a swipe from the left edge opens the same dialog;
@@ -22,14 +23,15 @@
 
   /**
    * @type {{
-   *   noun: 'plan'|'dive'|'cylinderType'|'weightType'|'computer'|'filter'|'site'|'statistic',
+   *   noun: 'plan'|'dive'|'cylinderType'|'weightType'|'computer'|'filter'|'site'|'statistic'|'trip',
    *   dirty: () => boolean,
    *   save: () => void,
    *   leave: () => void,
    *   canSave?: () => boolean,
+   *   onstay?: () => void,
    * }}
    */
-  let { noun, dirty, save, leave, canSave = () => true } = $props();
+  let { noun, dirty, save, leave, canSave = () => true, onstay = () => {} } = $props();
 
   let asking = $state(false);
   /** @type {HTMLElement|undefined} */
@@ -44,6 +46,7 @@
 
   function stay() {
     asking = false;
+    onstay();
   }
 
   function saveAndLeave() {

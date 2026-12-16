@@ -69,6 +69,7 @@ export async function tabletPanesFlows(h) {
       diveLeft: Math.round(box(dive)?.left ?? -1),
       diveWidth: Math.round(box(dive)?.width ?? -1),
       railRight: Math.round(box(rail)?.right ?? -1),
+      listWidth: Math.round(box(list)?.width ?? -1),
       listScroll: Math.round(list?.querySelector('.page-content')?.scrollTop ?? -1),
     };
   };
@@ -193,6 +194,8 @@ export async function tabletPanesFlows(h) {
   const href = await openFirstDive(tab);
   let s = await tab.run(panes);
   expect('1280x800: the list and the dive side by side', { two: true, listShown: true, diveShown: true, route: href, selected: true }, s);
+  // The list 30 % wider in landscape on a tablet (Christian, 15 December 2026, over the mock-ups' 360 dp): 468 dp, the dive 716.
+  expect('1280x800: the list 468 dp wide, the dive the rest beside the rail', { listWidth: 468, diveLeft: s.railRight + 468, diveWidth: 1280 - s.railRight - 468 }, s);
   let c = await tab.run(column);
   expect('1280x800: the dive in one column as wide as the pane, the map as wide as the pane, nothing cut, the graph as wide as its card', { oneColumn: true, centred: true, fillsPane: true, heroFull: true, tabsCut: false, chipsCut: false, graphFills: true, twoColumns: false }, c);
   const height = c.graphHeight;
@@ -236,6 +239,8 @@ export async function tabletPanesFlows(h) {
       expect(`${label} ${width}x${height}: the phone page, « Temp. » on its chip, not the tablet column`, { oneColumn: false, temperature: 'Temp.' }, c);
     } else {
       expect(`${label} ${width}x${height}: the list and the dive side by side, as before`, { two: true, listShown: true, diveShown: true }, s);
+      // A phone held sideways keeps the 360 dp list: the wider one of 15 December 2026 is for tablets only.
+      expect(`${label} ${width}x${height}: the list 360 dp wide, as before`, { listWidth: 360 }, s);
       expect(`${label} ${width}x${height}: the tablet detail of before (no centred column, two columns of cards)`, { oneColumn: false, twoColumns: true }, c);
     }
     await snap(phone, `${label.replace(/\W+/g, '-')}-${width}x${height}-dive`);

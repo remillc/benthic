@@ -6,7 +6,7 @@
 
   /**
    * @type {{
-   *   name: 'cloudOutline'|'person'|'logbook'|'sites'|'profile'|'pinOff'|'statistics'|'tools'|'plus'|'copy'|'check'|'checkCircle'|'offline'|'device'|'computer'|'desktop'|'expand'|'settings'|'edit'|'more'|'moreCircle'|'ellipsis'|'plan'|'menu'|'sync'|'close'|'download'|'file'|'account'|'personAdd'|'login'|'logout'|'wristComputer'|'cloud'|'warning'|'lock'|'blank'|'locate'|'fullscreen'|'exitFullscreen'|'place'|'search'|'git'|'openInNew'|'filter'|'info'|'error'|'visibility'|'visibilityOff'|'refresh'|'delete'|'chevron'|'bluetooth'|'bluetoothOff'|'merge'|'split'|'ungroup'|'remove'|'arrowRight'|'arrowBack'|'arrowUp'|'arrowDown'|'undo'|'redo'|'renumber'|'tripRemove'|'mail'|'desaturation'|'depthGauge'|'bestMix'|'blender'|'tune'|'simplifyProfile'|'share'|'image'|'document'|'map'|'calendar'|'clock'|'keyboard'|'camera'|'link'|'lightbulb'|'plane'|'qr'|'cloudUpload'|'tablet'|'folderDownload'|'server'|'upload'|'globe'|'trip'|'export'|'columns'|'idCard'|'briefcase'|'phone'|'cloudDownload'|'plusMark'|'bell'|'history'|'trash'|'book'|'cloudCheck'|'archive'|'wrench'|'notebook'|'seal'|'key'|'folder'|'people'|'star'|'tag'|'waves'|'directions'|'flag'|'addLocation'|'shieldCheck'|'handset'|'keyLine'|'keyTilted'|'padlock'|'tick'|'chevronLine'|'cart'|'sampleBook'|'wifiOff'|'monitor'|'monitorPlus'|'renew'|'syncArrows'|'backupShield'|'cylinderTag'|'certCard'|'offerBackup'|'offerGear'|'offerCert'|'offerBell'|'bluetoothLock'|'bluetoothCrossed'|'usb',
+   *   name: 'cloudOutline'|'person'|'logbook'|'sites'|'profile'|'pinOff'|'statistics'|'tools'|'plus'|'copy'|'check'|'checkCircle'|'offline'|'device'|'computer'|'desktop'|'expand'|'settings'|'edit'|'more'|'moreCircle'|'ellipsis'|'plan'|'menu'|'sync'|'close'|'download'|'file'|'account'|'personAdd'|'login'|'logout'|'wristComputer'|'cloud'|'warning'|'lock'|'blank'|'locate'|'fullscreen'|'exitFullscreen'|'place'|'search'|'git'|'openInNew'|'filter'|'info'|'error'|'visibility'|'visibilityOff'|'refresh'|'delete'|'chevron'|'bluetooth'|'bluetoothOff'|'merge'|'split'|'ungroup'|'remove'|'arrowRight'|'arrowBack'|'arrowUp'|'arrowDown'|'undo'|'redo'|'renumber'|'tripRemove'|'mail'|'desaturation'|'depthGauge'|'bestMix'|'blender'|'tune'|'simplifyProfile'|'share'|'image'|'document'|'map'|'calendar'|'clock'|'keyboard'|'camera'|'link'|'lightbulb'|'plane'|'qr'|'cloudUpload'|'tablet'|'folderDownload'|'server'|'upload'|'globe'|'trip'|'suitcase'|'export'|'columns'|'idCard'|'briefcase'|'phone'|'cloudDownload'|'plusMark'|'bell'|'history'|'trash'|'book'|'cloudCheck'|'archive'|'wrench'|'notebook'|'seal'|'key'|'folder'|'people'|'star'|'tag'|'waves'|'directions'|'flag'|'addLocation'|'shieldCheck'|'handset'|'keyLine'|'keyTilted'|'padlock'|'tick'|'chevronLine'|'cart'|'sampleBook'|'wifiOff'|'monitor'|'monitorPlus'|'renew'|'accountSwitch'|'signOutLine'|'syncArrows'|'backupShield'|'cylinderTag'|'certCard'|'offerBackup'|'offerGear'|'offerCert'|'offerBell'|'bluetoothLock'|'bluetoothCrossed'|'encryptedLock'|'kitLayers'|'undergarment'|'foldedMap'|'photo'|'gasCylinder'|'thumbUp'|'handsetPlus'|'fileDownload'|'benthicFile'|'swapArrows'|'fileCode'|'table'|'pictureSquare'|'picture'|'qrPhone'|'qrLine'|'qrRounded'|'pinLine'|'globeLine'|'pageLine'|'branchLine'|'globeWide'|'chevronThin'|'eyeLine'|'eyeLineOff'|'codeMarks'|'eye'|'eyeSlash'|'cloudLine'|'phoneLine'|'warningLine'|'historyLine'|'exportLine'|'usb',
    *   size?: number,
    *   weight?: number,
    * }}
@@ -20,6 +20,14 @@
     // A wrist dive computer with a dive profile on its screen (task 2026-11-15-220): straps, case, profile, button.
     diveComputer: 'M9 5.5V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2.5M9 18.5V21a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-2.5M9 5.5h6a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4zM7.5 9.5h1l1.8 4.5h2.4l1.3-2h1.2l1.3-2.5M19 10.5h1.5',
     ungroup: 'M4 4h6v6H4zM14 14h6v6h-6z',
+    // Inbox task 2026-12-15-603 (*-serveur-conserver*, *-serveur-deux-carnets*): the logbook cards after a sign-in, a cloud (the
+    // account's) and a phone (the device's), the warning and the history of their notes, and « Exporter ce carnet » (an arrow
+    // down onto a line).
+    cloudLine: 'M7 18.5h10.5a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.3 9.2 4.7 4.7 0 0 0 7 18.5z',
+    phoneLine: 'M9.5 2.5h5A2.5 2.5 0 0 1 17 5v14a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 19V5a2.5 2.5 0 0 1 2.5-2.5zM11 18.5h2',
+    warningLine: 'M12 3.5l9.5 16.5h-19zM12 10v4.5M12 17.4v.1',
+    historyLine: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4M12 8v4.5l3 2',
+    exportLine: 'M12 4v11M7 10l5 5 5-5M5 20h14',
     // Task 2026-12-03-483 (bureau-activation*.dc.html): a shopping cart (« Acheter Benthic Bureau », its wheels drawn as tiny
     // rings), the open sample logbook, Wi-Fi crossed out (no Internet) and a monitor on its foot (Benthic Bureau).
     cart: 'M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2M9.5 18.9a.6.6 0 1 0 0 1.2.6.6 0 0 0 0-1.2M17 18.9a.6.6 0 1 0 0 1.2.6.6 0 0 0 0-1.2',
@@ -27,6 +35,9 @@
     wifiOff: 'M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M3 3l18 18M12 18.4a.6.6 0 1 0 0 1.2.6.6 0 0 0 0-1.2',
     monitor: 'M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 20h8M12 16v4',
     monitorPlus: 'M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 20h6M12 16v4M12 7.5v5M9.5 10h5',
+    // Task 2026-12-12-587 (bureau-compte-sans-forfait*.dc.html): the two entries of the account menu.
+    accountSwitch: 'M9 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M3 19c0-3.3 2.7-5.5 6-5.5 1.6 0 3 .5 4 1.3M16 13l3 3-3 3M19 16h-6',
+    signOutLine: 'M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9',
     renew: 'M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4',
     // Task 2026-12-04-493 (bureau-decouvrir-btplus*.dc.html): the four tiles of « Découvrir Benthic+ » on the desktop, as the mock-ups
     // draw them: two arrows going round (synced), a shield with a check (backed up), a cylinder with its label (gear and servicing)
@@ -44,7 +55,22 @@
     desktop: 'M4 5h16v10H4zM2 19h20',
     // A suitcase: add to a trip.
     trip: 'M9 7V5h6v2M4 7h16v12H4zM4 12h16',
-    // An open notebook: « Ouvrir un autre carnet » (docs/mockups/android-tablette-carnet-menu-paysage.dc.html).
+    // Task 2026-12-06-518 (android-btplus-complet, ios-btplus-complet): the new rows of « Tout ce qui est inclus », as the mock-ups
+    // draw them: a padlock (end-to-end encrypted information), two stacked layers (kits), a shirt (undergarment and other
+    // equipment); task 527: a folded map (« Voyages », in the list and on the offer).
+    encryptedLock: 'M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V7.5a4 4 0 0 1 8 0v3',
+    kitLayers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
+    undergarment: 'M8 3l4 2.5L16 3l5 4-3 3.5-2-1.5V21H8V9l-2 1.5L3 7z',
+    foldedMap: 'M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20',
+    // « Photos et vidéos » in the list: a frame with the sun and two hills, as android-btplus-complet draws it.
+    // « Analyses de gaz »: a cylinder with its band, as android-btplus-complet draws it.
+    gasCylinder: 'M9 3h6M10 3v4a5 5 0 0 0-3 4.6V19a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-7.4A5 5 0 0 0 14 7V3M9 14h6',
+    photo: 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM10.6 10a1.6 1.6 0 1 0-3.2 0 1.6 1.6 0 1 0 3.2 0M3 17l5-5 4 4 3-3 6 6',
+    // A suitcase on its end: « Voyages » in the profile (task 2026-12-06-523, profil-voyages-ligne-android.dc.html).
+    suitcase: 'M7.5 7h9A2.5 2.5 0 0 1 19 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 17.5v-8A2.5 2.5 0 0 1 7.5 7zM9 7V4.5h6V7M9 11v5M15 11v5',
+    // A thumb up: « J’y retournerais » of a trip (task 2026-12-07-530, bureau-profil-voyage.dc.html).
+    thumbUp: 'M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zM7 10l4-7a2.5 2.5 0 0 1 2.5 2.5V9h5.2a2 2 0 0 1 2 2.4l-1.6 7.8a2 2 0 0 1-2 1.8H7',
+    // An open notebook, as the first launch's mock-ups draw it (it was « Ouvrir un autre carnet » until task 2026-12-07-535).
     notebook: 'M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3',
     // The iPhone free account sheet (ios-compte-gratuit.dc.html): a plain cloud and a head over shoulders, as the mock-up draws them.
     cloudOutline: 'M7 19h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 10.1 4.5 4.5 0 0 0 7 19z',
@@ -63,9 +89,43 @@
     // check, a phone, a key, a padlock, a check and a thin chevron, as the mock-ups draw them.
     shieldCheck: 'M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6zM9 12l2 2 4-4',
     handset: 'M9.5 2.5h5A2.5 2.5 0 0 1 17 5v14a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 19V5a2.5 2.5 0 0 1 2.5-2.5zM11 18.5h2',
+    // « Sur ce téléphone » of the phone's first launch (task 2026-12-06-528): a phone with a plus, as android- and
+    // ios-premier-lancement-production draw it.
+    handsetPlus: 'M9.5 2.5h5A2.5 2.5 0 0 1 17 5v14a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 19V5a2.5 2.5 0 0 1 2.5-2.5zM12 9v6M9 12h6',
+    // « Partager › Fichier » of a dive (task 2026-12-08-556, android-tablette-partage-fichier-paysage.dc.html): a page with a
+    // down arrow (« Fichier »), then the four formats: a bound book (.benthic), two arrows (UDDF), a page with code marks
+    // (.ssrf) and a table (CSV).
+    fileDownload: 'M7 3h7l4 4v14H7zM14 3v4h4M12.5 11v6M10 14.5l2.5 2.5 2.5-2.5',
+    benthicFile: 'M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2zM6 18a2 2 0 0 1 2-2h10',
+    swapArrows: 'M7 7h11l-3-3M17 17H6l3 3',
+    fileCode: 'M7 3h7l4 4v14H7zM14 3v4h4M10.5 12l-1.5 2 1.5 2M14 12l1.5 2-1.5 2',
+    table: 'M6 5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M4 14h16M10 5v14',
+    // The other tiles of the share sheets, as their mock-ups draw them (partage-android, android-tablette-partage-paysage,
+    // android-tablette-site-partage-*): a picture (« Résumé et image »; the phone's square, the tablet's rounded), a QR code (the
+    // phone's, the tablet's and desktop's, the site's with rounded corners), and the site's formats: a pin (GPX), a globe (KML)
+    // and code marks (GeoJSON).
+    pictureSquare: 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4',
+    picture: 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 16l5-5 4 4 3-3 6 6',
+    qrPhone: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14v2M14 20v-2',
+    qrLine: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2',
+    // The show/hide button of a password field on iOS (to-do 356): SF Symbols' eye and eye.slash, drawn in this set's strokes.
+    eye: 'M2.5 12C4.6 7.8 8 5.5 12 5.5s7.4 2.3 9.5 6.5c-2.1 4.2-5.5 6.5-9.5 6.5S4.6 16.2 2.5 12zM12 8.75a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5',
+    eyeSlash: 'M2.5 12C4.6 7.8 8 5.5 12 5.5s7.4 2.3 9.5 6.5c-2.1 4.2-5.5 6.5-9.5 6.5S4.6 16.2 2.5 12zM12 8.75a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5M4.5 3.5l15 17',
+    qrRounded: 'M5 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM15 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM5 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zM14 14h2v2h-2zM18 14h2M14 18v2M18 18h2v2',
+    pinLine: 'M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11zM14 10a2 2 0 1 0-4 0 2 2 0 1 0 4 0',
+    globeLine: 'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16',
+    codeMarks: 'M9 8l-4 4 4 4M15 8l4 4-4 4',
     keyLine: 'M8 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8M12 12h9M18 12v3M21 12v2',
     // The recovery key's tile of the locked « Mon profil » (task 2026-12-05-500): the key at an angle.
     keyTilted: 'M8 11a4 4 0 1 0 0 8 4 4 0 1 0 0-8M11 12l8-8M16 7l2 2M14 9l2 2',
+    // The logbook document of Benthic Bureau (task 2026-12-14-596, bureau-enregistrer-*.dc.html): a file, a git branch, a server on the web,
+    // a chevron, and the eye of a password field.
+    pageLine: 'M7 3h7l5 5v13H7zM14 3v5h5',
+    branchLine: 'M8.2 6a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 1 1 4.4 0M8.2 18a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 1 1 4.4 0M20.2 9a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 1 1 4.4 0M6 8.2v7.6M18 11.2c0 3-4 3.5-10.5 5.6',
+    globeWide: 'M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0',
+    chevronThin: 'M9 6l6 6-6 6',
+    eyeLine: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+    eyeLineOff: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M4 4l16 16',
     padlock: 'M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V8a4 4 0 0 1 8 0v3',
     tick: 'M5 12.5l4.5 4.5L19 7.5',
     chevronLine: 'M9 5l7 7-7 7',

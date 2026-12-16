@@ -22,7 +22,8 @@ export const FORMAT_COLUMNS = /** @type {const} */ (['open', 'devices', 'logbook
 
 /** @type {ImportFormat[]} */
 export const IMPORT_FORMATS = [
-  { report: 'Subsurface log and XML', column: 'open', name: 'Benthic, Subsurface', extensions: ['.ssrf', '.xml'] },
+  { report: 'Benthic full export', column: 'open', name: 'Benthic', extensions: ['.benthic'] },
+  { report: 'Subsurface log and XML', column: 'open', name: 'Subsurface', extensions: ['.ssrf', '.xml'] },
   { report: 'UDDF 3.0 to 3.2', column: 'open', name: 'UDDF', extensions: ['.uddf'] },
   { report: 'UDDF of the APD Inspiration', column: 'open', name: 'UDDF APD Inspiration', extensions: ['.uddf'] },
   { report: 'UDCF', column: 'open', name: 'UDCF', extensions: ['.udcf'] },
@@ -74,6 +75,28 @@ export const closeFormats = (state) => void (state.formatsOpen = false);
  */
 export function importAccept(platform) {
   if (platform !== 'ios') return undefined;
-  const all = new Set(['.ssrf', '.xml', '.benthic', '.zip', '.csv', '.tsv', ...IMPORT_FORMATS.flatMap((f) => f.extensions)]);
+  const all = new Set(['.zip', '.csv', '.tsv', ...IMPORT_FORMATS.flatMap((f) => f.extensions)]);
+  return [...all].join(',');
+}
+
+/**
+ * The `accept` of « Importer un carnet… » of the logbook's menu (task 2026-12-07-535): the same as every other import
+ * (10 December 2026): the whole list on iOS, nothing on Android and the desktop. The file is then read as on the first
+ * launch's import step.
+ * @param {string} platform `Capacitor.getPlatform()`
+ * @returns {string|undefined}
+ */
+export function logbookAccept(platform) {
+  return importAccept(platform);
+}
+
+/**
+ * The `accept` of the desktop's « Envoyer un carnet » to a Benthic+ account (DesktopActivation): every format the import
+ * reads except `.benthic`, which that check does not read (10 December 2026).
+ * @returns {string}
+ */
+export function sendAccept() {
+  const all = new Set(['.zip', '.csv', '.tsv', ...IMPORT_FORMATS.flatMap((f) => f.extensions)]);
+  all.delete('.benthic');
   return [...all].join(',');
 }

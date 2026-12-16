@@ -31,6 +31,16 @@ export class ServerError extends Error {
 }
 
 /**
+ * The error of an answer the app cannot use (an error without a known code, a body that lacks what the route promises). It keeps
+ * the code `UNREACHABLE`, which the callers that wait and try again read, and carries `answered`: the server did answer, so a
+ * screen never shows it as « Le serveur ne répond pas » (lib/failure-kind.js).
+ * @returns {ServerError}
+ */
+export function unusableAnswer() {
+  return Object.assign(new ServerError('UNREACHABLE'), { answered: true });
+}
+
+/**
  * The error of a response: its own code when the body carries a known one; anything else (a 5xx, an unknown route,
  * a body that is not JSON) is the server being unreachable.
  * @param {number} status
@@ -43,7 +53,7 @@ export function errorFromResponse(status, body) {
   if (typeof code === 'string' && (/** @type {readonly string[]} */ (SERVER_ERRORS).includes(code) || /** @type {readonly string[]} */ (VALIDATION_ERRORS).includes(code) || /** @type {readonly string[]} */ (MEDIA_ERRORS).includes(code) || /** @type {readonly string[]} */ (PURCHASE_ERRORS).includes(code)) && code !== 'UNREACHABLE') {
     return new ServerError(/** @type {ServerErrorCode} */ (code), retry);
   }
-  const unreachable = new ServerError('UNREACHABLE');
+  const unreachable = unusableAnswer();
   // What the server said, for the one caller that tells a missing object from a missing route (mediaDownloadUrl).
   /** @type {any} */ (unreachable).serverCode = typeof code === 'string' ? code : '';
   return unreachable;
@@ -70,8 +80,9 @@ export function errorFromResponse(status, body) {
  *   signInMethod?: 'google'|'apple'|'email',
  *   subscription?: { subscribed?: boolean, store?: 'google'|'apple', price?: string, renewsOn?: string },
  *   storage?: { usedBytes?: number, limitBytes?: number },
- *   benthicPlus?: { active: boolean, endsOn?: string, endedOn?: string, storeName?: 'apple'|'google', dataDeletedOn?: string },
- *   benthicDesktop?: { purchased: boolean, purchasedOn?: string },
+ *   benthicPlus?: { active: boolean, endsOn?: string, endedOn?: string, storeName?: 'apple'|'google', dataDeletedOn?: string,
+ *     store?: boolean, manualUntil?: string, manualReason?: string },
+ *   benthicDesktop?: { purchased: boolean, purchasedOn?: string, store?: 'apple'|'web' },
  *   desktopAccess?: { granted: boolean, source?: 'benthic_plus'|'benthic_desktop' },
  * }} AccountOverview
  * Tasks 2026-11-27-414 and 416: `benthicPlus` is the annual subscription (`endsOn`: the end of the period paid, `endedOn`: the day the last
@@ -86,10 +97,10 @@ export function errorFromResponse(status, body) {
  * @returns {ServerSession}
  */
 export function sessionOf(r) {
-  if (typeof r?.sessionToken !== 'string' || !r.sessionToken) throw new ServerError('UNREACHABLE');
+  if (typeof r?.sessionToken !== 'string' || !r.sessionToken) throw unusableAnswer();
   const hasLogbook = !!r.repository?.url;
-  if (hasLogbook && !r.git?.token) throw new ServerError('UNREACHABLE');
-  if (!hasLogbook && r.user?.desktopAccess !== true && r.user?.subscribed === true) throw new ServerError('UNREACHABLE');
+  if (hasLogbook && !r.git?.token) throw unusableAnswer();
+  if (!hasLogbook && r.user?.desktopAccess !== true && r.user?.subscribed === true) throw unusableAnswer();
   return {
     ...r,
     repository: hasLogbook ? r.repository : { url: '', branch: '' },
@@ -140,11 +151,16 @@ export function overviewOf(r) {
     // Task 2026-12-03-483: the store of a running store subscription, and the day an ended one's data is deleted.
     if (plus.storeName === 'apple' || plus.storeName === 'google') out.benthicPlus.storeName = plus.storeName;
     if (day(plus.dataDeletedOn)) out.benthicPlus.dataDeletedOn = day(plus.dataDeletedOn);
+    // A hand grant of the console (benthic-server, docs/desktop-access.md): `store` false, the grant's end and its reason.
+    if (typeof plus.store === 'boolean') out.benthicPlus.store = plus.store;
+    if (day(plus.manualUntil)) out.benthicPlus.manualUntil = day(plus.manualUntil);
+    if (typeof plus.manualReason === 'string' && /^[a-z_]{1,20}$/.test(plus.manualReason)) out.benthicPlus.manualReason = plus.manualReason;
   }
   const desktop = r?.benthicDesktop;
   if (desktop && typeof desktop === 'object' && typeof desktop.purchased === 'boolean') {
     out.benthicDesktop = { purchased: desktop.purchased };
     if (day(desktop.purchasedOn)) out.benthicDesktop.purchasedOn = day(desktop.purchasedOn);
+    if (desktop.store === 'apple' || desktop.store === 'web') out.benthicDesktop.store = desktop.store;
   }
   const da = r?.desktopAccess;
   if (da && typeof da === 'object' && typeof da.granted === 'boolean') {
@@ -172,8 +188,9 @@ export function createServerApi({ baseUrl, transport }) {
     let response;
     try {
       response = await transport({ method, url: baseUrl + path, body, ...(headers ? { headers } : {}) });
-    } catch {
-      throw new ServerError('UNREACHABLE');
+    } catch (e) {
+      // No answer: the one case that is the network. What the transport said is kept for the log (lib/failure-kind.js).
+      throw Object.assign(new ServerError('UNREACHABLE'), { cause: e });
     }
     let json = null;
     try {
@@ -193,7 +210,7 @@ export function createServerApi({ baseUrl, transport }) {
     /**
      * Sends a code to the address, in the app's language (the server writes the e-mail in it).
      * @param {string} email
-     * @param {string} [language] the interface language (currentLanguage(): 'fr', 'fr-CA', 'en'); sent as `locale`, 'fr' or 'en'
+     * @param {string} [language] the interface language (currentLanguage(): 'fr', 'fr-CA', 'en', 'de', 'es'); sent as `locale`, 'fr' or 'en' (the server has no other language yet)
      * @returns {Promise<{ expiresInSeconds: number, resendAfterSeconds: number }>}
      */
     async requestCode(email, language) {
@@ -213,12 +230,40 @@ export function createServerApi({ baseUrl, transport }) {
     },
 
     /**
+     * A single-use nonce for the next Google or Apple sign-in, valid 10 minutes (benthic-server docs/sign-in-with-google.md,
+     * « Server-issued nonces »). null when the server is older and has no such route (404): the app then makes its own.
+     * @param {'google'|'apple'} provider
+     * @returns {Promise<string|null>}
+     */
+    async authNonce(provider) {
+      let r;
+      try {
+        r = await call('POST', '/v1/auth/nonce', { provider });
+      } catch (e) {
+        if (/** @type {any} */ (e)?.status === 404) return null;
+        throw e;
+      }
+      if (typeof r?.nonce !== 'string' || r.nonce.length < 16) throw unusableAnswer();
+      return r.nonce;
+    },
+
+    /**
      * Signs in with an Apple account (the answer of signInWithApple); the account is created when it is new.
      * @param {{ idToken: string, nonce: string, authorizationCode?: string, name?: string, device?: import('./device-report.js').DeviceReport|null }} apple
      * @returns {Promise<ServerSession>}
      */
     async signInApple({ idToken, nonce, authorizationCode, name, device }) {
       const r = await call('POST', '/v1/auth/apple', { identityToken: idToken, nonce, ...(authorizationCode ? { authorizationCode } : {}), ...(name ? { name } : {}), ...(device ? { device } : {}) });
+      return sessionOf(r);
+    },
+
+    /**
+     * Signs in with a Google account (the answer of signInWithGoogle); the account is created when it is new.
+     * @param {{ idToken: string, nonce: string, name?: string, device?: import('./device-report.js').DeviceReport|null }} google
+     * @returns {Promise<ServerSession>}
+     */
+    async signInGoogle({ idToken, nonce, name, device }) {
+      const r = await call('POST', '/v1/auth/google', { idToken, nonce, ...(name ? { name } : {}), ...(device ? { device } : {}) });
       return sessionOf(r);
     },
 
@@ -247,6 +292,15 @@ export function createServerApi({ baseUrl, transport }) {
     },
 
     /**
+     * The apps' public configuration (`GET /v1/config`, no session): `subscriptionsOpen`, whether a store purchase of Benthic+ may
+     * start (lib/subscriptions-open.js).
+     * @returns {Promise<{ subscriptionsOpen?: boolean }>}
+     */
+    async config() {
+      return call('GET', '/v1/config');
+    },
+
+    /**
      * The account's appAccountToken (`GET /v1/purchases/apple/token`): the UUID put in an App Store purchase, so that the
      * server knows which Benthic account bought it.
      * @param {string} sessionToken
@@ -254,7 +308,7 @@ export function createServerApi({ baseUrl, transport }) {
      */
     async appleAccountToken(sessionToken) {
       const r = await call('GET', '/v1/purchases/apple/token', undefined, { Authorization: `Bearer ${sessionToken}` });
-      if (typeof r?.appAccountToken !== 'string' || !/^[0-9a-f-]{36}$/i.test(r.appAccountToken)) throw new ServerError('UNREACHABLE');
+      if (typeof r?.appAccountToken !== 'string' || !/^[0-9a-f-]{36}$/i.test(r.appAccountToken)) throw unusableAnswer();
       return r.appAccountToken;
     },
 
@@ -279,7 +333,7 @@ export function createServerApi({ baseUrl, transport }) {
      */
     async googleAccountId(sessionToken) {
       const r = await call('GET', '/v1/purchases/google/token', undefined, { Authorization: `Bearer ${sessionToken}` });
-      if (typeof r?.obfuscatedAccountId !== 'string' || !/^[0-9a-f-]{36}$/i.test(r.obfuscatedAccountId)) throw new ServerError('UNREACHABLE');
+      if (typeof r?.obfuscatedAccountId !== 'string' || !/^[0-9a-f-]{36}$/i.test(r.obfuscatedAccountId)) throw unusableAnswer();
       return r.obfuscatedAccountId;
     },
 
@@ -323,7 +377,7 @@ export function createServerApi({ baseUrl, transport }) {
      */
     async createValidationCode(sessionToken, summary) {
       const r = await call('POST', '/v1/validations/tokens', { summary }, { Authorization: `Bearer ${sessionToken}` });
-      if (typeof r.token !== 'string' || typeof r.expiresAt !== 'string') throw new ServerError('UNREACHABLE');
+      if (typeof r.token !== 'string' || typeof r.expiresAt !== 'string') throw unusableAnswer();
       return { token: r.token, expiresAt: r.expiresAt };
     },
 
@@ -355,7 +409,7 @@ export function createServerApi({ baseUrl, transport }) {
     async mediaUploadUrl(sessionToken, hash, size) {
       const r = await call('POST', '/v1/media/upload-url', { hash, size }, { Authorization: `Bearer ${sessionToken}` });
       if (r.exists === true) return { exists: true };
-      if (typeof r.url !== 'string') throw new ServerError('UNREACHABLE');
+      if (typeof r.url !== 'string') throw unusableAnswer();
       return { exists: false, url: r.url, headers: r.headers && typeof r.headers === 'object' ? r.headers : {} };
     },
 
@@ -372,7 +426,7 @@ export function createServerApi({ baseUrl, transport }) {
         if (/** @type {any} */ (e)?.serverCode === 'NOT_FOUND') throw new ServerError('NOT_FOUND');
         throw e;
       }
-      if (typeof r.url !== 'string') throw new ServerError('UNREACHABLE');
+      if (typeof r.url !== 'string') throw unusableAnswer();
       return { url: r.url, size: Number.isFinite(r.size) ? r.size : null };
     },
 
@@ -416,6 +470,24 @@ export function createServerApi({ baseUrl, transport }) {
         return 'ok';
       } catch (e) {
         return /** @type {any} */ (e)?.status === 401 ? 'ended' : 'failed';
+      }
+    },
+
+    /**
+     * Sends a feedback (task 2026-12-11-579, `POST /v1/feedback`, benthic-server docs/feedback.md): with the session when
+     * there is one, anonymous (no Authorization header) when `sessionToken` is empty. Never throws: resolves with the HTTP
+     * status, undefined when the server could not be reached (lib/feedback.js, feedbackOutcome).
+     * @param {string} sessionToken '' for an anonymous feedback @param {Record<string, unknown>} body lib/feedback.js, feedbackBody
+     * @returns {Promise<number|undefined>}
+     */
+    async sendFeedback(sessionToken, body) {
+      if (!baseUrl) return undefined;
+      try {
+        const headers = sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {};
+        const response = await transport({ method: 'POST', url: `${baseUrl}/v1/feedback`, body, headers });
+        return typeof response?.status === 'number' ? response.status : undefined;
+      } catch {
+        return undefined;
       }
     },
 

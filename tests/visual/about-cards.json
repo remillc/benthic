@@ -1,0 +1,52 @@
+[
+ {
+  "mockup": "docs/mockups/bureau-apropos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   { "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"off\"}; return 1; })" },
+   { "navigate": "/about" },
+   { "wait": 1500 }
+  ]
+ },
+ {
+  "name": "bureau-apropos-dark",
+  "note": "Dark mode (no dark mock-up: the light one is on the left).",
+  "mockup": "docs/mockups/bureau-apropos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   { "eval": "(document.documentElement.classList.add('dark'), 1)" },
+   { "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"off\"}; return 1; })" },
+   { "navigate": "/about" },
+   { "wait": 1500 }
+  ]
+ },
+ {
+  "name": "tablette-apropos-paysage",
+  "note": "Android tablet in landscape, beside the desktop mock-up it follows (no update card on Android).",
+  "mockup": "docs/mockups/bureau-maj-apropos-a-jour.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   { "eval": "import('/src/lib/navigation.svelte.js').then((m) => (m.openAbout(), 1))" },
+   { "wait": 1500 }
+  ]
+ },
+ {
+  "name": "tablette-apropos-paysage-dark",
+  "note": "Android tablet in landscape, dark mode, beside the desktop mock-up it follows.",
+  "mockup": "docs/mockups/bureau-maj-apropos-telechargement-sombre.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   { "eval": "(document.documentElement.classList.add('dark'), 1)" },
+   { "eval": "import('/src/lib/navigation.svelte.js').then((m) => (m.openAbout(), 1))" },
+   { "wait": 1500 }
+  ]
+ }
+]

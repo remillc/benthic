@@ -1,0 +1,14 @@
+# The downloads Worker: fixed addresses /desktop/latest/<system> (see src/index.js and site/README.md,
+# « Publishing the installers »). Deploy: npx wrangler deploy (from this folder).
+name = "benthic-downloads"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+routes = [
+  { pattern = "downloads.benthicdivelog.app/desktop/latest/*", zone_name = "benthicdivelog.app" },
+]
+
+[[r2_buckets]]
+binding = "DOWNLOADS"
+bucket_name = "benthic-downloads"

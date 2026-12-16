@@ -1,5 +1,5 @@
 // @ts-check
-// Receiving a dive or a plan by QR code (inbox task 2026-11-13-102): "Scanner un code QR" of the
+// Receiving a dive, a plan or a site by QR code (inbox task 2026-11-13-102): "Scanner un code QR" of the
 // "+" menu opens the native scanner, which hands back the raw texts of every code of one transfer;
 // they are put together (lib/qr-transfer.js), read for the preview (lib/qr-preview.js) and shown on
 // the "received" screen (components/QrReceived.svelte), where the diver adds them or not.
@@ -9,7 +9,9 @@ import { t } from './i18n.js';
 import { showSnackbar } from './snackbar.js';
 import { decodeTexts } from './qr-transfer.js';
 import { readPreview, startKey } from './qr-preview.js';
-import { openDiveById, openPlans } from './open-link.js';
+import { openDiveById, openPlans, openSiteById } from './open-link.js';
+import { receiveSite } from './site-receive.js';
+import { siteChange } from './sites.svelte.js';
 import { benthicPlusSubscriber } from './benthic-plus-state.svelte.js';
 import { openConfirmation, readValidationCode } from './validation.svelte.js';
 
@@ -35,6 +37,7 @@ function scanOptions() {
     hintFirst: t('qr.scanHintFirst'),
     kindDive: t('qr.kindDive'),
     kindPlan: t('qr.kindPlan'),
+    kindSite: t('qr.kindSite'),
     progress: t('qr.progress', { n: '{n}', total: '{total}' }),
     progressOne: t('qr.progressOne', { total: '{total}' }),
     progressBar: t('qr.progressBar'),
@@ -73,6 +76,11 @@ export async function scanQr() {
     showSnackbar(t('qr.corrupt'));
     return;
   }
+  // A site (task 2026-12-08-555): added to the sites, or merged with the same site, then opened.
+  if (decoded.kind === 's') {
+    await addReceivedSite(decoded.xml);
+    return;
+  }
   // A code of a dive validation (lib/validation.js): the confirmation sheet, not the received dive.
   const validation = readValidationCode(decoded.xml);
   if (validation) {
@@ -92,6 +100,22 @@ export async function scanQr() {
   received.duplicate = decoded.kind === 'd' && logbook.dives.some((d) => d.date.slice(0, 19) === startKey(preview));
   received.adding = false;
   received.open = true;
+}
+
+/** A received site: no preview screen, the site is added (or found) and its sheet opened. @param {string} xml */
+async function addReceivedSite(xml) {
+  try {
+    const done = await receiveSite(xml, { listSites: () => BenthicCore.siteQuery({ kind: 'list' }), siteChange });
+    if (!done) {
+      showSnackbar(t('qr.unreadableSite'));
+      return;
+    }
+    showSnackbar(t(done.status === 'present' ? 'qr.sitePresent' : 'qr.addedSite', { name: done.name }));
+    if (done.uuid) await openSiteById(done.uuid);
+  } catch (e) {
+    console.error('QR site', e);
+    showSnackbar(t('qr.addSiteFailed'));
+  }
 }
 
 /** "Ajouter au carnet" / "Ajouter aux plongées planifiées" / "Ajouter quand même". */

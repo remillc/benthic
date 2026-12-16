@@ -160,19 +160,22 @@
     grid = grid === 'months' ? 'none' : 'months';
   }
 
-  /** @param {number} y */
-  function chooseYear(y) {
-    view = { year: y, month: view.month };
-    focused = { year: y, month: view.month, day: Math.min(focused.day, daysInMonth(y, view.month)) };
+  /**
+   * A month or a year chosen in its grid is part of the date (13 December 2026): the selected day moves there, so that OK
+   * gives the date the header shows. The arrows and the swipe only turn the pages.
+   * @param {number} y @param {number} m
+   */
+  function goTo(y, m) {
+    view = { year: y, month: m };
+    pick(Math.min(selected.day, daysInMonth(y, m)));
     grid = 'none';
   }
 
+  /** @param {number} y */
+  const chooseYear = (y) => goTo(y, view.month);
+
   /** @param {number} m */
-  function chooseMonth(m) {
-    view = { year: view.year, month: m };
-    focused = { year: view.year, month: m, day: Math.min(focused.day, daysInMonth(view.year, m)) };
-    grid = 'none';
-  }
+  const chooseMonth = (m) => goTo(view.year, m);
 
   function toggleMode() {
     if (mode === 'calendar') {

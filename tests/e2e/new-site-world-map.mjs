@@ -215,7 +215,8 @@ export async function newSiteWorldMapFlows(h) {
     return {
       first: head.firstElementChild?.classList.contains('bc-site-form--close'),
       subtitle: c.querySelector('.bc-site-form--subtitle')?.textContent.trim(),
-      notes: c.querySelectorAll('.bc-site-field--note').length,
+      // The coordinates' error line is always there (reserved, empty): only a note with text is a hint.
+      notes: [...c.querySelectorAll('.bc-site-field--note')].filter((n) => n.textContent.trim()).length,
       description: document.getElementById('bc-new-description')?.getAttribute('placeholder'),
       notesPlaceholder: document.getElementById('bc-new-notes')?.getAttribute('placeholder'),
       blue: getComputedStyle(c.querySelector('.bc-site-form--filled')).backgroundColor,

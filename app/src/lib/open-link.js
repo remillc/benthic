@@ -8,14 +8,16 @@
 // ACTION_SEND) comes as the plugin's "sharedFile" event. Both give the
 // address of an https link (App Links, Universal Links), of benthic://, or of a file
 // (Android content://, iOS file://).
+import { getLogbookName } from './settings.svelte.js';
 import { App as CapacitorApp } from '@capacitor/app';
 import { f7 } from 'framework7-svelte';
 import { BenthicCore } from 'benthic-core';
 import { logbook, importData } from './logbook.svelte.js';
 import { diveUrl, diveUrlOfCore } from './dive-id.js';
 import { replaceEligibility } from './replace-logbook.js';
-import { benthicProblemDialog, startBenthicReplace, startReplace } from './replace-logbook-ui.js';
-import { openBenthicSource } from './benthic-import.svelte.js';
+import { benthicProblemDialog, startReplace } from './replace-logbook-ui.js';
+import { showBenthicFile, showBenthicProblem } from './benthic-open.svelte.js';
+import { openBenthicSource, readSharedDiveFile } from './benthic-import.svelte.js';
 import { goToSection, openOver, backToFirstScreen } from './navigation.svelte.js';
 import { layout } from './layout.svelte.js';
 import { toolOfPath } from './desktop-tools.js';
@@ -160,18 +162,25 @@ const sharedDeps = {
   keep: (/** @type {Record<string, any>} */ sites) => deviceStore.setItem(SITES_KEY, JSON.stringify(sites)),
   listSites: () => BenthicCore.siteQuery({ kind: 'list' }),
   siteChange,
-  importData,
+  // A dive file shared with the app: its progress screen (task 2026-12-16-609).
+  importData: (/** @type {string} */ name, /** @type {{ path: string }} */ data) => importData(name, data, { name, size: 0, dives: 0 }),
   toFirstLaunch: (/** @type {string} */ name, /** @type {{ path: string, size: number }} */ staged, /** @type {any} */ summary) => {
     sharedFile.staged = { path: staged.path, size: staged.size, name, summary };
   },
   // A .benthic file (the full export) takes the in-app path of « Un fichier » (lib/benthic-import.svelte.js).
   openBenthic: openBenthicSource,
-  benthicProblem: benthicProblemDialog,
+  // A logbook being open, the dialog of task 2026-12-11-572 (lib/benthic-open.svelte.js): its error sheet, its choice, its dive.
+  benthicProblem: (/** @type {string} */ file, /** @type {unknown} */ e, /** @type {number} */ size) => (logbook.welcome ? benthicProblemDialog(file, e) : showBenthicProblem(file, e, size)),
   toFirstLaunchBenthic: (/** @type {{ path: string, size: number, name: string }} */ staged, /** @type {any} */ inspection) => {
     sharedFile.benthic = { path: staged.path, size: staged.size, name: staged.name, inspection };
   },
-  replaceBenthic: (/** @type {{ name: string }} */ file, /** @type {any} */ inspection) => startBenthicReplace(/** @type {File} */ (file), inspection),
-  logbookName: () => deviceStore.getItem('bc.logbookName') || logbook.email || t('welcomeSteps.defaultName'),
+  replaceBenthic: (/** @type {{ name: string, size: number }} */ file, /** @type {any} */ inspection, /** @type {() => Promise<void>} */ discard) =>
+    showBenthicFile({ inspection, fileName: file.name, size: file.size, cleanup: () => void discard() }),
+  confirmDive: (/** @type {any} */ inspection, /** @type {string} */ fileName, /** @type {() => Promise<void>} */ add, /** @type {() => void} */ cancel) =>
+    showBenthicFile({ inspection, fileName, dive: { add, cancel } }),
+  // One dive shared as a .benthic file (task 2026-12-08-556): added, never a replacement.
+  readDiveFile: readSharedDiveFile,
+  logbookName: () => getLogbookName() || logbook.email || t('welcomeSteps.defaultName'),
   // One logbook at a time on a phone or a tablet (the device's copy, or the account's): no « Nouveau carnet »; its
   // place is « Remplacer ce carnet », a guarded flow for the device's own logbook (lib/replace-logbook-ui.js). The
   // desktop opens one logbook per window and takes no shared file.
@@ -208,6 +217,13 @@ export async function openDiveById(id) {
   /** @type {any} */ (view?.router).navigate(diveUrlOfCore(id), { reloadDetail: true });
 }
 
+/** Opens a site's sheet (after a site received by QR code). @param {number} uuid */
+export async function openSiteById(uuid) {
+  clearOverlays();
+  const view = await freshView('sites');
+  /** @type {any} */ (view?.router).navigate(`/sites/${uuid}`);
+}
+
 /** Opens the list of planned dives (after a plan received by QR code). */
 export async function openPlans() {
   clearOverlays();
@@ -222,6 +238,8 @@ let lastAt = 0;
 
 /** @param {string} url */
 export function handleLink(url) {
+  // The way back from Apple's web sign-in (benthic://auth/apple?…) is taken by the plugin, which is waiting for it; nothing to open.
+  if (/^benthic:\/\/\/?auth\//i.test(String(url))) return;
   const now = Date.now();
   if (url === lastUrl && now - lastAt < 2000) return;
   lastUrl = url;

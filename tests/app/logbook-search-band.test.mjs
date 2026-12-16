@@ -24,11 +24,11 @@ test('the folding search keeps the 40 px under the box too (its slot is as high 
   assert.match(folding, /ICON_HEIGHT = 48/);
 });
 
-test('the Carnet and Sites use the folding box on Android phones only', () => {
+test('the Carnet and Sites use the folding box on phones (Android and, since its blue band, iPhone) only', () => {
   // Sites keeps the phone's page below 768 dp, beside an Android tablet's rail too (task 2026-12-01-472): `layout.narrow`.
   for (const [page, width] of [['Logbook', 'phone'], ['Sites', 'narrow']]) {
     const src = readFileSync(new URL(`../../app/src/pages/${page}.svelte`, import.meta.url), 'utf8');
-    assert.match(src, new RegExp(`!theme\.ios && layout\.${width} && !desktopApp`));
+    assert.match(src, new RegExp(`\\(!theme\\.ios \\|\\| iphone\\(\\)\\) && layout\\.${width} && !desktopApp`));
     assert.match(src, /<FoldingSearch bind:value=\{query\}/);
   }
 });

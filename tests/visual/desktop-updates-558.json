@@ -1,0 +1,307 @@
+[
+ {
+  "mockup": "docs/mockups/bureau-maj-apropos-a-jour.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"current\",\"checkedAt\":Date.now() - 720000}; return 1; })"
+   },
+   {
+    "navigate": "/about"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-maj-apropos-recherche.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"checking\",\"checkedAt\":Date.now() - 720000}; return 1; })"
+   },
+   {
+    "navigate": "/about"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-maj-apropos-telechargement.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"downloading\",\"version\":\"0.2.0\",\"percent\":46,\"transferred\":52000000,\"total\":112000000}; return 1; })"
+   },
+   {
+    "navigate": "/about"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-maj-apropos-prete.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"ready\",\"version\":\"0.2.0\",\"perMachine\":false,\"notice\":false}; return 1; })"
+   },
+   {
+    "navigate": "/about"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-maj-apropos-echec.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"failed\",\"phase\":\"download\",\"version\":\"0.2.0\"}; return 1; })"
+   },
+   {
+    "navigate": "/about"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-maj-apropos-prete-admin.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"ready\",\"version\":\"0.2.0\",\"perMachine\":true,\"notice\":false}; return 1; })"
+   },
+   {
+    "navigate": "/about"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-maj-apropos-telechargement-sombre.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"downloading\",\"version\":\"0.2.0\",\"percent\":46,\"transferred\":52000000,\"total\":112000000}; return 1; })"
+   },
+   {
+    "navigate": "/about"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-maj-apropos-prete-macos.dc.html",
+  "device": "desktop",
+  "platform": "darwin",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"ready\",\"version\":\"0.2.0\",\"perMachine\":false,\"notice\":false}; return 1; })"
+   },
+   {
+    "navigate": "/about"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-maj-apropos-prete-macos-sombre.dc.html",
+  "device": "desktop",
+  "platform": "darwin",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"ready\",\"version\":\"0.2.0\",\"perMachine\":false,\"notice\":false}; return 1; })"
+   },
+   {
+    "navigate": "/about"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "bureau-maj-apropos-a-jour-dark",
+  "note": "Dark mode (no dark mock-up: the light one is on the left).",
+  "mockup": "docs/mockups/bureau-maj-apropos-a-jour.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"current\",\"checkedAt\":Date.now() - 720000}; return 1; })"
+   },
+   {
+    "navigate": "/about"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "bureau-maj-apropos-recherche-dark",
+  "note": "Dark mode (no dark mock-up: the light one is on the left).",
+  "mockup": "docs/mockups/bureau-maj-apropos-recherche.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"checking\",\"checkedAt\":Date.now() - 720000}; return 1; })"
+   },
+   {
+    "navigate": "/about"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "bureau-maj-apropos-echec-dark",
+  "note": "Dark mode (no dark mock-up: the light one is on the left).",
+  "mockup": "docs/mockups/bureau-maj-apropos-echec.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"failed\",\"phase\":\"download\",\"version\":\"0.2.0\"}; return 1; })"
+   },
+   {
+    "navigate": "/about"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-maj-avis.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"ready\",\"version\":\"0.2.0\",\"perMachine\":false,\"notice\":true}; return 1; })"
+   },
+   {
+    "wait": 500
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-maj-avis-sombre.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"ready\",\"version\":\"0.2.0\",\"perMachine\":false,\"notice\":true}; return 1; })"
+   },
+   {
+    "wait": 500
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-maj-avis-admin.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"ready\",\"version\":\"0.2.0\",\"perMachine\":true,\"notice\":true}; return 1; })"
+   },
+   {
+    "wait": 500
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-maj-avis-macos.dc.html",
+  "device": "desktop",
+  "platform": "darwin",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"ready\",\"version\":\"0.2.0\",\"perMachine\":false,\"notice\":true}; return 1; })"
+   },
+   {
+    "wait": 500
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-maj-avis-macos-sombre.dc.html",
+  "device": "desktop",
+  "platform": "darwin",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "eval": "import('/src/lib/desktop-updates.svelte.js').then((m) => { m.updates.state = {\"status\":\"ready\",\"version\":\"0.2.0\",\"perMachine\":false,\"notice\":true}; return 1; })"
+   },
+   {
+    "wait": 500
+   }
+  ]
+ }
+]

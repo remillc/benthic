@@ -29,6 +29,7 @@ internal object NativeCore {
     external fun alphaCacheOpen(id: String): String
     external fun pendingChanges(): String
     external fun cloudSignOut(deleteCopy: Boolean)
+    external fun keepOpenLog(log: String)
     external fun editDive(id: Int, changes: String): String
     external fun undo(redo: Boolean): String
     external fun getTrip(id: Int): String
@@ -53,6 +54,8 @@ internal object NativeCore {
     external fun siteAction(action: String, uuid: Long, other: Long, uuids: LongArray?, field: String, value: String, lat: Int, lon: Int, country: String, region: String, county: String, city: String): String
     external fun setXsltDir(dir: String)
     external fun exportDives(ids: IntArray, format: String, anonymize: Boolean, path: String)
+    /** The file replaced by its raw DEFLATE stream: {size, compressedSize, crc32, sha256} as JSON. */
+    external fun deflateFile(path: String): String
     external fun toolQuery(kind: String): String
     external fun tripAction(action: String, tripId: Int, diveId: Int, otherId: Int, diveIds: IntArray?, value: String): String
     external fun diveComputers(): String
@@ -60,8 +63,10 @@ internal object NativeCore {
     external fun sync(): String
     /** Receives the messages of the cloud log's git work (benthic.h, set_sync_progress); null stops them. */
     external fun setSyncListener(listener: DownloadListener?)
+    /** Receives {"done","total"} (pieces) while a big file is read for an import (benthic.h, set_import_progress); null stops it. */
+    external fun setImportListener(listener: DownloadListener?)
     external fun saveLocal()
-    external fun listLoadedDives(includeInvalid: Boolean): String
+    external fun listLoadedDives(): String
     external fun setCloudTestEmail(email: String)
     external fun cloudDeleteAccount(password: String, keepDivesIn: String): String
     external fun cloudCreateAccount(email: String, password: String): String
@@ -96,7 +101,8 @@ internal object NativeCore {
 
     external fun importCount(path: String): String
     external fun divelogsCheck(user: String, password: String): String
-    external fun divelogsDownload(user: String, password: String, outPath: String): String
+    /** `ids`: comma-separated, one batch of the list divelogsCheck gave; empty: every dive. */
+    external fun divelogsDownload(user: String, password: String, ids: String, outPath: String): String
 
     /** The one call allowed off the core thread, even during a load (see benthic.h). */
     external fun cloudProbe(): String

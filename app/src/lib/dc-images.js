@@ -24,6 +24,18 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** A failed fetch is not tried again before this. */
 const RETRY_MS = 5 * 60 * 1000;
 const DB_NAME = 'bc-dc-images';
+/** A slug as the server makes it: it names a file on the device, so nothing that could leave the folder (`/`, `..`). */
+const SLUG = /^[a-z0-9-]{1,64}$/;
+
+/** Whether a catalog entry's slug can name a file. @param {any} entry @returns {boolean} */
+export const validSlug = (entry) => typeof entry?.slug === 'string' && SLUG.test(entry.slug);
+
+/**
+ * The entries of a catalog whose slug is valid; the others are skipped (security assessment F8).
+ * @param {any} list
+ * @returns {CatalogEntry[]}
+ */
+export const validEntries = (list) => (Array.isArray(list) ? list.filter(validSlug) : []);
 
 /**
  * Where the files are kept.
@@ -178,7 +190,7 @@ async function refreshCatalog() {
     if (!Array.isArray(list)) throw new Error(`catalog ${r.status}`);
     await files().putText('catalog.json', r.text);
     deviceStore.setItem(REFRESH_KEY, String(Date.now()));
-    return list;
+    return validEntries(list);
   } catch (e) {
     failures.set('catalog', Date.now());
     console.info('Dive computer catalog unavailable', e);
@@ -197,7 +209,7 @@ export function getCatalog() {
     let kept = [];
     try {
       const text = await files().getText('catalog.json');
-      if (text) kept = JSON.parse(text);
+      if (text) kept = validEntries(JSON.parse(text));
     } catch (e) {
       console.info('Kept dive computer catalog unreadable', e);
     }
@@ -236,6 +248,7 @@ export function forgetFailures() {
  * @returns {Promise<{ src: string|null, cached: boolean }>}
  */
 export function entryImage(entry, size) {
+  if (!validSlug(entry)) return Promise.resolve({ src: null, cached: false });
   const name = `${size}/${entry.slug}.webp`;
   const known = imagePromises.get(name);
   if (known) return known;

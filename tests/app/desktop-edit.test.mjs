@@ -18,7 +18,7 @@ import {
   withoutItem,
 } from '../../app/src/lib/desktop-edit.js';
 import { DEFAULT_LAYERS, LAYER_KEY, readLayers, saveLayers, setLayer } from '../../app/src/lib/profile-layers.js';
-import { TAB_KEY, readTab, saveTab, stepTab } from '../../app/src/lib/detail-tab.js';
+import { stepTab } from '../../app/src/lib/detail-tab.js';
 
 const metric = { length: 'm', temperature: 'C', pressure: 'bar', volume: 'l', weight: 'kg' };
 const imperial = { length: 'ft', temperature: 'F', pressure: 'psi', volume: 'cuft', weight: 'lbs' };
@@ -204,17 +204,16 @@ test('the curve chips: none on by default (todo 124), the choice is kept in the 
   assert.deepEqual(readLayers(store), ['gas']);
 });
 
-test('the detail tab last chosen is kept; ← → wrap round the five tabs', () => {
-  const store = memory();
-  assert.equal(readTab(store), 'info');
-  saveTab(store, 'gas');
-  assert.equal(store.m.get(TAB_KEY), 'gas');
-  assert.equal(readTab(store), 'gas');
-  store.setItem(TAB_KEY, 'nonsense');
-  assert.equal(readTab(store), 'info');
+test('← → wrap round the five tabs', () => {
   assert.equal(stepTab('info', 'ArrowRight'), 'equipment');
   assert.equal(stepTab('info', 'ArrowLeft'), 'map');
   assert.equal(stepTab('map', 'ArrowRight'), 'info');
+});
+
+test('every dive opens on Informations, desktop and tablets; the tab chosen is not stored (Christian, 9 December 2026)', () => {
+  const page = readFileSync(new URL('../../app/src/pages/DiveDetail.svelte', import.meta.url), 'utf8');
+  assert.ok(page.includes("let tab = $state(/** @type {import('../lib/detail-tab.js').DetailTab} */ ('info'));"));
+  assert.doesNotMatch(page, /saveTab|readTab|firstTab/);
 });
 
 test('two sites of the same name show once in the site sheet and the suggestions (Svelte keys them by name)', () => {

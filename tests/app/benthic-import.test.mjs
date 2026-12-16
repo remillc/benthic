@@ -242,6 +242,156 @@ test('a part missing from the file leaves that part of the device alone', async 
   }
 });
 
+// --- Opening a file on a logbook: « Ajouter » and « Remplacer » (task 2026-12-11-572) --------------------------------------
+
+/** A media hook that records what it kept. */
+function keptMedia() {
+  const kept = new Map();
+  return {
+    kept,
+    deps: {
+      put: async (name, chunks) => {
+        const parts = [];
+        for await (const c of chunks) parts.push(Buffer.from(c));
+        kept.set(name, Buffer.concat(parts));
+      },
+      finish: async () => {},
+      discard: async () => {},
+    },
+  };
+}
+
+/** An export with one photo and the list that attaches it to its dive. */
+async function fileWithPhoto(dir) {
+  const media = async () => [{ name: 'p.jpg', size: 900, onDevice: true, open: async function* () { yield jpeg(900, 4); } }];
+  const src = await exportedDevice({ media });
+  await src.store.write('media/d1.json', { format: 1, diveId: 'd1', items: [{ hash: 'h1', name: 'p.jpg' }] });
+  src.deps.openFile = folderSink(dir);
+  const { file } = await buildExport({ withMedia: true, logbookName: 'Avec' }, src.deps);
+  return { src, insp: await inspectBenthic(blobSource(new Blob([readFileSync(file.path)]))) };
+}
+
+/** A logbook of this device with its own data in every group. */
+async function fullDevice() {
+  const dst = device('dst');
+  await dst.store.write('gear/g1.json', { format: 1, id: 'g1', name: 'My own regulator', type: 'regulator' });
+  await dst.store.write('gear/mine.json', { format: 1, id: 'mine', name: 'My fins', type: 'fins' });
+  await dst.store.write('kits/mykit.json', { format: 1, id: 'mykit', name: 'Warm water', gearIds: ['mine'] });
+  await dst.store.write('dive-equipment/mine.json', { format: 1, diveKey: { start: '2026-01-01 10:00:00' }, gear: { gearIds: ['mine'] } });
+  await dst.store.write('trips/t1.json', { format: 1, id: 't1', dives: [] });
+  await dst.store.write('media/old.json', { format: 1, diveId: 'old', items: [{ hash: 'h0' }] });
+  await dst.store.write('cylinder-types/c.json', { format: 1, id: 'c' });
+  await dst.profile.saveInfo({ fullName: 'Me', dateOfBirth: '', emergency: { name: '', relation: '', phone: { country: 'CA', number: '' } }, bloodGroup: '' });
+  await dst.profile.saveCertification({ agency: 'ssi', level: 'Open Water', number: 'MINE' });
+  return dst;
+}
+
+test('« Remplacer »: every group comes from the file, a group the file does not hold is emptied, photos included', async () => {
+  const dir = tempDir();
+  try {
+    const { insp } = await fileWithPhoto(dir);
+    const dst = await fullDevice();
+    const media = keptMedia();
+    const t = target(dst);
+    await importBenthic(insp, { ...t.deps, media: media.deps }, { mode: 'replace' });
+    assert.equal(t.calls.logbook.length, 1, 'the logbook goes through the replace path');
+    assert.equal((await dst.store.read('gear/g1.json')).name, 'Regulator', 'the file’s piece');
+    assert.equal(await dst.store.read('gear/mine.json'), null);
+    assert.equal(await dst.store.read('kits/mykit.json'), null);
+    assert.equal(await dst.store.read('dive-equipment/mine.json'), null);
+    assert.equal(await dst.store.read('trips/t1.json'), null, 'the file has no trip: emptied');
+    assert.equal(await dst.store.read('media/old.json'), null, 'the old photos’ list goes');
+    assert.deepEqual((await dst.store.read('media/d1.json')).items, [{ hash: 'h1', name: 'p.jpg' }], 'the file’s list attaches its photo');
+    assert.ok(media.kept.has('p.jpg'));
+    assert.equal((await dst.profile.readInfo()).fullName, 'Sam Diver');
+    assert.ok(!(await dst.profile.listCertifications()).some((c) => c.number === 'MINE'));
+    assert.ok(await dst.store.read('cylinder-types/c.json'), 'the device’s own lists are not the logbook’s');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('« Remplacer » with a file that has no equipment and no profile empties them', async () => {
+  const dir = tempDir();
+  try {
+    const src = await exportedDevice();
+    for (const p of await src.store.list('')) if (!p.startsWith('meta/')) await src.store.remove(p);
+    src.deps.openFile = folderSink(dir);
+    src.deps.logbook = { diveCount: async () => 3, read: async () => new TextEncoder().encode(dives(3)) };
+    const { file } = await buildExport({}, src.deps);
+    const insp = await inspectBenthic(blobSource(new Blob([readFileSync(file.path)])));
+    const dst = await fullDevice();
+    await importBenthic(insp, target(dst).deps, { mode: 'replace' });
+    for (const folder of ['gear/', 'kits/', 'dive-equipment/', 'trips/', 'profile/', 'certifications/']) assert.deepEqual(await dst.store.list(folder), [], folder);
+    // A device that does not keep photos leaves their lists alone.
+    assert.ok(await dst.store.read('media/old.json'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('« Ajouter »: only what the logbook does not have is added; nothing replaced, the profile unchanged', async () => {
+  const dir = tempDir();
+  try {
+    const { insp } = await fileWithPhoto(dir);
+    const dst = await fullDevice();
+    const before = await snapshot(dst.store);
+    const media = keptMedia();
+    await importBenthic(insp, { ...target(dst).deps, media: media.deps }, { mode: 'add' });
+    for (const p of Object.keys(before)) if (!p.startsWith('meta/')) assert.deepEqual(await dst.store.read(p), before[p], `${p} unchanged`);
+    assert.ok(await dst.store.read('gear/g2.json'), 'a missing piece is added');
+    assert.ok(await dst.store.read('kits/k1.json'), 'a missing kit is added');
+    assert.ok(await dst.store.read('maintenance/m1.json'));
+    assert.equal(await dst.store.read('dive-equipment/e1.json'), null, 'the dive already here keeps what it used');
+    assert.equal((await dst.profile.readInfo()).fullName, 'Me', 'the profile does not change');
+    const numbers = (await dst.profile.listCertifications()).map((c) => c.number);
+    assert.ok(numbers.includes('MINE') && numbers.includes('A123456'), 'the missing card is added');
+    assert.ok(await dst.store.read('media/d1.json'), 'the photos come with the dives');
+    assert.ok(media.kept.has('p.jpg'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('without Benthic+ only the dives and the sites are imported, whatever the choice', async () => {
+  const dir = tempDir();
+  try {
+    const { insp } = await fileWithPhoto(dir);
+    for (const mode of ['add', 'replace']) {
+      const dst = await fullDevice();
+      const before = await snapshot(dst.store);
+      const media = keptMedia();
+      const t = target(dst);
+      const result = await importBenthic(insp, { ...t.deps, media: media.deps }, { mode, logbookOnly: true, withMedia: false });
+      assert.equal(t.calls.logbook.length, 1, mode);
+      assert.equal(result.skipped, 0);
+      assert.equal(media.kept.size, 0, `${mode}: no photo`);
+      assert.deepEqual(await snapshot(dst.store), before, `${mode}: the store is untouched`);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a damaged file changes nothing, whatever the choice', async () => {
+  const dir = tempDir();
+  try {
+    const src = await makeFile(dir);
+    const bad = corrupt(src.bytes, 'benthic/gear/g1.json');
+    const insp = await inspectBenthic(blobSource(new Blob([bad])));
+    for (const mode of ['add', 'replace']) {
+      const dst = await fullDevice();
+      const before = await snapshot(dst.store);
+      const t = target(dst);
+      await assert.rejects(importBenthic(insp, t.deps, { mode }), (e) => e instanceof BenthicImportError && e.code === 'INCOMPLETE');
+      assert.deepEqual(await snapshot(dst.store), before);
+      assert.equal(t.calls.logbook.length, 0);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 /** Flips one byte of a stored/deflated entry's data in the archive, by its name. */
 function corrupt(bytes, name, { truncate = false } = {}) {
   const buf = Buffer.from(bytes);
@@ -350,6 +500,56 @@ test('when the logbook step fails after the store was written, the store is put 
   }
 });
 
+test('a file whose dives are all in the logbook already: « no new dive », not a failure; the rest of the file is kept (10 December 2026)', async () => {
+  // Seen on the tablet: the device's logbook already held the sample's 100 dives, « Importer un carnet » merged the same
+  // .benthic file into it, the core answered NO_NEW_DIVES and the app showed « Import impossible » over a full logbook.
+  const dir = tempDir();
+  try {
+    const src = await makeFile(dir);
+    const insp = await inspectBenthic(blobSource(new Blob([src.bytes])));
+    const dst = device('dst');
+    const t = target(dst);
+    t.deps.applyLogbook = async () => {
+      throw new Error('NO_NEW_DIVES');
+    };
+    const result = await importBenthic(insp, t.deps);
+    assert.equal(result.dives, 0);
+    assert.equal(result.nothingNew, true);
+    // The equipment the file brings is written, as for any import.
+    assert.equal((await dst.store.read('gear/g2.json'))?.name, 'Mask');
+    assert.equal(t.staging.files.size, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the dives the logbook step says it added are the ones counted (a merge adds only the new ones)', async () => {
+  const dir = tempDir();
+  try {
+    const src = await makeFile(dir);
+    const insp = await inspectBenthic(blobSource(new Blob([src.bytes])));
+    const t = target(device('dst'));
+    t.deps.applyLogbook = async () => 1;
+    const result = await importBenthic(insp, t.deps);
+    assert.equal(result.dives, 1);
+    assert.equal(result.nothingNew, false);
+    // A logbook step that says nothing (the replace) counts the file's dives.
+    const t2 = target(device('dst2'));
+    assert.equal((await importBenthic(insp, t2.deps)).dives, 3);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the first launch counts what the merge added, and a duplicate-only import is never an error report (to-do #329)', async () => {
+  const steps = readFileSync(new URL('../../app/src/components/FirstLaunchSteps.svelte', import.meta.url), 'utf8');
+  assert.match(steps, /return createDeviceLogbook\(/);
+  assert.match(steps, /result\.nothingNew/);
+  const { isExpectedCoreMessage } = await import('../../plugins/benthic-core/core-api.js');
+  assert.ok(isExpectedCoreMessage('NO_NEW_DIVES'));
+  assert.ok(!isExpectedCoreMessage('IMPORT_FAILED'));
+});
+
 test('a logbook the core cannot read is refused before anything is written', async () => {
   const dir = tempDir();
   try {
@@ -448,7 +648,7 @@ test('the rows of « Ce que le fichier contient » come from the manifest, only 
   assert.deepEqual(
     contentsRows(counts, t).map((r) => [r.title, r.value]),
     [
-      ['Plongées et sites', '312 · 48'],
+      ['312 plongées et 48 sites', ''],
       ['Équipement, kits et entretien', '14 pièces · 2 kits'],
       ['Profil, brevets et documents', '3 brevets'],
       ['Photos et vidéos des plongées', '1.2 Go'],
@@ -460,7 +660,9 @@ test('the rows of « Ce que le fichier contient » come from the manifest, only 
   assert.equal(sizeText(340 * 1024 * 1024, t), '340 Mo');
   // The steps of the list and where each stands.
   assert.deepEqual(progressSteps('logbook', { dives: true, media: true }).map((s) => `${s.key}:${s.state}`), ['verify:done', 'logbook:current', 'data:waiting', 'media:waiting']);
-  assert.deepEqual(progressSteps('write', { dives: false, media: false }).map((s) => `${s.key}:${s.state}`), ['verify:done', 'data:done']);
+  // While the logbook is written, the last step stays current (8 December 2026: every step checked for 13 s looked stuck).
+  assert.deepEqual(progressSteps('write', { dives: false, media: false }).map((s) => `${s.key}:${s.state}`), ['verify:done', 'data:current']);
+  assert.deepEqual(progressSteps('write', { dives: true, media: true }).map((s) => `${s.key}:${s.state}`), ['verify:done', 'logbook:done', 'data:done', 'media:current']);
 });
 
 test('the texts exist in French and English and the screens are wired (the interface the tests read)', () => {
@@ -470,15 +672,39 @@ test('the texts exist in French and English and the screens are wired (the inter
   assert.deepEqual(keys(fr.benthicImport).sort(), keys(en.benthicImport).sort());
   assert.equal(fr.benthicImport.contentsTitle, 'Ce que le fichier contient');
   assert.equal(fr.benthicImport.incompleteTitle, 'Ce fichier .benthic est incomplet');
-  assert.equal(fr.benthicImport.replace.title, 'Remplacer ce carnet ?');
   assert.equal(fr.benthicImport.progress.verifyDone.other, '{n} fichiers, tous intacts');
   assert.equal(fr.benthicImport.progress.help, 'Gardez l’app ouverte jusqu’à la fin. Si l’import s’arrête, rien n’est ajouté.');
   assert.equal(fr.benthicImport.progress.helpDesktop, 'Gardez Benthic ouvert jusqu’à la fin. Si l’import s’arrête, rien n’est ajouté.');
   assert.equal(fr.benthicImport.incompleteText.other, 'Dans « {file} », {n} fichiers ne correspondent pas à leur empreinte. Rien n’a été importé. Refaites l’export sur l’appareil d’origine.');
   const read = (p) => readFileSync(p, 'utf8');
   assert.match(read('app/src/components/FirstLaunchSteps.svelte'), /isBenthicFile\(files\[0\]\)/);
-  assert.match(read('app/src/pages/Logbook.svelte'), /startBenthicReplace/);
-  assert.match(read('app/src/pages/DesktopLogbook.svelte'), /startBenthicReplace/);
+  // A phone or a tablet (« Importer un fichier ») and the desktop window (« Importer un fichier », a drop): « Importer un fichier Benthic », add or replace (task 2026-12-11-572).
+  assert.match(read('app/src/pages/DesktopLogbook.svelte'), /openBenthicFromFile/);
+  const phone = read('app/src/pages/Logbook.svelte');
+  assert.match(phone, /if \(files\.length === 1 && \(await isBenthicFile\(files\[0\]\)\)\) return void openBenthicFromFile\(files\[0\]\);/);
+  assert.doesNotMatch(phone, /startBenthicReplace|addDiveFile/, 'no second .benthic path on a phone or a tablet');
+  assert.doesNotMatch(read('app/src/lib/replace-logbook-ui.js'), /startBenthicReplace/);
   assert.match(read('app/src/lib/first-launch-steps.js'), /'importNew:benthic': 'importBenthic'/);
   assert.match(read('app/src/App.svelte'), /<BenthicImportOverlay \/>/);
+});
+
+test('a picked file is read once into memory, then every read is made there (8 December 2026)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../app/src/lib/benthic-import.svelte.js', import.meta.url), 'utf8');
+  assert.match(src, /file\.size <= MEMORY_COPY_LIMIT\) return inspectBenthic\(bytesSource\(new Uint8Array\(await file\.arrayBuffer\(\)\)\)\)/);
+  const { bytesSource } = await import('../../app/src/lib/zip-read.js');
+  const source = bytesSource(new Uint8Array([1, 2, 3, 4, 5]));
+  assert.equal(source.size, 5);
+  assert.deepEqual([...(await source.read(1, 3))], [2, 3, 4]);
+  assert.deepEqual([...(await source.read(3, 10))], [4, 5]);
+});
+
+test('toBase64 gives the same text with the platform encoder and by hand', async () => {
+  const { toBase64 } = await import('../../app/src/lib/zip-fit.js');
+  const bytes = new Uint8Array(100000).map((_, i) => (i * 37) & 255);
+  const byHand = Buffer.from(bytes).toString('base64');
+  assert.equal(toBase64(bytes), byHand);
+  const plain = new Uint8Array(bytes);
+  Object.defineProperty(plain, 'toBase64', { value: undefined });
+  assert.equal(toBase64(plain), byHand);
 });

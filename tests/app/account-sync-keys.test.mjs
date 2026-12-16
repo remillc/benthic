@@ -10,6 +10,7 @@ import { createInventory } from '../../app/src/lib/inventory.js';
 import { createAccountSync, isKeyPath, isSyncedPath } from '../../app/src/lib/account-sync.js';
 import { createAccessRequest } from '../../app/src/lib/account-keys.js';
 import { FakeBgit, FakeRemote } from './git-history-core.mjs';
+import { fixedKeeper } from './key-keeper.mjs';
 
 let tick = Date.UTC(2026, 10, 23, 8, 0, 0);
 const now = () => new Date((tick += 1000));
@@ -19,7 +20,7 @@ function device(remote, name, byte) {
   const key = toBase64(new Uint8Array(32).fill(byte));
   const core = new FakeBgit({ remote, name });
   const store = createFileStore(memoryBackend());
-  const box = createSecretBox({ read: async () => key, write: async () => { throw new Error('unexpected key write'); }, hadKey: async () => true });
+  const box = createSecretBox(fixedKeeper(key, { hadKey: true }));
   return { core, store, box, profile: createProfile(store, box, { now }), inventory: createInventory(store, { now }), sync: createAccountSync({ core, store, box, now }) };
 }
 

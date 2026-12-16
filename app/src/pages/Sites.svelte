@@ -26,7 +26,7 @@
   import { offerUndo } from '../lib/undo.js';
   import { formatDepth, formatDate, currentLocale } from '../lib/format.js';
   const locale = $derived(currentLocale());
-  import { layout, ios, ipad, listWidth, desktopApp } from '../lib/layout.svelte.js';
+  import { layout, ios, ipad, iphone, listWidth, desktopApp } from '../lib/layout.svelte.js';
   import { onSectionReset } from '../lib/navigation.svelte.js';
   import { t } from '../lib/i18n.js';
 import { connection } from '../lib/online.svelte.js';
@@ -69,6 +69,11 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
   });
   const located = $derived(used.filter((s) => s.hasLocation));
   const diveCount = $derived(used.reduce((n, s) => n + s.dives, 0));
+  /**
+   * Tablet (Android and iPad) with no site and no dive (mock-up android-tablette-sites-vide-paysage, task 2026-12-07-548): « Aucun site · aucune plongée » in
+   * the band, no search, a white card under it, and the world map on the right with its « + ».
+   */
+  const emptyTablet = $derived(!layout.narrow && sites.length === 0 && logbook.dives.length === 0);
 
   // The search (spec, "Sites, search open and its animation"): open, it takes
   // the top bar; the sites that match stay on the map and in the list.
@@ -95,7 +100,8 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
    */
   // The phone's Sites (map above the list) below 768 dp, an Android tablet's rail beside it from 600 dp (task 2026-12-01-472):
   // the list and the map side by side need the tablet's width.
-  const fold = $derived(!theme.ios && layout.narrow && !desktopApp);
+  // iPhone too since its blue band (ios-sites).
+  const fold = $derived((!theme.ios || iphone()) && layout.narrow && !desktopApp);
   /** The box itself, on « Mes sites » and on « Carte mondiale » (there it searches the whole world map). */
   const folding = $derived(fold);
   const typed = $derived((folding || searching) && query.trim() !== '');
@@ -124,6 +130,16 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     typed || !view || !located.length ? null : results.filter((s) => s.hasLocation && inBbox(s.lonUdeg / 1e6, s.latUdeg / 1e6, normalizeBbox(view.bounds))),
   );
   const listed = $derived(inArea ?? results);
+  /** iPhone (ios-sites): the list is a sheet over the map, headed « Liste des sites » (task 2026-12-05-516). */
+  const sheet = $derived(fold && iphone());
+  /** The sheet's count: the logbook's sites and dives, or the sites of the map's area once it shows only some of them. */
+  const sheetCount = $derived(
+    typed
+      ? t('band.sites', { n: results.length })
+      : inArea && inArea.length < results.length
+        ? t('sites.areaCount', { n: inArea.length })
+        : [t('band.sites', { n: used.length }), t('band.dives', { n: diveCount })].join(', '),
+  );
 
   // A pin tapped (bc-map-site-card), or several pins under the finger (bc-map-stack-sheet).
   let selectedUuid = $state(/** @type {number|null} */ (null));
@@ -520,8 +536,8 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
 </script>
 
 {#snippet mapBlock(/** @type {string} */ height)}
-  {#if located.length || canCommon}
-    <div class="bc-sites--map" class:bc-sites--card-open={!!selectedSite} class:bc-sites--shared-card-open={!selectedSite && !!baseSelected} class:bc-sites--no-fab={common}>
+  {#if located.length || canCommon || emptyTablet}
+    <div class="bc-sites--map" class:bc-sites--map-sheet={sheet} class:bc-sites--card-open={!!selectedSite} class:bc-sites--shared-card-open={!selectedSite && !!baseSelected} class:bc-sites--no-fab={common}>
       <!-- Full screen keeps the pins and its own locate button. A tapped pin shows its card;
            several under the finger open a sheet. The world map shows names from zoom 13. -->
       <SiteMap
@@ -569,10 +585,13 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
           </button>
         </div>
       {/if}
+      <!-- iPhone, « Mes sites » (ios-sites): the full-screen map holds « Centrer sur ma position » (task 2026-12-05-516). -->
+      {#if !sheet || common}
       <button type="button" class="bc-sites--locate" onclick={centreOnDevice}>
         <Icon name="locate" size={20} />
         <span class="bc-sr-only">{t('sites.centreOnMe')}</span>
       </button>
+      {/if}
     </div>
   {/if}
 {/snippet}
@@ -583,7 +602,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     summaryKey={finding}
     tall={folding || ipad()}
     title={t('sites.title')}
-    summary={common ? '' : searchCount || (used.length ? [t('band.sites', { n: used.length }), t('band.dives', { n: diveCount })].join(' · ') : '')}
+    summary={common ? '' : emptyTablet ? t('sites.bandEmpty') : searchCount || (used.length ? [t('band.sites', { n: used.length }), t('band.dives', { n: diveCount })].join(' · ') : '')}
   >
     {#if folding}<div class="bc-folding-search--slot"></div>{/if}
     <!-- iPad (task 2026-12-01-470, tablette-sites): the search field in the blue header; it opens the search. -->
@@ -636,7 +655,15 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     {/if}
   </section>
   {:else}
-  <section class="bc-sites--panel" aria-label={t('sites.listLabel')}>
+  <section class="bc-sites--panel" class:bc-sites--sheet={sheet} aria-label={t('sites.listLabel')}>
+    {#if sheet}
+      <!-- iPhone (ios-sites, task 2026-12-05-516): the list as a sheet over the bottom of the map, its heading and count. -->
+      <span class="bc-sites--grabber" aria-hidden="true"></span>
+      <div class="bc-sites--sheet-head">
+        <h2 class="bc-sites--sheet-title">{t('sites.listLabel')}</h2>
+        <span class="bc-sites--sheet-count bc-value" role="status">{sheetCount}</span>
+      </div>
+    {/if}
     {#if pointsToFix}
      <div class="bc-sites--todo" class:bc-sites--hidden={finding} bind:this={todoEl}>
       <div class="bc-sites--todo-inner">
@@ -650,7 +677,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
      </div>
     {/if}
 
-    {#if inArea}
+    {#if inArea && !sheet}
       <p class="bc-sites--area-count" role="status">{t('sites.areaCount', { n: inArea.length })}</p>
     {/if}
     {#if listed.length}
@@ -747,10 +774,10 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
       <!-- Selecting: no FAB. -->
     {:else}
       <!-- Tablet (spec, section 3): the list on the left, the map on the right. -->
-      <div class="bc-sites--split" class:ios>
+      <div class="bc-sites--split" class:ios class:bc-sites--split-empty={emptyTablet}>
         <div class="bc-sites--list-pane" style="width: {listWidth + (ios ? 0 : 20)}px">
           <!-- Like the Carnet: the band tops the list pane, the map stays beside it. -->
-          <div class="bc-sites--scroll" data-bc-scroll>{@render band(false)}{@render panel()}</div>
+          <div class="bc-sites--scroll" data-bc-scroll>{@render band(false)}{#if !emptyTablet}{@render panel()}{/if}{#if emptyTablet}<div class="bc-sites--empty-card" aria-hidden="true"></div>{/if}</div>
         </div>
         <div class="bc-sites--map-pane">{@render mapBlock('100%')}{#if !selection.length && !common}{@render fab()}{/if}</div>
       </div>
@@ -792,7 +819,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     <NavRight>
       {#if fold}
         {#if folding}<span class="bc-folding-search--target" aria-hidden="true"></span>{/if}
-      {:else if !ipad()}
+      {:else if !ipad() && !emptyTablet}
         <Link iconOnly onClick={openSearch}><Icon name="search" /><span class="bc-sr-only">{t('sites.search')}</span></Link>
       {/if}
       {#if !theme.ios}<AccountAvatar />{/if}
@@ -807,7 +834,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
 
   {#if layout.narrow}
     {@render band(true)}
-    {@render mapBlock('calc(100vw * 4 / 5)')}
+    {@render mapBlock(sheet ? '230px' : 'calc(100vw * 4 / 5)')}
     {@render panel()}
   {/if}
 </Page>
@@ -817,6 +844,12 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     /* Keep the map width stable when the shared list appears or disappears. */
     :global(.bc-sites:not(.bc-sites--tablet) > .page-content) {
       scrollbar-gutter: stable;
+    }
+
+    /* iOS: its bars overlay the content, so no gutter is kept; the band and its search field reach their full width (ios-sites:
+       the field 16 pt from each edge). */
+    :global(.ios .bc-sites:not(.bc-sites--tablet) > .page-content) {
+      scrollbar-gutter: auto;
     }
 
     /* Tablet: below the navigation bar, two panes side by side. */
@@ -876,6 +909,33 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
       flex: 1;
       padding-top: calc(var(--f7-navbar-height) + var(--f7-safe-area-top));
       overflow-y: auto;
+    }
+
+    /* No site and no dive (android-tablette-sites-vide-paysage): an empty white card under the band, filling the column. */
+    .bc-sites--scroll:has(> .bc-sites--empty-card) {
+      display: flex;
+      flex-direction: column;
+
+      & > :global(*) {
+        flex-shrink: 0;
+      }
+    }
+
+    .bc-sites--empty-card {
+      flex: 1 0 auto;
+      margin: 12px 12px calc(12px + var(--bc-safe-bottom));
+      border-radius: 16px;
+      background: var(--bc-surface);
+
+      :global(.ios) & {
+        border-radius: 12px;
+      }
+    }
+
+    /* The empty map is a card 16 dp clear of the status bar too (android-tablette-sites-vide-paysage). */
+    .bc-sites--split.bc-sites--split-empty:not(.ios) .bc-sites--map-pane {
+      margin-top: calc(16px + var(--f7-safe-area-top));
+      border-radius: 16px;
     }
 
     .bc-sites--map-pane {
@@ -1368,6 +1428,115 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     /* Tablet: the band's wave already ends the header, no line under it. */
     .bc-sites--list-pane .bc-sites--panel {
       border-top: 0;
+    }
+
+    /* iPhone (ios-sites, task 2026-12-05-516): the list is a sheet whose top covers the last 40 pt of the map, 14 pt
+       corners, a light shadow above it, a grabber, then « Liste des sites » 22/28 bold with the count on its right. */
+    .bc-sites--panel.bc-sites--sheet {
+      position: relative;
+      z-index: 2;
+      margin-top: -40px;
+      padding-top: 0;
+      border-top: 0;
+      border-radius: 14px 14px 0 0;
+      background: var(--f7-page-bg-color);
+      box-shadow: 0 -1px 6px rgb(0 0 0 / 0.1);
+
+      .bc-sites--surface {
+        margin-top: 4px;
+      }
+    }
+
+    .bc-sites--grabber {
+      display: block;
+      width: 36px;
+      height: 5px;
+      margin: 6px auto 0;
+      border-radius: 3px;
+      background: var(--bc-ios-alert-line);
+    }
+
+    .bc-sites--sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 10px 16px 6px;
+    }
+
+    .bc-sites--sheet-title {
+      margin: 0;
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 700;
+      color: var(--bc-text);
+    }
+
+    .bc-sites--sheet-count {
+      font-size: 15px;
+      line-height: 20px;
+      color: var(--bc-text-2);
+      white-space: nowrap;
+    }
+
+    /* iPhone: the full-screen button 30 pt under the map's top edge (under the band's wave), the credits just above the
+       sheet. */
+    .bc-sites--map.bc-sites--map-sheet {
+      --bc-map-button-top: 30px;
+      --bc-map-credits-bottom: 44px;
+    }
+
+    /* iPhone (ios-sites): rows of at least 56 pt, the name 17 pt, the line under it 13 pt, the depth 17 pt semibold;
+       « Nettoyer les sites » 17 and 15 pt. */
+    .bc-sites--panel.bc-sites--sheet {
+      .bc-sites--list {
+        .item-inner {
+          min-height: 56px;
+          padding: 8px 16px 8px 0;
+          gap: 12px;
+        }
+
+        .item-title {
+          font-size: 17px;
+          line-height: 22px;
+          letter-spacing: normal;
+        }
+
+        .item-text {
+          margin-top: 1px;
+          font-size: 13px;
+          line-height: 16px;
+          letter-spacing: normal;
+        }
+
+        .bc-sites--depth {
+          font-size: 17px;
+          line-height: 22px;
+          font-weight: 600;
+        }
+      }
+
+      .bc-sites--links {
+        .item-content,
+        .item-inner {
+          min-height: 56px;
+        }
+
+        .item-inner {
+          padding-top: 8px;
+          padding-bottom: 8px;
+        }
+
+        .item-title {
+          line-height: 20px;
+        }
+
+        .item-text {
+          margin-top: 1px;
+          font-size: 15px;
+          line-height: 18px;
+        }
+      }
     }
 
     /* White surfaces, 20 dp corners, 16 dp side margins, 12 dp apart, light

@@ -25,6 +25,7 @@ import { itemsFor, signatureRecord } from '../../app/src/lib/validation.js';
 import { mediaPathOf } from '../../app/src/lib/dive-media.js';
 import { parseLink } from '../../app/src/lib/deep-link.js';
 import { FakeBgit, FakeRemote } from './git-history-core.mjs';
+import { fixedKeeper } from './key-keeper.mjs';
 
 /** A generator that gives 'aaaaaaaaa0', 'aaaaaaaaa1'... (valid ids, in order). */
 function counter(start = 0) {
@@ -192,7 +193,7 @@ test('validations follow the dive by its id; a validation made with the start ti
 
 let tick = Date.UTC(2026, 10, 23, 8, 0, 0);
 const now = () => new Date((tick += 1000));
-const boxFor = (byte) => createSecretBox({ read: async () => toBase64(new Uint8Array(32).fill(byte)), write: async () => { throw new Error('unexpected key write'); }, hadKey: async () => false });
+const boxFor = (byte) => createSecretBox(fixedKeeper(toBase64(new Uint8Array(32).fill(byte))));
 
 /** A device with its own logbook (the dives it holds, with or without ids). */
 function device(remote, name, getDives) {

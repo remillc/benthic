@@ -101,7 +101,7 @@ test('sources: the Lest card as rows on an Android phone, the chips elsewhere; t
   assert.equal(JSON.parse(source('i18n/fr.json')).desktopDetail.weightRowsNote, 'Un type choisi part du poids de la plongée précédente, sinon de son poids dans Réglages › Types de lest.');
 });
 
-test('sources: Voyage in the Site card with its cross, the invalid switch ends the Informations tab', () => {
+test('sources: Voyage in the Site card with its cross; no « Plongée invalide » switch anywhere (to-do 27)', () => {
   const fields = source('components/DesktopDiveFields.svelte');
   // The cards are snippets since task 2026-11-27-420 (two columns on a tablet in landscape): read from the tab's start.
   const info = fields.slice(fields.indexOf("{#if tab === 'info'}"), fields.indexOf("{:else if tab === 'equipment'}"));
@@ -109,15 +109,18 @@ test('sources: Voyage in the Site card with its cross, the invalid switch ends t
   assert.ok(info.indexOf('data-field="trip"') < info.indexOf('name="people"'), 'and sits before the next card');
   assert.match(info, /aria-label=\{t\('edit\.tripClear'\)\}/);
   assert.doesNotMatch(info, /readonly label=\{t\('desktopDetail\.label\.trip'\)\}/, 'the read-only trip line of Conditions is gone');
-  assert.ok(info.lastIndexOf('name="invalid"') > info.lastIndexOf('name="tags"'), 'the invalid card is the last one');
-  assert.match(info, /role="switch"[^>]*checked=\{dive\.invalid\}/);
-  assert.match(fields, /write\(\{ invalid: on \? 1 : 0 \}\)/);
+  assert.doesNotMatch(fields, /dive\.invalid|invalid: on|invalidCard|edit\.invalid'/, 'no invalid card or row in the detail');
+  assert.doesNotMatch(source('pages/EditDive.svelte'), /edit\.invalid'|out\.invalid/, 'no invalid switch in the phone editor');
+  assert.doesNotMatch(source('pages/Settings.svelte'), /displayInvalidDives|invalidDives/, 'no setting that hides invalid dives');
   assert.match(fields, /tripChange\(\{ action: 'remove', diveIds: \[dive\.id\] \}\)/);
   for (const lang of ['fr', 'en']) {
     const d = JSON.parse(source(`i18n/${lang}.json`));
-    assert.ok(d.desktopDetail.newTrip && d.edit.tripClear && d.edit.invalid && d.edit.invalidText, lang);
+    assert.ok(d.desktopDetail.newTrip && d.edit.tripClear, lang);
   }
-  assert.equal(JSON.parse(source('i18n/fr.json')).edit.invalidText, 'Exclue des statistiques et masquée selon le réglage');
+  for (const lang of ['fr', 'en', 'de', 'es']) {
+    const d = JSON.parse(source(`i18n/${lang}.json`));
+    assert.ok(!d.edit.invalid && !d.edit.invalidText && !d.settings.invalidDives, `${lang}: the invalid-dive texts are gone`);
+  }
 });
 
 test('sources: Réglages › Équipement lists the oxygen before the diluent, and the desktop gets the Types de lest card', () => {
@@ -139,11 +142,15 @@ test('sources: Réglages › Équipement lists the oxygen before the diluent, an
   for (const lang of ['fr', 'en']) assert.ok(JSON.parse(source(`i18n/${lang}.json`)).settings.weights.noteDesktop, lang);
 });
 
-test('sources: the iPhone sheet of the cylinder dialog follows the iOS mock-ups, without the camera', () => {
+test('sources: the iPhone sheet of the cylinder dialog follows the iOS mock-ups, with the gauge camera after the unit', () => {
   const dialog = source('components/CylinderEditDialog.svelte');
   assert.match(dialog, /\{#if ios\}\s*<div class="bc-cylinder-dialog--surface bc-cylinder-dialog--ios"/);
-  // Task 2026-11-27-411: the tablet keeps the camera in its desktop-style dialog; the desktop app has none (Android only).
-  assert.match(dialog, /const camera = \$derived\(!ios && gaugeCameraAvailable\(\)\)/);
+  // Task 2026-11-27-411: the tablet keeps the camera in its desktop-style dialog; the desktop app has none.
+  // Since the iOS gauge camera (GaugeCameraController): Android and iOS alike, on the iOS rows too.
+  assert.match(dialog, /const camera = gaugeCameraAvailable\(\)/);
+  assert.match(dialog, /\{@render iosGauge\(part, 'start'\)\}/);
+  assert.match(dialog, /\{@render iosGauge\(part, 'end'\)\}/);
+  assert.match(dialog, /class="bc-cylinder-dialog--ios-gauge" aria-label=\{t\(field === 'start' \? 'gauge\.readStart' : 'gauge\.readEnd'\)\}/);
   for (const key of ['dialog.cancel', 'dialog.ok', 'desktopDetail.cylinderDialog.startShort', 'desktopDetail.cylinderDialog.endShort', 'desktopDetail.cylinderDialog.gas', 'desktopDetail.cylinderDialog.pressure']) assert.ok(dialog.includes(key), key);
   for (const lang of ['fr', 'en']) {
     const d = JSON.parse(source(`i18n/${lang}.json`)).desktopDetail.cylinderDialog;

@@ -5,10 +5,12 @@
   // est prêt » and « Bienvenue dans Benthic+ ! ». There is no free account: an account exists only for a diver who
   // subscribed (but one whose subscription ended stays signed in, not subscribed: to-do #239). Each provider button and the purchase call one function of lib/benthic-plus-billing.js: Apple works on
   // iPhone and iPad, and so does the purchase (the App Store, StoreKit 2); the purchase also works on Android (Google Play
-  // Billing); « Continuer avec Google » answers « unavailable ».
+  // Billing). « Continuer avec Google » and « Continuer avec Apple » work where the build has the provider's client ids
+  // (lib/provider-config.js); without them the button answers « unavailable ».
   import { onMount } from 'svelte';
   import Icon from './Icon.svelte';
   import BenthicPlusChip from './BenthicPlusChip.svelte';
+  import BenthicPlusSubscribe from './BenthicPlusSubscribe.svelte';
   import FirstLaunchRays from './FirstLaunchRays.svelte';
   import BrandLockup from './BrandLockup.svelte';
   import { BAND_PROFILE as BAND_CURVE } from '../lib/band-profile.js';
@@ -21,14 +23,16 @@
   import { flow, go, goBack, goDownload, goOffer } from '../lib/first-launch.svelte.js';
   import { offerShowsSignIn } from '../lib/first-launch-steps.js';
   import { devAccounts } from '../lib/dev-switch.js';
-  import { ACTIVATED, BENEFITS, afterSignIn, includedGroups, includedTitleKey, keepsFreeSession, providerOrder, summaryRows } from '../lib/benthic-plus.js';
-  import { offerSessionOf, purchaseSubscription, rememberOfferSession, restorePurchases, signInWithApple, signInWithGoogle, storePrice } from '../lib/benthic-plus-billing.js';
+  import { ACTIVATED, BENEFITS, WIDE_BENEFITS, afterSignIn, includedGroups, includedTitleKey, keepsFreeSession, providerOrder, summaryRows } from '../lib/benthic-plus.js';
+  import { offerSessionOf, purchaseSubscription, rememberOfferSession, restorePurchases, signInWithApple, signInWithGoogle } from '../lib/benthic-plus-billing.js';
+  import { billing, settlePurchase, subscriptionsOpenHere } from '../lib/benthic-plus-purchase.js';
   import { showSnackbar } from '../lib/snackbar.js';
+  import { appleBridge, googleBridge, providerConfig, signInPlatform } from '../lib/provider-config.js';
   import { openSample } from '../lib/desktop-sample.js';
   import { activationSignIn } from '../lib/desktop-activation.js';
   import { BenthicCore } from 'benthic-core';
   import { Capacitor } from '@capacitor/core';
-  import { benthicPlusAccount, keepFreeSession, setBenthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
+  import { benthicPlusAccount, endDroppedSession, keepFreeSession, saveServerSession } from '../lib/benthic-plus-state.svelte.js';
   import { createServerApi } from '../lib/server-api.js';
   import { serverTransport } from '../lib/server-transport.js';
   import { serverUrl } from '../lib/server-url.js';
@@ -50,6 +54,8 @@
   /** The tiles' icons on the phone: the mock-ups' own drawings. */
   const PHONE_ICON = /** @type {Record<string, string>} */ ({ sync: 'syncArrows', backup: 'offerBackup', gear: 'offerGear', certifications: 'offerCert' });
   const offerBack = $derived(step === 'benthicPlusOffer' && layout.narrow && !desktopApp);
+  /** The offer's tiles draw the mock-ups' own icons on a phone and a tablet (android-tablette-btplus-offre-paysage); the desktop keeps its own. */
+  const drawnIcons = $derived(!desktopApp);
 
   // The encrypted-data step ends with « Continuer » (the key arrived), « Plus tard » or the start over: the first launch goes on to
   // « Votre carnet est prêt », as before (inbox task 2026-12-01-466, decision of 1 December 2026).
@@ -92,7 +98,7 @@
         }
       }
       // A purchase in the store whose session was kept: its logbook is looked for, as after a subscriber's sign-in.
-      if (purchasedSession) {
+      if (flow.plus.purchased) {
         goDownload();
         return;
       }
@@ -117,13 +123,19 @@
     signingIn = true;
     const name = provider === 'google' ? 'Google' : 'Apple';
     try {
-      const answer = await (provider === 'google' ? signInWithGoogle() : signInWithApple(ios ? (o) => BenthicCore.appleSignIn(o) : undefined));
+      const platform = signInPlatform(Capacitor.getPlatform(), desktopApp);
+      const api = createServerApi({ baseUrl: serverUrl(), transport: serverTransport });
+      // The server's single-use nonce, asked before the provider's sign-in opens (an older server: the app makes its own).
+      const issueNonce = () => api.authNonce(provider);
+      const answer = await (provider === 'google'
+        ? signInWithGoogle(googleBridge(BenthicCore, platform, providerConfig()), issueNonce)
+        : signInWithApple(appleBridge(BenthicCore, platform, providerConfig(), serverUrl()), issueNonce));
       if (answer.status === 'unavailable') showSnackbar(t('benthicPlus.providerUnavailable', { provider: name }));
-      else if (answer.status === 'failed') showSnackbar(t('benthicPlus.providerFailed', { provider: name }));
-      if (answer.status !== 'signedIn' || provider !== 'apple') return;
-      const session = await createServerApi({ baseUrl: serverUrl(), transport: serverTransport }).signInApple({
-        idToken: answer.idToken, nonce: answer.nonce ?? '', authorizationCode: answer.authorizationCode, name: answer.name, device: await currentDevice(),
-      });
+      else if (answer.status === 'failed') showSnackbar(t('benthicPlus.providerFailed', { provider: name }), { icon: 'error' });
+      if (answer.status !== 'signedIn') return;
+      const session = provider === 'google'
+        ? await api.signInGoogle({ idToken: answer.idToken, nonce: answer.nonce ?? '', name: answer.name, device: await currentDevice() })
+        : await api.signInApple({ idToken: answer.idToken, nonce: answer.nonce ?? '', authorizationCode: answer.authorizationCode, name: answer.name, device: await currentDevice() });
       flow.plus.email = session.user.email;
       // The desktop app's activation screen (task 2026-12-03-483): the plan decides what follows.
       const activation = await activationSignIn(session);
@@ -138,18 +150,11 @@
         goOffer();
         return;
       }
-      await BenthicCore.serverSessionSave({
-        email: session.user.email,
-        sessionToken: session.sessionToken,
-        repositoryUrl: session.repository.url,
-        branch: session.repository.branch || 'main',
-        gitUsername: session.git.username,
-        gitToken: session.git.token,
-      });
+      await saveServerSession(session);
       goDownload();
     } catch (e) {
-      console.error('Apple sign-in on the server', e);
-      showSnackbar(t('benthicPlus.providerFailed', { provider: name }));
+      console.error(`${name} sign-in on the server`, e);
+      showSnackbar(t('benthicPlus.providerFailed', { provider: name }), { icon: 'error' });
     } finally {
       signingIn = false;
     }
@@ -196,8 +201,22 @@
     }
   }
 
-  /** « S’abonner ». */
+  /**
+   * « S’abonner ». While « Abonnements ouverts » is off (lib/subscriptions-open.js, the beta tests): « Option non disponible pendant
+   * les tests bêta. » and nothing else. The desktop app sells nothing in the app and does not ask.
+   */
   async function subscribe() {
+    if (!desktopApp) {
+      if (buying) return;
+      buying = true;
+      let open = false;
+      try {
+        open = await subscriptionsOpenHere();
+      } finally {
+        buying = false;
+      }
+      if (!open) return;
+    }
     if (devAccounts) {
       // Development only: the simulated purchase of the account signed in with the simulated Google.
       const dev = await import('../lib/dev-accounts.js');
@@ -232,75 +251,27 @@
     }
   }
   let buying = false;
-  /** The store: the App Store in the iPhone and iPad app, Google Play in the Android app (not a browser, not the desktop). */
-  const storeName = /** @type {'apple'|'google'|null} */ ({ ios: 'apple', android: 'google' }[Capacitor.getPlatform()] ?? null);
-  const storeHere = storeName !== null;
-
-  /**
-   * The store (the App Store on iPhone and iPad, Google Play on Android; none elsewhere), the server and the session the purchase is for: the one a
-   * sign-in just sent to the offer, else the one kept on the device (an account whose subscription ended).
-   * @returns {Promise<import('../lib/benthic-plus-billing.js').Billing>}
-   */
-  async function billing() {
-    const store = storeHere ? BenthicCore : undefined;
-    let sessionToken = offerSessionOf()?.sessionToken ?? null;
-    if (!sessionToken && store) {
-      try {
-        sessionToken = (await BenthicCore.serverSessionAccess()).sessionToken || null;
-      } catch {
-        // No session on this device.
-      }
-    }
-    return { store, api: createServerApi({ baseUrl: serverUrl(), transport: serverTransport }), sessionToken, storeName: storeName ?? undefined };
-  }
-
-  /** The account a purchase was confirmed for: its session kept on the device (when a sign-in left one), then the welcome. */
-  let purchasedSession = false;
 
   /** @param {import('../lib/benthic-plus-billing.js').Purchase} answer */
   async function afterPurchase(answer) {
-    if (answer.status === 'unavailable') showSnackbar(t('benthicPlus.purchaseUnavailable'));
-    else if (answer.status === 'failed') showSnackbar(t('benthicPlus.purchaseFailed'));
-    else if (answer.status === 'pending') showSnackbar(t('benthicPlus.purchasePending'));
-    else if (answer.status === 'otherAccount') showSnackbar(t('benthicPlus.purchaseOtherAccount'));
-    else if (answer.status === 'nothing') showSnackbar(t('benthicPlus.restoreNothing'));
-    // No Benthic account yet: sign in or create one first, then the offer comes back.
-    else if (answer.status === 'needsAccount') go('signIn');
-    else if (answer.status === 'purchased') {
-      // The server's fresh session when the purchase made the account's logbook, else the one the sign-in left.
-      const session = answer.session ?? offerSessionOf();
-      try {
-        if (session?.repository && session.git) {
-          await BenthicCore.serverSessionSave({
-            email: session.user.email,
-            sessionToken: session.sessionToken,
-            repositoryUrl: session.repository.url,
-            branch: session.repository.branch || 'main',
-            gitUsername: session.git.username,
-            gitToken: session.git.token,
-          });
-          purchasedSession = true;
-        } else if (!session && benthicPlusAccount.signedIn) purchasedSession = true;
-      } catch (e) {
-        console.error('Keeping the session after the purchase', e);
-      }
-      const email = session?.user.email || benthicPlusAccount.email;
-      if (email) flow.plus.email = email;
-      if (purchasedSession) setBenthicPlusAccount({ signedIn: true, email, subscribed: true });
-      rememberOfferSession(null);
-      go('welcome');
-    }
+    const outcome = await settlePurchase(answer);
+    if (outcome === 'needsAccount') go('signIn');
+    else if (outcome === 'purchased') go('welcome');
   }
 
-  /** The store's price of Benthic+ (« 14,99 $ US » in the store's currency), else the offer's own text. */
-  let storeDisplayPrice = $state(/** @type {string|null} */ (null));
-  let priceAsked = false;
-  $effect(() => {
-    if (priceAsked || !storeHere || (step !== 'benthicPlusOffer' && step !== 'benthicPlusAll')) return;
-    priceAsked = true;
-    storePrice(BenthicCore).then((price) => { storeDisplayPrice = price; });
-  });
-  const offerPrice = $derived(storeDisplayPrice ?? t('benthicPlus.offer.price'));
+  /** « Continuer sans abonnement »: nothing kept for the account a sign-in sent to the offer, then back to the first step. */
+  function withoutSubscribing() {
+    // The sign-in's session is not kept on this device (unless it is the saved one of an ended subscription): end it on the server.
+    const offer = offerSessionOf();
+    if (offer && !benthicPlusAccount.signedIn) void endDroppedSession(offer.sessionToken);
+    rememberOfferSession(null);
+    onwithout();
+  }
+  /** « Déjà abonné ? Se connecter », except right after a sign-in, where the diver is already in (task 2026-11-18-281). */
+  const signInLink = $derived(offerShowsSignIn(flow.stack) ? () => go('signIn') : null);
+
+  /** The price of Benthic+ is the app's own text, « 14,99 $ US », never the store's (Christian, 8 December 2026). */
+  const offerPrice = $derived(t('benthicPlus.offer.price'));
 
   // Development builds only: the purchase is inert, so « Bienvenue dans Benthic+ » is reached from the console with
   // `__benthicPlus.purchased()`. The branch is dropped from a production build (`import.meta.env.DEV` is a constant).
@@ -378,10 +349,10 @@
 {/if}
 
 {#if step === 'benthicPlusConnect'}
-  <!-- The desktop app's activation (task 2026-12-03-483; bureau-btplus-connexion*.dc.html): its own lead, note and last link. -->
-  <h2 class="bc-plus--title">{t('benthicPlus.connect.title')}</h2>
-  <p class="bc-plus--lead">{t(flow.desktopAccess ? 'benthicPlus.connect.leadDesktop' : 'benthicPlus.connect.lead')}</p>
-  <div class="bc-plus--buttons" class:bc-plus--buttons-access={flow.desktopAccess}>
+  <!-- The desktop app (task 2026-12-03-483; bureau-btplus-connexion*.dc.html): its own lead, note and last link, with or without a logbook behind. -->
+  <h2 class="bc-plus--title" class:bc-plus--title-desktop={desktopApp}>{t('benthicPlus.connect.title')}</h2>
+  <p class="bc-plus--lead" class:bc-plus--lead-desktop={desktopApp}>{t(desktopApp ? 'benthicPlus.connect.leadDesktop' : 'benthicPlus.connect.lead')}</p>
+  <div class="bc-plus--buttons" class:bc-plus--buttons-desktop={desktopApp}>
     <!-- The official logos and rules of each provider (assets/brands/README.md): the logos are never altered. -->
     <!-- « Continuer avec Apple » first on iOS (task 2026-11-19-289, ios-odplus-connexion.dc.html). -->
     {#each providerOrder(ios) as which (which)}
@@ -400,21 +371,21 @@
       {/if}
     {/each}
   </div>
-  {#if flow.desktopAccess}
-    <p class="bc-plus--note">{t('benthicPlus.connect.noteDesktop')}</p>
-    <button type="button" class="bc-plus--text bc-plus--text-link" onclick={openSample}>{t('benthicPlus.connect.sampleDesktop')}</button>
+  {#if desktopApp}
+    <p class="bc-plus--note bc-plus--note-desktop">{t('benthicPlus.connect.noteDesktop')}</p>
+    <button type="button" class="bc-plus--text bc-plus--text-link bc-plus--text-link-desktop" onclick={openSample}>{t('benthicPlus.connect.sampleDesktop')}</button>
   {:else}
     <p class="bc-plus--note">{t('benthicPlus.connect.note')}</p>
     <button type="button" class="bc-plus--text bc-plus--text-link" onclick={onwithout}>{t('benthicPlus.connect.without')}</button>
   {/if}
 {:else if step === 'benthicPlusOffer'}
-  <div class="bc-plus--screen bc-plus--screen-offer" class:bc-plus--screen-ios={ios}>
+  <div class="bc-plus--screen bc-plus--screen-offer" class:bc-plus--screen-ios={ios} class:bc-plus--screen-tablet={tablet}>
     <!-- A tablet's blue panel (pages/WelcomeStartRelease.svelte) carries the chip, the title and the lead: the hero is the phone's. -->
     {#if layout.narrow || desktopApp}{@render hero('offer')}{/if}
     <div class="bc-plus--cards">
       {#each BENEFITS as b (b.key)}
         <div class="bc-plus--card bc-plus--card-{b.tone}">
-          <span class="bc-plus--card-icon"><Icon name={phoneOffer ? (PHONE_ICON[b.key] ?? b.icon) : b.icon} size={24} weight={phoneOffer ? 2 : 1.9} /></span>
+          <span class="bc-plus--card-icon"><Icon name={drawnIcons ? (PHONE_ICON[b.key] ?? b.icon) : b.icon} size={24} weight={drawnIcons ? 2 : 1.9} /></span>
           <span class="bc-plus--card-copy">
             <span class="bc-plus--card-title">{t(`benthicPlus.offer.${b.key}`)}</span>
             <span class="bc-plus--card-text">{t(`benthicPlus.offer.${b.key}Text`)}</span>
@@ -422,38 +393,46 @@
         </div>
       {/each}
     </div>
-    <div class="bc-plus--card bc-plus--card-maintenance bc-plus--card-wide">
-      <span class="bc-plus--card-icon"><Icon name={phoneOffer ? 'offerBell' : 'wrench'} size={24} weight={phoneOffer ? 2 : 1.9} /></span>
-      <span class="bc-plus--card-body">
-        <span class="bc-plus--card-title">{t('benthicPlus.offer.maintenance')}</span>
-        <span class="bc-plus--card-text">{t('benthicPlus.offer.maintenanceText')}</span>
-      </span>
+    <!-- The full-width cards: « Rappels d’entretien », then « Voyages » (task 2026-12-06-527). -->
+    <div class="bc-plus--wide-cards">
+      {#each WIDE_BENEFITS as b (b.key)}
+        <div class="bc-plus--card bc-plus--card-{b.tone} bc-plus--card-wide">
+          <span class="bc-plus--card-icon"><Icon name={drawnIcons ? b.phoneIcon : b.icon} size={24} weight={drawnIcons ? 2 : 1.9} /></span>
+          <span class="bc-plus--card-body">
+            <span class="bc-plus--card-title">{t(`benthicPlus.offer.${b.key}`)}</span>
+            <span class="bc-plus--card-text">{t(`benthicPlus.offer.${b.key}Text`)}</span>
+          </span>
+        </div>
+      {/each}
     </div>
     <!-- « Voir tout ce qui est inclus » (task 2026-11-19-295): opens the list of everything the subscription includes. -->
     <button type="button" class="bc-plus--see-all" onclick={() => go('all')}>{t('benthicPlus.offer.seeAll')}<Icon name="chevron" size={22} weight={2.2} /></button>
-    {@render priceBlock()}
-    <button type="button" class="bc-plus--primary" onclick={subscribe}>{t('benthicPlus.offer.subscribe')}</button>
-    {#if ios && !phoneOffer}
-      <!-- App Store requirements (task 289): restoring purchases, and the terms of the automatic renewal. -->
-      <button type="button" class="bc-plus--text bc-plus--text-centre" onclick={restore}>{t('benthicPlus.offer.restore')}</button>
-      <p class="bc-plus--terms">{t('benthicPlus.offer.terms', { price: offerPrice })}</p>
-    {/if}
-    <button type="button" class="bc-plus--text bc-plus--text-centre" onclick={() => { rememberOfferSession(null); onwithout(); }}>{t('benthicPlus.offer.without')}</button>
-    <p class="bc-plus--no-account">{t('benthicPlus.offer.noAccount')}</p>
-    {#if ios && phoneOffer}
-      <!-- iPhone (ios-btplus-offre): the renewal terms with « Restaurer les achats » as a link at their end, between « Aucun compte n'est créé » and « Déjà abonné ? ». -->
-      <p class="bc-plus--terms bc-plus--terms-phone">{t('benthicPlus.offer.termsPhone')} <button type="button" class="bc-plus--terms-link" onclick={restore}>{t('benthicPlus.offer.restore')}</button></p>
-    {/if}
-    {#if offerShowsSignIn(flow.stack)}
-      <!-- « Déjà abonné ? Se connecter » (task 2026-11-18-281): hidden right after a sign-in, where the diver is already in.
-           On a tablet it sits at the top right, on the row of « Retour » (task 2026-11-19-295). -->
-      <p class="bc-plus--already" class:bc-plus--already-top={!layout.narrow && !desktopApp}>{t('benthicPlus.offer.already')} <button type="button" class="bc-plus--link" onclick={() => go('signIn')}>{t('benthicPlus.offer.signIn')}</button></p>
+    {#if tablet}
+      <!-- A tablet and an iPad (task 2026-12-07-533): the subscription block shared with the end of « Tout ce qui est inclus ». -->
+      <BenthicPlusSubscribe price={offerPrice} onsubscribe={subscribe} onsignin={signInLink} onwithout={withoutSubscribing} onrestore={ios ? restore : null} />
+    {:else}
+      {@render priceBlock()}
+      <button type="button" class="bc-plus--primary" onclick={subscribe}>{t('benthicPlus.offer.subscribe')}</button>
+      {#if ios && !phoneOffer}
+        <!-- App Store requirements (task 289): restoring purchases, and the terms of the automatic renewal. -->
+        <button type="button" class="bc-plus--text bc-plus--text-centre" onclick={restore}>{t('benthicPlus.offer.restore')}</button>
+        <p class="bc-plus--terms">{t('benthicPlus.offer.terms', { price: offerPrice })}</p>
+      {/if}
+      <button type="button" class="bc-plus--text bc-plus--text-centre" onclick={() => { rememberOfferSession(null); onwithout(); }}>{t('benthicPlus.offer.without')}</button>
+      {#if ios && phoneOffer}
+        <!-- iPhone (ios-btplus-offre): the renewal terms with « Restaurer les achats » as a link at their end, between « Continuer sans abonnement » and « Déjà abonné ? ». -->
+        <p class="bc-plus--terms bc-plus--terms-phone">{t('benthicPlus.offer.termsPhone')} <button type="button" class="bc-plus--terms-link" onclick={restore}>{t('benthicPlus.offer.restore')}</button></p>
+      {/if}
+      {#if offerShowsSignIn(flow.stack)}
+        <!-- « Déjà abonné ? Se connecter » (task 2026-11-18-281): hidden right after a sign-in, where the diver is already in. -->
+        <p class="bc-plus--already">{t('benthicPlus.offer.already')} <button type="button" class="bc-plus--link" onclick={() => go('signIn')}>{t('benthicPlus.offer.signIn')}</button></p>
+      {/if}
     {/if}
   </div>
 {:else if step === 'benthicPlusAll'}
   <!-- « Tout ce qui est inclus » (task 2026-11-19-295; mock-ups android-odplus-complet, ios-odplus-complet and
        android-tablette-odplus-complet-paysage): the rows of each group, then the price footer that stays at the bottom. -->
-  <div class="bc-plus-all" class:bc-plus-all--ios={kind === 'iphone'}>
+  <div class="bc-plus-all" class:bc-plus-all--ios={kind === 'iphone'} class:bc-plus-all--tablet={tablet}>
     <div class="bc-plus-all--bar">
       <button type="button" class="bc-plus-all--back" aria-label={t('welcomeSteps.back')} onclick={goBack}>
         {#if kind === 'iphone'}
@@ -466,7 +445,7 @@
     </div>
     {#if kind === 'iphone'}<h1 class="bc-plus-all--title bc-plus-all--title-large">{t('benthicPlus.all.title')}</h1>{/if}
     <div class="bc-plus-all--body">
-      <BenthicPlusChip onSheet />
+      {#if !tablet}<BenthicPlusChip onSheet />{/if}
       <p class="bc-plus-all--subtitle">{t('benthicPlus.all.subtitle')}</p>
       {#each includedGroups() as group (group.key)}
         <h2 class="bc-plus-all--group">{t(`benthicPlus.all.${group.key}`)}</h2>
@@ -482,12 +461,24 @@
           {/each}
         </ul>
       {/each}
+      {#if tablet || kind === 'iphone'}
+        <!-- « Toujours gratuit »: the tablets, the iPad and the iPhone draw it (task 2026-12-07-533, ios-btplus-complet); the Android phone's board does not. -->
+        <p class="bc-plus-all--free">{t('benthicPlus.all.alwaysFree')}</p>
+      {/if}
+      {#if tablet}
+        <!-- A tablet and an iPad (task 2026-12-07-533): the whole column scrolls to the offer's subscription block. -->
+        <div class="bc-plus-all--subscribe">
+          <BenthicPlusSubscribe price={offerPrice} onsubscribe={subscribe} onsignin={signInLink} onwithout={withoutSubscribing} onrestore={ios ? restore : null} />
+        </div>
+      {/if}
     </div>
-    <div class="bc-plus-all--footer">
-      {@render priceBlock()}
-      <button type="button" class="bc-plus--primary" onclick={subscribe}>{t('benthicPlus.offer.subscribe')}</button>
-      <button type="button" class="bc-plus-all--without" onclick={onwithout}>{t('benthicPlus.offer.without')}</button>
-    </div>
+    {#if !tablet}
+      <div class="bc-plus-all--footer">
+        {@render priceBlock()}
+        <button type="button" class="bc-plus--primary" onclick={subscribe}>{t('benthicPlus.offer.subscribe')}</button>
+        <button type="button" class="bc-plus-all--without" onclick={onwithout}>{t('benthicPlus.offer.without')}</button>
+      </div>
+    {/if}
   </div>
 {:else if step === 'benthicPlusReady'}
   <div class="bc-plus--screen" class:bc-plus--screen-ready={tablet}>
@@ -593,13 +584,6 @@
 
     /* Google: white (light) or #131314 (dark) with a thin stroke. The supplied "G" is a 24 x 24 picture with a 1 px margin,
        shown at 22 x 22: the letter itself is about 20 px, the size the guidelines fix (custom button). */
-    /* The desktop activation's sign-in draws the e-mail choice outlined like the two others (bureau-btplus-connexion.dc.html). */
-    .bc-plus--buttons-access .bc-plus--provider-main {
-      border: 1px solid var(--bc-brand-google-border);
-      background: var(--bc-brand-google-bg);
-      color: var(--bc-brand-google-ink);
-    }
-
     .bc-plus--provider-google {
       gap: 10px;
       padding: 0 16px 0 12px;
@@ -723,6 +707,48 @@
       }
     }
 
+    /* The desktop's sign-in page (bureau-btplus-connexion.dc.html): three buttons outlined alike, 54 px high, a smaller note. */
+    .bc-plus--title-desktop {
+      margin-bottom: 6px;
+    }
+
+    .bc-plus--lead-desktop {
+      margin-bottom: 24px;
+    }
+
+    .bc-plus--buttons-desktop {
+      gap: 12px;
+
+      .bc-plus--provider {
+        gap: 10px;
+        height: 54px;
+        border: 1px solid var(--bc-brand-google-border);
+      }
+
+      .bc-plus--provider-main {
+        background: var(--bc-brand-google-bg);
+        color: var(--bc-brand-google-ink);
+
+        @media (hover: hover) {
+          &:hover {
+            background: var(--bc-brand-google-bg);
+            filter: brightness(0.96);
+          }
+        }
+      }
+    }
+
+    .bc-plus--note.bc-plus--note-desktop {
+      box-sizing: border-box;
+      margin: 16px 0 0;
+      padding: 0 4px;
+      font-size: 13px;
+      line-height: 18px;
+    }
+
+    .bc-plus--text-link-desktop {
+      margin-top: 20px;
+    }
 
     .bc-plus--text-centre {
       align-self: center;
@@ -759,14 +785,6 @@
       }
     }
 
-    .bc-plus--no-account {
-      margin: 0;
-      text-align: center;
-      font-size: 13px;
-      line-height: 18px;
-      color: var(--bc-text-2);
-    }
-
     /* « Déjà abonné ? Se connecter »: grey text, the link underlined in the main blue (task 2026-11-18-281). */
     .bc-plus--already {
       margin: 0;
@@ -779,14 +797,6 @@
       font-size: 14px;
       line-height: 20px;
       color: var(--bc-text-2);
-    }
-
-    /* A tablet: « Déjà abonné ? Se connecter » sits at the top right, on the row of « Retour » (task 2026-11-19-295). */
-    .bc-plus--already-top {
-      position: absolute;
-      top: -52px;
-      right: 0;
-      min-height: 40px;
     }
 
     .bc-plus--link {
@@ -982,6 +992,11 @@
       --bc-plus-tone: var(--bc-maintenance-icon);
     }
 
+    .bc-plus--card-teal {
+      background: var(--bc-plus-teal);
+      --bc-plus-tone: var(--bc-plus-teal-icon);
+    }
+
     /* Full width under the four tiles: the icon beside the two lines. */
     .bc-plus--card-wide {
       flex-direction: row;
@@ -1041,17 +1056,35 @@
       color: var(--bc-text-2);
     }
 
-    @media (min-width: 768px) {
-      .bc-plus--cards .bc-plus--card {
-        flex-direction: row;
-        align-items: flex-start;
-        gap: 12px;
+    .bc-plus--wide-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    /* A tablet and an iPad (task 2026-12-07-533; android-tablette-btplus-offre-paysage): the cards 12 × 16 dp, the icon beside its two
+       lines, 8 dp between the blocks; the subscription block (components/BenthicPlusSubscribe.svelte) ends the column. */
+    .bc-plus--screen.bc-plus--screen-tablet {
+      gap: 0;
+      padding-bottom: 0;
+
+      .bc-plus--wide-cards,
+      .bc-plus--see-all {
+        margin-top: 8px;
       }
 
-      .bc-plus--card-copy {
+      .bc-plus--card {
+        flex-direction: row;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 16px;
+      }
+
+      .bc-plus--card-copy,
+      .bc-plus--card-body {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 0;
         min-width: 0;
       }
     }
@@ -1283,6 +1316,8 @@
 
     /* « Tout ce qui est inclus » (task 2026-11-19-295). */
     .bc-plus-all {
+      /* The footer reads the column's width: a narrow column (the iPad's) stacks the price and the button. */
+      container: bc-plus-all / inline-size;
       display: flex;
       flex-direction: column;
       max-width: 640px;
@@ -1441,6 +1476,11 @@
       color: var(--bc-maintenance-icon);
     }
 
+    .bc-plus-all--tile-teal {
+      background: var(--bc-plus-teal);
+      color: var(--bc-plus-teal-icon);
+    }
+
     .bc-plus-all--texts {
       display: flex;
       flex-direction: column;
@@ -1529,7 +1569,88 @@
           justify-self: center;
           margin-top: -8px;
         }
+
+        /* A column too narrow for the price and a 160 dp button side by side (iPad landscape, 368 dp): stacked, as on a phone,
+           so that « S'abonner » is never cut at the right edge. */
+        @container bc-plus-all (max-width: 439.98px) {
+          display: flex;
+
+          .bc-plus--price {
+            margin: 0 0 16px;
+          }
+
+          .bc-plus--primary {
+            width: 100%;
+          }
+
+          .bc-plus-all--without {
+            margin-top: 8px;
+          }
+        }
       }
+    }
+
+    /* « Tout ce qui est inclus » on a tablet and an iPad (task 2026-12-07-533; android-tablette-btplus-complet-paysage): the column
+       scrolls as one (components/FirstLaunchSteps.svelte), the header 64 dp under the status bar, the list 64 dp from the panel and
+       48 dp from the edge, then « Toujours gratuit » and the offer's subscription block. */
+    .bc-plus-all.bc-plus-all--tablet {
+      max-width: none;
+      min-height: 0;
+
+      .bc-plus-all--bar {
+        flex: none;
+        box-sizing: border-box;
+        height: 64px;
+        min-height: 0;
+        margin: max(var(--f7-safe-area-top, 0px), 24px) 0 0;
+        padding: 0 24px 0 16px;
+        gap: 4px;
+      }
+
+      .bc-plus-all--back {
+        width: 48px;
+        min-width: 48px;
+        padding: 0;
+      }
+
+      .bc-plus-all--title {
+        font-size: 24px;
+        line-height: 32px;
+        font-weight: 400;
+      }
+
+      .bc-plus-all--body {
+        align-items: stretch;
+        padding: 0 48px 0 64px;
+      }
+
+      .bc-plus-all--subtitle {
+        margin: 0 4px;
+      }
+
+      /* The board's dividers are rows of their own, 1 dp high, between the rows. */
+      .bc-plus-all--row + .bc-plus-all--row {
+        margin-top: 1px;
+
+        &::before {
+          top: -1px;
+        }
+      }
+    }
+
+    .bc-plus-all--free {
+      margin: 20px 4px 0;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--bc-text-2);
+    }
+
+    .bc-plus-all--subscribe {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 0 40px;
     }
 
     /* Phone: the hero is edge to edge from the top of the page (the first launch's band is hidden for these steps). */
@@ -1665,7 +1786,7 @@
           margin-bottom: 8px;
         }
 
-        .bc-plus--card-wide,
+        .bc-plus--wide-cards,
         .bc-plus--see-all {
           margin-top: 8px;
         }
@@ -1679,11 +1800,6 @@
           font-weight: 500;
           line-height: 20px;
           color: var(--bc-text-2);
-        }
-
-        .bc-plus--no-account {
-          font-size: 13px;
-          line-height: 16px;
         }
 
         .bc-plus--terms-phone {

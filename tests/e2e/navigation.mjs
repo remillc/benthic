@@ -2,7 +2,7 @@
 // Navigation e2e in a real browser (Chromium headless, driven through the DevTools protocol, no dependency).
 //
 //   node tests/e2e/navigation.mjs [--delete-only|--tablet-only|--phone-only|--gestures-only|--regressions-only|--monkey-only|--export-only|--divelogs-only|--desktop-only|--computer-photo-only|--units-only|--profile-section-only|--profile-insets-only|--gear-add-only|--gear-type-dialog-only|--gear-dates-only|--gear-delete-only|--gear-selection-only|--gear-pane-edit-only|--maintenance-entry-only|--profile-info-widths-only|--profile-layers-only|--sync-line-only|--dive-renumber-only|--dive-media-only|--download-only|--certs-fab-only|--cert-agencies-only|--settings-computers-only|--long-press-only|--equipment-only|--computer-duplicates-only|--benthic-import-only|--list-header-only|--multi-dive-only|--dive-tabs-only|--access-only|--new-site-only|--detail-only|--no-monkey|--cylinder-types-only|--profile-times-only|--rating-stars-only] [--keep]
-//   node tests/e2e/navigation.mjs [--delete-only|--tablet-only|--phone-only|--gestures-only|--regressions-only|--monkey-only|--export-only|--divelogs-only|--desktop-only|--computer-photo-only|--units-only|--profile-section-only|--profile-insets-only|--gear-add-only|--gear-type-dialog-only|--gear-dates-only|--gear-delete-only|--gear-selection-only|--gear-pane-edit-only|--maintenance-entry-only|--profile-info-widths-only|--profile-layers-only|--sync-line-only|--dive-renumber-only|--dive-media-only|--download-only|--certs-fab-only|--cert-agencies-only|--settings-computers-only|--long-press-only|--equipment-only|--computer-duplicates-only|--benthic-import-only|--list-header-only|--multi-dive-only|--dive-tabs-only|--access-only|--new-site-only|--detail-only|--no-monkey|--cylinder-types-only|--desktop-settings-only] [--keep]
+//   node tests/e2e/navigation.mjs [--delete-only|--tablet-only|--phone-only|--gestures-only|--regressions-only|--monkey-only|--export-only|--divelogs-only|--desktop-only|--computer-photo-only|--units-only|--profile-section-only|--profile-insets-only|--gear-add-only|--gear-type-dialog-only|--gear-dates-only|--gear-delete-only|--gear-selection-only|--gear-pane-edit-only|--maintenance-entry-only|--profile-info-widths-only|--profile-layers-only|--sync-line-only|--dive-renumber-only|--dive-media-only|--download-only|--certs-fab-only|--cert-agencies-only|--settings-computers-only|--long-press-only|--equipment-only|--computer-duplicates-only|--benthic-import-only|--list-header-only|--multi-dive-only|--dive-tabs-only|--access-only|--new-site-only|--detail-only|--no-monkey|--cylinder-types-only|--desktop-settings-only|--settings-leave-only] [--keep]
 //
 // It starts the app's development server (app/vite.e2e.config.js, port BC_E2E_PORT, default 5541) and opens the
 // app at 390x844 (phone, Material look) and at 1280x800 (tablet), with the sample logbook of the core. After each
@@ -20,7 +20,7 @@
 // when it is not in a usual place. Never uses the ports 5180, 9333, 8080 and 3443.
 import { spawn, spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -59,6 +59,7 @@ import { newSiteWorldMapFlows } from './new-site-world-map.mjs';
 import { siteEditRegionFlows } from './site-edit-region.mjs';
 import { choiceMenuFlows } from './choice-menu.mjs';
 import { dateFieldsFlows } from './date-fields.mjs';
+import { tripsWideFlows } from './trips-wide.mjs';
 import { liveLanguageFlows } from './live-language.mjs';
 import { pieceMockupsFlows } from './piece-mockups.mjs';
 import { listsPaperFlows } from './lists-paper.mjs';
@@ -118,7 +119,8 @@ function findHost() {
 const chromePath = findChrome();
 const hostPath = findHost();
 const stage = findFirst([process.env.BENTHIC_STAGE, path.join(root, 'build/desktop/stage'), 'F:/projets/benthic/build/desktop/stage']);
-const sample = findFirst([path.join(root, 'core/sample/SampleLogbook.ssrf'), path.join(stage || '', 'SampleDivesV2.ssrf')]);
+// BENTHIC_SAMPLE: another logbook to load (site/screenshots/store.mjs adds a dive to the sample one).
+const sample = findFirst([process.env.BENTHIC_SAMPLE, path.join(root, 'core/sample/SampleLogbook.ssrf'), path.join(stage || '', 'SampleDivesV2.ssrf')]);
 if (!chromePath || !hostPath || !sample) {
   console.log(`navigation e2e skipped: ${!chromePath ? 'no Chrome (set CHROME)' : !hostPath ? 'no core host (set BENTHIC_HOST)' : 'no sample log'}`);
   process.exit(2);
@@ -204,10 +206,21 @@ mkdirSync(path.join(temp, 'share'), { recursive: true });
 const divelogs = await startFakeDivelogs(PORT + 1000);
 children.push({ kill: () => divelogs.close() });
 
-// The app's development server.
+// The app's development server. Its dependency cache is its own, one per port (BC_E2E_CACHE, if set, is the start of its
+// name): the shards of navigation-parallel.mjs, other checkouts and the everyday development server share app/node_modules
+// (a worktree's is a junction), and a server re-optimising into a shared cache broke the pages of the others in the middle
+// of a run (« Failed to fetch dynamically imported module », 6 December 2026). The plugin is this checkout's (BC_PLUGIN_DIR).
+const viteCache = process.env.BC_E2E_CACHE ? `${process.env.BC_E2E_CACHE}-${PORT}` : path.join(tmpdir(), `bc-e2e-vite-${PORT}`);
 const vite = spawn(process.execPath, [path.join(root, 'app/node_modules/vite/bin/vite.js'), '--config', 'vite.e2e.config.js'], {
   cwd: path.join(root, 'app'),
-  env: { ...process.env, BC_E2E_PORT: String(PORT), VITE_DIVELOGS_URL: divelogs.url, VITE_SERVER_URL: 'http://127.0.0.1:9' },
+  env: {
+    ...process.env,
+    BC_E2E_PORT: String(PORT),
+    BC_E2E_CACHE: viteCache,
+    BC_PLUGIN_DIR: process.env.BC_PLUGIN_DIR || path.join(root, 'plugins/benthic-core'),
+    VITE_DIVELOGS_URL: divelogs.url,
+    VITE_SERVER_URL: 'http://127.0.0.1:9',
+  },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 children.push(vite);
@@ -223,7 +236,10 @@ if (!viteUp()) {
 
 // Chrome, headless, with a remote debugging port it picks itself.
 const profile = path.join(work, 'chrome');
-const chrome = spawn(chromePath, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--disable-gpu', '--hide-scrollbars', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
+// Every tab runs as a foreground one: a tab left behind by a newer one was throttled as a background page, did not read the
+// responses it had asked for (the web font), and kept its connections to the development server busy; past six such tabs
+// (Chrome's limit per host) a new tab never got its first file (6 December 2026).
+const chrome = spawn(chromePath, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--disable-gpu', '--hide-scrollbars', '--mute-audio', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-features=IntensiveWakeUpThrottling', 'about:blank'], { stdio: 'ignore' });
 children.push(chrome);
 let wsBase = '';
 for (let i = 0; i < 100 && !wsBase; i++) {
@@ -259,7 +275,11 @@ class Tab {
         this.logs.push(`exception: ${m.params.exceptionDetails?.exception?.description ?? m.params.exceptionDetails?.text}`);
       } else if (m.method === 'Runtime.bindingCalled') {
         this.onBinding?.(m.params.name, m.params.payload);
-      } else this.onEvent?.(m);
+      } else {
+        if (this.pending && m.method === 'Network.requestWillBeSent') this.pending.set(m.params.requestId, m.params.request.url);
+        if (this.pending && (m.method === 'Network.loadingFinished' || m.method === 'Network.loadingFailed')) this.pending.delete(m.params.requestId);
+        this.onEvent?.(m);
+      }
     });
   }
   send(method, params = {}) {
@@ -309,8 +329,19 @@ class Tab {
   }
 }
 
+/**
+ * The tabs this process opened. A flow lets go of a tab by closing its socket (tab.ws.close()), which leaves the page running in
+ * Chrome; those pages are closed when the next tab opens. Kept open, each held its connections to the development server, and
+ * past six pages (Chrome's limit per host) a new tab never loaded: it stayed on about:blank (6 December 2026).
+ * @type {Tab[]}
+ */
+const opened = [];
 /** A blank page of the same Chrome, driven through the DevTools protocol: no app, no stand-in bridge. */
 async function blankTab() {
+  for (const old of opened.splice(0)) {
+    if (old.ws.readyState === WebSocket.OPEN || old.ws.readyState === WebSocket.CONNECTING) opened.push(old);
+    else await fetch(`${wsBase}/json/close/${old.targetId}`).catch(() => {});
+  }
   const target = await (await fetch(`${wsBase}/json/new?about:blank`, { method: 'PUT' })).json();
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => {
@@ -319,9 +350,34 @@ async function blankTab() {
   });
   const tab = new Tab(ws);
   tab.targetId = target.id;
+  opened.push(tab);
   await tab.send('Runtime.enable');
+  if (process.env.BC_NET_DEBUG) {
+    tab.pending = new Map();
+    await tab.send('Network.enable');
+  }
   await tab.send('Page.enable');
   return tab;
+}
+
+/**
+ * Navigates a new tab and waits for the page to be committed. Now and then Chrome kept a fresh tab on about:blank: the
+ * Page.navigate was taken (or never answered) and nothing loaded, the renderer idle, for as long as the flow waited (seen
+ * on 6 December 2026; a second Page.navigate loaded the page at once). The navigation is asked again when the history
+ * still holds only about:blank after 10 s.
+ * @param {Tab} tab @param {string} url
+ */
+async function navigateTab(tab, url) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    // « Not attached to an active page »: the page is changing process for the navigation; the history is read again below.
+    await Promise.race([tab.send('Page.navigate', { url }).catch(() => null), sleep(10000)]);
+    for (let i = 0; i < 50; i++) {
+      const history = await Promise.race([tab.send('Page.getNavigationHistory').catch(() => null), sleep(1000).then(() => null)]);
+      if (history && history.entries[history.currentIndex]?.url !== 'about:blank') return;
+      await sleep(200);
+    }
+    console.log(`  (the tab stayed on about:blank: navigating again, attempt ${attempt + 2})`);
+  }
 }
 
 /** `opts`: `scale` (device pixel ratio, 2 by default), `platform` (the desktop bridge's, win32 by default), `query` (more of the address, « settings-window »), `plus` (a Benthic+ account from the first screen), `theme` (md or ios; else BC_THEME), `reducedMotion` (« Remove animations »), `throttle` (a slower processor; else BC_THROTTLE). */
@@ -331,6 +387,9 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
   // Every tab acts as the focused one: a tab opened beside others had no focus, so the desktop site card (which opens on
   // focus) measured 0 px and a focused field read unfocused, at random (--site-card-only, 30 November 2026).
   await tab.send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  // A tab behind the others is hidden: its animation frames stop, and what the app measures after a frame (the band summary's
+  // wrapped lines) is never measured.
+  await tab.send('Page.bringToFront');
   const throttle = Number(opts.throttle || process.env.BC_THROTTLE || 0);
   if (throttle) await tab.send('Emulation.setCPUThrottlingRate', { rate: throttle });
   if (opts.reducedMotion) await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
@@ -362,6 +421,10 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
         mkdirSync(path.dirname(p), { recursive: true });
         writeFileSync(p, Buffer.from(a.base64, 'base64'));
         reply = { ok: true, v: { path: p } };
+      } else if (method === 'appendFile') {
+        // The next piece of a big file staged for an import (desktop/bridge.cjs appends it the same way).
+        appendFileSync(a.path, Buffer.from(a.base64, 'base64'));
+        reply = { ok: true, v: true };
       } else if (method === 'exists') reply = { ok: true, v: existsSync(a.path) };
       // The export read back as text (the divelogs.de upload): what desktop/bridge.cjs answers.
       else if (method === 'readChunk') {
@@ -378,10 +441,16 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
   };
   await tab.send('Page.addScriptToEvaluateOnNewDocument', {
     source: `(${function (home, temp, stage, welcome, mediaPort, plus, access, platform) {
+      // The flows find the plugin's module among the page's resource timings (performance.getEntriesByType('resource')). The
+      // development server serves each module as its own file and the buffer keeps 250 entries by default: on a page that had
+      // loaded more, the plugin's entry was dropped and the import read « undefined » (weight suggestion on the iPad, 6 December 2026).
+      performance.setResourceTimingBufferSize(100000);
       // The very first start (no value) shows the first launch; otherwise the logbook.
       if (welcome) {
         localStorage.removeItem('CapacitorStorage.bc.welcomeBeta');
         localStorage.removeItem('CapacitorStorage.bc.welcome');
+        // A new install: the free version's terms not accepted yet (task 2026-12-09-565).
+        localStorage.removeItem('CapacitorStorage.bc.freeTerms.accepted');
       } else {
         localStorage.setItem('CapacitorStorage.bc.welcomeBeta', 'done');
         localStorage.setItem('CapacitorStorage.bc.welcome', 'done');
@@ -409,6 +478,7 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
         keep('desktopPlanEndsOn', access.planEndsOn);
         keep('desktopPlanStore', access.store);
         keep('desktopDataDeletedOn', access.dataDeletedOn);
+        keep('desktopBureauStore', access.bureauStore);
       }
       const answers = new Map();
       let n = 0;
@@ -435,19 +505,33 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
             clear: async (kind) => localStorage.removeItem(key(kind)),
           };
         })(),
-        // The recent logbooks (the desktop layout reads them at start): none, as on a first run.
-        logbooks: { recent: async () => [], exists: async () => ({}), forget: async () => [], clearRecent: async () => [] },
+        // The recent logbooks (the desktop layout reads them at start): none, as on a first run. `rename` is called at start once a logbook has a name (after a .benthic import); without it the boot threw.
+        logbooks: { recent: async () => [], exists: async () => ({}), forget: async () => [], clearRecent: async () => [], rename: async () => null },
         fs: new Proxy({}, { get: (_, op) => (o) => call('fs', op, o) }),
         media: { call: (op, o) => call('media', op, o) },
         mediaUrl: (hash, mime) => `http://127.0.0.1:${mediaPort}/${hash}?type=${encodeURIComponent(mime || '')}`,
       };
     }})(${JSON.stringify(home)}, ${JSON.stringify(temp)}, ${JSON.stringify(stage || path.dirname(sample))}, ${JSON.stringify(welcome)}, ${PORT + 2000}, ${JSON.stringify(!!opts.plus)}, ${JSON.stringify(opts.access ?? null)}, ${JSON.stringify(opts.platform ?? 'win32')})`,
   });
-  await tab.send('Page.navigate', { url: `http://127.0.0.1:${PORT}/?theme=${opts.theme || process.env.BC_THEME || 'md'}${desktop ? '&desktop=1' : ''}${opts.access ? '&access=1' : ''}${opts.query ? `&${opts.query}` : ''}` });
-  for (let i = 0; i < 100; i++) {
+  await navigateTab(tab, `http://127.0.0.1:${PORT}/?theme=${opts.theme || process.env.BC_THEME || 'md'}${desktop ? '&desktop=1' : ''}${opts.access ? '&access=1' : ''}${opts.query ? `&${opts.query}` : ''}`);
+  // The app is up when its first screen shows: the first launch, the logbook's rows (a phone or a tablet) or the desktop's
+  // table. Up to a minute: a page is slow to start when the shards of navigation-parallel.mjs share the processor, and a flow
+  // that went on with a page not started read « undefined » for the plugin's module or for Framework7. The desktop's sign-in
+  // screens (`access`) and its other windows (`query`) have neither: they keep the earlier 20 s.
+  const up = () => tab.run((w) => !!document.querySelector(w ? '.bc-welcome.modal-in .bc-first-launch, .bc-welcome.modal-in' : 'a[href^="/dives/"], .bc-desktop-logbook--row'), welcome).catch(() => false);
+  const startBy = Date.now() + (desktop && (opts.access || opts.query) ? 20000 : 60000);
+  while (Date.now() < startBy) {
     await sleep(200);
-    if (await tab.run((w) => !!document.querySelector(w ? '.bc-welcome.modal-in .bc-first-launch, .bc-welcome.modal-in' : 'a[href^="/dives/"]'), welcome).catch(() => false)) break;
+    if (await up()) break;
   }
+  // An empty #app at the end: the boot's dynamic import failed (« Failed to fetch dynamically imported module », seen under the
+  // load of several runs on one machine) and nothing retries it; the flows then read « undefined » for Framework7. One reload.
+  if (!desktop && !opts.access && !opts.query && !(await up()) && (await tab.run(() => document.getElementById('app')?.childElementCount === 0).catch(() => false))) {
+    console.log('  (the app did not start in the tab: reloading it once)');
+    await tab.send('Page.reload', {}).catch(() => null);
+    for (const end = Date.now() + 60000; Date.now() < end && !(await up()); ) await sleep(200);
+  }
+  if (process.env.BC_NET_DEBUG) for (const t of opened) if (t.pending?.size) console.log('NETDEBUG', t.targetId, t.ws.readyState, [...t.pending.values()].join(' '));
   await sleep(500);
   return tab;
 }
@@ -460,8 +544,38 @@ async function openPlusTab(...a) {
 }
 /** The account of a tab has Benthic+ (again after a reload). */
 async function makePlus(tab) {
+  // The development hook comes with the app's modules: on a slow start they were not all loaded when openTab gave up waiting.
+  await waitIn(tab, () => typeof window.__benthicPlusAccount === 'function', null, 30000);
   await tab.run(() => window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'diver@benthic.test' }));
   await sleep(1200);
+}
+/**
+ * Polls the page until `check(arg)` is true (or `ms` have passed), then lets the frame settle. A fixed sleep after opening a
+ * page is too short when the development server compiles that page for the first time, and more so when the shards of
+ * navigation-parallel.mjs share the processor: the check read the page under it.
+ * @returns {Promise<boolean>} whether the check passed
+ */
+async function waitIn(tab, check, arg, ms = 8000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    if (await tab.run(check, arg).catch(() => false)) {
+      await sleep(150);
+      return true;
+    }
+    await sleep(100);
+  }
+  return false;
+}
+/**
+ * Waits for every view to be at rest: no page change running, every router open. The router guard drops a navigation asked
+ * while a Back still runs, once the page it was asked from has gone (lib/router-guard.js): a flow that opened the next page
+ * a fixed time after a Back lost that page when the Back took longer (the iPhone's /about read the page under it).
+ */
+function atRest(tab, ms = 6000) {
+  return waitIn(tab, () => {
+    const routers = [...document.querySelectorAll('.view')].map((v) => /** @type {any} */ (v).f7View?.router).filter(Boolean);
+    return routers.every((r) => r.allowPageChange !== false && !r.bcLocks) && !document.querySelector('.view[class*="router-transition"], .bc-pushing, .bc-push-settle');
+  }, null, ms);
 }
 
 // --- The invariants ----------------------------------------------------------------------------------------------
@@ -530,9 +644,24 @@ async function settled(tab, label, o = {}) {
 /** The page-current's elements as boxes, found by a test run in the page. */
 const boxOf = (tab, finder, ...a) => tab.run(finder, ...a);
 
-/** Taps the first element whose text or label matches. @param {Tab} tab @param {string} pattern @param {string} [scope] */
-async function tapText(tab, pattern, scope = '.page-current') {
-  const box = await boxOf(
+/**
+ * Taps the first element whose text or label matches. It waits for the element up to `ms`: a page or a card that the
+ * development server compiles on first use, or that loads its data, came a moment after a fixed sleep, and more so under the
+ * load of navigation-parallel.mjs. @param {Tab} tab @param {string} pattern @param {string} [scope] @param {number} [ms]
+ */
+async function tapText(tab, pattern, scope = '.page-current', ms = 4000) {
+  const end = Date.now() + ms;
+  let box = await findText(tab, pattern, scope);
+  while (!box && Date.now() < end) {
+    await sleep(150);
+    box = await findText(tab, pattern, scope);
+  }
+  if (!box) throw new Error(`nothing to tap for /${pattern}/ in ${scope}`);
+  await tab.tapAt(box.x, box.y);
+}
+/** The centre of the first visible element whose text or label matches, or null. @param {Tab} tab @param {string} pattern @param {string} scope */
+function findText(tab, pattern, scope) {
+  return boxOf(
     tab,
     (pattern, scope) => {
       const re = new RegExp(pattern);
@@ -549,8 +678,6 @@ async function tapText(tab, pattern, scope = '.page-current') {
     pattern,
     scope,
   );
-  if (!box) throw new Error(`nothing to tap for /${pattern}/ in ${scope}`);
-  await tab.tapAt(box.x, box.y);
 }
 /** Taps Back until the logbook shows (at most four times); each state met is checked. */
 async function toLogbook(tab, label) {
@@ -711,7 +838,9 @@ async function phoneFlows() {
   await settled(tab, 'validation: dive reopened', { route: /^\/dives\/(\d+|[0-9a-hjkmnp-tv-z]{10})$/, setup: true });
   await tab.run(() => (document.querySelector('.bc-dive-detail [data-card="signatures"]')?.scrollIntoView({ block: 'center' }), 1));
   await sleep(500);
-  await tapText(tab, 'Retirer la validation|Remove the validation');
+  // The card's ✕ (71fb554b): an icon button named « Retirer la signature de … », no longer a « Retirer la validation » text button.
+  await waitIn(tab, () => !!document.querySelector('.page-current .bc-dive-signatures--remove'));
+  await tab.run(() => (/** @type {HTMLElement|null} */ (document.querySelector('.page-current .bc-dive-signatures--remove'))?.click(), 1));
   await sleep(500);
   await tapText(tab, '^\\s*(Retirer|Remove)\\s*$', '.dialog');
   await sleep(500);
@@ -902,55 +1031,34 @@ async function phoneFlows() {
   // The Undo message of the save stays 6 s over the screen: wait for it to go before the next flow.
   for (let i = 0; i < 60 && (await tab.run(() => !!document.querySelector('.toast.bc-undo-toast'))); i++) await sleep(200);
 
-  console.log(' error report sheet over the Download page and over the logbook');
+  console.log(' a forced error over the Download page and over the logbook: no screen, the page stays usable');
   for (const where of ['/download', '/']) {
     if (where !== '/') {
       await tab.run((r) => { document.querySelector('.view-main').f7View.router.navigate(r); }, where);
       await settled(tab, 'download opened', { route: where });
     }
-    // A forced error: the report sheet opens, both buttons answer, and the page is usable afterwards.
-    // At most three offers per session: decline over both pages, and « Envoyer » once over the Download page (no server
-    // answers in this test: the sheet then shows « Plus tard », which closes it).
-    for (const [button, label] of where === '/' ? [['.bc-error-report--secondary', 'decline']] : [['.bc-error-report--secondary', 'decline'], ['.bc-error-report--primary', 'send']]) {
-      await tab.run((n) => window.dispatchEvent(new ErrorEvent('error', { error: new Error(`forced report ${n}`), message: `forced report ${n}` })), `${where}-${label}-${Date.now()}`);
-      let up = false;
-      for (let i = 0; i < 25 && !up; i++) {
-        await sleep(200);
-        up = await tab.run(() => !!document.querySelector('.bc-error-report.modal-in'));
-      }
-      checks++;
-      if (!up) {
-        failures.push({ label: `report sheet over ${where}`, problems: ['the sheet did not open'] });
-        console.log(`  FAIL report sheet over ${where}: not opened`);
-        continue;
-      }
-      await sleep(500);
-      const box = await boxOf(tab, (sel) => {
-        const r = document.querySelector(sel)?.getBoundingClientRect();
-        return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
-      }, button);
-      if (box) await tab.tapAt(box.x, box.y);
-      if (label === 'send') {
-        await sleep(1500);
-        if (await tab.run(() => !!document.querySelector('.bc-error-report.modal-in'))) {
-          const later = await boxOf(tab, () => {
-            const r = document.querySelector('.bc-error-report--secondary')?.getBoundingClientRect();
-            return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
-          });
-          if (later) await tab.tapAt(later.x, later.y);
-        }
-      }
-      let closed = false;
-      for (let i = 0; i < 25 && !closed; i++) {
-        await sleep(200);
-        closed = await tab.run(() => !document.querySelector('.bc-error-report.modal-in') && !document.querySelector('.sheet-backdrop-in'));
-      }
-      checks++;
-      if (!closed) {
-        failures.push({ label: `report sheet over ${where}`, problems: [`« ${label} » did not close the sheet`] });
-        console.log(`  FAIL report sheet over ${where}: ${label} does not close it`);
-      } else console.log(`  ok   report sheet over ${where}: ${label} closes it`);
-    }
+    // Error reports have no dialog since task 2026-12-06-528: a forced error, with the consent on (the report is sent in the
+    // background; no server answers in this test, so it waits), opens no sheet and leaves the page as it was.
+    // Earlier flows may have left a report of the same key (10-minute dedupe) or a back-off: start from an empty queue.
+    await tab.run(() => { for (const k of ['', '.recent', '.retryAt']) localStorage.removeItem('CapacitorStorage.bc.errorReports' + k); });
+    await tab.run(async () => (await import('/src/lib/error-reports.svelte.js')).setReportConsent(true));
+    await tab.run((n) => window.dispatchEvent(new ErrorEvent('error', { error: new Error(`forced report ${n}`), message: `forced report ${n}` })), `${where}-${Date.now()}`);
+    for (let i = 0; i < 25 && !(await tab.run(() => (localStorage.getItem('CapacitorStorage.bc.errorReports') ?? '').includes('forced report'))); i++) await sleep(200);
+    const after = await tab.run(() => ({
+      sheet: !!document.querySelector('.sheet-modal.modal-in, .dialog.modal-in') || !!document.querySelector('.sheet-backdrop-in'),
+      route: document.querySelector('.view-main')?.f7View?.router?.currentRoute?.path ?? '',
+      // The browser cannot reach the server (no CORS): the report waits in the queue, with the fields of the contract.
+      queued: JSON.parse(localStorage.getItem('CapacitorStorage.bc.errorReports') ?? '[]').find((r) => /forced report/.test(r.message)) ?? null,
+    }));
+    await tab.run(async () => (await import('/src/lib/error-reports.svelte.js')).setReportConsent(false));
+    const forgotten = await tab.run(() => localStorage.getItem('CapacitorStorage.bc.errorReports') === null && localStorage.getItem('CapacitorStorage.bc.errorReports.install') === null);
+    const missing = ['installId', 'buildCommit', 'coreVersion', 'locale', 'utcOffset', 'sessionSeconds', 'plan', 'diveCount', 'crashesLast30Days'].filter((k) => after.queued?.[k] === undefined);
+    checks++;
+    if (after.sheet || after.route !== where || !after.queued || missing.length || !forgotten) {
+      const problems = [after.sheet ? 'a sheet or a dialog opened' : '', after.route !== where ? `the route became ${after.route}` : '', !after.queued ? 'no report kept' : '', missing.length ? `fields missing: ${missing.join(', ')}` : '', !forgotten ? 'consent off did not forget the reports' : ''].filter(Boolean);
+      failures.push({ label: `forced error over ${where}`, problems });
+      console.log(`  FAIL forced error over ${where}: ${problems.join('; ')}`);
+    } else console.log(`  ok   forced error over ${where}: no screen, the page stays, the report waits with its fields, consent off forgets it`);
     if (where !== '/') {
       await hardwareBack(tab);
       await settled(tab, 'back from the download page', { route: '/' });
@@ -1118,6 +1226,29 @@ async function welcomeFlows() {
     ['New logbook / Commencer un carnet', '^\s*(Start a logbook|Commencer un carnet)', 'new'],
     ['Sign in or create an account', '(Sign in|Se connecter)', 'benthicPlusConnect'],
   ];
+  // The free version's terms (tasks 2026-12-09-565, 566): the first free choice opens them; the system Back is « Refuser »
+  // (the first step stays, nothing kept); « J’accepte » goes on to the step, and they do not open again.
+  const termsOpen = () => tab.run(() => !!document.querySelector('.bc-free-terms.modal-in'));
+  const termsCheck = async (label, expected) => {
+    checks++;
+    if ((await termsOpen()) !== expected) failures.push({ label, problems: [`free version terms ${expected ? 'not open' : 'still open'}`] });
+  };
+  await welcomeTap(cases[0][1]);
+  await sleep(400);
+  await termsCheck('« Importer un carnet » opens the free version terms', true);
+  await hardwareBack(tab);
+  await sleep(400);
+  await termsCheck('Back on the free version terms closes them (« Refuser »)', false);
+  await expectStep(tab, 'free version terms refused: the first step stays', 'start');
+  await welcomeTap(cases[0][1]);
+  await sleep(400);
+  await termsCheck('chosen again: the free version terms open again', true);
+  await tapText(tab, '^\\s*(I accept the terms|J’accepte les conditions)', '.bc-free-terms.modal-in');
+  await sleep(400);
+  await termsCheck('« J’accepte » closes the free version terms', false);
+  await expectStep(tab, 'terms accepted: « Importer un carnet » opens', 'import');
+  await hardwareBack(tab);
+  await expectStep(tab, 'terms accepted: Back returns to the first step', 'start');
   for (const [name, pattern, step] of cases) {
     await welcomeTap(pattern).catch(async (e) => { console.log(await tab.run(() => [...document.querySelectorAll('.bc-welcome.modal-in button, .bc-welcome.modal-in a')].map((b) => b.textContent.trim().slice(0, 30) + '@' + Math.round(b.getBoundingClientRect().y)).join(' | '))); throw e; });
     await expectStep(tab, `${name}: opens`, step);
@@ -1470,15 +1601,15 @@ async function exportFlows(expect) {
     });
     await sleep(500);
     await tab.run((desktop) => {
-      // The desktop's whole-logbook export is in the logbook selector (task 2026-11-22-323), no longer in the ⋮ menu.
-      const button = document.querySelector(desktop ? '.bc-logbook-selector--pill' : '.page-current [data-popover=".bc-logbook-menu"], .page-master [data-popover=".bc-logbook-menu"]');
+      // The desktop's whole-logbook export is in the Fichier menu of its menu bar (task 2026-12-14-597).
+      const button = document.querySelector(desktop ? '.bc-menu-bar [data-menu="file"]' : '.page-current [data-popover=".bc-logbook-menu"], .page-master [data-popover=".bc-logbook-menu"]');
       if (!button) throw new Error('logbook menu button missing');
       button.click();
     }, desktop);
     await sleep(500);
     await tab.run((desktop) => {
-      const menu = document.querySelector(desktop ? '.bc-logbook-selector--menu' : '.bc-logbook-menu');
-      const item = [...menu.querySelectorAll('a, button')].find((el) => /Exporter le carnet|Export the logbook/.test(el.textContent));
+      const menu = document.querySelector(desktop ? '.bc-menu-bar--panel' : '.bc-logbook-menu');
+      const item = [...menu.querySelectorAll('a, button')].find((el) => /Exporter( le carnet|…)|Export( the logbook|…)/.test(el.textContent));
       if (!item) throw new Error('whole logbook export missing');
       item.click();
     }, desktop);
@@ -1544,12 +1675,12 @@ async function divelogsFlows(expect) {
   /** The export dialog of the whole logbook, divelogs.de chosen, « Continuer » pressed. */
   const openConnection = async (tab, desktop, dialog) => {
     await tab.run((desktop) => {
-      document.querySelector(desktop ? '.bc-logbook-selector--pill' : '.page-current [data-popover=".bc-logbook-menu"], .page-master [data-popover=".bc-logbook-menu"]').click();
+      document.querySelector(desktop ? '.bc-menu-bar [data-menu="file"]' : '.page-current [data-popover=".bc-logbook-menu"], .page-master [data-popover=".bc-logbook-menu"]').click();
     }, desktop);
     await sleep(500);
     await tab.run((desktop) => {
-      const menu = document.querySelector(desktop ? '.bc-logbook-selector--menu' : '.bc-logbook-menu');
-      [...menu.querySelectorAll('a, button')].find((el) => /Exporter le carnet|Export the logbook/.test(el.textContent)).click();
+      const menu = document.querySelector(desktop ? '.bc-menu-bar--panel' : '.bc-logbook-menu');
+      [...menu.querySelectorAll('a, button')].find((el) => /Exporter( le carnet|…)|Export( the logbook|…)/.test(el.textContent)).click();
     }, desktop);
     await sleep(600);
   };
@@ -1760,9 +1891,12 @@ async function unitsMenuFlows(expect) {
       expect('tablet: two rapid Back calls from Settings leave navigation sound', { problems: '', broken: '' }, state);
     }
     await tab.run(async (before) => {
-      await window.benthicDesktop.core('setPrefs', { changes: JSON.stringify(before.prefs) });
+      // Through the app, which keeps this device's copy of the core's preferences (bc.corePrefs) in step: restoring the core
+      // alone left « personalize, feet » in that copy, which the next block's tab applied.
+      const { setCorePrefs } = await import('/src/lib/settings.svelte.js');
+      await setCorePrefs(before.prefs.unitSystem === 'personalize' ? before.prefs : { unitSystem: before.prefs.unitSystem });
       const { deviceStore } = await import('/src/lib/device-store.js');
-      for (const [key, value] of [['bc.corePrefs', before.core], ['bc.appSettings', before.app]]) {
+      for (const [key, value] of [['bc.appSettings', before.app]]) {
         if (value === null) deviceStore.removeItem(key);
         else deviceStore.setItem(key, value);
       }
@@ -1874,7 +2008,7 @@ async function gearAddFlows(expect) {
       return {
         visible: rect.width > 0 && rect.height > 0,
         contentWidth: Math.abs(rect.width - expectedWidth) < 2,
-        right: Math.abs(panel.right - rect.right - 17) < 2,
+        right: Math.abs(panel.right - rect.right - 24) < 2,
         navWidth: nav.width,
       };
     });
@@ -1887,10 +2021,10 @@ async function gearAddFlows(expect) {
       const rect = circle?.getBoundingClientRect();
       return { circle: rect ? Math.round(rect.width) : 0, target: target ? Math.round(target.width) : 0, inRail: !!rect && !!rail && rect.left >= rail.left && rect.right <= rail.right };
     });
-    expect(`${label}: the account button of the rail is 64 dp in an 80 dp target`, { circle: 64, target: 80, inRail: true }, avatar);
+    expect(`${label}: the account button of the rail is 72 dp (64 dp on the desktop) in an 80 dp target`, { circle: desktop ? 64 : 72, target: 80, inRail: true }, avatar);
     await tab.run(() => document.querySelector('.page-current .bc-gear-list--add').click());
     await sleep(1000);
-    expect(`${label}: gear Add opens the new piece`, { opened: true }, { opened: await tab.run(() => !!document.querySelector('.page-current[data-name="profile-piece-edit"], .page-current.bc-piece-edit')) });
+    expect(`${label}: gear Add opens the new piece`, { opened: true }, { opened: await tab.run(() => !!document.querySelector('.page-current[data-name="profile-piece-edit"], .page-current.bc-piece-edit, .bc-piece-edit--tiles')) });
     tab.ws.close();
   }
 }
@@ -2121,7 +2255,7 @@ async function gearTypeDialogFlows(expect) {
   ]) {
     const tab = await openPlusTab(width, height, mobile, false, desktop, { theme });
     await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/gear/new'); });
-    await sleep(1400);
+    await waitIn(tab, () => document.querySelectorAll('.page-current.bc-piece-edit .bc-piece-edit--tile').length > 0);
     const initial = await tab.run(() => {
       const page = document.querySelector('.page-current.bc-piece-edit');
       window.__gearSurface = page.querySelector('.bc-piece-edit--stage');
@@ -2137,8 +2271,12 @@ async function gearTypeDialogFlows(expect) {
         const tile = tiles.find((element) => element.textContent.trim() === label);
         if (!tile) throw new Error(`Missing tile ${type}`);
         tile.click();
-        await new Promise((resolve) => setTimeout(resolve, 50));
-        const incoming = page.querySelector('.bc-piece-edit--in-forward');
+        // The incoming step, read as soon as it is there (a fixed 50 ms missed it under load).
+        let incoming = null;
+        for (let i = 0; i < 40 && !incoming; i++) {
+          await new Promise((resolve) => setTimeout(resolve, 25));
+          incoming = page.querySelector('.bc-piece-edit--in-forward');
+        }
         return incoming ? getComputedStyle(incoming).animationName : '';
       }, type);
       await sleep(600);
@@ -2199,7 +2337,7 @@ async function gearTypeDialogFlows(expect) {
     }, `Dialog ${label}`);
     expect(`${label}: the piece saves its type details`, { found: true, type: 'suit', serial: 'S-123', suitType: 'dry' }, saved);
     await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/gear/new'); });
-    await sleep(1000);
+    await waitIn(tab, () => document.querySelectorAll('.page-current.bc-piece-edit .bc-piece-edit--tile').length > 0);
     await selectType('other');
     const otherFields = await tab.run(async (name) => {
       const { t } = await import('/src/lib/i18n.js');
@@ -2250,7 +2388,7 @@ async function gearTypeDialogFlows(expect) {
     {
       // Task 2026-11-22-324 and 397: a Recycleur is added with its last service and gets its service reminder; its O₂ cells are a piece of their own.
       await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/gear/new'); });
-      await sleep(1000);
+      await waitIn(tab, () => document.querySelectorAll('.page-current.bc-piece-edit .bc-piece-edit--tile').length > 0);
       if (label === 'Android tablet') {
         const grid = await tab.run(async () => {
           const { t } = await import('/src/lib/i18n.js');
@@ -2352,7 +2490,7 @@ async function gearTypeDialogFlows(expect) {
     {
       // Task 397: « Cellules O₂ »: brand, number, the two dates; the card reads the date of the earlier rule; the reminder is saved with them.
       await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/gear/new'); });
-      await sleep(1000);
+      await waitIn(tab, () => document.querySelectorAll('.page-current.bc-piece-edit .bc-piece-edit--tile').length > 0);
       await selectType('o2Cells');
       await tab.run(async (label) => {
         const { t } = await import('/src/lib/i18n.js');
@@ -2449,7 +2587,7 @@ async function gearTypeDialogFlows(expect) {
       // Task 334: the cylinder has a brand and no model; the scooter, the camera and the surface buoy only have the common fields.
       for (const [type, expected] of [['cylinder', { brand: true, model: false }], ['scooter', { brand: true, model: true, extra: 0 }], ['camera', { brand: true, model: true, extra: 0 }], ['floatBuoy', { brand: true, model: true, extra: 0 }]]) {
         await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/gear/new'); });
-        await sleep(1000);
+        await waitIn(tab, () => document.querySelectorAll('.page-current.bc-piece-edit .bc-piece-edit--tile').length > 0);
         await selectType(type);
         const labels = await tab.run(() => [...document.querySelectorAll('.page-current .bc-piece-edit--stage label')].map((element) => element.textContent.trim()));
         const texts = await tab.run(async () => { const { t } = await import('/src/lib/i18n.js'); return { brand: t('gear.pieceEdit.brand'), model: t('gear.pieceEdit.model'), name: t('gear.pieceEdit.name'), colour: 'Couleur', speed: 'Vitesse', battery: t('gear.field.battery'), housing: 'Profondeur du caisson' }; });
@@ -2464,7 +2602,7 @@ async function gearTypeDialogFlows(expect) {
       // The fields of every type are in tests/app/gear-fields.test.mjs; one without the usual fields shows the form's wiring.
       for (const type of ['compass']) {
         await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/gear/new'); });
-        await sleep(1000);
+        await waitIn(tab, () => document.querySelectorAll('.page-current.bc-piece-edit .bc-piece-edit--tile').length > 0);
         await selectType(type);
         const dialog = await tab.run(async (type) => {
           const { t } = await import('/src/lib/i18n.js');
@@ -2604,15 +2742,18 @@ async function newPieceBackFlows(expect) {
     const tab = await openPlusTab(width, height, mobile, false, desktop, { theme });
     await tab.run(async () => { await (await import('/src/lib/inventory.svelte.js')).loadInventory(); });
     await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/gear/new'); });
-    await sleep(1300);
+    await waitIn(tab, () => document.querySelectorAll('.bc-piece-edit--tile').length > 0);
+    await sleep(300);
     await tab.run(async () => {
       const { t } = await import('/src/lib/i18n.js');
       [...document.querySelectorAll('.bc-piece-edit--tile')].find((e) => e.textContent.trim() === t('gear.pieceNew.tile.mask'))?.click();
     });
-    await sleep(900);
+    await waitIn(tab, () => document.querySelector('.bc-piece-edit--stage')?.dataset.step === 'form');
+    await sleep(500);
     const step2 = await tab.run(() => document.querySelector('.bc-piece-edit--stage')?.dataset.step ?? '');
     await tab.run(() => window.dispatchEvent(new Event('bc:back')));
-    await sleep(900);
+    await waitIn(tab, () => document.querySelector('.bc-piece-edit--stage')?.dataset.step === 'choose', null, 3000);
+    await sleep(400);
     expect(`${label}: back from step 2 shows the types with none checked`, { step2: 'form', step: 'choose', checked: 0 }, await tab.run((step2) => ({
       step2,
       step: document.querySelector('.bc-piece-edit--stage')?.dataset.step ?? '',
@@ -2787,11 +2928,11 @@ async function profileInfoWidthsFlows(expect) {
       });
       expect('profile shows the blood group', { blood: true }, profile);
       await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/emergency'); });
-      await sleep(700);
+      await waitIn(tab, () => !!document.querySelector('.page-current.bc-emergency-page .bc-emergency--blood-value'));
       const shown = await tab.run(() => document.querySelector('.page-current .bc-emergency--blood-value')?.textContent);
       expect('emergency sheet shows the blood group', { blood: 'O+' }, { blood: shown });
       await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/emergency/content'); });
-      await sleep(700);
+      await waitIn(tab, () => document.querySelectorAll('.page-current.bc-emergency-content-page .bc-switch-field input').length > 0);
       const enabled = await tab.run(async () => {
         const { t } = await import('/src/lib/i18n.js');
         const row = [...document.querySelectorAll('.page-current .bc-switch-field')].find((item) => item.querySelector('.bc-switch-field--label')?.textContent === t('emergency.content.blood'));
@@ -2803,7 +2944,8 @@ async function profileInfoWidthsFlows(expect) {
       expect('emergency blood group switch is enabled', { enabled: true }, { enabled });
       await sleep(100);
       await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/emergency'); });
-      await sleep(700);
+      await waitIn(tab, () => !!document.querySelector('.page-current.bc-emergency-page'));
+      await sleep(300);
       const hidden = await tab.run(() => !document.querySelector('.page-current .bc-emergency--blood-value'));
       expect('emergency sheet respects the blood group switch', { hidden: true }, { hidden });
       await tab.run(async () => {
@@ -2859,13 +3001,13 @@ async function maintenanceEntryFlows(expect) {
     await sleep(900);
     expect(`${label}: equipment hides Maintenance without a reminder`, { visible: false }, { visible: await gearEntry() });
     await tab.run(async (id) => { (await import('/src/lib/navigation.svelte.js')).openOver(`/profile/gear/${id}`); }, id);
-    await sleep(900);
+    await waitIn(tab, () => !!document.querySelector('.page-current .bc-piece-page--maintenance'));
     expect(`${label}: the piece still offers its maintenance page`, { visible: true }, { visible: await tab.run(() => !!document.querySelector('.page-current .bc-piece-page--maintenance')) });
     await tab.run(() => {
       const view = document.querySelector('.views .tab-active.view, .views > .view.tab-active') || document.querySelector('.view-main');
       view.f7View.router.back();
     });
-    await sleep(900);
+    await waitIn(tab, () => !!document.querySelector('.page-current .bc-gear-page, .page-current .bc-gear-list') && !document.querySelector('.page-current.bc-piece-page'));
     const reminder = await tab.run(async (id) => {
       const { change } = await import('/src/lib/inventory.svelte.js');
       return (await change((inv) => inv.saveMaintenance({ gearId: id, task: 'service', intervalMonths: 12, intervalDives: null }))).id;
@@ -3142,13 +3284,29 @@ async function gearSelectionFlows(expect) {
     };
     const texts = await tab.run(async () => {
       const { t } = await import('/src/lib/i18n.js');
-      return { merge: t('gear.inventory.mergeMenu', { type: t('gear.inventory.typePlural.regulator').toLocaleLowerCase() }), retire: t('gear.retire.button'), remove: t('gear.piece.delete') };
+      return { merge: t('gear.inventory.mergeMenu', { type: t('gear.inventory.typePlural.regulator').toLocaleLowerCase() }), retire: t('gear.retire.button'), restore: t('gear.retire.restore'), remove: t('gear.piece.delete') };
     });
     const idle = await state();
     expect(`${label}: no box before a long press`, { boxes: 0, bar: false }, { boxes: idle.boxes, bar: idle.bar });
     await longPress(made.a);
     const first = await state();
     expect(`${label}: a long press checks the piece, shows the boxes and opens nothing`, { selecting: true, checked: 1, bar: true, opened: false }, { selecting: first.boxes > 0, checked: first.checked, bar: first.bar, opened: first.route.includes(made.a) });
+    // Right after the long press, then right after a touch outside closes it: ⋮ opens its menu every time. The closing
+    // backdrop fades out for 400 ms and used to take the touch meant for ⋮ (the menu then did not open).
+    const reopened = [];
+    for (let i = 0; i < 3; i++) {
+      await tapOn(menuButton);
+      await sleep(500);
+      reopened.push(await tab.run(() => !!document.querySelector('.bc-menu.modal-in')));
+      await tab.tapAt(width / 2, height - 60);
+      await sleep(100);
+    }
+    await tapOn(menuButton);
+    await sleep(500);
+    reopened.push(await tab.run(() => !!document.querySelector('.bc-menu.modal-in')));
+    await hardwareBack(tab);
+    await sleep(400);
+    expect(`${label}: ⋮ opens its menu after a long press and right after a menu closes`, [true, true, true, true], reopened);
     expect(`${label}: one piece offers Retirer and Supprimer, no merge`, [texts.retire, texts.remove], await menuItems());
     await toggle(made.b);
     await sleep(300);
@@ -3195,6 +3353,22 @@ async function gearSelectionFlows(expect) {
       boxes: [...document.querySelectorAll('[data-gear][aria-pressed]')].length,
     }), made);
     expect(`${label}: the piece is retired and the selection ends`, { retired: true, boxes: 0 }, retired);
+    // The retired mask shows with its box while selecting: checked with an active piece, the menu offers both; alone, « Remettre
+    // en service » puts it back.
+    await longPress(made.a);
+    await toggle(made.m);
+    await sleep(300);
+    expect(`${label}: an active and a retired piece offer Remettre en service, Retirer and Supprimer`, { checked: 2, items: [texts.restore, texts.retire, texts.remove].join(' | ') }, { checked: (await state()).checked, items: (await menuItems()).join(' | ') });
+    await toggle(made.a);
+    await sleep(300);
+    expect(`${label}: a retired piece alone offers Remettre en service and Supprimer`, [texts.restore, texts.remove], await menuItems());
+    await choose(texts.restore);
+    await sleep(800);
+    const restored = await tab.run(async (made) => ({
+      retired: (await import('/src/lib/inventory.svelte.js')).gear.pieces.find((g) => g.id === made.m)?.retired === true,
+      boxes: [...document.querySelectorAll('[data-gear][aria-pressed]')].length,
+    }), made);
+    expect(`${label}: the piece is back in service and the selection ends`, { retired: false, boxes: 0 }, restored);
     await longPress(made.a);
     await choose(texts.remove);
     expect(`${label}: Supprimer asks for a confirmation`, { dialog: true }, { dialog: await tab.run(() => !!document.querySelector('.bc-gear-selection--forever')) });
@@ -3450,7 +3624,9 @@ async function profileLayersFlows(expect) {
   for (const [label, width, height, mobile] of [['phone', 390, 844, true], ['tablet', 1280, 800, false]]) {
     const tab = await openTab(width, height, mobile);
     await tab.run(async () => {
-      const { mount, unmount, tick } = await import('/node_modules/.vite/deps/svelte.js');
+      // The page's own copy of svelte (its address carries the cache's version, and the cache may be outside app/: BC_E2E_CACHE).
+      const svelteUrl = performance.getEntriesByType('resource').map((e) => e.name).find((n) => /\/deps\/svelte\.js(\?|$)/.test(n)) ?? '/node_modules/.vite/deps/svelte.js';
+      const { mount, unmount, tick } = await import(svelteUrl);
       const Component = (await import('/src/components/DiveProfile.svelte')).default;
       const { t } = await import('/src/lib/i18n.js');
       const full = {
@@ -3489,6 +3665,12 @@ async function profileLayersFlows(expect) {
           button.click();
           await tick();
         },
+        /** The Plafond chip: shown, disabled, pressed; and how many other chips are disabled. */
+        ceilingChip(index) {
+          const buttons = [...instances[index].target.querySelectorAll('.bc-dive-profile--filter')];
+          const button = buttons.find((b) => b.querySelector('.chip-label')?.textContent === t('profile.ceiling'));
+          return { shown: !!button, disabled: !!button?.disabled, pressed: button?.getAttribute('aria-pressed') ?? null, otherDisabled: buttons.filter((b) => b !== button && b.disabled).length };
+        },
         /** The chips' widths, in their order: a chip keeps its size when a curve is chosen (no shift of the row). */
         widths(index) {
           return [...instances[index].target.querySelectorAll('.bc-dive-profile--chip')].map((c) => Math.round(c.getBoundingClientRect().width * 10) / 10).join(',');
@@ -3515,6 +3697,7 @@ async function profileLayersFlows(expect) {
       await window.__layerTest.add(window.__layerTest.sparse);
       await window.__layerTest.add();
     });
+        expect(`${label}: a dive without a ceiling still shows Plafond, greyed out and off`, { shown: true, disabled: true, pressed: 'false', otherDisabled: 0 }, await tab.run(() => window.__layerTest.ceilingChip(2)));
     expect(`${label}: unavailable curves return when the next dive has data`, { state: JSON.stringify({ temperature: true, gas: true, ppo2: true, ceiling: true, tissues: true }) }, { state: JSON.stringify(await tab.run(() => window.__layerTest.state(3))) });
     // The temperature is already on: turned off then on again, it is the last right-hand scale turned on.
     await tab.run(async () => {
@@ -3789,6 +3972,152 @@ async function accountSettingsFlows(expect) {
 }
 
 /**
+ * Christian's report of 9 December 2026 (Android tablet): Réglages › Unités, a unit changed, then Réglages' back arrow. The
+ * right column went empty and the app froze: the router's Back from the Account view, with Réglages as its list and Unités
+ * beside it, removed both pages and left the view with no current page. Back from Réglages now returns to where the diver
+ * was before opening it (lib/navigation.svelte.js, leaveSettings). Each case changes a unit and puts it back, then leaves
+ * Réglages with its arrow or the Back key, and checks the screen shown, the Account view and the trace.
+ */
+async function settingsLeaveFlows(expect) {
+  const events = (tab) => tab.run(async () => (await import('/src/lib/nav-trace.js')).traceEvents().filter((e) => e.type === 'broken' || e.type === 'repair').map((e) => `${e.type} ${e.detail}`).join(' | '));
+  const path = (u) => String(u ?? '').replace(/\?.*$/, '');
+  const shown = (tab) =>
+    tab.run(() => {
+      const view = document.querySelector('.views > .view.tab-active');
+      return { view: view?.id, route: String(view?.f7View?.router?.currentRoute?.url ?? '').replace(/\?.*$/, '') };
+    });
+  const account = (tab) =>
+    tab.run(() => {
+      const view = document.querySelector('#view-account');
+      const router = view.f7View.router;
+      const pages = [...view.querySelectorAll(':scope > .page')];
+      return { history: router.history.map((u) => u.replace(/\?.*$/, '')).join(' '), current: pages.filter((p) => p.classList.contains('page-current')).length, masters: pages.filter((p) => p.classList.contains('page-master')).length };
+    });
+  /** Taps the back arrow of a page of the view on screen: the Réglages list (`page-master`) or the page on top. */
+  const tapArrow = async (tab, which) => {
+    const box = await tab.run((which) => {
+      const view = document.querySelector('.views > .view.tab-active');
+      const page = which === 'master' ? view.querySelector(':scope > .page-master') : [...view.querySelectorAll(':scope > .page-current')].pop();
+      const a = [...(page?.querySelectorAll('.navbar .left a') ?? [])].find((e) => e.getClientRects().length && e.querySelector('.icon-back'));
+      const r = a?.getBoundingClientRect();
+      return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
+    }, which);
+    if (!box) throw new Error(`no back arrow on the ${which} page`);
+    await tab.tapAt(box.x, box.y);
+  };
+  /** Opens Unités, changes the unit system, then puts it back (the next flows read the usual units). */
+  const changeUnits = async (tab, label) => {
+    await tab.run(() => {
+      const view = document.querySelector('.views > .view.tab-active');
+      const a = [...view.querySelectorAll('a')].find((e) => e.getAttribute('href') === '/settings/units' && e.getClientRects().length);
+      if (a) a.click();
+      else view.f7View.router.navigate('/settings/units');
+      return 1;
+    });
+    await atRest(tab);
+    await waitIn(tab, () => !!document.querySelector('.views > .view.tab-active > .page-current [role="radio"][aria-checked="false"]'));
+    const changed = await tab.run(async () => {
+      const page = [...document.querySelectorAll('.views > .view.tab-active > .page-current')].pop();
+      const radios = [...page.querySelectorAll('[role="radiogroup"]')][0]?.querySelectorAll('[role="radio"]') ?? [];
+      const before = [...radios].find((r) => r.getAttribute('aria-checked') === 'true');
+      const other = [...radios].find((r) => r.getAttribute('aria-checked') === 'false');
+      if (!before || !other) return false;
+      other.click();
+      await new Promise((r) => setTimeout(r, 600));
+      const after = [...radios].find((r) => r.getAttribute('aria-checked') === 'true');
+      before.click();
+      await new Promise((r) => setTimeout(r, 600));
+      return after === other;
+    });
+    expect(`${label}: a unit changed in Unités`, { changed: true }, { changed });
+  };
+  const opened = (tab) => tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openSettings(); return 1; });
+  const dismiss = async (tab) => {
+    for (let i = 0; i < 3 && (await tab.run(() => !!document.querySelector('.modal-in'))); i++) await hardwareBack(tab), await sleep(500);
+  };
+
+  // --- Android tablet: Réglages is the list of the Account view, Unités beside it -----------------------------------
+  for (const [label, width, from, how] of [
+    ['Android tablet 1280x800, from a dive, arrow', 1280, 'dive', 'arrow'],
+    ['Samsung SM-P613 1340x800, from a dive, arrow', 1340, 'dive', 'arrow'],
+    ['Android tablet 1280x800, from Sites, arrow', 1280, 'sites', 'arrow'],
+    ['Android tablet 1280x800, from Sites, Back key', 1280, 'sites', 'key'],
+  ]) {
+    console.log(`Réglages › Unités, then Back: ${label}`);
+    const tab = await openTab(width, 800, false, false, false, { theme: 'md' });
+    await sleep(1500);
+    await dismiss(tab);
+    if (from === 'dive') {
+      await tapDive(tab);
+      await atRest(tab);
+    } else await tab.run((s) => document.querySelector(`.bc-nav-rail--item[href="#${s}"], [href="#${s}"]`)?.click(), from);
+    await sleep(900);
+    const before = await shown(tab);
+    await opened(tab);
+    await atRest(tab);
+    await sleep(600);
+    await changeUnits(tab, label);
+    await settled(tab, `${label}: Unités beside Réglages`, { split: true, route: '/settings/units', setup: true });
+    if (how === 'arrow') await tapArrow(tab, 'master');
+    else await hardwareBack(tab);
+    await sleep(1500);
+    await atRest(tab);
+    expect(`${label}: back where the diver was`, before, await shown(tab));
+    expect(`${label}: the app found nothing broken and repaired nothing`, { events: '' }, { events: await events(tab) });
+    await settled(tab, `${label}: the screen shown is sound`, { split: true, route: before.route });
+    if (how === 'arrow') expect(`${label}: Réglages is closed, the Account view on its first screen`, { history: '/account', current: 1 }, await account(tab));
+    // Réglages opens again, once: closed by the arrow, on its first subpage; left with the Back key, which keeps the Account
+    // view as it was (accountSettingsFlows), on Unités.
+    const subpage = how === 'arrow' ? '/settings/display' : '/settings/units';
+    await opened(tab);
+    await atRest(tab);
+    await sleep(900);
+    expect(`${label}: Réglages opens again`, { history: `/account /settings/ ${subpage}`, current: 1, masters: 1 }, await account(tab));
+    await settled(tab, `${label}: Réglages opened again is sound`, { split: true, route: subpage });
+    tab.ws.close();
+  }
+
+  // --- Phones: Réglages is a page over the section ------------------------------------------------------------------
+  for (const [label, theme] of [
+    ['Android phone 390x844', 'md'],
+    ['iPhone 390x844', 'ios'],
+  ]) {
+    console.log(`Réglages over a dive, Unités, then Back: ${label}`);
+    const tab = await openTab(390, 844, true, false, false, { theme });
+    await sleep(1500);
+    await dismiss(tab);
+    // A page that is not the section's first one: a dive.
+    await tapDive(tab);
+    await atRest(tab);
+    await sleep(600);
+    const before = await shown(tab);
+    expect(`${label}: a dive is shown`, { dive: true }, { dive: /^\/dives\//.test(before.route) });
+    await opened(tab);
+    await atRest(tab);
+    await changeUnits(tab, label);
+    await settled(tab, `${label}: Unités`, { route: '/settings/units', setup: true });
+    await tapArrow(tab, 'top');
+    await atRest(tab);
+    await settled(tab, `${label}: Unités' arrow leads to Réglages`, { route: '/settings/' });
+    if (theme === 'md') {
+      // iPhone: Réglages' overview has the ☰ button (it is in the side menu), no arrow.
+      await tapArrow(tab, 'top');
+      await atRest(tab);
+      await sleep(400);
+      expect(`${label}: Réglages' arrow leads back to the dive`, before, await shown(tab));
+      await settled(tab, `${label}: the dive is sound`, { route: before.route });
+    } else {
+      await hardwareBack(tab);
+      await atRest(tab);
+      await sleep(400);
+      expect(`${label}: Back leads back to the dive`, before, await shown(tab));
+    }
+    expect(`${label}: the app found nothing broken and repaired nothing`, { events: '' }, { events: await events(tab) });
+    tab.ws.close();
+  }
+}
+
+/**
  * The harness for another script (tests/visual/compare.mjs): the same development server, core host, sample logbook and
  * Chrome as the flows. `cleanup` stops them.
  */
@@ -3800,7 +4129,7 @@ const blocks = [];
 // Imported by another script (tests/visual/compare.mjs): the harness above is set up, no flow runs.
 if (isMain) {
   try {
-    const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--encrypted-only', '--external-links-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--profile-times-only', '--segmented-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--live-language-only', '--piece-mockups-only', '--choice-menu-only', '--new-site-only', '--site-edit-only', '--cylinder-type-delete-only', '--menu-reset-only', '--desktop-settings-only', '--settings-back-only', '--account-settings-only', '--one-name-only', '--rating-stars-only', '--tablet-panes-only', '--ipad-reading-only', '--dive-suit-only', '--weight-suggestion-only', '--equipment-columns-only', '--planner-ipad-only', '--ios-bar-only', '--tools-offer-only', '--computer-duplicates-only'];
+    const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--encrypted-only', '--external-links-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--profile-times-only', '--segmented-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--trips-wide-only', '--live-language-only', '--piece-mockups-only', '--choice-menu-only', '--new-site-only', '--site-edit-only', '--cylinder-type-delete-only', '--menu-reset-only', '--desktop-settings-only', '--settings-back-only', '--account-settings-only', '--settings-leave-only', '--one-name-only', '--rating-stars-only', '--tablet-panes-only', '--ipad-reading-only', '--dive-suit-only', '--weight-suggestion-only', '--equipment-columns-only', '--planner-ipad-only', '--ios-bar-only', '--tools-offer-only', '--computer-duplicates-only'];
     const fixed = !ONLY.some((flag) => args.has(flag));
     const [phoneOnly, tabletOnly, welcomeOnly] = ['--phone-only', '--tablet-only', '--welcome-only'].map((flag) => args.has(flag));
     /** One check: every key of `want` has that value in `got`. */
@@ -3817,7 +4146,7 @@ if (isMain) {
       const list = await (await fetch(`${wsBase}/json/list`)).json();
       for (const target of list) if (target.type === 'page' && target.id !== keepId) await fetch(`${wsBase}/json/close/${target.id}`).catch(() => {});
     };
-    const harness = { openEditPage, openTab, closeOtherTabs, sleep, settled, tapDive, tapText, tapBack, hardwareBack, readStack, expect, failureCount: () => failures.length };
+    const harness = { waitIn, atRest, openEditPage, openTab, closeOtherTabs, sleep, settled, tapDive, tapText, tapBack, hardwareBack, readStack, expect, failureCount: () => failures.length };
     const monkey = (/** @type {string} */ only) => () =>
       monkeyFlows({
         ...harness,
@@ -3846,6 +4175,7 @@ if (isMain) {
       ['account back', '--account-back-only', 25, !phoneOnly && !welcomeOnly, () => accountBackFlows(expect)],
       // Réglages from the account sheet over a dive, on a tablet (error report of 1 December 2026).
       ['account settings', '--account-settings-only', 30, !phoneOnly && !welcomeOnly, () => accountSettingsFlows(expect)],
+      ['settings leave', '--settings-leave-only', 40, !welcomeOnly, () => settingsLeaveFlows(expect)],
       ['profile insets', '--profile-insets-only', 19, !phoneOnly && !welcomeOnly, () => profileInsetsFlows(expect)],
       ['profile info', '--profile-info-widths-only', 20, true, () => profileInfoWidthsFlows(expect)],
       ['maintenance entry', '--maintenance-entry-only', 15, true, () => maintenanceEntryFlows(expect)],
@@ -3857,6 +4187,7 @@ if (isMain) {
       ['new piece back', '--new-piece-back-only', 15, true, () => newPieceBackFlows(expect)],
       // Every date field follows the date format of Settings, on a phone, a tablet and the desktop (tests/e2e/date-fields.mjs).
       ['date fields', '--date-fields-only', 60, !welcomeOnly, () => dateFieldsFlows({ ...harness, openPlusTab })],
+      ['trips, wide desktop', '--trips-wide-only', 60, !welcomeOnly, () => tripsWideFlows({ ...harness, openPlusTab })],
       // The language picked in Réglages or on another device applies at once, without a restart (tests/e2e/live-language.mjs).
       ['live language', '--live-language-only', 40, !welcomeOnly, () => liveLanguageFlows({ ...harness, openPlusTab, readStack })],
       // The equipment pieces against the per-type mock-ups: the maintenance history, the form's left edge, the segments, the cylinder (tests/e2e/piece-mockups.mjs).
@@ -3887,7 +4218,7 @@ if (isMain) {
       ['desktop equipment', '--equipment-only', 25, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopEquipmentFlows({ ...harness, shot })],
       // The import of a .benthic file, on every device (tests/e2e/benthic-import-flow.mjs).
       ['benthic import', '--benthic-import-only', 90, !phoneOnly && !tabletOnly && !welcomeOnly, async () => {
-        try { await benthicImportFlows({ ...harness, shot, work, core, seeded }); } finally {
+        try { await benthicImportFlows({ ...harness, shot, work, core, seeded, home }); } finally {
           // The « Remplacer » flows leave the harness core with the file's dives (no cylinders); the blocks that follow in this process
           // (cylinder types, ...) expect the sample logbook, which is loaded again into the same repository (the app reopens it at start).
           await core('importFile', { source: seeded, repo: `${path.join(home, 'carnet')}[main]` });
@@ -3958,7 +4289,13 @@ if (isMain) {
       ['gestures', '--gestures-only', 18, !tabletOnly && !welcomeOnly, () => gestureFlows(harness)],
       // The faults the random sequences found (tests/e2e/navigation-regressions.mjs).
       ['regressions', '--regressions-only', 25, !tabletOnly && !welcomeOnly, () => regressionFlows(harness)],
-    ['site edit region', '--site-edit-only', 40, !welcomeOnly, () => siteEditRegionFlows({ ...harness, shot })],
+    ['site edit region', '--site-edit-only', 40, !welcomeOnly, async () => {
+      try { await siteEditRegionFlows({ ...harness, shot }); } finally {
+        // Its « Supprimer » flows delete sites of the harness core (the first named one, Les Escoumins at times); the blocks that
+        // follow in this process (new site world map, ...) expect the sample logbook, loaded again as after the benthic import.
+        await core('importFile', { source: seeded, repo: `${path.join(home, 'carnet')}[main]` });
+      }
+    }],
     ['new site world map', '--new-site-only', 60, !phoneOnly && !tabletOnly && !welcomeOnly, () => newSiteWorldMapFlows({ ...harness, openPlusTab, shot })],
       // Seeded random sequences (tests/e2e/navigation-monkey.mjs), one block for each configuration.
       ...['phone-md', 'phone-ios', 'tablet-md'].map((config) => /** @type {[string, string, number, boolean, () => Promise<unknown>]} */ ([`monkey ${config}`, '--monkey-only', 40, !args.has('--no-monkey') && !tabletOnly && !phoneOnly && !welcomeOnly, monkey(config)])),
@@ -3976,9 +4313,47 @@ if (isMain) {
         shardOf.set(name, lightest + 1);
       }
     }
+    const wipeStorage = async (again = true) => {
+      const tab = await openTab(390, 844, true);
+      const wiped = await tab.run(async () => {
+        localStorage.clear();
+        sessionStorage.clear();
+        // The stores are emptied, the databases are not deleted: a deletion waits for every open page to let go of its database
+        // and holds back the next opening until then.
+        for (const db of (await indexedDB.databases?.()) ?? []) {
+          await new Promise((resolve) => {
+            const open = indexedDB.open(db.name);
+            open.onerror = open.onblocked = () => resolve(null);
+            open.onsuccess = () => {
+              const conn = open.result;
+              const names = [...conn.objectStoreNames];
+              if (!names.length) return (conn.close(), resolve(null));
+              const tx = conn.transaction(names, 'readwrite');
+              for (const name of names) tx.objectStore(name).clear();
+              tx.oncomplete = tx.onerror = tx.onabort = () => (conn.close(), resolve(null));
+            };
+          });
+        }
+        return 1;
+      }).catch((e) => {
+        // The wiping tab reloaded under it once (« Promise was collected », the parallel run of 6 December 2026, cause not found):
+        // said, and done again in a new tab, rather than the whole shard stopping there.
+        if (!again || !/reloaded during an awaited evaluation/.test(String(e))) throw e;
+        console.log('  (the storage wipe was cut by a reload of its tab: wiping again)');
+        return 0;
+      });
+      tab.ws.close();
+      await fetch(`${wsBase}/json/close/${tab.targetId}`).catch(() => {});
+      await sleep(300);
+      if (!wiped) await wipeStorage(false);
+    };
     for (const [name, flag, , inWholeRun, run] of all) {
       if (!(inWholeRun && fixed) && !(flag && args.has(flag))) continue;
       if (shardArg && shardOf.get(name) !== shardArg[0]) continue;
+      // The tabs of this browser share the page's storage (device settings, the pictures, the signed-in state): a block starts
+      // from an empty one, so what an earlier block left behind (a named logbook, imperial units, a Benthic+ account) is not read
+      // by the next as the app's own state.
+      await wipeStorage();
       const checksBefore = checks;
       const started = Date.now();
       // A block that throws (an element it needs is missing) fails with its own message; the next blocks still run.

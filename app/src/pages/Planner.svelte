@@ -428,7 +428,7 @@
 
   // --- Conditions and decompression ------------------------------------------
 
-  let water = $state('');
+  let water = $state(waterTypeOfSalinity(planner.salinity));
   $effect(() => {
     water = waterTypeOfSalinity(planner.salinity);
   });

@@ -11,6 +11,9 @@ import { gitProblem, gitProblemFromCode } from '../../app/src/lib/first-launch-g
 import {
   DOWNLOAD_BATCH,
   canResume,
+  readFraction,
+  READ_COUNT_SHARE,
+  READ_IMPORT_END,
   discardParts,
   downloadDivelogsResumable,
   failureKind,
@@ -115,7 +118,7 @@ test('WebDAV: the codes tell the address or the password; the texts are the mock
   assert.match(form, /welcomeSteps\.createLogbook/);
   assert.match(form, /welcomeSteps\.seeLogbooks/);
   const steps = read('components/FirstLaunchSteps.svelte');
-  assert.match(steps, /<FirstLaunchWebdav create oncoming=\{cloud\} onsubmit=\{windowTakes \? createWebdav : undefined\} .*\/>/);
+  assert.match(steps, /<FirstLaunchWebdav create oncoming=\{cloud\} \/>/);
   assert.match(steps, /<FirstLaunchWebdav create=\{false\} oncoming=\{cloud\} \/>/);
   assert.match(steps, /go\(key === 'webdav' \? 'webdav' : key === 'icloud' \? 'icloud' : 'service'\)/);
 });
@@ -157,6 +160,34 @@ test('divelogs.de: wrong credentials are told under the password, with the note 
   // The field shows the error and the help together.
   const field = read('components/ReleaseField.svelte');
   assert.match(field, /\{#if error\}[\s\S]*\{\/if\}\s*\{#if help\}/);
+});
+
+test('divelogs.de (task 2026-12-12-583): the labels sit inside the empty fields, and the reading step has its own bar', () => {
+  const all = Object.fromEntries(['fr', 'en', 'de', 'es'].map((l) => [l, JSON.parse(read(`i18n/${l}.json`)).welcomeSteps]));
+  assert.equal(all.fr.divelogsUser, 'Nom d’utilisateur divelogs.de');
+  assert.equal(all.fr.divelogsPassword, 'Mot de passe divelogs.de');
+  assert.deepEqual(all.fr.progressDives, { one: '{n} plongée', other: '{n} plongées' });
+  for (const l of ['en', 'de', 'es']) {
+    assert.match(all[l].divelogsUser, /divelogs\.de/, l);
+    assert.match(all[l].divelogsPassword, /divelogs\.de/, l);
+    assert.ok(all[l].progressDives.one && all[l].progressDives.other, l);
+  }
+  const divelogs = read('components/FirstLaunchDivelogs.svelte');
+  // Both fields carry their label inside while empty and not focused.
+  assert.equal(divelogs.match(/<ReleaseField (class="[^"]*" )?label=\{t\('welcomeSteps\.divelogs(User|Password)'\)\} inset /g)?.length, 2);
+  // 12 dp under the title before the first field, as the mock-ups draw it (14 + 12), except in the iPhone list.
+  assert.match(divelogs, /:global\(\.bc-release-field\.bc-first-launch-divelogs--user:not\(\.bc-release-field--ios\)\) \{\s+margin-top: 26px;/);
+  const field = read('components/ReleaseField.svelte');
+  // On an iPhone the label is the row's real placeholder (one line, gone once typing starts), kept for screen readers.
+  assert.match(field, /placeholder=\{inset \? \(iphone \? label : ' '\) : undefined\}/);
+  assert.match(field, /\{#if inset && iphone\}\s*<!--[^>]*-->\s*<label class="bc-sr-only" for=\{id\}>\{label\}<\/label>/);
+  assert.match(field, /\.bc-release-field--input:placeholder-shown:not\(:focus\) \+ \.bc-release-field--label \{\s+top: 0;/);
+  // Reading: the download shows the number of dives and no bar; the read step has its own determinate bar (the files
+  // read one after the other, 16 December 2026: it was indeterminate and did not move on a big account).
+  assert.match(divelogs, /\{#if d\.phase === 'read'\}[\s\S]*?t\('welcomeSteps\.progressDives', \{ n: d\.done \}\)/);
+  assert.match(divelogs, /\{#if d\.phase !== 'read'\}\s*<div class="bc-first-launch-divelogs--bar">\s*<LinearWavyProgress value=/);
+  assert.match(divelogs, /\{#if d\.phase === 'read' && !d\.interrupted\}[\s\S]*?<LinearWavyProgress value=\{d\.read\} label=\{t\('welcomeSteps\.progressRead'\)\}/);
+  assert.doesNotMatch(divelogs, /LinearWavyProgress indeterminate/);
 });
 
 // --- The download that resumes -----------------------------------------------------------------------------
@@ -206,6 +237,7 @@ test('« Reprendre » downloads only the dives still missing', async () => {
   assert.equal(read.dives, DOWNLOAD_BATCH + 2);
   assert.ok(seen.includes(`download:${DOWNLOAD_BATCH * 2}/${DOWNLOAD_BATCH * 3}`));
   assert.equal(seen.at(-1), `read:${DOWNLOAD_BATCH * 3}/${DOWNLOAD_BATCH * 3}`);
+  assert.ok(seen.includes(`download:${DOWNLOAD_BATCH}/${DOWNLOAD_BATCH * 3}`), 'the download step moves batch by batch');
   assert.deepEqual(log.discarded, []);
 });
 
@@ -236,13 +268,37 @@ test('an interruption needs dives already received; a loss before the first one 
   assert.equal(failureKind('INVALID_ARCHIVE', 184), 'form');
 });
 
-test('the plugin cannot resume yet: the capability is read, not assumed', () => {
+test('the download goes by batches of ids: the list from divelogsCheck, the batches through divelogsDownload', () => {
   assert.equal(canResume({}), false);
   assert.equal(canResume({ list() {}, downloadIds() {} }), true);
   const divelogs = read('components/FirstLaunchDivelogs.svelte');
-  assert.match(divelogs, /\(BenthicCore\)\)?\.divelogsList\) === 'function'/);
-  const api = readFileSync(new URL('../../plugins/benthic-core/core-api.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(api, /divelogsList/, 'when the plugin gains divelogsList, wire its by-ids download and update this test');
+  assert.match(divelogs, /list: async \(\/\*\* @type \{any\} \*\/ o\) => \(\{ ids: \(await BenthicCore\.divelogsCheck\(o\)\)\.ids \?\? \[\] \}\)/);
+  assert.match(divelogs, /downloadIds: \(\/\*\* @type \{any\} \*\/ o\) => BenthicCore\.divelogsDownload\(o\)/);
+  // Every platform passes the ids on to the core.
+  const plugin = (p) => readFileSync(new URL(`../../plugins/benthic-core/${p}`, import.meta.url), 'utf8');
+  assert.match(plugin('core-api.js'), /divelogsDownload\n \*   Import step 1[\s\S]*?`ids`/);
+  assert.match(plugin('desktop.js'), /'divelogsDownload', \{ user: [^}]*ids, outPath: target \}/);
+  assert.match(plugin('android/src/main/java/app/benthicdivelog/core/BenthicCorePlugin.kt'), /val ids = call\.paths\("ids"\)\.joinToString\(","\)/);
+  assert.match(plugin('ios/Plugin/BenthicCorePlugin.swift'), /BenthicNative\.divelogsDownload\(user: user, password: password, ids: ids, outPath: target\.path\)/);
+});
+
+test('the read step\'s bar: the count fills it, or its first part when the import into the open logbook follows', () => {
+  assert.equal(readFraction('count', 0.5, false), 0.5);
+  assert.equal(readFraction('count', 1, false), 1);
+  assert.equal(readFraction('count', 1, true), READ_COUNT_SHARE);
+  assert.equal(readFraction('import', 0, true), READ_COUNT_SHARE);
+  assert.equal(readFraction('import', 1, true), READ_IMPORT_END);
+  assert.ok(readFraction('import', 0.5, true) > READ_COUNT_SHARE && readFraction('import', 0.5, true) < READ_IMPORT_END);
+  assert.equal(readFraction('count', 2, false), 1);
+  assert.equal(readFraction('count', -1, false), 0);
+});
+
+test('the read step reports each file counted', async () => {
+  const ids = Array.from({ length: DOWNLOAD_BATCH * 4 }, (_, i) => `id${i}`);
+  const { calls } = fakeDivelogs({ ids });
+  const reads = [];
+  await downloadDivelogsResumable(calls, { user: 'u', password: 'p' }, newDownloadProgress(), (s) => s.phase === 'read' && reads.push(s.read), () => false);
+  assert.deepEqual(reads, [0, 0.25, 0.5, 0.75, 1]);
 });
 
 test('the interrupted screen: the mock-up’s texts, « Annuler » and « Reprendre »', () => {
@@ -255,7 +311,11 @@ test('the interrupted screen: the mock-up’s texts, « Annuler » and « Repren
   assert.match(divelogs, /welcomeSteps\.resume/);
   assert.match(divelogs, /\{#if d\.interrupted\}/);
   // On mount, an interrupted download is not started again by itself.
-  assert.match(divelogs, /step === 'importProgress' && !d\.interrupted/);
+  assert.match(divelogs, /shown === 'importProgress' && !d\.interrupted/);
+  // The step the instance was made for, not the reactive one: the leaving step of the slide gets the new `step` and must
+  // not end the download (16 December 2026: its clean-up deleted the batches the new step was downloading).
+  assert.match(divelogs, /const shown = step;/);
+  assert.doesNotMatch(divelogs.slice(divelogs.indexOf('onMount(')), /\bif \(step ===/);
 });
 
 test('portrait: from the second step the blue panel is a 540 dp hero, the first step keeps 640 dp', () => {
@@ -284,51 +344,100 @@ test('the new texts exist in French and English', () => {
 test('the logbook menu opens the first launch at its step, and its first screen can be left', () => {
   assert.deepEqual(menuEntry('open'), ['start', 'open']);
   assert.deepEqual(menuEntry('new'), ['start', 'new']);
+  assert.deepEqual(menuEntry('import'), ['start', 'import']);
+  assert.deepEqual(forward(menuEntry('import'), 'file'), ['start', 'import', 'importNew']);
   assert.ok(!hasBack('start'));
   assert.ok(hasBack('start', true));
   assert.ok(!hasBack('importProgress', true));
   assert.deepEqual(back(menuEntry('open')), ['start']);
   const steps = read('components/FirstLaunchSteps.svelte');
   assert.match(steps, /hasBack\(step, flow\.origin === 'menu'\)/);
-  assert.match(steps, /function leave\(\) \{[^}]*logbook\.welcome = false;\s*resetFlow\(\);/);
+  // The leaving itself is lib/open-offer.svelte.js's (shared with « S’abonner » of the account sheet, 10 December 2026).
+  assert.match(steps, /function leave\(\) \{[^}]*leaveFirstLaunch\(\);/);
+  const offerEntry = read('lib/open-offer.svelte.js');
+  assert.match(offerEntry, /export function leaveFirstLaunch\(\) \{[^}]*logbook\.welcome = false;\s*resetFlow\(\);/);
   // Opened from the account sheet, leaving shows the sheet again.
-  assert.match(steps, /resetFlow\(\);\s*if \(toAccount\) navigation\.accountOpen = true;/);
+  assert.match(offerEntry, /resetFlow\(\);\s*if \(toAccount\) navigation\.accountOpen = true;/);
   const state = read('lib/first-launch.svelte.js');
-  assert.match(state, /export function enterFromMenu\(first\) \{\s*resetFlow\(\);\s*flow\.origin = 'menu';/);
-  assert.match(state, /export function resetFlow\(\) \{\s*flow\.origin = '';/);
+  assert.match(state, /export function enterFromMenu\(first, \{ replace = false, file = null, intoOpen = false \} = \{\}\) \{\s*resetFlow\(\);\s*flow\.origin = 'menu';/);
+  assert.match(state, /export function resetFlow\(\) \{\s*flow\.origin = '';\s*flow\.replace = false;\s*flow\.intoOpen = false;\s*flow\.menuFile = null;/);
 });
 
-test('the empty logbook menu: rename says « coming », open and new enter the first launch, export is off', () => {
+test('« Nouveau carnet » and « Importer un carnet… » replace the open logbook at the end of the first launch (task 2026-12-07-535)', () => {
+  const steps = read('components/FirstLaunchSteps.svelte');
+  // « Créer le carnet » and « Importer le carnet » replace in place; a .benthic file too, without the account's data on Benthic+.
+  assert.match(steps, /if \(flow\.replace && !windowTakes\) return void replaceFromMenu\(\);/);
+  assert.match(steps, /async function replaceFromMenu\(\) \{[\s\S]*?const imports = importer\(\);\s*await replaceOpenLogbook\(imports\);\s*rememberName\(\);/);
+  // « Importer un carnet… » says when it is done (10 December 2026); « Nouveau carnet » has nothing to import.
+  assert.match(steps, /if \(imports\) showSnackbar\(t\(logbook\.dives\.length \? 'benthicImport\.done' : 'benthicImport\.doneNoDives'/);
+  assert.match(steps, /logbookOnly: replacing && logbook\.benthicPlus,/);
+  assert.match(steps, /if \(staged\) await replaceOpenLogbook\(\(\) => importData\('logbook\.ssrf', \{ path: staged\.path \}\)\);/);
+  // The file picked in the menu is read as on the import step.
+  assert.match(steps, /const file = flow\.menuFile;\s*if \(!file \|\| busy\) return;\s*untrack\(\(\) => \{\s*flow\.menuFile = null;\s*void bring\(\[file\]\);/);
+  const page = read('pages/Logbook.svelte');
+  assert.match(page, /async function importLogbook\(\) \{\s*if \(!\(await replaceAsked\(\)\)\) return;\s*logbookFileInput\?\.click\(\);/);
+  assert.match(page, /enterFromMenu\('import', \{ replace: true, file \}\);\s*logbook\.welcome = true;/);
+  assert.match(page, /accept=\{logbookAccept\(Capacitor\.getPlatform\(\)\)\}/);
+});
+
+test('the full logbook menu: the same block on tablets, iPhone and the Android phone, then Filtrer, Renuméroter, Ordinateurs (tasks 2026-12-07-535 and 2026-12-16-611)', () => {
+  const page = read('pages/Logbook.svelte');
+  const menu = page.slice(page.indexOf('<Popover class="bc-menu bc-logbook-menu"'), page.indexOf('{#if exporting}'));
+  const order = ["welcomeSteps.menuRename'", "welcomeSteps.menuNew'", "welcomeSteps.menuImport'", "welcomeSteps.menuExport'", 'logbook.menuFilter', "logbook.menuRenumber'", "settings.logbookComputers.title'"].map((k) => menu.indexOf(k));
+  assert.ok(order.every((i) => i > 0) && [...order].sort((a, b) => a - b).join() === order.join(), 'rename, new, import, export, then filter, renumber, computers');
+  assert.match(page, /const logbookBlock = \$derived\(!desktopApp\);/);
+  assert.match(page, /const androidPhoneMenu = \$derived\(!desktopApp && layout\.phone && !theme\.ios\);/);
+  // The Android phone: its label (android-carnet-menu, android-carnet-menu-gratuit) and the two-line items of the tablet's menu.
+  assert.match(menu, /\{:else if androidPhoneMenu && !selecting\}\s*<li class="bc-menu-label bc-logbook-menu--label">\{phoneMenuLabel\}<\/li>/);
+  assert.match(menu, /<List noChevron mediaList=\{tabletMenu \|\| androidPhoneMenu\}>/);
+  assert.doesNotMatch(page, /to-do #335|iphoneMenu/);
+  // « Remplace « Mon carnet » » under both, when the logbook has dives (twoLines).
+  assert.equal((menu.match(/supporting=\{replacesLine\} twoLines/g) ?? []).length, 2);
+  assert.match(page, /const replacesLine = \$derived\(replaceKind \? t\('welcomeSteps\.menuReplaces'/);
+  assert.equal(langs.fr.welcomeSteps.menuReplaces, 'Remplace « {name} »');
+  assert.equal(langs.en.welcomeSteps.menuReplaces, 'Replaces “{name}”');
+  assert.equal(langs.fr.logbook.place.phone, 'sur ce téléphone');
+  assert.equal(langs.fr.logbook.place.plus, 'Benthic+');
+});
+
+test('the empty logbook menu: rename, new and import enter the first launch, export is off (task 2026-12-07-535)', () => {
   const page = read('pages/Logbook.svelte');
   const menu = page.slice(page.indexOf('bc-logbook-empty-menu" backdrop'), page.indexOf('Overflow menu: Filter'));
-  const order = ['menuRename', 'menuOpenOther', 'menuNew', 'menuExport'];
+  const order = ['menuRename', 'menuNew', 'menuImport', 'menuExport'];
   const at = order.map((k) => menu.indexOf(`welcomeSteps.${k}'`));
   assert.ok(at.every((i) => i > 0) && [...at].sort((a, b) => a - b).join() === at.join(), 'the four items, in the mock-up’s order');
   assert.doesNotMatch(menu, /menuMove/, 'no « Changer d’endroit » (task 298)');
   assert.match(menu, /welcomeSteps\.menuExportNone'\)\} disabled/);
-  assert.match(menu, /onclick=\{\(\) => openFirstLaunch\('open'\)\}/);
-  assert.match(menu, /onclick=\{\(\) => openFirstLaunch\('new'\)\}/);
+  assert.match(menu, /welcomeSteps\.menuNew'\)\} onclick=\{newLogbook\}/);
+  assert.match(menu, /welcomeSteps\.menuImport'\)\} onclick=\{importLogbook\}/);
+  assert.doesNotMatch(page, /menuOpenOther|openFirstLaunch/, '« Ouvrir un autre carnet » is gone');
   assert.doesNotMatch(menu, /logbookSettings|menuSettings|Réglages du carnet/);
-  assert.match(page, /function openFirstLaunch\(first\) \{\s*enterFromMenu\(first\);\s*logbook\.welcome = true;/);
+  assert.match(page, /async function newLogbook\(\) \{\s*if \(!\(await replaceAsked\(\)\)\) return;\s*enterFromMenu\('new', \{ replace: true \}\);\s*logbook\.welcome = true;/);
   // Only the release tablet's empty logbook has it.
   assert.match(page, /\{#if releaseEmpty\}\s*<!-- The empty logbook of the release edition/);
   const fr = langs.fr.welcomeSteps;
   assert.equal(fr.menuRename, 'Renommer le carnet');
-  assert.equal(fr.menuOpenOther, 'Ouvrir un autre carnet');
+  assert.equal(fr.menuOpenOther, undefined);
   assert.equal(fr.menuNew, 'Nouveau carnet');
+  assert.equal(fr.menuImport, 'Importer un carnet…');
   assert.equal(fr.menuExport, 'Exporter le carnet');
   assert.equal(fr.menuExportNone, 'Aucune plongée à exporter');
-  for (const lang of ['fr', 'en']) for (const k of ['menuRename', 'menuOpenOther', 'menuNew', 'menuExport', 'menuExportNone']) assert.ok(langs[lang].welcomeSteps[k], `${lang}: ${k}`);
+  for (const lang of ['fr', 'en']) for (const k of ['menuRename', 'menuNew', 'menuImport', 'menuReplaces', 'menuExport', 'menuExportNone']) assert.ok(langs[lang].welcomeSteps[k], `${lang}: ${k}`);
 });
 
-test('the empty logbook profile is 724 dp wide in landscape and 624 dp in portrait, inside the pane', () => {
+test('the tablet empty logbook has no profile drawing (task 2026-12-07-546) and its column fills the pane in portrait', () => {
   const empty = read('components/ReleaseEmptyLogbook.svelte');
-  // --bc-rail-room: the rail's width beside the views, none on iPad, whose sidebar is folded (task 2026-12-01-470).
-  assert.match(empty, /width: min\(724px, calc\(100vw - var\(--bc-rail-room, 96px\) - var\(--f7-page-master-width, 340px\) - 96px\)\)/);
-  assert.match(empty, /width: min\(624px, calc\(100vw - var\(--bc-rail-room, 96px\) - 80px\)\)/);
+  assert.doesNotMatch(empty, /DecorativeProfile|bc-release-empty--profile/);
   assert.match(empty, /@media \(orientation: portrait\)/);
-  // Landscape on 1 280 dp: 1 280 - 96 - 360 = 824 dp of pane, 50 dp on each side of 724. Portrait on 800 dp: 704, 40 each side.
-  assert.ok((1280 - 96 - 360 - 724) / 2 >= 48 && (800 - 96 - 624) / 2 >= 40);
   // The list pane takes the whole width in portrait while the column is alone.
   assert.match(read('App.svelte'), /:has\(\.bc-release-empty\)\) \{\s*--f7-page-master-width: 100%;/);
+});
+
+test('the first launch\'s import lands on the logbook and says when it is done, whatever section is under it (10 December 2026)', () => {
+  const steps = read('components/FirstLaunchSteps.svelte');
+  assert.match(steps, /import \{ goToSection \} from '\.\.\/lib\/navigation\.svelte\.js';/);
+  // « Seulement sur cet appareil » / « Importer le carnet »: the logbook section, then « Carnet « … » importé: n plongées. ».
+  assert.match(steps, /const imports = importer\(\);\s*await createDeviceLogbook\([\s\S]*?imports,\s*\);\s*const name = sanitiseLogbookName\(flow\.name\);\s*resetFlow\(\);[\s\S]*?await goToSection\('logbook'\);\s*if \(imports\) showSnackbar\(t\(logbook\.dives\.length \? 'benthicImport\.done' : 'benthicImport\.doneNoDives', \{ name, n: logbook\.dives\.length \}\)\);/);
+  // A .benthic file creating the device's logbook lands there too.
+  assert.match(steps, /dropStaged\(source\);\s*if \(!replacing\) await goToSection\('logbook'\);/);
 });

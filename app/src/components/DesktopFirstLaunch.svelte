@@ -6,11 +6,11 @@
   // task 2026-11-15-173). The blue panel (700 dp, the window's full height) is on the left, as on a tablet in
   // landscape (pages/WelcomeStartRelease.svelte), and the steps are on the right (components/FirstLaunchSteps.svelte).
   // It covers the whole window; it steps aside while a page is open under it (the token help) or Réglages is shown,
-  // and keeps its state meanwhile. About is a popup and opens above it. The logbook the steps make is created by the main process, which reloads
-  // this window on it (lib/desktop-first-launch.js).
-  // After first use (a logbook was opened before: the recent list is not empty) the same window shows the recent
-  // logbooks above the choices and the profile without its opening animation (task 2026-11-16-241); the first launch
-  // keeps the screen of task 228. The right column waits for the list (read, with which files are still there) to choose.
+  // and keeps its state meanwhile. About is a popup and opens above it. The logbook the steps make is made by the main process, in place of
+  // the one of this computer once the diver confirmed, and the window reloads on it (lib/desktop-first-launch.js).
+  // After first use (the logbook was opened before; one logbook since 12 December 2026) the same window shows the logbook,
+  // to open again, above the choices and the profile without its opening animation (task 2026-11-16-241); the first launch
+  // keeps the screen of task 228. The right column waits for the list to choose.
   import { onMount } from 'svelte';
   import { f7, f7ready } from 'framework7-svelte';
   import ReleaseProfile from './ReleaseProfile.svelte';
@@ -20,25 +20,28 @@
   import { currentStep } from '../lib/first-launch.svelte.js';
   import FirstLaunchSteps from './FirstLaunchSteps.svelte';
   import { navigation } from '../lib/navigation.svelte.js';
-  import { logbooks, refreshRecent, checkRecent } from '../lib/desktop-logbooks.svelte.js';
-  import { startMode } from '../lib/desktop-recents.js';
+  import { logbooks, refreshRecent } from '../lib/desktop-logbooks.svelte.js';
   import { flow } from '../lib/first-launch.svelte.js';
   import { activationScreen } from '../lib/desktop-access.svelte.js';
   import { signInAsked } from '../lib/desktop-sample.js';
   import { noLogbook } from '../lib/desktop-logbooks.svelte.js';
   import { t } from '../lib/i18n.js';
+  import DesktopNoPlanAccount from './DesktopNoPlanAccount.svelte';
+  import DesktopTransition from './DesktopTransition.svelte';
 
   /** A page is open over the start screen: the token help of the git step (About is a popup, above this screen). */
   let pushed = $state(false);
   const visible = $derived(navigation.section !== 'account' && !pushed);
   /** The screen: the first launch, or the recent logbooks; null until the list is read. */
   const plusPanel = $derived(currentStep() === 'benthicPlusReady');
-  const mode = $derived(startMode(logbooks.recentLoaded ? logbooks.recent : null));
+  // Since 12 December 2026 the window without a logbook is « Carnet fermé » (components/DesktopLogbookClosed.svelte): this
+  // screen shows only the first launch and the activation.
+  const mode = 'first';
   // Task 2026-12-03-483: the activation. Nobody signed in, an account with no plan, or an account with a plan and no logbook yet:
   // the first step is components/DesktopActivation.svelte (« Pour commencer », « Aucun forfait actif », or the plan line). An
   // account with a plan and recent logbooks keeps the recent logbooks. The steps a sign-in started are never cut: only the
   // first step is set when the screen comes, and nothing is reset when it goes.
-  const accessMode = $derived(activationScreen(noLogbook, mode === 'recents'));
+  const accessMode = $derived(activationScreen(noLogbook, logbooks.recent.length > 0));
   /** The sample's « Se connecter » loaded the window again to sign in: the sign-in step opens once. */
   let signInPending = signInAsked;
   $effect(() => {
@@ -58,7 +61,7 @@
 
   onMount(() => {
     document.documentElement.classList.add('bc-no-logbook');
-    void refreshRecent().then(checkRecent);
+    void refreshRecent();
     const update = () => {
       const path = f7.views.get('#view-logbook')?.router?.currentRoute?.path ?? '/';
       pushed = path.startsWith('/welcome/');
@@ -92,12 +95,13 @@
     {:else}
       <h1 class="bc-desktop-first-launch--headline">{t('welcomeRelease.headline')}</h1>
       <p class="bc-desktop-first-launch--intro">{t('welcomeRelease.intro')}</p>
-      <div class="bc-desktop-first-launch--profile"><ReleaseProfile still={mode === 'recents' && !accessMode} chips={mode !== 'recents' || !!accessMode} /></div>
+      <div class="bc-desktop-first-launch--profile"><ReleaseProfile still={logbooks.transitionPending && !accessMode} chips={!logbooks.transitionPending || !!accessMode} /></div>
     {/if}
   </section>
 
   <div class="bc-desktop-first-launch--steps">
-    {#if mode || accessMode}<FirstLaunchSteps f7router={router} recents={mode === 'recents' && !accessMode} />{/if}
+    {#if logbooks.transitionPending && !accessMode}<DesktopTransition />{:else if mode || accessMode}<FirstLaunchSteps f7router={router} />{/if}
+    {#if accessMode === 'noPlan' && flow.stack.length <= 1}<DesktopNoPlanAccount />{/if}
   </div>
 </main>
 
@@ -109,7 +113,7 @@
       /* Above the rail (6000): the mock-ups show the first launch without it. */
       z-index: 6100;
       /* The band about the right to the desktop app sits above (components/DesktopAccessBanner.svelte). */
-      top: var(--bc-access-banner-h, 0px);
+      top: var(--bc-window-top);
       display: flex;
       background: var(--bc-background);
       color: var(--bc-text);
@@ -191,6 +195,7 @@
        column's CSS answer to the screen, not to the window: a desktop window is never a phone, but from 760 to
        767 dp wide it matches the phone query, so what those rules change is set again here. */
     .bc-desktop-first-launch--steps {
+      position: relative;
       flex: 1;
       min-width: 0;
       display: flex;
