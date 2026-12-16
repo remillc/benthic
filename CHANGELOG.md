@@ -8,6 +8,64 @@ in fewer words.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-16
+
+### Added
+
+- Trips: Profile, “Trips”: “New trip” makes a trip before its dives. With its dates, the dives of those days join it by
+  themselves, except those already in a trip.
+- File import: Importing a dive file (Subsurface, UDDF, FIT, CSV…): a screen shows how far the import has got, step by
+  step. Cancel adds no dive.
+- Download by USB cable: Android: dives also download by USB cable. The plugged-in computer shows under “Plugged in by
+  USB”. (phone and tablet)
+- Download by USB cable: Dives also download by USB cable. The plugged-in computer shows under “Plugged in by USB”.
+  (desktop)
+- Download by USB cable: A cable that does not tell the model: “Choose the model” offers the manufacturer, then the
+  model. Benthic remembers it for that cable.
+- Download by USB cable: Cable unplugged during the download: the dives received stay in the logbook, and “Try again”
+  resumes where it stopped.
+- Desktop: “Rename logbook…” is in the logbook’s ⋮ menu. A logbook in a file renames its file too. In a git repository,
+  the name is kept at the next “Save”. (desktop)
+
+### Changed
+
+- Trips: A trip’s page on Android: no more floating bar at the bottom. “Add dives” is the first choice of the ⋮ menu, at
+  the top right. (phone and tablet)
+- File import: Import from divelogs.de: the dive site keeps its own name alone (“Nohoch Nah Chich”), and the place
+  (“Mexico”) goes into its place details, country or region. Logbooks already imported do not change.
+- File import: Importing UDDF, MacDive, Diving Log, DiveLog, Suunto, JDiveLog, Shearwater and Cobalt files: the dive
+  site keeps its own name alone, and the country, region and city go into its place details. Logbooks already imported
+  do not change.
+- File import: Importing UDDF files: a large file (more than 1000 dives) is read in seconds instead of hours.
+- File import: Upload to divelogs.de: the place sent is the site’s country, or its region when it has none.
+- Other changes: Sign-in with Google or Apple: the failure message has a red error icon.
+- Other changes: Download dives: each computer’s “Download” button is blue. (phone and tablet)
+- Other changes: Dive profile: the Ceiling button is always there, greyed out when the dive has no ceiling.
+- Other changes: Sharing by QR code: the codes go by faster, so the dive transfers in less time. (phone and tablet)
+- Other changes: iPad: on the sign-in and Benthic+ screens, the blue panel is narrower and leaves more room on the
+  right. Its dive profile is a little less tall. (phone and tablet)
+- Other changes: Android phone: the logbook’s ⋮ menu starts with its name and where it is kept, then Rename, New
+  logbook, Import and Export, as on the tablet. (phone and tablet)
+- Desktop: Logbook: a dive’s actions (Plan, Share, Export, Delete) are in the ⋮ menu, with their names. (desktop)
+- Desktop: “New logbook”: the button shows that the logbook is being prepared, which can take a few seconds. (desktop)
+
+### Fixed
+
+- Trips: Trips: opening another logbook no longer deletes the region, country and other details of your account’s trips.
+  (Benthic+)
+- Other changes: Account button: when signed out, it shows the silhouette, no longer the initial of a former e-mail.
+- Other changes: Import from divelogs.de: the progress moves while the dives are downloaded and read.
+- Other changes: Tablet: the “Dive received” window of a QR code shows all its content, buttons included. (phone and
+  tablet)
+- Other changes: Tablet: on the sign-in and Benthic+ screens, the “Max. depth” label follows the dive profile of the
+  blue panel, whatever its width. (phone and tablet)
+- Other changes: “Clean up sites”: after a merge, the list of duplicates no longer brings back a site that was already
+  merged.
+- Desktop: At start, the white line on the blue header shows the exchange with the server again. (desktop)
+- Desktop: A second click on the account icon closes its menu. (desktop)
+- Desktop: When the window changes size, the logbook column follows it, even after moving the divider. (desktop)
+- Desktop: In a large window, the text of the dive profile keeps its size. (desktop)
+
 ## [0.12.0] - 2026-12-15
 
 ### Added
