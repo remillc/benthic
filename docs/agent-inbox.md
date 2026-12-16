@@ -11518,3 +11518,39 @@ Christian, 16 December 2026 (TODO #381).
 - [ ] The empty trip survives closing and reopening the logbook, and a sync.
 - [ ] No floating toolbar left on a trip; the ⋮ menu opens under its button.
 - [ ] Screenshots beside the mock-ups, on the five platforms.
+
+## [ ] 2026-12-16-611 Rename the logbook from its ⋮ menu (desktop) and the full ⋮ menu on the Android phone
+
+Christian, 16 December 2026 (TODOs #378 and #335, Android phone part).
+
+**1. Desktop (Windows and Linux), both offers.** Since the « Mon carnet ▾ » selector left the logbook's header (task 597), nothing renames the logbook on the desktop. « Renommer le carnet… » goes in the logbook's ⋮ menu (in the blue header, next to the search), **not** in the Fichier menu. Today Logbook.svelte hides « Renommer » there with `!desktopApp`: show it.
+
+- **The ⋮ menu** (`bureau-carnet-menu`), with no selection:
+  - a label with the name and where it is kept (« Mon carnet · dépôt git », « · fichier », « · serveur WebDAV », « · Benthic+ »);
+  - « Renommer le carnet… »;
+  - a separator, then Filtrer, Renuméroter les plongées, Ordinateurs du carnet (not for Benthic+, as today) and Exporter le carnet.
+  - Annuler / Rétablir stay first when they apply.
+- **The dialog « Renommer le carnet »:** field « Nom du carnet », buttons « Annuler » and « Renommer ». « Renommer » is disabled while the name is empty or unchanged. The text under the field depends on where the logbook is kept:
+  - **git repository** (`bureau-renommer-git`): « Le nom s'affiche dans l'en-tête et dans le titre de la fenêtre. Il est gardé dans le dépôt git avec le carnet, au prochain « Enregistrer ». »
+  - **file** (`bureau-renommer-fichier`): « Le fichier est renommé aussi, dans le même dossier : « <nom>.benthic ». » The file on disk is renamed, and the recent list follows it. If a file of that name already exists, say so under the field and keep « Renommer » disabled.
+  - **WebDAV server:** like git (the name is kept with the logbook) unless the server allows renaming the file; say what you did in your report.
+  - **Benthic+** (`bureau-renommer-btplus`): « Le nom s'affiche dans l'en-tête du carnet, sur tous vos appareils. » The new name syncs like any change. The window title stays « Benthic ».
+- After renaming, the header, the window title (Benthic Bureau) and the ⋮ menu's label show the new name. For a git or WebDAV logbook the title gets the unsaved dot.
+- **macOS:** the same entry in the logbook's ⋮ menu, no new item in the macOS menu bar.
+
+**2. Android phone, the logbook's ⋮ menu** (`android-carnet-menu` for Benthic+, `android-carnet-menu-gratuit` for the free version), in this order, as on the Android tablet:
+  1. the label (« Mon carnet · Benthic+ » / « Mon carnet · sur ce téléphone »);
+  2. « Renommer le carnet »;
+  3. a separator, then « Nouveau carnet » and « Importer un carnet… », each with « Remplace « Mon carnet » », now also in the free version;
+  4. a separator, then « Exporter le carnet » (« Les N plongées »; disabled with « Aucune plongée à exporter » when empty);
+  5. a separator, then Filtrer, Renuméroter les plongées, Ordinateurs du carnet.
+
+The code already lists most of these (task 535); align it with the mock-ups and remove the comment about to-do #335 for the phone. iPhone, tablets and iPad do not change in this task.
+
+**Mock-ups** (`docs/mockups`): `bureau-carnet-menu`, `bureau-renommer-git`, `bureau-renommer-fichier`, `bureau-renommer-btplus`, `android-carnet-menu`, `android-carnet-menu-gratuit`.
+
+**Check (tick each in your report):**
+- [ ] Desktop: rename a file logbook (the file is renamed, reopening from the recent list works), a git logbook (name kept after « Enregistrer » and reopening) and a Benthic+ logbook (the new name shows on a second device).
+- [ ] « Renommer le carnet… » is no longer anywhere in the Fichier menu.
+- [ ] Android phone: the ⋮ menu matches the mock-ups, free and Benthic+.
+- [ ] Screenshots beside the mock-ups.
