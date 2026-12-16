@@ -96,6 +96,13 @@ export const RELEASE_NOTES = {
       lines: [
         {
           label: 'fixed',
+          fr: 'Bouton du compte : déconnecté, il montre la silhouette, plus l’initiale d’un ancien courriel.',
+          en: 'Account button: when signed out, it shows the silhouette, no longer the initial of a former e-mail.',
+          de: 'Kontoschaltfläche: Abgemeldet zeigt sie die Silhouette, nicht mehr den Anfangsbuchstaben einer früheren E-Mail.',
+          es: 'Botón de la cuenta: sin sesión, muestra la silueta, ya no la inicial de un correo anterior.',
+        },
+        {
+          label: 'fixed',
           fr: 'Import depuis divelogs.de : la progression avance pendant le téléchargement et la lecture des plongées.',
           en: 'Import from divelogs.de: the progress moves while the dives are downloaded and read.',
           de: 'Import von divelogs.de: Der Fortschritt bewegt sich, während die Tauchgänge heruntergeladen und gelesen werden.',

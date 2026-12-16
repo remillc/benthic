@@ -85,6 +85,9 @@ test('the Compte button stays for a free diver: named « Compte, réglages et à
   assert.match(avatar, /nav\.accountLabelFree/);
   // The disc already draws the account icon (the silhouette) when there is no e-mail.
   assert.match(avatar, /\{#if initial\}\{initial\}\{:else\}<Icon name="account"/);
+  // Signed out, the silhouette even when the logbook still remembers an e-mail (Christian, 12 December 2026).
+  assert.match(avatar, /const initial = \$derived\(connected \? /);
+  assert.match(avatar, /const connected = \$derived\(benthicPlusAccount\.signedIn \|\| \(!isRelease && !!logbook\.email\)\)/);
 });
 
 // --- The free sheet's routes ---
