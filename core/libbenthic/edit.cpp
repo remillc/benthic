@@ -4625,14 +4625,18 @@ void set_uddf_chunking(size_t min_bytes, size_t target_bytes)
 
 // A file read file by file (a divelogs.de archive holds one file per dive) gives each dive its own copy of a site
 // that several dives share: the same name, GPS position, description and notes. They become one site, the first
-// read, as divelog::add_imported_dives() does against the logbook (dive_site_table::get_same). Taxonomy is not
-// compared, as there it is not.
+// read, as divelog::add_imported_dives() does against the logbook (dive_site_table::get_same), but the taxonomy is
+// compared too: Benthic's imports give the sites one (a place of the same name in two countries is two sites).
 static void join_same_sites(struct divelog &log)
 {
-	std::map<std::tuple<std::string, int, int, std::string, std::string>, dive_site *> first;
+	std::map<std::tuple<std::string, int, int, std::string, std::string, std::string>, dive_site *> first;
 	std::vector<dive_site *> duplicates;
 	for (const auto &ds : log.sites) {
-		auto key = std::make_tuple(ds->name, (int)ds->location.lat.udeg, (int)ds->location.lon.udeg, ds->description, ds->notes);
+		// The taxonomy is part of the key: two places of the same name in two countries are two sites.
+		std::string taxonomy;
+		for (int cat = TC_OCEAN; cat < TC_NR_CATEGORIES; cat++)
+			taxonomy += taxonomy_get_value(ds->taxonomy, (taxonomy_category)cat) + '\n';
+		auto key = std::make_tuple(ds->name, (int)ds->location.lat.udeg, (int)ds->location.lon.udeg, ds->description, ds->notes, taxonomy);
 		auto it = first.find(key);
 		if (it == first.end()) {
 			first.emplace(key, ds.get());
@@ -4651,11 +4655,41 @@ static void join_same_sites(struct divelog &log)
 		log.sites.pull(ds);
 }
 
+// The stylesheets of the import formats (xslt/, uddf.xslt, MacDive.xslt, ...) number the dive sites of a file 1, 2, 3...
+// (or by the dive's DIVELOGSID), and the parser takes two sites of the same uuid for one site. When several files are
+// read into one log, the sites of the second would be joined to those of the first. So once a file is read, its sites
+// (those with a uuid under 0x1000000, which no hash of a name gives but rarely) get a number of their own, above every
+// one in use.
+static void renumber_small_site_uuids(struct divelog &log)
+{
+	const uint32_t small = 0x1000000, first = 0x40000000;
+	bool any = false;
+	for (const auto &ds : log.sites)
+		if (ds->uuid < small) {
+			any = true;
+			break;
+		}
+	if (!any)
+		return;
+	std::vector<std::unique_ptr<dive_site>> all;
+	static_cast<std::vector<std::unique_ptr<dive_site>> &>(log.sites).swap(all);
+	uint32_t next = first;
+	for (const auto &ds : all)
+		if (ds->uuid >= small && ds->uuid >= next && ds->uuid < 0xFFFFFF00u)
+			next = ds->uuid + 1;
+	for (auto &ds : all)
+		if (ds->uuid < small)
+			ds->uuid = next++;
+	for (auto &ds : all)
+		log.sites.register_site(std::move(ds));
+}
+
 bool read_import_file(const std::string &path, struct divelog &log)
 {
 	int ret = 0;
 	if (!read_uddf_in_pieces(path, log, ret))
 		ret = parse_file(path.c_str(), &log);
+	renumber_small_site_uuids(log);
 	join_same_sites(log);
 	return ret != 0 && log.dives.empty();
 }

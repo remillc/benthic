@@ -26,12 +26,9 @@ gaspressures
 git-access
 globals
 import-asd
-import-cobalt
 import-csv
-import-divinglog
 import-logtrak
 import-seac
-import-shearwater
 import-suunto
 import-suunto-json
 libdivecomputer

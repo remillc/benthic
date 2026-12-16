@@ -79,3 +79,24 @@ Not covered: Subsurface's own CSV exports (`test-export-sensors-*.csv`, `exportp
 ## Not a dive log
 
 `gps-import.gpx`, a GPS track, imports as one dive without a profile. It is not counted as a format.
+
+## Dive sites of the imports: Benthic's own copies (16 December 2026)
+
+Subsurface's importers join the place and the site into one dive site name (« Mexico / Nohoch Nah Chich », « Egypt - Hurghada - Blue Hole »). Benthic names the site after the most specific field (site, name, place, spot) and puts the broader fields in the site's taxonomy (country, category 2; region, category 3; city, category 5; one free-text place: the country when it is a known country, else category 3), origin « manual ». When the specific field is empty, the broader one is the name. The country list is one list: `core/compat/xslt/benthic-geo.xsl`, and `core/compat/benthic_countries.h` is generated from it (`node tools/dev/gen-countries.cjs`, `--check` to verify; `tests/app/country-list.test.mjs`).
+
+Subsurface is not modified. Each copy says what differs in its header comment, and **a change of the Subsurface pin must re-port every one of them** (compare it with the pinned file, carry the changes over, rerun `build/poc/import-formats` and the round trip):
+
+| Format | Benthic's copy |
+|---|---|
+| divelogs.de | `core/compat/xslt/divelogs.xslt` |
+| UDDF | `core/compat/xslt/uddf.xslt` |
+| MacDive | `core/compat/xslt/MacDive.xslt` |
+| Diving Log (XML) | `core/compat/xslt/DivingLog.xslt` |
+| DiveLog | `core/compat/xslt/DiveLog.xslt` |
+| Suunto Dive Manager (SDM) | `core/compat/xslt/SuuntoSDM.xslt` |
+| JDiveLog | `core/compat/xslt/jdivelog2subsurface.xslt` |
+| Shearwater (Desktop and Cloud databases) | `core/compat/import-shearwater_compat.cpp` |
+| Cobalt | `core/compat/import-cobalt_compat.cpp` |
+| Diving Log (database) | `core/compat/import-divinglog_compat.cpp` |
+
+The stylesheets are loaded before Subsurface's of the same name and shipped over them; `benthic-geo.xsl` is shipped with them (an `xsl:include` found next to the stylesheet). The three C++ copies replace `import-shearwater`, `import-cobalt` and `import-divinglog` in `core/compat/core-files.txt`, and are listed in `poc/build.sh` and the four CMake files. `read_import_file()` gives the sites of a file their own numbers (the stylesheets number them 1, 2, 3…) and joins the sites that are the same.
