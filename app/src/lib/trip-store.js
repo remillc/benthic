@@ -91,11 +91,12 @@ export function createTripStore(store, box, { now = () => new Date(), newId = ma
      * Brings the files in line with the trips of the logbook (lib/trips.js, `planReconcile`): the lists follow their trips, a
      * merge combines its files (the photos too), a file without a trip goes with its documents. Never while read only.
      * @param {LogTrip[]} trips every trip of the logbook, read when every dive has its Benthic id
+     * @param {ReadonlySet<string>} [diveIds] the Benthic ids of every dive of the logbook (`planReconcile`: which files may go)
      * @returns {Promise<number>} the files written or removed
      */
-    async reconcile(trips) {
+    async reconcile(trips, diveIds) {
       if ((await store.read('meta/state.json'))?.readOnlyFrom) return 0;
-      const plan = planReconcile(await list(), trips);
+      const plan = planReconcile(await list(), trips, diveIds);
       /** @type {[string, unknown][]} */
       const writes = [...plan.writes];
       const removes = [...plan.removes, ...plan.removedDocuments.map((d) => `documents/${d.hash}.json`)];

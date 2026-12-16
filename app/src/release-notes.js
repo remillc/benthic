@@ -39,6 +39,19 @@ export const PLUS_FIRST = new Map([
 export const RELEASE_NOTES = {
   next: [
     {
+      title: { fr: 'Voyages', en: 'Trips', de: 'Reisen', es: 'Viajes' },
+      lines: [
+        {
+          label: 'fixed',
+          only: 'plus',
+          fr: 'Voyages : ouvrir un autre carnet ne supprime plus la région, le pays et les autres informations des voyages de votre compte.',
+          en: 'Trips: opening another logbook no longer deletes the region, country and other details of your account’s trips.',
+          de: 'Reisen: Das Öffnen eines anderen Logbuchs löscht Region, Land und die anderen Angaben der Reisen Ihres Kontos nicht mehr.',
+          es: 'Viajes: abrir otro cuaderno ya no borra la región, el país ni los demás datos de los viajes de su cuenta.',
+        },
+      ],
+    },
+    {
       title: { fr: 'Import de fichiers', en: 'File import', de: 'Dateiimport', es: 'Importar archivos' },
       lines: [
         {

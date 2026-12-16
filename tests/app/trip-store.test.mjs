@@ -113,7 +113,7 @@ test('reconcile: a merge combines the files, the photos and the documents; a tri
   assert.equal(await store.read(mediaPathOf(`trip:${newer.id}`)), null);
   assert.equal(await trips.reconcile(merged), 0, 'a second pass finds nothing to do');
   // Ungrouped: no trip any more, the file and its documents go.
-  await trips.reconcile(tripsOf([dive(10, 'a', '2026-03-10T09:00:00', 0), dive(11, 'b', '2026-03-14T09:00:00', 0)]));
+  await trips.reconcile(tripsOf([dive(10, 'a', '2026-03-10T09:00:00', 0), dive(11, 'b', '2026-03-14T09:00:00', 0)]), new Set(['a', 'b']));
   assert.deepEqual(await trips.list(), []);
   assert.deepEqual(await store.list('documents/'), []);
 });

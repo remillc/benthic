@@ -250,11 +250,15 @@ export function combineTrips(keeper, others) {
 /**
  * The changes that bring the files in line with the trips of the logbook: written files, removed paths, and the photo files to
  * fold into another (`mediaMoves`: the photos of a merged trip go to the keeper's file). Nothing when everything already fits.
+ * A file in no trip goes only when one of its dives is still in the logbook (its trip was undone): a file none of whose dives is
+ * in the logbook on screen stays as it is, since that logbook may not be the one the files go with (on 15 December 2026 another
+ * logbook opened over the account's data removed all of its trips' files).
  * @param {TripFile[]} files
  * @param {LogTrip[]} trips
+ * @param {ReadonlySet<string>} [diveIds] the Benthic ids of every dive of the logbook; without it, no file is removed
  * @returns {{ writes: [string, TripFile][], removes: string[], mediaMoves: { from: string, to: string }[], removedDocuments: TripDocument[] }}
  */
-export function planReconcile(files, trips) {
+export function planReconcile(files, trips, diveIds = new Set()) {
   const { merges, follows, orphans } = assignFiles(files, trips);
   /** @type {Map<string, TripFile>} */
   const next = new Map();
@@ -273,6 +277,7 @@ export function planReconcile(files, trips) {
   /** @type {TripDocument[]} */
   const removedDocuments = [];
   for (const o of orphans) {
+    if (!(o.dives ?? []).some((id) => diveIds.has(id))) continue;
     gone.add(o.id);
     removedDocuments.push(...(o.documents ?? []));
   }
