@@ -640,7 +640,7 @@
     "wait": 3500
    },
    {
-    "click": ".bc-floating-toolbar--button[aria-haspopup]"
+    "click": ".bc-trip--buttons .popover-open"
    },
    {
     "wait": 600

@@ -11486,7 +11486,7 @@ Christian, 16 December 2026. Importing a file (Subsurface .ssrf, UDDF, FIT, CSV,
 
 Done in « Show the progress of a dive file import, the .benthic import's screen ». Three steps, not four: « Lecture du fichier » (the copy into the app, its bytes; done: « Format Subsurface reconnu, 312 plongées », the count when the first launch counted it), « Plongées et sites » (« Plongées » for FIT, Suunto and other computer formats: the core reads dives, sites, cylinders and weights in one call, which reports only the pieces of a big UDDF file, so « Sites » and « Équipement et bouteilles » cannot be separate steps; indeterminate wave otherwise) and « Enregistrement du carnet » (cannot be cancelled). « Annuler » during the core's import undoes its step before anything is saved. Android, Windows and Linux: the first launch's step (FirstLaunchBenthic) and, from the logbook, the overlay of the .benthic replace; iPhone and iPad: the « Importation » sheet (BenthicOpenDialog). Checked with a 348-dive .ssrf (cancel during the copy and during the import: 40 dives stay; full import: 348) through the desktop host; tests/visual/file-import-609.json.
 
-## [ ] 2026-12-16-610 Trips: create a trip before it has a dive; Voyages in the Profil home; no floating toolbar on a trip
+## [x] 2026-12-16-610 Trips: create a trip before it has a dive; Voyages in the Profil home; no floating toolbar on a trip
 
 Christian, 16 December 2026 (TODO #381).
 
@@ -11513,11 +11513,13 @@ Christian, 16 December 2026 (TODO #381).
 - desktop: `bureau-profil-{accueil,voyages,voyage-nouveau,voyage-vide}`. macOS: same as the desktop, in the macOS window.
 
 **Check (tick each in your report):**
-- [ ] A trip created with dates picks up the dives in its range, but not one already in another trip.
-- [ ] A trip created without dates stays empty until dates are given or dives are added by hand.
+- [x] A trip created with dates picks up the dives in its range, but not one already in another trip.
+- [x] A trip created without dates stays empty until dates are given or dives are added by hand.
 - [ ] The empty trip survives closing and reopening the logbook, and a sync.
-- [ ] No floating toolbar left on a trip; the ⋮ menu opens under its button.
-- [ ] Screenshots beside the mock-ups, on the five platforms.
+- [x] No floating toolbar left on a trip; the ⋮ menu opens under its button.
+- [x] Screenshots beside the mock-ups, on the five platforms.
+
+Done in « Trips: create a trip before it has a dive, Voyages in the Profil home, no floating toolbar (task 610) ». « Nouveau voyage » (/trips/new, pages/TripEdit.svelte): an extended FAB on the Android phone, the Android tablet and the desktop, a « + » on iPhone and iPad; « Créer » stays off while Lieu is empty. Storage: Subsurface writes a trip only through its dives (save-git.cpp, save-xml.cpp), so a trip with no dive yet is a Benthic file only, trips/<id>.json with `dives: []` and a `location` field; `assignFiles` never matches it to a trip, so the clean-up pass never deletes it. When dives join it, the logbook's trip is created with the file's place (lib/trip-joins.svelte.js) and the file lists them. Dates: `planJoins` (lib/trips.js) gives the dives in no trip whose day is within the dates to the trip; this runs when a trip is created or its dates change, and for dives never seen before (download, import, entry, sync); a dive already in a trip, or taken out of one, is not moved. Checked in the app on the sample logbook: a dated trip took the 2023-05-14 dive, a dive in a trip stayed, an undated trip stayed empty. The empty sheet and the list card follow profil-voyage-vide; the trip sheet has no floating toolbar, « Ajouter des plongées » is the first item of ⋮. tests/visual/trips-610.json. Survival across close and sync rests on the file storage and tests/app (not tried live). TripAlpha (alpha) keeps its toolbar.
 
 ## [ ] 2026-12-16-611 Rename the logbook from its ⋮ menu (desktop) and the full ⋮ menu on the Android phone
 
