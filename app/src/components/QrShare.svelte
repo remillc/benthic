@@ -1,7 +1,7 @@
 <script>
   // @ts-check
   // "Partager par code QR" (inbox task 2026-11-13-102): the dive or plan summary, a large QR code on a white card,
-  // "Code 3 sur 8", the help and "Terminé". The codes of one transfer (lib/qr-transfer.js) rotate ten times a second
+  // "Code 3 sur 8", the help and "Terminé". The codes of one transfer (lib/qr-transfer.js) rotate six times a second
   // (RATE): the scanners read every camera frame they can (CameraX keeps only the latest frame for ML Kit; iOS reads
   // the metadata of every frame), each code stays on screen for several of them, and a missed code is read on the next
   // pass of the loop. A plan that fits one code stays still, with no dots and no counter. The screen stays on and at
@@ -24,10 +24,10 @@
   import { transferOf } from '../lib/qr-send.js';
 
   /**
-   * Codes per second (16 December 2026: 10, was 6, then 4; Christian found the transfer too slow). Each code stays 100 ms,
-   * three camera frames of 30 fps; a frame caught during the change is lost, the next one reads.
+   * Codes per second (8 December 2026: 6, was 4). Each code stays 167 ms, several camera frames of 30 fps; a frame
+   * caught during the change is lost, the next one reads.
    */
-  const RATE = 10;
+  const RATE = 6;
   /** Past this many codes the dots would be too small to read: the counter alone stays. */
   const MAX_DOTS = 16;
 
