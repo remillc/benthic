@@ -11341,7 +11341,9 @@ Christian decided this on 14 December 2026. Work in `main`, in `site/` and `app/
 **Report (14 December 2026, merged into `main`; site not published yet).** The notes are in `app/src/release-notes.js`: an entry for 0.11.0 and `next`, the version being prepared, which nothing shows. `lib/release-notes.js` filters and sorts for the app, the site and TestFlight's « What to Test »; `tests/app/release-notes.test.mjs` compares the app's list with the built pages for each platform and language. New addresses: `/whats-new`, `/fr/quoi-de-neuf`, `/de/neuheiten`, `/es/novedades`, then `/benthic`, `/benthic-plus`, `/benthic-bureau`. Screenshots beside the mock-ups: `F:/projets/benthic-claude/visual-600` (the app: `tests/visual/about-notes-600.json`).
 Differences from the mock-ups: the pages have the site's shared width (Christian, 14 December 2026); « Synchro impossible… » and « Un changement fait sur un autre appareil… » are Benthic+ lines, so the Benthic Bureau page does not show them; on a phone, the language menu stays on the right, as on the other pages. No mock-up draws the app's « Nouveautés ».
 
-## [ ] 2026-12-14-601 Desktop, Windows and Linux: the menus go in the title bar (correction to tasks 597 and 599)
+## [x] 2026-12-14-601 Desktop, Windows and Linux: the menus go in the title bar (correction to tasks 597 and 599)
+
+Done in Close inbox task 601: closed by Christian on 16 December 2026, without the GNOME and KDE trial (tried under WSLg only, X11 and Wayland).
 
 Christian decided this on 14 December 2026. **Correction to task 597** (and to the mock-ups listed in 596, 598 and 599): there is no separate menu bar under the window title bar any more. Do this instead of 597's point 1 layout; the menus' contents do not change.
 
