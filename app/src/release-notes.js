@@ -61,14 +61,6 @@ export const RELEASE_NOTES = {
       title: OTHER,
       lines: [
         {
-          label: 'improved',
-          only: 'mobile',
-          fr: 'Partage par code QR : les codes défilent plus vite, la plongée passe en moins de temps.',
-          en: 'Sharing by QR code: the codes go by faster, so the dive transfers in less time.',
-          de: 'Teilen per QR-Code: Die Codes wechseln schneller, der Tauchgang wird in kürzerer Zeit übertragen.',
-          es: 'Compartir por código QR: los códigos pasan más rápido y la inmersión se transfiere en menos tiempo.',
-        },
-        {
           label: 'fixed',
           fr: '« Nettoyer les sites » : après une fusion, la liste des doublons ne remet plus un site déjà fusionné.',
           en: '“Clean up sites”: after a merge, the list of duplicates no longer brings back a site that was already merged.',
