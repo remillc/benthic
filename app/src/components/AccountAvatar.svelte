@@ -21,7 +21,10 @@
   const email = $derived(accountEmail(benthicPlusAccount, logbook));
   // The diver's one name (lib/diver-name.svelte.js), else the e-mail: its initial in the circle, as in the account sheet.
   const who = $derived((benthicPlusAccount.signedIn ? diverName() : '') || email);
-  const initial = $derived(who.trim().charAt(0).toLocaleUpperCase());
+  // Signed out, the silhouette (Christian, 12 December 2026): an e-mail the logbook still remembers is no connection. A
+  // connection is a Benthic+ session, or, in the alpha, a logbook tied to an account of its own (cloud, git).
+  const connected = $derived(benthicPlusAccount.signedIn || (!isRelease && !!logbook.email));
+  const initial = $derived(connected ? who.trim().charAt(0).toLocaleUpperCase() : '');
   /** '' when nothing waits; else the badge's role. */
   const badge = $derived(
     logbook.syncFailure || (logbook.conflict && logbook.conflictLater) ? 'alarm' : logbook.pending > 0 ? 'waiting' : '',
