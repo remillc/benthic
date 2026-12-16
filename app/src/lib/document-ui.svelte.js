@@ -118,7 +118,7 @@ export async function refresh() {
       if (known.count >= 0 && storeWrites.at) deviceStore.setItem(EDITED_KEY, String(storeWrites.at));
       known = { count, print: await desktopDocument().print() };
     }
-    modified = d.divesModified || known.print !== d.data;
+    modified = d.divesModified || !!d.renamed || known.print !== d.data;
   }
   Object.assign(doc, {
     on: true,
@@ -335,6 +335,27 @@ async function alone(flow) {
     busy = false;
   }
 }
+
+/**
+ * « Renommer le carnet » of a document (task 2026-12-16-611): the main process renames its file, here or on the WebDAV server, or
+ * keeps the name for the git repository's next save (the « • » until then); the app's name follows. A refusal is thrown, with its
+ * code (EXISTS, CONFLICT…), for the dialog to say.
+ * @param {string} name
+ */
+export async function renameDocument(name) {
+  if (busy || doc.dialog || doc.progress) throw new Error('BUSY');
+  busy = true;
+  try {
+    await desktopDocument().rename({ name });
+    await renamed(name);
+    await refresh();
+  } finally {
+    busy = false;
+  }
+}
+
+/** Whether the document's file can take that name: `taken`, a file of the name is in its folder. @param {string} name @returns {Promise<{ taken: boolean, fileName: string }>} */
+export const documentRenameCheck = (name) => desktopDocument().rename({ name, check: true });
 
 export const saveDocument = () => alone(() => saveFlow());
 export const saveDocumentAs = () => alone(() => saveFlow({ as: true }));

@@ -537,7 +537,16 @@
     "emptyLocal": "Auf diesem Telefon · keine Tauchgänge",
     "emptyLocalTablet": "Auf diesem Tablet · keine Tauchgänge",
     "emptyLocalDesktop": "Auf diesem Computer · keine Tauchgänge",
-    "emptyServer": "Mit dem Benthic-Server verbunden, keine Tauchgänge"
+    "emptyServer": "Mit dem Benthic-Server verbunden, keine Tauchgänge",
+    "place": {
+      "label": "{name} · {place}",
+      "git": "Git-Repository",
+      "file": "Datei",
+      "webdav": "WebDAV-Server",
+      "plus": "Benthic+",
+      "computer": "auf diesem Computer",
+      "phone": "auf diesem Telefon"
+    }
   },
   "sync": {
     "failure": {
@@ -4773,7 +4782,14 @@
       "title": "Logbuch umbenennen",
       "name": "Logbuchname",
       "save": "Umbenennen",
-      "failed": "Das Logbuch konnte nicht umbenannt werden."
+      "failed": "Das Logbuch konnte nicht umbenannt werden.",
+      "menu": "Logbuch umbenennen…",
+      "noteGit": "Der Name erscheint in der Kopfzeile und im Fenstertitel. Er wird beim nächsten „Speichern“ mit dem Logbuch im Git-Repository gespeichert.",
+      "noteFile": "Die Datei wird ebenfalls umbenannt, im selben Ordner: „{file}“.",
+      "notePlus": "Der Name erscheint in der Kopfzeile des Logbuchs, auf allen Ihren Geräten.",
+      "noteComputer": "Der Name erscheint in der Kopfzeile und im Fenstertitel.",
+      "exists": "In diesem Ordner gibt es bereits eine Datei mit diesem Namen.",
+      "changed": "Die Datei wurde auf dem Server geändert. Öffnen Sie sie erneut und benennen Sie sie dann um."
     },
     "menu": {
       "newDocument": "Neues Logbuch",
@@ -4783,7 +4799,6 @@
       "saveAs": "Speichern unter…",
       "newLogbook": "Neues Logbuch…",
       "closeLogbook": "Logbuch schließen",
-      "renameLogbook": "Logbuch umbenennen…",
       "label": "Logbuch „{name}“"
     },
     "new": {

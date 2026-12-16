@@ -346,24 +346,24 @@ test('« Nouveau carnet » and « Importer un carnet… » replace the open logb
   assert.match(page, /accept=\{logbookAccept\(Capacitor\.getPlatform\(\)\)\}/);
 });
 
-test('the full logbook menu: the same block on tablets and iPhone, the two items at the end on the Android phone (task 2026-12-07-535)', () => {
+test('the full logbook menu: the same block on tablets, iPhone and the Android phone, then Filtrer, Renuméroter, Ordinateurs (tasks 2026-12-07-535 and 2026-12-16-611)', () => {
   const page = read('pages/Logbook.svelte');
   const menu = page.slice(page.indexOf('<Popover class="bc-menu bc-logbook-menu"'), page.indexOf('{#if exporting}'));
-  const block = menu.slice(menu.indexOf('{#if logbookBlock && !selecting}'), menu.indexOf('<!-- Filtrer, Renuméroter and Ordinateurs stay under the block'));
-  const order = ['menuNew', 'menuImport', 'menuExport'].map((k) => block.indexOf(`welcomeSteps.${k}'`));
-  assert.ok(order.every((i) => i > 0) && [...order].sort((a, b) => a - b).join() === order.join(), 'new, import, then export');
-  assert.match(page, /const logbookBlock = \$derived\(tabletMenu \|\| \(!desktopApp && theme\.ios\)\);/);
-  assert.match(page, /const androidPhoneMenu = \$derived\(!desktopApp && !logbookBlock\);/);
-  // Tablets and iPhone keep Filtrer, Renuméroter and Ordinateurs under the block until the mock-ups draw them (to-do #335).
-  assert.doesNotMatch(page, /iphoneMenu/);
-  assert.match(menu, /to-do #335\). -->\s*\{#if logbook\.dives\.length\}\s*<MenuItem icon="filter"/);
-  const phone = menu.slice(menu.indexOf('{#if androidPhoneMenu && !selecting}'));
-  assert.ok(phone.indexOf("welcomeSteps.menuNew'") > 0 && phone.indexOf("welcomeSteps.menuImport'") > phone.indexOf("welcomeSteps.menuNew'"));
-  // « Remplace « Mon carnet » » under both, when the logbook has dives; shown on a phone too (twoLines).
-  assert.equal((menu.match(/supporting=\{replacesLine\} twoLines/g) ?? []).length, 4);
+  const order = ["welcomeSteps.menuRename'", "welcomeSteps.menuNew'", "welcomeSteps.menuImport'", "welcomeSteps.menuExport'", 'logbook.menuFilter', "logbook.menuRenumber'", "settings.logbookComputers.title'"].map((k) => menu.indexOf(k));
+  assert.ok(order.every((i) => i > 0) && [...order].sort((a, b) => a - b).join() === order.join(), 'rename, new, import, export, then filter, renumber, computers');
+  assert.match(page, /const logbookBlock = \$derived\(!desktopApp\);/);
+  assert.match(page, /const androidPhoneMenu = \$derived\(!desktopApp && layout\.phone && !theme\.ios\);/);
+  // The Android phone: its label (android-carnet-menu, android-carnet-menu-gratuit) and the two-line items of the tablet's menu.
+  assert.match(menu, /\{:else if androidPhoneMenu && !selecting\}\s*<li class="bc-menu-label bc-logbook-menu--label">\{phoneMenuLabel\}<\/li>/);
+  assert.match(menu, /<List noChevron mediaList=\{tabletMenu \|\| androidPhoneMenu\}>/);
+  assert.doesNotMatch(page, /to-do #335|iphoneMenu/);
+  // « Remplace « Mon carnet » » under both, when the logbook has dives (twoLines).
+  assert.equal((menu.match(/supporting=\{replacesLine\} twoLines/g) ?? []).length, 2);
   assert.match(page, /const replacesLine = \$derived\(replaceKind \? t\('welcomeSteps\.menuReplaces'/);
   assert.equal(langs.fr.welcomeSteps.menuReplaces, 'Remplace « {name} »');
   assert.equal(langs.en.welcomeSteps.menuReplaces, 'Replaces “{name}”');
+  assert.equal(langs.fr.logbook.place.phone, 'sur ce téléphone');
+  assert.equal(langs.fr.logbook.place.plus, 'Benthic+');
 });
 
 test('the empty logbook menu: rename, new and import enter the first launch, export is off (task 2026-12-07-535)', () => {

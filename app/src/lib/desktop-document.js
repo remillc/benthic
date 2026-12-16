@@ -216,7 +216,7 @@ export function createDesktopDocument(deps) {
     status: () =>
       coded(async () => {
         const s = await main('state');
-        const modified = !!s.document && (s.document.divesModified || (await snapshotOf(store)).print !== s.document.data);
+        const modified = !!s.document && (s.document.divesModified || !!s.document.renamed || (await snapshotOf(store)).print !== s.document.data);
         return { ...s, modified };
       }),
 
@@ -404,6 +404,12 @@ export function createDesktopDocument(deps) {
         await flush();
         return main('restoreVersion', { commit, ...(dir ? { dir } : {}) });
       }),
+    /**
+     * « Renommer le carnet » (task 2026-12-16-611): a file, here or on a WebDAV server, is renamed with it (EXISTS: one of that name is
+     * there); a git repository keeps the name with its next save. `check`: only whether the file's new name is free.
+     * @param {{ name: string, check?: boolean }} o
+     */
+    rename: (o) => coded(() => main('rename', o)),
     /** The print of the Benthic data now, read only when the store changed (`state().document.data` is the saved one). */
     print: () => coded(async () => (await snapshotOf(store)).print),
   };

@@ -21,7 +21,7 @@
   import DesktopEditTogetherDialog from '../components/DesktopEditTogetherDialog.svelte';
   import ShiftTimeDialog from '../components/ShiftTimeDialog.svelte';
   import { desktopSample } from '../lib/desktop-sample.js';
-  import { exportClosed, windowLogbook } from '../lib/desktop-logbooks.svelte.js';
+  import { exportClosed, logbookPlace, logbooks, windowLogbook } from '../lib/desktop-logbooks.svelte.js';
   import { displayName } from '../lib/desktop-logbooks.js';
   import { getLogbookName } from '../lib/settings.svelte.js';
   import { onMenuCommand } from '../lib/menu-commands.js';
@@ -650,13 +650,17 @@
   }
   const moreEntriesAll = $derived(
     /** @type {import('../lib/desktop-table.js').MenuEntry[]} */ ([
-      { key: 'undo', label: '', text: undoEntryText('undo'), icon: 'undo', shortcut: desktopMac ? '⌘Z' : 'Ctrl+Z', disabled: !logbook.undoText },
-      { key: 'redo', label: '', text: undoEntryText('redo'), icon: 'redo', shortcut: desktopMac ? '⇧⌘Z' : 'Ctrl+Maj+Z', disabled: !logbook.redoText },
+      // Annuler and Rétablir first, when they apply; then the logbook itself (task 2026-12-16-611, bureau-carnet-menu).
+      ...(logbook.undoText ? [{ key: 'undo', label: '', text: undoEntryText('undo'), icon: 'undo', shortcut: desktopMac ? '⌘Z' : 'Ctrl+Z' }] : []),
+      ...(logbook.redoText ? [{ key: 'redo', label: '', text: undoEntryText('redo'), icon: 'redo', shortcut: desktopMac ? '⇧⌘Z' : 'Ctrl+Maj+Z' }] : []),
+      ...(logbook.undoText || logbook.redoText ? [{ key: 'separator' }] : []),
+      { key: 'rename', label: 'desktopLogbooks.rename.menu', icon: 'edit' },
       { key: 'separator' },
-      { key: 'filter', label: '', text: t(filter.ids ? 'desktop.filterOn' : 'desktop.filter'), icon: 'filter', shortcut: desktopMac ? '⇧⌘F' : 'Ctrl+Maj+F' },
-      { key: 'renumber', label: 'desktop.renumberDives', icon: 'renumber' },
+      { key: 'filter', label: '', text: t(filter.ids ? 'logbook.menuFilterOn' : 'logbook.menuFilter'), icon: 'filter' },
+      { key: 'renumber', label: 'logbook.menuRenumber', icon: 'renumber' },
       // Benthic+: the computers are pieces of Profil › Équipement, which settles their duplicates (task 2026-12-03-481).
       ...(isSubscriber() ? [] : [{ key: 'computers', label: 'settings.logbookComputers.title', icon: 'computer' }]),
+      { key: 'exportLogbook', label: 'welcomeSteps.menuExport', icon: 'upload', disabled: !logbook.dives.length },
       // Only when the selection touches a trip on that side (task 2026-11-15-194).
       ...(nearTrips.previous || nearTrips.next ? [{ key: 'separator' }] : []),
       ...(nearTrips.previous ? [{ key: 'mergePrevious', label: 'desktop.mergePreviousTrip', icon: 'merge' }] : []),
@@ -671,7 +675,11 @@
     if (key === 'undo' || key === 'redo') command(key);
     else if (key === 'filter') command('filter');
     else if (key === 'renumber') renumbering = true;
-    else if (key === 'computers') f7router.navigate('/settings/computers/');
+    else if (key === 'rename') logbooks.renameDialog = true;
+    else if (key === 'exportLogbook') {
+      exportWhole = true;
+      exporting = true;
+    } else if (key === 'computers') f7router.navigate('/settings/computers/');
     else if (key === 'mergePrevious' || key === 'mergeNext') {
       const trip = key === 'mergePrevious' ? nearTrips.previous : nearTrips.next;
       if (!trip) return;
@@ -1433,7 +1441,7 @@
   <input type="file" class="bc-sr-only bc-logbook--import-file" tabindex="-1" aria-hidden="true" bind:this={fileInput} onchange={fileChosen} />
   {#if logbook.dives.length && !navigation.over && !readOnly}<FabMenu choices={addChoices} onchoose={choose} />{/if}
   {#if moreAt}
-    <DesktopContextMenu x={moreAt.x} y={moreAt.y} heading="" entries={moreEntries} onchoose={moreChoose} onclose={() => (moreAt = null)} />
+    <DesktopContextMenu x={moreAt.x} y={moreAt.y} heading={t('logbook.place.label', { name: logbookTitle, place: t(`logbook.place.${logbookPlace()}`) })} entries={moreEntries} onchoose={moreChoose} onclose={() => (moreAt = null)} />
   {/if}
   {#if renumbering}
     <RenumberDialog oncancel={() => (renumbering = false)} ondone={() => (renumbering = false)} />

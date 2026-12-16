@@ -1,7 +1,7 @@
 // @ts-check
 // The logbook of the desktop app (one logbook, one window, decided on 12 December 2026): what the window holds, and the
-// commands the Mac's menu bar and the keyboard of Windows and Linux share: « Nouveau carnet… », « Renommer le
-// carnet », « Fermer le carnet ». The main process (desktop/windows.cjs) opens and closes the logbook; this file only asks.
+// commands the Mac's menu bar and the keyboard of Windows and Linux share: « Nouveau carnet… », « Fermer le carnet ».
+// « Renommer le carnet… » is in the logbook's ⋮ menu (task 2026-12-16-611). The main process (desktop/windows.cjs) opens and closes the logbook; this file only asks.
 import { t } from './i18n.js';
 import { desktopApp, desktopMac, layout } from './layout.svelte.js';
 import { requestExport } from './desktop-access.svelte.js';
@@ -88,10 +88,50 @@ export async function refreshRecent() {
   logbooks.recentLoaded = true;
 }
 
-/** « Renommer le carnet »: the name of the app (`bc.logbookName`) and of the window's title bar. @param {string} name */
+/**
+ * « Renommer le carnet » (the logbook's ⋮ menu, task 2026-12-16-611): the name of the app (`bc.logbookName`), synchronised with
+ * Benthic+, and of the window's title bar; a document's file is renamed with it (lib/document-ui.svelte.js). @param {string} name
+ */
 export async function renameLogbook(name) {
-  await setLogbookName(name);
+  if (doc.on) {
+    const { renameDocument } = await import('./document-ui.svelte.js');
+    await renameDocument(name);
+  } else await setLogbookName(name);
   if (logbooks.current) logbooks.current = { ...logbooks.current, name };
+}
+
+/**
+ * Where the window's logbook is kept, for the ⋮ menu's label and the rename dialog's note: a Benthic Bureau document's place
+ * (`computer`: never saved yet), the Benthic+ account, or this computer.
+ * @returns {'git'|'file'|'webdav'|'plus'|'computer'}
+ */
+export function logbookPlace() {
+  if (doc.on) return doc.place?.kind ?? 'computer';
+  return logbook.benthicPlus || logbook.email ? 'plus' : 'computer';
+}
+
+/** The rename dialog's note: what the new name changes, where the logbook is kept. @param {string} name */
+export function renameNote(name) {
+  const place = logbookPlace();
+  if (place === 'file' || place === 'webdav') return t('desktopLogbooks.rename.noteFile', { file: `${fileStemOf(name)}.benthic` });
+  return t(place === 'git' ? 'desktopLogbooks.rename.noteGit' : place === 'plus' ? 'desktopLogbooks.rename.notePlus' : 'desktopLogbooks.rename.noteComputer');
+}
+
+/** The file name the main process gives (desktop/document.cjs fileStem). @param {string} name */
+const fileStemOf = (name) => name.replace(/[\\/:*?"<>|]/g, '_').trim() || 'Benthic';
+
+/** While the diver types: why a document's file cannot take the name ('' when it can). @param {string} name */
+export async function renameRefusal(name) {
+  const place = logbookPlace();
+  if (place !== 'file' && place !== 'webdav') return '';
+  const { documentRenameCheck } = await import('./document-ui.svelte.js');
+  return (await documentRenameCheck(name)).taken ? t('desktopLogbooks.rename.exists') : '';
+}
+
+/** What a refused rename says. @param {unknown} e */
+export function renameFailure(e) {
+  const code = /** @type {any} */ (e)?.code;
+  return code === 'EXISTS' ? t('desktopLogbooks.rename.exists') : code === 'CONFLICT' ? t('desktopLogbooks.rename.changed') : '';
 }
 
 /** « Fermer le carnet »: the window shows « Carnet fermé », with the counts of the logbook it read now. */
@@ -175,10 +215,9 @@ export async function replaceWithEmpty(name) {
   await addNewLogbookTypes().catch((/** @type {unknown} */ e) => console.error('Adding the cylinder types', e));
 }
 
-/** @param {'newLogbook'|'closeLogbook'|'renameLogbook'} command */
+/** @param {'newLogbook'|'closeLogbook'} command */
 export function runCommand(command) {
   if (command === 'newLogbook') void newLogbook();
-  else if (command === 'renameLogbook' && windowLogbook()) logbooks.renameDialog = true;
   else if (command === 'closeLogbook') closeLogbook();
 }
 
@@ -190,7 +229,7 @@ export function enableLogbookCommands() {
   // A logbook that is a document has its own commands (lib/document-ui.svelte.js documentCommand).
   const offMenu = onMenuCommand((command) => {
     if (doc.on) return;
-    if (command === 'newLogbook' || command === 'renameLogbook' || command === 'closeLogbook') runCommand(command);
+    if (command === 'newLogbook' || command === 'closeLogbook') runCommand(command);
   });
   /** @param {KeyboardEvent} e */
   const keydown = (e) => {
