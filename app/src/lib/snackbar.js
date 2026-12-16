@@ -56,13 +56,15 @@ function swipeToDismiss(toast) {
  * @property {boolean} [long] up to three lines instead of two
  * @property {boolean} [hasFab] force whether the snackbar floats above a FAB (default: the page has one);
  *   false when the page moves its FAB up itself while the snackbar shows
- * @property {'check'|'offline'} [icon] an icon before the text (« Signalement envoyé », « Hors réseau… », task 2026-12-11-579)
+ * @property {'check'|'offline'|'error'} [icon] an icon before the text (« Signalement envoyé », « Hors réseau… », task 2026-12-11-579;
+ *   `error`, in red: something failed, as « La connexion avec Google n’a pas abouti »)
  */
 
 /** The icons a snackbar may show before its text: the `d` of each path (24-unit box, drawn with a stroke). */
 const SNACKBAR_ICONS = {
   check: ['M5 12.5l4.5 4.5L19 7.5'],
   offline: ['M3 3l18 18', 'M8 8a5 5 0 0 0-1 9.9h10M18.6 14.5A4 4 0 0 0 15 9h-1'],
+  error: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M12 7.5v5.5', 'M12 16.5v.01'],
 };
 
 /**

@@ -884,6 +884,8 @@
     --bc-inverse-primary: #8AB4F8;
     /* The check of « Signalement envoyé » on the snackbar (task 2026-12-11-579, android-feedback-envoye). */
     --bc-inverse-success: #7FD39A;
+    /* The error icon on the snackbar (« … n’a pas abouti »): 8.5:1 on the snackbar's surface. */
+    --bc-inverse-alarm: #FFB4AB;
     /* The iOS « Signaler » sheet (tablette-feedback-*): the grouped background, its cells, the segmented control, the lines. */
     --bc-feedback-ios-sheet: #F2F2F7;
     --bc-feedback-ios-cell: #FFFFFF;
@@ -1362,6 +1364,7 @@
     --bc-inverse-on-surface: #1F2124;
     --bc-inverse-primary: #2B66AD;
     --bc-inverse-success: #1D7A3D;
+    --bc-inverse-alarm: #B3261E;
     --bc-feedback-ios-sheet: #1C1C1E;
     --bc-feedback-ios-cell: #2C2C2E;
     --bc-feedback-ios-track: #3A3A3C;
@@ -3017,6 +3020,10 @@ html.md {
 
     .bc-snackbar--icon-check {
       color: var(--bc-inverse-success);
+    }
+
+    .bc-snackbar--icon-error {
+      color: var(--bc-inverse-alarm);
     }
 
     .bc-snackbar--icon + .toast-text {

@@ -131,7 +131,7 @@
         ? signInWithGoogle(googleBridge(BenthicCore, platform, providerConfig()), issueNonce)
         : signInWithApple(appleBridge(BenthicCore, platform, providerConfig(), serverUrl()), issueNonce));
       if (answer.status === 'unavailable') showSnackbar(t('benthicPlus.providerUnavailable', { provider: name }));
-      else if (answer.status === 'failed') showSnackbar(t('benthicPlus.providerFailed', { provider: name }));
+      else if (answer.status === 'failed') showSnackbar(t('benthicPlus.providerFailed', { provider: name }), { icon: 'error' });
       if (answer.status !== 'signedIn') return;
       const session = provider === 'google'
         ? await api.signInGoogle({ idToken: answer.idToken, nonce: answer.nonce ?? '', name: answer.name, device: await currentDevice() })
@@ -154,7 +154,7 @@
       goDownload();
     } catch (e) {
       console.error(`${name} sign-in on the server`, e);
-      showSnackbar(t('benthicPlus.providerFailed', { provider: name }));
+      showSnackbar(t('benthicPlus.providerFailed', { provider: name }), { icon: 'error' });
     } finally {
       signingIn = false;
     }
