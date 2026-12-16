@@ -6,6 +6,8 @@
   // ce carnet » path (lib/logbook.svelte.js replaceOpenLogbook, with its safety copy), and names it.
   import Md3Dialog from './Md3Dialog.svelte';
   import TextField from './TextField.svelte';
+  import LoadingIndicator from './LoadingIndicator.svelte';
+  import { tick } from 'svelte';
   import { t } from '../lib/i18n.js';
   import { validLogbookName } from '../lib/desktop-logbooks.js';
 
@@ -52,6 +54,9 @@
     busy = true;
     error = '';
     try {
+      // Emptying a logbook of a thousand dives takes a few seconds: the loading indicator is drawn before the work starts.
+      await tick();
+      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
       await onreplace(name.trim());
       onclose();
     } catch (e) {
@@ -83,7 +88,7 @@
   {#snippet actions()}
     {#if dives > 0}<button type="button" class="bc-md3-dialog--start bc-md3-dialog--link" disabled={busy} onclick={exportFirst}>{t('desktopLogbooks.new.exportFirst')}</button>{/if}
     <button type="button" class="bc-md3-dialog--link" disabled={busy} onclick={cancel}>{t('dialog.cancel')}</button>
-    <button type="button" class="bc-md3-dialog--filled" class:bc-new-logbook--danger={dives > 0} disabled={busy || !valid} onclick={replace}>{t(dives > 0 ? 'desktopLogbooks.new.replace' : 'desktopLogbooks.new.create')}</button>
+    <button type="button" class="bc-md3-dialog--filled" class:bc-new-logbook--danger={dives > 0} disabled={busy || !valid} aria-busy={busy} onclick={replace}>{#if busy}<LoadingIndicator size={18} label="" />{/if}{t(dives > 0 ? 'desktopLogbooks.new.replace' : 'desktopLogbooks.new.create')}</button>
   {/snippet}
 </Md3Dialog>
 
@@ -101,6 +106,12 @@
     .bc-new-logbook--error {
       margin: 12px 24px 0;
       color: var(--bc-alarm);
+    }
+    /* A busy button keeps its size and place: the indicator comes before its label (docs/system-design.md, « A busy button »). */
+    :global(.bc-md3-dialog--actions) .bc-md3-dialog--filled[aria-busy='true'] {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
     :global(.bc-md3-dialog--actions) .bc-new-logbook--danger {
       background: var(--bc-open-benthic-danger);
