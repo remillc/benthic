@@ -852,15 +852,23 @@
   // --- Desktop: the ⋮ menu of the dive's actions, each with its name (Christian, 16 December 2026). ---------------------------
   /** @type {{x: number, y: number}|null} */
   let deskMoreAt = $state(null);
-  /** @param {MouseEvent} e */
-  function openDeskMore(e) {
-    const r = /** @type {HTMLElement} */ (e.currentTarget).getBoundingClientRect();
-    deskMoreAt = { x: r.right - 280, y: r.bottom + 4 };
+  /** @type {HTMLElement|undefined} */
+  let deskMoreButton = $state();
+  /** The menu hangs under ⋮, aligned to its right edge (bureau-carnet-profil-droite-menu). */
+  function openDeskMore() {
+    if (!deskMoreButton) return;
+    const r = deskMoreButton.getBoundingClientRect();
+    deskMoreAt = { x: r.right, y: r.bottom + 4 };
+  }
+  /** Closed by Escape, a click elsewhere or a choice: the focus goes back to ⋮ (a choice that opens a dialog takes it after). */
+  function closeDeskMore() {
+    deskMoreAt = null;
+    deskMoreButton?.focus();
   }
   const deskMoreEntries = $derived(
     /** @type {import('../lib/desktop-table.js').MenuEntry[]} */ ([
       { key: 'plan', label: 'desktopDetail.plan', icon: 'plan' },
-      ...(benthicPlusSubscriber() ? [{ key: 'validate', label: 'validation.menuOne', icon: 'seal' }] : []),
+      ...(benthicPlusSubscriber() ? [{ key: 'validate', label: 'validation.menuOne', icon: 'seal', badge: 'benthicPlus.chip' }] : []),
       { key: 'share', label: 'desktopDetail.share', icon: 'share' },
       { key: 'export', label: 'desktopDetail.export', icon: 'export', shortcut: desktopMac ? '⇧⌘E' : 'Ctrl+Maj+E' },
       { key: 'separator' },
@@ -869,7 +877,6 @@
   );
   /** @param {string} key */
   function deskMoreChoose(key) {
-    deskMoreAt = null;
     if (key === 'plan') f7router.navigate(`/plan/${diveParam}`);
     else if (key === 'validate') startValidation();
     else if (key === 'share') sharing = true;
@@ -983,10 +990,10 @@
     <!-- Desktop (task 2026-12-10-571, bureau-carnet-profil-droite): the Android tablet's header. Its actions are in a ⋮ menu,
          with their names, top right over the map (Christian, 16 December 2026, in place of the mock-up's row of round buttons). -->
     <div class="bc-dive-detail--desk-actions">
-      <button type="button" class="bc-dive-detail--desk-action" aria-label={t('detail.moreOptions')} title={t('detail.moreOptions')} aria-haspopup="menu" aria-expanded={deskMoreAt !== null} onclick={openDeskMore}><Icon name="more" size={22} /></button>
+      <button type="button" class="bc-dive-detail--desk-action" aria-label={t('detail.moreOptions')} title={t('detail.moreOptions')} aria-haspopup="menu" aria-expanded={deskMoreAt !== null} bind:this={deskMoreButton} onclick={openDeskMore}><Icon name="more" size={22} /></button>
     </div>
     {#if deskMoreAt}
-      <DesktopContextMenu x={deskMoreAt.x} y={deskMoreAt.y} heading="" entries={deskMoreEntries} onchoose={deskMoreChoose} onclose={() => (deskMoreAt = null)} />
+      <DesktopContextMenu x={deskMoreAt.x} y={deskMoreAt.y} heading="" entries={deskMoreEntries} align="end" onchoose={deskMoreChoose} onclose={closeDeskMore} />
     {/if}
     {/if}
     <div class="bc-dive-detail--hero" use:watchScroll>
@@ -1190,6 +1197,10 @@
       cursor: pointer;
       &:hover {
         background: color-mix(in srgb, var(--bc-text) 8%, var(--bc-map-action));
+      }
+      /* Its menu open (bureau-carnet-profil-droite-menu): the selection's pale blue. */
+      &[aria-expanded='true'] {
+        background: color-mix(in srgb, var(--bc-table-selected) 95%, transparent);
       }
     }
     /* The profile card is DiveProfile's own (the tablet's); this wrapper only lifts it over the pane when enlarged. */

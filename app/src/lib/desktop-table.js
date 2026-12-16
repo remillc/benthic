@@ -416,7 +416,7 @@ export function keepSelection(selection, order) {
 }
 
 /**
- * @typedef {{key: string, label: string, icon: string, shortcut?: string, danger?: boolean, disabled?: boolean, text?: string, hint?: string}
+ * @typedef {{key: string, label: string, icon: string, shortcut?: string, danger?: boolean, disabled?: boolean, text?: string, hint?: string, badge?: string}
  *   | {key: 'separator'}} MenuEntry
  */
 

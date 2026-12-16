@@ -198,6 +198,14 @@ test('tablets and the desktop open the validation as a dialog, the phone keeps i
   assert.ok(at('desktopDetail.plan') < at('validation.menuOne') && at('validation.menuOne') < at('desktopDetail.share'));
   assert.match(detail, /benthicPlusSubscriber\(\) \? \[\{ key: 'validate', label: 'validation\.menuOne'/);
   assert.match(detail, /else if \(key === 'validate'\) startValidation\(\);/);
+  // Task 613 (bureau-carnet-profil-droite-menu): the « Benthic+ » pill after the name, the menu under ⋮ aligned to its right edge,
+  // the focus back on ⋮ when it closes.
+  assert.match(detail, /key: 'validate', label: 'validation\.menuOne', icon: 'seal', badge: 'benthicPlus\.chip'/);
+  assert.match(detail, /entries=\{deskMoreEntries\} align="end" onchoose=\{deskMoreChoose\} onclose=\{closeDeskMore\}/);
+  assert.match(detail, /function closeDeskMore\(\) \{\s*deskMoreAt = null;\s*deskMoreButton\?\.focus\(\);/);
+  const menu = readFileSync(new URL('../../app/src/components/DesktopContextMenu.svelte', import.meta.url), 'utf8');
+  assert.match(menu, /align === 'end' \? x - width : x/);
+  assert.match(menu, /\{#if entry\.badge\}<span class="bc-context-menu--badge">\{t\(entry\.badge\)\}<\/span>\{\/if\}/);
   assert.match(detail, /<ValidationDialog ids=\{\[dive\.id\]\}/);
   const dialog = readFileSync(new URL('../../app/src/components/ValidationDialog.svelte', import.meta.url), 'utf8');
   assert.match(dialog, /<ValidationSteps /);
