@@ -107,6 +107,41 @@ export const RELEASE_NOTES = {
       ],
     },
     {
+      title: { fr: 'Téléchargement par câble USB', en: 'Download by USB cable', de: 'Download per USB-Kabel', es: 'Descarga por cable USB' },
+      lines: [
+        {
+          label: 'new',
+          only: 'mobile',
+          fr: 'Android : les plongées se téléchargent aussi par câble USB. L’ordinateur branché s’affiche sous « Branché par USB ».',
+          en: 'Android: dives also download by USB cable. The plugged-in computer shows under “Plugged in by USB”.',
+          de: 'Android: Tauchgänge lassen sich auch per USB-Kabel herunterladen. Der angeschlossene Computer erscheint unter „Per USB angeschlossen“.',
+          es: 'Android: las inmersiones también se descargan por cable USB. El ordenador conectado aparece en «Conectado por USB».',
+        },
+        {
+          label: 'new',
+          only: 'desktop',
+          fr: 'Les plongées se téléchargent aussi par câble USB. L’ordinateur branché s’affiche sous « Branché par USB ».',
+          en: 'Dives also download by USB cable. The plugged-in computer shows under “Plugged in by USB”.',
+          de: 'Tauchgänge lassen sich auch per USB-Kabel herunterladen. Der angeschlossene Computer erscheint unter „Per USB angeschlossen“.',
+          es: 'Las inmersiones también se descargan por cable USB. El ordenador conectado aparece en «Conectado por USB».',
+        },
+        {
+          label: 'new',
+          fr: 'Un câble qui ne dit pas le modèle : « Choisir le modèle » propose le fabricant, puis le modèle. Benthic s’en souvient pour ce câble.',
+          en: 'A cable that does not tell the model: “Choose the model” offers the manufacturer, then the model. Benthic remembers it for that cable.',
+          de: 'Ein Kabel, das das Modell nicht nennt: „Modell wählen“ bietet den Hersteller, dann das Modell an. Benthic merkt es sich für dieses Kabel.',
+          es: 'Un cable que no indica el modelo: «Elegir el modelo» ofrece el fabricante y luego el modelo. Benthic lo recuerda para ese cable.',
+        },
+        {
+          label: 'new',
+          fr: 'Câble débranché pendant le téléchargement : les plongées reçues restent dans le carnet, et « Réessayer » reprend où il s’est arrêté.',
+          en: 'Cable unplugged during the download: the dives received stay in the logbook, and “Try again” resumes where it stopped.',
+          de: 'Kabel während des Downloads getrennt: Die empfangenen Tauchgänge bleiben im Logbuch, und „Erneut versuchen“ setzt dort fort, wo er aufgehört hat.',
+          es: 'Cable desconectado durante la descarga: las inmersiones recibidas se quedan en el diario y «Reintentar» continúa donde se detuvo.',
+        },
+      ],
+    },
+    {
       title: OTHER,
       lines: [
         {

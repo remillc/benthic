@@ -3676,11 +3676,6 @@
     "noneFound": "No dive computer found.",
     "searchAgain": "Search again",
     "vendorBluetooth": "{vendor}, Bluetooth",
-    "vendorUsb": {
-      "desktop": "{vendor} · USB cable",
-      "other": "{vendor}, USB cable"
-    },
-    "unknownModel": "Model to choose",
     "chooseVendor": "Dive computer brand",
     "chooseProduct": "{vendor} model",
     "forceAll": "Download everything again",
@@ -3742,11 +3737,40 @@
     "mineMany": "Your dive computers",
     "menuOn": "On",
     "others": "Other computers nearby",
-    "usb": "Connected by USB",
+    "usb": "Plugged in by USB",
+    "hintUsb": {
+      "phone": "Plug the dive computer in with a USB cable, or put it in Bluetooth transfer mode near the phone.",
+      "tablet": "Plug the dive computer in with a USB cable, or put it in Bluetooth transfer mode near the tablet."
+    },
+    "hintUsbOnly": "Computer plugged in by USB cable.",
+    "plugged": "Plugged in by USB, ready",
+    "vendorUsb": "{vendor} · USB cable",
+    "unknownModel": "Unknown model",
+    "usbUnknownDevice": "Unknown USB device",
+    "usbUnsupported": "Not a supported dive computer",
+    "bluetoothOffUsb": "Bluetooth is off: only plugged-in computers are shown.",
+    "usbPicker": {
+      "vendorTitle": "Choose the manufacturer",
+      "vendorText": "Only manufacturers whose computers download by USB cable are listed.",
+      "vendorSearch": "Search manufacturers",
+      "vendors": "Manufacturers",
+      "products": "{vendor} models by USB cable",
+      "productSearch": "Search models",
+      "remember": "Benthic remembers this model for this cable: next time it will show up directly."
+    },
+    "usbDeniedText": "Without USB permission, Benthic can’t read the plugged-in computer. Tap Try again: Android will ask you again.",
+    "keepCable": "Keep the cable plugged in until the end",
+    "unplugged": {
+      "title": "Cable unplugged",
+      "text": {
+        "none": "Plug the cable back in: the download will resume where it stopped.",
+        "one": "The dive received is kept in the logbook. Plug the cable back in: the download will resume where it stopped.",
+        "other": "The {n} dives received are kept in the logbook. Plug the cable back in: the download will resume where it stopped."
+      }
+    },
     "bluetoothNearby": "Nearby, over Bluetooth",
     "lastDownload": "{vendor} · last download on {date}",
     "inRange": "In range, ready",
-    "plugged": "Plugged in, ready",
     "notSeen": "Not detected yet",
     "action": "Download",
     "chooseModel": "Choose the model",
@@ -3816,6 +3840,7 @@
     "diveWhen": "{date}, {time}",
     "lost": {
       "title": "Connection lost",
+      "kept": "Already in the logbook",
       "text": {
         "none": "Move the dive computer closer: the download resumes where it stopped.",
         "one": "The dive received is kept in the logbook. Move the dive computer closer: the download resumes where it stopped.",

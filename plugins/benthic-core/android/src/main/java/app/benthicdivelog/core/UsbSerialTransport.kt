@@ -50,14 +50,18 @@ internal object UsbSerialDevices {
     private fun manager(context: Context) = context.getSystemService(Context.USB_SERVICE) as UsbManager
 
     /**
-     * The USB serial devices plugged in now, as JSON: [{transport: "serial", address, vid, pid, manufacturer, name, permission}].
-     * `manufacturer` and `name` are the USB strings (the app guesses the dive computer from them, lib/usb.js).
+     * The USB devices plugged in now, as JSON: [{transport: "serial", address, vid, pid, manufacturer, name, permission,
+     * supported, serial?}]. `manufacturer` and `name` are the USB strings (the app guesses the dive computer from them,
+     * lib/usb.js). `supported`: false for a device that is not a USB serial chip the download knows (the screen shows it
+     * greyed, task 2026-12-16-612). `serial`: the USB serial number, readable once the permission is given; a chosen
+     * model is remembered for the cable with it.
      */
     fun list(context: Context): String {
         val usb = manager(context)
         val out = JSONArray()
         for (device in usb.deviceList.values.sortedBy { it.deviceName }) {
-            if (driverFor(device) == null) continue
+            val supported = driverFor(device) != null
+            val permitted = usb.hasPermission(device)
             val o = JSONObject()
                 .put("transport", "serial")
                 .put("address", addressOf(device))
@@ -65,7 +69,9 @@ internal object UsbSerialDevices {
                 .put("pid", device.productId)
                 .put("manufacturer", safe { device.manufacturerName }.orEmpty())
                 .put("name", safe { device.productName }.orEmpty())
-                .put("permission", usb.hasPermission(device))
+                .put("permission", permitted)
+                .put("supported", supported)
+            if (permitted) safe { device.serialNumber }?.takeIf { it.isNotBlank() }?.let { o.put("serial", it) }
             out.put(o)
         }
         return out.toString()

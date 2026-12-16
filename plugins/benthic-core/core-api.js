@@ -591,9 +591,12 @@ export function withWaterType(result) {
  * "usbhid:<vid>:<pid>" for USB HID. `vid`, `pid`: the USB ids (0 when the system does not tell them: Windows and
  * macOS serial ports). `manufacturer`, `name`: the USB strings, empty when unknown. `permission`: Android only,
  * whether the system already lets the app open it (else downloadDives asks). `computer`: the model when it is
- * known (USB HID: libdivecomputer's filter; `product` empty when several models share the ids).
+ * known (USB HID: libdivecomputer's filter; `product` empty when several models share the ids). `serial`: the device's
+ * USB serial number when the system tells it (Android once the permission is given, Linux). `driver`: the driver the
+ * desktop's system gave the port (Windows "VCP", "Silabser"…, macOS "usbserial"…), which tells the chip when no ids do.
+ * `supported`: false for a USB device the download cannot open (Android: not a USB serial chip it knows), shown greyed.
  * @typedef {{transport: 'serial'|'usbhid', address: string, vid: number, pid: number, manufacturer: string, name: string,
- *   permission: boolean, computer?: {vendor: string, product: string}|null}} UsbDevice
+ *   permission: boolean, computer?: {vendor: string, product: string}|null, serial?: string, driver?: string, supported?: boolean}} UsbDevice
  * The models that download over USB on this device: `serial` (libdivecomputer's serial transport), `hid` (its USB HID one).
  * @typedef {{vendor: string, products: {name: string, serial: boolean, hid: boolean}[]}} UsbVendor
  */

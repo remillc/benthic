@@ -1308,6 +1308,9 @@ export class BenthicCoreDesktop extends WebPlugin {
         pid: p.pid ?? 0,
         manufacturer: p.manufacturer ?? '',
         name: p.name ?? '',
+        // The chip's maker when the system tells no USB ids (Windows, macOS): lib/usb.js chipMaker.
+        driver: p.driver ?? '',
+        ...(p.serial ? { serial: String(p.serial) } : {}),
         permission: true,
       })),
       ...(hid ?? []).map((/** @type {any} */ h) => ({

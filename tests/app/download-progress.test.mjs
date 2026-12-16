@@ -81,12 +81,12 @@ test('reset starts a new estimate', () => {
   assert.equal(t.update({ now: 3_000, fraction: 0.5, dives: 0 }), null);
 });
 
-test('the hint names the dive computer; with no name the old sentences; over USB no pill', () => {
+test('the hint names the dive computer; with no name the old sentences; over USB the cable pill (task 2026-12-16-612, android-telechargement-usb-encours)', () => {
   assert.equal(keepNearKey('phone', 'Perdix 2', false), 'download.keepNear.phone');
   assert.equal(keepNearKey('desktop', 'Perdix 2', false), 'download.keepNear.desktop');
   assert.equal(keepNearKey('tablet', '', false), 'download.keepNearNoName.tablet');
-  assert.equal(keepNearKey('phone', 'Perdix 2', true), null);
-  assert.equal(keepNearKey('desktop', '', true), null);
+  assert.equal(keepNearKey('phone', 'Perdix 2', true), 'download.keepCable');
+  assert.equal(keepNearKey('desktop', '', true), 'download.keepCable');
   assert.equal(overUsb({ transport: 'serial' }), true);
   assert.equal(overUsb({ transport: 'usbhid' }), true);
   assert.equal(overUsb({ transport: 'bluetooth' }), false);

@@ -14,7 +14,7 @@
 //     cu.wchusbserial…). macOS gives no USB ids there either.
 // USB HID dive computers are not serial ports: the helper finds them itself (usbHidDevices, hidapi).
 //
-// ipc: 'bc:usb' (invoke): 'serialPorts' -> [{address, vid, pid, manufacturer, name, driver}] (vid and pid 0 when the
+// ipc: 'bc:usb' (invoke): 'serialPorts' -> [{address, vid, pid, manufacturer, name, driver, serial?}] (vid and pid 0 when the
 // system does not tell them).
 
 const path = require('node:path');
@@ -80,6 +80,9 @@ function linuxPorts(fsApi) {
         port.pid = parseInt(fsApi.readFile(`${dir}/idProduct`) ?? '', 16) || 0;
         port.manufacturer = (fsApi.readFile(`${dir}/manufacturer`) ?? '').trim();
         port.name = (fsApi.readFile(`${dir}/product`) ?? '').trim();
+        // The serial number, when the cable has one: a chosen model is remembered for this cable (task 2026-12-16-612).
+        const serial = (fsApi.readFile(`${dir}/serial`) ?? '').trim();
+        if (serial) port.serial = serial;
         break;
       }
     } catch {
