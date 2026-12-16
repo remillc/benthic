@@ -85,7 +85,7 @@ Next number: 386
 - [x] #368 [design] (fait le 14 déc. 2026 : tâches 597 et 601) Bureau, Windows et Linux : ajouter une barre de menus (comme celle de macOS). Noté le 13 déc. 2026.
 - #370 [design] Bureau : refaire le visuel de la page Web de confirmation de connexion, affichée dans le navigateur après la connexion avec un fournisseur (vue avec un compte Google) : « Signed in. You can close this tab and go back to Benthic. ». Page actuelle sans style et en anglais seulement ; prévoir aussi l’état d’échec (« Go back to Benthic and try again. »). Code : `desktop/provider-sign-in.cjs`. Noté le 13 déc. 2026.
 - #372 [code] sur l’outil de feedback, enregistrer l’url où l’usager signale le problème. Noté le 13 déc. 2026.
-- #373 [design] Revoir le visuel du courriel « New sign-in to your Benthic account » (avis de nouvelle connexion). Noté le 13 déc. 2026.
+- #373 [design] [envoyé, tâche 607] Revoir le visuel du courriel « New sign-in to your Benthic account » (avis de nouvelle connexion). Noté le 13 déc. 2026.
 - #374 [design] Plongées, téléphone et tablette seulement : revenir à des écrans d’édition séparés de l’écran de consultation. L’ordinateur garde la modification sur place, dans le détail. Noté le 13 déc. 2026.
 - #377 [code] Bureau : « Séparer » (menu Plongée) est toujours gris : la façade du cœur n’a pas de fonction pour séparer une plongée. Noté le 14 déc. 2026 (tâche 597).
 - #378 [design] Benthic Bureau, Windows et Linux : renommer le carnet depuis les menus (aucune commande aujourd’hui ; un carnet en dépôt git garde le nom du carnet). Noté le 14 déc. 2026 (tâche 596).
