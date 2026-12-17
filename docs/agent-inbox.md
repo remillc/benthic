@@ -11710,3 +11710,44 @@ Use plural forms. Check the de and es wording against the existing strings and k
 - [ ] Planner dives and dives with computer data are never candidates.
 - [ ] The merged logbook opens cleanly in Subsurface desktop.
 - [ ] Screenshots beside the mock-ups on the phone, tablet and desktop.
+
+## [ ] 2026-12-17-615 Trips: correction to task 610 (Benthic+ only) and the free trip sheet with its stats, map and photos
+
+Christian decided this on 17 December 2026 (TODO #381). It corrects task 610, which treated its features as free.
+
+**1. Benthic+ only.** The free version has no Profil, so everything task 610 added lives in Benthic+ only:
+- creating a trip with no dive (« Nouveau voyage », pages/TripEdit.svelte);
+- the trip's own dates (Arrivée, Départ, Fuseau horaire) and the automatic joining by dates (`planJoins`, lib/trip-joins.svelte.js);
+- the enriched fields (cover, Région, Pays, organisation, souvenirs, documents, sécurité sur place, « J'y retournerais »).
+
+These are data Subsurface does not keep, so they belong with the Benthic+ account. In the free version, nothing writes `trips/<id>.json`, `planJoins` never runs, and no route leads to TripEdit. A logbook that already holds such files opened without Benthic+ keeps them untouched (they come back with Benthic+), and its trips show as plain Subsurface trips. Say in your report how you gated it.
+
+**2. The free trip sheet.** The free trip sheet is the logbook's trip page (`voyage-android` and its equivalents): what a trip has in Subsurface (Lieu, Notes, the dates of its dives, its dives). Add what is computed from its dives, between the header and « Le voyage »:
+- **the figures:** dives, time under water, deepest;
+- **Sites:** a small map of the trip's sites, numbered and joined in the order of the dives, with « N sites » and a link listing the first names (it opens the sites, as the Profil sheet's map does);
+- **Photos:** the photos of the trip's dives, three thumbnails and « +N » (opens the gallery).
+
+A section with nothing to show is not shown: no site, no map; no photo, no Photos. The trip with no site and no photo (`voyage-android`) keeps its look. No Benthic+ pill or upsell on this page.
+
+Layout:
+- Android phone and iPhone: one column, in this order: header, figures, Sites, Photos, Le voyage, Plongées (the first four dives and « Voir les N plongées »).
+- Android tablet, landscape: the detail pane has two columns: figures, Sites and Photos on the left; Le voyage and Plongées on the right.
+- Desktop (Windows, Linux, macOS): under the existing figures, Sites and Photos side by side (map on the left, the photos in a 2 × 2 grid on the right), then Le voyage and Plongées.
+- iPhone: this page did not exist; it opens from a trip in the logbook. « ‹ Carnet », title « Voyage », « + » (Ajouter des plongées) and « … » (fusionner avec un autre voyage, défaire le voyage) at the top right; a swipe left on a dive takes it out of the trip. iPad: follow the Android tablet.
+
+The top-right actions stay as task 610 set them.
+
+**Mock-ups** (`docs/mockups`): `voyage-android-plongees`, `ios-voyage-plongees`, `android-tablette-voyage-plongees-paysage`, `bureau-voyage-plongees`; the empty case: `voyage-android`, `android-tablette-voyage-paysage`, `bureau-voyage`.
+
+**Texts** (« Sites », « Photos », « plongées », « sous l'eau », « au plus profond », « Voir les N plongées » already exist in the Profil trip sheet; reuse them):
+
+| fr | en | de | es |
+|---|---|---|---|
+| N sites | N sites | N Tauchplätze | N sitios |
+
+**Check (tick each in your report):**
+- [ ] Without Benthic+: no « Nouveau voyage », no automatic joining by dates, no trip file written; an existing `trips/<id>.json` survives untouched.
+- [ ] With Benthic+: task 610 works as before.
+- [ ] The free trip page shows the figures, the map and the photos, and hides each when empty.
+- [ ] The iPhone trip page, reached from a trip in the logbook.
+- [ ] Screenshots beside the mock-ups on the phone, tablet and desktop.

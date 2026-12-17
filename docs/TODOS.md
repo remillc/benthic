@@ -90,7 +90,7 @@ Next number: 387
 - #377 [code] Bureau : « Séparer » (menu Plongée) est toujours gris : la façade du cœur n’a pas de fonction pour séparer une plongée. Noté le 14 déc. 2026 (tâche 597).
 - #379 [design] Bureau : Importer, Exporter, Imprimer et Colonnes sont gris quand la fenêtre fait moins de 1200 px de large (disposition de la tablette). Noté le 14 déc. 2026 (tâche 597).
 - #380 [design] [envoyé, tâche 607] Refaire le visuel du courriel de rappel envoyé 14 jours avant la suppression des données, après la fin de Benthic+ (aujourd’hui en texte simple, les quatre langues à la suite ; benthic-server, api/src/ended-data.js, reminderMail). À faire en même temps que #373 (courriel « New sign-in to your Benthic account »), pour que les courriels de Benthic aient la même allure. Noté le 14 déc. 2026.
-- #381 [envoyé, tâche 610] [design] Permettre de créer un voyage avant qu’il contienne une plongée (aujourd’hui, un voyage naît d’une plongée). Noté le 16 déc. 2026.
+- #381 [envoyé, tâche 610] [design] Permettre de créer un voyage avant qu’il contienne une plongée (aujourd’hui, un voyage naît d’une plongée). Noté le 16 déc. 2026. [correction envoyée, tâche 615]
 - #382 [design] Au téléchargement depuis un ordinateur de plongée ou à l’import d’un fichier, si des plongées créées à la main existent déjà aux mêmes dates, offrir de fusionner chacune avec la plongée importée. Noté le 16 déc. 2026. [envoyé, tâche 614]
 - #383 [design] Plongée › Équipement : revoir la section Consommation, en particulier le graphique. Noté le 16 déc. 2026.
 - #384 [serveur] Console, /accounts/:id : rendre les colonnes du journal des droits triables. Noté le 16 déc. 2026.
