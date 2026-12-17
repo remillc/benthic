@@ -35,6 +35,7 @@ import { fileURLToPath } from 'node:url';
 import { FORMAT_COLUMNS, IMPORT_FORMAT_COUNT, formatsOf } from '../app/src/lib/import-formats.js';
 import { highlights, releaseNotes, shortVersion } from '../app/src/lib/release-notes.js';
 import { DIVE_FORMATS, exportExtension, isUpload } from '../app/src/lib/desktop-export.js';
+import { CAROUSEL_SCRIPT, FEATURE_TEXTS, carousel } from './features.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** Where the pages go: build/site, or the folder SITE_OUT names (a test that builds its own copy). */
@@ -397,13 +398,6 @@ const languages = {
         mostComplete: 'The most complete',
         plusText: 'All of Benthic, plus sync on all your devices, backup, your equipment and the desktop app.',
         plusNote: 'Install the app, then subscribe from Account.',
-        adds: 'What Benthic+ adds',
-        tiles: [
-          ['Sync everywhere', 'The same logbook on your phone, your tablet and your computer.'],
-          ['Automatic backup', 'An encrypted copy, and a way back to an earlier version.'],
-          ['Equipment and reminders', 'Notified 30 days before each service.'],
-          ['World map', 'The dive sites rated by all divers.'],
-        ],
         all: 'All features',
         included: 'Included',
         notIncluded: 'Not included',
@@ -617,7 +611,7 @@ const languages = {
         mostComplete: 'Le plus complet',
         plusItems: ['Tout Benthic, plus l’app de bureau', 'Synchro entre appareils et sauvegarde automatique', 'Équipement, entretiens et brevets', 'Notifications d’entretien'],
         bureauItems: ['L’app de bureau : Windows, macOS et Linux', 'Votre carnet, enregistré où vous voulez', 'Exportation et importation de carnets', 'Aucun abonnement'],
-        discover: 'Découvrir Benthic Bureau',
+        discover: 'Découvrez Benthic Bureau',
       },
       desktop: {
         title: 'Benthic Bureau : votre carnet de plongée sur votre ordinateur',
@@ -703,13 +697,6 @@ const languages = {
         mostComplete: 'Le plus complet',
         plusText: 'Tout Benthic, plus la synchro sur tous vos appareils, la sauvegarde, votre équipement et l’app de bureau.',
         plusNote: 'Installez l’app, puis abonnez-vous depuis Compte.',
-        adds: 'Ce que Benthic+ ajoute',
-        tiles: [
-          ['Synchro partout', 'Le même carnet sur votre téléphone, votre tablette et votre ordinateur.'],
-          ['Sauvegarde automatique', 'Une copie chiffrée, et le retour à une version d’avant.'],
-          ['Équipement et rappels', 'Prévenu 30 jours avant chaque entretien.'],
-          ['Carte mondiale', 'Les sites de plongée notés par tous les plongeurs.'],
-        ],
         all: 'Toutes les fonctions',
         included: 'Inclus',
         notIncluded: 'Non inclus',
@@ -1008,13 +995,6 @@ const languages = {
         mostComplete: 'Am vollständigsten',
         plusText: 'Alles von Benthic, plus Sync auf all deinen Geräten, Sicherung, deine Ausrüstung und die Desktop-App.',
         plusNote: 'Installiere die App und schließ das Abo unter Konto ab.',
-        adds: 'Was Benthic+ hinzufügt',
-        tiles: [
-          ['Sync überall', 'Dasselbe Logbuch auf deinem Smartphone, deinem Tablet und deinem Computer.'],
-          ['Automatische Sicherung', 'Eine verschlüsselte Kopie und der Weg zurück zu einer früheren Version.'],
-          ['Ausrüstung und Erinnerungen', 'Ein Hinweis 30 Tage vor jeder Wartung.'],
-          ['Weltkarte', 'Die Tauchplätze, bewertet von allen Tauchern.'],
-        ],
         all: 'Alle Funktionen',
         included: 'Enthalten',
         notIncluded: 'Nicht enthalten',
@@ -1313,13 +1293,6 @@ const languages = {
         mostComplete: 'El más completo',
         plusText: 'Todo Benthic, más la sincronización en todos tus dispositivos, la copia de seguridad, tu equipo y la app de escritorio.',
         plusNote: 'Instala la app y suscríbete desde Cuenta.',
-        adds: 'Lo que añade Benthic+',
-        tiles: [
-          ['Sincronización en todas partes', 'El mismo diario en tu móvil, tu tableta y tu ordenador.'],
-          ['Copia de seguridad automática', 'Una copia cifrada, y la vuelta a una versión anterior.'],
-          ['Equipo y recordatorios', 'Un aviso 30 días antes de cada mantenimiento.'],
-          ['Mapa mundial', 'Los sitios de buceo valorados por todos los buceadores.'],
-        ],
         all: 'Todas las funciones',
         included: 'Incluido',
         notIncluded: 'No incluido',
@@ -1701,8 +1674,8 @@ function siteHeader(lang, key, current) {
   return `<header class="bc-site-section bc-site-header">
   <a class="bc-site-header--home" href="${href(lang, 'home')}"><img src="/assets/logo-light.svg" alt="" width="32" height="32"><span>Benthic</span></a>
   <nav class="bc-site-header--nav">
-    ${nav('desktop', l.nav.desktop)}
     ${nav('compare', l.nav.plus)}
+    ${nav('desktop', l.nav.desktop)}
     ${nav('news', l.nav.news)}
     ${nav('help', l.nav.help)}
     ${languageMenu(lang, key)}
@@ -1826,7 +1799,7 @@ ${o.simple ? `<div class="bc-site-section bc-site-simple">\n${content}\n</div>` 
 </main>
 ${siteFooter(lang, key)}
 ${LANGUAGE_MENU_SCRIPT}
-</body>
+${body.includes('data-carousel') ? `${CAROUSEL_SCRIPT}\n` : ''}</body>
 </html>
 `;
 }
@@ -2150,7 +2123,16 @@ function buyBody(lang) {
 
 // --- The pages --------------------------------------------------------------------------
 
-/** The home page (task 486, docs/mockups/site-accueil.dc.html). @param {string} lang */
+/**
+ * The dive computers the app downloads, as the home page's « Dive computers » slide gives them (task 2026-12-17-616: the
+ * figures of the task; TODO #388 makes them the compatibility page's).
+ */
+const DC_COUNTS = { models: 319, modelsAbout: 300, brands: 38 };
+
+/** The feature carousel of a page (task 2026-12-17-616, site/features.mjs). @param {string} lang @param {'home'|'compare'|'desktop'} key */
+const features = (lang, key) => carousel(typeset(FEATURE_TEXTS[/** @type {keyof typeof FEATURE_TEXTS} */ (lang)], lang === 'fr'), key, { ...DC_COUNTS, formats: IMPORT_FORMAT_COUNT });
+
+/** The home page (task 486, docs/mockups/site-accueil.dc.html; its carousel: task 2026-12-17-616). @param {string} lang */
 function homeBody(lang) {
   const l = languages[lang];
   const h = l.home;
@@ -2165,6 +2147,7 @@ function homeBody(lang) {
   </div>
   ${tabletShot(lang)}
 </section>
+${features(lang, 'home')}
 <section class="bc-site-section bc-home-plans">
   <h2>${h.choose}</h2>
   <p class="bc-home-plans--sub">${h.chooseSub} <a href="${href(lang, 'compare')}">${h.compareLink}</a></p>
@@ -2210,6 +2193,7 @@ function desktopBody(lang) {
   </div>
   ${desktopShot(lang)}
 </section>
+${features(lang, 'desktop')}
 <section class="bc-site-section bc-bureau-offer">
   <div class="bc-bureau-price">
     <p class="bc-bureau-price--price"><strong>${l.price.bureau}</strong> <span>${d.priceLine}</span></p>
@@ -2610,12 +2594,6 @@ function thanksBody(lang) {
 function compareBody(lang) {
   const l = languages[lang];
   const c = l.compare;
-  const TILE_ICONS = [
-    'M3 6h12v9H3z M7 18h4 M17 8h4v11h-4z',
-    'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11 M9 8h6',
-    'M8 3h8 M9 3v3a5 5 0 0 0-3 4.6V19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8.4A5 5 0 0 0 15 6V3 M10 13h4',
-    'M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z M12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
-  ];
   const icon = (/** @type {string} */ d, /** @type {number} */ size) =>
     `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const check = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -2648,7 +2626,14 @@ ${g.rows
     <span class="bc-compare-plan--text">${c.freeText}</span>
     <div class="bc-compare-plan--action">${storeBadges(lang)}</div>
   </div>
-  <div class="bc-compare-plan">
+  <div class="bc-compare-plan bc-compare-plan--featured">
+    <span class="bc-compare-plan--mark">${c.mostComplete}</span>
+    <span class="bc-compare-plan--name">${MARK_ICON(true)}Benthic+</span>
+    <span class="bc-compare-plan--price"><strong>${l.price.plus}</strong> <span>${l.price.plusPer}</span></span>
+    <span class="bc-compare-plan--text">${c.plusText}</span>
+    <div class="bc-compare-plan--action">${storeBadges(lang)}<span class="bc-compare-plan--note">${c.plusNote}</span></div>
+  </div>
+  <div class="bc-compare-plan bc-compare-plan--bureau">
     <span class="bc-compare-plan--name">${MARK_ICON()}Benthic Bureau</span>
     <span class="bc-compare-plan--price"><strong>${l.price.bureau}</strong> <span>${l.price.once}</span></span>
     <span class="bc-compare-plan--text">${c.bureauText}</span>
@@ -2657,20 +2642,8 @@ ${g.rows
       <span class="bc-compare-plan--note">${c.buyNote}</span>
     </div>
   </div>
-  <div class="bc-compare-plan bc-compare-plan--featured">
-    <span class="bc-compare-plan--mark">${c.mostComplete}</span>
-    <span class="bc-compare-plan--name">${MARK_ICON(true)}Benthic+</span>
-    <span class="bc-compare-plan--price"><strong>${l.price.plus}</strong> <span>${l.price.plusPer}</span></span>
-    <span class="bc-compare-plan--text">${c.plusText}</span>
-    <div class="bc-compare-plan--action">${storeBadges(lang)}<span class="bc-compare-plan--note">${c.plusNote}</span></div>
-  </div>
 </section>
-<section class="bc-compare-adds">
-  <h2>${c.adds}</h2>
-  <div class="bc-compare-adds--tiles">
-${c.tiles.map(([t, s], i) => `    <div class="bc-compare-tile"><span class="bc-compare-tile--icon">${icon(TILE_ICONS[i], 22)}</span><span class="bc-compare-tile--title">${t}</span><span class="bc-compare-tile--text">${s}</span></div>`).join('\n')}
-  </div>
-</section>
+${features(lang, 'compare')}
 <section class="bc-compare-all">
   <h2>${c.all}</h2>
   <div class="bc-compare-all--sheet">

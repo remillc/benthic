@@ -11752,7 +11752,9 @@ The top-right actions stay as task 610 set them.
 - [ ] The iPhone trip page, reached from a trip in the logbook.
 - [ ] Screenshots beside the mock-ups on the phone, tablet and desktop.
 
-## [ ] 2026-12-17-616 Site: feature carousels (home, Benthic+, Benthic Bureau), Benthic+ before Benthic Bureau in the menu, the comparison page's plan cards
+## [x] 2026-12-17-616 Site: feature carousels (home, Benthic+, Benthic Bureau), Benthic+ before Benthic Bureau in the menu, the comparison page's plan cards
+
+Done in Site: feature carousels, Benthic+ before Benthic Bureau, aligned plan cards (task 616)
 
 Christian decided this on 17 December 2026.
 
