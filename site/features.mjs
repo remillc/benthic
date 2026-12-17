@@ -72,8 +72,8 @@ export const FEATURE_TEXTS = {
           id: 'offline',
           eyebrow: 'Offline',
           title: 'Anywhere, even without a network',
-          text: 'The logbook, the planner and the map of your area work without a connection, from the boat to the ends of the earth.',
-          art: { chip: 'Offline · everything works', map: 'Offline map · Roatán' },
+          text: 'The logbook and the planner work without a connection, from the boat to the ends of the earth.',
+          art: { chip: 'Offline · everything works', map: 'Roatán · 3 sites' },
         },
       ],
       compare: [
@@ -215,8 +215,8 @@ export const FEATURE_TEXTS = {
           id: 'offline',
           eyebrow: 'Hors ligne',
           title: 'Partout, même sans réseau',
-          text: 'Le carnet, le planificateur et la carte de votre région fonctionnent sans connexion, du bateau au bout du monde.',
-          art: { chip: 'Hors ligne · tout fonctionne', map: 'Carte hors ligne · Roatán' },
+          text: 'Le carnet et le planificateur fonctionnent sans connexion, du bateau au bout du monde.',
+          art: { chip: 'Hors ligne · tout fonctionne', map: 'Roatán · 3 sites' },
         },
       ],
       compare: [
@@ -358,8 +358,8 @@ export const FEATURE_TEXTS = {
           id: 'offline',
           eyebrow: 'Offline',
           title: 'Überall, auch ohne Netz',
-          text: 'Logbuch, Planer und die Karte Ihrer Region funktionieren ohne Verbindung, vom Boot bis ans Ende der Welt.',
-          art: { chip: 'Offline · alles funktioniert', map: 'Offline-Karte · Roatán' },
+          text: 'Logbuch und Planer funktionieren ohne Verbindung, vom Boot bis ans Ende der Welt.',
+          art: { chip: 'Offline · alles funktioniert', map: 'Roatán · 3 Tauchplätze' },
         },
       ],
       compare: [
@@ -501,8 +501,8 @@ export const FEATURE_TEXTS = {
           id: 'offline',
           eyebrow: 'Sin conexión',
           title: 'En todas partes, incluso sin red',
-          text: 'El diario, el planificador y el mapa de tu zona funcionan sin conexión, del barco al fin del mundo.',
-          art: { chip: 'Sin conexión · todo funciona', map: 'Mapa sin conexión · Roatán' },
+          text: 'El diario y el planificador funcionan sin conexión, del barco al fin del mundo.',
+          art: { chip: 'Sin conexión · todo funciona', map: 'Roatán · 3 sitios' },
         },
       ],
       compare: [
