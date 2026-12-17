@@ -8,6 +8,28 @@ in fewer words.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-17
+
+### Added
+
+- Download and import: dives noted by hand merge with the dive computer's dives after a download or a file import. The
+  computer gives the profile and the measurements; the site, buddies, notes, tags and photos of the noted dive stay.
+  The pairs are proposed by date and time; when the numbers of dives differ, the diver picks the note of each
+  downloaded dive. One undoable step for the whole merge. On every device, as the mock-ups draw it.
+- Trips: a trip opened from the Logbook without Benthic+ shows its sheet: number of dives, time under water, greatest
+  depth and the map of its sites in dive order. A trip's own data (photos, notes, time zone) is Benthic+ only.
+
+### Changed
+
+- Phone (Logbook, Sites): the blue header folds in one motion past a scroll threshold and unfolds when scrolling back
+  up, with a spring; it no longer stays half folded.
+- Trips: the time-zone offer also covers dives downloaded after the diver answered it; only the dives a download,
+  import or entry adds are placed in a trip.
+- Dive computer tiles: a model without a photo shows its brand's logo, else a generic dive computer silhouette; the
+  tile is grey while its picture loads.
+- Dive computer pictures (served by the Benthic server): 129 more models, 21 brand logos, Garmin Descent G2, Mk1 and
+  X50i; 32 corrected pictures; no infrared Uwatec models.
+
 ## [0.13.0] - 2026-12-16
 
 ### Added
