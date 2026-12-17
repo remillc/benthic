@@ -93,7 +93,7 @@ Next number: 387
 - #381 [envoyé, tâche 610] [design] Permettre de créer un voyage avant qu’il contienne une plongée (aujourd’hui, un voyage naît d’une plongée). Noté le 16 déc. 2026.
 - #382 [design] Au téléchargement depuis un ordinateur de plongée ou à l’import d’un fichier, si des plongées créées à la main existent déjà aux mêmes dates, offrir de fusionner chacune avec la plongée importée. Noté le 16 déc. 2026.
 - #383 [design] Plongée › Équipement : revoir la section Consommation, en particulier le graphique. Noté le 16 déc. 2026.
-- #384 [design] Voyages : redessiner la page de modification d’un voyage. Le widget « J’y retournerais » : quand il est sélectionné, le pouce devient plein. Permettre de le modifier directement sur la fiche du voyage, en lecture seule. Noté le 17 déc. 2026.
 - #384 [serveur] Console, /accounts/:id : rendre les colonnes du journal des droits triables. Noté le 16 déc. 2026.
 - #385 [code] En-tête bleu du carnet : l’animation qui s’amorce au défilement (le texte disparaît, la boîte de recherche devient une icône) suit aujourd’hui le défilement pas à pas ; la déclencher d’un coup quand on a défilé au-delà d’un seuil. Observé sur téléphone ; vérifier les autres appareils (probablement le même mécanisme). Noté le 16 déc. 2026.
 - #386 [beta] Intégrer les commentaires de Cyrill Jouzeau (bêta-testeur). Noté le 16 déc. 2026.
+- #387 [design] Voyages : redessiner la page de modification d’un voyage. Le widget « J’y retournerais » : quand il est sélectionné, le pouce devient plein. Permettre de le modifier directement sur la fiche du voyage, en lecture seule. Noté le 17 déc. 2026.
