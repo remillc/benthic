@@ -2141,7 +2141,7 @@ function buyBody(lang) {
  * The dive computers the app downloads, as the home page's « Dive computers » slide gives them: the compatibility
  * page's list (task 2026-12-17-617), « over » its count rounded down to ten.
  */
-const DC_COUNTS = { models: DIVE_COMPUTERS.length, modelsAbout: Math.floor(DIVE_COMPUTERS.length / 10) * 10, brands: new Set(DIVE_COMPUTERS.map((m) => m.vendor)).size };
+const DC_COUNTS = { models: DIVE_COMPUTERS.length, brands: new Set(DIVE_COMPUTERS.map((m) => m.vendor)).size };
 
 /** The feature carousel of a page (task 2026-12-17-616, site/features.mjs). @param {string} lang @param {'home'|'compare'|'desktop'} key */
 const features = (lang, key) => carousel(typeset(FEATURE_TEXTS[/** @type {keyof typeof FEATURE_TEXTS} */ (lang)], lang === 'fr'), key, { ...DC_COUNTS, formats: IMPORT_FORMAT_COUNT });

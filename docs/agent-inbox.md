@@ -11934,7 +11934,9 @@ The same order applies when a picture fails to load. Ship the silhouette with th
 - [ ] A picture that fails to load falls back to the logo, then the silhouette.
 - [ ] Screenshots beside the mock-ups.
 
-## [ ] 2026-12-17-620 Site: the exact count of supported models (340) in the home carousel, correcting tasks 616 and 617
+## [x] 2026-12-17-620 Site: the exact count of supported models (340) in the home carousel, correcting tasks 616 and 617
+
+Done in the home slide reading the exact count the Compatibility page computes (`DC_COUNTS.models`, four languages). The computed count is **336 models from 39 brands**, not 340: the page lists libdivecomputer's models, and the Garmin Descent G2, Mk1 and X50i were already among the 336 (only their pictures were added in task 619; Mk1 APAC is merged with the Mk1, as the other regional variants). The texts are the task's, with the computed number.
 
 Christian decided this on 17 December 2026. With the four Garmin Descent models added in task 619 (G2, Mk1, Mk1 APAC, X50i), Benthic supports **340 models from 39 brands**. The Compatibility page already computes the count at build time.
 

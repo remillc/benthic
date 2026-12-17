@@ -204,13 +204,20 @@ await check('the search finds a model of « Autres marques » and hides the rest
   assert.ok(r.visible);
   assert.ok(r.none);
 });
-await check('home: the « Dive computers » slide gives the computed figures', async (t) => {
-  await t.go(`/fr/${NO_ANALYTICS}`);
-  const text = await t.run("document.querySelectorAll('.bc-feature-carousel--slide')[2].textContent.replace(/\\s+/g, ' ')");
-  assert.match(text, /Plus de 330 modèles de 39 marques/);
-  assert.match(text, /336/);
-  assert.match(text, /et 27 autres/);
-});
+// Task 2026-12-17-620: the home slide gives the exact count the Compatibility page computes, in the four languages.
+const HOMES = { fr: ['/fr/', /^(\d+) modèles de (\d+) marques se téléchargent/], en: ['/', /^(\d+) models from (\d+) brands download/], de: ['/de/', /^(\d+) Modelle von (\d+) Marken werden/], es: ['/es/', /^(\d+) modelos de (\d+) marcas se descargan/] };
+for (const [lang, [home, sentence]] of Object.entries(HOMES))
+  await check(`${lang}: the home « Dive computers » slide and the Compatibility page give the same count`, async (t) => {
+    await t.go(PAGES[lang] + NO_ANALYTICS);
+    const page = await t.run(`(() => ({ tab: document.querySelector('.bc-compat-jump a span').textContent.trim(), tiles: document.querySelectorAll('.bc-compat-tile').length, brands: document.querySelectorAll('.bc-compat-brands a').length }))()`);
+    assert.equal(Number(page.tab), page.tiles);
+    await t.go(home + NO_ANALYTICS);
+    const slide = await t.run(`(() => { const s = document.querySelectorAll('.bc-feature-carousel--slide')[2]; return { para: s.querySelector('.bc-feature-carousel--para').textContent.replace(/\\s+/g, ' ').trim(), art: s.querySelector('.bc-feature-art').textContent.replace(/\\s+/g, ' ') }; })()`);
+    const m = slide.para.match(sentence);
+    assert.ok(m, slide.para);
+    assert.deepEqual([Number(m[1]), Number(m[2])], [page.tiles, page.brands]);
+    assert.ok(slide.art.includes(String(page.tiles)), slide.art);
+  });
 
 // --- The pictures ------------------------------------------------------------------------
 const p = (f) => path.join(out, f);
