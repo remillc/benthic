@@ -10,5 +10,107 @@
     "y": 198,
     "w": 653,
     "h": 501
+  },
+  "Aeris|500 AI": {
+    "x": 300,
+    "y": 135,
+    "w": 185,
+    "h": 200
+  },
+  "Aeris|Atmos AI": {
+    "x": 300,
+    "y": 135,
+    "w": 185,
+    "h": 200
+  },
+  "Aeris|Elite": {
+    "x": 470,
+    "y": 460,
+    "w": 462,
+    "h": 465
+  },
+  "Aeris|XR-1 NX": {
+    "x": 360,
+    "y": 180,
+    "w": 320,
+    "h": 520
+  },
+  "Dive Rite|NiTek Trio": {
+    "x": 0,
+    "y": 1500,
+    "w": 1310,
+    "h": 1200
+  },
+  "DiveSystem|iDive DAN": {
+    "x": 1100,
+    "y": 750,
+    "w": 1950,
+    "h": 2050
+  },
+  "DiveSystem|Orca": {
+    "x": 0,
+    "y": 0,
+    "w": 310,
+    "h": 290
+  },
+  "Oceanic|Pro Plus 2.1": {
+    "x": 260,
+    "y": 0,
+    "w": 445,
+    "h": 582
+  },
+  "Oceanic|Pro Plus 2": {
+    "x": 415,
+    "y": 40,
+    "w": 200,
+    "h": 300
+  },
+  "Oceanic|Versa Pro": {
+    "x": 490,
+    "y": 120,
+    "w": 270,
+    "h": 350
+  },
+  "Reefnet|Sensus Pro": {
+    "x": 180,
+    "y": 60,
+    "w": 295,
+    "h": 260
+  },
+  "Reefnet|Sensus Ultra": {
+    "x": 180,
+    "y": 60,
+    "w": 295,
+    "h": 260
+  },
+  "Sherwood|Insight 2": {
+    "x": 0,
+    "y": 0,
+    "w": 330,
+    "h": 582
+  },
+  "Suunto|Solution": {
+    "x": 290,
+    "y": 170,
+    "w": 500,
+    "h": 480
+  },
+  "Suunto|Spyder": {
+    "x": 480,
+    "y": 580,
+    "w": 400,
+    "h": 470
+  },
+  "Uwatec|Aladin Pro Ultra": {
+    "x": 430,
+    "y": 900,
+    "w": 230,
+    "h": 295
+  },
+  "Uwatec|Memomouse": {
+    "x": 140,
+    "y": 150,
+    "w": 200,
+    "h": 260
   }
 }

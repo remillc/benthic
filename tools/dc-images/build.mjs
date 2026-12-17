@@ -1,16 +1,27 @@
 // Normalizes the downloaded originals and writes the catalog.
 // Usage: node tools/dc-images/build.mjs
 // Reads originals from DC_ORIGINALS (default F:/projets/dc-images-originals), crops from data/dive-computer-images/crops.json,
-// writes 512/ and 128/ webp into DC_OUT (default <originals>/out; not in git) and data/dive-computer-images/catalog.json.
+// writes 512/ and 128/ webp into DC_OUT (default <originals>/out; not in git) and data/dive-computer-images/catalog.json;
+// the brands' logos (logos.tsv) the same way, 128/ only, listed in data/dive-computer-images/logos.json.
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import { readRows, findOriginal, outDir, dataDir } from './common.mjs';
+import { readRows, readLogos, rejected, findOriginal, outDir, dataDir } from './common.mjs';
 
 const MARGIN = 0.06;
 const SIZES = [512, 128];
 const crops = JSON.parse(fs.readFileSync(path.join(dataDir, 'crops.json'), 'utf8'));
 for (const s of SIZES) fs.mkdirSync(path.join(outDir, String(s)), { recursive: true });
+
+/** Fits a trimmed picture on a white square of `size` px with the margin, as webp. */
+async function square(trimmed, size, file) {
+  const inner = Math.round(size * (1 - 2 * MARGIN));
+  const fitted = await sharp(trimmed).resize(inner, inner, { fit: 'inside', withoutEnlargement: false }).png().toBuffer();
+  await sharp(fitted)
+    .resize({ width: size, height: size, fit: 'contain', background: '#ffffff', position: 'centre' })
+    .webp({ quality: 82 })
+    .toFile(file);
+}
 
 async function normalize(file, crop) {
   const meta = await sharp(file).metadata();
@@ -36,7 +47,9 @@ const missing = [];
 // adding a few models needs only their originals; its webp files are then not rewritten.
 const previous = new Map(JSON.parse(fs.readFileSync(path.join(dataDir, 'catalog.json'), 'utf8')).map((e) => [`${e.vendor}|${e.product}|${e.slug}`, e]));
 let kept = 0;
+const setAside = rejected();
 for (const row of readRows()) {
+  if (setAside.has(row.slug)) { missing.push(`${row.vendor} ${row.product}: set aside (${setAside.get(row.slug)})`); continue; }
   const file = findOriginal(row.slug);
   const old = previous.get(`${row.vendor}|${row.product}|${row.slug}`);
   if (!file && old) { catalog.push(old); kept++; continue; }
@@ -66,5 +79,22 @@ for (const row of readRows()) {
 }
 catalog.sort((a, b) => a.vendor.localeCompare(b.vendor) || a.product.localeCompare(b.product));
 fs.writeFileSync(path.join(dataDir, 'catalog.json'), JSON.stringify(catalog, null, 2) + '\n');
+
+// The logos: 128 px only (a tile of the compatibility page); a logo whose original is gone keeps its entry.
+const previousLogos = new Map((fs.existsSync(path.join(dataDir, 'logos.json')) ? JSON.parse(fs.readFileSync(path.join(dataDir, 'logos.json'), 'utf8')) : []).map((e) => [e.slug, e]));
+const logos = [];
+for (const row of readLogos()) {
+  if (setAside.has(row.slug)) { missing.push(`logo ${row.vendor}: set aside (${setAside.get(row.slug)})`); continue; }
+  const file = findOriginal(row.slug);
+  if (!file) { if (previousLogos.has(row.slug)) logos.push(previousLogos.get(row.slug)); else missing.push(`logo ${row.vendor}`); continue; }
+  try {
+    const { trimmed } = await normalize(file);
+    await square(trimmed, 128, path.join(outDir, '128', `${row.slug}.webp`));
+    logos.push({ vendor: row.vendor, slug: row.slug, image128: `/v1/dc-images/128/${row.slug}.webp`, source_page_url: row.source_page_url, original_url: row.image_url, confidence: row.confidence });
+  } catch (e) { missing.push(`logo ${row.vendor} (${e.message})`); }
+}
+logos.sort((a, b) => a.vendor.localeCompare(b.vendor));
+fs.writeFileSync(path.join(dataDir, 'logos.json'), JSON.stringify(logos, null, 2) + '\n');
+console.log(`logos: ${logos.length}`);
 console.log(`built ${catalog.length - kept}; kept ${kept} without their original; skipped ${missing.length}`);
 for (const m of missing) console.log('  skipped:', m);

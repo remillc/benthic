@@ -11754,7 +11754,9 @@ The top-right actions stay as task 610 set them.
 - [ ] The iPhone trip page, reached from a trip in the logbook.
 - [ ] Screenshots beside the mock-ups on the phone, tablet and desktop.
 
-## [ ] 2026-12-17-616 Site: feature carousels (home, Benthic+, Benthic Bureau), Benthic+ before Benthic Bureau in the menu, the comparison page's plan cards
+## [x] 2026-12-17-616 Site: feature carousels (home, Benthic+, Benthic Bureau), Benthic+ before Benthic Bureau in the menu, the comparison page's plan cards
+
+Done in Site: feature carousels, Benthic+ before Benthic Bureau, aligned plan cards (task 616)
 
 Christian decided this on 17 December 2026.
 
@@ -11845,7 +11847,9 @@ Accessible names: « Fonction précédente » / « Fonction suivante » (Previou
 - [ ] Home: badges and « Découvrez Benthic Bureau » centred.
 - [ ] Screenshots beside the mock-ups, desktop and mobile, in the four languages.
 
-## [ ] 2026-12-17-617 Site, Compatibility page: every supported model (336 from 39 brands), their pictures, no infrared models
+## [x] 2026-12-17-617 Site, Compatibility page: every supported model (336 from 39 brands), their pictures, no infrared models
+
+Done in Site: compatibility page with every supported model, their pictures, no infrared (task 617). Pictures to publish on the server: branch of benthic-server.
 
 Christian decided this on 17 December 2026 (TODO #388).
 

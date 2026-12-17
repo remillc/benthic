@@ -62,6 +62,36 @@
   --bc-on-accent-soft: rgba(255, 255, 255, 0.22);
   /* Above the banner of Google Analytics (task 2026-12-14-602). */
   --bc-shadow-consent: 0 -8px 24px rgba(6, 24, 48, 0.12);
+  /* The feature carousels (task 2026-12-17-616): their paragraph, the arrows' border and the dots, the illustration's
+     background, its grey text, the « noted by hand » amber, the check of a synced device, the second profile, the map and
+     the pins of the world map, the photos' blues (docs/mockups/site-accueil-carrousel.dc.html and the others). */
+  --bc-feature-text: #3A3B3E;
+  --bc-feature-line: #C9C7C1;
+  --bc-feature-art: #F5F4F0;
+  --bc-feature-muted: #4B4A47;
+  --bc-feature-thumb: #EBEAE5;
+  --bc-feature-water: #9EBAD8;
+  --bc-feature-hand: #FBE3B2;
+  --bc-on-feature-hand: #8A4B0F;
+  --bc-feature-ok: #1E7B4F;
+  --bc-feature-second: #D2691E;
+  --bc-feature-sea: #DCE9F2;
+  --bc-feature-land: #C9DDB8;
+  --bc-feature-sand: #E7E1D2;
+  --bc-feature-pin: #0F7A6C;
+  --bc-feature-cover: #0E7C9E;
+  --bc-feature-photo-1a: #8ED8EA;
+  --bc-feature-photo-1b: #0B6FA8;
+  --bc-feature-photo-2a: #7FD3E0;
+  --bc-feature-photo-2b: #0A4F6E;
+  --bc-feature-photo-3a: #9CC6BE;
+  --bc-feature-photo-3b: #1A434A;
+  --bc-feature-photo-4a: #B9E3F0;
+  --bc-feature-photo-4b: #2A6A9E;
+  --bc-feature-photo-5a: #86C9D6;
+  --bc-feature-photo-5b: #0D5A7A;
+  --bc-feature-photo-6a: #A8D8C8;
+  --bc-feature-photo-6b: #24605A;
   --bc-title-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
 }
@@ -1081,9 +1111,16 @@ body:has(> .bc-consent:not([hidden])) {
   color: var(--bc-text-2);
 }
 
+/* The store badges and the button, centred in their card (task 2026-12-17-616). */
 .bc-plan-card--action {
   margin-top: auto;
   padding-top: 8px;
+  display: flex;
+  justify-content: center;
+}
+
+.bc-plan-card--action .bc-store-badges {
+  justify-content: center;
 }
 
 .bc-plan-card--note {
@@ -1544,7 +1581,6 @@ body:has(> .bc-consent:not([hidden])) {
 }
 
 .bc-compare-plans,
-.bc-compare-adds,
 .bc-compare-all,
 .bc-compare-try {
   /* The same edges as the rest of the page: at most 1600 px, at least 80 px from the window (task 504). */
@@ -1662,11 +1698,54 @@ body:has(> .bc-consent:not([hidden])) {
   color: var(--bc-text-2);
 }
 
-.bc-compare-adds {
-  padding: 64px 0 8px;
+.bc-compare-plan .bc-store-badges {
+  justify-content: center;
 }
 
-.bc-compare-adds h2,
+/* Side by side, the rows line up across the three cards: the badges and the buy button at the same height, the notes
+   under them too, whatever the length of the texts above (task 2026-12-17-616, docs/mockups/site-comparer.dc.html). */
+@media (min-width: 901px) {
+  .bc-compare-plans {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto auto auto 1fr auto auto;
+    column-gap: 24px;
+    row-gap: 0;
+  }
+
+  .bc-compare-plan {
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    row-gap: 14px;
+  }
+
+  .bc-compare-plan--action {
+    display: contents;
+  }
+
+  .bc-compare-plan--action > :first-child {
+    grid-row: 5;
+    margin-top: 6px;
+  }
+
+  .bc-compare-plan--action > .bc-compare-plan--note {
+    grid-row: 6;
+    text-align: center;
+  }
+}
+
+/* One above the other, the phone's order: Benthic, Benthic Bureau, Benthic+ (docs/mockups/site-m-comparer.dc.html). */
+@media (max-width: 900px) {
+  .bc-compare-plan--bureau {
+    order: 1;
+  }
+
+  .bc-compare-plan--featured {
+    order: 2;
+  }
+}
+
 .bc-compare-all h2 {
   margin: 0 0 20px;
   font-size: 28px;
@@ -1674,47 +1753,12 @@ body:has(> .bc-consent:not([hidden])) {
   font-weight: 800;
 }
 
-.bc-compare-adds--tiles {
-  display: flex;
-  gap: 16px;
-}
-
-.bc-compare-tile {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 22px;
-  border-radius: 20px;
-  background: var(--bc-surface);
-}
-
-.bc-compare-tile--icon,
 .bc-compare-table--group-icon {
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--bc-accent-soft);
   color: var(--bc-accent);
-}
-
-.bc-compare-tile--icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-}
-
-.bc-compare-tile--title {
-  font-family: var(--bc-title-font);
-  font-size: 18px;
-  line-height: 24px;
-  font-weight: 700;
-}
-
-.bc-compare-tile--text {
-  font-size: 15px;
-  line-height: 21px;
-  color: var(--bc-text-2);
 }
 
 .bc-compare-all {
@@ -2294,10 +2338,16 @@ body:has(> .bc-consent:not([hidden])) {
   text-align: center;
 }
 
-.bc-compat-tile--picture {
+.bc-compat-tile--picture,
+.bc-compat-tile--generic {
   width: 96px;
   height: 96px;
   object-fit: contain;
+}
+
+/* A model without a picture nor a logo (task 2026-12-17-617). */
+.bc-compat-tile--generic {
+  color: var(--bc-outline);
 }
 
 .bc-compat-tile--name {
@@ -2540,7 +2590,8 @@ body:has(> .bc-consent:not([hidden])) {
     border-radius: 14px;
   }
 
-  .bc-compat-tile--picture {
+  .bc-compat-tile--picture,
+  .bc-compat-tile--generic {
     width: 72px;
     height: 72px;
   }
@@ -2762,11 +2813,722 @@ body:has(> .bc-consent:not([hidden])) {
   }
 }
 
+/* --- The feature carousels (task 2026-12-17-616, site/features.mjs; docs/mockups/site-accueil-carrousel.dc.html,
+   site-btplus-carrousel, site-bureau-carrousel and their phone versions). One component for the home page, Benthic+ and
+   Benthic Bureau: each slide has an eyebrow, a title, a paragraph and an illustration on the right, below on a phone. --- */
+
+.bc-feature-carousel {
+  position: relative;
+  padding: 72px 128px 88px;
+  background: var(--bc-surface);
+}
+
+.bc-feature-carousel--track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  outline: none;
+}
+
+.bc-feature-carousel--track::-webkit-scrollbar {
+  display: none;
+}
+
+.bc-feature-carousel--slide {
+  flex: none;
+  width: 100%;
+  scroll-snap-align: start;
+  display: flex;
+  align-items: center;
+  gap: 64px;
+}
+
+.bc-feature-carousel--text {
+  flex: 1;
+  min-width: 0;
+}
+
+.bc-feature-carousel--eyebrow {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bc-accent);
+}
+
+/* The Benthic+ pill of a slide about a Benthic+ feature, on pages other than Benthic+ (none today). */
+.bc-feature-carousel--plus {
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: var(--bc-accent-strong);
+  color: var(--bc-on-accent);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.bc-feature-carousel h2 {
+  margin: 0;
+  font-size: 36px;
+  line-height: 44px;
+  font-weight: 800;
+  color: var(--bc-text);
+}
+
+.bc-feature-carousel--para {
+  margin: 16px 0 0;
+  max-width: 560px;
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--bc-feature-text);
+}
+
+.bc-feature-carousel--arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: 32px;
+  border: 1px solid var(--bc-feature-line);
+  background: var(--bc-surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.bc-feature-carousel--arrow svg {
+  fill: none;
+  stroke: var(--bc-text);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bc-feature-carousel--arrow[aria-disabled='true'] {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.bc-feature-carousel--prev {
+  left: 20px;
+}
+
+.bc-feature-carousel--next {
+  right: 20px;
+}
+
+.bc-feature-carousel--dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 32px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.bc-feature-carousel--dot {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: var(--bc-feature-line);
+  cursor: pointer;
+}
+
+/* A larger target than the dot itself. */
+.bc-feature-carousel--dot::before {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+
+.bc-feature-carousel--dot[aria-current='true'] {
+  width: 28px;
+  background: var(--bc-accent-strong);
+}
+
+.bc-feature-carousel--arrow:focus-visible,
+.bc-feature-carousel--dot:focus-visible {
+  outline: 2px solid var(--bc-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-feature-carousel--track {
+    scroll-behavior: auto;
+  }
+}
+
+/* The illustration: cards, chips and simple drawings in the slide's own words. */
+/* The drawing inside the picture: its words are not read again (the picture has its own name). */
+.bc-feature-art--drawing {
+  display: contents;
+}
+
+.bc-feature-art {
+  flex: none;
+  width: 520px;
+  box-sizing: border-box;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--bc-feature-art);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.bc-feature-art--card {
+  border-radius: 18px;
+  background: var(--bc-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.bc-feature-art--row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+}
+
+.bc-feature-art--lines {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.bc-feature-art--title {
+  color: var(--bc-text);
+}
+
+.bc-feature-art--sub {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--bc-feature-muted);
+}
+
+.bc-feature-art--icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--bc-accent-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bc-feature-art--glyph {
+  fill: none;
+  stroke: var(--bc-accent-strong);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bc-feature-art--check {
+  flex: none;
+  fill: none;
+  stroke: var(--bc-feature-ok);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bc-feature-art--date,
+.bc-feature-art--caption {
+  padding: 0 4px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--bc-feature-muted);
+}
+
+.bc-feature-art--date {
+  font-weight: 600;
+}
+
+.bc-feature-art--pair {
+  padding: 6px 0;
+}
+
+.bc-feature-art--pair .bc-feature-art--row {
+  padding: 8px 14px;
+}
+
+.bc-feature-art--hand {
+  flex: none;
+  width: 48px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--bc-feature-hand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bc-feature-art--pen {
+  fill: none;
+  stroke: var(--bc-on-feature-hand);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bc-feature-art--down {
+  height: 16px;
+  margin-left: 37px;
+}
+
+.bc-feature-art--down svg {
+  display: block;
+  fill: none;
+  stroke: var(--bc-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bc-feature-art--thumb {
+  flex: none;
+  border-radius: 8px;
+  background: var(--bc-feature-thumb);
+}
+
+.bc-feature-art--water-top {
+  stop-color: var(--bc-step);
+}
+
+.bc-feature-art--water-bottom {
+  stop-color: var(--bc-feature-water);
+}
+
+.bc-feature-art--thumb-line {
+  fill: none;
+  stroke: var(--bc-text);
+  stroke-width: 1.2;
+}
+
+.bc-feature-art--figures {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.bc-feature-art--strong {
+  font-weight: 600;
+}
+
+.bc-feature-art--button {
+  margin-top: 4px;
+  height: 44px;
+  border-radius: 22px;
+  background: var(--bc-accent-strong);
+  color: var(--bc-on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.bc-feature-art--plot {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bc-feature-art--plot text {
+  font-size: 12px;
+  fill: var(--bc-feature-muted);
+}
+
+.bc-feature-art--plot .bc-feature-art--small {
+  font-size: 11px;
+}
+
+.bc-feature-art--plot-bg {
+  fill: var(--bc-surface);
+}
+
+.bc-feature-art--plan-line,
+.bc-feature-art--profile-a,
+.bc-feature-art--profile-b {
+  fill: none;
+  stroke: var(--bc-accent);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.bc-feature-art--profile-b {
+  stroke: var(--bc-feature-second);
+}
+
+.bc-feature-art--plan-area {
+  fill: var(--bc-step);
+  opacity: 0.6;
+}
+
+.bc-feature-art--cursor {
+  stroke: var(--bc-feature-muted);
+  stroke-dasharray: 3 3;
+}
+
+.bc-feature-art--tip {
+  fill: var(--bc-feature-art);
+}
+
+.bc-feature-art--plot .bc-feature-art--text-a {
+  fill: var(--bc-accent);
+}
+
+.bc-feature-art--plot .bc-feature-art--text-b {
+  fill: var(--bc-feature-second);
+}
+
+.bc-feature-art--table {
+  padding: 4px 0;
+}
+
+.bc-feature-art--table-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 14px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bc-feature-art--table-row .bc-feature-art--sub {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.bc-feature-art--count {
+  padding: 16px 18px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.bc-feature-art--number {
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 800;
+  color: var(--bc-accent-strong);
+}
+
+.bc-feature-art--count .bc-feature-art--sub {
+  font-size: 15px;
+}
+
+.bc-feature-art--chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bc-feature-art--chip,
+.bc-feature-art--more {
+  padding: 8px 14px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bc-feature-art--chip {
+  border-radius: 18px;
+  background: var(--bc-surface);
+  color: var(--bc-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.bc-feature-art--more {
+  color: var(--bc-accent);
+}
+
+.bc-feature-art--file {
+  flex: none;
+  width: 44px;
+  height: 52px;
+  box-sizing: border-box;
+  padding-bottom: 6px;
+  border-radius: 6px;
+  background: var(--bc-accent-soft);
+  color: var(--bc-accent-strong);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bc-feature-art--status {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bc-feature-art--offline {
+  fill: none;
+  stroke: var(--bc-feature-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.bc-feature-art--sea {
+  fill: var(--bc-feature-sea);
+}
+
+.bc-feature-art--land {
+  fill: var(--bc-feature-land);
+}
+
+.bc-feature-art--sand {
+  fill: var(--bc-feature-sand);
+}
+
+.bc-feature-art--faded {
+  opacity: 0.8;
+}
+
+.bc-feature-art--spot {
+  fill: var(--bc-accent-strong);
+}
+
+.bc-feature-art--pin {
+  fill: var(--bc-feature-pin);
+  stroke: var(--bc-surface);
+  stroke-width: 1.5;
+}
+
+.bc-feature-art--foot {
+  padding: 4px 6px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--bc-feature-muted);
+}
+
+.bc-feature-art--action {
+  flex: none;
+  height: 34px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border-radius: 17px;
+  border: 1px solid var(--bc-feature-line);
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bc-accent-strong);
+}
+
+.bc-feature-art--filled {
+  border: 0;
+  background: var(--bc-accent-strong);
+  color: var(--bc-on-accent);
+}
+
+.bc-feature-art--soon {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: var(--bc-feature-hand);
+  color: var(--bc-on-feature-hand);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+}
+
+.bc-feature-art--photos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.bc-feature-art--photo {
+  position: relative;
+  display: block;
+  height: 120px;
+  border-radius: 10px;
+}
+
+.bc-feature-art--photo-1 { background: linear-gradient(180deg, var(--bc-feature-photo-1a) 0%, var(--bc-feature-photo-1b) 100%); }
+.bc-feature-art--photo-2 { background: linear-gradient(180deg, var(--bc-feature-photo-2a) 0%, var(--bc-feature-photo-2b) 100%); }
+.bc-feature-art--photo-3 { background: linear-gradient(180deg, var(--bc-feature-photo-3a) 0%, var(--bc-feature-photo-3b) 100%); }
+.bc-feature-art--photo-4 { background: linear-gradient(180deg, var(--bc-feature-photo-4a) 0%, var(--bc-feature-photo-4b) 100%); }
+.bc-feature-art--photo-5 { background: linear-gradient(180deg, var(--bc-feature-photo-5a) 0%, var(--bc-feature-photo-5b) 100%); }
+.bc-feature-art--photo-6 { background: linear-gradient(180deg, var(--bc-feature-photo-6a) 0%, var(--bc-feature-photo-6b) 100%); }
+
+.bc-feature-art--play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bc-feature-art--play svg {
+  fill: var(--bc-on-accent);
+}
+
+.bc-feature-art--cover {
+  position: relative;
+  height: 150px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--bc-feature-photo-2a) 0%, var(--bc-feature-cover) 45%, var(--bc-feature-photo-2b) 100%);
+}
+
+.bc-feature-art--cover-text {
+  position: absolute;
+  left: 16px;
+  bottom: 12px;
+  color: var(--bc-on-accent);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bc-feature-art--place {
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 800;
+}
+
+.bc-feature-art--cover + .bc-feature-art--chips .bc-feature-art--chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 16px;
+}
+
+.bc-feature-art--thumbs-up {
+  fill: var(--bc-accent-strong);
+}
+
+.bc-feature-art--legend {
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.bc-feature-art--key-a,
+.bc-feature-art--key-b {
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bc-accent);
+}
+
+.bc-feature-art--key-b {
+  margin-left: 12px;
+  background: var(--bc-feature-second);
+}
+
+.bc-feature-art--progress {
+  padding: 14px;
+}
+
+.bc-feature-art--progress .bc-feature-art--title {
+  margin-bottom: 8px;
+}
+
+.bc-feature-art--bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bc-accent-soft);
+}
+
+.bc-feature-art--bar-fill {
+  width: 66%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bc-accent-strong);
+}
+
+/* A window too narrow for the text and the illustration side by side: the illustration under the text. */
+@media (max-width: 1100px) {
+  .bc-feature-carousel--slide {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 32px;
+  }
+
+  .bc-feature-art {
+    width: min(520px, 100%);
+  }
+}
+
+/* A phone (docs/mockups/site-m-accueil-carrousel.dc.html): no arrows, a swipe moves the slides, the dots under them. */
+@media (max-width: 720px) {
+  .bc-feature-carousel {
+    padding: 48px 20px 32px;
+  }
+
+  .bc-feature-carousel--track {
+    align-items: flex-start;
+    overflow-y: hidden;
+  }
+
+  .bc-feature-carousel--slide {
+    display: block;
+  }
+
+  .bc-feature-carousel--arrow {
+    display: none;
+  }
+
+  .bc-feature-carousel--eyebrow {
+    margin-bottom: 8px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .bc-feature-carousel h2 {
+    font-size: 28px;
+    line-height: 34px;
+  }
+
+  .bc-feature-carousel--para {
+    margin: 12px 0 24px;
+    font-size: 16px;
+    line-height: 25px;
+  }
+
+  .bc-feature-art {
+    width: 100%;
+  }
+
+  .bc-feature-carousel--dots {
+    position: static;
+    margin-top: 20px;
+  }
+}
+
 /* --- Narrower windows and phones: one column, the buttons wrap --- */
 
 @media (max-width: 720px) {
   .bc-compare-plans,
-  .bc-compare-adds,
   .bc-compare-all,
   .bc-compare-try {
     margin-left: 20px;
@@ -2795,15 +3557,6 @@ body:has(> .bc-consent:not([hidden])) {
 
   .bc-bureau-price {
     align-self: stretch;
-  }
-
-  .bc-compare-adds--tiles {
-    flex-wrap: wrap;
-  }
-
-  .bc-compare-tile {
-    flex: 1 1 calc(50% - 8px);
-    box-sizing: border-box;
   }
 
   .bc-compare-try {
@@ -2942,10 +3695,6 @@ body:has(> .bc-consent:not([hidden])) {
   .bc-compare-hero h1 {
     font-size: 36px;
     line-height: 42px;
-  }
-
-  .bc-compare-tile {
-    flex-basis: 100%;
   }
 
   .bc-compare-all--sheet {
@@ -3442,4 +4191,17 @@ body:has(> .bc-consent:not([hidden])) {
   .bc-buy-summary--closed .bc-buy-summary--details {
     display: none;
   }
+}
+
+/* The announcement of a slide change (task 616): read by screen readers, not shown. */
+.bc-feature-carousel--status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }

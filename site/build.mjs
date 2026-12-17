@@ -27,7 +27,7 @@
 // The policy is app/public/privacy/<language>.html, the terms app/public/terms/<language>.html:
 // one source for the app and the site.
 // Run from anywhere: node site/build.mjs (Paddle's settings: see PADDLE below)
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -35,6 +35,8 @@ import { fileURLToPath } from 'node:url';
 import { FORMAT_COLUMNS, IMPORT_FORMAT_COUNT, formatsOf } from '../app/src/lib/import-formats.js';
 import { highlights, releaseNotes, shortVersion } from '../app/src/lib/release-notes.js';
 import { DIVE_FORMATS, exportExtension, isUpload } from '../app/src/lib/desktop-export.js';
+import { CAROUSEL_SCRIPT, FEATURE_TEXTS, carousel } from './features.mjs';
+import { garminModel, supportedModels } from './dive-computers.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** Where the pages go: build/site, or the folder SITE_OUT names (a test that builds its own copy). */
@@ -48,6 +50,19 @@ const CHANGELOG = `${SOURCE}/blob/main/CHANGELOG.md`;
 const SUPPORT = 'support@benthicdivelog.app';
 const appVersion = JSON.parse(await readFile(join(root, 'app', 'package.json'), 'utf8')).version;
 /** Google Analytics and its banner, the same script in every page (task 2026-12-14-602), without its comments. */
+/**
+ * Every dive computer the app downloads, read from the pinned libdivecomputer at each build (site/dive-computers.mjs,
+ * task 2026-12-17-617): no infrared-only model, no « FIT » file import. Each with its picture in the catalogue, if any:
+ * the same vendor and product, or for a Garmin model the first of its variants (APAC, case sizes).
+ */
+const DIVE_COMPUTERS = (() => {
+  const catalog = JSON.parse(readFileSync(join(root, 'data', 'dive-computer-images', 'catalog.json'), 'utf8'));
+  return supportedModels(root).map((m) => ({
+    ...m,
+    picture: catalog.find((/** @type {any} */ c) => c.hasImage && c.vendor === m.vendor && (c.product === m.product || (m.vendor === 'Garmin' && garminModel(c.product) === m.product)))?.image128 ?? null,
+  }));
+})();
+
 const ANALYTICS_SCRIPT = (await readFile(join(root, 'site', 'analytics.js'), 'utf8')).replace(/\r\n/g, '\n').replace(/^\s*\/\/.*\n|^\s*\/\*\*.*\*\/\n/gm, '');
 /** The app's texts (app/src/i18n), for the names of the file formats (task 510). */
 const APP_TEXTS = {
@@ -397,13 +412,6 @@ const languages = {
         mostComplete: 'The most complete',
         plusText: 'All of Benthic, plus sync on all your devices, backup, your equipment and the desktop app.',
         plusNote: 'Install the app, then subscribe from Account.',
-        adds: 'What Benthic+ adds',
-        tiles: [
-          ['Sync everywhere', 'The same logbook on your phone, your tablet and your computer.'],
-          ['Automatic backup', 'An encrypted copy, and a way back to an earlier version.'],
-          ['Equipment and reminders', 'Notified 30 days before each service.'],
-          ['World map', 'The dive sites rated by all divers.'],
-        ],
         all: 'All features',
         included: 'Included',
         notIncluded: 'Not included',
@@ -532,7 +540,7 @@ const languages = {
         sub: 'Download your dive computer to your phone, tablet or computer: Shearwater, Suunto, Garmin Descent, Mares, Scubapro and more, over Bluetooth or USB. Benthic also imports the files of other dive logs.',
         computers: 'Dive computers',
         computersId: 'dive-computers',
-        intro: (n, m) => `The Benthic dive log app downloads your dives from ${n} models of ${m} brands. USB works only on Android and in the desktop app.`,
+        intro: (n, m) => `The Benthic dive log app downloads your dives from ${n} models of ${m} brands, by Bluetooth or USB. USB works only on Android and in the desktop app.`,
         formats: 'File formats',
         formatsId: 'formats',
         formatsLead: 'Switch dive log apps without losing anything: Benthic imports Subsurface (.ssrf, .xml), UDDF, Garmin FIT, Shearwater Cloud, Suunto and CSV files, and writes open formats.',
@@ -617,7 +625,7 @@ const languages = {
         mostComplete: 'Le plus complet',
         plusItems: ['Tout Benthic, plus l’app de bureau', 'Synchro entre appareils et sauvegarde automatique', 'Équipement, entretiens et brevets', 'Notifications d’entretien'],
         bureauItems: ['L’app de bureau : Windows, macOS et Linux', 'Votre carnet, enregistré où vous voulez', 'Exportation et importation de carnets', 'Aucun abonnement'],
-        discover: 'Découvrir Benthic Bureau',
+        discover: 'Découvrez Benthic Bureau',
       },
       desktop: {
         title: 'Benthic Bureau : votre carnet de plongée sur votre ordinateur',
@@ -703,13 +711,6 @@ const languages = {
         mostComplete: 'Le plus complet',
         plusText: 'Tout Benthic, plus la synchro sur tous vos appareils, la sauvegarde, votre équipement et l’app de bureau.',
         plusNote: 'Installez l’app, puis abonnez-vous depuis Compte.',
-        adds: 'Ce que Benthic+ ajoute',
-        tiles: [
-          ['Synchro partout', 'Le même carnet sur votre téléphone, votre tablette et votre ordinateur.'],
-          ['Sauvegarde automatique', 'Une copie chiffrée, et le retour à une version d’avant.'],
-          ['Équipement et rappels', 'Prévenu 30 jours avant chaque entretien.'],
-          ['Carte mondiale', 'Les sites de plongée notés par tous les plongeurs.'],
-        ],
         all: 'Toutes les fonctions',
         included: 'Inclus',
         notIncluded: 'Non inclus',
@@ -837,7 +838,7 @@ const languages = {
         sub: 'Téléchargez les plongées de votre ordinateur de plongée sur téléphone, tablette ou ordinateur : Shearwater, Suunto, Garmin Descent, Mares, Scubapro et bien d’autres, en Bluetooth ou en USB. Benthic importe aussi les fichiers des autres carnets de plongée.',
         computers: 'Ordinateurs de plongée',
         computersId: 'ordinateurs',
-        intro: (n, m) => `Le carnet de plongée Benthic télécharge vos plongées depuis ${n} modèles de ${m} marques. L’USB fonctionne seulement sous Android et dans l’app de bureau.`,
+        intro: (n, m) => `Le carnet de plongée Benthic télécharge vos plongées depuis ${n} modèles de ${m} marques, en Bluetooth ou en USB. L’USB fonctionne seulement sous Android et dans l’app de bureau.`,
         formats: 'Formats de fichiers',
         formatsId: 'formats',
         formatsLead: 'Changez de carnet de plongée sans rien perdre : Benthic importe les fichiers Subsurface (.ssrf, .xml), UDDF, Garmin FIT, Shearwater Cloud, Suunto et CSV, et écrit dans des formats ouverts.',
@@ -1008,13 +1009,6 @@ const languages = {
         mostComplete: 'Am vollständigsten',
         plusText: 'Alles von Benthic, plus Sync auf all deinen Geräten, Sicherung, deine Ausrüstung und die Desktop-App.',
         plusNote: 'Installiere die App und schließ das Abo unter Konto ab.',
-        adds: 'Was Benthic+ hinzufügt',
-        tiles: [
-          ['Sync überall', 'Dasselbe Logbuch auf deinem Smartphone, deinem Tablet und deinem Computer.'],
-          ['Automatische Sicherung', 'Eine verschlüsselte Kopie und der Weg zurück zu einer früheren Version.'],
-          ['Ausrüstung und Erinnerungen', 'Ein Hinweis 30 Tage vor jeder Wartung.'],
-          ['Weltkarte', 'Die Tauchplätze, bewertet von allen Tauchern.'],
-        ],
         all: 'Alle Funktionen',
         included: 'Enthalten',
         notIncluded: 'Nicht enthalten',
@@ -1142,7 +1136,7 @@ const languages = {
         sub: 'Übertrage deine Tauchgänge vom Tauchcomputer auf Smartphone, Tablet oder Computer: Shearwater, Suunto, Garmin Descent, Mares, Scubapro und viele mehr, per Bluetooth oder USB. Benthic importiert auch die Dateien anderer Tauchlogbücher.',
         computers: 'Tauchcomputer',
         computersId: 'tauchcomputer',
-        intro: (n, m) => `Das Tauchlogbuch Benthic lädt deine Tauchgänge von ${n} Modellen aus ${m} Marken. USB geht nur unter Android und in der Desktop-App.`,
+        intro: (n, m) => `Das Tauchlogbuch Benthic lädt deine Tauchgänge von ${n} Modellen aus ${m} Marken, per Bluetooth oder USB. USB geht nur unter Android und in der Desktop-App.`,
         formats: 'Dateiformate',
         formatsId: 'formate',
         formatsLead: 'Wechsle das Tauchlogbuch, ohne etwas zu verlieren: Benthic importiert Dateien aus Subsurface (.ssrf, .xml), UDDF, Garmin FIT, Shearwater Cloud, Suunto und CSV und schreibt offene Formate.',
@@ -1313,13 +1307,6 @@ const languages = {
         mostComplete: 'El más completo',
         plusText: 'Todo Benthic, más la sincronización en todos tus dispositivos, la copia de seguridad, tu equipo y la app de escritorio.',
         plusNote: 'Instala la app y suscríbete desde Cuenta.',
-        adds: 'Lo que añade Benthic+',
-        tiles: [
-          ['Sincronización en todas partes', 'El mismo diario en tu móvil, tu tableta y tu ordenador.'],
-          ['Copia de seguridad automática', 'Una copia cifrada, y la vuelta a una versión anterior.'],
-          ['Equipo y recordatorios', 'Un aviso 30 días antes de cada mantenimiento.'],
-          ['Mapa mundial', 'Los sitios de buceo valorados por todos los buceadores.'],
-        ],
         all: 'Todas las funciones',
         included: 'Incluido',
         notIncluded: 'No incluido',
@@ -1447,7 +1434,7 @@ const languages = {
         sub: 'Descarga las inmersiones de tu ordenador de buceo en tu móvil, tableta u ordenador: Shearwater, Suunto, Garmin Descent, Mares, Scubapro y muchos más, por Bluetooth o USB. Benthic también importa los archivos de otros diarios de buceo.',
         computers: 'Ordenadores de buceo',
         computersId: 'ordenadores',
-        intro: (n, m) => `El diario de buceo Benthic descarga tus inmersiones desde ${n} modelos de ${m} marcas. El USB solo funciona en Android y en la app de escritorio.`,
+        intro: (n, m) => `El diario de buceo Benthic descarga tus inmersiones desde ${n} modelos de ${m} marcas, por Bluetooth o USB. El USB solo funciona en Android y en la app de escritorio.`,
         formats: 'Formatos de archivo',
         formatsId: 'formatos',
         formatsLead: 'Cambia de diario de buceo sin perder nada: Benthic importa archivos de Subsurface (.ssrf, .xml), UDDF, Garmin FIT, Shearwater Cloud, Suunto y CSV, y escribe formatos abiertos.',
@@ -1701,8 +1688,8 @@ function siteHeader(lang, key, current) {
   return `<header class="bc-site-section bc-site-header">
   <a class="bc-site-header--home" href="${href(lang, 'home')}"><img src="/assets/logo-light.svg" alt="" width="32" height="32"><span>Benthic</span></a>
   <nav class="bc-site-header--nav">
-    ${nav('desktop', l.nav.desktop)}
     ${nav('compare', l.nav.plus)}
+    ${nav('desktop', l.nav.desktop)}
     ${nav('news', l.nav.news)}
     ${nav('help', l.nav.help)}
     ${languageMenu(lang, key)}
@@ -1826,7 +1813,7 @@ ${o.simple ? `<div class="bc-site-section bc-site-simple">\n${content}\n</div>` 
 </main>
 ${siteFooter(lang, key)}
 ${LANGUAGE_MENU_SCRIPT}
-</body>
+${body.includes('data-carousel') ? `${CAROUSEL_SCRIPT}\n` : ''}</body>
 </html>
 `;
 }
@@ -2150,7 +2137,16 @@ function buyBody(lang) {
 
 // --- The pages --------------------------------------------------------------------------
 
-/** The home page (task 486, docs/mockups/site-accueil.dc.html). @param {string} lang */
+/**
+ * The dive computers the app downloads, as the home page's « Dive computers » slide gives them: the compatibility
+ * page's list (task 2026-12-17-617), « over » its count rounded down to ten.
+ */
+const DC_COUNTS = { models: DIVE_COMPUTERS.length, modelsAbout: Math.floor(DIVE_COMPUTERS.length / 10) * 10, brands: new Set(DIVE_COMPUTERS.map((m) => m.vendor)).size };
+
+/** The feature carousel of a page (task 2026-12-17-616, site/features.mjs). @param {string} lang @param {'home'|'compare'|'desktop'} key */
+const features = (lang, key) => carousel(typeset(FEATURE_TEXTS[/** @type {keyof typeof FEATURE_TEXTS} */ (lang)], lang === 'fr'), key, { ...DC_COUNTS, formats: IMPORT_FORMAT_COUNT });
+
+/** The home page (task 486, docs/mockups/site-accueil.dc.html; its carousel: task 2026-12-17-616). @param {string} lang */
 function homeBody(lang) {
   const l = languages[lang];
   const h = l.home;
@@ -2165,6 +2161,7 @@ function homeBody(lang) {
   </div>
   ${tabletShot(lang)}
 </section>
+${features(lang, 'home')}
 <section class="bc-site-section bc-home-plans">
   <h2>${h.choose}</h2>
   <p class="bc-home-plans--sub">${h.chooseSub} <a href="${href(lang, 'compare')}">${h.compareLink}</a></p>
@@ -2210,6 +2207,7 @@ function desktopBody(lang) {
   </div>
   ${desktopShot(lang)}
 </section>
+${features(lang, 'desktop')}
 <section class="bc-site-section bc-bureau-offer">
   <div class="bc-bureau-price">
     <p class="bc-bureau-price--price"><strong>${l.price.bureau}</strong> <span>${d.priceLine}</span></p>
@@ -2313,28 +2311,48 @@ ${h.webdav.items.map(([name, text]) => `    <div class="bc-bureau-faq--item"><h3
  * by the Benthic server (the page is on benthicdivelog.app, the pictures on the API's domain).
  * @type {{ vendor: string, product: string, slug: string, image128: string }[]}
  */
-const CATALOG = JSON.parse(await readFile(join(root, 'data', 'dive-computer-images', 'catalog.json'), 'utf8'));
+/** The brands' logos (tools/dc-images/logos.tsv), for a tile whose model has no picture or whose picture fails. */
+const LOGOS = new Map(JSON.parse(await readFile(join(root, 'data', 'dive-computer-images', 'logos.json'), 'utf8')).map((/** @type {any} */ l) => [l.vendor, l]));
 const DC_IMAGES = 'https://api.benthicdivelog.app';
-/** Models shown before « Voir les … autres modèles »: a brand on a computer, on a phone; the other brands on a phone. */
-const COMPAT_SHOWN = { desktop: 16, phone: 6, othersDesktop: Infinity, othersPhone: 9 };
+/** Models shown before « Voir les … autres modèles »: every one on a computer; 6 per section on a phone (task 2026-12-17-617). */
+const COMPAT_SHOWN = { desktop: Infinity, phone: 6, othersDesktop: Infinity, othersPhone: 6 };
+/** A brand with this many models or more has its own section; the others are in « Autres marques » (task 2026-12-17-617). */
+const COMPAT_OWN_SECTION = 5;
 /** @param {string} s @returns {string} an id made from a name */
 const slugify = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-/** The page of the compatible dive computers (task 506, docs/mockups/site-compatibles.dc.html). @param {string} lang */
+/** A dive computer without a picture nor a logo: a plain outline of a wrist computer. */
+const COMPAT_GENERIC = '<svg class="bc-compat-tile--generic" role="img" aria-label="%s" width="128" height="128" viewBox="0 0 24 24"><path d="M9 2h6v3H9z M9 19h6v3H9z M6 5h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M8.5 13.5l2-3 2 2 2.5-4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/**
+ * The page of the compatible dive computers (task 506, docs/mockups/site-compatibles.dc.html): every model of
+ * libdivecomputer that Benthic downloads (task 2026-12-17-617, DIVE_COMPUTERS), a section per brand of 5 models or more,
+ * the others in « Autres marques ». A tile shows the model's picture, else its brand's logo (also when the picture does
+ * not load).
+ * @param {string} lang
+ */
 function compatibleBody(lang) {
   const c = languages[lang].compatible;
-  /** @type {Map<string, typeof CATALOG>} */
+  const all = [...DIVE_COMPUTERS].sort((a, b) => a.vendor.localeCompare(b.vendor) || a.product.localeCompare(b.product, 'en', { numeric: true }));
+  /** @typedef {(typeof DIVE_COMPUTERS)[number]} Model */
+  /** @type {Map<string, Model[]>} */
   const byBrand = new Map();
-  for (const m of CATALOG) byBrand.set(m.vendor, [...(byBrand.get(m.vendor) ?? []), m]);
+  for (const m of all) byBrand.set(m.vendor, [...(byBrand.get(m.vendor) ?? []), m]);
   const brands = [...byBrand.keys()];
-  const big = brands.filter((b) => byBrand.get(b).length >= 3);
-  const others = CATALOG.filter((m) => byBrand.get(m.vendor).length < 3);
-  const tile = (/** @type {(typeof CATALOG)[number]} */ m, /** @type {number} */ i, /** @type {number} */ capDesktop, /** @type {number} */ capPhone, /** @type {boolean} */ withVendor) => {
+  const big = brands.filter((b) => byBrand.get(b).length >= COMPAT_OWN_SECTION);
+  const others = all.filter((m) => byBrand.get(m.vendor).length < COMPAT_OWN_SECTION);
+  const tile = (/** @type {Model} */ m, /** @type {number} */ i, /** @type {number} */ capDesktop, /** @type {number} */ capPhone, /** @type {boolean} */ withVendor) => {
     const rest = `${i >= capDesktop ? ' bc-compat-tile--rest-desktop' : ''}${i >= capPhone ? ' bc-compat-tile--rest-phone' : ''}`;
     const search = esc(`${m.vendor} ${m.product}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
-    return `<div class="bc-compat-tile${rest}" data-search="${search}"><img class="bc-compat-tile--picture" src="${DC_IMAGES}${m.image128}" alt="${esc(`${m.vendor} ${m.product}`)}" width="128" height="128" loading="lazy" decoding="async"><span class="bc-compat-tile--name">${withVendor ? `<span class="bc-compat-tile--vendor">${esc(m.vendor)}</span>` : ''}${esc(m.product)}</span></div>`;
+    const name = esc(`${m.vendor} ${m.product}`);
+    const logo = LOGOS.get(m.vendor);
+    const src = m.picture ?? logo?.image128;
+    const picture = src
+      ? `<img class="bc-compat-tile--picture" src="${DC_IMAGES}${src}" alt="${name}" width="128" height="128" loading="lazy" decoding="async"${m.picture && logo ? ` data-logo="${DC_IMAGES}${logo.image128}"` : ''}>`
+      : COMPAT_GENERIC.replace('%s', name);
+    return `<div class="bc-compat-tile${rest}" data-search="${search}">${picture}<span class="bc-compat-tile--name">${withVendor ? `<span class="bc-compat-tile--vendor">${esc(m.vendor)}</span>` : ''}${esc(m.product)}</span></div>`;
   };
-  const section = (/** @type {string} */ id, /** @type {string} */ name, /** @type {typeof CATALOG} */ models, /** @type {number} */ capDesktop, /** @type {number} */ capPhone, /** @type {boolean} */ withVendor) => {
+  const section = (/** @type {string} */ id, /** @type {string} */ name, /** @type {Model[]} */ models, /** @type {number} */ capDesktop, /** @type {number} */ capPhone, /** @type {boolean} */ withVendor) => {
     const more = (/** @type {number} */ cap, /** @type {string} */ device) =>
       models.length > cap ? `<span class="bc-compat-brand--more-${device}">${c.more(models.length - cap)}</span>` : '';
     const button = models.length > Math.min(capDesktop, capPhone)
@@ -2348,10 +2366,10 @@ function compatibleBody(lang) {
   return `${surfaceHead(lang, 'compatible', `<section class="bc-site-section bc-compat-head">
   <h1>${c.heading}</h1>
   <p>${c.sub}</p>
-  <nav class="bc-compat-jump" aria-label="${languages[lang].onThisPage}"><a href="#${c.computersId}" aria-current="true">${c.computers} <span>${CATALOG.length}</span></a><a href="#${c.formatsId}">${c.formats} <span>${IMPORT_FORMAT_COUNT}</span></a></nav>
+  <nav class="bc-compat-jump" aria-label="${languages[lang].onThisPage}"><a href="#${c.computersId}" aria-current="true">${c.computers} <span>${all.length}</span></a><a href="#${c.formatsId}">${c.formats} <span>${IMPORT_FORMAT_COUNT}</span></a></nav>
 </section>`)}
 <div class="bc-site-section bc-compat-list" id="${c.computersId}">
-<p class="bc-compat-intro">${c.intro(CATALOG.length, brands.length)}</p>
+<p class="bc-compat-intro">${c.intro(all.length, brands.length)}</p>
 <div class="bc-compat-find">
   <label class="bc-compat-search">${'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" fill="currentColor"/></svg>'}<input class="bc-compat-search--input" type="search" placeholder="${c.search}" data-short="${c.searchShort}" aria-label="${c.searchShort}" autocomplete="off"></label>
   <nav class="bc-compat-brands" aria-label="${c.brands}">${brands.map((b) => `<a href="#${big.includes(b) ? slugify(b) : c.othersId}">${esc(b)}</a>`).join(' ')}</nav>
@@ -2367,6 +2385,11 @@ ${formatsSection(lang)}
   var list = document.querySelector('.bc-compat-list');
   var phone = window.matchMedia('(max-width: 720px)');
   var place = function () { input.placeholder = phone.matches ? input.getAttribute('data-short') : ${JSON.stringify(c.search)}; };
+  // A model's picture that does not load: its brand's logo.
+  list.addEventListener('error', function (e) {
+    var img = e.target;
+    if (img.tagName === 'IMG' && img.getAttribute('data-logo')) { img.src = img.getAttribute('data-logo'); img.removeAttribute('data-logo'); }
+  }, true);
   place();
   phone.addEventListener('change', place);
   list.querySelectorAll('.bc-compat-brand--more').forEach(function (b) {
@@ -2610,12 +2633,6 @@ function thanksBody(lang) {
 function compareBody(lang) {
   const l = languages[lang];
   const c = l.compare;
-  const TILE_ICONS = [
-    'M3 6h12v9H3z M7 18h4 M17 8h4v11h-4z',
-    'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11 M9 8h6',
-    'M8 3h8 M9 3v3a5 5 0 0 0-3 4.6V19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8.4A5 5 0 0 0 15 6V3 M10 13h4',
-    'M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z M12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
-  ];
   const icon = (/** @type {string} */ d, /** @type {number} */ size) =>
     `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const check = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -2648,7 +2665,14 @@ ${g.rows
     <span class="bc-compare-plan--text">${c.freeText}</span>
     <div class="bc-compare-plan--action">${storeBadges(lang)}</div>
   </div>
-  <div class="bc-compare-plan">
+  <div class="bc-compare-plan bc-compare-plan--featured">
+    <span class="bc-compare-plan--mark">${c.mostComplete}</span>
+    <span class="bc-compare-plan--name">${MARK_ICON(true)}Benthic+</span>
+    <span class="bc-compare-plan--price"><strong>${l.price.plus}</strong> <span>${l.price.plusPer}</span></span>
+    <span class="bc-compare-plan--text">${c.plusText}</span>
+    <div class="bc-compare-plan--action">${storeBadges(lang)}<span class="bc-compare-plan--note">${c.plusNote}</span></div>
+  </div>
+  <div class="bc-compare-plan bc-compare-plan--bureau">
     <span class="bc-compare-plan--name">${MARK_ICON()}Benthic Bureau</span>
     <span class="bc-compare-plan--price"><strong>${l.price.bureau}</strong> <span>${l.price.once}</span></span>
     <span class="bc-compare-plan--text">${c.bureauText}</span>
@@ -2657,20 +2681,8 @@ ${g.rows
       <span class="bc-compare-plan--note">${c.buyNote}</span>
     </div>
   </div>
-  <div class="bc-compare-plan bc-compare-plan--featured">
-    <span class="bc-compare-plan--mark">${c.mostComplete}</span>
-    <span class="bc-compare-plan--name">${MARK_ICON(true)}Benthic+</span>
-    <span class="bc-compare-plan--price"><strong>${l.price.plus}</strong> <span>${l.price.plusPer}</span></span>
-    <span class="bc-compare-plan--text">${c.plusText}</span>
-    <div class="bc-compare-plan--action">${storeBadges(lang)}<span class="bc-compare-plan--note">${c.plusNote}</span></div>
-  </div>
 </section>
-<section class="bc-compare-adds">
-  <h2>${c.adds}</h2>
-  <div class="bc-compare-adds--tiles">
-${c.tiles.map(([t, s], i) => `    <div class="bc-compare-tile"><span class="bc-compare-tile--icon">${icon(TILE_ICONS[i], 22)}</span><span class="bc-compare-tile--title">${t}</span><span class="bc-compare-tile--text">${s}</span></div>`).join('\n')}
-  </div>
-</section>
+${features(lang, 'compare')}
 <section class="bc-compare-all">
   <h2>${c.all}</h2>
   <div class="bc-compare-all--sheet">

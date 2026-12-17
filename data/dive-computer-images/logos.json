@@ -1,0 +1,170 @@
+[
+  {
+    "vendor": "Apeks",
+    "slug": "logo-apeks",
+    "image128": "/v1/dc-images/128/logo-apeks.webp",
+    "source_page_url": "https://www.apeksdiving.com/",
+    "original_url": "https://mcprod.aqualung.com/media/wysiwyg/apeks_1.png",
+    "confidence": "low"
+  },
+  {
+    "vendor": "Beuchat",
+    "slug": "logo-beuchat",
+    "image128": "/v1/dc-images/128/logo-beuchat.webp",
+    "source_page_url": "https://www.beuchat-sports.com/fr/",
+    "original_url": "https://www.beuchat-sports.com/img/logo-1745998545.svg",
+    "confidence": "high"
+  },
+  {
+    "vendor": "Cressi",
+    "slug": "logo-cressi",
+    "image128": "/v1/dc-images/128/logo-cressi.webp",
+    "source_page_url": "https://www.scuba.com/l/Scuba-Gear/Cressi~Computers",
+    "original_url": "https://www.scuba.com/image/header-21/prod/brands/brand-logo-cressi.jpg",
+    "confidence": "low"
+  },
+  {
+    "vendor": "Dive Rite",
+    "slug": "logo-dive-rite",
+    "image128": "/v1/dc-images/128/logo-dive-rite.webp",
+    "source_page_url": "https://www.diverite.com/",
+    "original_url": "https://diverite.com/wp-content/uploads/2024/04/DR_Logo_HorzStacked_Pantone_BlackDR-NO-R-.png",
+    "confidence": "high"
+  },
+  {
+    "vendor": "Divesoft",
+    "slug": "logo-divesoft",
+    "image128": "/v1/dc-images/128/logo-divesoft.webp",
+    "source_page_url": "https://support.divesoft.com/",
+    "original_url": "https://support.divesoft.com/hs-fs/hubfs/divesoft_logo_horizontal_red-1.png",
+    "confidence": "high"
+  },
+  {
+    "vendor": "DiveSystem",
+    "slug": "logo-divesystem",
+    "image128": "/v1/dc-images/128/logo-divesystem.webp",
+    "source_page_url": "https://www.divesystem.com/",
+    "original_url": "https://www.divesystem.com/splash/img/logo_ds.png",
+    "confidence": "high"
+  },
+  {
+    "vendor": "Genesis",
+    "slug": "logo-genesis",
+    "image128": "/v1/dc-images/128/logo-genesis.webp",
+    "source_page_url": "https://www.genesisscuba.com/",
+    "original_url": "https://www.genesisscuba.com/GetSiteFile/logo.png",
+    "confidence": "high"
+  },
+  {
+    "vendor": "Heinrichs Weikamp",
+    "slug": "logo-heinrichs-weikamp",
+    "image128": "/v1/dc-images/128/logo-heinrichs-weikamp.webp",
+    "source_page_url": "https://hwdiving.com/",
+    "original_url": "https://hwdiving.com/wp-content/uploads/2025/10/hwDIVING_black_transparent.png",
+    "confidence": "high"
+  },
+  {
+    "vendor": "Hollis",
+    "slug": "logo-hollis",
+    "image128": "/v1/dc-images/128/logo-hollis.webp",
+    "source_page_url": "https://www.hollis.com/about/",
+    "original_url": "https://www.hollis.com/wp-content/uploads/2020/05/Hollis-Logo.png",
+    "confidence": "high"
+  },
+  {
+    "vendor": "Liquivision",
+    "slug": "logo-liquivision",
+    "image128": "/v1/dc-images/128/logo-liquivision.webp",
+    "source_page_url": "https://www.scubadiving.com/liquivision",
+    "original_url": "https://www.scubadiving.com/sites/default/files/styles/655_1x_webp/public/trevor/lv-dive-enlightened.jpg.webp?itok=LvdX4ak9",
+    "confidence": "low"
+  },
+  {
+    "vendor": "Mares",
+    "slug": "logo-mares",
+    "image128": "/v1/dc-images/128/logo-mares.webp",
+    "source_page_url": "https://www.mares.com/en/horizon-16",
+    "original_url": "https://www.mares.com/_next/static/media/MaresLogo.33d8b052.svg",
+    "confidence": "high"
+  },
+  {
+    "vendor": "Oceanic",
+    "slug": "logo-oceanic",
+    "image128": "/v1/dc-images/128/logo-oceanic.webp",
+    "source_page_url": "https://www.oceanicworldwide.com/",
+    "original_url": "https://www.oceanicworldwide.com/wp-content/uploads/sites/6/2024/08/oceanic-logo.png",
+    "confidence": "high"
+  },
+  {
+    "vendor": "Scorpena",
+    "slug": "logo-scorpena",
+    "image128": "/v1/dc-images/128/logo-scorpena.webp",
+    "source_page_url": "https://www.nauticexpo.com/prod/scorpena-194426.html",
+    "original_url": "https://img.nauticexpo.com/images_ne/logo-p/L194426.gif",
+    "confidence": "low"
+  },
+  {
+    "vendor": "Scubapro",
+    "slug": "logo-scubapro",
+    "image128": "/v1/dc-images/128/logo-scubapro.webp",
+    "source_page_url": "https://scubapro.johnsonoutdoors.com/eu/en-gb",
+    "original_url": "https://scubapro.johnsonoutdoors.com/sites/default/files/SCUBAPRO-logo_1.png",
+    "confidence": "high"
+  },
+  {
+    "vendor": "Seac",
+    "slug": "logo-seac",
+    "image128": "/v1/dc-images/128/logo-seac.webp",
+    "source_page_url": "https://www.scuba.com/p-seccd",
+    "original_url": "https://www.scuba.com/image/header-21/prod/brands/seac-logo-new-black.png",
+    "confidence": "high"
+  },
+  {
+    "vendor": "Seemann",
+    "slug": "logo-seemann",
+    "image128": "/v1/dc-images/128/logo-seemann.webp",
+    "source_page_url": "https://taucher.net/diveinside-aus_seemann_wird_subgear-kaz4046",
+    "original_url": "https://taucher.net/media/images/big/87/eb/e7/87ebe71607c89686046a7a7f27b5569e.jpg",
+    "confidence": "low"
+  },
+  {
+    "vendor": "Sherwood",
+    "slug": "logo-sherwood",
+    "image128": "/v1/dc-images/128/logo-sherwood.webp",
+    "source_page_url": "https://www.sherwoodscuba.com/",
+    "original_url": "https://www.sherwoodscuba.com/GetSiteFile/SS%20SHERWOOD%20LOGO%20cropped.png",
+    "confidence": "high"
+  },
+  {
+    "vendor": "Suunto",
+    "slug": "logo-suunto",
+    "image128": "/v1/dc-images/128/logo-suunto.webp",
+    "source_page_url": "https://us.suunto.com/pages/suunto-mosquito-user-guide",
+    "original_url": "https://us.suunto.com/cdn/shop/files/suunto_logo_2col_pos_rgb.png?v=1778235673",
+    "confidence": "high"
+  },
+  {
+    "vendor": "Tecdiving",
+    "slug": "logo-tecdiving",
+    "image128": "/v1/dc-images/128/logo-tecdiving.webp",
+    "source_page_url": "https://divecomputer.eu/",
+    "original_url": "https://divecomputer.eu/wp-content/uploads/2018/03/logo.png",
+    "confidence": "high"
+  },
+  {
+    "vendor": "Tusa",
+    "slug": "logo-tusa",
+    "image128": "/v1/dc-images/128/logo-tusa.webp",
+    "source_page_url": "https://www.tusa.com/",
+    "original_url": "https://tusa.com/wp-content/uploads/2024/01/Logo.png",
+    "confidence": "high"
+  },
+  {
+    "vendor": "Uwatec",
+    "slug": "logo-uwatec",
+    "image128": "/v1/dc-images/128/logo-uwatec.webp",
+    "source_page_url": "https://taucher.net/produktdb-uwatec-aladin_air_z-berichte-mmz5561",
+    "original_url": "https://taucher.net/media/images/big/9e/ed/97/9eed9781faa16da4b03324275e7bf1a1.gif",
+    "confidence": "low"
+  }
+]

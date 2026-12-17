@@ -21,7 +21,6 @@ test('real model strings of the sample logs find their entry', () => {
   assert.equal(slugOf('Heinrichs Weikamp OSTC 3'), 'heinrichs-weikamp-ostc-3');
   assert.equal(slugOf('Suunto EON Core'), 'suunto-eon-core');
   assert.equal(slugOf('Suunto Vyper Air'), 'suunto-vyper-air');
-  assert.equal(slugOf('Uwatec Galileo Sol'), 'uwatec-galileo-sol');
   assert.equal(slugOf('SHEARWATER   perdix ai'), 'shearwater-perdix-ai');
 });
 
@@ -32,7 +31,8 @@ test('a note in brackets is ignored; the product alone works when it is unique',
 });
 
 test('models that are not computers or not in the catalog give nothing', () => {
-  for (const m of ['manually added dive', 'csv', 'planned dive', 'Uemis Zurich', 'Garmin Descent Mk2/Mk2i', 'Divecomputer 1', '', null, undefined]) {
+  // Galileo Sol: infrared only, its picture left the catalog with task 2026-12-17-617.
+  for (const m of ['manually added dive', 'csv', 'planned dive', 'Uemis Zurich', 'Uwatec Galileo Sol', 'Garmin Descent Mk2/Mk2i', 'Divecomputer 1', '', null, undefined]) {
     assert.equal(findEntry(catalog, m), null, String(m));
   }
   assert.equal(findEntry([], 'Shearwater Petrel'), null);
