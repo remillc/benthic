@@ -146,11 +146,8 @@ for (const [lang, url] of Object.entries(PAGES))
     assert.ok(!r.names.some((n) => /\bfit\b/.test(n)), 'a FIT entry');
     assert.deepEqual(await t.run(loadAll), []);
   });
-/**
- * The models with neither a picture nor a logo: the 7 of task 2026-12-17-619, and the 3 Garmin Descent models of
- * libdivecomputer that the catalogue has no picture for (Garmin has no logo).
- */
-const BARE = ['Aeris Elite T3', 'Cochran Commander I', 'Cochran Commander II', 'Cochran Commander TM', 'Cochran EMC-14', 'Cochran EMC-16', 'Cochran EMC-20H', 'Garmin Descent™ G2', 'Garmin Descent™ Mk1', 'Garmin Descent™ X50i'];
+/** The 7 models with neither a picture nor a logo (task 2026-12-17-619). */
+const BARE = ['Aeris Elite T3', 'Cochran Commander I', 'Cochran Commander II', 'Cochran Commander TM', 'Cochran EMC-14', 'Cochran EMC-16', 'Cochran EMC-20H'];
 /** What each tile shows once loaded: its name, the address shown, whether it loaded. */
 const tilesShown = `(() => [...document.querySelectorAll('.bc-compat-tile--picture')].map((i) => ({ alt: i.alt, src: i.currentSrc || i.src, ok: i.complete && i.naturalWidth > 0 })))()`;
 await check('the models with neither picture nor logo show the silhouette, named by the model', async (t) => {
@@ -160,6 +157,9 @@ await check('the models with neither picture nor logo show the silhouette, named
   const silhouettes = tiles.filter((x) => /\/assets\/dc-silhouette\.svg/.test(x.src));
   assert.deepEqual(silhouettes.map((x) => x.alt).sort(), BARE);
   assert.ok(silhouettes.every((x) => x.ok), 'the silhouette loads from the site');
+  // The Garmin models libdivecomputer lists apart from the catalogue's names have their own picture (task 619).
+  for (const g of ['Garmin Descent™ G2', 'Garmin Descent™ Mk1', 'Garmin Descent™ X50i'])
+    assert.match(tiles.find((x) => x.alt === g)?.src ?? '', /\/v1\/dc-images\/128\/garmin-descent-(g2|mk1|x50i)\.webp$/, g);
 });
 await check('a model with a logo but no picture shows its brand logo (Mares Airlab)', async (t) => {
   await t.go(PAGES.fr + NO_ANALYTICS);

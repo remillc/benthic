@@ -105,3 +105,10 @@ test('tileChoice: picture, else the brand logo, else the silhouette; no tile for
   assert.equal(tileChoice(catalog, brands, ''), null);
   assert.equal(brandOf('Heinrichs Weikamp OSTC 4', ['Heinrichs Weikamp', 'Heinrichs']), 'Heinrichs Weikamp');
 });
+
+test('Garmin Descent G2, Mk1 and X50i have their picture; Garmin has a logo (task 619)', () => {
+  for (const [model, slug] of [['Garmin Descent™ G2', 'garmin-descent-g2'], ['Garmin Descent™ Mk1', 'garmin-descent-mk1'], ['Garmin Descent™ X50i', 'garmin-descent-x50i']])
+    assert.equal(imageEntry(catalog, model)?.slug, slug, model);
+  const logos = JSON.parse(readFileSync(new URL('../../data/dive-computer-images/logos.json', import.meta.url), 'utf8'));
+  assert.ok(logos.some((l) => l.vendor === 'Garmin' && l.slug === 'logo-garmin'));
+});
