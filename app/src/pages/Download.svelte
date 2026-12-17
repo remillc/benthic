@@ -598,6 +598,8 @@
     const bar = phase === 'finished' && !desktopApp ? document.querySelector('.page.bc-download .bc-download--actions') : null;
     const shown = [...document.querySelectorAll('.toast.bc-undo-toast')].at(-1);
     if (bar && shown instanceof HTMLElement) shown.style.bottom = `${Math.round(window.innerHeight - bar.getBoundingClientRect().top + 8)}px`;
+    // The desktop: at the bottom of the window, 420 px wide, over the dialog (bureau-telechargement-fin-fusion).
+    if (desktopApp && shown instanceof HTMLElement) shown.classList.add('bc-download--merged-toast');
   }
 
   /** « Garder séparées »: the dives stay as they were added, the end step of today (after an import: its message). */
@@ -924,6 +926,8 @@
       return { ...r, number, title: site && number ? t('notedMerge.diveTitle', { n: number, site }) : undefined };
     });
   });
+  /** iOS: the merge's screens draw « Annuler » as plain text under a ruled bar, not in a glass pill (ios-telechargement-*fusion*). */
+  const plainNav = $derived(theme.ios && (phase === 'merge' || (phase === 'finished' && !!mergedCount)));
   /** After a merge the list reads oldest first, as the mock-ups *-telechargement-fin-fusion draw it. */
   const endRows = $derived(mergedCount ? [...diveRows].reverse() : diveRows);
   /** « 2026-11-08, 8 h 05 » on the merge's end step, as drawn (whatever the formats of Settings). @param {string} iso */
@@ -982,7 +986,7 @@
 
 <Page class="bc-download bc-download--{kind}">
   {#if !desktopApp}
-    <Navbar title={pickerTitle || (imported ? t('logbook.importTitle') : t('download.title'))}>
+    <Navbar class={plainNav ? 'bc-download--plain-nav' : ''} title={pickerTitle || (imported ? t('logbook.importTitle') : t('download.title'))}>
       {#snippet left()}
         {#if picking}
           <Link iconOnly onClick={pickerBack}><Icon name="arrowBack" /><span class="bc-sr-only">{t('common.back')}</span></Link>
@@ -1122,7 +1126,7 @@
 
   <div class={desktopApp ? 'bc-download--dialog' : 'bc-download--frame'}>
     {#if desktopApp}
-      <header class="bc-download--dialog-head">
+      <header class="bc-download--dialog-head" class:bc-download--dialog-head-merged={phase === 'finished' && !!mergedCount}>
         {#if picking}
           <button type="button" class="bc-icon-button bc-download--back" aria-label={t('common.back')} onclick={pickerBack}><Icon name="arrowBack" /></button>
         {/if}
@@ -1388,7 +1392,7 @@
       {:else if phase === 'merge' && mergeOffer}
         <NotedMerge offer={mergeOffer} {merge} {product} {imported} prefs={logbook.prefs} />
       {:else if phase === 'finished'}
-        <div class="bc-download--center">
+        <div class="bc-download--center" class:bc-download--center-merged={mergedCount}>
           <span class="bc-download--disc bc-download--disc-ok" class:bc-download--disc-merged={mergedCount} aria-hidden="true"><Icon name="check" size={40} weight={2.4} /></span>
           {#if mergedCount}
             <h1 class="bc-download--title bc-download--title-merged">{t('notedMerge.doneTitle', { n: mergedCount })}</h1>
@@ -1420,7 +1424,7 @@
     </div>
 
     {#if desktopApp && showActions}
-      <footer class="bc-download--dialog-foot" class:bc-download--dialog-foot-ruled={phase === 'pairing' || phase === 'pairingFailed' || phase === 'unpaired'}>{@render actions()}</footer>
+      <footer class="bc-download--dialog-foot" class:bc-download--dialog-foot-ruled={phase === 'pairing' || phase === 'pairingFailed' || phase === 'unpaired' || (phase === 'finished' && !!mergedCount)}>{@render actions()}</footer>
     {/if}
   </div>
 
@@ -2107,6 +2111,56 @@
         line-height: 34px;
         font-weight: 700;
       }
+    }
+
+    /* iOS, the merge's screens: « Annuler » in plain text, the bar ruled below (ios-telechargement-*fusion*). */
+    :global(.ios .navbar.bc-download--plain-nav) {
+      border-bottom: 0.5px solid var(--bc-separator);
+    }
+
+    :global(.ios .navbar.bc-download--plain-nav .left) {
+      background: none;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    :global(.ios .navbar.bc-download--plain-nav .left a.link) {
+      padding: 0;
+      color: var(--bc-secondary);
+      font-size: 17px;
+    }
+
+    /* The desktop's « N plongées fusionnées »: 420 px wide, 24 px from the bottom of the window, above the dialog. */
+    :global(.toast.bc-download--merged-toast) {
+      width: 420px;
+      max-width: calc(100vw - 48px);
+      bottom: 24px;
+      z-index: 13600;
+    }
+
+    /* The merge's end step (mock-ups *-telechargement-fin-fusion): an 88 px disc 8 px under the bar, the title 20 px under it;
+       on the desktop a 68 px title row (20 px above, 8 below). */
+    .bc-download--center.bc-download--center-merged {
+      margin-top: 8px;
+
+      .bc-download--disc {
+        width: 88px;
+        height: 88px;
+      }
+
+      .bc-download--title {
+        margin-top: 12px;
+      }
+
+      .bc-download--text {
+        max-width: none;
+      }
+    }
+
+    .bc-download--dialog-head.bc-download--dialog-head-merged {
+      min-height: 0;
+      padding: 20px 12px 8px 24px;
     }
 
     /* The merge's end keeps the merge step's title, on iOS too (ios-telechargement-fin-fusion). */
