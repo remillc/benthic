@@ -11911,3 +11911,21 @@ On your branch `feature/site-compatibility`:
 4. Publish to the server as `docs/dc-images.md` says.
 
 Report, per model: downloaded or failed, kept or left out (and why). Christian's Claude then checks the 32 pictures by eye and updates the Compatibility mock-ups.
+
+## [ ] 2026-12-17-619 Dive computer tiles: a generic silhouette when there is neither a picture nor a logo
+
+Christian decided this on 17 December 2026, after task 618. 7 models have neither a picture nor a brand logo: the 6 Cochran models (Commander TM, Commander I, Commander II, EMC-14, EMC-16, EMC-20H) and Aeris Elite T3.
+
+A tile, on the Compatibility page and wherever the app shows a dive computer's picture (download, dive computer list, dive detail), shows in this order:
+1. the model's picture (`/v1/dc-images/128/<slug>.webp`, or 512);
+2. otherwise the brand's logo (`logo-<vendor>`, task 617);
+3. otherwise the generic silhouette `tools/dc-images/silhouette.svg` (a watch-style dive computer, light grey lines on white, 96 × 96 viewBox).
+
+The same order applies when a picture fails to load. Ship the silhouette with the site and the app (no server request); it scales without loss. Its accessible name stays the model's name (« Cochran EMC-14 »), not « silhouette ».
+
+**Mock-ups** (`docs/mockups`): `site-compatibles`, `site-m-compatibles` (Cochran section; Aeris Elite T3).
+
+**Check:**
+- [ ] The 7 models show the silhouette; models with a logo but no picture show the logo.
+- [ ] A picture that fails to load falls back to the logo, then the silhouette.
+- [ ] Screenshots beside the mock-ups.
