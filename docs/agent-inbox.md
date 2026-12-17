@@ -11751,3 +11751,94 @@ The top-right actions stay as task 610 set them.
 - [ ] The free trip page shows the figures, the map and the photos, and hides each when empty.
 - [ ] The iPhone trip page, reached from a trip in the logbook.
 - [ ] Screenshots beside the mock-ups on the phone, tablet and desktop.
+
+## [ ] 2026-12-17-616 Site: feature carousels (home, Benthic+, Benthic Bureau), Benthic+ before Benthic Bureau in the menu, the comparison page's plan cards
+
+Christian decided this on 17 December 2026.
+
+**1. Menu.** In the site header, on every page and every language: « Benthic+ » comes before « Benthic Bureau » (then « Quoi de neuf ? », « Aide »). Same on the mobile menu.
+
+**2. A feature carousel, on three pages.**
+- **Home** (`site-accueil`, `site-accueil-large`, `site-m-accueil`): it replaces the single « Notez sur le bateau, téléchargez le soir » band, in the same place. 5 slides.
+- **Benthic+** (`site-comparer`, `site-m-comparer`): it replaces the section « Ce que Benthic+ ajoute » and its four tiles. 6 slides.
+- **Benthic Bureau** (`site-bureau`, `site-m-bureau`): new, between the top of the page and the price card (`bc-bureau-offer`). 5 slides.
+
+Each slide: an eyebrow (small capitals, accent colour), a title, a paragraph, and an illustration on the right (desktop) or below (mobile). The illustrations are drawn in HTML and CSS like the mock-ups' (cards, chips, simple SVG), with no screenshots, and use the slide's own words.
+
+Behaviour:
+- **Desktop:** 64 px round arrow buttons on the left and right edges, vertically centred; the dots are centred at the bottom (the current one is a 28 px pill). The previous arrow is disabled on the first slide, the next arrow on the last; no looping.
+- **Mobile:** no arrows; swipe, with the dots below the illustration.
+- Keyboard: the arrows and dots are buttons; ← and → move when focus is in the carousel. `<section aria-roledescription="carrousel" aria-label="…">`, each slide `role="group"` with « 2 sur 5 ». No autoplay. With `prefers-reduced-motion`, no slide animation.
+- One component for the three pages; the slides are data, translated like the rest of the site.
+
+The Benthic+ pill rule: a slide about a Benthic+ feature carries the pill on pages other than Benthic+. Today every home slide is free, and the Benthic+ page needs no pill, so none is shown.
+
+**3. Comparison page, plan cards** (`site-comparer`): the cards are in the order Benthic, Benthic+, Benthic Bureau (Benthic+ in the middle). The store badges are centred in their card; the free card's badges, Benthic+'s badges and the « Acheter Benthic Bureau » button sit at the same height, whatever the length of the texts above (CSS grid with `subgrid` rows; the notes under them line up too, centred). The « Toutes les fonctions » table keeps its column order.
+
+**4. Home, « Choisissez votre Benthic »:** the store badges and the button are centred in their card; the button reads « Découvrez Benthic Bureau ».
+
+**Mock-ups** (`docs/mockups`): the pages above, and the strips that show every slide side by side: `site-accueil-carrousel`, `site-btplus-carrousel`, `site-bureau-carrousel`, `site-m-accueil-carrousel`, `site-m-btplus-carrousel`, `site-m-bureau-carrousel`. Every other site page is copied again for the menu order.
+
+**Texts.** Eyebrow / title / paragraph. Keep the site's existing terms where they differ (Tauchcomputer, ordenador de buceo, Logbuch, diario).
+
+| Slide | fr | en | de | es |
+|---|---|---|---|---|
+| **Home 1** | En voyage | On a trip | Auf Reisen | De viaje |
+| | Notez sur le bateau, téléchargez le soir | Note on the boat, download in the evening | Auf dem Boot notieren, am Abend herunterladen | Anota en el barco, descarga por la noche |
+| | Notez vos plongées en quelques mots entre deux immersions : le site, les compagnons, une remarque. Le soir, téléchargez votre ordinateur de plongée. Benthic réunit vos notes et les mesures de l'ordinateur, jour par jour et dans l'ordre. Vous vérifiez les paires d'un coup d'œil, et c'est fait. | Jot down your dives between immersions: the site, your buddies, a remark. In the evening, download your dive computer. Benthic joins your notes with the computer's measurements, day by day and in order. Check the pairs at a glance, and you're done. | Notieren Sie Ihre Tauchgänge zwischen zwei Abstiegen in wenigen Worten: Tauchplatz, Buddys, eine Bemerkung. Am Abend laden Sie Ihren Tauchcomputer herunter. Benthic führt Ihre Notizen und die Messwerte des Computers zusammen, Tag für Tag und der Reihe nach. Ein Blick auf die Paare genügt. | Anota tus inmersiones en pocas palabras entre una y otra: el sitio, los compañeros, un comentario. Por la noche, descarga tu ordenador de buceo. Benthic une tus notas con las mediciones del ordenador, día a día y en orden. Revisas las parejas de un vistazo, y listo. |
+| **Home 2** | Planificateur | Planner | Planer | Planificador |
+| | Planifiez vos plongées, décompression comprise | Plan your dives, decompression included | Planen Sie Ihre Tauchgänge, Dekompression inklusive | Planifica tus inmersiones, descompresión incluida |
+| | Paliers, plusieurs gaz, recycleur et ardoise à emporter : le planificateur complet est gratuit, sur votre téléphone comme sur votre tablette. | Stops, several gases, rebreather and a slate to take along: the full planner is free, on your phone and on your tablet. | Stopps, mehrere Gase, Kreislaufgerät und eine Tafel zum Mitnehmen: Der vollständige Planer ist kostenlos, auf dem Handy wie auf dem Tablet. | Paradas, varios gases, recicladores y una pizarra para llevar: el planificador completo es gratis, en tu teléfono y en tu tableta. |
+| **Home 3** | Ordinateurs de plongée | Dive computers | Tauchcomputer | Ordenadores de buceo |
+| | Tous vos ordinateurs, une seule app | All your computers, one app | Alle Ihre Computer, eine App | Todos tus ordenadores, una sola app |
+| | Plus de 300 modèles de 38 marques se téléchargent en Bluetooth ou par câble USB : Shearwater, Suunto, Garmin, Mares, Scubapro et bien d'autres. Changez d'ordinateur, gardez votre carnet. | Over 300 models from 38 brands download by Bluetooth or USB cable: Shearwater, Suunto, Garmin, Mares, Scubapro and many more. Change computers, keep your logbook. | Über 300 Modelle von 38 Marken werden per Bluetooth oder USB-Kabel heruntergeladen: Shearwater, Suunto, Garmin, Mares, Scubapro und viele mehr. Wechseln Sie den Computer, behalten Sie Ihr Logbuch. | Más de 300 modelos de 38 marcas se descargan por Bluetooth o cable USB: Shearwater, Suunto, Garmin, Mares, Scubapro y muchos más. Cambia de ordenador, conserva tu diario. |
+| **Home 4** | Vos données | Your data | Ihre Daten | Tus datos |
+| | Votre carnet vous appartient | Your logbook is yours | Ihr Logbuch gehört Ihnen | Tu diario es tuyo |
+| | Format ouvert, export complet, code source public. Exportez tout votre carnet quand vous voulez, vers l'app de votre choix. Rien ne vous enferme. | Open format, full export, public source code. Export your whole logbook whenever you like, to the app of your choice. Nothing locks you in. | Offenes Format, vollständiger Export, öffentlicher Quellcode. Exportieren Sie Ihr ganzes Logbuch, wann Sie wollen, in die App Ihrer Wahl. Nichts bindet Sie. | Formato abierto, exportación completa, código fuente público. Exporta todo tu diario cuando quieras, a la app que elijas. Nada te ata. |
+| **Home 5** | Hors ligne | Offline | Offline | Sin conexión |
+| | Partout, même sans réseau | Anywhere, even without a network | Überall, auch ohne Netz | En todas partes, incluso sin red |
+| | Le carnet, le planificateur et la carte de votre région fonctionnent sans connexion, du bateau au bout du monde. | The logbook, the planner and the map of your area work without a connection, from the boat to the ends of the earth. | Logbuch, Planer und die Karte Ihrer Region funktionieren ohne Verbindung, vom Boot bis ans Ende der Welt. | El diario, el planificador y el mapa de tu zona funcionan sin conexión, del barco al fin del mundo. |
+| **Benthic+ 1** | Synchro | Sync | Synchronisierung | Sincronización |
+| | Le même carnet sur tous vos appareils | The same logbook on all your devices | Dasselbe Logbuch auf allen Geräten | El mismo diario en todos tus dispositivos |
+| | Notez une plongée sur le bateau, retrouvez-la sur votre tablette et votre ordinateur. Benthic synchronise tout, photos comprises. | Log a dive on the boat, find it on your tablet and your computer. Benthic syncs everything, photos included. | Notieren Sie einen Tauchgang auf dem Boot und finden Sie ihn auf Tablet und Computer wieder. Benthic synchronisiert alles, Fotos inklusive. | Anota una inmersión en el barco y encuéntrala en tu tableta y tu ordenador. Benthic lo sincroniza todo, fotos incluidas. |
+| **Benthic+ 2** | Sauvegarde | Backup | Sicherung | Copia de seguridad |
+| | Une copie chiffrée, chaque jour | An encrypted copy, every day | Eine verschlüsselte Kopie, jeden Tag | Una copia cifrada, cada día |
+| | Votre carnet est sauvegardé tout seul. Une erreur ? Revenez à une version d'avant en un geste. | Your logbook backs itself up. Made a mistake? Go back to an earlier version in one step. | Ihr Logbuch wird von selbst gesichert. Ein Fehler? Kehren Sie mit einem Schritt zu einer früheren Version zurück. | Tu diario se guarda solo. ¿Un error? Vuelve a una versión anterior en un paso. |
+| **Benthic+ 3** | Équipement | Equipment | Ausrüstung | Equipo |
+| | Votre équipement, sans rien oublier | Your equipment, nothing forgotten | Ihre Ausrüstung, nichts vergessen | Tu equipo, sin olvidar nada |
+| | Détendeurs, ordinateurs, bouteilles : Benthic compte les plongées de chaque pièce et vous prévient 30 jours avant chaque entretien. | Regulators, computers, cylinders: Benthic counts each item's dives and reminds you 30 days before each service. | Atemregler, Computer, Flaschen: Benthic zählt die Tauchgänge jedes Teils und erinnert Sie 30 Tage vor jeder Wartung. | Reguladores, ordenadores, botellas: Benthic cuenta las inmersiones de cada pieza y te avisa 30 días antes de cada revisión. |
+| **Benthic+ 4** | Carte mondiale | World map | Weltkarte | Mapa mundial |
+| | Les sites notés par tous les plongeurs | The sites logged by every diver | Die Tauchplätze aller Taucher | Los sitios anotados por todos los buceadores |
+| | Trouvez un site, voyez sa profondeur et ses conditions, puis ajoutez-le à votre carnet en un geste. | Find a site, see its depth and conditions, then add it to your logbook in one step. | Finden Sie einen Tauchplatz, sehen Sie Tiefe und Bedingungen, und fügen Sie ihn mit einem Schritt Ihrem Logbuch hinzu. | Encuentra un sitio, consulta su profundidad y condiciones, y añádelo a tu diario en un paso. |
+| **Benthic+ 5** | Photos et vidéos | Photos and videos | Fotos und Videos | Fotos y vídeos |
+| | Vos photos, avec vos plongées | Your photos, with your dives | Ihre Fotos, bei Ihren Tauchgängen | Tus fotos, con tus inmersiones |
+| | Joignez vos photos et vidéos à chaque plongée. Elles vous suivent sur tous vos appareils. | Attach your photos and videos to each dive. They follow you on all your devices. | Hängen Sie Fotos und Videos an jeden Tauchgang. Sie begleiten Sie auf allen Geräten. | Adjunta tus fotos y vídeos a cada inmersión. Te acompañan en todos tus dispositivos. |
+| **Benthic+ 6** | Voyages | Trips | Reisen | Viajes |
+| | Tout le voyage, au même endroit | The whole trip, in one place | Die ganze Reise an einem Ort | Todo el viaje, en un solo lugar |
+| | Couverture, centre de plongée, documents, souvenirs et « J'y retournerais » : la fiche complète de chaque voyage. | Cover, dive centre, documents, memories and "I'd go back": the full sheet of every trip. | Titelbild, Tauchbasis, Dokumente, Erinnerungen und „Würde wieder hinfahren“: das vollständige Blatt jeder Reise. | Portada, centro de buceo, documentos, recuerdos y «Volvería»: la ficha completa de cada viaje. |
+| **Bureau 1** | En grand | Full size | Im Großformat | En grande |
+| | Vos plongées sur grand écran | Your dives on a big screen | Ihre Tauchgänge auf dem großen Bildschirm | Tus inmersiones en pantalla grande |
+| | Comparez vos profils côte à côte, triez votre carnet en colonnes et modifiez plusieurs plongées d'un coup. | Compare your profiles side by side, sort your logbook in columns and edit several dives at once. | Vergleichen Sie Profile nebeneinander, sortieren Sie Ihr Logbuch in Spalten und bearbeiten Sie mehrere Tauchgänge auf einmal. | Compara tus perfiles lado a lado, ordena tu diario en columnas y edita varias inmersiones a la vez. |
+| **Bureau 2** | Votre carnet, où vous voulez | Your logbook, wherever you like | Ihr Logbuch, wo Sie wollen | Tu diario, donde quieras |
+| | Un fichier, un dépôt git ou WebDAV | A file, a git repository or WebDAV | Eine Datei, ein Git-Repository oder WebDAV | Un archivo, un repositorio git o WebDAV |
+| | Enregistrez votre carnet dans Dropbox ou OneDrive, dans un dépôt git ou sur un serveur WebDAV. Il reste lisible par Subsurface. | Save your logbook in Dropbox or OneDrive, in a git repository or on a WebDAV server. Subsurface can still read it. | Speichern Sie Ihr Logbuch in Dropbox oder OneDrive, in einem Git-Repository oder auf einem WebDAV-Server. Subsurface kann es weiterhin lesen. | Guarda tu diario en Dropbox u OneDrive, en un repositorio git o en un servidor WebDAV. Subsurface lo sigue pudiendo leer. |
+| **Bureau 3** | Par câble ou en Bluetooth | By cable or Bluetooth | Per Kabel oder Bluetooth | Por cable o Bluetooth |
+| | Téléchargez sur l'ordinateur | Download on your computer | Auf den Computer herunterladen | Descarga en el ordenador |
+| | Branchez votre ordinateur de plongée en USB ou connectez-le en Bluetooth : vos plongées arrivent directement dans le carnet. | Plug in your dive computer by USB or connect it by Bluetooth: your dives go straight into the logbook. | Schließen Sie Ihren Tauchcomputer per USB an oder verbinden Sie ihn per Bluetooth: Ihre Tauchgänge kommen direkt ins Logbuch. | Conecta tu ordenador de buceo por USB o por Bluetooth: tus inmersiones llegan directamente al diario. |
+| **Bureau 4** | Planificateur | Planner | Planer | Planificador |
+| | Planifiez au clavier, décompression comprise | Plan from the keyboard, decompression included | Mit der Tastatur planen, Dekompression inklusive | Planifica con el teclado, descompresión incluida |
+| | Paliers, plusieurs gaz et recycleur, avec le profil et l'ardoise sous les yeux. | Stops, several gases and rebreather, with the profile and the slate in front of you. | Stopps, mehrere Gase und Kreislaufgerät, mit Profil und Tafel vor Augen. | Paradas, varios gases y recicladores, con el perfil y la pizarra a la vista. |
+| **Bureau 5** | Importation | Import | Import | Importación |
+| | Apportez tout votre carnet | Bring your whole logbook | Bringen Sie Ihr ganzes Logbuch mit | Trae todo tu diario |
+| | 19 formats de carnet, dont Subsurface, UDDF, FIT et CSV. Vos années de plongée vous suivent. | 19 logbook formats, including Subsurface, UDDF, FIT and CSV. Your years of diving come with you. | 19 Logbuchformate, darunter Subsurface, UDDF, FIT und CSV. Ihre Taucherjahre kommen mit. | 19 formatos de diario, entre ellos Subsurface, UDDF, FIT y CSV. Tus años de buceo te acompañan. |
+
+Accessible names: « Fonction précédente » / « Fonction suivante » (Previous feature / Next feature; Vorherige Funktion / Nächste Funktion; Función anterior / Función siguiente); « 2 sur 5 » (2 of 5; 2 von 5; 2 de 5); section labels « Ce que Benthic fait autrement », « Ce que Benthic+ ajoute », « Ce que Benthic Bureau offre » (What Benthic does differently / What Benthic+ adds / What Benthic Desktop offers — use the site's existing name for Benthic Bureau in each language).
+
+« Plus de 300 modèles de 38 marques » must match the compatibility page's count (TODO #388).
+
+**Check (tick each in your report):**
+- [ ] Menu order on every page and language, desktop and mobile.
+- [ ] The three carousels: arrows (disabled at the ends), dots, swipe on mobile, keyboard, no autoplay, reduced motion.
+- [ ] Comparison page: Benthic+ in the middle; badges and button at the same height, centred.
+- [ ] Home: badges and « Découvrez Benthic Bureau » centred.
+- [ ] Screenshots beside the mock-ups, desktop and mobile, in the four languages.
