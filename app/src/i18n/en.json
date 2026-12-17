@@ -5559,7 +5559,8 @@
       "renumber": "Renumber",
       "cylinderType": "Rename the cylinder type",
       "computers": "Edit the dive computers",
-      "replan": "Plan the dive"
+      "replan": "Plan the dive",
+      "mergeNoted": "Merge the noted dives"
     },
     "undoNamed": "Undo: {action}",
     "redoNamed": "Redo: {action}",
@@ -8069,5 +8070,50 @@
     "chromeTitle": "Update Google Chrome",
     "chromeText": "Benthic needs a newer version of Google Chrome to run. Update it in Google Play, then reopen Benthic.",
     "action": "Open Google Play"
+  },
+  "notedMerge": {
+    "title": {
+      "one": "{n} dive noted by hand",
+      "other": "{n} dives noted by hand"
+    },
+    "pairsText": "Benthic pairs them, day by day and in order, with the dives from the {product}.",
+    "pairsTextNoName": "Benthic pairs them, day by day and in order, with the dives received.",
+    "keepsText": "The computer supplies the measurements; you keep the site, buddies, notes and photos.",
+    "manualTitle": "Pair the dives",
+    "manualText": "Choose the note for each downloaded dive. Without a note, the dive is added as is; a note without a dive stays in the logbook.",
+    "diveTitle": "No. {n} · {site}",
+    "diveNumber": "No. {n}",
+    "noted": "Noted by hand",
+    "downloaded": "Downloaded",
+    "imported": "Imported",
+    "withBuddies": "With {names}",
+    "photos": {
+      "one": "{n} photo",
+      "other": "{n} photos"
+    },
+    "note": "note",
+    "notedMinutes": "{n} min noted",
+    "checkDuration": "Check: {noted} min noted, {measured} min measured",
+    "checkDepth": "Check: {noted} noted, {measured} measured",
+    "changePairs": "Change the pairs",
+    "merge": {
+      "one": "Merge {n} dive",
+      "other": "Merge {n} dives"
+    },
+    "keepSeparate": "Keep separate",
+    "picker": "Noted dive",
+    "none": "None: add as is",
+    "others": "Other dives noted by hand",
+    "alone": "No downloaded dive: it stays as is.",
+    "doneTitle": {
+      "one": "{n} dive completed",
+      "other": "{n} dives completed"
+    },
+    "doneText": "Downloaded from the {product} and merged with the dives noted by hand.",
+    "doneTextNoName": "Received and merged with the dives noted by hand.",
+    "merged": {
+      "one": "{n} dive merged",
+      "other": "{n} dives merged"
+    }
   }
 }

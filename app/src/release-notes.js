@@ -51,6 +51,25 @@ export const RELEASE_NOTES = {
         },
       ],
     },
+    {
+      title: { fr: 'Téléchargement', en: 'Download', de: 'Herunterladen', es: 'Descarga' },
+      lines: [
+        {
+          label: 'new',
+          fr: 'Les plongées notées à la main se fusionnent avec celles de l’ordinateur de plongée, après un téléchargement ou une importation. L’ordinateur fournit les mesures, et le site, les compagnons, les notes et les photos restent.',
+          en: 'Dives noted by hand merge with the dive computer’s dives after a download or an import. The computer gives the measurements, and the site, buddies, notes and photos stay.',
+          de: 'Von Hand notierte Tauchgänge werden nach dem Herunterladen oder Importieren mit denen des Tauchcomputers zusammengeführt. Der Computer liefert die Messwerte, Tauchplatz, Buddys, Notizen und Fotos bleiben.',
+          es: 'Las inmersiones anotadas a mano se fusionan con las del ordenador de buceo tras una descarga o una importación. El ordenador da las medidas, y el sitio, los compañeros, las notas y las fotos se mantienen.',
+        },
+        {
+          label: 'new',
+          fr: 'Quand le nombre de plongées diffère, vous choisissez la note de chaque plongée téléchargée.',
+          en: 'When the number of dives differs, you choose the note of each downloaded dive.',
+          de: 'Wenn die Anzahl der Tauchgänge abweicht, wählen Sie die Notiz jedes heruntergeladenen Tauchgangs.',
+          es: 'Cuando el número de inmersiones no coincide, eliges la nota de cada inmersión descargada.',
+        },
+      ],
+    },
   ],
   '0.13.0': [
     {

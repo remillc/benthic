@@ -51,6 +51,7 @@
   import { guardedAdd } from '../lib/demo.svelte.js';
   import { camera } from '../lib/camera.svelte.js';
   import { logbook, loadLogbook, importFiles, importCsvFile, undoLastChange, reopenConflict, deleteDives, mergeDives, tripChange, isSubscriber } from '../lib/logbook.svelte.js';
+  import { afterImport } from '../lib/noted-merge.svelte.js';
   import { canMerge, mergeErrorKey } from '../lib/multi-dive.js';
   import { conflictDiveCount } from '../lib/conflict-choices.js';
   import { confirmAction } from '../lib/dialogs.js';
@@ -1376,7 +1377,7 @@
     if (!chosen) return;
     const n = await importCsvFile(chosen.file, result.params, result.companion);
     csv = null;
-    offerUndo(t('logbook.imported', { n }));
+    afterImport(f7router, t('logbook.imported', { n }));
   }
 
   /** @param {unknown} e */
@@ -1480,7 +1481,7 @@
     importing = true;
     try {
       const n = await importFiles(files);
-      offerUndo(t('logbook.imported', { n }));
+      afterImport(f7router, t('logbook.imported', { n }));
     } catch (e) {
       if (isCancelled(e)) {
         showSnackbar(t('importFlow.cancelled'));

@@ -39,6 +39,7 @@
   import { confirmAction } from '../lib/dialogs.js';
   import { importErrorKey } from '../lib/deep-link.js';
   import { logbook, loadLogbook, importFile, importData, undoLastChange, deleteDives, tripChange, mergeDives, isSubscriber } from '../lib/logbook.svelte.js';
+  import { afterImport } from '../lib/noted-merge.svelte.js';
   import { isBenthicFile } from '../lib/benthic-import.svelte.js';
   import { openBenthicFromFile } from '../lib/benthic-open.svelte.js';
   import { benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
@@ -340,6 +341,9 @@
     // What the pane really shows: another screen opened there (Filtrer) is replaced too.
     const current = untrack(() => f7router.currentRoute?.url);
     if (url === current && url !== '/pane/selection') return;
+    // The download dialog (and the merge of the dives noted by hand after an import) stays over the pane: the list its dives
+    // change is read again before its end step shows (task 2026-12-17-614).
+    if (/^\/(download|import\/merge)(\/|\?|$)/.test(current ?? '')) return;
     untrack(() => f7router.navigate(url, { reloadDetail: true, animate: false }));
   }
 
@@ -886,7 +890,7 @@
     if (await importedSites(file)) return;
     try {
       const n = await importFile(file);
-      offerUndo(t('logbook.importedFrom', { n, name: file.name }));
+      afterImport(f7router, t('logbook.importedFrom', { n, name: file.name }));
     } catch (e) {
       // « Annuler » of the file's progress screen: nothing was added.
       if (isCancelled(e)) return void showSnackbar(t('importFlow.cancelled'));

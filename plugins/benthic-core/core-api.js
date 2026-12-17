@@ -161,6 +161,7 @@ export function withWaterType(result) {
  * @property {number} durationSeconds
  * @property {number[]} profile thumbnail: flat [time s, depth mm] pairs, about 40
  * @property {DiveTrip|null} trip
+ * @property {boolean} [noted] no dive computer recorded it: noted by hand (task 2026-12-17-614)
  */
 
 /**

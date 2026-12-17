@@ -34,10 +34,10 @@
   import { navigation, showSection } from '../lib/navigation.svelte.js';
   import { showDives } from '../lib/filter.svelte.js';
   import { recordDownload, recordOf } from '../lib/download-history.js';
-  import { afterDownload, logbook } from '../lib/logbook.svelte.js';
+  import { afterDownload, logbook, mergeNotedDives, undoLastChange } from '../lib/logbook.svelte.js';
   import { computerOffer, addOfferedComputer, putOffComputer } from '../lib/inventory.svelte.js';
   import { settings, setAppSetting } from '../lib/settings.svelte.js';
-  import { layout, desktopApp } from '../lib/layout.svelte.js';
+  import { layout, desktopApp, desktopMac } from '../lib/layout.svelte.js';
   import { downloadSalinity } from '../lib/tools.js';
   import { takeClockCard, clockTexts } from '../lib/computer-clock.js';
   import { errorCode } from '../lib/account.js';
@@ -55,13 +55,21 @@
   import { deviceStore } from '../lib/device-store.js';
   import SearchClear from '../components/SearchClear.svelte';
   import { escapeHtml } from '../lib/html.js';
+  import NotedMerge from '../components/NotedMerge.svelte';
+  import { notedMergeOffer, takeImportOffer } from '../lib/noted-merge.svelte.js';
+  import { chosenPairs } from '../lib/noted-merge.js';
+  import { offerUndo } from '../lib/undo.js';
 
   /** @typedef {import('../lib/download.js').Computer} Computer */
   /** @typedef {import('benthic-core').BluetoothDevice} BluetoothDevice */
   /** @typedef {import('benthic-core').ReceivedDive} ReceivedDive */
 
-  /** @type {{ f7router: any, retry?: boolean }} */
-  let { f7router, retry = false } = $props();
+  /**
+   * `imported` (route /import/merge, task 2026-12-17-614): the merge step after a file import, alone (lib/noted-merge.svelte.js,
+   * afterImport); its end is the logbook and a message, as an import's.
+   * @type {{ f7router: any, retry?: boolean, imported?: boolean }}
+   */
+  let { f7router, retry = false, imported = false } = $props();
   // "Réessayer" of the failure screen: the last attempt again, at once.
   // svelte-ignore state_referenced_locally
   let retryPending = retry;
@@ -73,8 +81,9 @@
    * nothing (no new dive); lost (the connection dropped after it was made). Desktop, Windows and Linux (task 2026-12-05-501):
    * pairing (the computer asks for a code while the download waits), pairingFailed (the code did not match),
    * unpaired (the pairing was cancelled). Android over USB (task 2026-12-16-612): usbDenied (the diver refused Android's
-   * USB permission); `lost` with `unplugged` is « Câble débranché ».
-   * @type {'checking'|'none'|'permission'|'denied'|'off'|'choose'|'downloading'|'finished'|'nothing'|'lost'|'pairing'|'pairingFailed'|'unpaired'|'usbDenied'}
+   * USB permission); `lost` with `unplugged` is « Câble débranché ». merge (task 2026-12-17-614): dives noted by hand may take
+   * the new dives' measurements, before « finished ».
+   * @type {'checking'|'none'|'permission'|'denied'|'off'|'choose'|'downloading'|'merge'|'finished'|'nothing'|'lost'|'pairing'|'pairingFailed'|'unpaired'|'usbDenied'}
    */
   let phase = $state('checking');
   /**
@@ -407,6 +416,17 @@
       // carnet » shows the new dives. A computer that is not in the equipment yet (Benthic+) is offered on this
       // screen (task 2026-11-19-306).
       finished = result;
+      // Dives noted by hand that these dives may complete (task 2026-12-17-614): offered before « finished ».
+      const offer = result.downloaded ? await notedMergeOffer().catch((e) => (console.error('Dives noted by hand', e), null)) : null;
+      if (leaving || run !== runs) return;
+      if (offer) {
+        mergeOffer = offer;
+        merge.manual = !offer.plan.automatic;
+        merge.choice = Object.fromEntries(offer.plan.guess);
+        merge.open = 0;
+        phase = 'merge';
+        return;
+      }
       phase = result.downloaded + earlier ? 'finished' : 'nothing';
     } catch (e) {
       const code = errorCode(e);
@@ -500,6 +520,8 @@
 
   /** Back on the logbook after a download: the system may ask for a review, and the toast says what arrived. @param {import('benthic-core').DownloadResult} result */
   function afterSuccess(result) {
+    // Merged with dives noted by hand: the last change is the merge, which the message offers to undo.
+    if (mergedCount) return void offerMergedUndo();
     const done = { ...result, downloaded: doneCount };
     if (done.downloaded) setTimeout(() => askReviewAfterDownload({ dives: logbook.dives.length, error: !!logbook.error, conflict: !!logbook.conflict }), 1500);
     // New dives without a site: « Compléter la plongée » first, the message when it closes.
@@ -529,6 +551,72 @@
   /** Every new dive of this download, those kept before a lost connection included. */
   const doneCount = $derived((finished?.downloaded ?? 0) + earlier);
 
+  // ---- Dives noted by hand (task 2026-12-17-614, mock-ups *-telechargement-fusion*) ----
+
+  /** What the merge step offers. @type {import('../lib/noted-merge.svelte.js').MergeOffer|null} */
+  let mergeOffer = $state(null);
+  /** The merge step's state: the screen where the diver pairs the dives, the noted dive chosen for each, the picker open. */
+  let merge = $state({ manual: false, choice: /** @type {Record<number, number>} */ ({}), open: 0 });
+  /** The dives merged: the end step says « N plongées complétées »; 0 when kept separate or undone. */
+  let mergedCount = $state(0);
+  let merging = $state(false);
+  /** The pairs « Fusionner » takes: the guesses on the automatic screen, the diver's choices on the other. */
+  const mergePairs = $derived(
+    mergeOffer
+      ? chosenPairs(mergeOffer.measured, merge.manual ? new Map(Object.entries(merge.choice).map(([k, v]) => [Number(k), v])) : mergeOffer.plan.guess)
+      : [],
+  );
+
+  /** « Fusionner les N plongées »: one undoable step, then the end step with « N plongées fusionnées » and « Annuler ». */
+  async function mergeNoted() {
+    if (merging || !mergePairs.length) return;
+    merging = true;
+    try {
+      await mergeNotedDives(mergePairs);
+      mergedCount = mergePairs.length;
+      if (imported) {
+        leaving = true;
+        f7router.back();
+      } else phase = 'finished';
+      offerMergedUndo();
+      if (imported) return;
+    } catch (e) {
+      console.error('Merge the dives noted by hand', e);
+      const key = errorCode(e) === 'WRITE_LOCKED' ? 'edit.writeLocked' : 'download.cannotAdd';
+      f7.dialog.create({ title: t('download.title'), text: t(key), buttons: [{ text: t('dialog.ok') }] }).open();
+    } finally {
+      merging = false;
+    }
+    if (!leaving) phase = 'finished';
+  }
+
+  /** « N plongées fusionnées » with « Annuler »: the dives come back separate, and the end step says so. */
+  async function offerMergedUndo() {
+    const n = mergedCount;
+    await offerUndo(t('notedMerge.merged', { n }), () => {
+      mergedCount = 0;
+    });
+    // On the end step the message sits above its buttons (android-telechargement-fin-fusion), not over them.
+    const bar = phase === 'finished' && !desktopApp ? document.querySelector('.page.bc-download .bc-download--actions') : null;
+    const shown = [...document.querySelectorAll('.toast.bc-undo-toast')].at(-1);
+    if (bar && shown instanceof HTMLElement) shown.style.bottom = `${Math.round(window.innerHeight - bar.getBoundingClientRect().top + 8)}px`;
+  }
+
+  /** « Garder séparées »: the dives stay as they were added, the end step of today (after an import: its message). */
+  function keepSeparate() {
+    if (imported) {
+      leaving = true;
+      f7router.back();
+      offerUndo(importMessage);
+      return;
+    }
+    mergeOffer = null;
+    phase = 'finished';
+  }
+
+  /** After a file import: « N plongées importées », the message « Garder séparées » shows. */
+  let importMessage = '';
+
   async function addComputer() {
     const piece = await addOfferedComputer();
     if (piece) showSnackbar(t('gear.computerOffer.added', { name: piece.name }));
@@ -544,7 +632,8 @@
     leaving = true;
     f7router.back();
     setTimeout(() => askReviewAfterDownload({ dives: logbook.dives.length, error: !!logbook.error, conflict: !!logbook.conflict }), 1500);
-    announceDownload({ ...result, downloaded: doneCount });
+    if (mergedCount) offerMergedUndo();
+    else announceDownload({ ...result, downloaded: doneCount });
     showSection('logbook');
     if (ids.length) showDives(ids, logbook.prefs);
   }
@@ -641,6 +730,14 @@
 
   /** Escape on a pairing step cancels it (the dialog is a page: the back dispatcher leaves it alone). @param {KeyboardEvent} e */
   function onKeydown(e) {
+    // The desktop's Ctrl+Z (⌘Z) undoes the merge from its end step, as « Annuler » of the message does.
+    if (desktopApp && phase === 'finished' && mergedCount && (desktopMac ? e.metaKey : e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      undoLastChange()
+        .then(() => (mergedCount = 0))
+        .catch((err) => console.error('Undo', err));
+      return;
+    }
     if (e.key === 'Escape' && !e.isComposing && picking && !document.querySelector('.modal-in:not(.toast)')) {
       e.preventDefault();
       pickerBack();
@@ -652,11 +749,12 @@
   }
 
   function close() {
+    if (imported) return keepSeparate();
     if (phase === 'pairing' || phase === 'pairingFailed') {
       cancelPairing();
       return;
     }
-    if (phase === 'finished' && finished) {
+    if ((phase === 'finished' || phase === 'merge') && finished) {
       putOffComputer();
       leaving = true;
       f7router.back();
@@ -676,6 +774,20 @@
 
   onMount(async () => {
     navigation.downloadPanes++;
+    if (imported) {
+      const held = takeImportOffer();
+      if (!held) {
+        leaving = true;
+        f7router.back();
+        return;
+      }
+      importMessage = held.message;
+      mergeOffer = held.offer;
+      merge.manual = !held.offer.plan.automatic;
+      merge.choice = Object.fromEntries(held.offer.plan.guess);
+      phase = 'merge';
+      return;
+    }
     listeners.push(
       await BenthicCore.addListener('bluetoothDevice', (/** @type {BluetoothDevice} */ d) => {
         found = { ...found, [d.mac]: { ...d, computer: confirmedComputer(d.name, d.computer) } };
@@ -792,7 +904,7 @@
   const hasMenu = $derived(phase === 'choose' && !picking);
   /** Leaving at once is « Annuler » while a choice or a download is open, « Fermer » once it ended. */
   const closeText = $derived(phase === 'finished' || phase === 'nothing' || phase === 'lost' || phase === 'unpaired' ? t('download.close') : t('download.cancel'));
-  const showActions = $derived(['downloading', 'finished', 'nothing', 'lost', 'permission', 'denied', 'off', 'pairing', 'pairingFailed', 'unpaired', 'usbDenied'].includes(phase));
+  const showActions = $derived(['downloading', 'merge', 'finished', 'nothing', 'lost', 'permission', 'denied', 'off', 'pairing', 'pairingFailed', 'unpaired', 'usbDenied'].includes(phase));
 
   /** The dives of the list, newest first; once they are in the logbook, with their number. */
   const diveRows = $derived.by(() => {
@@ -800,7 +912,13 @@
     const rows = received.map((d, i) => ({ key: `${d.date}-${i}`, ...d, number: numbers.get(d.date) }));
     // While the download runs, the numbers the dives will take (« Plongée 12 », mock-ups *-telechargement-encours).
     const expected = expectedNumbers(rows, lastBefore);
-    return rows.map((r, i) => ({ ...r, number: r.number || expected[i] }));
+    // Merged with dives noted by hand: « N° 41 · Mary’s Place » (mock-ups *-telechargement-fin-fusion).
+    const sites = new Map(mergedCount ? logbook.dives.filter((d) => !divesBefore.has(d.id)).map((d) => [d.date, d.site]) : []);
+    return rows.map((r, i) => {
+      const number = r.number || expected[i];
+      const site = sites.get(r.date);
+      return { ...r, number, title: site && number ? t('notedMerge.diveTitle', { n: number, site }) : undefined };
+    });
   });
 
   /** « Shearwater · dernier téléchargement le … », or the vendor alone before any download from this device. @param {Computer} c */
@@ -856,7 +974,7 @@
 
 <Page class="bc-download bc-download--{kind}">
   {#if !desktopApp}
-    <Navbar title={pickerTitle || t('download.title')}>
+    <Navbar title={pickerTitle || (imported ? t('logbook.importTitle') : t('download.title'))}>
       {#snippet left()}
         {#if picking}
           <Link iconOnly onClick={pickerBack}><Icon name="arrowBack" /><span class="bc-sr-only">{t('common.back')}</span></Link>
@@ -976,6 +1094,15 @@
       {:else if phase === 'nothing'}
         <button type="button" class="bc-download--primary" onclick={close}>{t('download.end')}</button>
         <button type="button" class="bc-text-button" onclick={downloadAllAgain}>{t('download.forceAllEllipsis')}</button>
+      {:else if phase === 'merge'}
+        {#if !merge.manual && !desktopApp}
+          <button type="button" class="bc-text-button bc-download--merge-pairs bc-download--merge-link" onclick={() => (merge.manual = true)}><Icon name="pencilLine" size={18} weight={2} />{t('notedMerge.changePairs')}</button>
+        {/if}
+        <button type="button" class="bc-download--primary" disabled={merging || !mergePairs.length} onclick={mergeNoted}>{t('notedMerge.merge', { n: mergePairs.length })}</button>
+        <button type="button" class="bc-text-button bc-download--merge-link" disabled={merging} onclick={keepSeparate}>{t('notedMerge.keepSeparate')}</button>
+        {#if !merge.manual && desktopApp}
+          <button type="button" class="bc-text-button bc-download--merge-pairs bc-download--merge-link" onclick={() => (merge.manual = true)}><Icon name="pencilLine" size={18} weight={2} />{t('notedMerge.changePairs')}</button>
+        {/if}
       {:else if phase === 'finished'}
         <button type="button" class="bc-download--primary" onclick={seeInLogbook}>{t('download.seeInLogbook')}</button>
         {#if !(desktopApp && computerOffer.computer)}
@@ -991,7 +1118,7 @@
         {#if picking}
           <button type="button" class="bc-icon-button bc-download--back" aria-label={t('common.back')} onclick={pickerBack}><Icon name="arrowBack" /></button>
         {/if}
-        <h1>{pickerTitle || t('download.title')}</h1>
+        <h1>{pickerTitle || (imported ? t('logbook.importTitle') : t('download.title'))}</h1>
         {#if hasMenu}
           <button type="button" class="bc-icon-button" aria-label={t('download.menu')} onclick={openMore}><Icon name="more" weight={4} /></button>
         {/if}
@@ -999,7 +1126,7 @@
       </header>
     {/if}
 
-    <div class="bc-download--content" class:bc-download--with-bar={showActions && !desktopApp}>
+    <div class="bc-download--content" class:bc-download--with-bar={showActions && !desktopApp} class:bc-download--with-merge-bar={phase === 'merge' && !desktopApp}>
       {#if phase === 'checking'}
         <div class="bc-download--state" aria-busy="true"></div>
       {:else if phase === 'none' || phase === 'permission' || phase === 'denied' || phase === 'off'}
@@ -1250,11 +1377,18 @@
           {#if lastDiveText}<p class="bc-download--text">{lastDiveText}</p>{/if}
         </div>
         {@render clock()}
+      {:else if phase === 'merge' && mergeOffer}
+        <NotedMerge offer={mergeOffer} {merge} {product} {imported} prefs={logbook.prefs} />
       {:else if phase === 'finished'}
         <div class="bc-download--center">
           <span class="bc-download--disc bc-download--disc-ok" aria-hidden="true"><Icon name="check" size={40} weight={2.4} /></span>
-          <h1 class="bc-download--title">{t('download.doneTitle', { n: doneCount })}</h1>
-          <p class="bc-download--text">{product ? t('download.doneText', { product }) : t('download.doneTextNoName')}</p>
+          {#if mergedCount}
+            <h1 class="bc-download--title">{t('notedMerge.doneTitle', { n: mergedCount })}</h1>
+            <p class="bc-download--text">{product ? t('notedMerge.doneText', { product }) : t('notedMerge.doneTextNoName')}</p>
+          {:else}
+            <h1 class="bc-download--title">{t('download.doneTitle', { n: doneCount })}</h1>
+            <p class="bc-download--text">{product ? t('download.doneText', { product }) : t('download.doneTextNoName')}</p>
+          {/if}
         </div>
         {@render clock()}
 
@@ -1346,6 +1480,25 @@
 
     .bc-download--with-bar {
       padding-bottom: calc(168px + var(--f7-safe-area-bottom, 0px));
+    }
+
+    /* The merge step's three buttons (mock-ups *-telechargement-fusion): « Modifier les paires », « Fusionner », « Garder séparées ». */
+    .bc-download--with-merge-bar {
+      padding-bottom: calc(200px + var(--f7-safe-area-bottom, 0px));
+    }
+
+    .bc-download--merge-pairs {
+      gap: 6px;
+    }
+
+    /* Its text buttons are in the link blue. */
+    .bc-text-button.bc-download--merge-link {
+      color: var(--bc-noted-merge-link);
+    }
+
+    /* On the desktop « Modifier les paires » is on the left of the footer (bureau-telechargement-fusion). */
+    .bc-download--dialog-foot .bc-download--merge-pairs {
+      margin-inline-end: auto;
     }
 
     /* A row's « Télécharger » (android-telechargement-usb-choix, android-telechargement): the selection's pale blue, not the grey tint. */

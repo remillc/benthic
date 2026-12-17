@@ -901,6 +901,19 @@
     --bc-feedback-ios-track: #E3E3E8;
     --bc-feedback-ios-thumb: #FFFFFF;
     --bc-feedback-ios-line: #C6C6C8;
+    /* Dives noted by hand merged with the downloaded ones (task 2026-12-17-614, *-telechargement-fusion*): the disc, the noted dive's
+       amber tile and its pencil, the arrow and the links, « À vérifier », the picker (its outline, the option chosen) and the
+       dashed card of a note left alone. */
+    --bc-noted-merge-disc: #D4E2F2;
+    --bc-on-noted-merge-disc: #114477;
+    --bc-noted-merge-tile: #FBE3B2;
+    --bc-on-noted-merge-tile: #8A4B0F;
+    --bc-noted-merge-link: #1F5C99;
+    --bc-noted-merge-check: #FBE3B2;
+    --bc-on-noted-merge-check: #6B3A08;
+    --bc-noted-merge-field: #75787C;
+    --bc-noted-merge-option: #E8EEF5;
+    --bc-noted-merge-dashed: #B8B6B0;
   }
 
   /* Dark mode: system surfaces from Framework7, bright water with an outlined line. */
@@ -1386,6 +1399,16 @@
     --bc-feedback-ios-track: #3A3A3C;
     --bc-feedback-ios-thumb: #636366;
     --bc-feedback-ios-line: #48484A;
+    --bc-noted-merge-disc: #1E3552;
+    --bc-on-noted-merge-disc: #BFD6F0;
+    --bc-noted-merge-tile: #4A3415;
+    --bc-on-noted-merge-tile: #E8B46E;
+    --bc-noted-merge-link: #8AB4F8;
+    --bc-noted-merge-check: #4A3415;
+    --bc-on-noted-merge-check: #F5D7A8;
+    --bc-noted-merge-field: #8E9196;
+    --bc-noted-merge-option: #1E3552;
+    --bc-noted-merge-dashed: #5A5C60;
   }
 
   /* Tablet width: the band is wider, its light centre higher still. */

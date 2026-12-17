@@ -8,8 +8,9 @@
   import { t } from '../lib/i18n.js';
 
   /**
-   * `number`: the dive's number in the logbook, only for dives already in it.
-   * @typedef {{ key: string, date: string, durationSeconds: number, maxDepthMm: number, profile: number[], number?: number }} DownloadedDive
+   * `number`: the dive's number in the logbook, only for dives already in it. `title`: the headline instead of « Plongée 12 »
+   * (a dive merged with the dive noted by hand: « N° 41 · Mary’s Place », task 2026-12-17-614).
+   * @typedef {{ key: string, date: string, durationSeconds: number, maxDepthMm: number, profile: number[], number?: number, title?: string }} DownloadedDive
    */
 
   /** @type {{ dives: DownloadedDive[], prefs: any, chip?: boolean }} */
@@ -25,7 +26,7 @@
       <ProfileThumbnail profile={d.profile} maxDepthMm={d.maxDepthMm} {prefs} />
       <span class="bc-download-dives--texts">
         <span class="bc-download-dives--headline">
-          <span class="bc-download-dives--number">{d.number ? t('download.diveNumber', { n: d.number }) : when(d.date)}</span>
+          <span class="bc-download-dives--number">{d.title ?? (d.number ? t('download.diveNumber', { n: d.number }) : when(d.date))}</span>
           {#if chip && i === 0}<span class="bc-download-dives--chip">{t('download.newChip')}</span>{/if}
         </span>
         {#if d.number}<span class="bc-download-dives--supporting">{when(d.date)}</span>{/if}

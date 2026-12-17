@@ -5822,7 +5822,8 @@
       "renumber": "Renumerar",
       "cylinderType": "Renombrar el tipo de botella",
       "computers": "Editar los ordenadores de buceo",
-      "replan": "Planificar la inmersión"
+      "replan": "Planificar la inmersión",
+      "mergeNoted": "Fusionar las inmersiones anotadas"
     },
     "undoNamed": "Deshacer: {action}",
     "redoNamed": "Rehacer: {action}",
@@ -8486,5 +8487,55 @@
     "chromeTitle": "Actualiza Google Chrome",
     "chromeText": "Benthic necesita una versión más reciente de Google Chrome para funcionar. Actualízalo en Google Play y vuelve a abrir Benthic.",
     "action": "Abrir Google Play"
+  },
+  "notedMerge": {
+    "title": {
+      "one": "{n} inmersión anotada a mano",
+      "many": "{n} inmersiones anotadas a mano",
+      "other": "{n} inmersiones anotadas a mano"
+    },
+    "pairsText": "Benthic las empareja, día a día y en orden, con las inmersiones de {product}.",
+    "pairsTextNoName": "Benthic las empareja, día a día y en orden, con las inmersiones recibidas.",
+    "keepsText": "El ordenador de buceo aporta las mediciones; tú conservas el sitio, los compañeros, las notas y las fotos.",
+    "manualTitle": "Emparejar las inmersiones",
+    "manualText": "Elige la nota de cada inmersión descargada. Sin nota, la inmersión se añade tal cual; una nota sin inmersión se queda en el diario.",
+    "diveTitle": "N.º {n} · {site}",
+    "diveNumber": "N.º {n}",
+    "noted": "Anotada a mano",
+    "downloaded": "Descargada",
+    "imported": "Importada",
+    "withBuddies": "Con {names}",
+    "photos": {
+      "one": "{n} foto",
+      "many": "{n} fotos",
+      "other": "{n} fotos"
+    },
+    "note": "nota",
+    "notedMinutes": "{n} min anotados",
+    "checkDuration": "Revisar: {noted} min anotados, {measured} min medidos",
+    "checkDepth": "Revisar: {noted} anotados, {measured} medidos",
+    "changePairs": "Cambiar las parejas",
+    "merge": {
+      "one": "Fusionar {n} inmersión",
+      "many": "Fusionar {n} inmersiones",
+      "other": "Fusionar {n} inmersiones"
+    },
+    "keepSeparate": "Mantener separadas",
+    "picker": "Inmersión anotada",
+    "none": "Ninguna: añadir tal cual",
+    "others": "Otras inmersiones anotadas a mano",
+    "alone": "Ninguna inmersión descargada: se queda tal cual.",
+    "doneTitle": {
+      "one": "{n} inmersión completada",
+      "many": "{n} inmersiones completadas",
+      "other": "{n} inmersiones completadas"
+    },
+    "doneText": "Descargadas de {product} y fusionadas con las inmersiones anotadas a mano.",
+    "doneTextNoName": "Recibidas y fusionadas con las inmersiones anotadas a mano.",
+    "merged": {
+      "one": "{n} inmersión fusionada",
+      "many": "{n} inmersiones fusionadas",
+      "other": "{n} inmersiones fusionadas"
+    }
   }
 }

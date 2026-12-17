@@ -5609,7 +5609,8 @@
       "renumber": "Neu nummerieren",
       "cylinderType": "Flaschentyp umbenennen",
       "computers": "Tauchcomputer bearbeiten",
-      "replan": "Tauchgang planen"
+      "replan": "Tauchgang planen",
+      "mergeNoted": "Notierte Tauchgänge zusammenführen"
     },
     "undoNamed": "Rückgängig: {action}",
     "redoNamed": "Wiederholen: {action}",
@@ -8196,5 +8197,50 @@
     "chromeTitle": "Aktualisiere Google Chrome",
     "chromeText": "Benthic braucht eine neuere Version von Google Chrome. Aktualisiere es in Google Play und öffne Benthic dann erneut.",
     "action": "Google Play öffnen"
+  },
+  "notedMerge": {
+    "title": {
+      "one": "{n} von Hand notierter Tauchgang",
+      "other": "{n} von Hand notierte Tauchgänge"
+    },
+    "pairsText": "Benthic ordnet sie Tag für Tag und der Reihe nach den Tauchgängen von {product} zu.",
+    "pairsTextNoName": "Benthic ordnet sie Tag für Tag und der Reihe nach den empfangenen Tauchgängen zu.",
+    "keepsText": "Der Computer liefert die Messwerte; Tauchplatz, Buddys, Notizen und Fotos bleiben erhalten.",
+    "manualTitle": "Tauchgänge zuordnen",
+    "manualText": "Wählen Sie für jeden heruntergeladenen Tauchgang die Notiz. Ohne Notiz wird der Tauchgang unverändert hinzugefügt; eine Notiz ohne Tauchgang bleibt im Logbuch.",
+    "diveTitle": "Nr. {n} · {site}",
+    "diveNumber": "Nr. {n}",
+    "noted": "Von Hand notiert",
+    "downloaded": "Heruntergeladen",
+    "imported": "Importiert",
+    "withBuddies": "Mit {names}",
+    "photos": {
+      "one": "{n} Foto",
+      "other": "{n} Fotos"
+    },
+    "note": "Notiz",
+    "notedMinutes": "{n} min notiert",
+    "checkDuration": "Prüfen: {noted} min notiert, {measured} min gemessen",
+    "checkDepth": "Prüfen: {noted} notiert, {measured} gemessen",
+    "changePairs": "Paare ändern",
+    "merge": {
+      "one": "{n} Tauchgang zusammenführen",
+      "other": "{n} Tauchgänge zusammenführen"
+    },
+    "keepSeparate": "Getrennt lassen",
+    "picker": "Notierter Tauchgang",
+    "none": "Keine: unverändert hinzufügen",
+    "others": "Weitere von Hand notierte Tauchgänge",
+    "alone": "Kein heruntergeladener Tauchgang: Er bleibt unverändert.",
+    "doneTitle": {
+      "one": "{n} Tauchgang ergänzt",
+      "other": "{n} Tauchgänge ergänzt"
+    },
+    "doneText": "Von {product} heruntergeladen und mit den von Hand notierten Tauchgängen zusammengeführt.",
+    "doneTextNoName": "Empfangen und mit den von Hand notierten Tauchgängen zusammengeführt.",
+    "merged": {
+      "one": "{n} Tauchgang zusammengeführt",
+      "other": "{n} Tauchgänge zusammengeführt"
+    }
   }
 }

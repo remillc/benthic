@@ -14,6 +14,19 @@ When a change makes such a feature, or changes one listed here, add or update it
 
 ---
 
+## Note dives by hand on the boat, complete them from the dive computer
+
+- **What it does:** a dive entered by hand (site, buddies, notes, photos) is completed by the dive computer's dive of
+  the same day when the dives are downloaded or a file is imported. Benthic pairs them in order, day by day; when the
+  counts differ, the diver picks the note of each downloaded dive. The computer gives the profile and the measurements,
+  the note keeps everything else, and the merged dive keeps the note's number. « Annuler » takes the merge back.
+- **For whom:** everyone; with Benthic+ a dive noted on the phone is completed by a download on the desktop and the
+  other way round.
+- **Where it could appear:** a tip after a dive is entered by hand, the help of the download, the site's feature pages.
+- **Source:** task 2026-12-17-614; `app/src/lib/noted-merge.js`, `merge_noted_dives` in `core/libbenthic/edit.cpp`.
+
+---
+
 ## Create a trip before leaving
 
 - **What it does:** a trip can be made before its first dive, with its arrival and departure dates. The dives downloaded

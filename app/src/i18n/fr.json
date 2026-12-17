@@ -5559,7 +5559,8 @@
       "renumber": "Renuméroter",
       "cylinderType": "Renommer le type de bouteille",
       "computers": "Modifier les ordinateurs",
-      "replan": "Planifier la plongée"
+      "replan": "Planifier la plongée",
+      "mergeNoted": "Fusionner les plongées notées"
     },
     "undoNamed": "Annuler : {action}",
     "redoNamed": "Rétablir : {action}",
@@ -8072,5 +8073,50 @@
     "chromeTitle": "Mettez à jour Google Chrome",
     "chromeText": "Benthic a besoin d’une version plus récente de Google Chrome pour fonctionner. Mettez-le à jour dans Google Play, puis rouvrez Benthic.",
     "action": "Ouvrir Google Play"
+  },
+  "notedMerge": {
+    "title": {
+      "one": "{n} plongée notée à la main",
+      "other": "{n} plongées notées à la main"
+    },
+    "pairsText": "Benthic les associe, jour par jour et dans l’ordre, aux plongées du {product}.",
+    "pairsTextNoName": "Benthic les associe, jour par jour et dans l’ordre, aux plongées reçues.",
+    "keepsText": "L’ordinateur fournit les mesures ; vous gardez le site, les compagnons, les notes et les photos.",
+    "manualTitle": "Apparier les plongées",
+    "manualText": "Choisissez la note de chaque plongée téléchargée. Sans note, la plongée s’ajoute telle quelle ; une note sans plongée reste dans le carnet.",
+    "diveTitle": "N° {n} · {site}",
+    "diveNumber": "N° {n}",
+    "noted": "Notée à la main",
+    "downloaded": "Téléchargée",
+    "imported": "Importée",
+    "withBuddies": "Avec {names}",
+    "photos": {
+      "one": "{n} photo",
+      "other": "{n} photos"
+    },
+    "note": "note",
+    "notedMinutes": "{n} min notées",
+    "checkDuration": "À vérifier : {noted} min notées, {measured} min mesurées",
+    "checkDepth": "À vérifier : {noted} notés, {measured} mesurés",
+    "changePairs": "Modifier les paires",
+    "merge": {
+      "one": "Fusionner la plongée",
+      "other": "Fusionner les {n} plongées"
+    },
+    "keepSeparate": "Garder séparées",
+    "picker": "Plongée notée",
+    "none": "Aucune : ajouter telle quelle",
+    "others": "Autres plongées notées à la main",
+    "alone": "Aucune plongée téléchargée : elle reste telle quelle.",
+    "doneTitle": {
+      "one": "{n} plongée complétée",
+      "other": "{n} plongées complétées"
+    },
+    "doneText": "Téléchargées du {product} et fusionnées avec les plongées notées à la main.",
+    "doneTextNoName": "Reçues et fusionnées avec les plongées notées à la main.",
+    "merged": {
+      "one": "{n} plongée fusionnée",
+      "other": "{n} plongées fusionnées"
+    }
   }
 }

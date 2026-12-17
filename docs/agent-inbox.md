@@ -11647,7 +11647,7 @@ Escape or a click elsewhere closes the menu. Nothing changes in the menu bar (Fi
 
 Done in « Desktop dive detail: the ⋮ menu as bureau-carnet-profil-droite-menu draws it (task 613) ». The ⋮ is the one button of DiveDetail's desktop header (Windows, Linux and macOS share it). Side by side with bureau-carnet-profil-droite-menu, three differences were fixed: the menu now hangs aligned to ⋮'s right edge (DesktopContextMenu `align="end"`), « Faire signer la plongée » carries the « Benthic+ » pill (`badge` of a menu entry), and ⋮ takes the selection's pale blue while its menu is open. Closing the menu (Escape, a click elsewhere, a choice) puts the focus back on ⋮; Enter or Space opens it, the arrows move in it. Not compared: bureau-carnet-macos-menu (the macOS look is not run by the capture harness); the screenshot with Benthic+ (the capture runs without an account).
 
-## [ ] 2026-12-17-614 Download and import: merge the downloaded dives with the dives noted by hand (all devices)
+## [x] 2026-12-17-614 Download and import: merge the downloaded dives with the dives noted by hand (all devices)
 
 Christian decided this on 16 and 17 December 2026 (TODO #382). The feature is free (no Benthic+).
 
@@ -11710,6 +11710,8 @@ Use plural forms. Check the de and es wording against the existing strings and k
 - [ ] Planner dives and dives with computer data are never candidates.
 - [ ] The merged logbook opens cleanly in Subsurface desktop.
 - [ ] Screenshots beside the mock-ups on the phone, tablet and desktop.
+
+Done in « Merge dives noted by hand with downloaded ones (task 614) » on `feature/merge-noted-dives`. Core: `merge_noted_dives` (core/libbenthic/edit.cpp), one undoable step per merge; the computer's dive is copied with a new id and takes the note's number, buddy, guide, notes, suit, tags, rating, conditions, weights, photos, its cylinders' types where the computer has none, its « Benthic … » extra data (the Benthic id, so its photos follow), its trip and its site; `noted` in the dive list (Subsurface's "manually added dive", never a plan). Plugin method on Android, iOS, desktop. JavaScript: lib/noted-merge.js (pairing by day and order, « À vérifier » above 30 %, the picker's choices), lib/noted-merge.svelte.js, components/NotedMerge.svelte in pages/Download.svelte (phase `merge`), `/import/merge` after a file import. The desktop's detail pane no longer replaces the download dialog when the list is read again. Tests: tests/app/noted-merge.test.mjs, tests/app/noted-merge-core.test.mjs (real core: merge, undo, redo, save and read back), e2e `--noted-merge-only`, side by side tests/visual/noted-merge-614.json (12 boards). Not done: a dive noted with no date (Benthic cannot make one yet); opening a shared file does not offer the merge; the logbook was not opened in Subsurface desktop (read back through Subsurface's parser instead). Differences left: the app's date and time follow the settings (the mock-ups draw ISO dates and « 8 h 05 »); « Autres plongées notées à la main » lists every other day's note as the task says (the mock-up draws two); the end step is the existing download end (solid green disc, no « Plongées reçues », newest first, « Fermer » on iOS).
 
 ## [ ] 2026-12-17-615 Trips: correction to task 610 (Benthic+ only) and the free trip sheet with its stats, map and photos
 
