@@ -11894,3 +11894,20 @@ Reuse the existing strings where they already exist.
 - [ ] The 5 Uwatec infrared pictures are gone from the catalogue and the server.
 - [ ] The search finds a model of « Autres marques ».
 - [ ] Screenshots beside the mock-ups, desktop and mobile.
+
+## [ ] 2026-12-17-618 Dive computer pictures: 32 corrected rows after task 617
+
+Christian checked the result of task 617 on 17 December 2026. Of the 158 new rows, 29 gave no picture in the catalogue, and three pictures are wrong:
+- 17 downloads failed (mostly varuste.net, deeperblue.com, notice-facile.com, manualmachine.com);
+- 12 downloads gave a picture that is not the computer and were rightly left out: the eBay logo (Suunto Solution Alpha and Sherwood Wisdom shared the same generic eBay URL, never use `i.ebayimg.com/images/g/7WgAAOSwQ7haxTU1`), a glove, a hose, a manual's table of contents, a police logo (the 6 Cochran), a diver in the water;
+- in the catalogue, `tusa-zen-air-iq-950` shows a transmitter, `uwatec-memomouse` shows almost nothing, `shearwater-predator` is blurred.
+
+`tools/dc-images/corrections-618.tsv` gives a new row for each of these 32 models (same columns as `images-retenues.tsv`): 11 `high`, 20 `low` (a twin or successor, said in the note), and Mares Airlab without a picture (`none`).
+
+On your branch `feature/site-compatibility`:
+1. Replace the rows of these 32 models in `images-retenues.tsv` with the ones of `corrections-618.tsv` (same vendor and product), then delete `corrections-618.tsv`.
+2. Delete the old originals of these 32 slugs in `F:/projets/dc-images-originals` (they are wrong), run `download.mjs`, then `build.mjs` (`low` → `approx: true`), and crop in `review.mjs` where the computer is small.
+3. Look at each of the 32 new pictures. If one still is not a dive computer (a manual page, a box, a logo, a person), leave it out of the catalogue: the tile shows the brand's logo. Mares Airlab shows the Mares logo.
+4. Publish to the server as `docs/dc-images.md` says.
+
+Report, per model: downloaded or failed, kept or left out (and why). Christian's Claude then checks the 32 pictures by eye and updates the Compatibility mock-ups.
