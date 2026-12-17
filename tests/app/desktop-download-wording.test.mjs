@@ -20,10 +20,11 @@ test('the macOS File menu has neither « Télécharger mes plongées… » nor �
   assert.doesNotMatch(menu, /saveCopy|m\.download|'download'/);
   assert.match(menu, /item\(m\.export, 'export', 'Shift\+Cmd\+E'\)/, 'Exporter… (⇧⌘E) stays');
   // The Fichier menu of bureau-carnets-menu-fichier-macos (task 2026-12-12-589), in its order and groups.
+  // « Renommer le carnet… » left it for the logbook's ⋮ menu (task 2026-12-16-611).
   // Read from the template itself since the menu has a second Fichier menu, that of Benthic Bureau (task 2026-12-14-596).
   const { menuTemplate } = createRequire(import.meta.url)('../../desktop/menu.cjs');
   const file = menuTemplate(json('fr'), () => {}).find((m) => m.label === 'Fichier').submenu.map((i) => (i.type === 'separator' ? '-' : `${i.label} ${i.accelerator ?? ''}`.trim()));
-  assert.deepEqual(file, ['Nouveau carnet… Shift+Cmd+N', 'Renommer le carnet…', '-', 'Fermer le carnet Cmd+W', '-', 'Nouvelle plongée Cmd+N', 'Importer… Cmd+I', 'Exporter… Shift+Cmd+E', '-', 'Imprimer… Cmd+P']);
+  assert.deepEqual(file, ['Nouveau carnet… Shift+Cmd+N', '-', 'Fermer le carnet Cmd+W', '-', 'Nouvelle plongée Cmd+N', 'Importer… Cmd+I', 'Exporter… Shift+Cmd+E', '-', 'Imprimer… Cmd+P']);
   for (const lang of ['fr', 'en']) {
     const texts = json(lang);
     assert.equal(texts.desktop.macMenu.download, undefined);

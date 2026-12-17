@@ -90,7 +90,7 @@ test('the download screen sends the setting and shows the card above the dives',
   // A failed download never reaches the card: it is taken only from a result.
   const failed = page.slice(page.indexOf('} catch (e) {', page.indexOf('async function download(')));
   assert.doesNotMatch(failed.slice(0, failed.indexOf('/** Cancelled after some dives')), /takeClockCard/);
-  const done = page.slice(page.indexOf("{:else if phase === 'finished'}\n        <div class=\"bc-download--center\">"));
+  const done = page.slice(page.indexOf("{:else if phase === 'finished'}\n        <div class=\"bc-download--center\""));
   assert.ok(done.indexOf('{@render clock()}') < done.indexOf('{@render diveList('), 'the card comes before the dives');
 });
 
