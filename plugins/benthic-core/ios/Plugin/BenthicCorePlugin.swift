@@ -105,6 +105,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "deleteDive", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "renumberDives", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "mergeDives", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "mergeNotedDives", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "editDives", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shiftTime", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "benthicIds", returnType: CAPPluginReturnPromise),
@@ -604,6 +605,16 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         }
         onCoreThread(call) { [self] in
             call.resolve(["json": try BenthicNative.mergeDives(numbers(ids))])
+        }
+    }
+
+    @objc func mergeNotedDives(_ call: CAPPluginCall) {
+        guard let ids = intList(call, "ids"), !ids.isEmpty, ids.count % 2 == 0 else {
+            call.reject("Missing ids", "BAD_ARGUMENT")
+            return
+        }
+        onCoreThread(call) { [self] in
+            call.resolve(["json": try BenthicNative.mergeNotedDives(numbers(ids))])
         }
     }
 

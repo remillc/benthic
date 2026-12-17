@@ -605,6 +605,15 @@ int delete_dives(const std::vector<int> &ids, std::string &result_json, std::str
 // NOTHING_TO_DO with fewer than two dives.
 int merge_dives(const std::vector<int> &ids, std::string &result_json, std::string &error);
 
+// Merges each dive noted by hand with the dive a computer recorded of it (task 2026-12-17-614): `ids` holds pairs, the
+// noted dive then the downloaded one. The merged dive is the downloaded one (time, duration, depths, temperatures,
+// samples, gas pressures, its computers) with the noted one's site, buddies, guide, notes, suit, tags, ratings, weights,
+// pictures, trip, number and Benthic id (and its other "Benthic " extra data); a cylinder whose type the computer left
+// empty keeps the noted one's. One undoable step ("merge noted dives") for every pair; undo puts both dives back.
+// NOT_NOTED when the first dive of a pair has computer data, or the second has none. The result is
+// {"listChange":true,"dives":<count>,"id":<first merged dive>}.
+int merge_noted_dives(const std::vector<int> &ids, std::string &result_json, std::string &error);
+
 // Applies the same changes to several dives as one undoable step (the multi-
 // dive edits of commands/command_edit.cpp, EditDivesBase). `changes_json` is
 // an object with any of: "site" (uuid, 0 for none), "notes", "suit" (strings),

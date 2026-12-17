@@ -59,6 +59,16 @@ bool is_plan_only(const struct dive &d)
 	return d.is_planned() && !d.is_logged();
 }
 
+bool noted_by_hand(const struct dive &d)
+{
+	if (d.is_planned())
+		return false;
+	for (const auto &dc: d.dcs)
+		if (!is_dc_manually_added_dive(&dc) && !(dc.model.empty() && dc.samples.empty()))
+			return false;
+	return true;
+}
+
 struct HiddenPlans::Held {
 	std::unique_ptr<struct dive> d;
 	bool hidden_by_filter;

@@ -228,6 +228,16 @@ export function ensureBenthicIds() {
 /** @type {ArrivalHandler|null} */
 let arrivalHandler = null;
 
+/** The dives the last download, import or hand entry added (readArrivals). @type {Dive[]} */
+let lastArrivals = [];
+
+/** The dives the last download, import or hand entry added, once: the next call gives none until another one. */
+export function takeArrivals() {
+  const out = lastArrivals;
+  lastArrivals = [];
+  return out;
+}
+
 /** Sets what is done with the dives a download, an import or a hand entry adds. @param {ArrivalHandler} fn */
 export function onDivesArrived(fn) {
   arrivalHandler = fn;
@@ -241,6 +251,10 @@ export function onDivesArrived(fn) {
 async function readArrivals() {
   const before = diveList;
   logbook.dives = await BenthicCore.listLoadedDives();
+  // The dives the operation added, for the merge with the dives noted by hand (lib/noted-merge.svelte.js): by the core's ids,
+  // which the dives already in the logbook keep.
+  const held = new Set(before.map((d) => d.id));
+  lastArrivals = diveList.filter((d) => !held.has(d.id));
   if (!arrivalHandler) return;
   const known = new Set(before.map((d) => d.benthicId).filter(Boolean));
   const unnamed = new Set(before.filter((d) => !d.benthicId).map((d) => d.id));
@@ -424,6 +438,22 @@ export async function mergeDives(ids) {
   logbook.sitesVersion++;
   await persistChanges();
   return result.list?.id ?? 0;
+}
+
+/**
+ * Merges dives noted by hand with the dives a download or an import brought (task 2026-12-17-614): one undoable step for every
+ * pair, saved and synced like an edit. The merged dive keeps the noted dive's number, site, buddies, notes, trip and Benthic id
+ * (its photos follow), and takes the measurements of the other (lib/noted-merge.js).
+ * @param {{ noted: number, measured: number }[]} pairs core ids
+ */
+export async function mergeNotedDives(pairs) {
+  const result = await BenthicCore.mergeNotedDives({ ids: pairs.flatMap((p) => [p.noted, p.measured]) });
+  invalidateCoreCache();
+  logbook.undoText = result.undo;
+  logbook.redoText = result.redo ?? '';
+  logbook.dives = await BenthicCore.listLoadedDives();
+  logbook.sitesVersion++;
+  await persistChanges();
 }
 
 /**

@@ -7,7 +7,7 @@
 /** The plugin methods that add, change, delete or send something of the logbook. */
 export const WRITE_METHODS = Object.freeze(
   new Set([
-    'createDive', 'editDive', 'editDives', 'deleteDive', 'mergeDives', 'renumberDives', 'shiftTime', 'siteAction', 'tripAction', 'undo',
+    'createDive', 'editDive', 'editDives', 'deleteDive', 'mergeDives', 'mergeNotedDives', 'renumberDives', 'shiftTime', 'siteAction', 'tripAction', 'undo',
     'savePlan', 'saveLocal', 'importDives', 'importDivesFiles', 'importCsv', 'importFile', 'importSample', 'createLog', 'gitCreateLog',
     'cloudCreateLog', 'sync', 'resolveConflicts', 'bgitCommit', 'bgitPush', 'bgitWrite', 'downloadDives',
   ]),

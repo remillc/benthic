@@ -26,7 +26,7 @@ import { anyDirty } from './leave-guard.js';
 import { checkSharedFile, importErrorKey, parseLink } from './deep-link.js';
 import { confirmAction } from './dialogs.js';
 import { showSnackbar } from './snackbar.js';
-import { offerUndo } from './undo.js';
+import { afterImport } from './noted-merge.svelte.js';
 import { t } from './i18n.js';
 import { deviceStore } from './device-store.js';
 import { siteChange } from './sites.svelte.js';
@@ -202,7 +202,11 @@ const sharedDeps = {
   refuse: (/** @type {string} */ key, /** @type {Record<string, string|number>} */ values) =>
     f7.dialog.create({ title: t('link.fileTitle'), text: t(key, values), buttons: [{ text: t('dialog.ok') }] }).open(),
   notify: (/** @type {string} */ key, /** @type {Record<string, string|number>} */ values) => showSnackbar(t(key, values)),
-  imported: (/** @type {number} */ n) => offerUndo(t('logbook.imported', { n })),
+  // Dives noted by hand that the shared file's dives may complete: the merge screen, as an import from the logbook (task 614).
+  imported: async (/** @type {number} */ n) => {
+    const view = await freshView('logbook');
+    await afterImport(/** @type {any} */ (view?.router), t('logbook.imported', { n }));
+  },
   importFailed: (/** @type {unknown} */ e) => {
     const code = String(/** @type {any} */ (e)?.message ?? '');
     console.error('Import a shared file', code);

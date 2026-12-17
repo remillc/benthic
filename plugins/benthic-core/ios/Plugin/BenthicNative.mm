@@ -703,6 +703,13 @@ static void send_import_progress(int done, int total)
 	return edit_or_fail(ret, json, message, error);
 }
 
++ (NSString *)mergeNotedDives:(NSArray<NSNumber *> *)ids error:(NSError **)error
+{
+	std::string json, message;
+	int ret = benthic::merge_noted_dives(ints(ids), json, message);
+	return edit_or_fail(ret, json, message, error);
+}
+
 + (NSString *)editDives:(NSArray<NSNumber *> *)ids changes:(NSString *)changes error:(NSError **)error
 {
 	std::string json, message;

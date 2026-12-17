@@ -1,0 +1,410 @@
+[
+ {
+  "device": "phone",
+  "theme": "md",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/android-telechargement-fusion.dc.html",
+  "setup": [
+   {
+    "eval": "(async function notedMergeKit(spec) {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /benthic-core[^/]*(\\/core-api)?\\.js|core-api\\.js/.test(n));\n  const { BenthicCore: core } = await import(url);\n  const { logbook, ensureBenthicIds } = await import('/src/lib/logbook.svelte.js');\n  const xmlText = (s) => String(s).replace(/&/g, '&amp;').replace(/'/g, '&apos;').replace(/</g, '&lt;');\n  const b64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));\n  const real = window.__nmReal ?? (window.__nmReal = { importDives: core.importDives.bind(core), addListener: core.addListener.bind(core) });\n  // A clean November: what an earlier run left goes.\n  const old = (await core.listLoadedDives()).filter((d) => d.date >= '2026-11-01').map((d) => d.id);\n  if (old.length) await core.deleteDive({ ids: old });\n  const sites = [...new Set(spec.noted.map((d) => d.site))];\n  const uuid = (i) => (0x5eed0000 + i).toString(16);\n  const noted = `<divelog program='subsurface' version='3'><settings></settings><divesites>${sites\n    .map((s, i) => `<site uuid='${uuid(i)}' name='${xmlText(s)}'/>`)\n    .join('')}</divesites><dives>${spec.noted\n    .map((d) => {\n      const [date, time] = d.date.split('T');\n      const minutes = d.minutes ?? 40;\n      return `<dive number='${d.n}' divesiteid='${uuid(sites.indexOf(d.site))}' date='${date}' time='${time}:00' duration='${minutes}:00 min'>${d.buddy ? `<buddy>${xmlText(d.buddy)}</buddy>` : ''}${d.notes ? `<notes>${xmlText(d.notes)}</notes>` : ''}<divecomputer model='manually added dive'>${d.depthM ? `<depth max='${d.depthM} m' />` : ''}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  if (spec.noted.length) await real.importDives({ name: 'noted.ssrf', data: b64(noted) });\n  if (spec.feet) await core.setPrefs({ changes: { unitSystem: 'personalize', length: 'ft' } });\n  logbook.prefs = await core.getPrefs();\n  logbook.dives = await core.listLoadedDives();\n  await ensureBenthicIds();\n\n  // The computer: found by the scan, its download brings the dives.\n  const listeners = {};\n  const faked = ['bluetoothDevice', 'bluetoothScanStopped', 'bluetoothPairing', 'downloadProgress'];\n  core.addListener = async (name, fn) => {\n    if (!faked.includes(name)) return real.addListener(name, fn);\n    (listeners[name] ||= []).push(fn);\n    return { remove: async () => (listeners[name] = listeners[name].filter((f) => f !== fn)) };\n  };\n  const emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.cancelDownload = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  const profile = (m) => [0, 0, 120, 8000, 600, m.depthM * 1000, m.minutes * 30, m.depthM * 700, m.minutes * 55, 4000, m.minutes * 60, 0];\n  const measured = `<divelog program='subsurface' version='3'><settings></settings><divesites></divesites><dives>${spec.measured\n    .map((m, i) => {\n      const [date, time] = m.date.split('T');\n      return `<dive date='${date}' time='${time}:00' duration='${m.minutes}:00 min'><divecomputer model='Shearwater Perdix 2' deviceid='e2e00614' diveid='${(0x6140 + i).toString(16)}'><depth max='${m.depthM} m' /><temperature water='27.0 C' />${profile(m)\n        .reduce((out, v, k, a) => (k % 2 ? out : [...out, [v, a[k + 1]]]), [])\n        .map(([t, mm]) => `<sample time='${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} min' depth='${mm / 1000} m' />`)\n        .join('')}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  core.downloadDives = async () => {\n    const received = spec.measured.map((m) => ({ date: `${m.date}:00`, maxDepthMm: m.depthM * 1000, durationSeconds: m.minutes * 60, profile: profile(m) }));\n    emit('downloadProgress', { state: 'connected', fraction: 1, dives: received.length, newDives: received });\n    const r = await real.importDives({ name: 'perdix.ssrf', data: b64(measured) });\n    return { downloaded: spec.measured.length, undo: r.undo, redo: '', list: r.list, diveComputerList: [] };\n  };\n  if (!window.__nmErrors) {\n    window.__nmErrors = [];\n    window.addEventListener('error', (e) => window.__nmErrors.push(String(e.message)));\n    window.addEventListener('unhandledrejection', (e) => window.__nmErrors.push(String(e.reason?.stack ?? e.reason)));\n    const ce = console.error.bind(console);\n    console.error = (...a) => (window.__nmErrors.push(a.map((x) => String(x?.stack ?? x)).join(' ')), ce(...a));\n  }\n  window.__nm = { core, emit, found: () => emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } }) };\n  return 1;\n})({\"feet\":true,\"noted\":[{\"n\":41,\"site\":\"Mary's Place\",\"date\":\"2026-11-08T12:00\",\"buddy\":\"Julie\",\"notes\":\"Turtle\",\"minutes\":52},{\"n\":42,\"site\":\"Spooky Channel\",\"date\":\"2026-11-08T12:01\",\"buddy\":\"Julie\",\"notes\":\"Eel\",\"minutes\":61},{\"n\":43,\"site\":\"Hole in the Wall\",\"date\":\"2026-11-08T12:02\",\"buddy\":\"Julie\",\"minutes\":48},{\"n\":44,\"site\":\"Overheat Reef\",\"date\":\"2026-11-08T12:03\",\"buddy\":\"Julie\",\"minutes\":40},{\"n\":45,\"site\":\"West End Wall\",\"date\":\"2026-11-09T12:00\",\"buddy\":\"Julie\",\"minutes\":45},{\"n\":46,\"site\":\"Bear's Den\",\"date\":\"2026-11-09T12:01\",\"buddy\":\"Julie\",\"minutes\":55}],\"measured\":[{\"date\":\"2026-11-08T08:05\",\"minutes\":52,\"depthM\":25},{\"date\":\"2026-11-08T10:42\",\"minutes\":61,\"depthM\":18},{\"date\":\"2026-11-08T14:10\",\"minutes\":48,\"depthM\":20.1},{\"date\":\"2026-11-08T16:35\",\"minutes\":40,\"depthM\":11.9},{\"date\":\"2026-11-09T09:15\",\"minutes\":72,\"depthM\":20.7},{\"date\":\"2026-11-09T13:40\",\"minutes\":55,\"depthM\":14.9}]})"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__nm.found()"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "eval": "[...document.querySelectorAll('.page.bc-download button')].find((x) => x.getAttribute('aria-label') === 'Télécharger depuis Perdix 2' || /^Télécharger$/.test(x.textContent.trim()))?.click()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "device": "iphone",
+  "theme": "ios",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/ios-telechargement-fusion.dc.html",
+  "setup": [
+   {
+    "eval": "(async function notedMergeKit(spec) {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /benthic-core[^/]*(\\/core-api)?\\.js|core-api\\.js/.test(n));\n  const { BenthicCore: core } = await import(url);\n  const { logbook, ensureBenthicIds } = await import('/src/lib/logbook.svelte.js');\n  const xmlText = (s) => String(s).replace(/&/g, '&amp;').replace(/'/g, '&apos;').replace(/</g, '&lt;');\n  const b64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));\n  const real = window.__nmReal ?? (window.__nmReal = { importDives: core.importDives.bind(core), addListener: core.addListener.bind(core) });\n  // A clean November: what an earlier run left goes.\n  const old = (await core.listLoadedDives()).filter((d) => d.date >= '2026-11-01').map((d) => d.id);\n  if (old.length) await core.deleteDive({ ids: old });\n  const sites = [...new Set(spec.noted.map((d) => d.site))];\n  const uuid = (i) => (0x5eed0000 + i).toString(16);\n  const noted = `<divelog program='subsurface' version='3'><settings></settings><divesites>${sites\n    .map((s, i) => `<site uuid='${uuid(i)}' name='${xmlText(s)}'/>`)\n    .join('')}</divesites><dives>${spec.noted\n    .map((d) => {\n      const [date, time] = d.date.split('T');\n      const minutes = d.minutes ?? 40;\n      return `<dive number='${d.n}' divesiteid='${uuid(sites.indexOf(d.site))}' date='${date}' time='${time}:00' duration='${minutes}:00 min'>${d.buddy ? `<buddy>${xmlText(d.buddy)}</buddy>` : ''}${d.notes ? `<notes>${xmlText(d.notes)}</notes>` : ''}<divecomputer model='manually added dive'>${d.depthM ? `<depth max='${d.depthM} m' />` : ''}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  if (spec.noted.length) await real.importDives({ name: 'noted.ssrf', data: b64(noted) });\n  if (spec.feet) await core.setPrefs({ changes: { unitSystem: 'personalize', length: 'ft' } });\n  logbook.prefs = await core.getPrefs();\n  logbook.dives = await core.listLoadedDives();\n  await ensureBenthicIds();\n\n  // The computer: found by the scan, its download brings the dives.\n  const listeners = {};\n  const faked = ['bluetoothDevice', 'bluetoothScanStopped', 'bluetoothPairing', 'downloadProgress'];\n  core.addListener = async (name, fn) => {\n    if (!faked.includes(name)) return real.addListener(name, fn);\n    (listeners[name] ||= []).push(fn);\n    return { remove: async () => (listeners[name] = listeners[name].filter((f) => f !== fn)) };\n  };\n  const emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.cancelDownload = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  const profile = (m) => [0, 0, 120, 8000, 600, m.depthM * 1000, m.minutes * 30, m.depthM * 700, m.minutes * 55, 4000, m.minutes * 60, 0];\n  const measured = `<divelog program='subsurface' version='3'><settings></settings><divesites></divesites><dives>${spec.measured\n    .map((m, i) => {\n      const [date, time] = m.date.split('T');\n      return `<dive date='${date}' time='${time}:00' duration='${m.minutes}:00 min'><divecomputer model='Shearwater Perdix 2' deviceid='e2e00614' diveid='${(0x6140 + i).toString(16)}'><depth max='${m.depthM} m' /><temperature water='27.0 C' />${profile(m)\n        .reduce((out, v, k, a) => (k % 2 ? out : [...out, [v, a[k + 1]]]), [])\n        .map(([t, mm]) => `<sample time='${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} min' depth='${mm / 1000} m' />`)\n        .join('')}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  core.downloadDives = async () => {\n    const received = spec.measured.map((m) => ({ date: `${m.date}:00`, maxDepthMm: m.depthM * 1000, durationSeconds: m.minutes * 60, profile: profile(m) }));\n    emit('downloadProgress', { state: 'connected', fraction: 1, dives: received.length, newDives: received });\n    const r = await real.importDives({ name: 'perdix.ssrf', data: b64(measured) });\n    return { downloaded: spec.measured.length, undo: r.undo, redo: '', list: r.list, diveComputerList: [] };\n  };\n  if (!window.__nmErrors) {\n    window.__nmErrors = [];\n    window.addEventListener('error', (e) => window.__nmErrors.push(String(e.message)));\n    window.addEventListener('unhandledrejection', (e) => window.__nmErrors.push(String(e.reason?.stack ?? e.reason)));\n    const ce = console.error.bind(console);\n    console.error = (...a) => (window.__nmErrors.push(a.map((x) => String(x?.stack ?? x)).join(' ')), ce(...a));\n  }\n  window.__nm = { core, emit, found: () => emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } }) };\n  return 1;\n})({\"feet\":true,\"noted\":[{\"n\":41,\"site\":\"Mary's Place\",\"date\":\"2026-11-08T12:00\",\"buddy\":\"Julie\",\"notes\":\"Turtle\",\"minutes\":52},{\"n\":42,\"site\":\"Spooky Channel\",\"date\":\"2026-11-08T12:01\",\"buddy\":\"Julie\",\"notes\":\"Eel\",\"minutes\":61},{\"n\":43,\"site\":\"Hole in the Wall\",\"date\":\"2026-11-08T12:02\",\"buddy\":\"Julie\",\"minutes\":48},{\"n\":44,\"site\":\"Overheat Reef\",\"date\":\"2026-11-08T12:03\",\"buddy\":\"Julie\",\"minutes\":40},{\"n\":45,\"site\":\"West End Wall\",\"date\":\"2026-11-09T12:00\",\"buddy\":\"Julie\",\"minutes\":45},{\"n\":46,\"site\":\"Bear's Den\",\"date\":\"2026-11-09T12:01\",\"buddy\":\"Julie\",\"minutes\":55}],\"measured\":[{\"date\":\"2026-11-08T08:05\",\"minutes\":52,\"depthM\":25},{\"date\":\"2026-11-08T10:42\",\"minutes\":61,\"depthM\":18},{\"date\":\"2026-11-08T14:10\",\"minutes\":48,\"depthM\":20.1},{\"date\":\"2026-11-08T16:35\",\"minutes\":40,\"depthM\":11.9},{\"date\":\"2026-11-09T09:15\",\"minutes\":72,\"depthM\":20.7},{\"date\":\"2026-11-09T13:40\",\"minutes\":55,\"depthM\":14.9}]})"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__nm.found()"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "eval": "[...document.querySelectorAll('.page.bc-download button')].find((x) => x.getAttribute('aria-label') === 'Télécharger depuis Perdix 2' || /^Télécharger$/.test(x.textContent.trim()))?.click()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "device": "tablet",
+  "theme": "md",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/android-tablette-telechargement-fusion-paysage.dc.html",
+  "setup": [
+   {
+    "eval": "(async function notedMergeKit(spec) {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /benthic-core[^/]*(\\/core-api)?\\.js|core-api\\.js/.test(n));\n  const { BenthicCore: core } = await import(url);\n  const { logbook, ensureBenthicIds } = await import('/src/lib/logbook.svelte.js');\n  const xmlText = (s) => String(s).replace(/&/g, '&amp;').replace(/'/g, '&apos;').replace(/</g, '&lt;');\n  const b64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));\n  const real = window.__nmReal ?? (window.__nmReal = { importDives: core.importDives.bind(core), addListener: core.addListener.bind(core) });\n  // A clean November: what an earlier run left goes.\n  const old = (await core.listLoadedDives()).filter((d) => d.date >= '2026-11-01').map((d) => d.id);\n  if (old.length) await core.deleteDive({ ids: old });\n  const sites = [...new Set(spec.noted.map((d) => d.site))];\n  const uuid = (i) => (0x5eed0000 + i).toString(16);\n  const noted = `<divelog program='subsurface' version='3'><settings></settings><divesites>${sites\n    .map((s, i) => `<site uuid='${uuid(i)}' name='${xmlText(s)}'/>`)\n    .join('')}</divesites><dives>${spec.noted\n    .map((d) => {\n      const [date, time] = d.date.split('T');\n      const minutes = d.minutes ?? 40;\n      return `<dive number='${d.n}' divesiteid='${uuid(sites.indexOf(d.site))}' date='${date}' time='${time}:00' duration='${minutes}:00 min'>${d.buddy ? `<buddy>${xmlText(d.buddy)}</buddy>` : ''}${d.notes ? `<notes>${xmlText(d.notes)}</notes>` : ''}<divecomputer model='manually added dive'>${d.depthM ? `<depth max='${d.depthM} m' />` : ''}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  if (spec.noted.length) await real.importDives({ name: 'noted.ssrf', data: b64(noted) });\n  if (spec.feet) await core.setPrefs({ changes: { unitSystem: 'personalize', length: 'ft' } });\n  logbook.prefs = await core.getPrefs();\n  logbook.dives = await core.listLoadedDives();\n  await ensureBenthicIds();\n\n  // The computer: found by the scan, its download brings the dives.\n  const listeners = {};\n  const faked = ['bluetoothDevice', 'bluetoothScanStopped', 'bluetoothPairing', 'downloadProgress'];\n  core.addListener = async (name, fn) => {\n    if (!faked.includes(name)) return real.addListener(name, fn);\n    (listeners[name] ||= []).push(fn);\n    return { remove: async () => (listeners[name] = listeners[name].filter((f) => f !== fn)) };\n  };\n  const emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.cancelDownload = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  const profile = (m) => [0, 0, 120, 8000, 600, m.depthM * 1000, m.minutes * 30, m.depthM * 700, m.minutes * 55, 4000, m.minutes * 60, 0];\n  const measured = `<divelog program='subsurface' version='3'><settings></settings><divesites></divesites><dives>${spec.measured\n    .map((m, i) => {\n      const [date, time] = m.date.split('T');\n      return `<dive date='${date}' time='${time}:00' duration='${m.minutes}:00 min'><divecomputer model='Shearwater Perdix 2' deviceid='e2e00614' diveid='${(0x6140 + i).toString(16)}'><depth max='${m.depthM} m' /><temperature water='27.0 C' />${profile(m)\n        .reduce((out, v, k, a) => (k % 2 ? out : [...out, [v, a[k + 1]]]), [])\n        .map(([t, mm]) => `<sample time='${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} min' depth='${mm / 1000} m' />`)\n        .join('')}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  core.downloadDives = async () => {\n    const received = spec.measured.map((m) => ({ date: `${m.date}:00`, maxDepthMm: m.depthM * 1000, durationSeconds: m.minutes * 60, profile: profile(m) }));\n    emit('downloadProgress', { state: 'connected', fraction: 1, dives: received.length, newDives: received });\n    const r = await real.importDives({ name: 'perdix.ssrf', data: b64(measured) });\n    return { downloaded: spec.measured.length, undo: r.undo, redo: '', list: r.list, diveComputerList: [] };\n  };\n  if (!window.__nmErrors) {\n    window.__nmErrors = [];\n    window.addEventListener('error', (e) => window.__nmErrors.push(String(e.message)));\n    window.addEventListener('unhandledrejection', (e) => window.__nmErrors.push(String(e.reason?.stack ?? e.reason)));\n    const ce = console.error.bind(console);\n    console.error = (...a) => (window.__nmErrors.push(a.map((x) => String(x?.stack ?? x)).join(' ')), ce(...a));\n  }\n  window.__nm = { core, emit, found: () => emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } }) };\n  return 1;\n})({\"feet\":true,\"noted\":[{\"n\":41,\"site\":\"Mary's Place\",\"date\":\"2026-11-08T12:00\",\"buddy\":\"Julie\",\"notes\":\"Turtle\",\"minutes\":52},{\"n\":42,\"site\":\"Spooky Channel\",\"date\":\"2026-11-08T12:01\",\"buddy\":\"Julie\",\"notes\":\"Eel\",\"minutes\":61},{\"n\":43,\"site\":\"Hole in the Wall\",\"date\":\"2026-11-08T12:02\",\"buddy\":\"Julie\",\"minutes\":48},{\"n\":44,\"site\":\"Overheat Reef\",\"date\":\"2026-11-08T12:03\",\"buddy\":\"Julie\",\"minutes\":40},{\"n\":45,\"site\":\"West End Wall\",\"date\":\"2026-11-09T12:00\",\"buddy\":\"Julie\",\"minutes\":45},{\"n\":46,\"site\":\"Bear's Den\",\"date\":\"2026-11-09T12:01\",\"buddy\":\"Julie\",\"minutes\":55}],\"measured\":[{\"date\":\"2026-11-08T08:05\",\"minutes\":52,\"depthM\":25},{\"date\":\"2026-11-08T10:42\",\"minutes\":61,\"depthM\":18},{\"date\":\"2026-11-08T14:10\",\"minutes\":48,\"depthM\":20.1},{\"date\":\"2026-11-08T16:35\",\"minutes\":40,\"depthM\":11.9},{\"date\":\"2026-11-09T09:15\",\"minutes\":72,\"depthM\":20.7},{\"date\":\"2026-11-09T13:40\",\"minutes\":55,\"depthM\":14.9}]})"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__nm.found()"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "eval": "[...document.querySelectorAll('.page.bc-download button')].find((x) => x.getAttribute('aria-label') === 'Télécharger depuis Perdix 2' || /^Télécharger$/.test(x.textContent.trim()))?.click()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "device": "desktop",
+  "theme": "md",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/bureau-telechargement-fusion.dc.html",
+  "setup": [
+   {
+    "eval": "(async function notedMergeKit(spec) {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /benthic-core[^/]*(\\/core-api)?\\.js|core-api\\.js/.test(n));\n  const { BenthicCore: core } = await import(url);\n  const { logbook, ensureBenthicIds } = await import('/src/lib/logbook.svelte.js');\n  const xmlText = (s) => String(s).replace(/&/g, '&amp;').replace(/'/g, '&apos;').replace(/</g, '&lt;');\n  const b64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));\n  const real = window.__nmReal ?? (window.__nmReal = { importDives: core.importDives.bind(core), addListener: core.addListener.bind(core) });\n  // A clean November: what an earlier run left goes.\n  const old = (await core.listLoadedDives()).filter((d) => d.date >= '2026-11-01').map((d) => d.id);\n  if (old.length) await core.deleteDive({ ids: old });\n  const sites = [...new Set(spec.noted.map((d) => d.site))];\n  const uuid = (i) => (0x5eed0000 + i).toString(16);\n  const noted = `<divelog program='subsurface' version='3'><settings></settings><divesites>${sites\n    .map((s, i) => `<site uuid='${uuid(i)}' name='${xmlText(s)}'/>`)\n    .join('')}</divesites><dives>${spec.noted\n    .map((d) => {\n      const [date, time] = d.date.split('T');\n      const minutes = d.minutes ?? 40;\n      return `<dive number='${d.n}' divesiteid='${uuid(sites.indexOf(d.site))}' date='${date}' time='${time}:00' duration='${minutes}:00 min'>${d.buddy ? `<buddy>${xmlText(d.buddy)}</buddy>` : ''}${d.notes ? `<notes>${xmlText(d.notes)}</notes>` : ''}<divecomputer model='manually added dive'>${d.depthM ? `<depth max='${d.depthM} m' />` : ''}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  if (spec.noted.length) await real.importDives({ name: 'noted.ssrf', data: b64(noted) });\n  if (spec.feet) await core.setPrefs({ changes: { unitSystem: 'personalize', length: 'ft' } });\n  logbook.prefs = await core.getPrefs();\n  logbook.dives = await core.listLoadedDives();\n  await ensureBenthicIds();\n\n  // The computer: found by the scan, its download brings the dives.\n  const listeners = {};\n  const faked = ['bluetoothDevice', 'bluetoothScanStopped', 'bluetoothPairing', 'downloadProgress'];\n  core.addListener = async (name, fn) => {\n    if (!faked.includes(name)) return real.addListener(name, fn);\n    (listeners[name] ||= []).push(fn);\n    return { remove: async () => (listeners[name] = listeners[name].filter((f) => f !== fn)) };\n  };\n  const emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.cancelDownload = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  const profile = (m) => [0, 0, 120, 8000, 600, m.depthM * 1000, m.minutes * 30, m.depthM * 700, m.minutes * 55, 4000, m.minutes * 60, 0];\n  const measured = `<divelog program='subsurface' version='3'><settings></settings><divesites></divesites><dives>${spec.measured\n    .map((m, i) => {\n      const [date, time] = m.date.split('T');\n      return `<dive date='${date}' time='${time}:00' duration='${m.minutes}:00 min'><divecomputer model='Shearwater Perdix 2' deviceid='e2e00614' diveid='${(0x6140 + i).toString(16)}'><depth max='${m.depthM} m' /><temperature water='27.0 C' />${profile(m)\n        .reduce((out, v, k, a) => (k % 2 ? out : [...out, [v, a[k + 1]]]), [])\n        .map(([t, mm]) => `<sample time='${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} min' depth='${mm / 1000} m' />`)\n        .join('')}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  core.downloadDives = async () => {\n    const received = spec.measured.map((m) => ({ date: `${m.date}:00`, maxDepthMm: m.depthM * 1000, durationSeconds: m.minutes * 60, profile: profile(m) }));\n    emit('downloadProgress', { state: 'connected', fraction: 1, dives: received.length, newDives: received });\n    const r = await real.importDives({ name: 'perdix.ssrf', data: b64(measured) });\n    return { downloaded: spec.measured.length, undo: r.undo, redo: '', list: r.list, diveComputerList: [] };\n  };\n  if (!window.__nmErrors) {\n    window.__nmErrors = [];\n    window.addEventListener('error', (e) => window.__nmErrors.push(String(e.message)));\n    window.addEventListener('unhandledrejection', (e) => window.__nmErrors.push(String(e.reason?.stack ?? e.reason)));\n    const ce = console.error.bind(console);\n    console.error = (...a) => (window.__nmErrors.push(a.map((x) => String(x?.stack ?? x)).join(' ')), ce(...a));\n  }\n  window.__nm = { core, emit, found: () => emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } }) };\n  return 1;\n})({\"feet\":true,\"noted\":[{\"n\":41,\"site\":\"Mary's Place\",\"date\":\"2026-11-08T12:00\",\"buddy\":\"Julie\",\"notes\":\"Turtle\",\"minutes\":52},{\"n\":42,\"site\":\"Spooky Channel\",\"date\":\"2026-11-08T12:01\",\"buddy\":\"Julie\",\"notes\":\"Eel\",\"minutes\":61},{\"n\":43,\"site\":\"Hole in the Wall\",\"date\":\"2026-11-08T12:02\",\"buddy\":\"Julie\",\"minutes\":48},{\"n\":44,\"site\":\"Overheat Reef\",\"date\":\"2026-11-08T12:03\",\"buddy\":\"Julie\",\"minutes\":40},{\"n\":45,\"site\":\"West End Wall\",\"date\":\"2026-11-09T12:00\",\"buddy\":\"Julie\",\"minutes\":45},{\"n\":46,\"site\":\"Bear's Den\",\"date\":\"2026-11-09T12:01\",\"buddy\":\"Julie\",\"minutes\":55}],\"measured\":[{\"date\":\"2026-11-08T08:05\",\"minutes\":52,\"depthM\":25},{\"date\":\"2026-11-08T10:42\",\"minutes\":61,\"depthM\":18},{\"date\":\"2026-11-08T14:10\",\"minutes\":48,\"depthM\":20.1},{\"date\":\"2026-11-08T16:35\",\"minutes\":40,\"depthM\":11.9},{\"date\":\"2026-11-09T09:15\",\"minutes\":72,\"depthM\":20.7},{\"date\":\"2026-11-09T13:40\",\"minutes\":55,\"depthM\":14.9}]})"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__nm.found()"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "eval": "[...document.querySelectorAll('.page.bc-download button')].find((x) => x.getAttribute('aria-label') === 'Télécharger depuis Perdix 2' || /^Télécharger$/.test(x.textContent.trim()))?.click()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "device": "phone",
+  "theme": "md",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/android-telechargement-fusion-manuelle.dc.html",
+  "setup": [
+   {
+    "eval": "(async function notedMergeKit(spec) {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /benthic-core[^/]*(\\/core-api)?\\.js|core-api\\.js/.test(n));\n  const { BenthicCore: core } = await import(url);\n  const { logbook, ensureBenthicIds } = await import('/src/lib/logbook.svelte.js');\n  const xmlText = (s) => String(s).replace(/&/g, '&amp;').replace(/'/g, '&apos;').replace(/</g, '&lt;');\n  const b64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));\n  const real = window.__nmReal ?? (window.__nmReal = { importDives: core.importDives.bind(core), addListener: core.addListener.bind(core) });\n  // A clean November: what an earlier run left goes.\n  const old = (await core.listLoadedDives()).filter((d) => d.date >= '2026-11-01').map((d) => d.id);\n  if (old.length) await core.deleteDive({ ids: old });\n  const sites = [...new Set(spec.noted.map((d) => d.site))];\n  const uuid = (i) => (0x5eed0000 + i).toString(16);\n  const noted = `<divelog program='subsurface' version='3'><settings></settings><divesites>${sites\n    .map((s, i) => `<site uuid='${uuid(i)}' name='${xmlText(s)}'/>`)\n    .join('')}</divesites><dives>${spec.noted\n    .map((d) => {\n      const [date, time] = d.date.split('T');\n      const minutes = d.minutes ?? 40;\n      return `<dive number='${d.n}' divesiteid='${uuid(sites.indexOf(d.site))}' date='${date}' time='${time}:00' duration='${minutes}:00 min'>${d.buddy ? `<buddy>${xmlText(d.buddy)}</buddy>` : ''}${d.notes ? `<notes>${xmlText(d.notes)}</notes>` : ''}<divecomputer model='manually added dive'>${d.depthM ? `<depth max='${d.depthM} m' />` : ''}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  if (spec.noted.length) await real.importDives({ name: 'noted.ssrf', data: b64(noted) });\n  if (spec.feet) await core.setPrefs({ changes: { unitSystem: 'personalize', length: 'ft' } });\n  logbook.prefs = await core.getPrefs();\n  logbook.dives = await core.listLoadedDives();\n  await ensureBenthicIds();\n\n  // The computer: found by the scan, its download brings the dives.\n  const listeners = {};\n  const faked = ['bluetoothDevice', 'bluetoothScanStopped', 'bluetoothPairing', 'downloadProgress'];\n  core.addListener = async (name, fn) => {\n    if (!faked.includes(name)) return real.addListener(name, fn);\n    (listeners[name] ||= []).push(fn);\n    return { remove: async () => (listeners[name] = listeners[name].filter((f) => f !== fn)) };\n  };\n  const emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.cancelDownload = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  const profile = (m) => [0, 0, 120, 8000, 600, m.depthM * 1000, m.minutes * 30, m.depthM * 700, m.minutes * 55, 4000, m.minutes * 60, 0];\n  const measured = `<divelog program='subsurface' version='3'><settings></settings><divesites></divesites><dives>${spec.measured\n    .map((m, i) => {\n      const [date, time] = m.date.split('T');\n      return `<dive date='${date}' time='${time}:00' duration='${m.minutes}:00 min'><divecomputer model='Shearwater Perdix 2' deviceid='e2e00614' diveid='${(0x6140 + i).toString(16)}'><depth max='${m.depthM} m' /><temperature water='27.0 C' />${profile(m)\n        .reduce((out, v, k, a) => (k % 2 ? out : [...out, [v, a[k + 1]]]), [])\n        .map(([t, mm]) => `<sample time='${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} min' depth='${mm / 1000} m' />`)\n        .join('')}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  core.downloadDives = async () => {\n    const received = spec.measured.map((m) => ({ date: `${m.date}:00`, maxDepthMm: m.depthM * 1000, durationSeconds: m.minutes * 60, profile: profile(m) }));\n    emit('downloadProgress', { state: 'connected', fraction: 1, dives: received.length, newDives: received });\n    const r = await real.importDives({ name: 'perdix.ssrf', data: b64(measured) });\n    return { downloaded: spec.measured.length, undo: r.undo, redo: '', list: r.list, diveComputerList: [] };\n  };\n  if (!window.__nmErrors) {\n    window.__nmErrors = [];\n    window.addEventListener('error', (e) => window.__nmErrors.push(String(e.message)));\n    window.addEventListener('unhandledrejection', (e) => window.__nmErrors.push(String(e.reason?.stack ?? e.reason)));\n    const ce = console.error.bind(console);\n    console.error = (...a) => (window.__nmErrors.push(a.map((x) => String(x?.stack ?? x)).join(' ')), ce(...a));\n  }\n  window.__nm = { core, emit, found: () => emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } }) };\n  return 1;\n})({\"feet\":true,\"noted\":[{\"n\":47,\"site\":\"Spotted Bay\",\"date\":\"2026-11-10T12:00\",\"buddy\":\"Julie\",\"minutes\":58},{\"n\":48,\"site\":\"Cordelia Banks\",\"date\":\"2026-11-10T12:01\",\"buddy\":\"Julie\",\"minutes\":50},{\"n\":49,\"site\":\"Pigeon Cay\",\"date\":\"2026-11-20T08:00\",\"buddy\":\"Julie\",\"minutes\":61},{\"n\":50,\"site\":\"Blue Channel\",\"date\":\"2026-11-20T08:01\",\"buddy\":\"Julie\"}],\"measured\":[{\"date\":\"2026-11-10T09:05\",\"minutes\":58,\"depthM\":22},{\"date\":\"2026-11-10T13:30\",\"minutes\":50,\"depthM\":13.7},{\"date\":\"2026-11-11T08:50\",\"minutes\":61,\"depthM\":23.5}]})"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__nm.found()"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "eval": "[...document.querySelectorAll('.page.bc-download button')].find((x) => x.getAttribute('aria-label') === 'Télécharger depuis Perdix 2' || /^Télécharger$/.test(x.textContent.trim()))?.click()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => { document.querySelectorAll('.page.bc-download .bc-noted-merge--field')[1].click(); await new Promise((r) => setTimeout(r, 200)); [...document.querySelectorAll('.page.bc-download .bc-noted-merge--list [role=option]')].find((b) => b.textContent.trim().startsWith(\"Aucune\"))?.click(); await new Promise((r) => setTimeout(r, 200)); return 1; })()"
+   },
+   {
+    "eval": "(async () => { document.querySelectorAll('.page.bc-download .bc-noted-merge--field')[2].click(); await new Promise((r) => setTimeout(r, 200)); [...document.querySelectorAll('.page.bc-download .bc-noted-merge--list [role=option]')].find((b) => b.textContent.trim().startsWith(\"N° 49\"))?.click(); await new Promise((r) => setTimeout(r, 200)); return 1; })()"
+   },
+   {
+    "eval": "document.querySelectorAll('.page.bc-download .bc-noted-merge--field')[2].click()"
+   },
+   {
+    "wait": 400
+   }
+  ]
+ },
+ {
+  "device": "iphone",
+  "theme": "ios",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/ios-telechargement-fusion-manuelle.dc.html",
+  "setup": [
+   {
+    "eval": "(async function notedMergeKit(spec) {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /benthic-core[^/]*(\\/core-api)?\\.js|core-api\\.js/.test(n));\n  const { BenthicCore: core } = await import(url);\n  const { logbook, ensureBenthicIds } = await import('/src/lib/logbook.svelte.js');\n  const xmlText = (s) => String(s).replace(/&/g, '&amp;').replace(/'/g, '&apos;').replace(/</g, '&lt;');\n  const b64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));\n  const real = window.__nmReal ?? (window.__nmReal = { importDives: core.importDives.bind(core), addListener: core.addListener.bind(core) });\n  // A clean November: what an earlier run left goes.\n  const old = (await core.listLoadedDives()).filter((d) => d.date >= '2026-11-01').map((d) => d.id);\n  if (old.length) await core.deleteDive({ ids: old });\n  const sites = [...new Set(spec.noted.map((d) => d.site))];\n  const uuid = (i) => (0x5eed0000 + i).toString(16);\n  const noted = `<divelog program='subsurface' version='3'><settings></settings><divesites>${sites\n    .map((s, i) => `<site uuid='${uuid(i)}' name='${xmlText(s)}'/>`)\n    .join('')}</divesites><dives>${spec.noted\n    .map((d) => {\n      const [date, time] = d.date.split('T');\n      const minutes = d.minutes ?? 40;\n      return `<dive number='${d.n}' divesiteid='${uuid(sites.indexOf(d.site))}' date='${date}' time='${time}:00' duration='${minutes}:00 min'>${d.buddy ? `<buddy>${xmlText(d.buddy)}</buddy>` : ''}${d.notes ? `<notes>${xmlText(d.notes)}</notes>` : ''}<divecomputer model='manually added dive'>${d.depthM ? `<depth max='${d.depthM} m' />` : ''}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  if (spec.noted.length) await real.importDives({ name: 'noted.ssrf', data: b64(noted) });\n  if (spec.feet) await core.setPrefs({ changes: { unitSystem: 'personalize', length: 'ft' } });\n  logbook.prefs = await core.getPrefs();\n  logbook.dives = await core.listLoadedDives();\n  await ensureBenthicIds();\n\n  // The computer: found by the scan, its download brings the dives.\n  const listeners = {};\n  const faked = ['bluetoothDevice', 'bluetoothScanStopped', 'bluetoothPairing', 'downloadProgress'];\n  core.addListener = async (name, fn) => {\n    if (!faked.includes(name)) return real.addListener(name, fn);\n    (listeners[name] ||= []).push(fn);\n    return { remove: async () => (listeners[name] = listeners[name].filter((f) => f !== fn)) };\n  };\n  const emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.cancelDownload = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  const profile = (m) => [0, 0, 120, 8000, 600, m.depthM * 1000, m.minutes * 30, m.depthM * 700, m.minutes * 55, 4000, m.minutes * 60, 0];\n  const measured = `<divelog program='subsurface' version='3'><settings></settings><divesites></divesites><dives>${spec.measured\n    .map((m, i) => {\n      const [date, time] = m.date.split('T');\n      return `<dive date='${date}' time='${time}:00' duration='${m.minutes}:00 min'><divecomputer model='Shearwater Perdix 2' deviceid='e2e00614' diveid='${(0x6140 + i).toString(16)}'><depth max='${m.depthM} m' /><temperature water='27.0 C' />${profile(m)\n        .reduce((out, v, k, a) => (k % 2 ? out : [...out, [v, a[k + 1]]]), [])\n        .map(([t, mm]) => `<sample time='${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} min' depth='${mm / 1000} m' />`)\n        .join('')}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  core.downloadDives = async () => {\n    const received = spec.measured.map((m) => ({ date: `${m.date}:00`, maxDepthMm: m.depthM * 1000, durationSeconds: m.minutes * 60, profile: profile(m) }));\n    emit('downloadProgress', { state: 'connected', fraction: 1, dives: received.length, newDives: received });\n    const r = await real.importDives({ name: 'perdix.ssrf', data: b64(measured) });\n    return { downloaded: spec.measured.length, undo: r.undo, redo: '', list: r.list, diveComputerList: [] };\n  };\n  if (!window.__nmErrors) {\n    window.__nmErrors = [];\n    window.addEventListener('error', (e) => window.__nmErrors.push(String(e.message)));\n    window.addEventListener('unhandledrejection', (e) => window.__nmErrors.push(String(e.reason?.stack ?? e.reason)));\n    const ce = console.error.bind(console);\n    console.error = (...a) => (window.__nmErrors.push(a.map((x) => String(x?.stack ?? x)).join(' ')), ce(...a));\n  }\n  window.__nm = { core, emit, found: () => emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } }) };\n  return 1;\n})({\"feet\":true,\"noted\":[{\"n\":47,\"site\":\"Spotted Bay\",\"date\":\"2026-11-10T12:00\",\"buddy\":\"Julie\",\"minutes\":58},{\"n\":48,\"site\":\"Cordelia Banks\",\"date\":\"2026-11-10T12:01\",\"buddy\":\"Julie\",\"minutes\":50},{\"n\":49,\"site\":\"Pigeon Cay\",\"date\":\"2026-11-20T08:00\",\"buddy\":\"Julie\",\"minutes\":61},{\"n\":50,\"site\":\"Blue Channel\",\"date\":\"2026-11-20T08:01\",\"buddy\":\"Julie\"}],\"measured\":[{\"date\":\"2026-11-10T09:05\",\"minutes\":58,\"depthM\":22},{\"date\":\"2026-11-10T13:30\",\"minutes\":50,\"depthM\":13.7},{\"date\":\"2026-11-11T08:50\",\"minutes\":61,\"depthM\":23.5}]})"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__nm.found()"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "eval": "[...document.querySelectorAll('.page.bc-download button')].find((x) => x.getAttribute('aria-label') === 'Télécharger depuis Perdix 2' || /^Télécharger$/.test(x.textContent.trim()))?.click()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => { document.querySelectorAll('.page.bc-download .bc-noted-merge--field')[1].click(); await new Promise((r) => setTimeout(r, 200)); [...document.querySelectorAll('.page.bc-download .bc-noted-merge--list [role=option]')].find((b) => b.textContent.trim().startsWith(\"Aucune\"))?.click(); await new Promise((r) => setTimeout(r, 200)); return 1; })()"
+   },
+   {
+    "eval": "(async () => { document.querySelectorAll('.page.bc-download .bc-noted-merge--field')[2].click(); await new Promise((r) => setTimeout(r, 200)); [...document.querySelectorAll('.page.bc-download .bc-noted-merge--list [role=option]')].find((b) => b.textContent.trim().startsWith(\"N° 49\"))?.click(); await new Promise((r) => setTimeout(r, 200)); return 1; })()"
+   },
+   {
+    "eval": "document.querySelectorAll('.page.bc-download .bc-noted-merge--field')[2].click()"
+   },
+   {
+    "wait": 400
+   }
+  ]
+ },
+ {
+  "device": "tablet",
+  "theme": "md",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/android-tablette-telechargement-fusion-manuelle-paysage.dc.html",
+  "setup": [
+   {
+    "eval": "(async function notedMergeKit(spec) {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /benthic-core[^/]*(\\/core-api)?\\.js|core-api\\.js/.test(n));\n  const { BenthicCore: core } = await import(url);\n  const { logbook, ensureBenthicIds } = await import('/src/lib/logbook.svelte.js');\n  const xmlText = (s) => String(s).replace(/&/g, '&amp;').replace(/'/g, '&apos;').replace(/</g, '&lt;');\n  const b64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));\n  const real = window.__nmReal ?? (window.__nmReal = { importDives: core.importDives.bind(core), addListener: core.addListener.bind(core) });\n  // A clean November: what an earlier run left goes.\n  const old = (await core.listLoadedDives()).filter((d) => d.date >= '2026-11-01').map((d) => d.id);\n  if (old.length) await core.deleteDive({ ids: old });\n  const sites = [...new Set(spec.noted.map((d) => d.site))];\n  const uuid = (i) => (0x5eed0000 + i).toString(16);\n  const noted = `<divelog program='subsurface' version='3'><settings></settings><divesites>${sites\n    .map((s, i) => `<site uuid='${uuid(i)}' name='${xmlText(s)}'/>`)\n    .join('')}</divesites><dives>${spec.noted\n    .map((d) => {\n      const [date, time] = d.date.split('T');\n      const minutes = d.minutes ?? 40;\n      return `<dive number='${d.n}' divesiteid='${uuid(sites.indexOf(d.site))}' date='${date}' time='${time}:00' duration='${minutes}:00 min'>${d.buddy ? `<buddy>${xmlText(d.buddy)}</buddy>` : ''}${d.notes ? `<notes>${xmlText(d.notes)}</notes>` : ''}<divecomputer model='manually added dive'>${d.depthM ? `<depth max='${d.depthM} m' />` : ''}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  if (spec.noted.length) await real.importDives({ name: 'noted.ssrf', data: b64(noted) });\n  if (spec.feet) await core.setPrefs({ changes: { unitSystem: 'personalize', length: 'ft' } });\n  logbook.prefs = await core.getPrefs();\n  logbook.dives = await core.listLoadedDives();\n  await ensureBenthicIds();\n\n  // The computer: found by the scan, its download brings the dives.\n  const listeners = {};\n  const faked = ['bluetoothDevice', 'bluetoothScanStopped', 'bluetoothPairing', 'downloadProgress'];\n  core.addListener = async (name, fn) => {\n    if (!faked.includes(name)) return real.addListener(name, fn);\n    (listeners[name] ||= []).push(fn);\n    return { remove: async () => (listeners[name] = listeners[name].filter((f) => f !== fn)) };\n  };\n  const emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.cancelDownload = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  const profile = (m) => [0, 0, 120, 8000, 600, m.depthM * 1000, m.minutes * 30, m.depthM * 700, m.minutes * 55, 4000, m.minutes * 60, 0];\n  const measured = `<divelog program='subsurface' version='3'><settings></settings><divesites></divesites><dives>${spec.measured\n    .map((m, i) => {\n      const [date, time] = m.date.split('T');\n      return `<dive date='${date}' time='${time}:00' duration='${m.minutes}:00 min'><divecomputer model='Shearwater Perdix 2' deviceid='e2e00614' diveid='${(0x6140 + i).toString(16)}'><depth max='${m.depthM} m' /><temperature water='27.0 C' />${profile(m)\n        .reduce((out, v, k, a) => (k % 2 ? out : [...out, [v, a[k + 1]]]), [])\n        .map(([t, mm]) => `<sample time='${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} min' depth='${mm / 1000} m' />`)\n        .join('')}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  core.downloadDives = async () => {\n    const received = spec.measured.map((m) => ({ date: `${m.date}:00`, maxDepthMm: m.depthM * 1000, durationSeconds: m.minutes * 60, profile: profile(m) }));\n    emit('downloadProgress', { state: 'connected', fraction: 1, dives: received.length, newDives: received });\n    const r = await real.importDives({ name: 'perdix.ssrf', data: b64(measured) });\n    return { downloaded: spec.measured.length, undo: r.undo, redo: '', list: r.list, diveComputerList: [] };\n  };\n  if (!window.__nmErrors) {\n    window.__nmErrors = [];\n    window.addEventListener('error', (e) => window.__nmErrors.push(String(e.message)));\n    window.addEventListener('unhandledrejection', (e) => window.__nmErrors.push(String(e.reason?.stack ?? e.reason)));\n    const ce = console.error.bind(console);\n    console.error = (...a) => (window.__nmErrors.push(a.map((x) => String(x?.stack ?? x)).join(' ')), ce(...a));\n  }\n  window.__nm = { core, emit, found: () => emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } }) };\n  return 1;\n})({\"feet\":true,\"noted\":[{\"n\":47,\"site\":\"Spotted Bay\",\"date\":\"2026-11-10T12:00\",\"buddy\":\"Julie\",\"minutes\":58},{\"n\":48,\"site\":\"Cordelia Banks\",\"date\":\"2026-11-10T12:01\",\"buddy\":\"Julie\",\"minutes\":50},{\"n\":49,\"site\":\"Pigeon Cay\",\"date\":\"2026-11-20T08:00\",\"buddy\":\"Julie\",\"minutes\":61},{\"n\":50,\"site\":\"Blue Channel\",\"date\":\"2026-11-20T08:01\",\"buddy\":\"Julie\"}],\"measured\":[{\"date\":\"2026-11-10T09:05\",\"minutes\":58,\"depthM\":22},{\"date\":\"2026-11-10T13:30\",\"minutes\":50,\"depthM\":13.7},{\"date\":\"2026-11-11T08:50\",\"minutes\":61,\"depthM\":23.5}]})"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__nm.found()"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "eval": "[...document.querySelectorAll('.page.bc-download button')].find((x) => x.getAttribute('aria-label') === 'Télécharger depuis Perdix 2' || /^Télécharger$/.test(x.textContent.trim()))?.click()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => { document.querySelectorAll('.page.bc-download .bc-noted-merge--field')[1].click(); await new Promise((r) => setTimeout(r, 200)); [...document.querySelectorAll('.page.bc-download .bc-noted-merge--list [role=option]')].find((b) => b.textContent.trim().startsWith(\"Aucune\"))?.click(); await new Promise((r) => setTimeout(r, 200)); return 1; })()"
+   },
+   {
+    "eval": "(async () => { document.querySelectorAll('.page.bc-download .bc-noted-merge--field')[2].click(); await new Promise((r) => setTimeout(r, 200)); [...document.querySelectorAll('.page.bc-download .bc-noted-merge--list [role=option]')].find((b) => b.textContent.trim().startsWith(\"N° 49\"))?.click(); await new Promise((r) => setTimeout(r, 200)); return 1; })()"
+   },
+   {
+    "eval": "document.querySelectorAll('.page.bc-download .bc-noted-merge--field')[2].click()"
+   },
+   {
+    "wait": 400
+   }
+  ]
+ },
+ {
+  "device": "desktop",
+  "theme": "md",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/bureau-telechargement-fusion-manuelle.dc.html",
+  "setup": [
+   {
+    "eval": "(async function notedMergeKit(spec) {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /benthic-core[^/]*(\\/core-api)?\\.js|core-api\\.js/.test(n));\n  const { BenthicCore: core } = await import(url);\n  const { logbook, ensureBenthicIds } = await import('/src/lib/logbook.svelte.js');\n  const xmlText = (s) => String(s).replace(/&/g, '&amp;').replace(/'/g, '&apos;').replace(/</g, '&lt;');\n  const b64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));\n  const real = window.__nmReal ?? (window.__nmReal = { importDives: core.importDives.bind(core), addListener: core.addListener.bind(core) });\n  // A clean November: what an earlier run left goes.\n  const old = (await core.listLoadedDives()).filter((d) => d.date >= '2026-11-01').map((d) => d.id);\n  if (old.length) await core.deleteDive({ ids: old });\n  const sites = [...new Set(spec.noted.map((d) => d.site))];\n  const uuid = (i) => (0x5eed0000 + i).toString(16);\n  const noted = `<divelog program='subsurface' version='3'><settings></settings><divesites>${sites\n    .map((s, i) => `<site uuid='${uuid(i)}' name='${xmlText(s)}'/>`)\n    .join('')}</divesites><dives>${spec.noted\n    .map((d) => {\n      const [date, time] = d.date.split('T');\n      const minutes = d.minutes ?? 40;\n      return `<dive number='${d.n}' divesiteid='${uuid(sites.indexOf(d.site))}' date='${date}' time='${time}:00' duration='${minutes}:00 min'>${d.buddy ? `<buddy>${xmlText(d.buddy)}</buddy>` : ''}${d.notes ? `<notes>${xmlText(d.notes)}</notes>` : ''}<divecomputer model='manually added dive'>${d.depthM ? `<depth max='${d.depthM} m' />` : ''}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  if (spec.noted.length) await real.importDives({ name: 'noted.ssrf', data: b64(noted) });\n  if (spec.feet) await core.setPrefs({ changes: { unitSystem: 'personalize', length: 'ft' } });\n  logbook.prefs = await core.getPrefs();\n  logbook.dives = await core.listLoadedDives();\n  await ensureBenthicIds();\n\n  // The computer: found by the scan, its download brings the dives.\n  const listeners = {};\n  const faked = ['bluetoothDevice', 'bluetoothScanStopped', 'bluetoothPairing', 'downloadProgress'];\n  core.addListener = async (name, fn) => {\n    if (!faked.includes(name)) return real.addListener(name, fn);\n    (listeners[name] ||= []).push(fn);\n    return { remove: async () => (listeners[name] = listeners[name].filter((f) => f !== fn)) };\n  };\n  const emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.cancelDownload = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  const profile = (m) => [0, 0, 120, 8000, 600, m.depthM * 1000, m.minutes * 30, m.depthM * 700, m.minutes * 55, 4000, m.minutes * 60, 0];\n  const measured = `<divelog program='subsurface' version='3'><settings></settings><divesites></divesites><dives>${spec.measured\n    .map((m, i) => {\n      const [date, time] = m.date.split('T');\n      return `<dive date='${date}' time='${time}:00' duration='${m.minutes}:00 min'><divecomputer model='Shearwater Perdix 2' deviceid='e2e00614' diveid='${(0x6140 + i).toString(16)}'><depth max='${m.depthM} m' /><temperature water='27.0 C' />${profile(m)\n        .reduce((out, v, k, a) => (k % 2 ? out : [...out, [v, a[k + 1]]]), [])\n        .map(([t, mm]) => `<sample time='${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} min' depth='${mm / 1000} m' />`)\n        .join('')}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  core.downloadDives = async () => {\n    const received = spec.measured.map((m) => ({ date: `${m.date}:00`, maxDepthMm: m.depthM * 1000, durationSeconds: m.minutes * 60, profile: profile(m) }));\n    emit('downloadProgress', { state: 'connected', fraction: 1, dives: received.length, newDives: received });\n    const r = await real.importDives({ name: 'perdix.ssrf', data: b64(measured) });\n    return { downloaded: spec.measured.length, undo: r.undo, redo: '', list: r.list, diveComputerList: [] };\n  };\n  if (!window.__nmErrors) {\n    window.__nmErrors = [];\n    window.addEventListener('error', (e) => window.__nmErrors.push(String(e.message)));\n    window.addEventListener('unhandledrejection', (e) => window.__nmErrors.push(String(e.reason?.stack ?? e.reason)));\n    const ce = console.error.bind(console);\n    console.error = (...a) => (window.__nmErrors.push(a.map((x) => String(x?.stack ?? x)).join(' ')), ce(...a));\n  }\n  window.__nm = { core, emit, found: () => emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } }) };\n  return 1;\n})({\"feet\":true,\"noted\":[{\"n\":47,\"site\":\"Spotted Bay\",\"date\":\"2026-11-10T12:00\",\"buddy\":\"Julie\",\"minutes\":58},{\"n\":48,\"site\":\"Cordelia Banks\",\"date\":\"2026-11-10T12:01\",\"buddy\":\"Julie\",\"minutes\":50},{\"n\":49,\"site\":\"Pigeon Cay\",\"date\":\"2026-11-20T08:00\",\"buddy\":\"Julie\",\"minutes\":61},{\"n\":50,\"site\":\"Blue Channel\",\"date\":\"2026-11-20T08:01\",\"buddy\":\"Julie\"}],\"measured\":[{\"date\":\"2026-11-10T09:05\",\"minutes\":58,\"depthM\":22},{\"date\":\"2026-11-10T13:30\",\"minutes\":50,\"depthM\":13.7},{\"date\":\"2026-11-11T08:50\",\"minutes\":61,\"depthM\":23.5}]})"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__nm.found()"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "eval": "[...document.querySelectorAll('.page.bc-download button')].find((x) => x.getAttribute('aria-label') === 'Télécharger depuis Perdix 2' || /^Télécharger$/.test(x.textContent.trim()))?.click()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => { document.querySelectorAll('.page.bc-download .bc-noted-merge--field')[1].click(); await new Promise((r) => setTimeout(r, 200)); [...document.querySelectorAll('.page.bc-download .bc-noted-merge--list [role=option]')].find((b) => b.textContent.trim().startsWith(\"Aucune\"))?.click(); await new Promise((r) => setTimeout(r, 200)); return 1; })()"
+   },
+   {
+    "eval": "(async () => { document.querySelectorAll('.page.bc-download .bc-noted-merge--field')[2].click(); await new Promise((r) => setTimeout(r, 200)); [...document.querySelectorAll('.page.bc-download .bc-noted-merge--list [role=option]')].find((b) => b.textContent.trim().startsWith(\"N° 49\"))?.click(); await new Promise((r) => setTimeout(r, 200)); return 1; })()"
+   },
+   {
+    "eval": "document.querySelectorAll('.page.bc-download .bc-noted-merge--field')[2].click()"
+   },
+   {
+    "wait": 400
+   }
+  ]
+ },
+ {
+  "device": "phone",
+  "theme": "md",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/android-telechargement-fin-fusion.dc.html",
+  "setup": [
+   {
+    "eval": "(async function notedMergeKit(spec) {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /benthic-core[^/]*(\\/core-api)?\\.js|core-api\\.js/.test(n));\n  const { BenthicCore: core } = await import(url);\n  const { logbook, ensureBenthicIds } = await import('/src/lib/logbook.svelte.js');\n  const xmlText = (s) => String(s).replace(/&/g, '&amp;').replace(/'/g, '&apos;').replace(/</g, '&lt;');\n  const b64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));\n  const real = window.__nmReal ?? (window.__nmReal = { importDives: core.importDives.bind(core), addListener: core.addListener.bind(core) });\n  // A clean November: what an earlier run left goes.\n  const old = (await core.listLoadedDives()).filter((d) => d.date >= '2026-11-01').map((d) => d.id);\n  if (old.length) await core.deleteDive({ ids: old });\n  const sites = [...new Set(spec.noted.map((d) => d.site))];\n  const uuid = (i) => (0x5eed0000 + i).toString(16);\n  const noted = `<divelog program='subsurface' version='3'><settings></settings><divesites>${sites\n    .map((s, i) => `<site uuid='${uuid(i)}' name='${xmlText(s)}'/>`)\n    .join('')}</divesites><dives>${spec.noted\n    .map((d) => {\n      const [date, time] = d.date.split('T');\n      const minutes = d.minutes ?? 40;\n      return `<dive number='${d.n}' divesiteid='${uuid(sites.indexOf(d.site))}' date='${date}' time='${time}:00' duration='${minutes}:00 min'>${d.buddy ? `<buddy>${xmlText(d.buddy)}</buddy>` : ''}${d.notes ? `<notes>${xmlText(d.notes)}</notes>` : ''}<divecomputer model='manually added dive'>${d.depthM ? `<depth max='${d.depthM} m' />` : ''}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  if (spec.noted.length) await real.importDives({ name: 'noted.ssrf', data: b64(noted) });\n  if (spec.feet) await core.setPrefs({ changes: { unitSystem: 'personalize', length: 'ft' } });\n  logbook.prefs = await core.getPrefs();\n  logbook.dives = await core.listLoadedDives();\n  await ensureBenthicIds();\n\n  // The computer: found by the scan, its download brings the dives.\n  const listeners = {};\n  const faked = ['bluetoothDevice', 'bluetoothScanStopped', 'bluetoothPairing', 'downloadProgress'];\n  core.addListener = async (name, fn) => {\n    if (!faked.includes(name)) return real.addListener(name, fn);\n    (listeners[name] ||= []).push(fn);\n    return { remove: async () => (listeners[name] = listeners[name].filter((f) => f !== fn)) };\n  };\n  const emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.cancelDownload = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  const profile = (m) => [0, 0, 120, 8000, 600, m.depthM * 1000, m.minutes * 30, m.depthM * 700, m.minutes * 55, 4000, m.minutes * 60, 0];\n  const measured = `<divelog program='subsurface' version='3'><settings></settings><divesites></divesites><dives>${spec.measured\n    .map((m, i) => {\n      const [date, time] = m.date.split('T');\n      return `<dive date='${date}' time='${time}:00' duration='${m.minutes}:00 min'><divecomputer model='Shearwater Perdix 2' deviceid='e2e00614' diveid='${(0x6140 + i).toString(16)}'><depth max='${m.depthM} m' /><temperature water='27.0 C' />${profile(m)\n        .reduce((out, v, k, a) => (k % 2 ? out : [...out, [v, a[k + 1]]]), [])\n        .map(([t, mm]) => `<sample time='${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} min' depth='${mm / 1000} m' />`)\n        .join('')}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  core.downloadDives = async () => {\n    const received = spec.measured.map((m) => ({ date: `${m.date}:00`, maxDepthMm: m.depthM * 1000, durationSeconds: m.minutes * 60, profile: profile(m) }));\n    emit('downloadProgress', { state: 'connected', fraction: 1, dives: received.length, newDives: received });\n    const r = await real.importDives({ name: 'perdix.ssrf', data: b64(measured) });\n    return { downloaded: spec.measured.length, undo: r.undo, redo: '', list: r.list, diveComputerList: [] };\n  };\n  if (!window.__nmErrors) {\n    window.__nmErrors = [];\n    window.addEventListener('error', (e) => window.__nmErrors.push(String(e.message)));\n    window.addEventListener('unhandledrejection', (e) => window.__nmErrors.push(String(e.reason?.stack ?? e.reason)));\n    const ce = console.error.bind(console);\n    console.error = (...a) => (window.__nmErrors.push(a.map((x) => String(x?.stack ?? x)).join(' ')), ce(...a));\n  }\n  window.__nm = { core, emit, found: () => emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } }) };\n  return 1;\n})({\"feet\":true,\"noted\":[{\"n\":41,\"site\":\"Mary's Place\",\"date\":\"2026-11-08T12:00\",\"buddy\":\"Julie\",\"notes\":\"Turtle\",\"minutes\":52},{\"n\":42,\"site\":\"Spooky Channel\",\"date\":\"2026-11-08T12:01\",\"buddy\":\"Julie\",\"notes\":\"Eel\",\"minutes\":61},{\"n\":43,\"site\":\"Hole in the Wall\",\"date\":\"2026-11-08T12:02\",\"buddy\":\"Julie\",\"minutes\":48},{\"n\":44,\"site\":\"Overheat Reef\",\"date\":\"2026-11-08T12:03\",\"buddy\":\"Julie\",\"minutes\":40}],\"measured\":[{\"date\":\"2026-11-08T08:05\",\"minutes\":52,\"depthM\":25},{\"date\":\"2026-11-08T10:42\",\"minutes\":61,\"depthM\":18},{\"date\":\"2026-11-08T14:10\",\"minutes\":48,\"depthM\":20.1},{\"date\":\"2026-11-08T16:35\",\"minutes\":40,\"depthM\":11.9}]})"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__nm.found()"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "eval": "[...document.querySelectorAll('.page.bc-download button')].find((x) => x.getAttribute('aria-label') === 'Télécharger depuis Perdix 2' || /^Télécharger$/.test(x.textContent.trim()))?.click()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "[...document.querySelectorAll('.page.bc-download button')].find((x) => /^Fusionner les 4/.test(x.textContent.trim().replace(/\\s+/g, ' ')))?.click()"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "device": "iphone",
+  "theme": "ios",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/ios-telechargement-fin-fusion.dc.html",
+  "setup": [
+   {
+    "eval": "(async function notedMergeKit(spec) {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /benthic-core[^/]*(\\/core-api)?\\.js|core-api\\.js/.test(n));\n  const { BenthicCore: core } = await import(url);\n  const { logbook, ensureBenthicIds } = await import('/src/lib/logbook.svelte.js');\n  const xmlText = (s) => String(s).replace(/&/g, '&amp;').replace(/'/g, '&apos;').replace(/</g, '&lt;');\n  const b64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));\n  const real = window.__nmReal ?? (window.__nmReal = { importDives: core.importDives.bind(core), addListener: core.addListener.bind(core) });\n  // A clean November: what an earlier run left goes.\n  const old = (await core.listLoadedDives()).filter((d) => d.date >= '2026-11-01').map((d) => d.id);\n  if (old.length) await core.deleteDive({ ids: old });\n  const sites = [...new Set(spec.noted.map((d) => d.site))];\n  const uuid = (i) => (0x5eed0000 + i).toString(16);\n  const noted = `<divelog program='subsurface' version='3'><settings></settings><divesites>${sites\n    .map((s, i) => `<site uuid='${uuid(i)}' name='${xmlText(s)}'/>`)\n    .join('')}</divesites><dives>${spec.noted\n    .map((d) => {\n      const [date, time] = d.date.split('T');\n      const minutes = d.minutes ?? 40;\n      return `<dive number='${d.n}' divesiteid='${uuid(sites.indexOf(d.site))}' date='${date}' time='${time}:00' duration='${minutes}:00 min'>${d.buddy ? `<buddy>${xmlText(d.buddy)}</buddy>` : ''}${d.notes ? `<notes>${xmlText(d.notes)}</notes>` : ''}<divecomputer model='manually added dive'>${d.depthM ? `<depth max='${d.depthM} m' />` : ''}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  if (spec.noted.length) await real.importDives({ name: 'noted.ssrf', data: b64(noted) });\n  if (spec.feet) await core.setPrefs({ changes: { unitSystem: 'personalize', length: 'ft' } });\n  logbook.prefs = await core.getPrefs();\n  logbook.dives = await core.listLoadedDives();\n  await ensureBenthicIds();\n\n  // The computer: found by the scan, its download brings the dives.\n  const listeners = {};\n  const faked = ['bluetoothDevice', 'bluetoothScanStopped', 'bluetoothPairing', 'downloadProgress'];\n  core.addListener = async (name, fn) => {\n    if (!faked.includes(name)) return real.addListener(name, fn);\n    (listeners[name] ||= []).push(fn);\n    return { remove: async () => (listeners[name] = listeners[name].filter((f) => f !== fn)) };\n  };\n  const emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.cancelDownload = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  const profile = (m) => [0, 0, 120, 8000, 600, m.depthM * 1000, m.minutes * 30, m.depthM * 700, m.minutes * 55, 4000, m.minutes * 60, 0];\n  const measured = `<divelog program='subsurface' version='3'><settings></settings><divesites></divesites><dives>${spec.measured\n    .map((m, i) => {\n      const [date, time] = m.date.split('T');\n      return `<dive date='${date}' time='${time}:00' duration='${m.minutes}:00 min'><divecomputer model='Shearwater Perdix 2' deviceid='e2e00614' diveid='${(0x6140 + i).toString(16)}'><depth max='${m.depthM} m' /><temperature water='27.0 C' />${profile(m)\n        .reduce((out, v, k, a) => (k % 2 ? out : [...out, [v, a[k + 1]]]), [])\n        .map(([t, mm]) => `<sample time='${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} min' depth='${mm / 1000} m' />`)\n        .join('')}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  core.downloadDives = async () => {\n    const received = spec.measured.map((m) => ({ date: `${m.date}:00`, maxDepthMm: m.depthM * 1000, durationSeconds: m.minutes * 60, profile: profile(m) }));\n    emit('downloadProgress', { state: 'connected', fraction: 1, dives: received.length, newDives: received });\n    const r = await real.importDives({ name: 'perdix.ssrf', data: b64(measured) });\n    return { downloaded: spec.measured.length, undo: r.undo, redo: '', list: r.list, diveComputerList: [] };\n  };\n  if (!window.__nmErrors) {\n    window.__nmErrors = [];\n    window.addEventListener('error', (e) => window.__nmErrors.push(String(e.message)));\n    window.addEventListener('unhandledrejection', (e) => window.__nmErrors.push(String(e.reason?.stack ?? e.reason)));\n    const ce = console.error.bind(console);\n    console.error = (...a) => (window.__nmErrors.push(a.map((x) => String(x?.stack ?? x)).join(' ')), ce(...a));\n  }\n  window.__nm = { core, emit, found: () => emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } }) };\n  return 1;\n})({\"feet\":true,\"noted\":[{\"n\":41,\"site\":\"Mary's Place\",\"date\":\"2026-11-08T12:00\",\"buddy\":\"Julie\",\"notes\":\"Turtle\",\"minutes\":52},{\"n\":42,\"site\":\"Spooky Channel\",\"date\":\"2026-11-08T12:01\",\"buddy\":\"Julie\",\"notes\":\"Eel\",\"minutes\":61},{\"n\":43,\"site\":\"Hole in the Wall\",\"date\":\"2026-11-08T12:02\",\"buddy\":\"Julie\",\"minutes\":48},{\"n\":44,\"site\":\"Overheat Reef\",\"date\":\"2026-11-08T12:03\",\"buddy\":\"Julie\",\"minutes\":40}],\"measured\":[{\"date\":\"2026-11-08T08:05\",\"minutes\":52,\"depthM\":25},{\"date\":\"2026-11-08T10:42\",\"minutes\":61,\"depthM\":18},{\"date\":\"2026-11-08T14:10\",\"minutes\":48,\"depthM\":20.1},{\"date\":\"2026-11-08T16:35\",\"minutes\":40,\"depthM\":11.9}]})"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__nm.found()"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "eval": "[...document.querySelectorAll('.page.bc-download button')].find((x) => x.getAttribute('aria-label') === 'Télécharger depuis Perdix 2' || /^Télécharger$/.test(x.textContent.trim()))?.click()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "[...document.querySelectorAll('.page.bc-download button')].find((x) => /^Fusionner les 4/.test(x.textContent.trim().replace(/\\s+/g, ' ')))?.click()"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "device": "tablet",
+  "theme": "md",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/android-tablette-telechargement-fin-fusion-paysage.dc.html",
+  "setup": [
+   {
+    "eval": "(async function notedMergeKit(spec) {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /benthic-core[^/]*(\\/core-api)?\\.js|core-api\\.js/.test(n));\n  const { BenthicCore: core } = await import(url);\n  const { logbook, ensureBenthicIds } = await import('/src/lib/logbook.svelte.js');\n  const xmlText = (s) => String(s).replace(/&/g, '&amp;').replace(/'/g, '&apos;').replace(/</g, '&lt;');\n  const b64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));\n  const real = window.__nmReal ?? (window.__nmReal = { importDives: core.importDives.bind(core), addListener: core.addListener.bind(core) });\n  // A clean November: what an earlier run left goes.\n  const old = (await core.listLoadedDives()).filter((d) => d.date >= '2026-11-01').map((d) => d.id);\n  if (old.length) await core.deleteDive({ ids: old });\n  const sites = [...new Set(spec.noted.map((d) => d.site))];\n  const uuid = (i) => (0x5eed0000 + i).toString(16);\n  const noted = `<divelog program='subsurface' version='3'><settings></settings><divesites>${sites\n    .map((s, i) => `<site uuid='${uuid(i)}' name='${xmlText(s)}'/>`)\n    .join('')}</divesites><dives>${spec.noted\n    .map((d) => {\n      const [date, time] = d.date.split('T');\n      const minutes = d.minutes ?? 40;\n      return `<dive number='${d.n}' divesiteid='${uuid(sites.indexOf(d.site))}' date='${date}' time='${time}:00' duration='${minutes}:00 min'>${d.buddy ? `<buddy>${xmlText(d.buddy)}</buddy>` : ''}${d.notes ? `<notes>${xmlText(d.notes)}</notes>` : ''}<divecomputer model='manually added dive'>${d.depthM ? `<depth max='${d.depthM} m' />` : ''}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  if (spec.noted.length) await real.importDives({ name: 'noted.ssrf', data: b64(noted) });\n  if (spec.feet) await core.setPrefs({ changes: { unitSystem: 'personalize', length: 'ft' } });\n  logbook.prefs = await core.getPrefs();\n  logbook.dives = await core.listLoadedDives();\n  await ensureBenthicIds();\n\n  // The computer: found by the scan, its download brings the dives.\n  const listeners = {};\n  const faked = ['bluetoothDevice', 'bluetoothScanStopped', 'bluetoothPairing', 'downloadProgress'];\n  core.addListener = async (name, fn) => {\n    if (!faked.includes(name)) return real.addListener(name, fn);\n    (listeners[name] ||= []).push(fn);\n    return { remove: async () => (listeners[name] = listeners[name].filter((f) => f !== fn)) };\n  };\n  const emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.cancelDownload = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  const profile = (m) => [0, 0, 120, 8000, 600, m.depthM * 1000, m.minutes * 30, m.depthM * 700, m.minutes * 55, 4000, m.minutes * 60, 0];\n  const measured = `<divelog program='subsurface' version='3'><settings></settings><divesites></divesites><dives>${spec.measured\n    .map((m, i) => {\n      const [date, time] = m.date.split('T');\n      return `<dive date='${date}' time='${time}:00' duration='${m.minutes}:00 min'><divecomputer model='Shearwater Perdix 2' deviceid='e2e00614' diveid='${(0x6140 + i).toString(16)}'><depth max='${m.depthM} m' /><temperature water='27.0 C' />${profile(m)\n        .reduce((out, v, k, a) => (k % 2 ? out : [...out, [v, a[k + 1]]]), [])\n        .map(([t, mm]) => `<sample time='${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} min' depth='${mm / 1000} m' />`)\n        .join('')}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  core.downloadDives = async () => {\n    const received = spec.measured.map((m) => ({ date: `${m.date}:00`, maxDepthMm: m.depthM * 1000, durationSeconds: m.minutes * 60, profile: profile(m) }));\n    emit('downloadProgress', { state: 'connected', fraction: 1, dives: received.length, newDives: received });\n    const r = await real.importDives({ name: 'perdix.ssrf', data: b64(measured) });\n    return { downloaded: spec.measured.length, undo: r.undo, redo: '', list: r.list, diveComputerList: [] };\n  };\n  if (!window.__nmErrors) {\n    window.__nmErrors = [];\n    window.addEventListener('error', (e) => window.__nmErrors.push(String(e.message)));\n    window.addEventListener('unhandledrejection', (e) => window.__nmErrors.push(String(e.reason?.stack ?? e.reason)));\n    const ce = console.error.bind(console);\n    console.error = (...a) => (window.__nmErrors.push(a.map((x) => String(x?.stack ?? x)).join(' ')), ce(...a));\n  }\n  window.__nm = { core, emit, found: () => emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } }) };\n  return 1;\n})({\"feet\":true,\"noted\":[{\"n\":41,\"site\":\"Mary's Place\",\"date\":\"2026-11-08T12:00\",\"buddy\":\"Julie\",\"notes\":\"Turtle\",\"minutes\":52},{\"n\":42,\"site\":\"Spooky Channel\",\"date\":\"2026-11-08T12:01\",\"buddy\":\"Julie\",\"notes\":\"Eel\",\"minutes\":61},{\"n\":43,\"site\":\"Hole in the Wall\",\"date\":\"2026-11-08T12:02\",\"buddy\":\"Julie\",\"minutes\":48},{\"n\":44,\"site\":\"Overheat Reef\",\"date\":\"2026-11-08T12:03\",\"buddy\":\"Julie\",\"minutes\":40}],\"measured\":[{\"date\":\"2026-11-08T08:05\",\"minutes\":52,\"depthM\":25},{\"date\":\"2026-11-08T10:42\",\"minutes\":61,\"depthM\":18},{\"date\":\"2026-11-08T14:10\",\"minutes\":48,\"depthM\":20.1},{\"date\":\"2026-11-08T16:35\",\"minutes\":40,\"depthM\":11.9}]})"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__nm.found()"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "eval": "[...document.querySelectorAll('.page.bc-download button')].find((x) => x.getAttribute('aria-label') === 'Télécharger depuis Perdix 2' || /^Télécharger$/.test(x.textContent.trim()))?.click()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "[...document.querySelectorAll('.page.bc-download button')].find((x) => /^Fusionner les 4/.test(x.textContent.trim().replace(/\\s+/g, ' ')))?.click()"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "device": "desktop",
+  "theme": "md",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/bureau-telechargement-fin-fusion.dc.html",
+  "setup": [
+   {
+    "eval": "(async function notedMergeKit(spec) {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /benthic-core[^/]*(\\/core-api)?\\.js|core-api\\.js/.test(n));\n  const { BenthicCore: core } = await import(url);\n  const { logbook, ensureBenthicIds } = await import('/src/lib/logbook.svelte.js');\n  const xmlText = (s) => String(s).replace(/&/g, '&amp;').replace(/'/g, '&apos;').replace(/</g, '&lt;');\n  const b64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));\n  const real = window.__nmReal ?? (window.__nmReal = { importDives: core.importDives.bind(core), addListener: core.addListener.bind(core) });\n  // A clean November: what an earlier run left goes.\n  const old = (await core.listLoadedDives()).filter((d) => d.date >= '2026-11-01').map((d) => d.id);\n  if (old.length) await core.deleteDive({ ids: old });\n  const sites = [...new Set(spec.noted.map((d) => d.site))];\n  const uuid = (i) => (0x5eed0000 + i).toString(16);\n  const noted = `<divelog program='subsurface' version='3'><settings></settings><divesites>${sites\n    .map((s, i) => `<site uuid='${uuid(i)}' name='${xmlText(s)}'/>`)\n    .join('')}</divesites><dives>${spec.noted\n    .map((d) => {\n      const [date, time] = d.date.split('T');\n      const minutes = d.minutes ?? 40;\n      return `<dive number='${d.n}' divesiteid='${uuid(sites.indexOf(d.site))}' date='${date}' time='${time}:00' duration='${minutes}:00 min'>${d.buddy ? `<buddy>${xmlText(d.buddy)}</buddy>` : ''}${d.notes ? `<notes>${xmlText(d.notes)}</notes>` : ''}<divecomputer model='manually added dive'>${d.depthM ? `<depth max='${d.depthM} m' />` : ''}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  if (spec.noted.length) await real.importDives({ name: 'noted.ssrf', data: b64(noted) });\n  if (spec.feet) await core.setPrefs({ changes: { unitSystem: 'personalize', length: 'ft' } });\n  logbook.prefs = await core.getPrefs();\n  logbook.dives = await core.listLoadedDives();\n  await ensureBenthicIds();\n\n  // The computer: found by the scan, its download brings the dives.\n  const listeners = {};\n  const faked = ['bluetoothDevice', 'bluetoothScanStopped', 'bluetoothPairing', 'downloadProgress'];\n  core.addListener = async (name, fn) => {\n    if (!faked.includes(name)) return real.addListener(name, fn);\n    (listeners[name] ||= []).push(fn);\n    return { remove: async () => (listeners[name] = listeners[name].filter((f) => f !== fn)) };\n  };\n  const emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.cancelDownload = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  const profile = (m) => [0, 0, 120, 8000, 600, m.depthM * 1000, m.minutes * 30, m.depthM * 700, m.minutes * 55, 4000, m.minutes * 60, 0];\n  const measured = `<divelog program='subsurface' version='3'><settings></settings><divesites></divesites><dives>${spec.measured\n    .map((m, i) => {\n      const [date, time] = m.date.split('T');\n      return `<dive date='${date}' time='${time}:00' duration='${m.minutes}:00 min'><divecomputer model='Shearwater Perdix 2' deviceid='e2e00614' diveid='${(0x6140 + i).toString(16)}'><depth max='${m.depthM} m' /><temperature water='27.0 C' />${profile(m)\n        .reduce((out, v, k, a) => (k % 2 ? out : [...out, [v, a[k + 1]]]), [])\n        .map(([t, mm]) => `<sample time='${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} min' depth='${mm / 1000} m' />`)\n        .join('')}</divecomputer></dive>`;\n    })\n    .join('')}</dives></divelog>`;\n  core.downloadDives = async () => {\n    const received = spec.measured.map((m) => ({ date: `${m.date}:00`, maxDepthMm: m.depthM * 1000, durationSeconds: m.minutes * 60, profile: profile(m) }));\n    emit('downloadProgress', { state: 'connected', fraction: 1, dives: received.length, newDives: received });\n    const r = await real.importDives({ name: 'perdix.ssrf', data: b64(measured) });\n    return { downloaded: spec.measured.length, undo: r.undo, redo: '', list: r.list, diveComputerList: [] };\n  };\n  if (!window.__nmErrors) {\n    window.__nmErrors = [];\n    window.addEventListener('error', (e) => window.__nmErrors.push(String(e.message)));\n    window.addEventListener('unhandledrejection', (e) => window.__nmErrors.push(String(e.reason?.stack ?? e.reason)));\n    const ce = console.error.bind(console);\n    console.error = (...a) => (window.__nmErrors.push(a.map((x) => String(x?.stack ?? x)).join(' ')), ce(...a));\n  }\n  window.__nm = { core, emit, found: () => emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } }) };\n  return 1;\n})({\"feet\":true,\"noted\":[{\"n\":41,\"site\":\"Mary's Place\",\"date\":\"2026-11-08T12:00\",\"buddy\":\"Julie\",\"notes\":\"Turtle\",\"minutes\":52},{\"n\":42,\"site\":\"Spooky Channel\",\"date\":\"2026-11-08T12:01\",\"buddy\":\"Julie\",\"notes\":\"Eel\",\"minutes\":61},{\"n\":43,\"site\":\"Hole in the Wall\",\"date\":\"2026-11-08T12:02\",\"buddy\":\"Julie\",\"minutes\":48},{\"n\":44,\"site\":\"Overheat Reef\",\"date\":\"2026-11-08T12:03\",\"buddy\":\"Julie\",\"minutes\":40}],\"measured\":[{\"date\":\"2026-11-08T08:05\",\"minutes\":52,\"depthM\":25},{\"date\":\"2026-11-08T10:42\",\"minutes\":61,\"depthM\":18},{\"date\":\"2026-11-08T14:10\",\"minutes\":48,\"depthM\":20.1},{\"date\":\"2026-11-08T16:35\",\"minutes\":40,\"depthM\":11.9}]})"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__nm.found()"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "eval": "[...document.querySelectorAll('.page.bc-download button')].find((x) => x.getAttribute('aria-label') === 'Télécharger depuis Perdix 2' || /^Télécharger$/.test(x.textContent.trim()))?.click()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "[...document.querySelectorAll('.page.bc-download button')].find((x) => /^Fusionner les 4/.test(x.textContent.trim().replace(/\\s+/g, ' ')))?.click()"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ }
+]

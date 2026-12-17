@@ -147,6 +147,8 @@
     // iPhone: the dives of an Apple Watch Ultra from Apple Health (to-do #67).
     { path: '/health', ...lazy(() => import('./pages/HealthImport.svelte')) },
     { path: '/download/failed', ...lazy(() => import('./pages/DownloadFailed.svelte')) },
+    // After a file import: the dives noted by hand that the imported dives may complete (task 2026-12-17-614).
+    { path: '/import/merge', ...lazy(() => import('./pages/Download.svelte'), { imported: true }) },
     // Desktop app from 1200 dp: Réglages as categories with a search, and À propos as a dialog
     // (task 2026-11-15-202); else the phone's pages.
     { path: '/settings/', ...(settingsWindow ? { component: Settings, options: { props: { desk: true, windowed: true } } } : { component: AdaptivePage, options: { props: { wide: Settings, narrow: Settings, wideProps: { desk: true }, narrowProps: { desk: false } } } }) },

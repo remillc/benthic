@@ -147,6 +147,7 @@ NS_ASSUME_NONNULL_BEGIN
 + (nullable NSString *)createDive:(NSString *)fields error:(NSError **)error NS_SWIFT_NAME(createDive(_:));
 + (nullable NSString *)deleteDives:(NSArray<NSNumber *> *)ids error:(NSError **)error NS_SWIFT_NAME(deleteDives(_:));
 + (nullable NSString *)mergeDives:(NSArray<NSNumber *> *)ids error:(NSError **)error NS_SWIFT_NAME(mergeDives(_:));
++ (nullable NSString *)mergeNotedDives:(NSArray<NSNumber *> *)ids error:(NSError **)error NS_SWIFT_NAME(mergeNotedDives(_:));
 + (nullable NSString *)editDives:(NSArray<NSNumber *> *)ids
 			 changes:(NSString *)changes
 			   error:(NSError **)error NS_SWIFT_NAME(editDives(_:changes:));

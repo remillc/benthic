@@ -24,6 +24,7 @@ const NAMES = /** @type {[RegExp, string][]} */ ([
   [/^Rename cylinder type/, 'desktop.undo.cylinderType'],
   [/^(Set nickname of device|merge dive computer|remove dive computer|move dive computer to front)/, 'desktop.undo.computers'],
   [/^replan dive/, 'desktop.undo.replan'],
+  [/^merge noted dives/, 'desktop.undo.mergeNoted'],
 ]);
 
 /**

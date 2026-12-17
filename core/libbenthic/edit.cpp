@@ -3503,6 +3503,99 @@ int merge_dives(const std::vector<int> &ids, std::string &result_json, std::stri
 	return 0;
 }
 
+int merge_noted_dives(const std::vector<int> &ids, std::string &result_json, std::string &error)
+{
+	if (check_writable_log(error))
+		return -1;
+	if (ids.empty() || ids.size() % 2) {
+		error = "BAD_REQUEST: pairs";
+		return -1;
+	}
+	Step step;
+	step.kind = Step::DIVE_LIST;
+	step.text = "merge noted dives";
+	std::set<const dive *> taken;
+	for (size_t i = 0; i < ids.size(); i += 2) {
+		dive *noted = divelog.dives.get_by_uniq_id(ids[i]);
+		dive *measured = divelog.dives.get_by_uniq_id(ids[i + 1]);
+		if (!noted || !measured) {
+			error = "NOT_FOUND";
+			return -1;
+		}
+		if (!taken.insert(noted).second || !taken.insert(measured).second) {
+			error = "BAD_REQUEST: a dive in two pairs";
+			return -1;
+		}
+		if (!internal::noted_by_hand(*noted) || internal::noted_by_hand(*measured) || internal::is_plan_only(*measured)) {
+			error = "NOT_NOTED";
+			return -1;
+		}
+		// The dive computer's dive (time, duration, depths, temperatures, samples, events, gas pressures, the computers
+		// themselves), with a new id; the hand's fields of the noted dive over it.
+		auto d = std::make_unique<dive>(*measured);
+		d->id = dive_getUniqID();
+		d->number = noted->number ? noted->number : measured->number;
+		d->buddy = noted->buddy;
+		d->diveguide = noted->diveguide;
+		d->notes = noted->notes;
+		d->suit = noted->suit;
+		d->tags = noted->tags;
+		d->rating = noted->rating;
+		d->visibility = noted->visibility;
+		d->wavesize = noted->wavesize;
+		d->current = noted->current;
+		d->surge = noted->surge;
+		d->chill = noted->chill;
+		d->invalid = noted->invalid;
+		d->weightsystems = noted->weightsystems;
+		d->pictures = noted->pictures;
+		// What the computer did not measure stays as noted: the air temperature, the cylinders' type and size.
+		if (!d->airtemp.mkelvin)
+			d->airtemp = noted->airtemp;
+		if (d->cylinders.empty()) {
+			d->cylinders = noted->cylinders;
+		} else {
+			for (size_t c = 0; c < d->cylinders.size() && c < noted->cylinders.size(); c++) {
+				cylinder_t &cyl = d->cylinders[c];
+				const cylinder_t &hand = noted->cylinders[c];
+				if (cyl.type.description.empty() && !cyl.type.size.mliter)
+					cyl.type = hand.type;
+			}
+		}
+		// Benthic's own extra data of the noted dive (its id, the equipment it links to) wins: the photos, the
+		// equipment and the files of the benthic branch follow its id.
+		divecomputer &first = d->dcs[0];
+		for (const auto &item: noted->dcs[0].extra_data) {
+			if (item.key.rfind("Benthic ", 0) != 0)
+				continue;
+			auto same = std::find_if(first.extra_data.begin(), first.extra_data.end(),
+						 [&](const extra_data &e) { return e.key == item.key; });
+			if (same != first.extra_data.end())
+				same->value = item.value;
+			else
+				first.extra_data.push_back(item);
+		}
+		std::string id = internal::benthic_id_of(*noted);
+		if (!id.empty())
+			internal::set_benthic_id(*d, id);
+		divelog.dives.fixup_dive(*d);
+		DiveToAdd merged;
+		merged.trip = noted->divetrip ? noted->divetrip : measured->divetrip;
+		merged.site = noted->dive_site ? noted->dive_site : measured->dive_site;
+		d->divetrip = nullptr;
+		d->dive_site = nullptr;
+		d->selected = false;
+		merged.d = std::move(d);
+		step.list.dives.push_back(std::move(merged));
+		step.list.remove_dives.push_back(noted);
+		step.list.remove_dives.push_back(measured);
+	}
+	apply_dive_list(step);
+	result_json = dive_list_json(step);
+	push_step(std::move(step));
+	return 0;
+}
+
 // The fields of edit_dives() as they come in the request.
 namespace {
 struct MultiEdit {
