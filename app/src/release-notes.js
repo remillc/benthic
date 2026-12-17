@@ -39,6 +39,19 @@ export const PLUS_FIRST = new Map([
 export const RELEASE_NOTES = {
   next: [
     {
+      title: { fr: 'Carnet et Sites', en: 'Logbook and Sites', de: 'Logbuch und Tauchplätze', es: 'Diario y Sitios' },
+      lines: [
+        {
+          label: 'improved',
+          only: 'mobile',
+          fr: 'Sur téléphone, l’en-tête bleu se replie d’un seul geste quand vous faites défiler la liste vers le bas, et se déplie quand vous remontez. Il ne reste plus à moitié replié.',
+          en: 'On a phone, the blue header folds in one motion when you scroll the list down, and unfolds when you scroll back up. It no longer stays half folded.',
+          de: 'Auf dem Telefon klappt die blaue Kopfzeile in einer Bewegung ein, wenn Sie die Liste nach unten scrollen, und klappt beim Zurückscrollen wieder auf. Sie bleibt nicht mehr halb eingeklappt.',
+          es: 'En el teléfono, el encabezado azul se pliega de una vez al desplazar la lista hacia abajo y se despliega al volver arriba. Ya no se queda medio plegado.',
+        },
+      ],
+    },
+    {
       title: { fr: 'Voyages', en: 'Trips', de: 'Reisen', es: 'Viajes' },
       lines: [
         {
