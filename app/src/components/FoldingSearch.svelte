@@ -6,12 +6,20 @@
   // of the avatar, and ends as the magnifier (48 dp). A search in progress ends as a pill with
   // the magnifier, the text and its × (the rule of task 113).
   //
-  // How it moves: there is no timer and no spring. Each frame of a scroll, the box is placed
-  // from the scroll position `s`: `p = min(1, s / T)`, where T is the distance from the box's
-  // place in the band to the title row. Its left and right edges, its height and its colours
-  // are interpolated with `p`; it rises with the list, then stays on the title row. Back at the
-  // top, `p` is 0 again and the box is in its place. With reduced motion there is no in-between:
-  // the full box until half of T, then the magnifier (or the pill).
+  // How it moves (Christian, 17 December 2026): the scroll chooses a state, it does not drive the
+  // fold. There are two states, unfolded (the box in its place in the band) and folded (the
+  // magnifier or the pill on the title row), and never a state in between. T is the distance from
+  // the box's place in the band to the title row. Scrolling down past T / 2 folds the header;
+  // scrolling back up under T / 2 - 20 px unfolds it; between the two thresholds it keeps its
+  // state, so a finger that stops at the threshold does not make it flicker (lib/header-fold.js).
+  // Once the state changes, the fold plays on its own, at its own pace, with no more scrolling:
+  // `p` goes from 0 to 1 (or back) along a spring, Material 3 Expressive `spatial-default` on
+  // Android, a 0.35 s spring with no bounce on iPhone (iOS's "smooth" curve). Each frame, the box's
+  // left and right edges, its height, its colours and the room it keeps in the top bar are
+  // interpolated with `p` (written to `--p` and `--q`); unfolded, the box follows its place in the
+  // band as the list scrolls, folded it stays on the title row. With reduced motion `p` jumps to
+  // the state. The band's summary fades with the fold, and is gone in any case once the list
+  // has carried it under the title row.
   //
   // The box is drawn above the top bar (it must cross it), outside the scrolling area: render
   // this component in the page's `fixedContent`. The page gives it two things, found by class:
@@ -24,6 +32,7 @@
   import { onMount, tick } from 'svelte';
   import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';
+  import { nextFolded, stepSpring, ANDROID_SPRING, IOS_SPRING } from '../lib/header-fold.js';
 
   /** @type {{ value?: string, label: string, hidden?: boolean }} */
   let { value = $bindable(''), label, hidden = false } = $props();
@@ -76,13 +85,25 @@
     /** @type {HTMLElement|null} */
     let target = null;
 
+    // The state (lib/header-fold.js) and the spring that carries `p` to it.
+    let want = false;
+    const motion = { p: 0, v: 0 };
+    /** The time of the last frame of a fold in progress, or 0 when `p` rests. */
+    let last = 0;
+    /** True until the box has been placed once, and after it was hidden: it takes its state without motion. */
+    let fresh = true;
+
     const update = () => {
       frame = 0;
       content = content ?? page.querySelector('.page-content');
       slot = slot ?? page.querySelector('.bc-folding-search--slot');
       target = target ?? page.querySelector('.bc-folding-search--target');
       scroller = content;
-      if (!content || !slot || !target || hidden) return;
+      if (!content || !slot || !target || hidden) {
+        fresh = true;
+        last = 0;
+        return;
+      }
       const pageBox = page.getBoundingClientRect();
       const slotBox = slot.getBoundingClientRect();
       const targetBox = target.getBoundingClientRect();
@@ -93,7 +114,25 @@
       const naturalCentre = slotBox.top - pageBox.top + s + slotBox.height / 2;
       const rowCentre = targetBox.top - pageBox.top + targetBox.height / 2;
       const travel = Math.max(1, naturalCentre - rowCentre);
-      const p = reduced ? (s >= travel / 2 ? 1 : 0) : Math.min(1, s / travel);
+
+      // The scroll chooses the state; the spring carries `p` to it, frame after frame, scroll or not.
+      want = nextFolded(want, s, travel);
+      const goal = want ? 1 : 0;
+      const now = performance.now();
+      if (fresh || reduced) {
+        motion.p = goal;
+        motion.v = 0;
+        last = 0;
+      } else if (motion.p !== goal || motion.v !== 0) {
+        const spring = document.documentElement.classList.contains('ios') ? IOS_SPRING : ANDROID_SPRING;
+        const settled = stepSpring(motion, goal, last ? (now - last) / 1000 : 0, spring);
+        last = settled ? 0 : now;
+        if (!settled) frame = requestAnimationFrame(update);
+      } else last = 0;
+      fresh = false;
+      // `p` may pass its end a little (the spring's bounce): the box's place follows it; colours and fades stop at the ends.
+      const p = motion.p;
+      const pc = Math.min(1, Math.max(0, p));
 
       const textWidth = filled && sizer ? Math.min(sizer.offsetWidth, PILL_TEXT_MAX) : 0;
       const finalHeight = filled ? PILL_HEIGHT : ICON_HEIGHT;
@@ -102,28 +141,31 @@
       const right = targetBox.right - pageBox.left;
       const left = lerp(slotBox.left - pageBox.left, right - finalWidth, p);
       const end = lerp(slotBox.right - pageBox.left, right, p);
-      const height = lerp(slotBox.height || FULL_HEIGHT, finalHeight, p);
-      const centre = Math.max(naturalCentre - s, rowCentre);
+      const height = Math.max(ICON_HEIGHT / 2, lerp(slotBox.height || FULL_HEIGHT, finalHeight, p));
+      // Unfolded, the box is in its place in the band, which scrolls with the list; folded, on the title row.
+      const centre = lerp(Math.max(naturalCentre - s, rowCentre), rowCentre, pc);
 
       box.style.left = `${left}px`;
       box.style.top = `${centre - height / 2}px`;
       box.style.width = `${end - left}px`;
       box.style.height = `${height}px`;
-      box.style.setProperty('--p', String(p));
+      box.style.setProperty('--p', String(pc));
+      box.dataset.fold = want ? 'folded' : 'unfolded';
       // The colours change over the last 40 % of the fold, so that the box stays legible while it shrinks.
-      box.style.setProperty('--q', String(Math.min(1, Math.max(0, (p - 0.6) / 0.4))));
-      box.style.setProperty('--bc-fold-pad', `${lerp(16, 12, p)}px`);
-      box.style.setProperty('--bc-fold-gap', `${lerp(12, filled ? 8 : 0, p)}px`);
+      box.style.setProperty('--q', String(Math.min(1, Math.max(0, (pc - 0.6) / 0.4))));
+      box.style.setProperty('--bc-fold-pad', `${lerp(16, 12, pc)}px`);
+      box.style.setProperty('--bc-fold-gap', `${lerp(12, filled ? 8 : 0, pc)}px`);
       box.style.setProperty('--bc-fold-line', `${height}px`);
-      box.style.setProperty('--bc-fold-x', `${lerp(48, 40, p)}px`);
+      box.style.setProperty('--bc-fold-x', `${lerp(48, 40, pc)}px`);
       // The room kept in the top bar: the magnifier's, growing to the pill's with the fold.
-      page.style.setProperty('--bc-fold-final-w', `${lerp(ICON_HEIGHT, finalWidth, p)}px`);
+      page.style.setProperty('--bc-fold-final-w', `${lerp(ICON_HEIGHT, finalWidth, pc)}px`);
       // iPhone: that room grows from nothing with the fold, so the title has the row while the box is in the band.
-      page.style.setProperty('--bc-fold-room', `${lerp(0, finalWidth, p)}px`);
-      // The summary fades while the box rises; with reduced motion it goes with the fold.
-      page.style.setProperty('--bc-summary-opacity', String(reduced ? 1 - p : Math.max(0, 1 - s / (travel * 0.45))));
-      const now = p >= 0.999;
-      if (now !== wasFolded) folded = wasFolded = now;
+      page.style.setProperty('--bc-fold-room', `${lerp(0, finalWidth, pc)}px`);
+      // The summary fades with the fold, and is gone in any case once the list has carried it under the title row.
+      const under = reduced ? 1 : Math.max(0, 1 - s / (travel * 0.45));
+      page.style.setProperty('--bc-summary-opacity', String(Math.min(under, 1 - pc)));
+      const isFolded = pc >= 0.999 && want;
+      if (isFolded !== wasFolded) folded = wasFolded = isFolded;
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
