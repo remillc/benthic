@@ -32,6 +32,7 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **What it does:** a trip can be made before its first dive, with its arrival and departure dates. The dives downloaded
   from a dive computer, imported or entered by hand whose start falls within those dates go into the trip by themselves.
   A dive already in another trip is not moved; a dive already in the logbook is not moved either.
-- **For whom:** everyone.
+- **For whom:** Benthic+ only (task 2026-12-17-615: the trip's dates, its form and the joining by dates are Benthic+ data;
+  without Benthic+ nothing joins and no trip file is written).
 - **Where it could appear:** a tip on the empty trip, the help of « Voyages », the site's feature pages.
 - **Source:** task 2026-12-16-610; `app/src/lib/trip-joins.svelte.js`.

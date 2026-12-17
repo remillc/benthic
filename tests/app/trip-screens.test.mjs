@@ -14,8 +14,36 @@ const has = (dict, key) => key.split('.').reduce((o, k) => (o && typeof o === 'o
 test('routes: the list in the profile, the trip (release: the new screen) and its edit screen', () => {
   const app = src('App.svelte');
   assert.match(app, /path: '\/profile\/trips\/', \.\.\.lazy\(\(\) => import\('\.\/pages\/Trips\.svelte'\)\)/);
-  assert.match(app, /path: '\/trips\/:id', \.\.\.\(isRelease \? lazy\(\(\) => import\('\.\/pages\/Trip\.svelte'\)\) : lazy\(\(\) => import\('\.\/pages\/TripAlpha\.svelte'\)\)\)/);
-  assert.match(app, /path: '\/trips\/:id\/edit', \.\.\.lazy\(\(\) => import\('\.\/pages\/TripEdit\.svelte'\)\)/);
+  // Benthic+'s sheet or the free one, chosen when the trip opens (task 2026-12-17-615); each page its own lazy() chunk.
+  assert.match(app, /const tripPlusPage = lazy\(\(\) => import\('\.\/pages\/Trip\.svelte'\)\);/);
+  assert.match(app, /const tripFreePage = lazy\(\(\) => import\('\.\/pages\/TripFree\.svelte'\)\);/);
+  assert.match(app, /path: '\/trips\/:id', \.\.\.\(isRelease \? \{ async: \([^)]*\) => \(tripsPlus\(\) \? tripPlusPage : tripFreePage\)\.async\(context\) \} : lazy\(\(\) => import\('\.\/pages\/TripAlpha\.svelte'\)\)\)/);
+  assert.match(app, /path: '\/trips\/:id\/edit', \.\.\.lazy\(\(\) => import\('\.\/pages\/TripEdit\.svelte'\)\), beforeEnter: tripsPlusGuard/);
+  assert.match(app, /path: '\/trips\/new', \.\.\.lazy\(\(\) => import\('\.\/pages\/TripEdit\.svelte'\)\), beforeEnter: tripsPlusGuard/);
+  assert.match(app, /const tripsPlusGuard = \(\{ resolve, reject \}\) => \(tripsPlus\(\) \? resolve\(\) : reject\(\)\);/);
+});
+
+test('task 615: without Benthic+ nothing writes a trip file, nothing joins by dates', () => {
+  const store = src('lib/trips.svelte.js');
+  assert.match(store, /export const tripsPlus = \(\) => isRelease && isSubscriber\(\);/);
+  assert.match(store, /export async function saveTrip\(o\) \{\s*if \(!tripsPlus\(\)\) throw new Error\('TRIPS_PLUS_ONLY'\);/);
+  assert.match(store, /function canReconcile\(\) \{\s*if \(!tripsPlus\(\) \|\|/);
+  const joins = src('lib/trip-joins.svelte.js');
+  assert.match(joins, /export async function fillEmptyTrip\(file, diveIds\) \{\s*if \(!tripsPlus\(\)\) throw/);
+  assert.match(joins, /export async function joinDatedDives\(files, dives = [^\n]*\)\) \{\s*if \(!tripFilesWritable\(\)\) return \[\];/);
+  assert.match(joins, /onDivesArrived\(async \(dives\) => \{\s*if \(!tripFilesWritable\(\)\) return;/);
+  // The free sheet reads the dives only: no trip file, no form.
+  const free = src('pages/TripFree.svelte');
+  assert.doesNotMatch(free, /saveTrip|tripStore|tripWithFile|filesByTrip|\/edit|TripEdit/);
+  assert.match(free, /tripPhotos\(null, tr\)/);
+});
+
+test('task 615: the free sheet shows the figures, the map and the photos only when they have something', () => {
+  const free = src('pages/TripFree.svelte');
+  assert.match(free, /\{#snippet sitesSection\(\)\}\s*\{#if points\.length\}/);
+  assert.match(free, /\{#snippet photosSection\(\)\}\s*\{#if photos\.length\}/);
+  assert.match(free, /t\('trips\.sitesCount', \{ n: points\.length \}\)/);
+  for (const k of ['tripScreen.kickerDesktop', 'tripScreen.siteNotSetLine']) for (const d of [fr, en]) assert.ok(has(d, k), k);
 });
 
 test('the profile: « Voyages » comes right after « Entretien », in the page and in the wide pane', () => {

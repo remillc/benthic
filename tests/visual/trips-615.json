@@ -1,0 +1,176 @@
+[
+ {
+  "name": "voyage-android-plongees",
+  "mockup": "docs/mockups/voyage-android-plongees.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/settings.svelte.js').then(m=>{m.settings.dateFormat='iso';return 1})"
+   },
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__tripKey);return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "ios-voyage-plongees",
+  "mockup": "docs/mockups/ios-voyage-plongees.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/settings.svelte.js').then(m=>{m.settings.dateFormat='iso';return 1})"
+   },
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(async()=>{let a;for(let i=0;i<40&&!(a=document.querySelector('a[href=\"/trips/'+window.__tripKey+'\"]'));i++)await new Promise(r=>setTimeout(r,100));a.scrollIntoView({block:'center'});a.click();return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-voyage-plongees-paysage",
+  "mockup": "docs/mockups/android-tablette-voyage-plongees-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/settings.svelte.js').then(m=>{m.settings.dateFormat='iso';return 1})"
+   },
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(async()=>{let a;for(let i=0;i<40&&!(a=document.querySelector('a[href=\"/trips/'+window.__tripKey+'\"]'));i++)await new Promise(r=>setTimeout(r,100));a.scrollIntoView({block:'center'});a.click();return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "bureau-voyage-plongees",
+  "mockup": "docs/mockups/bureau-voyage-plongees.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/settings.svelte.js').then(m=>{m.settings.dateFormat='iso';return 1})"
+   },
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(async()=>{let r;for(let i=0;i<40&&!(r=[...document.querySelectorAll('.bc-desktop-logbook--trip')].find(x=>/Cozumel/.test(x.textContent)));i++)await new Promise(q=>setTimeout(q,100));r.scrollIntoView({block:'center'});r.querySelector('.bc-desktop-logbook--trip-title').click();return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "voyage-android",
+  "mockup": "docs/mockups/voyage-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/settings.svelte.js').then(m=>{m.settings.dateFormat='iso';return 1})"
+   },
+   {
+    "eval": "(async()=>{const url=performance.getEntriesByType('resource').map(r=>r.name).find(n=>/benthic-core[^/]*(\\/core-api)?\\.js|core-api\\.js/.test(n));const {BenthicCore:core}=await import(url);const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');let tr=T.logTrips().find(t=>t.start.startsWith('2026-02-07'));if(!tr){await core.createDive({fields:{date:'2026-02-08T10:12',durationSeconds:2640,maxDepthMm:21000}});L.logbook.dives=await core.listLoadedDives();const ids=L.logbook.dives.filter(x=>x.date.startsWith('2026-02-07')||x.date.startsWith('2026-02-08')).map(x=>x.id);await L.tripChange({action:'create',diveIds:ids});tr=T.logTrips().find(t=>t.start.startsWith('2026-02-07'));}window.__tripKey=tr.key;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__tripKey);return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-voyage-paysage",
+  "mockup": "docs/mockups/android-tablette-voyage-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/settings.svelte.js').then(m=>{m.settings.dateFormat='iso';return 1})"
+   },
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "eval": "(async()=>{const url=performance.getEntriesByType('resource').map(r=>r.name).find(n=>/benthic-core[^/]*(\\/core-api)?\\.js|core-api\\.js/.test(n));const {BenthicCore:core}=await import(url);const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');let tr=T.logTrips().find(t=>t.start.startsWith('2026-02-07'));if(!tr){await core.createDive({fields:{date:'2026-02-08T10:12',durationSeconds:2640,maxDepthMm:21000}});L.logbook.dives=await core.listLoadedDives();const ids=L.logbook.dives.filter(x=>x.date.startsWith('2026-02-07')||x.date.startsWith('2026-02-08')).map(x=>x.id);await L.tripChange({action:'create',diveIds:ids});tr=T.logTrips().find(t=>t.start.startsWith('2026-02-07'));}window.__tripKey=tr.key;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(async()=>{let a;for(let i=0;i<40&&!(a=document.querySelector('a[href=\"/trips/'+window.__tripKey+'\"]'));i++)await new Promise(r=>setTimeout(r,100));a.scrollIntoView({block:'center'});a.click();return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "bureau-voyage",
+  "mockup": "docs/mockups/bureau-voyage.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/settings.svelte.js').then(m=>{m.settings.dateFormat='iso';return 1})"
+   },
+   {
+    "eval": "(async()=>{const url=performance.getEntriesByType('resource').map(r=>r.name).find(n=>/benthic-core[^/]*(\\/core-api)?\\.js|core-api\\.js/.test(n));const {BenthicCore:core}=await import(url);const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');let tr=T.logTrips().find(t=>t.start.startsWith('2026-02-07'));if(!tr){await core.createDive({fields:{date:'2026-02-08T10:12',durationSeconds:2640,maxDepthMm:21000}});L.logbook.dives=await core.listLoadedDives();const ids=L.logbook.dives.filter(x=>x.date.startsWith('2026-02-07')||x.date.startsWith('2026-02-08')).map(x=>x.id);await L.tripChange({action:'create',diveIds:ids});tr=T.logTrips().find(t=>t.start.startsWith('2026-02-07'));}window.__tripKey=tr.key;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(async()=>{let r;for(let i=0;i<40&&!(r=[...document.querySelectorAll('.bc-desktop-logbook--trip')].find(x=>/2026-02-07/.test(x.textContent)));i++)await new Promise(q=>setTimeout(q,100));r.scrollIntoView({block:'center'});r.querySelector('.bc-desktop-logbook--trip-title').click();return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ }
+]

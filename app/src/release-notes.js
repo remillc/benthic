@@ -49,6 +49,13 @@ export const RELEASE_NOTES = {
           de: 'Zeitzone einer Reise: Die Zeitverschiebung wird auch für Tauchgänge angeboten, die nach Ihrer Antwort heruntergeladen wurden.',
           es: 'Zona horaria de un viaje: el ajuste de hora también se ofrece para las inmersiones descargadas después de tu respuesta.',
         },
+        {
+          label: 'new',
+          fr: 'Voyage ouvert depuis le Carnet : le nombre de plongées, le temps sous l’eau, la plus grande profondeur et la carte des sites, dans l’ordre des plongées.',
+          en: 'A trip opened from the Logbook: the number of dives, the time under water, the greatest depth and the map of the sites, in dive order.',
+          de: 'Eine Reise, aus dem Logbuch geöffnet: Anzahl der Tauchgänge, Zeit unter Wasser, größte Tiefe und die Karte der Tauchplätze in Tauchgang-Reihenfolge.',
+          es: 'Un viaje abierto desde el Diario: el número de inmersiones, el tiempo bajo el agua, la mayor profundidad y el mapa de los sitios, en el orden de las inmersiones.',
+        },
       ],
     },
     {
@@ -77,6 +84,7 @@ export const RELEASE_NOTES = {
       lines: [
         {
           label: 'new',
+          only: 'plus',
           fr: 'Profil, « Voyages » : « Nouveau voyage » crée un voyage avant ses plongées. Avec ses dates, les plongées de ces jours s’y ajoutent d’elles-mêmes, sauf celles qui font déjà partie d’un voyage.',
           en: 'Profile, “Trips”: “New trip” makes a trip before its dives. With its dates, the dives of those days join it by themselves, except those already in a trip.',
           de: 'Profil, „Reisen“: „Neue Reise“ legt eine Reise vor ihren Tauchgängen an. Mit ihren Daten kommen die Tauchgänge dieser Tage von selbst dazu, außer solche, die schon zu einer Reise gehören.',

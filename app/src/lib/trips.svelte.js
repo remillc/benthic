@@ -3,9 +3,11 @@
 // object, the trips of the logbook with their file, saving, the trip photos (dive media of `trip:<id>`), and the pass that keeps
 // the files in line with the trips (lib/trips.js). The pass waits a little after the trips change, so that an Undo of a merge or
 // an ungroup (a few seconds) finds the files as they were; the screens match a trip to its file at once, without writing.
+// The trip files are Benthic+ data (task 2026-12-17-615): without Benthic+ nothing writes them, the clean-up pass included, so
+// that the files a logbook already holds stay as they are until Benthic+ comes back (`tripsPlus`).
 import { untrack } from 'svelte';
 import { services } from './profile.svelte.js';
-import { logbook } from './logbook.svelte.js';
+import { logbook, isSubscriber } from './logbook.svelte.js';
 import { signalAccountData } from './account-sync-signal.js';
 import { idsLookIncomplete } from './dive-id.js';
 import { ownLogbookWindow } from './window-logbook.js';
@@ -17,6 +19,9 @@ import { assignFiles, tripMediaId, tripsOf } from './trips.js';
 
 /** @typedef {import('./trips.js').TripFile} TripFile */
 /** @typedef {import('./trips.js').LogTrip} LogTrip */
+
+/** Whether the trips' own data (the files: dates, cover, organisation, …) may be written: Benthic+ only. */
+export const tripsPlus = () => isRelease && isSubscriber();
 
 /** What the screens read. */
 export const tripsState = $state({
@@ -60,6 +65,7 @@ export function tripWithFile(key) {
  * @param {{ id?: string|null, trip: LogTrip, fields: Record<string, any>, files?: { bytes: Uint8Array, mime: string, name: string }[] }} o
  */
 export async function saveTrip(o) {
+  if (!tripsPlus()) throw new Error('TRIPS_PLUS_ONLY');
   try {
     return await tripStore().save(o);
   } finally {
@@ -77,7 +83,7 @@ let lastSignature = '';
 
 /** Whether the logbook on screen is the one the account data goes with, read in full, with every id. */
 function canReconcile() {
-  if (!isRelease || logbook.loading || logbook.browsing || ownLogbookWindow() || storedDemo(deviceStore)) return false;
+  if (!tripsPlus() || logbook.loading || logbook.browsing || ownLogbookWindow() || storedDemo(deviceStore)) return false;
   return logbook.dives.length > 0 && !idsLookIncomplete(logbook.dives);
 }
 
@@ -114,6 +120,8 @@ if (typeof window !== 'undefined') {
   $effect.root(() => {
     $effect(() => {
       logbook.dives;
+      // Benthic+ known later than the logbook (the account answers after the read): the pass runs then.
+      tripsPlus();
       untrack(() => {
         if (!canReconcile()) return;
         const sig = signature();

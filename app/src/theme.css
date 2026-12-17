@@ -590,6 +590,9 @@
     --bc-trip-doc-image: #1D6B63;
     --bc-trip-route: #1A3D63;
     --bc-trip-line: #ECECEA;
+    /* iOS, the free trip sheet: a dive swiped to the left shows « Retirer du voyage » (task 2026-12-17-615). */
+    --bc-trip-swipe-remove: #D70015;
+    --bc-on-trip-swipe-remove: #FFFFFF;
     --bc-tile-beige: #F5E8D3;
     --bc-release-tile-icon: #1F5C99;
     /* The link « Voir les formats acceptés » (task 223) and the extension chips of its dialog. */
@@ -960,6 +963,8 @@
     --bc-trip-doc-image: #7FCFC4;
     --bc-trip-route: #A9C7EC;
     --bc-trip-line: #303236;
+    --bc-trip-swipe-remove: #FF6961;
+    --bc-on-trip-swipe-remove: #1F2124;
     --bc-tile-beige: #43361F;
     --bc-release-tile-icon: #8FB6E6;
     --bc-release-link: #8FB6E6;
