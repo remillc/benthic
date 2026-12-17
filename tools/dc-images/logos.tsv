@@ -1,0 +1,30 @@
+vendor	logo_url	source_page_url	confidence	note
+Oceanic	https://www.oceanicworldwide.com/wp-content/uploads/sites/6/2024/08/oceanic-logo.png	https://www.oceanicworldwide.com/	high	Official site logo PNG
+Suunto	https://us.suunto.com/cdn/shop/files/suunto_logo_2col_pos_rgb.png?v=1778235673	https://us.suunto.com/pages/suunto-mosquito-user-guide	high	Official PNG logo (og:image of suunto.com pages)
+Mares	https://www.mares.com/_next/static/media/MaresLogo.33d8b052.svg	https://www.mares.com/en/horizon-16	high	PNG alt: mcprod.mares.com/media/wysiwyg/MaresV2Logo-uNo.png
+Genesis	https://www.genesisscuba.com/GetSiteFile/logo.png	https://www.genesisscuba.com/	high	Alt: scuba.com/image/lsa/brand/Genesis.png
+Seemann	https://taucher.net/media/images/big/87/eb/e7/87ebe71607c89686046a7a7f27b5569e.jpg	https://taucher.net/diveinside-aus_seemann_wird_subgear-kaz4046	low	2nd search. JPG, not SVG/PNG; alt logo comparison image .../4d/4b/b4/4d4bb4b1bfea041be1aea41e87099d8e.jpg
+Subgear	https://www.scubadiving.com/sites/default/files/styles/small/public/articles/subgear_logo_2012-rgb.jpg?itok=MlH81bkZ	https://www.scubadiving.com/subgear	high	2nd search. JPG logo (2012 RGB); alt taucher.net .../b1/d1/9c/b1d19c41008a1ac17ae31eb4ecebba32.jpg
+Aeris	https://img.nauticexpo.com/images_ne/logo-p/L22440.gif	https://www.nauticexpo.com/prod/aeris/product-22440-369567.html	low	GIF from NauticExpo brand page (no official PNG/SVG found; brand defunct)
+Hollis	https://www.hollis.com/wp-content/uploads/2020/05/Hollis-Logo.png	https://www.hollis.com/about/	high	Official site header logo PNG
+Sherwood	https://www.sherwoodscuba.com/GetSiteFile/SS%20SHERWOOD%20LOGO%20cropped.png	https://www.sherwoodscuba.com/	high	Site header PNG
+Tusa	https://tusa.com/wp-content/uploads/2024/01/Logo.png	https://www.tusa.com/	high	Site header PNG
+Apeks	https://mcprod.aqualung.com/media/wysiwyg/apeks_1.png	https://www.apeksdiving.com/	low	PNG on apeksdiving.com (alt text Aqualung); verify
+Dive Rite	https://diverite.com/wp-content/uploads/2024/04/DR_Logo_HorzStacked_Pantone_BlackDR-NO-R-.png	https://www.diverite.com/	high	Site header PNG
+Citizen	https://images.ctfassets.net/w88fevehnr84/31GGp8azqk311T4gZi3Zv5/600b02cc5fd538ffd3a24b68c3f2d7b4/citizen-logo.png	https://www.citizenwatch.com/	high	Site footer PNG
+Scubapro	https://scubapro.johnsonoutdoors.com/sites/default/files/SCUBAPRO-logo_1.png	https://scubapro.johnsonoutdoors.com/eu/en-gb	high	Official PNG
+Uwatec	https://taucher.net/media/images/big/9e/ed/97/9eed9781faa16da4b03324275e7bf1a1.gif	https://taucher.net/produktdb-uwatec-aladin_air_z-berichte-mmz5561	low	GIF from taucher.net product DB; brand defunct
+Beuchat	https://www.beuchat-sports.com/img/logo-1745998545.svg	https://www.beuchat-sports.com/fr/	high	Official SVG
+Cressi	https://www.scuba.com/image/header-21/prod/brands/brand-logo-cressi.jpg	https://www.scuba.com/l/Scuba-Gear/Cressi~Computers	low	JPG from retailer; cressi.com unreachable
+Seac	https://www.scuba.com/image/header-21/prod/brands/seac-logo-new-black.png	https://www.scuba.com/p-seccd	high	Black PNG via retailer; official white: seacsub.com/wp-content/uploads/2021/02/logo_seac_white_nocpr.png
+DiveSystem	https://www.divesystem.com/splash/img/logo_ds.png	https://www.divesystem.com/	high	official site logo
+Ratio	https://www.ratio-computers.com/us/themes/ratio2026/img/ds2026/logo_ratio21.svg	https://ratio-computers.com/us/en/35-idive-sport-easy-0762307938638.html	high	official site logo
+Heinrichs Weikamp	https://hwdiving.com/wp-content/uploads/2025/10/hwDIVING_black_transparent.png	https://hwdiving.com/	high	current hwDIVING brand logo
+Liquivision	https://www.scubadiving.com/sites/default/files/styles/655_1x_webp/public/trevor/lv-dive-enlightened.jpg.webp?itok=LvdX4ak9	https://www.scubadiving.com/liquivision	low	2nd search. Liquivision 'Dive Enlightened' ad image, may contain logo; not verified; no standalone logo file found
+Shearwater	https://shearwater.com/cdn/shop/files/wordlogo_white_full_1000x150_e8922e1f-9366-4c5d-91dc-0f0b7a017db0.png?v=1760707639&width=1000	https://www.shearwater.com/	high	white wordmark (needs dark background)
+Cochran	https://substackcdn.com/image/fetch/$s_!Hd5N!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fbucketeer-e05bbc84-baa3-437e-9518-adb32be77984.s3.amazonaws.com%2Fpublic%2Fimages%2Ff13a41ec-4eba-4650-8501-bd302847b735_177x285.jpeg	https://carloslander.substack.com/p/cochran-undersea-technology-indepth	low	2nd search. Small Cochran advertisement scan, may contain logo; not verified; company site gone
+Reefnet	https://reefnet.ca/css/images/r_fg_banner.png	https://reefnet.ca/	low	Header banner, not a clean logo
+Tecdiving	https://divecomputer.eu/wp-content/uploads/2018/03/logo.png	https://divecomputer.eu/	high	divecomputer.eu logo
+McLean			none	Site unreachable; no logo found
+Scorpena	https://img.nauticexpo.com/images_ne/logo-p/L194426.gif	https://www.nauticexpo.com/prod/scorpena-194426.html	low	2nd search. Scorpena company logo (GIF) from NauticExpo; scorpena.com logo not extractable. Alpha photo: https://www.scorpena.com/pub/media/catalog/product/cache/9a6b724f8fecb79b497bb6c90ad67c8f/d/s/dsc02215-edit.jpg
+Divesoft	https://support.divesoft.com/hs-fs/hubfs/divesoft_logo_horizontal_red-1.png	https://support.divesoft.com/	high	Official horizontal red logo PNG
