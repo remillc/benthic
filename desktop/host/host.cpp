@@ -912,6 +912,12 @@ void register_methods()
 			fail(error);
 		return edit_result(json);
 	});
+	add("mergeNotedDives", core, [](const Args &a) {
+		std::string json, error;
+		if (benthic::merge_noted_dives(a.ints("ids"), json, error))
+			fail(error);
+		return edit_result(json);
+	});
 	add("editDives", core, [](const Args &a) {
 		std::string json, error;
 		if (benthic::edit_dives(a.ints("ids"), a.str("changes"), json, error))

@@ -847,6 +847,9 @@ export function withWaterType(result) {
  * @property {(options: {ids: number[]}) => Promise<EditResult>} mergeDives
  *   Merges two or more dives into one, one undoable step (merge_dives in benthic.h): Subsurface's own merge;
  *   the merged dive keeps the first numbered dive's number. The result's `id` is the merged dive.
+ * @property {(options: {ids: number[]}) => Promise<EditResult>} mergeNotedDives
+ *   Merges each dive noted by hand with the downloaded dive of it, one undoable step for all (merge_noted_dives in
+ *   benthic.h): `ids` holds pairs, the noted dive then the downloaded one (task 2026-12-17-614).
  * @property {(options: {ids: number[], changes: Record<string, string|number|string[]>}) => Promise<EditResult>} editDives
  *   The same changes on several dives, one undoable step (edit_dives in benthic.h): site (uuid), notes, suit,
  *   userSalinity, rating, visibility, divemode, weightGrams, notesAppend, diveguide, and the chip lists buddiesAdd/buddiesRemove, diveguideAdd/diveguideRemove,
@@ -1322,6 +1325,9 @@ export const BenthicCore = {
   },
   async mergeDives(options) {
     return JSON.parse((await native.mergeDives(options)).json);
+  },
+  async mergeNotedDives(options) {
+    return JSON.parse((await native.mergeNotedDives(options)).json);
   },
   async editDives(options) {
     return JSON.parse((await native.editDives(options)).json);

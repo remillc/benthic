@@ -1603,6 +1603,17 @@ class BenthicCorePlugin : Plugin() {
         call.resolve(JSObject().put("json", NativeCore.mergeDives(ids)))
     }
 
+    /** Merges dives noted by hand with downloaded ones (merge_noted_dives): `ids` holds pairs, noted then downloaded. */
+    @PluginMethod
+    fun mergeNotedDives(call: PluginCall) = onCoreThread(call) {
+        val ids = call.getArray("ids")?.toList<Int>()?.toIntArray()
+        if (ids == null || ids.isEmpty() || ids.size % 2 != 0) {
+            call.reject("Missing ids", "BAD_ARGUMENT")
+            return@onCoreThread
+        }
+        call.resolve(JSObject().put("json", NativeCore.mergeNotedDives(ids)))
+    }
+
     /** Applies the same changes to several dives (edit_dives): one undoable step. */
     @PluginMethod
     fun editDives(call: PluginCall) = onCoreThread(call) {

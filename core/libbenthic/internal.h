@@ -85,6 +85,11 @@ void download_forget_partial();
 // logged one. Benthic lists these in the planner only (plan.cpp).
 bool is_plan_only(const struct dive &d);
 
+// A dive noted by hand (task 2026-12-17-614): no dive computer recorded it. Each of its computers is Subsurface's
+// "manually added dive" (its profile is made up from the depth and duration typed), or has no model and no samples
+// (a dive imported from a logbook kept by hand). A plan is not one.
+bool noted_by_hand(const struct dive &d);
+
 // While it lives, the plans (and `also`, a dive being planned from) are out
 // of the dive table: the core's tissue loading of the dives around a time
 // (init_decompression) reads the whole table, and a plan is not a dive done.

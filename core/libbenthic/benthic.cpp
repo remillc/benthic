@@ -382,6 +382,9 @@ static std::string dives_json()
 		json += ",\"profile\":";
 		append_json_array(json, profile_summary(*d));
 		append_trip(json, *d);
+		// No dive computer recorded it (task 2026-12-17-614): a download or an import may complete it.
+		if (internal::noted_by_hand(*d))
+			json += ",\"noted\":true";
 		json += '}';
 	}
 	json += ']';

@@ -844,6 +844,25 @@ Java_app_benthicdivelog_core_NativeCore_mergeDives(JNIEnv *env, jobject, jintArr
 	return edit_result(env, json);
 }
 
+// Merges dives noted by hand with downloaded ones, pairs of ids: one undoable step (merge_noted_dives).
+JNIEXPORT jstring JNICALL
+Java_app_benthicdivelog_core_NativeCore_mergeNotedDives(JNIEnv *env, jobject, jintArray diveIds)
+{
+	std::vector<int> ids;
+	if (diveIds) {
+		jsize n = env->GetArrayLength(diveIds);
+		ids.resize(n);
+		if (n)
+			env->GetIntArrayRegion(diveIds, 0, n, ids.data());
+	}
+	std::string json, error;
+	if (benthic::merge_noted_dives(ids, json, error)) {
+		throw_core_error(env, error);
+		return nullptr;
+	}
+	return edit_result(env, json);
+}
+
 // The same changes on several dives: one undoable step (edit_dives).
 JNIEXPORT jstring JNICALL
 Java_app_benthicdivelog_core_NativeCore_editDives(JNIEnv *env, jobject, jintArray diveIds, jstring changes)
