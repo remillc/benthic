@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0
 // The feature carousels of the public site and the menu order (task 2026-12-17-616), in Chrome: the arrows (disabled at the
-// ends, no looping), the dots, ← and →, a swipe on a phone, no autoplay, no animation with prefers-reduced-motion; the plan
+// ends, no looping), the dots, ← and →, a swipe on a phone, no autoplay, no animation with prefers-reduced-motion, what
+// screen readers get (WAI-ARIA carousel pattern); the plan
 // cards of the comparison page and of the home page; then the pictures beside the mock-ups.
 //
 //   node site/build.mjs
@@ -180,6 +181,52 @@ for (const [key, p] of Object.entries(PAGES))
       await sleep(3000);
       assert.equal((await t.run(state)).current, 0);
       assert.equal(await t.run("[...document.querySelectorAll('.bc-feature-carousel--arrow, .bc-feature-carousel--dot')].every((b) => b.tagName === 'BUTTON' && b.type === 'button')"), true);
+    });
+
+// Screen readers (WAI-ARIA Authoring Practices, carousel pattern): the names and roles, the slides not shown out of reach,
+// the change announced, the pictures described once, the focus visible.
+const ROLES = { fr: ['carrousel', 'diapositive', 'sur'], en: ['carousel', 'slide', 'of'], de: ['Karussell', 'Folie', 'von'], es: ['carrusel', 'diapositiva', 'de'] };
+const axState = `(() => { const box = document.querySelector('[data-carousel]'); const slides = [...box.querySelectorAll('.bc-feature-carousel--slide')];
+  return { tag: box.tagName, role: box.getAttribute('aria-roledescription'), label: box.getAttribute('aria-label'),
+    slides: slides.map((x) => [x.getAttribute('role'), x.getAttribute('aria-roledescription'), x.getAttribute('aria-label'), x.inert]),
+    pictures: slides.map((x) => { const a = x.querySelector('.bc-feature-art'); return [a.getAttribute('role'), a.getAttribute('aria-label')]; }),
+    buttons: [...box.querySelectorAll('button')].map((b) => b.getAttribute('aria-label')),
+    status: [box.querySelector('[aria-live]').getAttribute('aria-live'), box.querySelector('[aria-live]').textContent],
+    titles: slides.map((x) => x.querySelector('h2').textContent) }; })()`;
+for (const [key, p] of Object.entries(PAGES))
+  for (const lang of LANGS)
+    await check(`${key} (${lang}): screen readers: roles, names, hidden slides, the change announced, pictures, focus`, async (t) => {
+      const [carousel, slide, of] = ROLES[lang];
+      await t.go(p[lang] + NO_ANALYTICS);
+      let a = await t.run(axState);
+      assert.equal(a.tag, 'SECTION');
+      assert.equal(a.role, carousel);
+      assert.ok(a.label);
+      assert.deepEqual(a.slides, a.slides.map((_, i) => ['group', slide, `${i + 1} ${of} ${p.slides}`, i !== 0]));
+      assert.ok(a.pictures.every(([r, l]) => r === 'img' && l && l.length < 120), 'each picture: role img and a short name');
+      assert.equal(new Set(a.pictures.map(([, l]) => l)).size, p.slides, 'each picture its own name');
+      assert.ok(a.buttons.every(Boolean), 'every button has a name');
+      assert.deepEqual(a.status, ['polite', ''], 'nothing announced on load');
+      // The accessibility tree: the slide not shown and the words drawn in a picture are not read.
+      const tree = (await t.send('Accessibility.getFullAXTree')).nodes.filter((n) => !n.ignored);
+      const names = tree.map((n) => n.name?.value ?? '');
+      assert.ok(names.includes(a.titles[0]), 'the first slide is read');
+      assert.ok(!names.includes(a.titles[1]), 'the second slide is not read while hidden');
+      assert.ok(tree.some((n) => n.role?.value === 'image' && n.name?.value === a.pictures[0][1]), 'the picture is read by its name');
+      const drawn = await t.run("[...document.querySelectorAll('.bc-feature-carousel--slide')[0].querySelectorAll('.bc-feature-art *')].filter((e) => !e.children.length).map((e) => e.textContent.trim()).filter((x) => x.length > 3).filter((x) => { const b = document.body.cloneNode(true); b.querySelectorAll('.bc-feature-art').forEach((e) => e.remove()); return !b.textContent.includes(x); })"); // only the words found nowhere else on the page
+      assert.ok(drawn.length > 0 && drawn.every((w) => !tree.some((n) => n.role?.value === 'StaticText' && n.name?.value === w)), 'the words of the picture are not read');
+      // The next arrow: the second slide is reachable, the first is not, the change is announced.
+      await t.run("document.querySelector('.bc-feature-carousel--next').click()");
+      await sleep(700);
+      a = await t.run(axState);
+      assert.deepEqual(a.slides.map((x) => x[3]), a.slides.map((_, i) => i !== 1));
+      assert.equal(a.status[1], `2 ${of} ${p.slides}${lang === 'fr' ? '\u00a0: ' : ': '}${a.titles[1]}`);
+      // The keyboard: Tab from the slides reaches the previous arrow, its outline shows.
+      await t.run("document.querySelector('.bc-feature-carousel--track').focus()");
+      await t.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+      await t.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+      const f = await t.run("(() => { const e = document.activeElement; const c = getComputedStyle(e); return [e.className, c.outlineStyle, c.outlineWidth]; })()");
+      assert.deepEqual(f, ['bc-feature-carousel--arrow bc-feature-carousel--prev', 'solid', '2px']);
     });
 
 await check('reduced motion: the slide changes at once', async (t) => {

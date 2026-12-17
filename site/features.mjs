@@ -23,6 +23,25 @@ export const FEATURE_TEXTS = {
     next: 'Next feature',
     dots: 'Features',
     of: (/** @type {number} */ i, /** @type {number} */ n) => `${i} of ${n}`,
+    slide: 'slide',
+    colon: ': ',
+    pictures: {
+      trip: 'Two dives noted by hand, each beside the downloaded dive it matches',
+      planner: 'The profile of a planned dive, with its stops and its table',
+      computers: 'The number of supported models and the main brands',
+      data: 'The logbook’s export files: .benthic, .ssrf, UDDF and CSV',
+      offline: 'The logbook open without a connection, with three sites in Roatán',
+      sync: 'A phone, a tablet and Benthic Bureau, all up to date',
+      backup: 'Three encrypted backups, one a day',
+      gear: 'A gear list with the next services',
+      map: 'A world map with dive sites, and the card of one site',
+      photos: 'Six photos and videos of a dive',
+      trips: 'The card of a trip to Cozumel',
+      big: 'Two dive profiles side by side on a large chart',
+      where: 'A logbook in Dropbox, OneDrive, a git repository or on a WebDAV server',
+      download: 'A computer plugged in by USB, another by Bluetooth, and a download under way',
+      import: 'The number of imported formats and the main ones',
+    },
     slides: {
       home: [
         {
@@ -166,6 +185,25 @@ export const FEATURE_TEXTS = {
     next: 'Fonction suivante',
     dots: 'Fonctions',
     of: (/** @type {number} */ i, /** @type {number} */ n) => `${i} sur ${n}`,
+    slide: 'diapositive',
+    colon: ' : ',
+    pictures: {
+      trip: 'Deux plongées notées à la main, chacune à côté de la plongée téléchargée qui lui correspond',
+      planner: 'Le profil d’une plongée planifiée, avec ses paliers et son tableau',
+      computers: 'Le nombre de modèles pris en charge et les principales marques',
+      data: 'Les fichiers d’export du carnet : .benthic, .ssrf, UDDF et CSV',
+      offline: 'Le carnet ouvert sans réseau, avec trois sites de Roatán',
+      sync: 'Un téléphone, une tablette et Benthic Bureau, tous à jour',
+      backup: 'Trois sauvegardes chiffrées, une par jour',
+      gear: 'Une liste d’équipement avec les prochains entretiens',
+      map: 'Une carte du monde avec des sites de plongée, et la fiche d’un site',
+      photos: 'Six photos et vidéos d’une plongée',
+      trips: 'La fiche d’un voyage à Cozumel',
+      big: 'Deux profils de plongée côte à côte sur un grand graphique',
+      where: 'Un carnet dans Dropbox, OneDrive, un dépôt git ou sur un serveur WebDAV',
+      download: 'Un ordinateur branché en USB, un autre en Bluetooth, et un téléchargement en cours',
+      import: 'Le nombre de formats importés et les principaux',
+    },
     slides: {
       home: [
         {
@@ -309,6 +347,25 @@ export const FEATURE_TEXTS = {
     next: 'Nächste Funktion',
     dots: 'Funktionen',
     of: (/** @type {number} */ i, /** @type {number} */ n) => `${i} von ${n}`,
+    slide: 'Folie',
+    colon: ': ',
+    pictures: {
+      trip: 'Zwei von Hand notierte Tauchgänge, jeder neben dem passenden geladenen Tauchgang',
+      planner: 'Das Profil eines geplanten Tauchgangs, mit Stopps und Tabelle',
+      computers: 'Die Zahl der unterstützten Modelle und die wichtigsten Marken',
+      data: 'Die Exportdateien des Logbuchs: .benthic, .ssrf, UDDF und CSV',
+      offline: 'Das Logbuch ohne Verbindung geöffnet, mit drei Tauchplätzen auf Roatán',
+      sync: 'Ein Telefon, ein Tablet und Benthic Bureau, alle aktuell',
+      backup: 'Drei verschlüsselte Sicherungen, eine pro Tag',
+      gear: 'Eine Ausrüstungsliste mit den nächsten Wartungen',
+      map: 'Eine Weltkarte mit Tauchplätzen und der Karte eines Tauchplatzes',
+      photos: 'Sechs Fotos und Videos eines Tauchgangs',
+      trips: 'Die Karte einer Reise nach Cozumel',
+      big: 'Zwei Tauchprofile nebeneinander in einem großen Diagramm',
+      where: 'Ein Logbuch in Dropbox, OneDrive, einem Git-Repository oder auf einem WebDAV-Server',
+      download: 'Ein Computer per USB angeschlossen, ein anderer per Bluetooth, und ein laufender Download',
+      import: 'Die Zahl der importierten Formate und die wichtigsten',
+    },
     slides: {
       home: [
         {
@@ -452,6 +509,25 @@ export const FEATURE_TEXTS = {
     next: 'Función siguiente',
     dots: 'Funciones',
     of: (/** @type {number} */ i, /** @type {number} */ n) => `${i} de ${n}`,
+    slide: 'diapositiva',
+    colon: ': ',
+    pictures: {
+      trip: 'Dos inmersiones anotadas a mano, cada una junto a la inmersión descargada que le corresponde',
+      planner: 'El perfil de una inmersión planificada, con sus paradas y su tabla',
+      computers: 'El número de modelos compatibles y las marcas principales',
+      data: 'Los archivos de exportación del diario: .benthic, .ssrf, UDDF y CSV',
+      offline: 'El diario abierto sin conexión, con tres sitios de Roatán',
+      sync: 'Un teléfono, una tableta y Benthic Bureau, todos al día',
+      backup: 'Tres copias cifradas, una por día',
+      gear: 'Una lista de equipo con los próximos mantenimientos',
+      map: 'Un mapa del mundo con sitios de buceo, y la ficha de un sitio',
+      photos: 'Seis fotos y vídeos de una inmersión',
+      trips: 'La ficha de un viaje a Cozumel',
+      big: 'Dos perfiles de inmersión lado a lado en un gráfico grande',
+      where: 'Un diario en Dropbox, OneDrive, un repositorio git o en un servidor WebDAV',
+      download: 'Un ordenador conectado por USB, otro por Bluetooth, y una descarga en curso',
+      import: 'El número de formatos importados y los principales',
+    },
     slides: {
       home: [
         {
@@ -708,15 +784,15 @@ export function carousel(t, page, counts) {
     const text = typeof s.text === 'function' ? (s.id === 'computers' ? s.text(counts.modelsAbout, counts.brands) : s.text(counts.formats)) : s.text;
     // A slide about a Benthic+ feature carries the pill, except on Benthic+'s own page (none does today).
     const pill = s.plus && page !== 'compare' ? ' <span class="bc-feature-carousel--plus">Benthic+</span>' : '';
-    return `<div class="bc-feature-carousel--slide" role="group" aria-label="${t.of(i + 1, total)}">
+    return `<div class="bc-feature-carousel--slide" role="group" aria-roledescription="${t.slide}" aria-label="${t.of(i + 1, total)}" data-status="${t.of(i + 1, total)}${t.colon}${s.title}">
   <div class="bc-feature-carousel--text">
     <p class="bc-feature-carousel--eyebrow">${s.eyebrow}${pill}</p>
     <h2>${s.title}</h2>
     <p class="bc-feature-carousel--para">${text}</p>
   </div>
-  <div class="bc-feature-art" aria-hidden="true">
+  <div class="bc-feature-art" role="img" aria-label="${t.pictures[s.id]}"><div class="bc-feature-art--drawing" aria-hidden="true">
 ${art(s.id, s.art, n)}
-  </div>
+  </div></div>
 </div>`;
   };
   return `<section class="bc-feature-carousel" aria-roledescription="${t.roledescription}" aria-label="${t.labels[page]}" data-carousel>
@@ -725,7 +801,8 @@ ${slides.map(slide).join('\n')}
 </div>
 <button type="button" class="bc-feature-carousel--arrow bc-feature-carousel--prev" aria-label="${t.prev}" aria-disabled="true">${ARROWS.prev}</button>
 <button type="button" class="bc-feature-carousel--arrow bc-feature-carousel--next" aria-label="${t.next}" aria-disabled="false">${ARROWS.next}</button>
-<div class="bc-feature-carousel--dots" role="group" aria-label="${t.dots}">${slides.map((_, i) => `<button type="button" class="bc-feature-carousel--dot" aria-label="${t.of(i + 1, total)}"${i ? '' : ' aria-current="true"'}></button>`).join('')}</div>
+<div class="bc-feature-carousel--dots" role="group" aria-label="${t.dots}">${slides.map((_, i) => `<button type="button" class="bc-feature-carousel--dot" aria-label="${t.slide[0].toUpperCase()}${t.slide.slice(1)} ${t.of(i + 1, total)}"${i ? '' : ' aria-current="true"'}></button>`).join('')}</div>
+<p class="bc-feature-carousel--status" aria-live="polite" aria-atomic="true"></p>
 </section>`;
 }
 
@@ -745,12 +822,16 @@ export const CAROUSEL_SCRIPT = `<script>
     var dots = box.querySelectorAll('.bc-feature-carousel--dot');
     var prev = box.querySelector('.bc-feature-carousel--prev');
     var next = box.querySelector('.bc-feature-carousel--next');
+    var status = box.querySelector('.bc-feature-carousel--status');
     var current = 0;
     // On a phone the dots sit right under the illustration: the track takes the height of the slide shown.
     function fit() { track.style.height = phone.matches ? slides[current].offsetHeight + 'px' : ''; }
-    function show(i) {
+    // The slides not shown are out of reach of the keyboard and of screen readers; a change is announced.
+    function show(i, quiet) {
       current = i;
       fit();
+      for (var k = 0; k < slides.length; k++) slides[k].inert = k !== i;
+      if (!quiet) status.textContent = slides[i].getAttribute('data-status');
       prev.setAttribute('aria-disabled', String(i === 0));
       next.setAttribute('aria-disabled', String(i === slides.length - 1));
       dots.forEach(function (d, k) { if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
@@ -771,7 +852,7 @@ export const CAROUSEL_SCRIPT = `<script>
     function realign() { fit(); track.scrollTo({ left: slides[current].offsetLeft - track.offsetLeft, behavior: 'instant' }); }
     phone.addEventListener('change', realign);
     window.addEventListener('resize', realign);
-    fit();
+    show(0, true);
     var timer;
     track.addEventListener('scroll', function () {
       clearTimeout(timer);

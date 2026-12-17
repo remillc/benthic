@@ -2972,6 +2972,11 @@ body:has(> .bc-consent:not([hidden])) {
 }
 
 /* The illustration: cards, chips and simple drawings in the slide's own words. */
+/* The drawing inside the picture: its words are not read again (the picture has its own name). */
+.bc-feature-art--drawing {
+  display: contents;
+}
+
 .bc-feature-art {
   flex: none;
   width: 520px;
@@ -4186,4 +4191,17 @@ body:has(> .bc-consent:not([hidden])) {
   .bc-buy-summary--closed .bc-buy-summary--details {
     display: none;
   }
+}
+
+/* The announcement of a slide change (task 616): read by screen readers, not shown. */
+.bc-feature-carousel--status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
