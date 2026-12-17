@@ -2470,6 +2470,8 @@
   },
   "tripScreen": {
     "kicker": "Trip · {range}",
+    "kickerDesktop": "Trip: {dates}",
+    "siteNotSetLine": "site not set",
     "placeToSpecify": "Place to be specified",
     "dives": {
       "one": "{n} dive",

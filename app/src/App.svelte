@@ -18,6 +18,7 @@
   import { isRelease } from './lib/edition.js';
   // Dives that come into the logbook join the trip whose dates hold them (task 2026-12-16-610).
   import './lib/trip-joins.svelte.js';
+  import { tripsPlus } from './lib/trips.svelte.js';
   import Sites from './pages/Sites.svelte';
   import Statistics from './pages/Statistics.svelte';
   import StatisticsResult from './pages/StatisticsResult.svelte';
@@ -136,6 +137,12 @@
    * @param {Record<string, any>} [props]
    */
   const lazy = lazyRoute;
+
+  // The trip's two sheets, each its own chunk (one import() per lazy(), see below): Benthic+'s and the free one.
+  const tripPlusPage = lazy(() => import('./pages/Trip.svelte'));
+  const tripFreePage = lazy(() => import('./pages/TripFree.svelte'));
+  /** The trip's form, without Benthic+: the page change is refused. @param {{ resolve: Function, reject: Function }} context */
+  const tripsPlusGuard = ({ resolve, reject }) => (tripsPlus() ? resolve() : reject());
 
   // Addresses: a resource has no trailing slash, a collection has one (AGENTS.md).
   const appRoutes = [
@@ -281,10 +288,12 @@
     { path: '/dives/:id', component: DiveDetail },
     // One import() per lazy(): Vite attaches the CSS of only one chunk to an expression holding two imports, and the
     // release trip screen was shown without its styles.
-    // « Nouveau voyage » (task 2026-12-16-610): before '/trips/:id', which would take « new » as a trip.
-    ...(isRelease ? [{ path: '/trips/new', ...lazy(() => import('./pages/TripEdit.svelte')) }] : []),
-    { path: '/trips/:id', ...(isRelease ? lazy(() => import('./pages/Trip.svelte')) : lazy(() => import('./pages/TripAlpha.svelte'))) },
-    ...(isRelease ? [{ path: '/trips/:id/edit', ...lazy(() => import('./pages/TripEdit.svelte')) }] : []),
+    // « Nouveau voyage » (task 2026-12-16-610): before '/trips/:id', which would take « new » as a trip. A trip's own data
+    // (its form, its dates, its cover…) is Benthic+ (task 2026-12-17-615): without it the form's routes are refused, and a
+    // trip opens on the free sheet (pages/TripFree.svelte, the logbook's trip page), chosen when the page opens.
+    ...(isRelease ? [{ path: '/trips/new', ...lazy(() => import('./pages/TripEdit.svelte')), beforeEnter: tripsPlusGuard }] : []),
+    { path: '/trips/:id', ...(isRelease ? { async: (/** @type {any} */ context) => (tripsPlus() ? tripPlusPage : tripFreePage).async(context) } : lazy(() => import('./pages/TripAlpha.svelte'))) },
+    ...(isRelease ? [{ path: '/trips/:id/edit', ...lazy(() => import('./pages/TripEdit.svelte')), beforeEnter: tripsPlusGuard }] : []),
     { path: '/trips/:trip/dives/:id', component: DiveDetail },
     // Planned dives, and a saved plan reopened.
     { path: '/plans/', ...lazy(() => import('./pages/Plans.svelte')) },

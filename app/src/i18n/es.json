@@ -2626,6 +2626,8 @@
   },
   "tripScreen": {
     "kicker": "Viaje · {range}",
+    "kickerDesktop": "Viaje: {dates}",
+    "siteNotSetLine": "sitio sin indicar",
     "placeToSpecify": "Lugar por precisar",
     "dives": {
       "one": "{n} inmersión",

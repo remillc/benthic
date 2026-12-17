@@ -5,9 +5,10 @@
 // already in a trip is never moved, and a dive the diver took out of a trip stays out: only the dives a download, an import or
 // a hand entry has just added join by themselves. A trip with no dive yet
 // lives in its file only (Subsurface keeps no empty trip): its first dives make the logbook's trip, with the file's place.
+// All of this is Benthic+ (task 2026-12-17-615): without it `tripFilesWritable` and `tripsPlus` are false, so nothing joins and no file is written.
 import { logbook, onDivesArrived, tripChange } from './logbook.svelte.js';
 import { signalAccountData } from './account-sync-signal.js';
-import { filesByTrip, loadTrips, logTrips, tripFilesWritable, tripStore, tripsState } from './trips.svelte.js';
+import { filesByTrip, loadTrips, logTrips, tripFilesWritable, tripStore, tripsPlus, tripsState } from './trips.svelte.js';
 import { planJoins } from './trips.js';
 
 /** @typedef {import('./trips.js').TripFile} TripFile */
@@ -19,6 +20,7 @@ import { planJoins } from './trips.js';
  * @param {TripFile} file @param {number[]} diveIds
  */
 export async function fillEmptyTrip(file, diveIds) {
+  if (!tripsPlus()) throw new Error('TRIPS_PLUS_ONLY');
   const made = await tripChange({ action: 'create', diveIds });
   let key = made.trip?.tripId;
   if (!key) throw new Error('NOT_CREATED');

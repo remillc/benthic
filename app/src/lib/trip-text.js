@@ -2,7 +2,7 @@
 // The words of « Voyages » (task 2026-12-06-523): the profile's line, the dates of a trip, a dive's line, a time zone. The rules
 // are lib/trips.js; the texts are the `trips.*` keys of the translation files.
 import { t, currentLocale, currentLanguage } from './i18n.js';
-import { formatTimeOfDay } from './format.js';
+import { formatDate, formatTimeOfDay } from './format.js';
 import { countryNamer, utcLabel, zoneCity, zoneOffsetMinutes } from './trips.js';
 
 /** @typedef {import('./trips.js').LogTrip} LogTrip */
@@ -42,6 +42,27 @@ export function dayRange(from, to, { year = false } = {}) {
 export function tripDates(from, to) {
   const one = from.slice(0, 10) === to.slice(0, 10);
   return one ? t('trips.oneDay', { date: dayRange(from, from, { year: true }) }) : t('trips.dates', { range: dayRange(from, to, { year: true }) });
+}
+
+/**
+ * The dates of a trip in the logbook's date format (the free trip sheet, task 2026-12-17-615; voyage-android-plongees):
+ * « du 12 au 2026-03-19 » when both days are in the same month and the format writes the year first, else « du 2026-02-26 au
+ * 2026-03-02 »; « le 2026-03-12 » for one day. Languages without a joining word write « 2026-03-12 – 2026-03-19 ».
+ * @param {string} from YYYY-MM-DD… @param {string} to
+ */
+export function logDates(from, to) {
+  const a = formatDate(from);
+  const b = formatDate(to || from);
+  if (a === b) return t('trips.oneDay', { date: a });
+  const join = t('trips.rangeJoin');
+  const short = join && from.slice(0, 7) === to.slice(0, 7) && /^\d{4}\D\d{2}\D\d{2}$/.test(b);
+  return t('trips.dates', { range: `${short ? String(Number(from.slice(8, 10))) : a}${join || '\u00a0– '}${b}` });
+}
+
+/** The same with a capital first letter, alone at the top of a line (« Du 12 au 2026-03-19 », ios-voyage-plongees). @param {string} from @param {string} to */
+export function logDatesLine(from, to) {
+  const s = logDates(from, to);
+  return s.charAt(0).toLocaleUpperCase(currentLocale()) + s.slice(1);
 }
 
 /** « Quintana Roo, Mexique », from the file. @param {TripFile|null} file */

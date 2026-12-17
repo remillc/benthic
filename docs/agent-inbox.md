@@ -11711,7 +11711,7 @@ Use plural forms. Check the de and es wording against the existing strings and k
 - [ ] The merged logbook opens cleanly in Subsurface desktop.
 - [ ] Screenshots beside the mock-ups on the phone, tablet and desktop.
 
-## [ ] 2026-12-17-615 Trips: correction to task 610 (Benthic+ only) and the free trip sheet with its stats, map and photos
+## [x] 2026-12-17-615 Trips: correction to task 610 (Benthic+ only) and the free trip sheet with its stats, map and photos
 
 Christian decided this on 17 December 2026 (TODO #381). It corrects task 610, which treated its features as free.
 
@@ -11751,6 +11751,8 @@ The top-right actions stay as task 610 set them.
 - [ ] The free trip page shows the figures, the map and the photos, and hides each when empty.
 - [ ] The iPhone trip page, reached from a trip in the logbook.
 - [ ] Screenshots beside the mock-ups on the phone, tablet and desktop.
+
+Done in « Task 615: trips' own data is Benthic+ only; the free trip sheet with its figures, map and photos ». Gate: `tripsPlus()` (lib/trips.svelte.js, `isRelease && isSubscriber()`). Without it `saveTrip` and `fillEmptyTrip` refuse (TRIPS_PLUS_ONLY), the clean-up pass and `tripFilesWritable` are off (so `joinDatedDives` and the arrivals handler do nothing), and `/trips/new` and `/trips/:id/edit` are refused by a `beforeEnter` guard; `/trips/:id` opens pages/TripFree.svelte (each sheet its own chunk, chosen when the trip opens), with Benthic+ pages/Trip.svelte as before. Files already on the device are read, never written. TripFree: header (dates in the logbook's date format, place, « N plongées, regroupées automatiquement » for an automatic trip), figures, Sites (map in dive order, « N sites », the names open the map in full screen), Photos (the dives' photos: none without Benthic+, so the section never shows in the free version), Le voyage (dialogs; in place on the desktop), Plongées (4, 3 in a tablet's pane, « Voir les N plongées »); ⋮ (Android, desktop) or « + » and « … » (iPhone); a dive's ⋮, a right click on the desktop, a swipe left on iOS. Checks: tests/e2e/trip-arrivals.mjs `tripFreeFlows` (`--trip-free-only`), tests/app/trip-screens.test.mjs; side by side: tests/visual/trips-615.json. The 0.13.0 release note « Nouveau voyage » is now marked `only: 'plus'`. Open points: the empty-case mock-ups (voyage-android, android-tablette-voyage-paysage) have no figures, the app shows them as the task and bureau-voyage do; no Photos in the free version; Android's top bar has ⋮ only (no « Modifier »: the form is Benthic+).
 
 ## [ ] 2026-12-17-616 Site: feature carousels (home, Benthic+, Benthic Bureau), Benthic+ before Benthic Bureau in the menu, the comparison page's plan cards
 

@@ -2470,6 +2470,8 @@
   },
   "tripScreen": {
     "kicker": "Voyage · {range}",
+    "kickerDesktop": "Voyage {dates}",
+    "siteNotSetLine": "site à préciser",
     "placeToSpecify": "Lieu à préciser",
     "dives": {
       "one": "{n} plongée",

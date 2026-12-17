@@ -2498,6 +2498,8 @@
   },
   "tripScreen": {
     "kicker": "Reise · {range}",
+    "kickerDesktop": "Reise: {dates}",
+    "siteNotSetLine": "Tauchplatz nicht festgelegt",
     "placeToSpecify": "Ort noch offen",
     "dives": {
       "one": "{n} Tauchgang",
