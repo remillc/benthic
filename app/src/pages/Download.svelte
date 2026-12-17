@@ -1118,7 +1118,7 @@
       {:else if phase === 'finished'}
         <button type="button" class="bc-download--primary" onclick={seeInLogbook}>{t('download.seeInLogbook')}</button>
         {#if !(desktopApp && computerOffer.computer)}
-          <button type="button" class="bc-text-button" class:bc-download--merge-link={mergedCount} onclick={close}>{t('download.end')}</button>
+          <button type="button" class="bc-text-button" class:bc-download--merge-link={mergedCount} class:bc-download--merge-end={mergedCount} onclick={close}>{t('download.end')}</button>
         {/if}
       {/if}
     </div>
@@ -2129,6 +2129,30 @@
       padding: 0;
       color: var(--bc-secondary);
       font-size: 17px;
+    }
+
+    /* The title centred in the bar, 60 px kept free on each side for « Annuler » (as drawn). */
+    /* Framework7 places an iOS title by an inline offset it computes; this bar centres it on the whole width instead. */
+    :global(.ios .navbar.bc-download--plain-nav .navbar-inner) {
+      position: absolute;
+    }
+
+    :global(.ios .navbar.bc-download--plain-nav .title) {
+      position: absolute;
+      left: 84px !important;
+      right: 84px !important;
+      transform: none !important;
+      margin: 0;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    /* « Terminer » of the merge's end, as drawn on iOS: 14 px, semibold, the link blue. */
+    :global(.ios) .bc-text-button.bc-download--merge-end {
+      font-size: 14px;
+      font-weight: 600;
     }
 
     /* The desktop's « N plongées fusionnées »: 420 px wide, 24 px from the bottom of the window, above the dialog. */
