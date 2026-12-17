@@ -38,7 +38,7 @@
   import { fillEmptyTrip } from '../lib/trip-joins.svelte.js';
   import { signalAccountData } from '../lib/account-sync-signal.js';
   import { offerUndo } from '../lib/undo.js';
-  import { tripFigures, tripSitePoints, tripSiteNames, zoneShiftOffer, fileIdOfKey, isEmptyTrip, emptyTripKey } from '../lib/trips.js';
+  import { tripFigures, tripSitePoints, tripSiteNames, zoneShiftOffer, zoneUnchecked, fileIdOfKey, isEmptyTrip, emptyTripKey } from '../lib/trips.js';
   import { tripsState, loadTrips, tripWithFile, filesByTrip, tripStore, saveTrip, tripPhotos, tripPhotosEnabled, addTripPhotos, openTripDocument } from '../lib/trips.svelte.js';
   import { tripPlace, tripDates, regionLine, dayRange, diveLine, zoneLabel, shiftText } from '../lib/trip-text.js';
   import { mediaState, openOriginal } from '../lib/dive-media.svelte.js';
@@ -173,18 +173,23 @@
 
   // ---- The time zone ----
   const homeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const shift = $derived(trip && file?.timeZone ? zoneShiftOffer({ dives: trip.dives, timeZone: file.timeZone, timeZoneChecked: !!file.timeZoneChecked, homeZone }) : null);
+  // The offer is made once per dive: for the dives it was not made for yet (the ones downloaded since), and only them.
+  const unchecked = $derived(trip && file ? zoneUnchecked(trip.dives, file) : []);
+  const shift = $derived(trip && file?.timeZone ? zoneShiftOffer({ dives: unchecked, timeZone: file.timeZone, homeZone }) : null);
   let shifting = $state(false);
-  async function markZoneChecked() {
+  /** The offer was taken or dismissed for these dives (default: the ones it is made for now). @param {readonly { benthicId?: string }[]} [dives] */
+  async function markZoneChecked(dives = unchecked) {
     if (!trip || !file) return;
-    await saveTrip({ id: file.id, trip, fields: { ...file, timeZoneChecked: true } }).catch(() => null);
+    const ids = [...(file.zoneCheckedDives ?? []), ...dives.map((d) => d.benthicId ?? '').filter(Boolean)];
+    await saveTrip({ id: file.id, trip, fields: { ...file, timeZoneChecked: false, zoneCheckedDives: ids } }).catch(() => null);
   }
   async function applyShift() {
     if (!trip || !shift || shifting) return;
     shifting = true;
+    const dives = unchecked;
     try {
-      const steps = await shiftDives(trip.dives.map((d) => d.id), shift.seconds);
-      await markZoneChecked();
+      const steps = await shiftDives(dives.map((d) => d.id), shift.seconds);
+      await markZoneChecked(dives);
       offerUndo(t('trips.shift.done'), undefined, 6000, steps);
     } catch (e) {
       const code = String(/** @type {any} */ (e)?.message ?? '');
@@ -688,7 +693,7 @@
         <div class="bc-trip--shift" role="status">
           <p>{t('trips.shift.offer', { shift: shiftText(shift.seconds) })}</p>
           <div class="bc-trip--shift-actions">
-            <button type="button" class="bc-trip--shift-dismiss" onclick={markZoneChecked}>{t('trips.shift.dismiss')}</button>
+            <button type="button" class="bc-trip--shift-dismiss" onclick={() => markZoneChecked()}>{t('trips.shift.dismiss')}</button>
             <button type="button" class="bc-trip--shift-apply" disabled={shifting} onclick={applyShift}>{t('trips.shift.action')}</button>
           </div>
         </div>

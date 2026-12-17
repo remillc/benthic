@@ -37,7 +37,21 @@ export const PLUS_FIRST = new Map([
 
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
-  next: [],
+  next: [
+    {
+      title: { fr: 'Voyages', en: 'Trips', de: 'Reisen', es: 'Viajes' },
+      lines: [
+        {
+          label: 'improved',
+          only: 'plus',
+          fr: 'Fuseau horaire d’un voyage : le décalage des heures est proposé aussi pour les plongées téléchargées après votre réponse.',
+          en: 'Trip time zone: the time shift is also offered for the dives downloaded after you answered.',
+          de: 'Zeitzone einer Reise: Die Zeitverschiebung wird auch für Tauchgänge angeboten, die nach Ihrer Antwort heruntergeladen wurden.',
+          es: 'Zona horaria de un viaje: el ajuste de hora también se ofrece para las inmersiones descargadas después de tu respuesta.',
+        },
+      ],
+    },
+  ],
   '0.13.0': [
     {
       title: { fr: 'Voyages', en: 'Trips', de: 'Reisen', es: 'Viajes' },

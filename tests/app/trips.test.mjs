@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   assignFiles, cleanFields, combineTrips, currentTripSafety, planReconcile, tripDays, tripFigures, tripPath, tripSitePoints, tripsByYear, tripsOf,
-  utcLabel, writeTrip, zoneOffsetMinutes, zoneShiftOffer, countryCodeOf, countryOptions, isBare, isEmptyTrip, planJoins, emptyTripOf, fileIdOfKey, emptyTripKey,
+  utcLabel, writeTrip, zoneOffsetMinutes, zoneShiftOffer, zoneUnchecked,countryCodeOf, countryOptions, isBare, isEmptyTrip, planJoins, emptyTripOf, fileIdOfKey, emptyTripKey,
 } from '../../app/src/lib/trips.js';
 
 const NOW = '2026-12-06T10:00:00.000Z';
@@ -177,6 +177,30 @@ test('time zones: offsets, labels, and the shift offer', () => {
   assert.equal(zoneShiftOffer({ dives, timeZone: 'Europe/Paris', homeZone: 'Europe/Paris' }), null);
   // Times already in the day, moving them would put them at night: nothing offered.
   assert.equal(zoneShiftOffer({ dives: [{ date: '2026-03-12T09:00:00' }, { date: '2026-03-12T13:00:00' }], timeZone: 'Asia/Tokyo', homeZone: 'America/Toronto' }), null);
+});
+
+test('time zones: the offer is made once per dive, for the dives that came after it was answered', () => {
+  const a = { benthicId: 'a', date: '2026-03-12T15:00:00' };
+  const b = { benthicId: 'b', date: '2026-03-12T19:00:00' };
+  const later = { benthicId: 'c', date: '2026-03-14T16:00:00' };
+  const zone = { timeZone: 'America/Cancun', homeZone: 'Europe/Paris' };
+  // Not answered yet: every dive.
+  assert.deepEqual(zoneUnchecked([a, b], {}), [a, b]);
+  // Answered for a and b (taken or dismissed): only the dive downloaded since, and the offer is made for it.
+  const answered = { zoneCheckedDives: ['a', 'b'] };
+  assert.deepEqual(zoneUnchecked([a, b, later], answered), [later]);
+  assert.deepEqual(zoneShiftOffer({ dives: zoneUnchecked([a, b, later], answered), ...zone }), { seconds: -6 * 3600 });
+  // Nothing new: nothing offered.
+  assert.equal(zoneShiftOffer({ dives: zoneUnchecked([a, b], answered), ...zone }), null);
+  // The dive came in after the computer's clock was set on the spot: its time is already right, nothing offered.
+  const onTime = { benthicId: 'd', date: '2026-03-15T09:30:00' };
+  assert.equal(zoneShiftOffer({ dives: zoneUnchecked([a, b, onTime], answered), ...zone }), null);
+  // An older file answered once for the whole trip: no dive is offered (lib/trip-joins.svelte.js lists them when dives come in).
+  assert.deepEqual(zoneUnchecked([a, b, later], { timeZoneChecked: true }), []);
+  assert.deepEqual(zoneUnchecked([a, b, later], { timeZoneChecked: false, zoneCheckedDives: ['a', 'b'] }), [later]);
+  // The file keeps the list, without empty or repeated ids.
+  assert.deepEqual(cleanFields({ zoneCheckedDives: ['a', 'a', '', 3, 'b'] }).zoneCheckedDives, ['a', 'b']);
+  assert.equal('zoneCheckedDives' in cleanFields({ zoneCheckedDives: [] }), false);
 });
 
 test('the countries are named in the interface’s language', () => {

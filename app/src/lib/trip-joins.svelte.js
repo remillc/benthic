@@ -1,11 +1,11 @@
 // @ts-check
 // Trips made before their dives (task 2026-12-16-610): a trip with dates takes the dives in no trip whose start falls between
 // its arrival and departure (lib/trips.js, `planJoins`), when it is made, when its dates change, and when a dive comes into the
-// logbook later (downloaded, imported, entered, or synced from another device). A dive already in a trip is never moved, and a
-// dive the diver took out of a trip stays out: only the dives never seen before join by themselves. A trip with no dive yet
+// logbook later (downloaded, imported or entered on this device; a dive synced from another device was placed there). A dive
+// already in a trip is never moved, and a dive the diver took out of a trip stays out: only the dives a download, an import or
+// a hand entry has just added join by themselves. A trip with no dive yet
 // lives in its file only (Subsurface keeps no empty trip): its first dives make the logbook's trip, with the file's place.
-import { untrack } from 'svelte';
-import { logbook, tripChange } from './logbook.svelte.js';
+import { logbook, onDivesArrived, tripChange } from './logbook.svelte.js';
 import { signalAccountData } from './account-sync-signal.js';
 import { filesByTrip, loadTrips, logTrips, tripFilesWritable, tripStore, tripsState } from './trips.svelte.js';
 import { planJoins } from './trips.js';
@@ -59,40 +59,39 @@ export async function joinDatedDives(files, dives = /** @type {LogDive[]} */ (lo
 
 // ---- Dives that come into the logbook ----
 
-/** The Benthic ids of the dives seen so far; null until the logbook is read in full once. @type {Set<string>|null} */
-let known = null;
-let timer = /** @type {ReturnType<typeof setTimeout>|null} */ (null);
-/** @type {Set<string>} */
-let fresh = new Set();
-
-async function joinFresh() {
-  timer = null;
-  const ids = fresh;
-  fresh = new Set();
+// A download, an import or a hand entry hands over the dives it added, and only those (lib/logbook.svelte.js, readArrivals):
+// the dives already in the logbook are never looked at again.
+onDivesArrived(async (dives) => {
+  if (!tripFilesWritable()) return;
+  if (!dives.some((d) => !d.trip)) return;
   if (!tripsState.ready) await loadTrips();
   const files = tripsState.files.filter((f) => f.arrivesOn);
   if (!files.length) return;
-  await joinDatedDives(files, /** @type {LogDive[]} */ (logbook.dives).filter((d) => d.benthicId && ids.has(d.benthicId)));
-}
+  const joined = await joinDatedDives(files, /** @type {LogDive[]} */ (/** @type {unknown} */ (dives)));
+  await keepZoneChecks(joined, new Set(dives.map((d) => d.benthicId)));
+});
 
-if (typeof window !== 'undefined') {
-  $effect.root(() => {
-    $effect(() => {
-      logbook.dives;
-      untrack(() => {
-        if (!tripFilesWritable()) return;
-        const ids = /** @type {LogDive[]} */ (logbook.dives).map((d) => d.benthicId).filter((b) => typeof b === 'string' && b !== '');
-        if (!known) {
-          known = new Set(ids);
-          return;
-        }
-        for (const d of /** @type {LogDive[]} */ (logbook.dives)) if (d.benthicId && !known.has(d.benthicId) && !d.trip) fresh.add(d.benthicId);
-        for (const id of ids) known.add(/** @type {string} */ (id));
-        if (!fresh.size) return;
-        if (timer) clearTimeout(timer);
-        timer = setTimeout(joinFresh, 1500);
-      });
-    });
-  });
+/**
+ * An older trip file whose time-zone offer was answered once for the whole trip (`timeZoneChecked`) lists the dives it held then,
+ * so that the offer is made for the dives that just came in, and for them only (lib/trips.js, `zoneUnchecked`).
+ * @param {{ fileId: string, tripKey: number }[]} joined @param {Set<string|undefined>} arrived
+ */
+async function keepZoneChecks(joined, arrived) {
+  let changed = false;
+  for (const { fileId, tripKey } of joined) {
+    const file = tripsState.files.find((f) => f.id === fileId);
+    if (!file?.timeZoneChecked || file.zoneCheckedDives?.length) continue;
+    const trip = logTrips().find((t) => t.key === tripKey);
+    if (!trip) continue;
+    const held = trip.dives.map((d) => d.benthicId).filter((b) => b && !arrived.has(b));
+    try {
+      await tripStore().save({ id: file.id, trip, fields: { ...file, timeZoneChecked: false, zoneCheckedDives: held } });
+      changed = true;
+    } catch (e) {
+      console.error('Keeping the time-zone checks of a trip', e);
+    }
+  }
+  if (!changed) return;
+  await loadTrips();
+  signalAccountData('edit');
 }
-
