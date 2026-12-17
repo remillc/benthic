@@ -909,6 +909,8 @@
     --bc-noted-merge-tile: #FBE3B2;
     --bc-on-noted-merge-tile: #8A4B0F;
     --bc-noted-merge-link: #1F5C99;
+    --bc-noted-merge-done-disc: #C8E6C9;
+    --bc-on-noted-merge-done-disc: #1B5E20;
     --bc-noted-merge-check: #FBE3B2;
     --bc-on-noted-merge-check: #6B3A08;
     --bc-noted-merge-field: #75787C;
@@ -1404,6 +1406,8 @@
     --bc-noted-merge-tile: #4A3415;
     --bc-on-noted-merge-tile: #E8B46E;
     --bc-noted-merge-link: #8AB4F8;
+    --bc-noted-merge-done-disc: #1E3A23;
+    --bc-on-noted-merge-done-disc: #A5D6A7;
     --bc-noted-merge-check: #4A3415;
     --bc-on-noted-merge-check: #F5D7A8;
     --bc-noted-merge-field: #8E9196;

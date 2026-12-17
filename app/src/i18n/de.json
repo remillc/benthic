@@ -8210,6 +8210,8 @@
     "manualText": "Wählen Sie für jeden heruntergeladenen Tauchgang die Notiz. Ohne Notiz wird der Tauchgang unverändert hinzugefügt; eine Notiz ohne Tauchgang bleibt im Logbuch.",
     "diveTitle": "Nr. {n} · {site}",
     "diveNumber": "Nr. {n}",
+    "date": "{y}-{m}-{d}",
+    "time": "{h}:{mm} Uhr",
     "noted": "Von Hand notiert",
     "downloaded": "Heruntergeladen",
     "imported": "Importiert",
@@ -8238,6 +8240,7 @@
     },
     "doneText": "Von {product} heruntergeladen und mit den von Hand notierten Tauchgängen zusammengeführt.",
     "doneTextNoName": "Empfangen und mit den von Hand notierten Tauchgängen zusammengeführt.",
+    "doneTextImported": "Importiert und mit den von Hand notierten Tauchgängen zusammengeführt.",
     "merged": {
       "one": "{n} Tauchgang zusammengeführt",
       "other": "{n} Tauchgänge zusammengeführt"

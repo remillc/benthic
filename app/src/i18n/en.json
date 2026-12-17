@@ -8083,6 +8083,8 @@
     "manualText": "Choose the note for each downloaded dive. Without a note, the dive is added as is; a note without a dive stays in the logbook.",
     "diveTitle": "No. {n} · {site}",
     "diveNumber": "No. {n}",
+    "date": "{y}-{m}-{d}",
+    "time": "{h12}:{mm} {ampm}",
     "noted": "Noted by hand",
     "downloaded": "Downloaded",
     "imported": "Imported",
@@ -8111,6 +8113,7 @@
     },
     "doneText": "Downloaded from the {product} and merged with the dives noted by hand.",
     "doneTextNoName": "Received and merged with the dives noted by hand.",
+    "doneTextImported": "Imported and merged with the dives noted by hand.",
     "merged": {
       "one": "{n} dive merged",
       "other": "{n} dives merged"

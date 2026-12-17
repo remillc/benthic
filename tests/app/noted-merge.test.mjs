@@ -2,7 +2,7 @@
 // and in order, the picker's lists, the pairs chosen and the « À vérifier » check.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkOf, chosenPairs, leftAlone, mergeCandidates, pickerChoices, planPairs } from '../../app/src/lib/noted-merge.js';
+import { checkOf, chosenPairs, leftAlone, mergeCandidates, pickerChoices, planPairs, whenParts } from '../../app/src/lib/noted-merge.js';
 
 /** A dive of the list: `noted` when no computer recorded it. */
 const dive = (id, date, { noted = false, minutes = 50, depthM = 20 } = {}) => ({ id, number: id, date, durationSeconds: minutes * 60, maxDepthMm: depthM * 1000, ...(noted ? { noted: true } : {}) });
@@ -82,4 +82,34 @@ test('« À vérifier » above 30 %: the duration first, then the depth; nothing
   assert.deepEqual(checkOf(dive(4, '', { minutes: 72, depthM: 13.9 }), measured), { kind: 'depth', noted: 13900, measured: 20000 });
   assert.equal(checkOf({ ...dive(5, ''), durationSeconds: 0, maxDepthMm: 0 }, measured), null);
   assert.equal(checkOf(dive(6, '', { minutes: 60, depthM: 18 }), measured), null);
+});
+
+test('« Autres plongées notées à la main »: the three closest in time, before or after, and the one chosen even when farther', () => {
+  const d = dive(301, '2026-11-15T09:00:00');
+  const far = [
+    dive(60, '2026-11-01T09:00:00', { noted: true }),
+    dive(61, '2026-11-13T09:00:00', { noted: true }),
+    dive(62, '2026-11-14T20:00:00', { noted: true }),
+    dive(63, '2026-11-16T08:00:00', { noted: true }),
+    dive(64, '2026-11-28T09:00:00', { noted: true }),
+    dive(65, '2026-11-15T12:00:00', { noted: true }),
+  ];
+  const choices = pickerChoices(d, far);
+  assert.deepEqual(choices.sameDay.map((n) => n.id), [65]);
+  assert.deepEqual(choices.others.map((n) => n.id), [61, 62, 63]);
+  assert.deepEqual(pickerChoices(d, far, 64).others.map((n) => n.id), [61, 62, 63, 64]);
+  // A noted dive with no date (none can be made today) comes last and breaks nothing.
+  assert.deepEqual(pickerChoices(d, [...far, dive(66, '', { noted: true })]).others.map((n) => n.id), [61, 62, 63]);
+});
+
+test('the date and time as the mock-ups draw them: the parts of « 2026-11-08 » and « 8 h 05 »', () => {
+  assert.deepEqual(whenParts('2026-11-08T08:05:00'), { y: '2026', m: '11', d: '08', h: '8', hh: '08', mm: '05', h12: '8', ampm: 'AM' });
+  assert.deepEqual(whenParts('2026-11-08T13:30:00'), { y: '2026', m: '11', d: '08', h: '13', hh: '13', mm: '30', h12: '1', ampm: 'PM' });
+  assert.equal(whenParts('2026-11-08T00:10:00').h12, '12');
+});
+
+test('a file shared from another app offers the merge as an import from the logbook does', async () => {
+  const { readFileSync } = await import('node:fs');
+  const link = readFileSync(new URL('../../app/src/lib/open-link.js', import.meta.url), 'utf8');
+  assert.match(link, /imported: async \([^)]*\) => \{\s*const view = await freshView\('logbook'\);\s*await afterImport\(/);
 });

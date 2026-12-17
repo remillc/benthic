@@ -7,8 +7,8 @@
   // pages/NotedMergePage.svelte). The pairing is lib/noted-merge.js; `merge` is the screen's state, changed here.
   import ProfileThumbnail from './ProfileThumbnail.svelte';
   import Icon from './Icon.svelte';
-  import { checkOf, leftAlone, pickerChoices } from '../lib/noted-merge.js';
-  import { formatDate, formatDepth, formatMinutes, formatTimeOfDay } from '../lib/format.js';
+  import { checkOf, leftAlone, pickerChoices, whenParts } from '../lib/noted-merge.js';
+  import { formatDepth, formatMinutes } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
 
   /** @typedef {import('benthic-core').Dive} Dive */
@@ -25,13 +25,18 @@
   let { offer, merge, product = '', imported = false, prefs } = $props();
 
   const choiceMap = $derived(new Map(Object.entries(merge.choice).map(([k, v]) => [Number(k), v])));
+  /** « 2026-11-08 » and « 8 h 05 », as the mock-ups draw them (whatever the formats of Settings). @param {string} iso */
+  const dayText = (iso) => t('notedMerge.date', whenParts(iso));
+  /** @param {string} iso */
+  const timeText = (iso) => t('notedMerge.time', whenParts(iso));
+
   const notedById = $derived(new Map(offer.noted.map((n) => [n.id, n])));
 
   /** « N° 41 · Mary’s Place », « N° 41 », or the site alone. @param {Dive} d */
   function title(d) {
     if (d.number && d.site) return t('notedMerge.diveTitle', { n: d.number, site: d.site });
     if (d.number) return t('notedMerge.diveNumber', { n: d.number });
-    return d.site || formatDate(d.date);
+    return d.site || dayText(d.date);
   }
 
   /** « Notée à la main · Avec Julie · 3 photos ». @param {Dive} d @param {ReturnType<typeof checkOf>} [check] */
@@ -46,7 +51,7 @@
   }
 
   /** « Perdix 2 · 8 h 05 ». @param {Dive} d */
-  const measuredTitle = (d) => [product, formatTimeOfDay(d.date)].filter(Boolean).join(' · ');
+  const measuredTitle = (d) => [product, timeText(d.date)].filter(Boolean).join(' · ');
 
   /** « À vérifier : 45 min notées, 72 min mesurées ». @param {NonNullable<ReturnType<typeof checkOf>>} c */
   function checkText(c) {
@@ -118,7 +123,7 @@
   </div>
 
   {#each offer.plan.days as day (day.day)}
-    <h2 class="bc-noted-merge--day">{formatDate(day.day)}</h2>
+    <h2 class="bc-noted-merge--day">{dayText(day.day)}</h2>
     {#each day.measured as d (d.id)}
       {@const partner = partnerOf(d)}
       {@const c = partner ? checkOf(partner, d) : null}
@@ -131,7 +136,7 @@
           {@render measuredRow(d)}
           {@render check(c)}
         {:else}
-          {@const choices = pickerChoices(d, offer.noted)}
+          {@const choices = pickerChoices(d, offer.noted, merge.choice[d.id] ?? 0)}
           {@const opened = merge.open === d.id}
           {@render measuredRow(d)}
           <button
@@ -165,7 +170,7 @@
                 {#each choices.others as n (n.id)}
                   <button type="button" role="option" class="bc-noted-merge--option" aria-selected={partner?.id === n.id} onclick={() => choose(d, n.id)}>
                     <span class="bc-noted-merge--option-title">{title(n)}</span>
-                    <span class="bc-noted-merge--option-line">{t('download.diveWhen', { date: formatDate(n.date), time: formatTimeOfDay(n.date) })}</span>
+                    <span class="bc-noted-merge--option-line">{t('download.diveWhen', { date: dayText(n.date), time: timeText(n.date) })}</span>
                   </button>
                 {/each}
               {/if}

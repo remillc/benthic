@@ -4,7 +4,7 @@
   // the logbook, or the one it will take, the date and time, the duration then the depth). While the download runs the
   // newest row carries the « Nouvelle » chip (task 2026-11-23-357; mock-ups *-telechargement-encours, task 515).
   import ProfileThumbnail from './ProfileThumbnail.svelte';
-  import { formatDate, formatDepth, formatDuration, formatTimeOfDay } from '../lib/format.js';
+  import { formatDate, formatDepth, formatDuration, formatMinutes, formatTimeOfDay } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
 
   /**
@@ -13,11 +13,12 @@
    * @typedef {{ key: string, date: string, durationSeconds: number, maxDepthMm: number, profile: number[], number?: number, title?: string }} DownloadedDive
    */
 
-  /** @type {{ dives: DownloadedDive[], prefs: any, chip?: boolean }} */
-  let { dives, prefs, chip = false } = $props();
+  /** `minutes`: the durations in minutes alone (« 61 min »), as the merge's end step draws them. */
+  /** @type {{ dives: DownloadedDive[], prefs: any, chip?: boolean, whenText?: (iso: string) => string, minutes?: boolean }} */
+  let { dives, prefs, chip = false, whenText, minutes = false } = $props();
 
-  /** « 2026-11-08, 10 h 42 », in the date and time formats of Settings. @param {string} iso */
-  const when = (iso) => t('download.diveWhen', { date: formatDate(iso), time: formatTimeOfDay(iso) });
+  /** « 2026-11-08, 10 h 42 », in the date and time formats of Settings (or the screen's own, `whenText`). @param {string} iso */
+  const when = (iso) => (whenText ? whenText(iso) : t('download.diveWhen', { date: formatDate(iso), time: formatTimeOfDay(iso) }));
 </script>
 
 <ul class="bc-download-dives">
@@ -32,7 +33,7 @@
         {#if d.number}<span class="bc-download-dives--supporting">{when(d.date)}</span>{/if}
       </span>
       <span class="bc-download-dives--values">
-        <span class="bc-download-dives--duration">{formatDuration(d.durationSeconds)}</span>
+        <span class="bc-download-dives--duration">{minutes ? formatMinutes(d.durationSeconds) : formatDuration(d.durationSeconds)}</span>
         {#if d.maxDepthMm}<span class="bc-download-dives--supporting">{formatDepth(d.maxDepthMm, prefs)}</span>{/if}
       </span>
     </li>

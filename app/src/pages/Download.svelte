@@ -57,7 +57,7 @@
   import { escapeHtml } from '../lib/html.js';
   import NotedMerge from '../components/NotedMerge.svelte';
   import { notedMergeOffer, takeImportOffer } from '../lib/noted-merge.svelte.js';
-  import { chosenPairs } from '../lib/noted-merge.js';
+  import { chosenPairs, whenParts } from '../lib/noted-merge.js';
   import { offerUndo } from '../lib/undo.js';
 
   /** @typedef {import('../lib/download.js').Computer} Computer */
@@ -522,6 +522,8 @@
   function afterSuccess(result) {
     // Merged with dives noted by hand: the last change is the merge, which the message offers to undo.
     if (mergedCount) return void offerMergedUndo();
+    // After a file import whose merge was taken back: the import's own message.
+    if (imported) return void offerUndo(importMessage);
     const done = { ...result, downloaded: doneCount };
     if (done.downloaded) setTimeout(() => askReviewAfterDownload({ dives: logbook.dives.length, error: !!logbook.error, conflict: !!logbook.conflict }), 1500);
     // New dives without a site: « Compléter la plongée » first, the message when it closes.
@@ -574,12 +576,8 @@
     try {
       await mergeNotedDives(mergePairs);
       mergedCount = mergePairs.length;
-      if (imported) {
-        leaving = true;
-        f7router.back();
-      } else phase = 'finished';
+      phase = 'finished';
       offerMergedUndo();
-      if (imported) return;
     } catch (e) {
       console.error('Merge the dives noted by hand', e);
       const key = errorCode(e) === 'WRITE_LOCKED' ? 'edit.writeLocked' : 'download.cannotAdd';
@@ -631,8 +629,9 @@
     putOffComputer();
     leaving = true;
     f7router.back();
-    setTimeout(() => askReviewAfterDownload({ dives: logbook.dives.length, error: !!logbook.error, conflict: !!logbook.conflict }), 1500);
+    if (!imported) setTimeout(() => askReviewAfterDownload({ dives: logbook.dives.length, error: !!logbook.error, conflict: !!logbook.conflict }), 1500);
     if (mergedCount) offerMergedUndo();
+    else if (imported) offerUndo(importMessage);
     else announceDownload({ ...result, downloaded: doneCount });
     showSection('logbook');
     if (ids.length) showDives(ids, logbook.prefs);
@@ -749,7 +748,7 @@
   }
 
   function close() {
-    if (imported) return keepSeparate();
+    if (imported && phase !== 'finished') return keepSeparate();
     if (phase === 'pairing' || phase === 'pairingFailed') {
       cancelPairing();
       return;
@@ -783,6 +782,10 @@
       }
       importMessage = held.message;
       mergeOffer = held.offer;
+      // The end step lists the imported dives as a download's, newest first as received (mock-ups *-telechargement-fin-fusion).
+      divesBefore = diveIdsNow();
+      received = [...held.offer.measured].reverse().map((d) => ({ date: d.date, maxDepthMm: d.maxDepthMm, durationSeconds: d.durationSeconds, profile: /** @type {any} */ (d).profile ?? [] }));
+      finished = /** @type {any} */ ({ downloaded: 0 });
       merge.manual = !held.offer.plan.automatic;
       merge.choice = Object.fromEntries(held.offer.plan.guess);
       phase = 'merge';
@@ -903,7 +906,8 @@
   /** The steps with a ⋮ menu. */
   const hasMenu = $derived(phase === 'choose' && !picking);
   /** Leaving at once is « Annuler » while a choice or a download is open, « Fermer » once it ended. */
-  const closeText = $derived(phase === 'finished' || phase === 'nothing' || phase === 'lost' || phase === 'unpaired' ? t('download.close') : t('download.cancel'));
+  // The merge's end step keeps « Annuler », as drawn (ios-telechargement-fin-fusion).
+  const closeText = $derived((phase === 'finished' && !mergedCount) || phase === 'nothing' || phase === 'lost' || phase === 'unpaired' ? t('download.close') : t('download.cancel'));
   const showActions = $derived(['downloading', 'merge', 'finished', 'nothing', 'lost', 'permission', 'denied', 'off', 'pairing', 'pairingFailed', 'unpaired', 'usbDenied'].includes(phase));
 
   /** The dives of the list, newest first; once they are in the logbook, with their number. */
@@ -920,6 +924,10 @@
       return { ...r, number, title: site && number ? t('notedMerge.diveTitle', { n: number, site }) : undefined };
     });
   });
+  /** After a merge the list reads oldest first, as the mock-ups *-telechargement-fin-fusion draw it. */
+  const endRows = $derived(mergedCount ? [...diveRows].reverse() : diveRows);
+  /** « 2026-11-08, 8 h 05 » on the merge's end step, as drawn (whatever the formats of Settings). @param {string} iso */
+  const mergedWhen = (iso) => t('download.diveWhen', { date: t('notedMerge.date', whenParts(iso)), time: t('notedMerge.time', whenParts(iso)) });
 
   /** « Shearwater · dernier téléchargement le … », or the vendor alone before any download from this device. @param {Computer} c */
   function lastLine(c) {
@@ -1058,7 +1066,7 @@
   {#snippet diveList(/** @type {boolean} */ chip, /** @type {boolean} */ heading = true, /** @type {string} */ title = t('download.received'))}
     {#if received.length}
       {#if heading}<h2 class="bc-download--subheader bc-download--list-heading">{title}</h2>{/if}
-      <div class="bc-download--dives"><DownloadDives dives={diveRows} prefs={logbook.prefs} {chip} /></div>
+      <div class="bc-download--dives"><DownloadDives dives={endRows} prefs={logbook.prefs} {chip} whenText={mergedCount ? mergedWhen : undefined} minutes={!!mergedCount} /></div>
     {/if}
   {/snippet}
 
@@ -1106,7 +1114,7 @@
       {:else if phase === 'finished'}
         <button type="button" class="bc-download--primary" onclick={seeInLogbook}>{t('download.seeInLogbook')}</button>
         {#if !(desktopApp && computerOffer.computer)}
-          <button type="button" class="bc-text-button" onclick={close}>{t('download.end')}</button>
+          <button type="button" class="bc-text-button" class:bc-download--merge-link={mergedCount} onclick={close}>{t('download.end')}</button>
         {/if}
       {/if}
     </div>
@@ -1381,10 +1389,10 @@
         <NotedMerge offer={mergeOffer} {merge} {product} {imported} prefs={logbook.prefs} />
       {:else if phase === 'finished'}
         <div class="bc-download--center">
-          <span class="bc-download--disc bc-download--disc-ok" aria-hidden="true"><Icon name="check" size={40} weight={2.4} /></span>
+          <span class="bc-download--disc bc-download--disc-ok" class:bc-download--disc-merged={mergedCount} aria-hidden="true"><Icon name="check" size={40} weight={2.4} /></span>
           {#if mergedCount}
-            <h1 class="bc-download--title">{t('notedMerge.doneTitle', { n: mergedCount })}</h1>
-            <p class="bc-download--text">{product ? t('notedMerge.doneText', { product }) : t('notedMerge.doneTextNoName')}</p>
+            <h1 class="bc-download--title bc-download--title-merged">{t('notedMerge.doneTitle', { n: mergedCount })}</h1>
+            <p class="bc-download--text">{imported ? t('notedMerge.doneTextImported') : product ? t('notedMerge.doneText', { product }) : t('notedMerge.doneTextNoName')}</p>
           {:else}
             <h1 class="bc-download--title">{t('download.doneTitle', { n: doneCount })}</h1>
             <p class="bc-download--text">{product ? t('download.doneText', { product }) : t('download.doneTextNoName')}</p>
@@ -1407,7 +1415,7 @@
             </div>
           </div>
         {/if}
-        {@render diveList(false, !!clockCard, t('download.receivedDone'))}
+        {@render diveList(false, !!clockCard || !!mergedCount, t('download.receivedDone'))}
       {/if}
     </div>
 
@@ -2101,6 +2109,13 @@
       }
     }
 
+    /* The merge's end keeps the merge step's title, on iOS too (ios-telechargement-fin-fusion). */
+    .bc-download--title.bc-download--title-merged {
+      font-size: 24px;
+      line-height: 32px;
+      font-weight: 400;
+    }
+
     .bc-download--text {
       margin: 0;
       max-width: 420px;
@@ -2309,6 +2324,12 @@
     .bc-download--disc-ok {
       background: var(--bc-status-ok);
       color: var(--bc-background);
+    }
+
+    /* The merge's end: a pale green disc and a dark check (mock-ups *-telechargement-fin-fusion). */
+    .bc-download--disc-ok.bc-download--disc-merged {
+      background: var(--bc-noted-merge-done-disc);
+      color: var(--bc-on-noted-merge-done-disc);
     }
 
     .bc-download--disc-neutral {

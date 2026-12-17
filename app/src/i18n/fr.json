@@ -8086,6 +8086,8 @@
     "manualText": "Choisissez la note de chaque plongée téléchargée. Sans note, la plongée s’ajoute telle quelle ; une note sans plongée reste dans le carnet.",
     "diveTitle": "N° {n} · {site}",
     "diveNumber": "N° {n}",
+    "date": "{y}-{m}-{d}",
+    "time": "{h} h {mm}",
     "noted": "Notée à la main",
     "downloaded": "Téléchargée",
     "imported": "Importée",
@@ -8114,6 +8116,7 @@
     },
     "doneText": "Téléchargées du {product} et fusionnées avec les plongées notées à la main.",
     "doneTextNoName": "Reçues et fusionnées avec les plongées notées à la main.",
+    "doneTextImported": "Importées et fusionnées avec les plongées notées à la main.",
     "merged": {
       "one": "{n} plongée fusionnée",
       "other": "{n} plongées fusionnées"

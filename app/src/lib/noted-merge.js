@@ -21,6 +21,9 @@
 /** The share of the measured value past which a noted duration or depth is called out. */
 export const CHECK_SHARE = 0.3;
 
+/** How many noted dives of other days the picker offers (the closest in time). */
+export const OTHERS = 3;
+
 /** « 2026-11-08 » of a local date and time « 2026-11-08T10:42:00 ». @param {string} date */
 export const dayOf = (date) => String(date ?? '').slice(0, 10);
 
@@ -73,15 +76,34 @@ export function planPairs(measured, noted) {
 
 /**
  * What the picker of one measured dive offers after « Aucune » (it lists them in this order): the noted dives of its day,
- * then, under « Autres plongées notées à la main », the other candidates (other days).
+ * then, under « Autres plongées notées à la main », the OTHERS candidates of other days closest in time (a dive with no
+ * date comes last).
  * @template {ListDive} T
  * @param {T} dive
  * @param {readonly T[]} noted every candidate, by date
+ * @param {number} [chosen] the noted dive chosen for it, offered even when farther
  * @returns {{ sameDay: T[], others: T[] }}
  */
-export function pickerChoices(dive, noted) {
+export function pickerChoices(dive, noted, chosen = 0) {
   const day = dayOf(dive.date);
-  return { sameDay: noted.filter((n) => dayOf(n.date) === day), others: noted.filter((n) => dayOf(n.date) !== day) };
+  const at = Date.parse(dive.date);
+  const away = (/** @type {ListDive} */ n) => Math.abs(Date.parse(n.date) - at) || (Number.isNaN(Date.parse(n.date)) ? Infinity : 0);
+  // The other days: the OTHERS closest in time, before or after (and the one chosen, if farther), by date.
+  const others = noted.filter((n) => dayOf(n.date) !== day);
+  const closest = new Set([...others].sort((a, b) => away(a) - away(b) || a.id - b.id).slice(0, OTHERS));
+  return { sameDay: noted.filter((n) => dayOf(n.date) === day), others: others.filter((n) => closest.has(n) || n.id === chosen) };
+}
+
+/**
+ * The parts of a local date and time « 2026-11-08T08:05:00 » for the merge screens' texts (notedMerge.date and
+ * notedMerge.time: « 2026-11-08 » and « 8 h 05 » in French, as the mock-ups draw them, whatever the date format of Settings).
+ * @param {string} iso
+ */
+export function whenParts(iso) {
+  const [y = '', m = '', d = ''] = String(iso).slice(0, 10).split('-');
+  const hour = Number(String(iso).slice(11, 13)) || 0;
+  const mm = String(iso).slice(14, 16) || '00';
+  return { y, m, d, h: String(hour), hh: String(hour).padStart(2, '0'), mm, h12: String(hour % 12 || 12), ampm: hour < 12 ? 'AM' : 'PM' };
 }
 
 /**

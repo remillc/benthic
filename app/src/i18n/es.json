@@ -8501,6 +8501,8 @@
     "manualText": "Elige la nota de cada inmersión descargada. Sin nota, la inmersión se añade tal cual; una nota sin inmersión se queda en el diario.",
     "diveTitle": "N.º {n} · {site}",
     "diveNumber": "N.º {n}",
+    "date": "{y}-{m}-{d}",
+    "time": "{h}:{mm}",
     "noted": "Anotada a mano",
     "downloaded": "Descargada",
     "imported": "Importada",
@@ -8532,6 +8534,7 @@
     },
     "doneText": "Descargadas de {product} y fusionadas con las inmersiones anotadas a mano.",
     "doneTextNoName": "Recibidas y fusionadas con las inmersiones anotadas a mano.",
+    "doneTextImported": "Importadas y fusionadas con las inmersiones anotadas a mano.",
     "merged": {
       "one": "{n} inmersión fusionada",
       "many": "{n} inmersiones fusionadas",

@@ -173,7 +173,12 @@ export async function notedMergeFlows(h) {
   await click('^Fusionner les 6 plongées$');
   await waitIn(tab, () => !!document.querySelector('.page-current:not(.bc-welcome-release) .bc-download--disc-ok'), null, 8000);
   now = await screen();
-  expect('noted merge: the end screen', { title: '6 plongées complétées', first: "N° 41 · Mary's Place" }, { title: now.title, first: now.rows.at(-1) ?? '' });
+  // The end step as drawn: « Plongées reçues », oldest first, « 2026-11-08, 8 h 05 » (android-telechargement-fin-fusion).
+  const endList = await tab.run(() => ({
+    heading: document.querySelector('.page-current:not(.bc-welcome-release) .bc-download--list-heading')?.textContent.trim() ?? '',
+    when: document.querySelector('.page-current:not(.bc-welcome-release) .bc-download-dives--supporting')?.textContent.replace(/\s+/g, ' ').trim() ?? '',
+  }));
+  expect('noted merge: the end screen', { title: '6 plongées complétées', first: "N° 41 · Mary's Place", heading: 'Plongées reçues', when: '2026-11-08, 8 h 05' }, { title: now.title, first: now.rows[0] ?? '', ...endList });
   expect(
     'noted merge: the measurements of the computer, the notes’ numbers and sites',
     { dives: "41|11-08T08:05|Mary's Place|dc 42|11-08T10:42|Spooky Channel|dc 43|11-08T14:10|Hole in the Wall|dc 44|11-08T16:35|Overheat Reef|dc 45|11-09T09:15|West End Wall|dc 46|11-09T13:40|Bear's Den|dc" },
@@ -231,7 +236,7 @@ export async function notedMergeFlows(h) {
   expect(
     'noted merge: « Aucune », the dashed card, « Autres plongées notées à la main »',
     { options: 'Aucune : ajouter telle quelle|Autres plongées notées à la main|N° 47 · Spotted Bay', alone: 'N° 48 · Cordelia Banks', fields: 'N° 47 · Spotted Bay|Aucune : ajouter telle quelle|N° 49 · Pigeon Cay' },
-    { options: options.slice(0, 3).map((o) => o.replace(/(Notée|\d{1,2} \S+ \d{4},).*/, '').trim()).join('|'), alone: now.alone.join('|'), fields: now.fields.join('|') },
+    { options: options.slice(0, 3).map((o) => o.replace(/(Notée|\d{4}-\d{2}-\d{2},).*/, '').trim()).join('|'), alone: now.alone.join('|'), fields: now.fields.join('|') },
   );
   await click('^Fusionner les 2 plongées$');
   await waitIn(tab, () => !!document.querySelector('.page-current:not(.bc-welcome-release) .bc-download--disc-ok'), null, 8000);
@@ -291,12 +296,21 @@ export async function notedMergeFlows(h) {
   }));
   expect('noted merge: a file import offers the same screen', { imported: 4, title: '4 plongées notées à la main', line: 'Importée' }, { imported, ...importScreen });
   await desk.run(() => ([...document.querySelectorAll('.page-current:not(.bc-welcome-release) button')].find((x) => /^Fusionner les 4 plongées$/.test(x.textContent.trim().replace(/\s+/g, ' ')))?.click(), 1));
-  await sleep(1500);
+  await waitIn(desk, () => !!document.querySelector('.page.bc-download .bc-download--disc-ok'), null, 8000);
   const afterImportMerge = await desk.run(async () => ({
-    toast: document.querySelector('.toast')?.textContent.replace(/\s+/g, ' ').trim() ?? '',
+    title: document.querySelector('.page.bc-download .bc-download--title')?.textContent.replace(/\s+/g, ' ').trim() ?? '',
+    text: document.querySelector('.page.bc-download .bc-download--text')?.textContent.replace(/\s+/g, ' ').trim() ?? '',
+    first: document.querySelector('.page.bc-download .bc-download-dives--number')?.textContent.replace(/\s+/g, ' ').trim() ?? '',
+    toast: [...document.querySelectorAll('.toast')].map((e) => e.textContent.replace(/\s+/g, ' ').trim()).join(' | '),
     noted: (await window.__nm.core.listLoadedDives()).filter((d) => d.date >= '2026-11-01' && d.noted).length,
   }));
-  expect('noted merge: the import\'s merge ends on the logbook with its message', { noted: 0, toast: true }, { noted: afterImportMerge.noted, toast: /4 plongées fusionnées/.test(afterImportMerge.toast) });
+  expect(
+    'noted merge: the import\'s merge ends on the end step, with its message',
+    { noted: 0, title: '4 plongées complétées', text: 'Importées et fusionnées avec les plongées notées à la main.', first: "N° 41 · Mary's Place", toast: true },
+    { ...afterImportMerge, toast: /4 plongées fusionnées/.test(afterImportMerge.toast) },
+  );
+  await desk.run(() => ([...document.querySelectorAll('.page.bc-download button')].find((x) => /^Terminer$/.test(x.textContent.trim()))?.click(), 1));
+  await sleep(800);
   // Leave the sample as it was found.
   await desk.run(async () => {
     const old = (await window.__nm.core.listLoadedDives()).filter((d) => d.date >= '2026-11-01').map((d) => d.id);
