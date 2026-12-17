@@ -11842,3 +11842,47 @@ Accessible names: « Fonction précédente » / « Fonction suivante » (Previou
 - [ ] Comparison page: Benthic+ in the middle; badges and button at the same height, centred.
 - [ ] Home: badges and « Découvrez Benthic Bureau » centred.
 - [ ] Screenshots beside the mock-ups, desktop and mobile, in the four languages.
+
+## [ ] 2026-12-17-617 Site, Compatibility page: every supported model (336 from 39 brands), their pictures, no infrared models
+
+Christian decided this on 17 December 2026 (TODO #388).
+
+**The count.** From libdivecomputer (`src/descriptor.c`, libdc commit 66c3952): 348 vendor/product pairs once duplicates are merged (names trimmed; mind the entries written with a space before a comma, such as Mares `DC_FAMILY_MARES_ICONHD ,`, and « iX3M GPS Pro » with a trailing space). Remove:
+- the 18 models whose only transport is infrared (`DC_TRANSPORT_IRDA`: the Uwatec Smart/Galileo/Aladin IrDA models and Subgear XP-10, XP-3G, XP Air): Benthic does not read infrared, on any device;
+- « FIT, File import », which is not a dive computer.
+
+That leaves 329, plus the 7 Garmin Descent models of `GARMIN_MODEL_LIST`: **336 models from 39 brands.** Compute the list at build time from the same source rather than hard-coding it, so the page follows libdc updates.
+
+**Pictures.** Christian checked the licences. `tools/dc-images/images-retenues.tsv` gets 158 new rows, one per model that had no picture (96 `high`, 62 `low`: a close model, same housing or successor, said in the note). Then:
+1. `node tools/dc-images/download.mjs`, then `build.mjs`; `low` rows are published with `approx: true`. Several sources are used-item listings (eBay, SidelineSwap), manual covers (ManualsLib, notice-facile) or small thumbnails: open `review.mjs` and crop where the computer is small in the picture. Report the rows whose download failed or whose picture does not show a dive computer.
+2. Remove the 5 Uwatec infrared entries from `catalog.json` (Aladin Sport, Galileo Sol, Aladin One, Aladin 2G, Aladin Tec 2G) and their files on the server.
+3. Publish to the server as `docs/dc-images.md` says.
+
+`tools/dc-images/logos.tsv` (new) lists a logo for 28 of the 29 brands concerned (none for McLean). Use the brand's logo in a tile only when a model's picture is missing or fails to load; otherwise the tile shows the model. Normalize them like the pictures (white square, `128/`), slug `logo-<vendor>`.
+
+**Page** (`site-compatibles`, `site-m-compatibles`):
+- Tab counter « Ordinateurs de plongée 336 »; intro « Benthic télécharge vos plongées depuis 336 modèles de 39 marques, en Bluetooth ou en USB. L'USB fonctionne seulement sous Android et dans l'app de bureau. »
+- The brand index lists the 39 brands. A brand with 5 models or more has its own section (17 brands); the others are in « Autres marques », with the vendor above each name.
+- Mobile: 6 tiles per section, then « Voir les N autres modèles » (« Voir l'autre modèle » for one).
+- The search filters across all 336.
+
+**Home carousel** (task 616, slide « Ordinateurs de plongée »): the paragraph now starts « Plus de 330 modèles de 39 marques » (en « Over 330 models from 39 brands », de « Über 330 Modelle von 39 Marken », es « Más de 330 modelos de 39 marcas »), and its illustration reads « 336 modèles · 39 marques » and « et 27 autres… ». This corrects the « 300 / 38 » of task 616.
+
+**Texts:**
+
+| fr | en | de | es |
+|---|---|---|---|
+| Benthic télécharge vos plongées depuis 336 modèles de 39 marques, en Bluetooth ou en USB. | Benthic downloads your dives from 336 models from 39 brands, by Bluetooth or USB. | Benthic lädt Ihre Tauchgänge von 336 Modellen von 39 Marken herunter, per Bluetooth oder USB. | Benthic descarga tus inmersiones de 336 modelos de 39 marcas, por Bluetooth o USB. |
+| Autres marques | Other brands | Weitere Marken | Otras marcas |
+| Voir les N autres modèles / Voir l'autre modèle | Show the N other models / Show the other model | Die N weiteren Modelle anzeigen / Das weitere Modell anzeigen | Ver los N otros modelos / Ver el otro modelo |
+
+Reuse the existing strings where they already exist.
+
+**Mock-ups** (`docs/mockups`): `site-compatibles`, `site-m-compatibles`, `site-accueil-carrousel`, `site-m-accueil-carrousel`. In the mock-ups the new tiles link the source pictures directly; the site uses the server's.
+
+**Check (tick each in your report):**
+- [ ] 336 models, 39 brands, no infrared model, no « FIT ».
+- [ ] Every tile has a picture (or the brand's logo if its picture failed); list the failures.
+- [ ] The 5 Uwatec infrared pictures are gone from the catalogue and the server.
+- [ ] The search finds a model of « Autres marques ».
+- [ ] Screenshots beside the mock-ups, desktop and mobile.
