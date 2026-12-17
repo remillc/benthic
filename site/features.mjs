@@ -70,7 +70,7 @@ export const FEATURE_TEXTS = {
           id: 'computers',
           eyebrow: 'Dive computers',
           title: 'All your computers, one app',
-          text: (/** @type {number} */ about, /** @type {number} */ brands) => `Over ${about} models from ${brands} brands download by Bluetooth or USB cable: Shearwater, Suunto, Garmin, Mares, Scubapro and many more. Change computers, keep your logbook.`,
+          text: (/** @type {number} */ models, /** @type {number} */ brands) => `${models} models from ${brands} brands download by Bluetooth or USB cable: Shearwater, Suunto, Garmin, Mares, Scubapro and many more. Change computers, keep your logbook.`,
           art: { line: (/** @type {number} */ brands) => `models · ${brands} brands · Bluetooth and USB`, more: (/** @type {number} */ n) => `and ${n} more…` },
         },
         {
@@ -232,7 +232,7 @@ export const FEATURE_TEXTS = {
           id: 'computers',
           eyebrow: 'Ordinateurs de plongée',
           title: 'Tous vos ordinateurs, une seule app',
-          text: (/** @type {number} */ about, /** @type {number} */ brands) => `Plus de ${about} modèles de ${brands} marques se téléchargent en Bluetooth ou par câble USB : Shearwater, Suunto, Garmin, Mares, Scubapro et bien d’autres. Changez d’ordinateur, gardez votre carnet.`,
+          text: (/** @type {number} */ models, /** @type {number} */ brands) => `${models} modèles de ${brands} marques se téléchargent en Bluetooth ou par câble USB : Shearwater, Suunto, Garmin, Mares, Scubapro et bien d’autres. Changez d’ordinateur, gardez votre carnet.`,
           art: { line: (/** @type {number} */ brands) => `modèles · ${brands} marques · Bluetooth et USB`, more: (/** @type {number} */ n) => `et ${n} autres…` },
         },
         {
@@ -394,7 +394,7 @@ export const FEATURE_TEXTS = {
           id: 'computers',
           eyebrow: 'Tauchcomputer',
           title: 'Alle Ihre Computer, eine App',
-          text: (/** @type {number} */ about, /** @type {number} */ brands) => `Über ${about} Modelle von ${brands} Marken werden per Bluetooth oder USB-Kabel heruntergeladen: Shearwater, Suunto, Garmin, Mares, Scubapro und viele mehr. Wechseln Sie den Computer, behalten Sie Ihr Logbuch.`,
+          text: (/** @type {number} */ models, /** @type {number} */ brands) => `${models} Modelle von ${brands} Marken werden per Bluetooth oder USB-Kabel heruntergeladen: Shearwater, Suunto, Garmin, Mares, Scubapro und viele mehr. Wechseln Sie den Computer, behalten Sie Ihr Logbuch.`,
           art: { line: (/** @type {number} */ brands) => `Modelle · ${brands} Marken · Bluetooth und USB`, more: (/** @type {number} */ n) => `und ${n} weitere…` },
         },
         {
@@ -556,7 +556,7 @@ export const FEATURE_TEXTS = {
           id: 'computers',
           eyebrow: 'Ordenadores de buceo',
           title: 'Todos tus ordenadores, una sola app',
-          text: (/** @type {number} */ about, /** @type {number} */ brands) => `Más de ${about} modelos de ${brands} marcas se descargan por Bluetooth o cable USB: Shearwater, Suunto, Garmin, Mares, Scubapro y muchos más. Cambia de ordenador, conserva tu diario.`,
+          text: (/** @type {number} */ models, /** @type {number} */ brands) => `${models} modelos de ${brands} marcas se descargan por Bluetooth o cable USB: Shearwater, Suunto, Garmin, Mares, Scubapro y muchos más. Cambia de ordenador, conserva tu diario.`,
           art: { line: (/** @type {number} */ brands) => `modelos · ${brands} marcas · Bluetooth y USB`, more: (/** @type {number} */ n) => `y ${n} más…` },
         },
         {
@@ -774,14 +774,14 @@ const ARROWS = {
  * (CAROUSEL_SCRIPT) moves them with the arrows, the dots and ← →, and follows a swipe.
  * @param {any} t the language's FEATURE_TEXTS, typeset
  * @param {'home'|'compare'|'desktop'} page
- * @param {{ models: number, modelsAbout: number, brands: number, formats: number }} counts
+ * @param {{ models: number, brands: number, formats: number }} counts
  */
 export function carousel(t, page, counts) {
   const slides = t.slides[page];
   const n = { ...counts, page };
   const total = slides.length;
   const slide = (/** @type {any} */ s, /** @type {number} */ i) => {
-    const text = typeof s.text === 'function' ? (s.id === 'computers' ? s.text(counts.modelsAbout, counts.brands) : s.text(counts.formats)) : s.text;
+    const text = typeof s.text === 'function' ? (s.id === 'computers' ? s.text(counts.models, counts.brands) : s.text(counts.formats)) : s.text;
     // A slide about a Benthic+ feature carries the pill, except on Benthic+'s own page (none does today).
     const pill = s.plus && page !== 'compare' ? ' <span class="bc-feature-carousel--plus">Benthic+</span>' : '';
     return `<div class="bc-feature-carousel--slide" role="group" aria-roledescription="${t.slide}" aria-label="${t.of(i + 1, total)}" data-status="${t.of(i + 1, total)}${t.colon}${s.title}">

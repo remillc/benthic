@@ -4,7 +4,7 @@
 
 `crops.json` holds the manual crops: `{"<vendor>|<product>": {"x","y","w","h"}}` in original pixels. A model without a crop is trimmed automatically.
 
-`logos.json` lists the brand logos (`logo-<vendor>`, `image128` only), from `tools/dc-images/logos.tsv`: the compatibility page shows a brand's logo for a model without a picture, or when its picture does not load.
+`logos.json` lists the brand logos (`logo-<vendor>`, `image128` only), from `tools/dc-images/logos.tsv`: the compatibility page and the app show a brand's logo for a model without a picture, or when its picture does not load; without a logo, the generic silhouette `tools/dc-images/silhouette.svg`, shipped with the site and the app (task 2026-12-17-619).
 
 `rejected.json` lists the pictures and logos set aside after review (`{"slug": "why"}`): `download.mjs` skips them and `build.mjs` leaves them out of the catalogue (task 2026-12-17-617).
 

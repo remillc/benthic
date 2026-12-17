@@ -88,6 +88,13 @@ export const RELEASE_NOTES = {
           de: 'Wenn die Anzahl der Tauchgänge abweicht, wählen Sie die Notiz jedes heruntergeladenen Tauchgangs.',
           es: 'Cuando el número de inmersiones no coincide, eliges la nota de cada inmersión descargada.',
         },
+        {
+          label: 'improved',
+          fr: 'Un ordinateur de plongée sans photo montre le logo de sa marque, sinon un dessin de montre de plongée.',
+          en: 'A dive computer without a photo shows its brand’s logo, else a drawing of a dive watch.',
+          de: 'Ein Tauchcomputer ohne Foto zeigt das Logo seiner Marke, sonst die Zeichnung einer Tauchuhr.',
+          es: 'Un ordenador de buceo sin foto muestra el logotipo de su marca o, si no, el dibujo de un reloj de buceo.',
+        },
       ],
     },
   ],

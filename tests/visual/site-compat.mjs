@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0
 // The compatibility page of the public site (task 2026-12-17-617), in Chrome: every model libdivecomputer supports (no
-// infrared-only model, no FIT), a picture or a logo on each tile, the search reaching « Autres marques »; then the
+// infrared-only model, no FIT), a picture, a logo or the generic silhouette on each tile (task 2026-12-17-619: the 7
+// models with neither picture nor logo, and the fallback when a picture or a logo does not load), the search reaching
+// « Autres marques »; then the
 // pictures beside the mock-ups, and the home page's « Dive computers » slide.
 //
 //   node site/build.mjs
@@ -131,11 +133,11 @@ const loadAll = `(async () => {
 })()`;
 
 for (const [lang, url] of Object.entries(PAGES))
-  await check(`${lang}: 336 models of 39 brands, each tile with a picture, a logo or the outline`, async (t) => {
+  await check(`${lang}: 336 models of 39 brands, each tile with a picture, a logo or the silhouette`, async (t) => {
     await t.go(url + NO_ANALYTICS);
     const r = await t.run(`(() => { const tiles = [...document.querySelectorAll('.bc-compat-tile')];
       return { n: tiles.length, brands: document.querySelectorAll('.bc-compat-brands a').length,
-        bare: tiles.filter((x) => !x.querySelector('img, .bc-compat-tile--generic')).length,
+        bare: tiles.filter((x) => !x.querySelector('img.bc-compat-tile--picture')).length,
         names: tiles.map((x) => x.getAttribute('data-search')) }; })()`);
     assert.equal(r.n, 336);
     assert.equal(r.brands, 39);
@@ -144,6 +146,53 @@ for (const [lang, url] of Object.entries(PAGES))
     assert.ok(!r.names.some((n) => /\bfit\b/.test(n)), 'a FIT entry');
     assert.deepEqual(await t.run(loadAll), []);
   });
+/** The 7 models with neither a picture nor a logo (task 2026-12-17-619). */
+const BARE = ['Aeris Elite T3', 'Cochran Commander I', 'Cochran Commander II', 'Cochran Commander TM', 'Cochran EMC-14', 'Cochran EMC-16', 'Cochran EMC-20H'];
+/** What each tile shows once loaded: its name, the address shown, whether it loaded. */
+const tilesShown = `(() => [...document.querySelectorAll('.bc-compat-tile--picture')].map((i) => ({ alt: i.alt, src: i.currentSrc || i.src, ok: i.complete && i.naturalWidth > 0 })))()`;
+await check('the models with neither picture nor logo show the silhouette, named by the model', async (t) => {
+  await t.go(PAGES.fr + NO_ANALYTICS);
+  await t.run(loadAll);
+  const tiles = await t.run(tilesShown);
+  const silhouettes = tiles.filter((x) => /\/assets\/dc-silhouette\.svg/.test(x.src));
+  assert.deepEqual(silhouettes.map((x) => x.alt).sort(), BARE);
+  assert.ok(silhouettes.every((x) => x.ok), 'the silhouette loads from the site');
+  // The Garmin models libdivecomputer lists apart from the catalogue's names have their own picture (task 619).
+  for (const g of ['Garmin Descent™ G2', 'Garmin Descent™ Mk1', 'Garmin Descent™ X50i'])
+    assert.match(tiles.find((x) => x.alt === g)?.src ?? '', /\/v1\/dc-images\/128\/garmin-descent-(g2|mk1|x50i)\.webp$/, g);
+});
+await check('a model with a logo but no picture shows its brand logo (Mares Airlab)', async (t) => {
+  await t.go(PAGES.fr + NO_ANALYTICS);
+  await t.run(loadAll);
+  const airlab = (await t.run(tilesShown)).find((x) => x.alt === 'Mares Airlab');
+  assert.match(airlab.src, /\/v1\/dc-images\/128\/logo-mares\.webp$/);
+  assert.ok(airlab.ok);
+});
+await check('a picture that does not load falls back to the logo, then to the silhouette', async (t) => {
+  await t.go(PAGES.fr + NO_ANALYTICS);
+  const r = await t.run(`(async () => {
+    const wait = (img, test) => new Promise((done) => { const t0 = Date.now(); const tick = () => (test(img) || Date.now() - t0 > 4000 ? done() : setTimeout(tick, 50)); tick(); });
+    const tiles = [...document.querySelectorAll('.bc-compat-tile--picture[data-logo]')];
+    // A picture that fails: its brand's logo.
+    const a = tiles[0];
+    a.loading = 'eager';
+    const logo = a.getAttribute('data-logo');
+    a.src = '${API}/v1/dc-images/128/missing-619.webp';
+    await wait(a, (i) => i.getAttribute('src') === logo && i.complete && i.naturalWidth > 0);
+    // A picture and a logo that both fail: the silhouette.
+    const b = tiles[1];
+    b.loading = 'eager';
+    b.setAttribute('data-logo', '${API}/v1/dc-images/128/logo-missing-619.webp');
+    b.src = '${API}/v1/dc-images/128/missing-619-b.webp';
+    await wait(b, (i) => /dc-silhouette/.test(i.getAttribute('src')) && i.complete && i.naturalWidth > 0);
+    return { a: a.getAttribute('src') === logo && a.naturalWidth > 0, aAlt: a.alt, b: b.getAttribute('src'), bLoaded: b.naturalWidth > 0, bAlt: b.alt, bName: b.closest('.bc-compat-tile').getAttribute('data-search') };
+  })()`);
+  assert.ok(r.a, 'the logo after the picture');
+  assert.ok(!/silhouette/i.test(r.aAlt));
+  assert.match(r.b, /\/assets\/dc-silhouette\.svg/);
+  assert.ok(r.bLoaded);
+  assert.equal(r.bAlt.toLowerCase(), r.bName, 'the name stays the model');
+});
 await check('the search finds a model of « Autres marques » and hides the rest', async (t) => {
   await t.go(PAGES.fr + NO_ANALYTICS);
   await t.run("(() => { const i = document.querySelector('.bc-compat-search--input'); i.value = 'halcyon'; i.dispatchEvent(new Event('input')); })()");
@@ -155,13 +204,20 @@ await check('the search finds a model of « Autres marques » and hides the rest
   assert.ok(r.visible);
   assert.ok(r.none);
 });
-await check('home: the « Dive computers » slide gives the computed figures', async (t) => {
-  await t.go(`/fr/${NO_ANALYTICS}`);
-  const text = await t.run("document.querySelectorAll('.bc-feature-carousel--slide')[2].textContent.replace(/\\s+/g, ' ')");
-  assert.match(text, /Plus de 330 modèles de 39 marques/);
-  assert.match(text, /336/);
-  assert.match(text, /et 27 autres/);
-});
+// Task 2026-12-17-620: the home slide gives the exact count the Compatibility page computes, in the four languages.
+const HOMES = { fr: ['/fr/', /^(\d+) modèles de (\d+) marques se téléchargent/], en: ['/', /^(\d+) models from (\d+) brands download/], de: ['/de/', /^(\d+) Modelle von (\d+) Marken werden/], es: ['/es/', /^(\d+) modelos de (\d+) marcas se descargan/] };
+for (const [lang, [home, sentence]] of Object.entries(HOMES))
+  await check(`${lang}: the home « Dive computers » slide and the Compatibility page give the same count`, async (t) => {
+    await t.go(PAGES[lang] + NO_ANALYTICS);
+    const page = await t.run(`(() => ({ tab: document.querySelector('.bc-compat-jump a span').textContent.trim(), tiles: document.querySelectorAll('.bc-compat-tile').length, brands: document.querySelectorAll('.bc-compat-brands a').length }))()`);
+    assert.equal(Number(page.tab), page.tiles);
+    await t.go(home + NO_ANALYTICS);
+    const slide = await t.run(`(() => { const s = document.querySelectorAll('.bc-feature-carousel--slide')[2]; return { para: s.querySelector('.bc-feature-carousel--para').textContent.replace(/\\s+/g, ' ').trim(), art: s.querySelector('.bc-feature-art').textContent.replace(/\\s+/g, ' ') }; })()`);
+    const m = slide.para.match(sentence);
+    assert.ok(m, slide.para);
+    assert.deepEqual([Number(m[1]), Number(m[2])], [page.tiles, page.brands]);
+    assert.ok(slide.art.includes(String(page.tiles)), slide.art);
+  });
 
 // --- The pictures ------------------------------------------------------------------------
 const p = (f) => path.join(out, f);

@@ -48,6 +48,14 @@
     "confidence": "high"
   },
   {
+    "vendor": "Garmin",
+    "slug": "logo-garmin",
+    "image128": "/v1/dc-images/128/logo-garmin.webp",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Garmin_logo_2006.svg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Garmin_logo_2006.svg",
+    "confidence": "high"
+  },
+  {
     "vendor": "Genesis",
     "slug": "logo-genesis",
     "image128": "/v1/dc-images/128/logo-genesis.webp",

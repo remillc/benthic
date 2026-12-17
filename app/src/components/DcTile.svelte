@@ -5,11 +5,14 @@
   // when it cannot be fetched, the generic icon shows in a tile that already has its size (no spinner, no message, no
   // layout shift); the photo replaces it with a short fade when it arrives from the network, directly when the device
   // already had it. A failed fetch is asked again when the device is back online, or at the next display after a pause.
-  // A model the catalog does not list has no tile: the `fallback` (by default the generic icon, 24 px) as before.
+  // Task 2026-12-17-619: a model without a picture shows its brand's logo, else the generic silhouette (bundled, no
+  // request); the same order when the picture or the logo does not load. A text that is no model of a known brand
+  // (« manually added dive », a name typed freely) has no tile: the `fallback` (by default the generic icon, 24 px).
   // `photo`: the diver's own photo of this piece (Benthic+ inventory, account data): it wins over the catalog.
   import { untrack } from 'svelte';
   import Icon from './Icon.svelte';
-  import { loadComputerImage, knownImageEntry, getCatalog, forgetFailures, sizeFor } from '../lib/dc-images.js';
+  import { loadTileImage, loadLogoImage, knownTile, knownImageEntry, getCatalog, forgetFailures, sizeFor } from '../lib/dc-images.js';
+  import silhouette from '../../../tools/dc-images/silhouette.svg';
   import { initialImageState, nextImageState } from '../lib/dc-image-state.js';
   import { connection } from '../lib/online.svelte.js';
   import { ios } from '../lib/layout.svelte.js';
@@ -34,13 +37,14 @@
   function send(event) {
     const before = state.phase;
     state = nextImageState(state, event);
-    if (before !== 'loading' && state.phase === 'loading') load();
+    if (before !== 'loading' && state.phase === 'loading') load(state.kind === 'logo');
   }
 
-  async function load() {
+  /** The picture, else the logo; only the logo after a picture that did not load. @param {boolean} logoOnly */
+  async function load(logoOnly) {
     const mine = ++token;
-    const result = await loadComputerImage(model, sizeFor(size), vendor);
-    if (mine === token) send({ type: 'result', src: result.src, cached: result.cached, now: Date.now() });
+    const result = logoOnly ? await loadLogoImage(model, vendor) : await loadTileImage(model, sizeFor(size), vendor);
+    if (mine === token) send({ type: 'result', src: result.src, cached: result.cached, kind: result.kind, now: Date.now() });
   }
 
   // A new model: start again. The catalog first (kept on the device, so it is quick), then the photo.
@@ -58,7 +62,7 @@
       getCatalog().then(() => {
         if (!current) return;
         catalogReady = true;
-        if (state.phase === 'idle' && knownImageEntry(model, vendor)) send({ type: 'show', now: Date.now() });
+        if (state.phase === 'idle' && knownTile(model, vendor)) send({ type: 'show', now: Date.now() });
       });
       return () => {
         current = false;
@@ -75,7 +79,11 @@
     });
   });
 
-  const hasPhoto = $derived(!!photo || (catalogReady && !!knownImageEntry(model, vendor)));
+  // A tile for the diver's photo, a model with a picture, or a model of a known brand (logo or silhouette). The brand
+  // is known at once; a picture found by the product alone waits for the catalog.
+  const hasPhoto = $derived(!!photo || !!knownTile(model, vendor) || (catalogReady && !!knownImageEntry(model, vendor)));
+  /** Neither the picture nor the logo is there: the silhouette, as a picture of the tile. */
+  const bare = $derived(!photo && state.phase === 'failed');
   const src = $derived(photo || (state.phase === 'ready' ? state.src : null));
   const fade = $derived(!photo && state.fade);
   let shown = $state(false);
@@ -90,7 +98,9 @@
   <span class="bc-dc-tile {extra}" style:width="{size}px" style:height="{size}px" style:border-radius="{corner}px" class:bc-dc-tile--shown={shown || !fade}>
     <span class="bc-dc-tile--placeholder" aria-hidden="true"><Icon name="wristComputer" size={size >= 96 ? 72 : 24} weight={1.8} /></span>
     {#if src}
-      <img class="bc-dc-tile--image" class:bc-dc-tile--own={!!photo} {src} alt="" width={size} height={size} onload={() => (shown = true)} onerror={() => (state = { ...state, phase: 'failed', src: null, failedAt: Date.now() })} />
+      <img class="bc-dc-tile--image" class:bc-dc-tile--own={!!photo} {src} alt="" width={size} height={size} onload={() => (shown = true)} onerror={() => (photo ? undefined : send({ type: 'broken', now: Date.now() }))} />
+    {:else if bare}
+      <img class="bc-dc-tile--image bc-dc-tile--silhouette" src={silhouette} alt="" width={size} height={size} />
     {/if}
   </span>
 {:else if fallback}
@@ -135,7 +145,8 @@
       object-fit: contain;
     }
 
-    .bc-dc-tile--shown .bc-dc-tile--image {
+    .bc-dc-tile--shown .bc-dc-tile--image,
+    .bc-dc-tile--silhouette {
       opacity: 1;
     }
 

@@ -2141,7 +2141,7 @@ function buyBody(lang) {
  * The dive computers the app downloads, as the home page's « Dive computers » slide gives them: the compatibility
  * page's list (task 2026-12-17-617), « over » its count rounded down to ten.
  */
-const DC_COUNTS = { models: DIVE_COMPUTERS.length, modelsAbout: Math.floor(DIVE_COMPUTERS.length / 10) * 10, brands: new Set(DIVE_COMPUTERS.map((m) => m.vendor)).size };
+const DC_COUNTS = { models: DIVE_COMPUTERS.length, brands: new Set(DIVE_COMPUTERS.map((m) => m.vendor)).size };
 
 /** The feature carousel of a page (task 2026-12-17-616, site/features.mjs). @param {string} lang @param {'home'|'compare'|'desktop'} key */
 const features = (lang, key) => carousel(typeset(FEATURE_TEXTS[/** @type {keyof typeof FEATURE_TEXTS} */ (lang)], lang === 'fr'), key, { ...DC_COUNTS, formats: IMPORT_FORMAT_COUNT });
@@ -2321,14 +2321,14 @@ const COMPAT_OWN_SECTION = 5;
 /** @param {string} s @returns {string} an id made from a name */
 const slugify = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-/** A dive computer without a picture nor a logo: a plain outline of a wrist computer. */
-const COMPAT_GENERIC = '<svg class="bc-compat-tile--generic" role="img" aria-label="%s" width="128" height="128" viewBox="0 0 24 24"><path d="M9 2h6v3H9z M9 19h6v3H9z M6 5h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M8.5 13.5l2-3 2 2 2.5-4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/** A dive computer without a picture nor a logo: the generic silhouette (tools/dc-images/silhouette.svg, task 2026-12-17-619), served by the site itself. */
+const COMPAT_SILHOUETTE = '/assets/dc-silhouette.svg';
 
 /**
  * The page of the compatible dive computers (task 506, docs/mockups/site-compatibles.dc.html): every model of
  * libdivecomputer that Benthic downloads (task 2026-12-17-617, DIVE_COMPUTERS), a section per brand of 5 models or more,
- * the others in « Autres marques ». A tile shows the model's picture, else its brand's logo (also when the picture does
- * not load).
+ * the others in « Autres marques ». A tile shows the model's picture, else its brand's logo, else the generic silhouette
+ * (task 2026-12-17-619); the same order when a picture or a logo does not load. Its name is always the model's.
  * @param {string} lang
  */
 function compatibleBody(lang) {
@@ -2347,9 +2347,7 @@ function compatibleBody(lang) {
     const name = esc(`${m.vendor} ${m.product}`);
     const logo = LOGOS.get(m.vendor);
     const src = m.picture ?? logo?.image128;
-    const picture = src
-      ? `<img class="bc-compat-tile--picture" src="${DC_IMAGES}${src}" alt="${name}" width="128" height="128" loading="lazy" decoding="async"${m.picture && logo ? ` data-logo="${DC_IMAGES}${logo.image128}"` : ''}>`
-      : COMPAT_GENERIC.replace('%s', name);
+    const picture = `<img class="bc-compat-tile--picture" src="${src ? DC_IMAGES + src : COMPAT_SILHOUETTE}" alt="${name}" width="128" height="128" loading="lazy" decoding="async"${m.picture && logo ? ` data-logo="${DC_IMAGES}${logo.image128}"` : ''}>`;
     return `<div class="bc-compat-tile${rest}" data-search="${search}">${picture}<span class="bc-compat-tile--name">${withVendor ? `<span class="bc-compat-tile--vendor">${esc(m.vendor)}</span>` : ''}${esc(m.product)}</span></div>`;
   };
   const section = (/** @type {string} */ id, /** @type {string} */ name, /** @type {Model[]} */ models, /** @type {number} */ capDesktop, /** @type {number} */ capPhone, /** @type {boolean} */ withVendor) => {
@@ -2385,10 +2383,14 @@ ${formatsSection(lang)}
   var list = document.querySelector('.bc-compat-list');
   var phone = window.matchMedia('(max-width: 720px)');
   var place = function () { input.placeholder = phone.matches ? input.getAttribute('data-short') : ${JSON.stringify(c.search)}; };
-  // A model's picture that does not load: its brand's logo.
+  // A model's picture that does not load: its brand's logo, then the generic silhouette (task 2026-12-17-619).
   list.addEventListener('error', function (e) {
     var img = e.target;
-    if (img.tagName === 'IMG' && img.getAttribute('data-logo')) { img.src = img.getAttribute('data-logo'); img.removeAttribute('data-logo'); }
+    if (img.tagName !== 'IMG' || !img.classList.contains('bc-compat-tile--picture')) return;
+    var logo = img.getAttribute('data-logo');
+    img.removeAttribute('data-logo');
+    if (logo) img.src = logo;
+    else if (img.getAttribute('src') !== ${JSON.stringify(COMPAT_SILHOUETTE)}) img.src = ${JSON.stringify(COMPAT_SILHOUETTE)};
   }, true);
   place();
   phone.addEventListener('change', place);
@@ -3023,6 +3025,7 @@ await write('404.html', chooser.replace('FOOTER', siteFooter('en')).replace('<ti
 await copyFile(join(root, 'app', 'src', 'fonts', 'SourceSans3VF-Upright.ttf.woff2'), join(out, 'assets', 'SourceSans3VF-Upright.ttf.woff2'));
 await copyFile(join(root, 'app', 'src', 'fonts', 'OFL.txt'), join(out, 'assets', 'OFL.txt'));
 await copyFile(join(root, 'app', 'public', 'logo-light.svg'), join(out, 'assets', 'logo-light.svg'));
+await copyFile(join(root, 'tools', 'dc-images', 'silhouette.svg'), join(out, 'assets', 'dc-silhouette.svg'));
 await copyFile(join(root, 'site', 'site.css'), join(out, 'assets', 'site.css'));
 await mkdir(join(out, 'assets', 'images'), { recursive: true });
 for (const lang of codes) for (const w of [700, 1400]) await copyFile(join(root, 'site', 'images', `tablet-${lang}-${w}.webp`), join(out, 'assets', 'images', `tablet-${lang}-${w}.webp`));

@@ -79,3 +79,36 @@ test('sameComputer: brand, model and serial number must match (task 306)', async
   assert.equal(sameComputer({ name: 'Shearwater Perdix 2', brand: 'Shearwater', model: 'Perdix 2' }, logbook), false);
   assert.equal(sameComputer({ name: 'Shearwater Petrel 3', brand: 'Shearwater', model: 'Petrel 3', serial: '4A21F7' }, logbook), false);
 });
+
+// Task 2026-12-17-619: a tile shows the model's picture, else its brand's logo, else the generic silhouette.
+test('tileChoice: picture, else the brand logo, else the silhouette; no tile for a text of no known brand', async () => {
+  const { tileChoice, brandOf } = await import('../../app/src/lib/dc-model.js');
+  const { supportedModels } = await import('../../site/dive-computers.mjs');
+  const { existsSync } = await import('node:fs');
+  const root = new URL('../..', import.meta.url);
+  const logos = JSON.parse(readFileSync(new URL('data/dive-computer-images/logos.json', root), 'utf8')).map((l) => ({ vendor: l.vendor, slug: l.slug }));
+  const libdc = existsSync(new URL('third_party/subsurface/libdivecomputer/src/descriptor.c', root));
+  const vendors = libdc ? [...new Set(supportedModels(new URL('.', root).pathname.replace(/^\/([A-Za-z]:)/, '$1')).map((m) => m.vendor))] : ['Aeris', 'Cochran', 'Mares', 'Shearwater'];
+  const brands = { vendors, logos };
+  // The 7 models with neither picture nor logo: the silhouette.
+  for (const m of ['Cochran Commander TM', 'Cochran Commander I', 'Cochran Commander II', 'Cochran EMC-14', 'Cochran EMC-16', 'Cochran EMC-20H', 'Aeris Elite T3'])
+    assert.deepEqual(tileChoice(catalog, brands, m), { picture: null, logo: null }, m);
+  // A model with a logo but no picture: the logo.
+  assert.deepEqual(tileChoice(catalog, brands, 'Mares Airlab'), { picture: null, logo: 'logo-mares' });
+  assert.deepEqual(tileChoice(catalog, brands, 'Airlab', 'Mares'), { picture: null, logo: 'logo-mares' });
+  // A model with a picture keeps its brand's logo for when the picture does not load.
+  const perdix = tileChoice(catalog, brands, 'Mares Puck Pro');
+  assert.ok(perdix?.picture?.hasImage);
+  assert.equal(perdix?.logo, 'logo-mares');
+  // Not a model of a known brand: no tile (the caller's own icon).
+  assert.equal(tileChoice(catalog, brands, 'manually added dive'), null);
+  assert.equal(tileChoice(catalog, brands, ''), null);
+  assert.equal(brandOf('Heinrichs Weikamp OSTC 4', ['Heinrichs Weikamp', 'Heinrichs']), 'Heinrichs Weikamp');
+});
+
+test('Garmin Descent G2, Mk1 and X50i have their picture; Garmin has a logo (task 619)', () => {
+  for (const [model, slug] of [['Garmin Descent™ G2', 'garmin-descent-g2'], ['Garmin Descent™ Mk1', 'garmin-descent-mk1'], ['Garmin Descent™ X50i', 'garmin-descent-x50i']])
+    assert.equal(imageEntry(catalog, model)?.slug, slug, model);
+  const logos = JSON.parse(readFileSync(new URL('../../data/dive-computer-images/logos.json', import.meta.url), 'utf8'));
+  assert.ok(logos.some((l) => l.vendor === 'Garmin' && l.slug === 'logo-garmin'));
+});

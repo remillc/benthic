@@ -43,3 +43,15 @@ test('online changes nothing for a photo that is loading or ready; a late result
   assert.equal(nextImageState(ready, { type: 'result', src: null, cached: false, now: 4 }), ready);
   assert.equal(nextImageState(ready, { type: 'reset' }).phase, 'idle');
 });
+
+// Task 2026-12-17-619: a picture that does not load asks for the logo; a logo that does not load leaves the silhouette.
+test('a broken picture falls back to the logo, then to the silhouette', () => {
+  let s = run([{ type: 'show', now: 0 }, { type: 'result', src: 'x://picture', cached: true, kind: 'picture', now: 1 }]);
+  assert.deepEqual([s.phase, s.kind], ['ready', 'picture']);
+  s = nextImageState(s, { type: 'broken', now: 2 });
+  assert.deepEqual([s.phase, s.kind, s.src], ['loading', 'logo', null], 'the logo is asked');
+  s = nextImageState(s, { type: 'result', src: 'x://logo', cached: true, kind: 'logo', now: 3 });
+  assert.deepEqual([s.phase, s.kind, s.src], ['ready', 'logo', 'x://logo']);
+  s = nextImageState(s, { type: 'broken', now: 4 });
+  assert.deepEqual([s.phase, s.src], ['failed', null], 'the silhouette');
+});

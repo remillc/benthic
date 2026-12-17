@@ -1,8 +1,8 @@
 // @ts-check
 // The pictures of dive computers (docs/architecture.md, section 12; tasks 2026-11-19-302 and 303). They are free
 // for everyone: fetched from the Benthic server on demand, without an account, then kept on the device for good
-// and shown offline from then on. Nothing is bundled in the app. A model without a picture, or a download that
-// fails, gives null and the caller shows the generic computer icon.
+// and shown offline from then on. Only the generic silhouette is bundled in the app. A model without a picture, or a
+// download that fails, gives null; a tile then shows its brand's logo, else the silhouette (task 2026-12-17-619).
 //
 // One interface, whatever the system: `computerImage(model)` resolves to an address an <img> can show, or null.
 //  - Android and iOS: the files live in the app's data directory (@capacitor/filesystem, Directory.Data) and are
@@ -15,9 +15,12 @@ import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { deviceStore } from './device-store.js';
 import { serverUrl } from './server-url.js';
 import { serverTransport } from './server-transport.js';
-import { imageEntry } from './dc-model.js';
+import { imageEntry, tileChoice } from './dc-model.js';
 
 /** @typedef {import('./dc-model.js').CatalogEntry} CatalogEntry */
+
+/** libdivecomputer's brands and their logos, set at build time (vite.config.js); none under node. */
+export const DC_BRANDS = typeof __DC_BRANDS__ === 'undefined' ? { vendors: [], logos: [] } : __DC_BRANDS__;
 
 const REFRESH_KEY = 'bc.dcImagesCatalogAt';
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -307,4 +310,40 @@ export async function computerImage(model, size = 128, vendor = '') {
 export function sizeFor(css) {
   const ratio = typeof devicePixelRatio === 'number' ? devicePixelRatio : 1;
   return css * ratio <= 128 ? 128 : 512;
+}
+
+/**
+ * What a model's tile shows, without waiting (task 2026-12-17-619): its picture entry and its brand's logo, both null
+ * for the generic silhouette; null for no tile (not a model of a known brand). Before the catalog is loaded, a model
+ * of a known brand already has its tile (the picture, if any, comes once the catalog is there).
+ * @param {string|string[]|null|undefined} model
+ * @param {string} [vendor]
+ */
+export function knownTile(model, vendor = '') {
+  return tileChoice(catalogNow ?? [], DC_BRANDS, model, vendor);
+}
+
+/**
+ * The logo of a model's brand (`logo-<vendor>`, 128 px only), or null: none, or not kept and unreachable.
+ * @param {string|string[]|null|undefined} model
+ * @param {string} [vendor]
+ * @returns {Promise<{ src: string|null, cached: boolean, kind: 'logo' }>}
+ */
+export async function loadLogoImage(model, vendor = '') {
+  const logo = tileChoice(await getCatalog(), DC_BRANDS, model, vendor)?.logo;
+  const r = logo ? await entryImage({ vendor: '', product: '', slug: logo, hasImage: true }, 128) : { src: null, cached: false };
+  return { ...r, kind: 'logo' };
+}
+
+/**
+ * The picture a tile shows (task 2026-12-17-619): the model's picture, else its brand's logo; src null leaves the
+ * generic silhouette (bundled with the app, no request).
+ * @param {string|string[]|null|undefined} model
+ * @param {128|512} [size]
+ * @param {string} [vendor]
+ * @returns {Promise<{ src: string|null, cached: boolean, kind: 'picture'|'logo' }>}
+ */
+export async function loadTileImage(model, size = 128, vendor = '') {
+  const picture = await loadComputerImage(model, size, vendor);
+  return picture.src ? { ...picture, kind: 'picture' } : loadLogoImage(model, vendor);
 }
