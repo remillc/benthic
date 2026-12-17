@@ -1463,14 +1463,43 @@ main.bc-site-wide:has(.bc-thanks) {
 
 
 
+
+/* Plan cards: the rows line up across the three cards (badges and buy button at the same height), store badges centred */
+.bc-compare-plans {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: auto auto auto 1fr auto auto;
+  column-gap: 24px;
+  row-gap: 0;
+}
+.bc-compare-plan {
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  row-gap: 14px;
+}
+.bc-compare-plan--action {
+  display: contents;
+}
+.bc-compare-plan--action > :first-child {
+  grid-row: 5;
+  margin-top: 6px;
+}
+.bc-compare-plan--action > .bc-compare-plan--note {
+  grid-row: 6;
+  text-align: center;
+}
+.bc-compare-plan .bc-store-badges {
+  justify-content: center;
+}
 </style>
 </helmet>
 <div class="bc-site-root" style="width: 1440px; min-height: 3395px">
 <header class="bc-site-header">
 <a class="bc-site-header--home" href="site-accueil.dc.html"><img alt="" height="32" src="/_blob/01e20e1888f27cab53ef24ec57806a9c" width="32"/><span>Benthic</span></a>
 <nav class="bc-site-header--nav">
-<a class="bc-site-header--link" href="site-bureau.dc.html">Benthic Bureau</a>
 <a aria-current="page" class="bc-site-header--link" href="site-comparer.dc.html">Benthic+</a>
+<a class="bc-site-header--link" href="site-bureau.dc.html">Benthic Bureau</a>
 <a class="bc-site-header--link" href="site-quoi-de-neuf.dc.html">Quoi de neuf ?</a>
 <a class="bc-site-header--link" href="site-aide.dc.html">Aide</a>
 <details class="bc-site-language"><summary class="bc-site-language--button"><span class="bc-site-language--label">Langue : </span>Français<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><ul class="bc-site-language--list"><li><a class="bc-site-language--option" href="/" hreflang="en" lang="en">English</a></li><li><a class="bc-site-language--option" href="/fr/" hreflang="fr" lang="fr" aria-current="true">Français</a></li><li><a class="bc-site-language--option" href="/de/" hreflang="de" lang="de">Deutsch</a></li><li><a class="bc-site-language--option" href="/es/" hreflang="es" lang="es">Español</a></li></ul></details>
@@ -1491,15 +1520,6 @@ main.bc-site-wide:has(.bc-thanks) {
 <a class="bc-store-badges--link" href="https://play.google.com/store/apps/details?id=app.benthicdivelog"><img alt="Disponible sur Google Play" height="46" src="/_blob/9d2f4040c8fd20d80a393f1eedf5a15d"/></a>
 </div></div>
 </div>
-<div class="bc-compare-plan">
-<span class="bc-compare-plan--name"><svg aria-hidden="true" height="24" viewbox="0 0 24 24" width="24"><circle cx="12" cy="12" fill="#1F5C99" r="11"></circle><path d="M5 14.1q3.5-3 7 0t7 0" fill="none" stroke="#072A4D" stroke-linecap="round" stroke-opacity="0.35" stroke-width="2.2"></path><path d="M5 13q3.5-3 7 0t7 0" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-width="2.2"></path></svg>Benthic Bureau</span>
-<span class="bc-compare-plan--price"><strong>29,99 $ US</strong> <span>une fois</span></span>
-<span class="bc-compare-plan--text">L’app de bureau, sans abonnement. Windows, macOS et Linux ; enregistrez votre carnet où vous voulez.</span>
-<div class="bc-compare-plan--action bc-compare-plan--buy">
-<a class="bc-compare-plan--button" data-paddle-buy="" href="site-bureau-achat.dc.html"><svg aria-hidden="true" height="20" viewbox="0 0 24 24" width="20"><path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><circle cx="9.5" cy="19.5" fill="currentColor" r="1.4"></circle><circle cx="17" cy="19.5" fill="currentColor" r="1.4"></circle></svg>Acheter Benthic Bureau</a>
-<span class="bc-compare-plan--note">Paiement sécurisé par Paddle · Sans abonnement</span>
-</div>
-</div>
 <div class="bc-compare-plan bc-compare-plan--featured">
 <span class="bc-compare-plan--mark">Le plus complet</span>
 <span class="bc-compare-plan--name"><svg aria-hidden="true" height="24" viewbox="0 0 24 24" width="24"><circle cx="12" cy="12" fill="#1F5C99" r="11" stroke="#FFFFFF" stroke-width="1.5"></circle><path d="M5 14.1q3.5-3 7 0t7 0" fill="none" stroke="#072A4D" stroke-linecap="round" stroke-opacity="0.35" stroke-width="2.2"></path><path d="M5 13q3.5-3 7 0t7 0" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-width="2.2"></path></svg>Benthic+</span>
@@ -1510,16 +1530,17 @@ main.bc-site-wide:has(.bc-thanks) {
 <a class="bc-store-badges--link" href="https://play.google.com/store/apps/details?id=app.benthicdivelog"><img alt="Disponible sur Google Play" height="46" src="/_blob/9d2f4040c8fd20d80a393f1eedf5a15d"/></a>
 </div><span class="bc-compare-plan--note">Installez l’app, puis abonnez-vous depuis Compte.</span></div>
 </div>
-</section>
-<section class="bc-compare-adds">
-<h2>Ce que Benthic+ ajoute</h2>
-<div class="bc-compare-adds--tiles">
-<div class="bc-compare-tile"><span class="bc-compare-tile--icon"><svg aria-hidden="true" height="22" viewbox="0 0 24 24" width="22"><path d="M3 6h12v9H3z M7 18h4 M17 8h4v11h-4z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"></path></svg></span><span class="bc-compare-tile--title">Synchro partout</span><span class="bc-compare-tile--text">Le même carnet sur votre téléphone, votre tablette et votre ordinateur.</span></div>
-<div class="bc-compare-tile"><span class="bc-compare-tile--icon"><svg aria-hidden="true" height="22" viewbox="0 0 24 24" width="22"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11 M9 8h6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"></path></svg></span><span class="bc-compare-tile--title">Sauvegarde automatique</span><span class="bc-compare-tile--text">Une copie chiffrée, et le retour à une version d’avant.</span></div>
-<div class="bc-compare-tile"><span class="bc-compare-tile--icon"><svg aria-hidden="true" height="22" viewbox="0 0 24 24" width="22"><path d="M8 3h8 M9 3v3a5 5 0 0 0-3 4.6V19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8.4A5 5 0 0 0 15 6V3 M10 13h4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"></path></svg></span><span class="bc-compare-tile--title">Équipement et rappels</span><span class="bc-compare-tile--text">Prévenu 30 jours avant chaque entretien.</span></div>
-<div class="bc-compare-tile"><span class="bc-compare-tile--icon"><svg aria-hidden="true" height="22" viewbox="0 0 24 24" width="22"><path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z M12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"></path></svg></span><span class="bc-compare-tile--title">Carte mondiale</span><span class="bc-compare-tile--text">Les sites de plongée notés par tous les plongeurs.</span></div>
+<div class="bc-compare-plan">
+<span class="bc-compare-plan--name"><svg aria-hidden="true" height="24" viewbox="0 0 24 24" width="24"><circle cx="12" cy="12" fill="#1F5C99" r="11"></circle><path d="M5 14.1q3.5-3 7 0t7 0" fill="none" stroke="#072A4D" stroke-linecap="round" stroke-opacity="0.35" stroke-width="2.2"></path><path d="M5 13q3.5-3 7 0t7 0" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-width="2.2"></path></svg>Benthic Bureau</span>
+<span class="bc-compare-plan--price"><strong>29,99 $ US</strong> <span>une fois</span></span>
+<span class="bc-compare-plan--text">L’app de bureau, sans abonnement. Windows, macOS et Linux ; enregistrez votre carnet où vous voulez.</span>
+<div class="bc-compare-plan--action bc-compare-plan--buy">
+<a class="bc-compare-plan--button" data-paddle-buy="" href="site-bureau-achat.dc.html"><svg aria-hidden="true" height="20" viewbox="0 0 24 24" width="20"><path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><circle cx="9.5" cy="19.5" fill="currentColor" r="1.4"></circle><circle cx="17" cy="19.5" fill="currentColor" r="1.4"></circle></svg>Acheter Benthic Bureau</a>
+<span class="bc-compare-plan--note">Paiement sécurisé par Paddle · Sans abonnement</span>
+</div>
 </div>
 </section>
+<section aria-roledescription="carrousel" aria-label="Ce que Benthic+ ajoute" style="position: relative; padding: 72px 128px 88px; background: #FFFFFF; "><div style="display: flex; align-items: center; gap: 64px"><div style="flex: 1; min-width: 0"><p style="margin: 0 0 10px; font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #1F5C99">Synchro</p><h2 style="margin: 0; font-size: 36px; line-height: 44px; font-weight: 800; color: #1F2124">Le même carnet sur tous vos appareils</h2><p style="margin: 16px 0 0; font-size: 18px; line-height: 28px; color: #3A3B3E; max-width: 560px">Notez une plongée sur le bateau, retrouvez-la sur votre tablette et votre ordinateur. Benthic synchronise tout, photos comprises.</p></div><div style="flex: none"><div role="img" style="width: 520px; box-sizing: border-box; padding: 20px; border-radius: 24px; background: #F5F4F0; display: flex; flex-direction: column; gap: 10px"><div style="border-radius: 18px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.08); padding: 12px 14px; display: flex; align-items: center; gap: 14px"><span style="flex: none; width: 40px; height: 40px; border-radius: 10px; background: #E6EEF7; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: #114477; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M7 3h10v18H7z M11 18h2"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; color: #1F2124">iPhone de Julie</span><span style="font-size: 13px; color: #4B4A47">À jour · il y a 2 min</span></span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex: none; fill: none; stroke: #1E7B4F; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div><div style="border-radius: 18px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.08); padding: 12px 14px; display: flex; align-items: center; gap: 14px"><span style="flex: none; width: 40px; height: 40px; border-radius: 10px; background: #E6EEF7; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: #114477; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M4 4h16v16H4z M11 17h2"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; color: #1F2124">Tablette</span><span style="font-size: 13px; color: #4B4A47">À jour · il y a 2 min</span></span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex: none; fill: none; stroke: #1E7B4F; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div><div style="border-radius: 18px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.08); padding: 12px 14px; display: flex; align-items: center; gap: 14px"><span style="flex: none; width: 40px; height: 40px; border-radius: 10px; background: #E6EEF7; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: #114477; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M3 5h18v11H3z M8 20h8 M12 16v4"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; color: #1F2124">Benthic Bureau</span><span style="font-size: 13px; color: #4B4A47">À jour · il y a 5 min</span></span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex: none; fill: none; stroke: #1E7B4F; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div><div style="padding: 4px 6px; font-size: 13px; color: #4B4A47">1 287 plongées · 3 412 photos</div></div></div></div><button aria-label="Fonction précédente" aria-disabled="true" style="position: absolute; top: 50%; left: 20px; transform: translateY(-50%); width: 64px; height: 64px; border-radius: 32px; border: 1px solid #C9C7C1; background: #FFFFFF; box-shadow: 0 2px 8px rgba(0,0,0,0.12); display: flex; align-items: center; justify-content: center; opacity: 0.38;"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: #1F2124; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"><path d="M15 5l-7 7 7 7"></path></svg></button><button aria-label="Fonction suivante"  style="position: absolute; top: 50%; right: 20px; transform: translateY(-50%); width: 64px; height: 64px; border-radius: 32px; border: 1px solid #C9C7C1; background: #FFFFFF; box-shadow: 0 2px 8px rgba(0,0,0,0.12); display: flex; align-items: center; justify-content: center; "><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: #1F2124; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"><path d="M9 5l7 7-7 7"></path></svg></button><div style="position: absolute; left: 0; right: 0; bottom: 32px; display: flex; justify-content: center"><div role="tablist" aria-label="Fonctions" style="display: flex; gap: 10px; align-items: center"><span role="tab" aria-selected="true" aria-label="1 sur 6" style="width: 28px; height: 10px; border-radius: 5px; background: #114477"></span><span role="tab" aria-selected="false" aria-label="2 sur 6" style="width: 10px; height: 10px; border-radius: 5px; background: #C9C7C1"></span><span role="tab" aria-selected="false" aria-label="3 sur 6" style="width: 10px; height: 10px; border-radius: 5px; background: #C9C7C1"></span><span role="tab" aria-selected="false" aria-label="4 sur 6" style="width: 10px; height: 10px; border-radius: 5px; background: #C9C7C1"></span><span role="tab" aria-selected="false" aria-label="5 sur 6" style="width: 10px; height: 10px; border-radius: 5px; background: #C9C7C1"></span><span role="tab" aria-selected="false" aria-label="6 sur 6" style="width: 10px; height: 10px; border-radius: 5px; background: #C9C7C1"></span></div></div></section>
 <section class="bc-compare-all">
 <h2>Toutes les fonctions</h2>
 <div class="bc-compare-all--sheet">
@@ -1580,7 +1601,7 @@ main.bc-site-wide:has(.bc-thanks) {
 </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3395}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3616}}'>
 class Component extends DCLogic { renderVals() { return {}; } }
 </script>
 </body>
