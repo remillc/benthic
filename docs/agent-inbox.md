@@ -11895,7 +11895,9 @@ Reuse the existing strings where they already exist.
 - [ ] The search finds a model of « Autres marques ».
 - [ ] Screenshots beside the mock-ups, desktop and mobile.
 
-## [ ] 2026-12-17-618 Dive computer pictures: 32 corrected rows after task 617
+## [x] 2026-12-17-618 Dive computer pictures: 32 corrected rows after task 617
+
+Done in the corrected rows of the 32 models replaced in `images-retenues.tsv` (`corrections-618.tsv` deleted), old originals replaced, pictures rebuilt (Solution Alpha and Nitrox cropped by hand). Models left out, so their tile shows the brand logo: the 6 Cochran (the source is an illustration of a diver), Oceanic OC1 (a wrist and a hose), Divesoft Liberty (the handset is tiny in a kit photo), Uwatec Memomouse (a close-up of letters), Aeris Elite T3 (download 404, no other source) and Mares Airlab (no picture). Seac Guru comes from aquaexposure.com (lancasterscuba.com answered 403). The three published pictures that were wrong take new slugs (`tusa-zen-air-iq-950-v2`, `uwatec-memomouse-v2`, `shearwater-predator-v2`), as the app keeps files for ever. Pictures to publish: branch `feature/dc-images-618` of benthic-server.
 
 Christian checked the result of task 617 on 17 December 2026. Of the 158 new rows, 29 gave no picture in the catalogue, and three pictures are wrong:
 - 17 downloads failed (mostly varuste.net, deeperblue.com, notice-facile.com, manualmachine.com);
