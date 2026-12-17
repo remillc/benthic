@@ -155,6 +155,7 @@ There is no Mac for now: the iOS build runs in the `iOS` workflow on a GitHub ma
 - Never commit Subsurface cloud credentials or a personal dive log.
 - The settings of the device and its remembered choices (sort orders, last export format, and so on) are stored in one place and one way: through `app/src/lib/device-store.js` (`@capacitor/preferences`: SharedPreferences on Android, UserDefaults on iOS), keys `bc.<name>`, values as text (JSON for objects). Never `localStorage` directly; the only exception is the logbook snapshot, a cache (decided on 15 November 2026). Account credentials stay in the secure storage of the plugin.
 - Existing French comments and documentation are translated to English when the file is next touched.
+- **Good to know** (decided on 17 December 2026): a feature a diver may not find alone (something the app does by itself, a hidden gesture, a shortcut) gets an entry in `docs/good-to-know.md` in the same commit, for future tips and help texts.
 
 ## Agent inbox
 
