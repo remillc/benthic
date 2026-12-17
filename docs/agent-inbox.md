@@ -11931,3 +11931,20 @@ The same order applies when a picture fails to load. Ship the silhouette with th
 - [ ] The 7 models show the silhouette; models with a logo but no picture show the logo.
 - [ ] A picture that fails to load falls back to the logo, then the silhouette.
 - [ ] Screenshots beside the mock-ups.
+
+## [ ] 2026-12-17-620 Site: the exact count of supported models (340) in the home carousel, correcting tasks 616 and 617
+
+Christian decided this on 17 December 2026. With the four Garmin Descent models added in task 619 (G2, Mk1, Mk1 APAC, X50i), Benthic supports **340 models from 39 brands**. The Compatibility page already computes the count at build time.
+
+The home carousel's « Ordinateurs de plongée » slide gives the exact count instead of « Plus de 330 », and reads it from the same build-time count (no hard-coded number):
+
+| fr | en | de | es |
+|---|---|---|---|
+| 340 modèles de 39 marques se téléchargent en Bluetooth ou par câble USB : Shearwater, Suunto, Garmin, Mares, Scubapro et bien d'autres. Changez d'ordinateur, gardez votre carnet. | 340 models from 39 brands download by Bluetooth or USB cable: Shearwater, Suunto, Garmin, Mares, Scubapro and many more. Change computers, keep your logbook. | 340 Modelle von 39 Marken werden per Bluetooth oder USB-Kabel heruntergeladen: Shearwater, Suunto, Garmin, Mares, Scubapro und viele mehr. Wechseln Sie den Computer, behalten Sie Ihr Logbuch. | 340 modelos de 39 marcas se descargan por Bluetooth o cable USB: Shearwater, Suunto, Garmin, Mares, Scubapro y muchos más. Cambia de ordenador, conserva tu diario. |
+
+Its illustration reads « 340 modèles · 39 marques ». The Compatibility page shows 340 in its tab counter and intro.
+
+**Mock-ups** (`docs/mockups`): `site-accueil-carrousel`, `site-m-accueil-carrousel`, `site-compatibles`, `site-m-compatibles`.
+
+**Check:**
+- [ ] The home slide and the Compatibility page show the same count, in the four languages.
