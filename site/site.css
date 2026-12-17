@@ -2338,10 +2338,16 @@ body:has(> .bc-consent:not([hidden])) {
   text-align: center;
 }
 
-.bc-compat-tile--picture {
+.bc-compat-tile--picture,
+.bc-compat-tile--generic {
   width: 96px;
   height: 96px;
   object-fit: contain;
+}
+
+/* A model without a picture nor a logo (task 2026-12-17-617). */
+.bc-compat-tile--generic {
+  color: var(--bc-outline);
 }
 
 .bc-compat-tile--name {
@@ -2584,7 +2590,8 @@ body:has(> .bc-consent:not([hidden])) {
     border-radius: 14px;
   }
 
-  .bc-compat-tile--picture {
+  .bc-compat-tile--picture,
+  .bc-compat-tile--generic {
     width: 72px;
     height: 72px;
   }

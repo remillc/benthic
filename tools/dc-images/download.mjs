@@ -1,11 +1,11 @@
 // Downloads every image of images-retenues.tsv into the originals folder (outside git).
-// Usage: node tools/dc-images/download.mjs
+// Usage: node tools/dc-images/download.mjs (DC_ALL=1: also the models already published)
 import fs from 'node:fs';
 import path from 'node:path';
-import { readRows, originalsDir, here } from './common.mjs';
+import { readRows, readLogos, rejected, originalsDir, here, dataDir } from './common.mjs';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
-const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
+const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif', 'image/svg+xml': 'svg' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const lastHit = new Map();
 fs.mkdirSync(originalsDir, { recursive: true });
@@ -15,16 +15,21 @@ async function once(url) {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const type = (res.headers.get('content-type') || '').split(';')[0].trim();
   const buf = Buffer.from(await res.arrayBuffer());
-  if (!type.startsWith('image/') && !/\.(jpe?g|png|webp|gif)(\?|$)/i.test(url)) throw new Error(`not an image (${type})`);
+  if (!type.startsWith('image/') && !/\.(jpe?g|png|webp|gif|svg)(\?|$)/i.test(url)) throw new Error(`not an image (${type})`);
   if (buf.length < 500) throw new Error('too small');
   let ext = EXT[type];
-  if (!ext) ext = (url.split('?')[0].match(/\.(jpe?g|png|webp|gif)$/i) || [, 'jpg'])[1].toLowerCase().replace('jpeg', 'jpg');
+  if (!ext) ext = (url.split('?')[0].match(/\.(jpe?g|png|webp|gif|svg)$/i) || [, 'jpg'])[1].toLowerCase().replace('jpeg', 'jpg');
   return { buf, ext };
 }
 
+// A model already published (catalog.json) keeps its picture: only the new rows are fetched, unless DC_ALL=1.
+const published = process.env.DC_ALL === '1' ? new Set() : new Set(JSON.parse(fs.readFileSync(path.join(dataDir, 'catalog.json'), 'utf8')).map((e) => e.slug));
+const setAside = rejected();
 const failures = [];
 let ok = 0;
-for (const row of readRows()) {
+// The models' pictures, then the brands' logos (logos.tsv, slug logo-<vendor>).
+for (const row of [...readRows(), ...readLogos()]) {
+  if (published.has(row.slug) || setAside.has(row.slug)) continue;
   if (fs.readdirSync(originalsDir).some((f) => f.startsWith(row.slug + '.') && !f.endsWith('.html'))) { ok++; continue; }
   // A row without an address has a local original, put in the originals folder by hand (Christian's pictures).
   if (!row.image_url) { console.log('LOCAL', row.slug, 'not in the originals folder'); continue; }
