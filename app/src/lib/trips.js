@@ -53,7 +53,9 @@ export const tripMediaId = (id) => `trip:${id}`;
  * @property {string} [arrivesOn] YYYY-MM-DD
  * @property {string} [leavesOn] YYYY-MM-DD
  * @property {string} [timeZone] IANA name (« America/Cancun »)
- * @property {boolean} [timeZoneChecked] the time-zone offer was taken or dismissed: not offered again
+ * @property {boolean} [timeZoneChecked] older files: the time-zone offer was taken or dismissed for every dive the trip had
+ * @property {string[]} [zoneCheckedDives] the Benthic ids of the dives the time-zone offer was taken or dismissed for: it is made
+ *   again only for the dives that came later (`zoneUnchecked`)
  * @property {string[]} [wildlife]
  * @property {string} [favoriteDiveId] the Benthic id of a dive of the trip
  * @property {number} [rating] 1 to 5
@@ -74,7 +76,7 @@ const LIST_FIELDS = /** @type {const} */ (['wildlife', 'companions', 'certificat
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Every Benthic field a screen edits. */
-export const TRIP_FIELDS = [...TEXT_FIELDS, ...LIST_FIELDS, 'kind', 'arrivesOn', 'leavesOn', 'rating', 'wouldReturn', 'timeZoneChecked', 'documents'];
+export const TRIP_FIELDS = [...TEXT_FIELDS, ...LIST_FIELDS, 'kind', 'arrivesOn', 'leavesOn', 'rating', 'wouldReturn', 'timeZoneChecked', 'zoneCheckedDives', 'documents'];
 
 /** A list of texts: trimmed, without empty or repeated ones (case ignored), in the order given. @param {unknown} list */
 export function cleanList(list) {
@@ -117,6 +119,8 @@ export function cleanFields(f) {
   if (rating >= 1 && rating <= 5) out.rating = rating;
   if (f.wouldReturn === true) out.wouldReturn = true;
   if (f.timeZoneChecked === true) out.timeZoneChecked = true;
+  const checked = Array.isArray(f.zoneCheckedDives) ? [...new Set(f.zoneCheckedDives.filter((v) => typeof v === 'string' && v !== ''))] : [];
+  if (checked.length) out.zoneCheckedDives = checked;
   const docs = Array.isArray(f.documents) ? f.documents.filter(isDocument) : [];
   if (docs.length) out.documents = docs.map((d) => ({ hash: d.hash, mime: d.mime === 'application/pdf' ? 'application/pdf' : String(d.mime || 'image/jpeg'), size: Number(d.size) || 0, name: String(d.name ?? '').trim(), sealId: String(d.sealId ?? '') }));
   return out;
@@ -466,8 +470,21 @@ export function utcLabel(minutes) {
 export const zoneCity = (timeZone) => (timeZone.split('/').pop() ?? timeZone).replace(/_/g, ' ');
 
 /**
+ * The dives of a trip the time-zone offer was not made for yet: none in an older file whose offer was answered once for the
+ * whole trip (`timeZoneChecked` without a list; lib/trip-joins.svelte.js turns it into a list when dives come in).
+ * @template {{ benthicId?: string }} D
+ * @param {readonly D[]} dives @param {TripFields|null|undefined} file
+ * @returns {D[]}
+ */
+export function zoneUnchecked(dives, file) {
+  if (file?.timeZoneChecked && !file.zoneCheckedDives?.length) return [];
+  const checked = new Set(file?.zoneCheckedDives ?? []);
+  return dives.filter((d) => !d.benthicId || !checked.has(d.benthicId));
+}
+
+/**
  * Whether the dives' times look shifted from the trip's time zone (the dive computer kept home time), and by how much: the trip
- * has a zone the diver has not checked yet, it differs from the zone the dives were read in (`homeZone`, the device's), and the
+ * has a zone the diver has not checked yet for these dives (`zoneUnchecked`), it differs from the zone the dives were read in (`homeZone`, the device's), and the
  * times moved by that difference fall at least as often in the day (6 h to 20 h) as they do now. Null when nothing to offer.
  * @param {{ dives: readonly { date: string }[], timeZone?: string, timeZoneChecked?: boolean, homeZone: string }} o
  * @returns {{ seconds: number }|null} the shift to apply (negative: earlier)

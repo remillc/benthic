@@ -187,32 +187,71 @@ export const logbook = $state({
 
 useDives(() => diveList);
 
-let ensuring = false;
+/** The pass running now, if any: whoever needs the ids waits for it (readArrivals). @type {Promise<void>|null} */
+let ensuring = null;
 /** The dive list the last pass found nothing to assign for, or could not write: it does not run again for the same list. */
 let ensuredFor = /** @type {Dive[]|null} */ (null);
 
 /**
  * Gives every dive of the log its Benthic id (lib/dive-id.js): the ones with none, and the later one of two that share an id.
- * Fire and forget, never blocking, once per list of dives: the setter of `logbook.dives` starts it when a loaded list has a dive
- * without an id (or two with the same), and a pass that assigned reads the list again, saves it (the commit « Benthic ids ») and
- * sends it like an edit. A log that cannot be written (browsing an old version, a locked cloud log) is left as it is.
+ * Never blocking, once per list of dives: the setter of `logbook.dives` starts it when a loaded list has a dive without an id
+ * (or two with the same), and a pass that assigned reads the list again, saves it (the commit « Benthic ids ») and sends it
+ * like an edit. A log that cannot be written (browsing an old version, a locked cloud log) is left as it is. Returns the pass
+ * running, for a caller that needs the ids.
+ * @returns {Promise<void>}
  */
-export async function ensureBenthicIds() {
-  if (ensuring || logbook.browsing || diveList === ensuredFor) return;
-  ensuring = true;
+export function ensureBenthicIds() {
+  if (ensuring) return ensuring;
+  if (logbook.browsing || diveList === ensuredFor) return Promise.resolve();
   const asked = diveList;
-  try {
-    const assigned = await assignMissingIds(BenthicCore);
-    ensuredFor = asked;
-    if (assigned) {
-      logbook.dives = await BenthicCore.listLoadedDives();
-      await persistChanges();
+  ensuring = (async () => {
+    try {
+      const assigned = await assignMissingIds(BenthicCore);
+      ensuredFor = asked;
+      if (assigned) {
+        logbook.dives = await BenthicCore.listLoadedDives();
+        await persistChanges();
+      }
+    } catch (e) {
+      ensuredFor = asked;
+      console.error('Giving the dives their ids', e);
+    } finally {
+      ensuring = null;
     }
+  })();
+  return ensuring;
+}
+
+// ---- Dives that come into the logbook (task 2026-12-16-610) ----
+
+/** What is done with the dives a download, an import or a hand entry adds (lib/trip-joins.svelte.js). @typedef {(dives: Dive[]) => Promise<unknown>} ArrivalHandler */
+/** @type {ArrivalHandler|null} */
+let arrivalHandler = null;
+
+/** Sets what is done with the dives a download, an import or a hand entry adds. @param {ArrivalHandler} fn */
+export function onDivesArrived(fn) {
+  arrivalHandler = fn;
+}
+
+/**
+ * Reads the dive list again after a download, an import or a hand entry, and hands the dives the operation added to the
+ * arrival handler, once they have their Benthic ids. The list still held when it is called is the logbook before the
+ * operation: a dive already in it is never handed over, whatever its trip (a dive the diver took out of a trip stays out).
+ */
+async function readArrivals() {
+  const before = diveList;
+  logbook.dives = await BenthicCore.listLoadedDives();
+  if (!arrivalHandler) return;
+  const known = new Set(before.map((d) => d.benthicId).filter(Boolean));
+  const unnamed = new Set(before.filter((d) => !d.benthicId).map((d) => d.id));
+  // Downloaded and imported dives get their ids from the pass the setter has just started.
+  if (ensuring) await ensuring;
+  const arrived = diveList.filter((d) => d.benthicId && !known.has(d.benthicId) && !unnamed.has(d.id));
+  if (!arrived.length) return;
+  try {
+    await arrivalHandler(arrived);
   } catch (e) {
-    ensuredFor = asked;
-    console.error('Giving the dives their ids', e);
-  } finally {
-    ensuring = false;
+    console.error('Placing the dives that came in', e);
   }
 }
 
@@ -516,7 +555,7 @@ export async function addDive(fields) {
   const result = await BenthicCore.createDive({ fields: { benthicId: newId(), ...fields } });
   logbook.undoText = result.undo;
   logbook.redoText = result.redo ?? '';
-  logbook.dives = await BenthicCore.listLoadedDives();
+  await readArrivals();
   await persistChanges();
   return result.list?.id ?? 0;
 }
@@ -595,7 +634,7 @@ export async function importFiles(files) {
   const result = await BenthicCore.importDivesFiles({ files: await importPayload(files) });
   logbook.undoText = result.undo;
   logbook.redoText = result.redo ?? '';
-  logbook.dives = await BenthicCore.listLoadedDives();
+  await readArrivals();
   logbook.sitesVersion++;
   await persistChanges();
   return Math.max(0, logbook.dives.length - before);
@@ -668,7 +707,7 @@ export function importData(name, data, file = null) {
     importProgress.phase('save');
     logbook.undoText = result.undo;
     logbook.redoText = result.redo ?? '';
-    logbook.dives = await BenthicCore.listLoadedDives();
+    await readArrivals();
     logbook.sitesVersion++;
     await persistChanges();
     return Math.max(0, logbook.dives.length - before);
@@ -734,7 +773,7 @@ async function csvImport(file, params, companion) {
   importProgress.phase('save');
   logbook.undoText = result.undo;
   logbook.redoText = result.redo ?? '';
-  logbook.dives = await BenthicCore.listLoadedDives();
+  await readArrivals();
   logbook.sitesVersion++;
   await persistChanges();
   return Math.max(0, logbook.dives.length - before);
@@ -755,7 +794,7 @@ export async function importReceived(xml) {
   const result = await BenthicCore.importDives({ name: 'benthic-qr.ssrf', data: btoa(binary) });
   logbook.undoText = result.undo;
   logbook.redoText = result.redo ?? '';
-  logbook.dives = await BenthicCore.listLoadedDives();
+  await readArrivals();
   logbook.sitesVersion++;
   await persistChanges();
   return { id: result.list?.id ?? 0, added: Math.max(0, logbook.dives.length - before) };
@@ -813,7 +852,7 @@ export async function afterDownload(result) {
   }
   logbook.undoText = result.undo;
   logbook.redoText = '';
-  logbook.dives = await BenthicCore.listLoadedDives();
+  await readArrivals();
   logbook.sitesVersion++;
   await persistChanges();
   await noteComputer?.();

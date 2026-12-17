@@ -307,7 +307,9 @@
   const fieldsOf = () => ({
     ...(file ?? {}),
     coverHash, region, country, kind, centre, centreContact, accommodation, arrivesOn, leavesOn, timeZone,
+    // Another zone: the offer is made again for every dive.
     timeZoneChecked: timeZone === (file?.timeZone ?? '') ? !!file?.timeZoneChecked : false,
+    zoneCheckedDives: timeZone === (file?.timeZone ?? '') ? (file?.zoneCheckedDives ?? []) : [],
     wildlife, favoriteDiveId, rating, wouldReturn, companions,
     certificationIds: certificationId ? [certificationId] : [],
     rentedGear, documents, emergencyNumber, chamber, insuranceLine,
