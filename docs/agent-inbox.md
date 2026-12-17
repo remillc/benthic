@@ -11646,3 +11646,67 @@ Escape or a click elsewhere closes the menu. Nothing changes in the menu bar (Fi
 - [x] Screenshots beside `bureau-carnet-profil-droite-menu` and `bureau-carnet-macos-menu`.
 
 Done in « Desktop dive detail: the ⋮ menu as bureau-carnet-profil-droite-menu draws it (task 613) ». The ⋮ is the one button of DiveDetail's desktop header (Windows, Linux and macOS share it). Side by side with bureau-carnet-profil-droite-menu, three differences were fixed: the menu now hangs aligned to ⋮'s right edge (DesktopContextMenu `align="end"`), « Faire signer la plongée » carries the « Benthic+ » pill (`badge` of a menu entry), and ⋮ takes the selection's pale blue while its menu is open. Closing the menu (Escape, a click elsewhere, a choice) puts the focus back on ⋮; Enter or Space opens it, the arrows move in it. Not compared: bureau-carnet-macos-menu (the macOS look is not run by the capture harness); the screenshot with Benthic+ (the capture runs without an account).
+
+## [ ] 2026-12-17-614 Download and import: merge the downloaded dives with the dives noted by hand (all devices)
+
+Christian decided this on 16 and 17 December 2026 (TODO #382). The feature is free (no Benthic+).
+
+**The case.** On a trip, a diver notes each dive by hand on the phone (site, buddies, notes, photos), often without a time or even a date, but in order. In the evening they download the dive computer. Today the logbook then holds each dive twice. Benthic now offers to merge each downloaded dive into the dive noted by hand.
+
+**When.** After a download from a dive computer and after importing a file (UDDF, Subsurface XML, CSV…), before the usual « Téléchargement terminé » screen, whenever candidates exist. It is always offered through a screen, never done silently.
+
+**Candidates.** Dives without any dive computer data (no samples, no dive computer), not created by the planner, whose date is on or after the oldest downloaded dive's date. A noted dive without a date counts as the day it was noted (its creation date).
+
+**Pairing.**
+- Per day, in order: when a day has as many noted dives as downloaded dives, the first noted goes with the first downloaded, and so on. Show the automatic screen (`*-telechargement-fusion`).
+- When the counts differ on any day, show the manual screen (`*-telechargement-fusion-manuelle`): each downloaded dive has a « Plongée notée » picker, preset to the in-order guess where there is one. The picker lists « Aucune : ajouter telle quelle », the noted dives of that day, then, under « Autres plongées notées à la main », the candidates of other days and those without a date (« Notée le <date> · sans date de plongée »). A noted dive with no downloaded dive shows as a dashed card « Aucune plongée téléchargée : elle reste telle quelle. »
+- « À vérifier : 45 min notées, 72 min mesurées » under a pair when the noted duration or maximum depth differs from the measured one by more than 30 %.
+- « Modifier les paires » on the automatic screen opens the manual one.
+
+**Merging, per pair.** The dive computer wins for what it measures: date and time, duration, depths, temperatures, samples, gas pressures, the dive computer itself. The hand wins for site, buddies, guide, notes, rating, tags, equipment, weights, photos and trip. The noted dive's number is kept. If the noted dive has no trip, the merged dive joins a trip by its dates only where Benthic+ already does so (task 610 and its correction); the free version leaves it outside a trip. The merge is one undoable step and syncs like any edit.
+
+**Buttons.** « Fusionner les N plongées » (N = pairs chosen), « Garder séparées » (adds the downloaded dives as today). Then the end screen (`*-telechargement-fin-fusion`): « N plongées complétées », « Téléchargées du <computer> et fusionnées avec les plongées notées à la main. », and the snackbar « N plongées fusionnées » with « Annuler » (undo the merge; the downloaded dives stay, separate). On the desktop, Ctrl+Z (⌘Z) undoes it too.
+
+**Sync.** With Benthic+, a dive noted on the phone is a candidate when the downloading happens on the desktop, and the other way round.
+
+**Mock-ups** (`docs/mockups`):
+- Android phone: `android-telechargement-fusion`, `android-telechargement-fusion-manuelle`, `android-telechargement-fin-fusion`.
+- iPhone: `ios-telechargement-fusion`, `ios-telechargement-fusion-manuelle`, `ios-telechargement-fin-fusion`.
+- Android tablet (landscape): `android-tablette-telechargement-fusion-paysage`, `-fusion-manuelle-paysage`, `-fin-fusion-paysage`. The content scrolls; the buttons stay fixed at the bottom. Portrait follows the same layout as the other portrait download screens.
+- Desktop (in the « Télécharger des plongées » dialog): `bureau-telechargement-fusion`, `bureau-telechargement-fusion-manuelle`, `bureau-telechargement-fin-fusion`. « Modifier les paires » on the left of the footer; the snackbar at the bottom of the window.
+- iPad: no download mock-ups exist; follow the Android tablet.
+
+**Texts:**
+
+| fr | en | de | es |
+|---|---|---|---|
+| N plongées notées à la main | N dives noted by hand | N von Hand notierte Tauchgänge | N inmersiones anotadas a mano |
+| Benthic les associe, jour par jour et dans l'ordre, aux plongées du <computer>. L'ordinateur fournit les mesures ; vous gardez le site, les compagnons, les notes et les photos. | Benthic pairs them, day by day and in order, with the dives from the <computer>. The computer supplies the measurements; you keep the site, buddies, notes and photos. | Benthic ordnet sie Tag für Tag und der Reihe nach den Tauchgängen des <computer> zu. Der Computer liefert die Messwerte; Tauchplatz, Buddys, Notizen und Fotos bleiben erhalten. | Benthic las empareja, día a día y en orden, con las inmersiones del <computer>. El ordenador aporta las mediciones; tú conservas el sitio, los compañeros, las notas y las fotos. |
+| Notée à la main | Noted by hand | Von Hand notiert | Anotada a mano |
+| Téléchargée | Downloaded | Heruntergeladen | Descargada |
+| À vérifier : 45 min notées, 72 min mesurées | Check: 45 min noted, 72 min measured | Prüfen: 45 min notiert, 72 min gemessen | Revisar: 45 min anotados, 72 min medidos |
+| Modifier les paires | Change the pairs | Paare ändern | Cambiar las parejas |
+| Fusionner les N plongées | Merge N dives | N Tauchgänge zusammenführen | Fusionar N inmersiones |
+| Garder séparées | Keep separate | Getrennt lassen | Mantener separadas |
+| Apparier les plongées | Pair the dives | Tauchgänge zuordnen | Emparejar las inmersiones |
+| Choisissez la note de chaque plongée téléchargée. Sans note, la plongée s'ajoute telle quelle ; une note sans plongée reste dans le carnet. | Choose the note for each downloaded dive. Without a note, the dive is added as is; a note without a dive stays in the logbook. | Wählen Sie für jeden heruntergeladenen Tauchgang die Notiz. Ohne Notiz wird der Tauchgang unverändert hinzugefügt; eine Notiz ohne Tauchgang bleibt im Logbuch. | Elige la nota de cada inmersión descargada. Sin nota, la inmersión se añade tal cual; una nota sin inmersión se queda en el diario. |
+| Plongée notée | Noted dive | Notierter Tauchgang | Inmersión anotada |
+| Aucune : ajouter telle quelle | None: add as is | Keine: unverändert hinzufügen | Ninguna: añadir tal cual |
+| Autres plongées notées à la main | Other dives noted by hand | Weitere von Hand notierte Tauchgänge | Otras inmersiones anotadas a mano |
+| Notée le <date> · sans date de plongée | Noted on <date> · no dive date | Notiert am <date> · ohne Tauchdatum | Anotada el <date> · sin fecha de inmersión |
+| Aucune plongée téléchargée : elle reste telle quelle. | No downloaded dive: it stays as is. | Kein heruntergeladener Tauchgang: Er bleibt unverändert. | Ninguna inmersión descargada: se queda tal cual. |
+| N plongées complétées | N dives completed | N Tauchgänge ergänzt | N inmersiones completadas |
+| Téléchargées du <computer> et fusionnées avec les plongées notées à la main. | Downloaded from the <computer> and merged with the dives noted by hand. | Vom <computer> heruntergeladen und mit den von Hand notierten Tauchgängen zusammengeführt. | Descargadas del <computer> y fusionadas con las inmersiones anotadas a mano. |
+| N plongées fusionnées | N dives merged | N Tauchgänge zusammengeführt | N inmersiones fusionadas |
+
+Use plural forms. Check the de and es wording against the existing strings and keep the app's terms where they differ (Tauchgang, inmersión, ordenador de buceo, « Annuler » already exists).
+
+**Check (tick each in your report):**
+- [ ] Four noted dives without time, four downloaded the same day: the automatic screen pairs them in order; merging keeps site, buddies, notes, photos and numbers, takes the measurements.
+- [ ] Unequal counts (a dive without the computer, a forgotten note): the manual screen, « Aucune », the dashed card, « Autres plongées notées à la main ».
+- [ ] « À vérifier » above 30 %.
+- [ ] « Annuler » and Ctrl+Z / ⌘Z undo the merge; « Garder séparées » adds the dives as before.
+- [ ] File import offers the same screens.
+- [ ] Planner dives and dives with computer data are never candidates.
+- [ ] The merged logbook opens cleanly in Subsurface desktop.
+- [ ] Screenshots beside the mock-ups on the phone, tablet and desktop.
