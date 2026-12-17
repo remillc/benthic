@@ -62,3 +62,11 @@ test('an unreachable server is the offline state, not a report; a refused certif
     assert.ok(!isExpectedCoreMessage(message), message);
   }
 });
+
+test('DcTile falls back to the logo, then to the bundled silhouette (task 2026-12-17-619)', () => {
+  const src = read('app/src/components/DcTile.svelte');
+  assert.match(src, /import silhouette from '\.\.\/\.\.\/\.\.\/tools\/dc-images\/silhouette\.svg'/);
+  assert.match(src, /onerror=\{\(\) => \(photo \? undefined : send\(\{ type: 'broken'/);
+  assert.match(src, /class="bc-dc-tile--image bc-dc-tile--silhouette" src=\{silhouette\} alt=""/);
+  assert.match(read('app/vite.config.js'), /__DC_BRANDS__: JSON\.stringify\(dcBrands\(\)\)/);
+});

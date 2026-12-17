@@ -11914,7 +11914,9 @@ On your branch `feature/site-compatibility`:
 
 Report, per model: downloaded or failed, kept or left out (and why). Christian's Claude then checks the 32 pictures by eye and updates the Compatibility mock-ups.
 
-## [ ] 2026-12-17-619 Dive computer tiles: a generic silhouette when there is neither a picture nor a logo
+## [x] 2026-12-17-619 Dive computer tiles: a generic silhouette when there is neither a picture nor a logo
+
+Done in the site's Compatibility page (`/assets/dc-silhouette.svg`, picture → logo → silhouette, also on a load error) and the app's `DcTile` (download, dive computer lists, dive detail, equipment: the brand's logo from the server, the silhouette bundled; libdivecomputer's brands set at build time). The 3 Garmin Descent models without a picture (G2, Mk1, X50i) also show the silhouette on the site.
 
 Christian decided this on 17 December 2026, after task 618. 7 models have neither a picture nor a brand logo: the 6 Cochran models (Commander TM, Commander I, Commander II, EMC-14, EMC-16, EMC-20H) and Aeris Elite T3.
 

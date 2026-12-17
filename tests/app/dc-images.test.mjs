@@ -88,3 +88,16 @@ test('a catalog entry whose slug could leave the folder is skipped', async () =>
   assert.deepEqual(await entryImage(hostile[2], 128), { src: null, cached: false });
   assert.ok(names.every((n) => !n.includes('..') && n.split('/').length === 2), names.join(', '));
 });
+
+// Task 2026-12-17-619: the tile asks for the picture, else the brand's logo; offline and never fetched, nothing (the
+// silhouette, bundled with the app, shows).
+test('loadTileImage: a kept picture, else nothing to fetch offline (silhouette)', async () => {
+  const { loadTileImage, knownTile } = await import('../../app/src/lib/dc-images.js');
+  useStorage(kept());
+  assert.deepEqual(await loadTileImage('Shearwater Perdix AI'), { src: 'kept://128/shearwater-perdix-ai.webp', cached: true, kind: 'picture' });
+  const nerd = await loadTileImage('Shearwater Nerd');
+  assert.deepEqual([nerd.src, nerd.kind], [null, 'logo']);
+  // A model of the catalog's brand has a tile; a text of no known brand has none.
+  assert.ok(knownTile('Shearwater Nerd'));
+  assert.equal(knownTile('manually added dive'), null);
+});

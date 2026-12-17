@@ -134,3 +134,45 @@ export function sameComputer(piece, computer) {
   if (!key || !texts.some((text) => modelKey(/** @type {string} */ (text)) === key)) return false;
   return serialKey(piece.computerSerial ?? piece.serial) === serialKey(computer.serial);
 }
+
+/**
+ * The brand of a computer model among the brands given, or '': `vendor` when it is given, else the longest brand the
+ * text starts with (any case or spacing), so "Heinrichs Weikamp OSTC 4" is « Heinrichs Weikamp ».
+ * @param {string|string[]|null|undefined} model
+ * @param {string[]} brands
+ * @param {string} [vendor]
+ * @returns {string}
+ */
+export function brandOf(model, brands, vendor = '') {
+  if (vendor) return brands.find((b) => modelKey(b) === modelKey(vendor)) ?? vendor;
+  let best = '';
+  for (const text of [model].flat()) {
+    const key = modelKey(withoutNote(text ?? ''));
+    for (const b of brands) {
+      const k = modelKey(b);
+      if (k && key.startsWith(k) && k.length > modelKey(best).length) best = b;
+    }
+    if (best) return best;
+  }
+  return best;
+}
+
+/**
+ * What a dive computer's tile shows, best first (task 2026-12-17-619): the model's picture, else its brand's logo,
+ * else the generic silhouette (`picture` and `logo` both null). The same order when a picture does not load. null when
+ * the text is no model of a known brand (« manually added dive », a name typed freely): the caller's own icon.
+ * @param {CatalogEntry[]|null|undefined} catalog
+ * @param {{ vendors: string[], logos: { vendor: string, slug: string }[] }} brands libdivecomputer's brands and the logos
+ * @param {string|string[]|null|undefined} model
+ * @param {string} [vendor]
+ * @returns {{ picture: CatalogEntry|null, logo: string|null }|null} `logo`: the logo's slug
+ */
+export function tileChoice(catalog, brands, model, vendor = '') {
+  if (!model || (Array.isArray(model) && !model.some(Boolean))) return null;
+  const picture = imageEntry(catalog, model, vendor);
+  const known = [...brands.vendors, ...brands.logos.map((l) => l.vendor), ...(catalog ?? []).map((e) => e.vendor)];
+  const brand = picture?.vendor ?? brandOf(model, known, vendor);
+  if (!picture && !brand) return null;
+  const logo = brands.logos.find((l) => modelKey(l.vendor) === modelKey(brand))?.slug ?? null;
+  return { picture, logo };
+}
