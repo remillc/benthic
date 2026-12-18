@@ -11967,3 +11967,28 @@ No mock-up: the menus are those of `bureau-menus.dc.html` and `bureau-menus-btpl
 - [ ] At 1100 px: Importer, Exporter and Imprimer open their dialogs and work, by menu and by shortcut.
 - [ ] At 1100 px, Colonnes is not in Affichage; at 1300 px it is back, with the same columns.
 - [ ] Windows, Linux and macOS.
+
+## [ ] 2026-12-18-622 Mobile and tablet: no more floating action bar; a ⋮ menu in the header instead
+
+Christian decided this on 18 December 2026. The floating action bar (`bt-floating-toolbar`) is no longer used anywhere. Where it was, a ⋮ (« more options ») button in the header opens a menu.
+
+1. **Dive (detail).** The floating bar at the bottom of a dive is removed on phone (Android, iOS) and tablet. A ⋮ button sits at the right end of the dive's header (on tablet, the detail panel's header). Its menu has exactly these six items, in this order:
+   1. Planifier depuis cette plongée
+   2. Partager
+   3. Renuméroter la plongée
+   4. Renuméroter à partir d'ici
+   5. Versions de cette plongée
+   6. Supprimer la plongée (destructive style, after a separator)
+2. **Not in the menu any more.** « Faire signer la plongée » lives in Informations, under Personnes; the trip (« Retirer du voyage ») lives in Informations too. Both leave the ⋮ menu. Phone and tablet both keep « Signatures » under Informations.
+3. **Selection mode (logbook, fusion, time shift, validation).** The floating bar is removed; a ⋮ button follows « N sélectionnée(s) » in the selection header and opens the same selection actions as before.
+4. **Site sheet.** The floating bar is removed; a ⋮ button in the sheet's header opens the site actions.
+5. **Accessibility.** The dive's ⋮ button's accessible name (TalkBack / VoiceOver) is « Plus d'options : planifier, partager, renuméroter, renuméroter à partir d'ici, versions, supprimer ». The menu itself is announced as « Plus d'options ».
+
+**Mock-ups** (`docs/mockups`): `detail3-android`, `detail-onglets-android`, `detail-equipement-plus-android`, `detail-ordinateurs-android`, `validation-choix-android`, `validation-detail-android`, `validation-menu-android` (menu open), `validation-selection-menu-android`, `carnet-selection-android`, `carnet-selection-menu-android`, `carnet-fusion-android`, `carnet-fusion-menu-android`, `carnet-decaler-heure-android`, `sites-fiche-android`, `detail2-ios-menu` (menu open), `android-tablette-detail-menu-ouvert` (menu open), and the tablet boards `android-tablette-*` updated with them (detail panel, selection and site headers).
+
+**Check (tick each in your report):**
+- [ ] No floating action bar remains in the app, on phone or tablet.
+- [ ] The dive's ⋮ menu shows the six items in this order, on Android, iOS and tablet; « Faire signer » and « Retirer du voyage » are not in it.
+- [ ] Selection mode and the site sheet open their actions from ⋮.
+- [ ] TalkBack and VoiceOver read the full accessible name of the dive's ⋮.
+- [ ] Screenshots beside the mock-ups.
