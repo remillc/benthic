@@ -93,7 +93,7 @@ export async function tabletPanesFlows(h) {
     const tops = new Set(chips.map((c) => Math.round(c.getBoundingClientRect().top)));
     const temperature = chips.map((c) => c.querySelector('.bc-dive-profile--face-shown')?.textContent?.trim() ?? '').find((x) => /^Temp/.test(x)) ?? '';
     const chipBox = chips[0]?.getBoundingClientRect();
-    const svg = card?.querySelector('svg');
+    const svg = card?.querySelector('.bc-dive-profile--frame svg');
     const sr = svg?.getBoundingClientRect();
     const fields = page.querySelector('.bc-desktop-dive-fields');
     return {
