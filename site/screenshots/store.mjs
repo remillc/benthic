@@ -86,7 +86,7 @@ const HEADLINE = {
   es: 'Tu diario de buceo, en todos tus dispositivos.',
   ja: 'あなたのダイブログを、すべての端末で。',
   it: 'Il tuo logbook delle immersioni, su tutti i tuoi dispositivi.',
-  ko: '모든 기기에서 만나는 나의 다이빙 로그.',
+  ko: '모든 기기에서 만나는 다이빙 로그.',
   zh: '你的潜水日志，在你的所有设备上。',
 };
 /** The system's CJK fonts after the brand's (Windows, macOS, Linux), so a Japanese, Korean or Chinese headline is never tofu. */
@@ -216,6 +216,7 @@ body { background: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 30%, #0C3866 100%
 .bc-store-header--icon svg { width: 100%; height: 100%; display: block; }
 .bc-store-header--name { font-family: 'Outfit', ${fontStack(lang)}; font-size: 168px; font-weight: 600; letter-spacing: -1px; margin: 0 0 28px; line-height: 1; }
 .bc-store-header--headline { font-size: 64px; font-weight: 400; line-height: 1.2; margin: 0; color: #E3ECF6; }
+:lang(ja) .bc-store-header--headline, :lang(zh) .bc-store-header--headline, :lang(ko) .bc-store-header--headline { word-break: keep-all; text-wrap: balance; }
 </style></head><body>${rays()}
 <svg class="bc-store-header--profile" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="water" x1="0" y1="${surface}" x2="0" y2="${surface + 300}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#D4E2F2"/><stop offset="1" stop-color="#5584B5"/></linearGradient></defs>
 <polygon points="0,${surface} ${pts} ${W},${surface}" fill="url(#water)"/><polyline points="${pts}" fill="none" stroke="#1F2124" stroke-width="6" stroke-linejoin="round"/></svg>
