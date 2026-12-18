@@ -12056,3 +12056,28 @@ Christian decided this on 18 December 2026. After a dive, the weight widget asks
 - [x] Switching lb ↔ kg converts the displayed value.
 - [ ] TalkBack / VoiceOver read the combobox and its options.
 - [x] Screenshots beside the mock-ups.
+
+## [ ] 2026-12-18-626 Dive profile: full-screen view with zoom, on every app
+
+Christian decided this on 18 December 2026. The dive profile can be opened full screen, where it can be zoomed.
+
+1. **Entry point.** A ⤢ button (32 px, round, top-right corner of the profile card) wherever a dive's profile is shown: dive detail on phone, tablet and desktop, the logbook's detail panel, validation, trip, etc. Accessible name « Afficher le profil en plein écran ». On phones, turning the device to landscape while the detail is shown opens the same view.
+2. **Full-screen view.** Header: ✕ (close), « Nº x · site · profil », the same chips as the detail (Température, Gaz, ppO₂, Plafond…), and − / + / « Tout voir » (reset) buttons. Below: the profile over the full width, then an overview strip of the whole dive with the visible window and two handles.
+3. **Zoom and pan.**
+   - Touch: pinch to zoom in/out (time axis around the fingers; the depth axis fits the visible values); one-finger drag pans when zoomed; tap or hold reads values as today; double-tap zooms ×2 at that point.
+   - Desktop: wheel or Ctrl + wheel zooms, drag pans, Échap closes; − / + / reset also by keyboard.
+   - Overview strip: drag the handles to set start/end, drag the window to move it, tap outside it to recentre.
+   - A one-time hint « Pincez pour agrandir ou réduire · glissez pour vous déplacer » (desktop: « Molette ou Ctrl + molette pour agrandir · glisser pour se déplacer · Échap pour quitter »), dismissed on first interaction.
+4. **Leaving.** ✕, Back, Échap or rotating back to portrait returns to the detail; the zoom is not kept.
+5. **Accessibility.** − / + / « Tout voir » are buttons with names; the overview strip's handles are two sliders (« Début de la fenêtre », « Fin de la fenêtre ») adjustable with TalkBack / VoiceOver and the keyboard.
+
+Not in scope: the planner's profiles and the « Profil d'une plongée » illustrations on the Benthic+ pages.
+
+**Mock-ups** (`docs/mockups`): full-screen views `detail-zoom-plein-ecran-android`, `ios-profil-plein-ecran`, `android-tablette-profil-plein-ecran-paysage`, `ipad-profil-plein-ecran`, `bureau-profil-plein-ecran`; the ⤢ button is on every board that shows a dive profile (e.g. `detail3-android`, `detail3-ios`, `android-tablette-detail-onglets-paysage`, `tablette-plongee-lecture`, `bureau-carnet-profil-droite`).
+
+**Check:**
+- [ ] The ⤢ button opens the full-screen view on Android, iOS, both tablets and desktop; landscape rotation opens it on phones.
+- [ ] Pinch, drag, double-tap, wheel, − / + / reset and the strip's handles all zoom and pan correctly; values stay readable by touch.
+- [ ] ✕ / Back / Échap / portrait close it.
+- [ ] TalkBack, VoiceOver and keyboard can use every control.
+- [ ] Screenshots beside the mock-ups.
