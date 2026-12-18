@@ -34,15 +34,15 @@ test('the names, French and English', () => {
 test('the logbook saved anywhere is Benthic Bureau only, and its history comes with a git repository', () => {
   assert.match(groups, /\['anywhere', false, true, false\]/);
   assert.match(groups, /\['history', false, 'withGit', true\]/);
-  assert.equal(build.match(/^ {10}anywhere: '/gm)?.length, 4, 'one name per language');
-  assert.equal(build.match(/withGit: '/g)?.length, 4, 'one cell text per language');
+  assert.equal(build.match(/^ {10}anywhere: '/gm)?.length, 8, 'one name per language (en, fr, de, es, ja, it, ko, zh)');
+  assert.equal(build.match(/withGit: '/g)?.length, 8, 'one cell text per language');
 });
 
 // The desktop app links to this anchor (« Où trouver cette adresse ? »): it never changes.
 test('the Help page has the section #webdav in every language', () => {
   assert.match(build, /const HELP_WEBDAV = 'webdav';/);
   assert.match(build, /id="\$\{HELP_WEBDAV\}"/);
-  assert.equal(build.match(/^ {8}webdav: \{/gm)?.length, 4);
+  assert.equal(build.match(/^ {8}webdav: \{/gm)?.length, 8);
 });
 
 // Christian chose the mock-ups (15 December 2026): each group restarts the stripes, but « Équipement et plongeur »

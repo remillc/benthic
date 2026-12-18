@@ -93,7 +93,45 @@
   --bc-feature-photo-6a: #A8D8C8;
   --bc-feature-photo-6b: #24605A;
   --bc-title-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --bc-body-font: 'Source Sans 3', system-ui, sans-serif;
   color-scheme: light;
+}
+
+/* Japanese, Korean and Simplified Chinese (second language wave): Source Sans 3 and the title font have no CJK
+   characters, so each stack names the system's CJK font of the language after them: macOS and iOS (Hiragino,
+   Apple SD Gothic Neo, PingFang), Windows (Yu Gothic, Malgun Gothic, Microsoft YaHei), then Noto for Linux. Android
+   has no font names to give: it falls back by the page's lang (zh-CN for /zh/). */
+:lang(ja) {
+  --bc-cjk-font: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', Meiryo, 'Noto Sans JP', 'Noto Sans CJK JP';
+}
+
+:lang(ko) {
+  --bc-cjk-font: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR';
+}
+
+:lang(zh) {
+  --bc-cjk-font: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC';
+}
+
+:lang(ja),
+:lang(ko),
+:lang(zh) {
+  --bc-title-font: system-ui, -apple-system, 'Segoe UI', var(--bc-cjk-font), Roboto, sans-serif;
+  --bc-body-font: 'Source Sans 3', var(--bc-cjk-font), system-ui, sans-serif;
+}
+
+/* A section in another language than its page (open.html lists every language) takes its own font. */
+body [lang] {
+  font-family: var(--bc-body-font);
+}
+
+/* Korean breaks lines between words, as it writes them; Japanese titles break between phrases (Chrome). */
+:lang(ko) {
+  word-break: keep-all;
+}
+
+:lang(ja) :is(h1, h2, h3) {
+  word-break: auto-phrase;
 }
 
 /* The links inside a page glide to their target, unless the visitor asks for less motion (task 510). */
@@ -117,7 +155,7 @@ body {
   margin: 0;
   background: var(--bc-background);
   color: var(--bc-text);
-  font-family: 'Source Sans 3', system-ui, sans-serif;
+  font-family: var(--bc-body-font);
   font-size: 16px;
   line-height: 24px;
 }
@@ -162,7 +200,7 @@ main {
 .name {
   flex: 1;
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: var(--bc-title-font);
   font-size: 20px;
   font-weight: 700;
 }
@@ -1947,7 +1985,7 @@ body:has(> .bc-consent:not([hidden])) {
 }
 
 .bc-site-head--labels {
-  font-family: 'Source Sans 3', system-ui, sans-serif;
+  font-family: var(--bc-body-font);
   font-size: 13px;
   font-weight: 600;
 }
@@ -2315,7 +2353,7 @@ body:has(> .bc-consent:not([hidden])) {
 }
 
 .bc-compat-brand--count {
-  font-family: 'Source Sans 3', system-ui, sans-serif;
+  font-family: var(--bc-body-font);
   font-size: 15px;
   font-weight: 600;
   color: var(--bc-text-2);
@@ -2434,7 +2472,7 @@ body:has(> .bc-consent:not([hidden])) {
 }
 
 .bc-fmt-card h3 span {
-  font-family: 'Source Sans 3', system-ui, sans-serif;
+  font-family: var(--bc-body-font);
   font-size: 15px;
   font-weight: 600;
   color: var(--bc-text-2);
