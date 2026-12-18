@@ -2065,7 +2065,7 @@
   },
   "welcomeRelease": {
     "headline": "El diario de buceo,\nen todos los dispositivos.",
-    "intro": "Las inmersiones pasan del ordenador de buceo al diario de una vez. Perfiles, estadísticas y mapa de los sitios, incluso sin conexión.",
+    "intro": "Las inmersiones pasan del ordenador de buceo al diario de una vez. Perfiles, estadísticas y mapa de los sitios.",
     "profileLabel": "Perfil de una inmersión",
     "maxDepthValue": "32,4 m",
     "maxDepthLabel": "Prof. máx.",
@@ -5878,7 +5878,7 @@
   },
   "firstLaunch": {
     "bandHeadline": "Tu diario de buceo,\nen todos tus dispositivos.",
-    "bandIntro": "Tus inmersiones pasan del ordenador de buceo al diario en un solo paso. Perfiles, estadísticas y un mapa de tus sitios, incluso sin conexión.",
+    "bandIntro": "Tus inmersiones pasan del ordenador de buceo al diario en un solo paso. Perfiles, estadísticas y un mapa de tus sitios.",
     "profile": "Perfil de inmersión",
     "signIn": {
       "intro": "La misma cuenta que en Subsurface en el ordenador. Tus inmersiones se descargan y queda una copia en este teléfono.",

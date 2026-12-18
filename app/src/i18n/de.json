@@ -1960,7 +1960,7 @@
   },
   "welcomeRelease": {
     "headline": "Das Tauchlogbuch,\nauf allen Geräten.",
-    "intro": "Tauchgänge gehen mit einem Schritt vom Tauchcomputer ins Logbuch. Profile, Statistiken und eine Karte der Tauchplätze, auch offline.",
+    "intro": "Tauchgänge gehen mit einem Schritt vom Tauchcomputer ins Logbuch. Profile, Statistiken und eine Karte der Tauchplätze.",
     "profileLabel": "Profil eines Tauchgangs",
     "maxDepthValue": "32,4 m",
     "maxDepthLabel": "Max. Tiefe",
@@ -5662,7 +5662,7 @@
   },
   "firstLaunch": {
     "bandHeadline": "Dein Tauchlogbuch,\nauf allen deinen Geräten.",
-    "bandIntro": "Deine Tauchgänge gehen in einem Schritt vom Tauchcomputer ins Logbuch. Profile, Statistiken und eine Karte deiner Tauchplätze, auch offline.",
+    "bandIntro": "Deine Tauchgänge gehen in einem Schritt vom Tauchcomputer ins Logbuch. Profile, Statistiken und eine Karte deiner Tauchplätze.",
     "profile": "Tauchprofil",
     "signIn": {
       "intro": "Dasselbe Konto wie in Subsurface am Computer. Deine Tauchgänge werden geladen, dann bleibt eine Kopie auf diesem Telefon.",
