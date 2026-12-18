@@ -11952,3 +11952,18 @@ Its illustration reads « 340 modèles · 39 marques ». The Compatibility page 
 
 **Check:**
 - [ ] The home slide and the Compatibility page show the same count, in the four languages.
+
+## [ ] 2026-12-18-621 Desktop, narrow window: Importer, Exporter and Imprimer work at every width; Colonnes hidden below 1200 px
+
+Christian decided this on 18 December 2026 (TODO #379, noted during task 597). On Windows and Linux, below 1200 px of window width the desktop app switches to the tablet layout (list and panel, no column table), and four menu commands are greyed out there: Importer…, Exporter…, Imprimer… and Colonnes.
+
+1. **Importer…, Exporter… and Imprimer…** (Fichier menu) work at every window width, with the same dialogs as in the wide layout. Their shortcuts work too. In the narrow layout they act on the logbook (Exporter, Imprimer: the same choice of « tout le carnet » or « la sélection » as in the wide layout).
+2. **Colonnes** (Affichage menu) only applies to the column table: below 1200 px it is **hidden** from the menu (not greyed), together with its separator if it would leave two in a row. It comes back when the window widens again. The column choice is kept.
+3. macOS follows the same rule in its own menu bar.
+
+No mock-up: the menus are those of `bureau-menus.dc.html` and `bureau-menus-btplus.dc.html`.
+
+**Check (tick each in your report):**
+- [ ] At 1100 px: Importer, Exporter and Imprimer open their dialogs and work, by menu and by shortcut.
+- [ ] At 1100 px, Colonnes is not in Affichage; at 1300 px it is back, with the same columns.
+- [ ] Windows, Linux and macOS.
