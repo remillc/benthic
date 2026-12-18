@@ -3746,7 +3746,7 @@ function legalBody(lang, key, html) {
   /** @type {{ id: string, title: string }[]} */
   const toc = [];
   text = text.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, t) => {
-    let id = slugify(t.replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' '));
+    let id = slugify(t.replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ')) || `section-${toc.length + 1}`;
     while (toc.some((e) => e.id === id)) id += '-2';
     toc.push({ id, title: t });
     return `<h2 id="${id}">${t}</h2>`;
