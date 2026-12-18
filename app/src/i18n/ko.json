@@ -497,8 +497,7 @@
     "menuRenumber": "다이빙 번호 다시 매기기",
     "selectionClose": "선택 해제",
     "selectionActions": "선택 작업",
-    "selectionMore": "더 보기: 필터, 번호 다시 매기기, 여행에 추가",
-    "toolbarExport": "내보내기",
+    "selectionMore": "더 보기: 여행 만들기, 내보내기, 삭제, 필터, 번호 다시 매기기, 여행에 추가",
     "countFiltered": {
       "one": "다이빙 {total}회 중 {n}회",
       "other": "다이빙 {total}회 중 {n}회"
@@ -684,9 +683,11 @@
     "moreOptions": "더 보기",
     "actions": "다이빙 작업",
     "moreOptionsList": "더 보기: {items}",
-    "moreItemValidate": "다이빙 서명 받기",
+    "moreItemPlan": "계획",
+    "moreItemShare": "공유",
     "moreItemRenumber": "번호 다시 매기기",
-    "moreItemTrip": "여행에서 제외",
+    "moreItemRenumberFrom": "여기부터 번호 다시 매기기",
+    "moreItemVersions": "버전",
     "moreItemDelete": "삭제",
     "plan": "이 다이빙으로 플랜",
     "number": "{number}번",
@@ -779,10 +780,6 @@
     },
     "figureWaterMin": "수온 최저",
     "tripLine": "여행: {name}",
-    "removeFromTrip": "여행에서 제외",
-    "removedFromTrip": "다이빙을 여행에서 제외했어요",
-    "removedFromTripEmpty": "다이빙을 제외했어요. 비어 있는 여행은 삭제했어요.",
-    "removeFromTripFailed": "다이빙을 여행에서 제외하지 못했어요.",
     "ratingLabel": "종합 평점: 5점 만점에 {n}점",
     "water": "물",
     "waterTypes": {
@@ -2532,9 +2529,7 @@
     "edit": "여행 편집",
     "done": "여행을 변경했어요",
     "ungroupConfirm": "삭제",
-    "actions": "여행 동작",
-    "moreOptionsList": "더보기: 다른 여행과 병합, 여행 묶음 해제",
-    "actionsNote": "다이빙 메뉴에서 여행에서 제거하거나 그 지점에서 여행을 나눌 수 있어요. 하단 바의 “+”로 다이빙을 추가하고, ⋮ 메뉴로 이 여행을 다른 여행과 병합하거나 묶음을 해제해요."
+    "moreOptionsList": "더보기: 다른 여행과 병합, 여행 묶음 해제"
   },
   "sites": {
     "title": "사이트",
@@ -2545,7 +2540,7 @@
     "editTitle": "사이트 편집",
     "edit": "사이트 편집",
     "actions": "사이트 동작",
-    "moreOptionsList": "더보기: 다른 사이트와 병합, 사이트 삭제",
+    "moreOptionsList": "더 보기: 사이트 편집, 공유, 다른 사이트와 병합, 사이트 삭제",
     "mergeWithOther": "다른 사이트와 병합",
     "mergeOtherTitle": "어느 사이트와 병합할까요?",
     "mergeOtherNote": "다른 사이트의 다이빙이 이 사이트로 옮겨지고, 다른 사이트는 사라져요. 실행 취소할 수 있어요.",

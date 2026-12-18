@@ -497,8 +497,7 @@
     "menuRenumber": "Rinumera le immersioni",
     "selectionClose": "Esci dalla selezione",
     "selectionActions": "Azioni sulla selezione",
-    "selectionMore": "Altre opzioni: filtra, rinumera, aggiungi a un viaggio",
-    "toolbarExport": "Esporta",
+    "selectionMore": "Altre opzioni: crea un viaggio, esporta, elimina, filtra, rinumera, aggiungi a un viaggio",
     "countFiltered": {
       "one": "{n} immersione su {total}",
       "other": "{n} immersioni su {total}"
@@ -684,9 +683,11 @@
     "moreOptions": "Altre opzioni",
     "actions": "Azioni sull’immersione",
     "moreOptionsList": "Altre opzioni: {items}",
-    "moreItemValidate": "far firmare l’immersione",
+    "moreItemPlan": "pianifica",
+    "moreItemShare": "condividi",
     "moreItemRenumber": "rinumera",
-    "moreItemTrip": "rimuovi dal viaggio",
+    "moreItemRenumberFrom": "rinumera da qui",
+    "moreItemVersions": "versioni",
     "moreItemDelete": "elimina",
     "plan": "Pianifica da questa immersione",
     "number": "N. {number}",
@@ -779,10 +780,6 @@
     },
     "figureWaterMin": "acqua, minima",
     "tripLine": "Viaggio: {name}",
-    "removeFromTrip": "Rimuovi dal viaggio",
-    "removedFromTrip": "Immersione rimossa dal viaggio",
-    "removedFromTripEmpty": "Immersione rimossa. Il viaggio, ora vuoto, è stato eliminato.",
-    "removeFromTripFailed": "Impossibile rimuovere l’immersione dal viaggio.",
     "ratingLabel": "Valutazione complessiva: {n} su 5",
     "water": "Acqua",
     "waterTypes": {
@@ -2532,9 +2529,7 @@
     "edit": "Modifica il viaggio",
     "done": "Viaggio modificato",
     "ungroupConfirm": "Elimina",
-    "actions": "Azioni sul viaggio",
-    "moreOptionsList": "Altre opzioni: unisci a un altro viaggio, separa il viaggio",
-    "actionsNote": "Il menu di un’immersione la rimuove dal viaggio o divide il viaggio in quel punto. Nella barra in basso, “+” aggiunge immersioni e il menu ⋮ unisce questo viaggio a un altro o lo separa."
+    "moreOptionsList": "Altre opzioni: unisci a un altro viaggio, separa il viaggio"
   },
   "sites": {
     "title": "Siti",
@@ -2545,7 +2540,7 @@
     "editTitle": "Modifica il sito",
     "edit": "Modifica il sito",
     "actions": "Azioni sul sito",
-    "moreOptionsList": "Altre opzioni: unisci a un altro sito, elimina il sito",
+    "moreOptionsList": "Altre opzioni: modifica il sito, condividi, unisci a un altro sito, elimina il sito",
     "mergeWithOther": "Unisci a un altro sito",
     "mergeOtherTitle": "Unire a quale sito?",
     "mergeOtherNote": "Le immersioni dell’altro sito passano a questo, e l’altro sito sparisce. Si può annullare.",

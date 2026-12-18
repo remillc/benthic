@@ -497,8 +497,7 @@
     "menuRenumber": "ダイブの番号を振り直す",
     "selectionClose": "選択を終了",
     "selectionActions": "選択の操作",
-    "selectionMore": "その他：フィルター、番号の振り直し、トリップに追加",
-    "toolbarExport": "エクスポート",
+    "selectionMore": "その他：トリップを作成、エクスポート、削除、フィルター、番号の振り直し、トリップに追加",
     "countFiltered": {
       "one": "{total}本中{n}本のダイブ",
       "other": "{total}本中{n}本のダイブ"
@@ -684,9 +683,11 @@
     "moreOptions": "その他",
     "actions": "ダイブの操作",
     "moreOptionsList": "その他：{items}",
-    "moreItemValidate": "ダイブに署名してもらう",
+    "moreItemPlan": "計画",
+    "moreItemShare": "共有",
     "moreItemRenumber": "番号を振り直す",
-    "moreItemTrip": "トリップから外す",
+    "moreItemRenumberFrom": "ここから番号を振り直し",
+    "moreItemVersions": "バージョン",
     "moreItemDelete": "削除",
     "plan": "このダイブからプラン",
     "number": "No.{number}",
@@ -779,10 +780,6 @@
     },
     "figureWaterMin": "最低水温",
     "tripLine": "トリップ：{name}",
-    "removeFromTrip": "トリップから外す",
-    "removedFromTrip": "ダイブをトリップから外しました",
-    "removedFromTripEmpty": "ダイブを外しました。空になったトリップは削除されました。",
-    "removeFromTripFailed": "ダイブをトリップから外せませんでした。",
     "ratingLabel": "総合評価：5段階中{n}",
     "water": "水",
     "waterTypes": {
@@ -2532,9 +2529,7 @@
     "edit": "トリップを編集",
     "done": "トリップを変更しました",
     "ungroupConfirm": "削除",
-    "actions": "トリップの操作",
-    "moreOptionsList": "その他：別のトリップと統合、トリップを解除",
-    "actionsNote": "ダイブのメニューで、トリップから外すか、そこでトリップを分割できます。下部バーでは、「+」でダイブを追加し、⋮ メニューで別のトリップと統合またはトリップを解除できます。"
+    "moreOptionsList": "その他：別のトリップと統合、トリップを解除"
   },
   "sites": {
     "title": "ダイブサイト",
@@ -2545,7 +2540,7 @@
     "editTitle": "ダイブサイトを編集",
     "edit": "ダイブサイトを編集",
     "actions": "ダイブサイトの操作",
-    "moreOptionsList": "その他：別のダイブサイトと統合、ダイブサイトを削除",
+    "moreOptionsList": "その他：ダイブサイトを編集、共有、別のダイブサイトと統合、ダイブサイトを削除",
     "mergeWithOther": "別のダイブサイトと統合",
     "mergeOtherTitle": "どのダイブサイトと統合しますか？",
     "mergeOtherNote": "相手のダイブサイトのダイブがこのダイブサイトに移り、相手のダイブサイトは削除されます。元に戻せます。",
