@@ -12002,7 +12002,7 @@ Christian decided this on 18 December 2026. The floating action bar (`bt-floatin
 - [ ] TalkBack and VoiceOver read the full accessible name of the dive's ⋮.
 - [ ] Screenshots beside the mock-ups.
 
-## [ ] 2026-12-18-623 Site sheet ⋮ menu: mock-ups aligned with the app (no code work)
+## [x] 2026-12-18-623 Site sheet ⋮ menu: mock-ups aligned with the app (no code work)
 
 Christian decided this on 18 December 2026 (follow-up to task 622). **Mock-up alignment only: the app already does this. No code change is expected.**
 
@@ -12016,4 +12016,6 @@ Mock-ups updated to match:
 The `android-tablette-site-partage-*` boards (the sharing flow) are unchanged.
 
 **Check:**
-- [ ] Nothing to code; confirm in your report that the app matches these mock-ups (menu entries, order, accessible name), and that no floating bar remains on the tablet site sheet.
+- [x] Nothing to code; confirm in your report that the app matches these mock-ups (menu entries, order, accessible name), and that no floating bar remains on the tablet site sheet.
+
+**Done (18 December 2026).** Checked on main after task 622: the site sheet's ⋮ menu reads Modifier le site, Partager, Fusionner avec un autre site, separator, Supprimer le site in red (capture beside sites-fiche-android); the ⋮ button's hidden label is sites.moreOptionsList, the text above; FloatingToolbar no longer exists in app/src, so no floating bar remains on the tablet site sheet.
