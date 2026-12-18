@@ -714,7 +714,7 @@
     },
     "notes": "メモ",
     "modes": {
-      "OC": "オープンサーキット",
+      "OC": "OC",
       "CCR": "CCR",
       "PSCR": "pSCR",
       "Freedive": "フリーダイブ"
@@ -2817,7 +2817,7 @@
     "weight": "ウェイト",
     "diveType": "ダイブの種類",
     "modes": {
-      "OC": "オープンサーキット",
+      "OC": "OC",
       "CCR": "CCR リブリーザー",
       "PSCR": "pSCR リブリーザー",
       "Freedive": "フリーダイビング"
@@ -3515,7 +3515,7 @@
     "mode": "ダイブモード",
     "modes": {
       "all": "すべて",
-      "oc": "オープンサーキット",
+      "oc": "OC",
       "rebreather": "リブリーザー"
     },
     "groups": {

@@ -1240,7 +1240,7 @@
         <h2 class="bc-planner--section-title">{t('plan.date')}</h2>
         <div class="bc-planner--fields">
           <div class="bc-planner--pair">
-            <div class="bc-planner--grow"><ButtonField label={t('edit.date')} value={dateText} icon="calendar" onclick={() => (dialog = 'date')} /></div>
+            <div class="bc-planner--grow bc-planner--grow-date"><ButtonField label={t('edit.date')} value={dateText} icon="calendar" onclick={() => (dialog = 'date')} /></div>
             <div class="bc-planner--grow"><ButtonField label={t('edit.time')} value={timeText} icon="clock" onclick={() => (dialog = 'time')} /></div>
           </div>
           {#if intervalHelper}<p class="bc-planner--helper bc-planner--inner">{intervalHelper}</p>{/if}
@@ -1892,6 +1892,11 @@
     .bc-planner--grow {
       flex: 1;
       min-width: 0;
+    }
+
+    /* The date is the longer text (« 2026年12月18日 », « 2026년 12월 18일 »): it gets more of the row than the time. */
+    .bc-planner--grow.bc-planner--grow-date {
+      flex: 3;
     }
 
     .bc-planner--unit {
