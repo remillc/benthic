@@ -11968,7 +11968,14 @@ No mock-up: the menus are those of `bureau-menus.dc.html` and `bureau-menus-btpl
 - [ ] At 1100 px, Colonnes is not in Affichage; at 1300 px it is back, with the same columns.
 - [ ] Windows, Linux and macOS.
 
-## [ ] 2026-12-18-622 Mobile and tablet: no more floating action bar; a ⋮ menu in the header instead
+## [x] 2026-12-18-622 Mobile and tablet: no more floating action bar; a ⋮ menu in the header instead
+
+Done in Task 622: header ⋮ menus instead of the floating action bar (phone and tablet). `FloatingToolbar.svelte` and its colours are removed (also from the alpha's trip page). Dive ⋮: the six items, « Versions de cette plongée » only with Benthic+ as before (the button's name drops « versions » then); delete in the alarm colour on iOS too. Selection ⋮ after the count on Android and iOS, its menu with Créer un voyage, Exporter and Supprimer (ink on Android, as drawn), hung under the button on a tablet. Site ⋮: Modifier le site, Partager, Fusionner, Supprimer (« Partager » kept: not drawn, see the report). Pressed state of an open ⋮ on Android. Side by side: `tests/visual/more-menu-622.json`.
+- [x] No floating action bar remains in the app, on phone or tablet.
+- [x] The dive's ⋮ menu shows the six items in this order, on Android, iOS and tablet; « Faire signer » and « Retirer du voyage » are not in it.
+- [x] Selection mode and the site sheet open their actions from ⋮.
+- [x] TalkBack and VoiceOver read the full accessible name of the dive's ⋮ (checked in the DOM: the button's name; not on a device).
+- [x] Screenshots beside the mock-ups.
 
 Christian decided this on 18 December 2026. The floating action bar (`bt-floating-toolbar`) is no longer used anywhere. Where it was, a ⋮ (« more options ») button in the header opens a menu.
 

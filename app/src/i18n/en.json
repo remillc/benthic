@@ -497,8 +497,7 @@
     "menuRenumber": "Renumber the dives",
     "selectionClose": "Leave the selection",
     "selectionActions": "Selection actions",
-    "selectionMore": "More options: filter, renumber, add to a trip",
-    "toolbarExport": "Export",
+    "selectionMore": "More options: create a trip, export, delete, filter, renumber, add to a trip",
     "countFiltered": {
       "one": "{n} dive of {total}",
       "other": "{n} dives of {total}"
@@ -681,9 +680,11 @@
     "moreOptions": "More options",
     "actions": "Dive actions",
     "moreOptionsList": "More options: {items}",
-    "moreItemValidate": "have the dive signed",
+    "moreItemPlan": "plan",
+    "moreItemShare": "share",
     "moreItemRenumber": "renumber",
-    "moreItemTrip": "remove from trip",
+    "moreItemRenumberFrom": "renumber from here",
+    "moreItemVersions": "versions",
     "moreItemDelete": "delete",
     "plan": "Plan from this dive",
     "number": "No. {number}",
@@ -776,10 +777,6 @@
     },
     "figureWaterMin": "water, minimum",
     "tripLine": "Trip: {name}",
-    "removeFromTrip": "Remove from trip",
-    "removedFromTrip": "Dive removed from trip",
-    "removedFromTripEmpty": "Dive removed. The trip, now empty, was deleted.",
-    "removeFromTripFailed": "The dive could not be removed from the trip.",
     "ratingLabel": "Overall rating: {n} of 5",
     "water": "Water",
     "waterTypes": {
@@ -2504,9 +2501,7 @@
     "edit": "Edit the trip",
     "done": "Trip changed",
     "ungroupConfirm": "Delete",
-    "actions": "Trip actions",
-    "moreOptionsList": "More options: merge with another trip, ungroup the trip",
-    "actionsNote": "A dive’s menu removes it from the trip or splits the trip there. In the bottom bar, “+” adds dives and the ⋮ menu merges this trip with another or ungroups it."
+    "moreOptionsList": "More options: merge with another trip, ungroup the trip"
   },
   "sites": {
     "title": "Sites",
@@ -2517,7 +2512,7 @@
     "editTitle": "Edit the site",
     "edit": "Edit the site",
     "actions": "Site actions",
-    "moreOptionsList": "More options: merge with another site, delete the site",
+    "moreOptionsList": "More options: edit the site, share, merge with another site, delete the site",
     "mergeWithOther": "Merge with another site",
     "mergeOtherTitle": "Merge with which site?",
     "mergeOtherNote": "The dives of the other site move to this one, and the other site disappears. This can be undone.",

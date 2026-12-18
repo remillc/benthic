@@ -497,8 +497,7 @@
     "menuRenumber": "Renuméroter les plongées",
     "selectionClose": "Quitter la sélection",
     "selectionActions": "Actions sur la sélection",
-    "selectionMore": "Plus d’options : filtrer, renuméroter, ajouter à un voyage",
-    "toolbarExport": "Exporter",
+    "selectionMore": "Plus d’options : créer un voyage, exporter, supprimer, filtrer, renuméroter, ajouter à un voyage",
     "countFiltered": {
       "one": "{n} plongée sur {total}",
       "other": "{n} plongées sur {total}"
@@ -681,9 +680,11 @@
     "moreOptions": "Plus d'options",
     "actions": "Actions de la plongée",
     "moreOptionsList": "Plus d’options : {items}",
-    "moreItemValidate": "faire signer",
+    "moreItemPlan": "planifier",
+    "moreItemShare": "partager",
     "moreItemRenumber": "renuméroter",
-    "moreItemTrip": "retirer du voyage",
+    "moreItemRenumberFrom": "renuméroter à partir d’ici",
+    "moreItemVersions": "versions",
     "moreItemDelete": "supprimer",
     "plan": "Planifier depuis cette plongée",
     "number": "N° {number}",
@@ -776,10 +777,6 @@
     },
     "figureWaterMin": "eau, minimum",
     "tripLine": "Voyage : {name}",
-    "removeFromTrip": "Retirer du voyage",
-    "removedFromTrip": "Plongée retirée du voyage",
-    "removedFromTripEmpty": "Plongée retirée. Le voyage, maintenant vide, a été supprimé.",
-    "removeFromTripFailed": "La plongée n’a pas pu être retirée du voyage.",
     "ratingLabel": "Note globale : {n} sur 5",
     "water": "Eau",
     "waterTypes": {
@@ -2504,9 +2501,7 @@
     "edit": "Modifier le voyage",
     "done": "Voyage modifié",
     "ungroupConfirm": "Supprimer",
-    "actions": "Actions du voyage",
-    "moreOptionsList": "Plus d’options : fusionner avec un autre voyage, défaire le voyage",
-    "actionsNote": "Le menu de chaque plongée la retire du voyage ou coupe le voyage à cet endroit. Dans la barre du bas, « + » ajoute des plongées et le menu ⋮ fusionne ce voyage avec un autre ou le défait."
+    "moreOptionsList": "Plus d’options : fusionner avec un autre voyage, défaire le voyage"
   },
   "sites": {
     "title": "Sites",
@@ -2517,7 +2512,7 @@
     "editTitle": "Modifier le site",
     "edit": "Modifier le site",
     "actions": "Actions du site",
-    "moreOptionsList": "Plus d’options : fusionner avec un autre site, supprimer le site",
+    "moreOptionsList": "Plus d’options : modifier le site, partager, fusionner avec un autre site, supprimer le site",
     "mergeWithOther": "Fusionner avec un autre site",
     "mergeOtherTitle": "Fusionner avec quel site ?",
     "mergeOtherNote": "Les plongées de l’autre site passent à celui-ci, et l’autre site disparaît. Vous pouvez annuler.",

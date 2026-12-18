@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 const src = readFileSync(new URL('../../app/src/pages/DiveDetail.svelte', import.meta.url), 'utf8');
 const logbook = readFileSync(new URL('../../app/src/pages/Logbook.svelte', import.meta.url), 'utf8');
@@ -12,19 +12,55 @@ const lang = (l) => JSON.parse(readFileSync(new URL(`../../app/src/i18n/${l}.jso
 test('the dive detail has no floating toolbar and no way to the edit screen; its ⋮ menu is in the top bar', () => {
   assert.doesNotMatch(src, /FloatingToolbar/);
   assert.doesNotMatch(src, /\/dives\/\$\{diveParam\}\/edit|href="\/dives\/\{diveParam\}\/edit"/);
-  assert.match(src, /\{#snippet right\(\)\}\s*\{#if !desk\}\s*<Link iconOnly popoverOpen="#\{menuId\}">/);
+  assert.match(src, /\{#snippet right\(\)\}\s*\{#if !desk\}\s*<Link iconOnly popoverOpen="#\{menuId\}" class="bc-dive-detail--more[^"]*"[^>]*aria-haspopup="menu"/);
   // Task 2026-12-01-468: on iOS the three dots without a circle (SF Symbols `ellipsis`), at a 28 px icon.
   assert.match(src, /<Icon name=\{theme\.ios \? 'ellipsis' : 'more'\} size=\{theme\.ios \? 28 : 24\} \/>/);
 });
 
-test('the ⋮ menu: plan, share, renumber, renumber from here, remove from the trip, a divider, delete', () => {
+// Task 2026-12-18-622: six items in this order; « Faire signer » and « Retirer du voyage » are in Informations, not in the menu.
+test('the ⋮ menu: plan, share, renumber, renumber from here, versions, a divider, delete', () => {
   const menu = src.slice(src.indexOf('<Popover id={menuId}'), src.indexOf('</Popover>'));
-  const keys = ['detail.plan', 'share.title', 'renumberDive.title', 'renumberFrom.title', 'detail.removeFromTrip', 'bc-menu-divider', 'detail.delete'].map((k) => menu.indexOf(k));
+  // The last divider: iOS adds a group gap after « Partager » (detail2-ios-menu).
+  const keys = ['detail.plan', 'share.title', 'renumberDive.title', 'renumberFrom.title', 'backup.dive.fromMenu', 'bc-menu-divider', 'detail.delete'].map((k) => (k === 'bc-menu-divider' ? menu.lastIndexOf(k) : menu.indexOf(k)));
   assert.ok(keys.every((i) => i >= 0), 'every item is there');
   assert.deepEqual([...keys].sort((a, b) => a - b), keys, 'in this order');
-  assert.doesNotMatch(menu, /detail\.edit|validation\.menuOne/, 'neither « Modifier la plongée » nor « Faire signer »');
-  assert.match(menu, /\{#if removableFromTrip\}/);
+  assert.doesNotMatch(menu, /detail\.edit|validation\.menuOne|removeFromTrip|tripRemove/, 'neither « Modifier la plongée », « Faire signer » nor « Retirer du voyage »');
+  assert.match(menu, /<MenuItem icon="delete" text=\{t\('detail\.delete'\)\} destructive onclick=\{confirmDelete\} \/>/, 'delete in the alarm colour on Android and iOS');
+  assert.match(menu, /aria-label=\{t\('detail\.moreOptions'\)\}|<Popover id=\{menuId\}[^>]*aria-label/);
   assert.match(src, /f7router\.navigate\(`\/plan\/\$\{diveParam\}`\)/);
+});
+
+test('the ⋮ button reads the menu: « Plus d’options : planifier, partager, renuméroter, renuméroter à partir d’ici, versions, supprimer »', () => {
+  const fr = lang('fr').detail;
+  const items = ['moreItemPlan', 'moreItemShare', 'moreItemRenumber', 'moreItemRenumberFrom', 'moreItemVersions', 'moreItemDelete'];
+  assert.equal(fr.moreOptionsList.replace('{items}', items.map((k) => fr[k]).join(', ')), 'Plus d’options : planifier, partager, renuméroter, renuméroter à partir d’ici, versions, supprimer');
+  assert.equal(fr.moreOptions, "Plus d'options");
+  const order = items.map((k) => src.indexOf(`t('detail.${k}')`));
+  assert.ok(order.every((i) => i > 0), 'every item is named');
+  assert.deepEqual([...order].sort((a, b) => a - b), order, 'in the menu order');
+  for (const l of ['en', 'de', 'es']) for (const k of items) assert.ok(lang(l).detail[k], `${l} ${k}`);
+});
+
+test('no floating toolbar anywhere: the component is gone and the selection and the site sheet open their actions from ⋮', () => {
+  const read = (p) => readFileSync(new URL(`../../app/src/${p}`, import.meta.url), 'utf8');
+  const files = readdirSync(new URL('../../app/src/', import.meta.url), { recursive: true }).map(String).filter((p) => /\.(svelte|js|css)$/.test(p));
+  for (const p of files) assert.doesNotMatch(read(p.replaceAll('\\', '/')), /FloatingToolbar|bc-floating-toolbar/, p);
+  // The selection: ⋮ after the count on Android and iOS, its menu with create a trip, export and delete.
+  const bar = logbook.slice(logbook.indexOf('class="bc-logbook--selection-bar"'), logbook.indexOf('{/snippet}', logbook.indexOf('class="bc-logbook--selection-bar"')));
+  assert.ok(bar.indexOf('bc-logbook--selection-count') < bar.indexOf('bc-logbook--selection-more'), '⋮ follows the count');
+  assert.doesNotMatch(bar, /\{#if theme\.ios\}\s*<!--[^]*?<a href="#" class="link icon-only popover-open bc-logbook--selection-more"/);
+  const menu = logbook.slice(logbook.indexOf('<Popover class="bc-menu bc-logbook-menu"'), logbook.indexOf('</Popover>', logbook.indexOf('<Popover class="bc-menu bc-logbook-menu"')));
+  assert.match(menu, /<MenuItem icon="plus" text=\{t\('logbook\.menuCreateTrip'\)\} onclick=\{createTrip\} \/>/);
+  assert.match(menu, /text=\{t\('logbook\.menuExport'\)\}/);
+  // Ink on Android, as carnet-selection-menu-android draws it; the alarm colour on iOS.
+  assert.match(menu, /<MenuItem icon="delete" text=\{t\('logbook\.menuDelete'\)\} destructive=\{theme\.ios\} onclick=\{deleteChecked\} \/>/);
+  // The site sheet: ⋮ in the top bar on Android, its menu Modifier, Partager, Fusionner, a divider, Supprimer.
+  const site = read('pages/SiteSheet.svelte');
+  assert.match(site, /<Link iconOnly popoverOpen="#\{menuId\}" class="bc-site-sheet--more[^"]*"[^>]*aria-haspopup="menu"/);
+  const siteMenu = site.slice(site.indexOf('<Popover id={menuId}'), site.indexOf('</Popover>'));
+  const keys = ['sites.edit', 'share.title', 'sites.mergeWithOther', 'bc-menu-divider', 'sites.deleteSite'].map((k) => siteMenu.indexOf(k));
+  assert.ok(keys.every((i) => i >= 0));
+  assert.deepEqual([...keys].sort((a, b) => a - b), keys);
 });
 
 test('checked dives on a tablet keep their actions in the top menu and add bulk delete', () => {

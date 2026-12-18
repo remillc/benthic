@@ -733,7 +733,8 @@ async function phoneFlows() {
   let tab = await openTab(390, 844, true);
   await settled(tab, 'logbook at start', { route: '/' });
 
-  console.log(' selection toolbar above the bottom bar');
+  // Task 2026-12-18-622: no floating toolbar; the selection's ⋮ follows the count in the selection header, above the bottom bar.
+  console.log(' selection ⋮ in the header, no floating toolbar');
   for (const demo of [false, true]) {
     await tab.run((on) => document.documentElement.classList.toggle('bc-demo-bottom-on', on), demo);
     const row = await tab.run(() => {
@@ -745,15 +746,16 @@ async function phoneFlows() {
     await sleep(900);
     await tab.touch('touchEnd', row.x, row.y);
     await sleep(900);
-    if (process.env.BC_SHOTS) await shot(tab, `selection-toolbar${demo ? '-demo' : ''}`);
+    if (process.env.BC_SHOTS) await shot(tab, `selection-menu${demo ? '-demo' : ''}`);
     const g = await tab.run(() => {
-      const t = document.querySelector('.bc-floating-toolbar')?.getBoundingClientRect();
+      const m = document.querySelector('.bc-logbook--selection-bar .bc-logbook--selection-more')?.getBoundingClientRect();
+      const c = document.querySelector('.bc-logbook--selection-bar .bc-logbook--selection-count')?.getBoundingClientRect();
       const b = document.querySelector('.bc-navigation-bar')?.getBoundingClientRect();
-      return { toolbar: t ? t.bottom : null, bar: b ? b.top : null };
+      return { more: m && m.width ? m.bottom : null, after: !!(m && c && m.left >= c.right), bar: b ? b.top : null, floating: !!document.querySelector('.bc-floating-toolbar') };
     });
     checks++;
-    if (g.toolbar === null || g.bar === null || g.toolbar > g.bar) failures.push({ label: `selection toolbar (banner ${demo})`, problems: [`toolbar bottom ${g.toolbar}, bottom bar top ${g.bar}`] });
-    else console.log(`  ok   toolbar bottom ${Math.round(g.toolbar)} <= bar top ${Math.round(g.bar)} (banner ${demo})`);
+    if (g.more === null || g.bar === null || g.more > g.bar || !g.after || g.floating) failures.push({ label: `selection ⋮ (banner ${demo})`, problems: [`⋮ bottom ${g.more}, after the count ${g.after}, bottom bar top ${g.bar}, floating toolbar ${g.floating}`] });
+    else console.log(`  ok   ⋮ after the count, bottom ${Math.round(g.more)} <= bar top ${Math.round(g.bar)} (banner ${demo})`);
     await hardwareBack(tab);
     await sleep(500);
   }
