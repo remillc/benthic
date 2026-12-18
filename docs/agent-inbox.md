@@ -12100,7 +12100,7 @@ Translations: en « QR code or handwritten signature », de « QR-Code oder hand
 Done (CVC, 18 December 2026): the row reads « — » for Benthic and Benthic Bureau and « Code QR ou signature manuscrite » for Benthic+, in the eight languages of the site (ja, it, ko, zh too). Nothing else on the site says otherwise; the phone and tablet apps already offer « Faire signer » to Benthic+ only. One place to look at: on the desktop app, the multiple-selection menu offers « Faire signer » (app/src/lib/desktop-table.js) without a Benthic+ check.
 
 
-## [ ] 2026-12-18-628 Correction to task 625: weight-step value shown as plain text at rest
+## [x] 2026-12-18-628 Correction to task 625: weight-step value shown as plain text at rest
 
 Christian decided this on 18 December 2026. Corrects item 2 of task 625 (« Correction du lest suggéré »):
 
@@ -12112,5 +12112,8 @@ Everything else in task 625 is unchanged.
 **Mock-ups** (`docs/mockups`): `reglages-equipement-android` (at rest), `reglages2-lest-correction-android` (editing).
 
 **Check:**
-- [ ] At rest, no box around the value; « 2 lb » reads as one value.
-- [ ] Touching it still opens the editable field and the presets.
+- [x] At rest, no box around the value; « 2 lb » reads as one value.
+- [x] Touching it still opens the editable field and the presets.
+
+Done (CVC, 18 December 2026): Android only (the iOS look was already a plain value; the desktop keeps its field, as the other desktop Réglages fields). At rest 14 px secondary ink, number and unit 3 px apart; with the focus the 40 px field with the 2 px ink outline, sized to its content (`field-sizing: content`). The unused `--bc-combo-outline` token is removed. tests/visual/weight-correction-625.json now runs as a Benthic+ subscriber, since the row is Benthic+ only.
+

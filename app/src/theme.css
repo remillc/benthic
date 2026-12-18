@@ -408,7 +408,6 @@
     --bc-field-rest: #ECEAE4;
     --bc-field-hover: #8F8D86;
     /* « Correction du lest suggéré » (task 2026-12-18-625, reglages-equipement-android): the small field's outline at rest. */
-    --bc-combo-outline: #8A8985;
     /* Gaz tab of the desktop detail (task 2026-11-16-262): the selected cylinder card, the dashed add card, the reserve mark and the empty consumption bar. */
     --bc-gas-card-selected: #F5F4F0;
     --bc-gas-card-selected-outline: #1F2124;
@@ -1238,7 +1237,6 @@
     /* Desktop detail pane (tasks 2026-11-15-172, 184, 185), dark. */
     --bc-field-rest: #2A2D31;
     --bc-field-hover: #8A8D91;
-    --bc-combo-outline: #8A8D91;
     --bc-gas-card-selected: #26282B;
     --bc-gas-card-selected-outline: #F4F4F2;
     --bc-gas-card-add-outline: #5A5D62;
@@ -1442,7 +1440,6 @@
     --bc-row-divider: #74777C;
     --bc-outline: #3E4145;
     --bc-chip-outline: #3E4145;
-    --bc-combo-outline: #3E4145;
     --bc-secondary: #0A2D52;
     --bc-tertiary: #7A3200;
     --bc-on-tertiary-container: #2E1900;
@@ -1467,7 +1464,6 @@
     --bc-row-divider: #8E9196;
     --bc-outline: #C2C5C9;
     --bc-chip-outline: #C2C5C9;
-    --bc-combo-outline: #C2C5C9;
     --bc-secondary: #C2DAF7;
     --bc-tertiary: #FFC79A;
     --bc-on-tertiary-container: #FFFFFF;
