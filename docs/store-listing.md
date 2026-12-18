@@ -575,3 +575,192 @@ Benthic+（每年$14.99 US）增加设备间同步和自动备份、适用于Win
 ```
 
 Characters: 537 / 4000
+
+## Microsoft Store (Benthic Bureau, product 9MT6W7P35G9W)
+
+The Microsoft Store listing of the desktop app, as typed in Partner Center. English is the source (copied from Partner Center on 18 December 2026); en, fr, de and es were entered directly there. Fields: description (10,000 characters), product features (up to 20, 200 characters each), short description (270 recommended), « Copyright and trademark info » « © 2026 Christian Rémillard. GPL-2.0. », « Developed by » « Christian Rémillard » (the same in every language). One desktop screenshot per language.
+
+### English (en-us, source)
+
+Description:
+
+```text
+Benthic Bureau is a dive log for scuba divers, full size on your computer.
+
+Download your dives from your dive computer over USB or Bluetooth, read each profile in detail, compare dives, plan the next one and see your statistics and a map of your dive sites. Your logbook stays on your computer.
+
+- Downloads from most dive computers (libdivecomputer)
+- Dive profile with temperature, gases, ppO2 and tissues
+- Statistics on your dives, filtered as you like
+- A map of your dive sites
+- A dive planner (Bühlmann ZH-L16C with gradient factors)
+- Import from 20 logbook formats, including Subsurface, UDDF, FIT and CSV; export to UDDF, Subsurface, CSV and PDF
+- Units set one by one: depth, temperature, pressure, volume, weight
+
+Try it first with the sample logbook, no account needed. Benthic Bureau is a one-time purchase (USD 29.99, no subscription) on benthicdivelog.app. A Benthic+ subscription also includes the desktop app and syncs your logbook with your phone.
+```
+
+Product features:
+
+```text
+Download dives from your dive computer over USB or Bluetooth
+Detailed dive profiles: depth, temperature, gases, ppO2 and tissues
+Dive planner (Bühlmann ZH-L16C with gradient factors)
+Statistics on your dives, with filters
+Map of your dive sites
+Import from 20 logbook formats; export to UDDF, Subsurface, CSV and PDF
+```
+
+Short description:
+
+```text
+A full dive log on your computer: download your dives over USB or Bluetooth, compare profiles, plan dives and see your statistics. Your logbook stays on your computer.
+```
+
+### Japanese (ja-jp)
+
+Description:
+
+```text
+Benthic Bureau は、パソコンの大きな画面で使えるスキューバダイバー向けのダイブログです。
+
+ダイブコンピューターから USB または Bluetooth でダイブをダウンロードし、プロファイルを細かく確認し、ダイブを比べ、次のダイブを計画し、統計とダイブサイトの地図を見られます。ログブックはパソコンに保存されます。
+
+- 多くのダイブコンピューターからダウンロード（libdivecomputer）
+- 水温、ガス、ppO2、組織を表示するダイブプロファイル
+- 自由に絞り込めるダイブの統計
+- ダイブサイトの地図
+- ダイブプランナー（Bühlmann ZH-L16C とグラディエントファクター）
+- Subsurface、UDDF、FIT、CSV など 20 形式のログブックをインポート。UDDF、Subsurface、CSV、PDF にエクスポート
+- 単位を一つずつ設定：水深、温度、圧力、容量、重量
+
+まずはサンプルのログブックで、アカウントなしでお試しください。Benthic Bureau は benthicdivelog.app で買い切り（USD 29.99、サブスクリプションなし）。Benthic+ のサブスクリプションにもデスクトップアプリが含まれ、ログブックをスマートフォンと同期できます。
+```
+
+Product features:
+
+```text
+ダイブコンピューターから USB または Bluetooth でダイブをダウンロード
+詳しいダイブプロファイル：水深、水温、ガス、ppO2、組織
+ダイブプランナー（Bühlmann ZH-L16C とグラディエントファクター）
+フィルターつきのダイブの統計
+ダイブサイトの地図
+20 形式のログブックをインポート。UDDF、Subsurface、CSV、PDF にエクスポート
+```
+
+Short description:
+
+```text
+パソコンで使える本格的なダイブログ。USB または Bluetooth でダイブをダウンロードし、プロファイルを比べ、ダイブを計画し、統計を確認できます。ログブックはパソコンに保存されます。
+```
+
+### Italian (it-it)
+
+Description:
+
+```text
+Benthic Bureau è un logbook per subacquei, a grandezza piena sul tuo computer.
+
+Scarica le immersioni dal tuo computer subacqueo via USB o Bluetooth, leggi ogni profilo nei dettagli, confronta le immersioni, pianifica la prossima e guarda le tue statistiche e la mappa dei tuoi siti. Il logbook resta sul tuo computer.
+
+- Scarica dalla maggior parte dei computer subacquei (libdivecomputer)
+- Profilo dell'immersione con temperatura, gas, ppO2 e tessuti
+- Statistiche delle immersioni, filtrate come vuoi
+- Mappa dei tuoi siti di immersione
+- Pianificatore di immersioni (Bühlmann ZH-L16C con gradient factor)
+- Importa da 20 formati di logbook, tra cui Subsurface, UDDF, FIT e CSV; esporta in UDDF, Subsurface, CSV e PDF
+- Unità scelte una per una: profondità, temperatura, pressione, volume, peso
+
+Provalo prima con il logbook di esempio, senza account. Benthic Bureau è un acquisto unico (USD 29.99, nessun abbonamento) su benthicdivelog.app. Anche l'abbonamento Benthic+ include l'app desktop e sincronizza il logbook con il telefono.
+```
+
+Product features:
+
+```text
+Scarica le immersioni dal computer subacqueo via USB o Bluetooth
+Profili dettagliati: profondità, temperatura, gas, ppO2 e tessuti
+Pianificatore di immersioni (Bühlmann ZH-L16C con gradient factor)
+Statistiche delle immersioni, con filtri
+Mappa dei tuoi siti di immersione
+Importa da 20 formati di logbook; esporta in UDDF, Subsurface, CSV e PDF
+```
+
+Short description:
+
+```text
+Un logbook completo sul tuo computer: scarica le immersioni via USB o Bluetooth, confronta i profili, pianifica le immersioni e guarda le statistiche. Il logbook resta sul tuo computer.
+```
+
+### Korean (ko-kr)
+
+Description:
+
+```text
+Benthic Bureau는 컴퓨터의 큰 화면에서 쓰는 스쿠버 다이버용 다이빙 로그예요.
+
+다이브 컴퓨터에서 USB나 Bluetooth로 다이빙을 내려받고, 프로필을 자세히 보고, 다이빙을 비교하고, 다음 다이빙을 계획하고, 통계와 다이빙 사이트 지도를 볼 수 있어요. 로그북은 컴퓨터에 저장돼요.
+
+- 대부분의 다이브 컴퓨터에서 다운로드(libdivecomputer)
+- 수온, 기체, ppO2, 조직을 보여 주는 다이빙 프로필
+- 원하는 대로 필터링하는 다이빙 통계
+- 다이빙 사이트 지도
+- 다이빙 플래너(Bühlmann ZH-L16C와 그래디언트 팩터)
+- Subsurface, UDDF, FIT, CSV 등 20가지 로그북 형식 가져오기, UDDF, Subsurface, CSV, PDF로 내보내기
+- 단위를 하나씩 설정: 수심, 온도, 압력, 부피, 무게
+
+먼저 샘플 로그북으로 계정 없이 써 보세요. Benthic Bureau는 benthicdivelog.app에서 한 번만 구매해요(USD 29.99, 구독 없음). Benthic+ 구독에도 데스크톱 앱이 포함되고, 로그북을 휴대폰과 동기화해요.
+```
+
+Product features:
+
+```text
+다이브 컴퓨터에서 USB나 Bluetooth로 다이빙 다운로드
+자세한 다이빙 프로필: 수심, 수온, 기체, ppO2, 조직
+다이빙 플래너(Bühlmann ZH-L16C와 그래디언트 팩터)
+필터를 쓸 수 있는 다이빙 통계
+다이빙 사이트 지도
+20가지 로그북 형식 가져오기, UDDF, Subsurface, CSV, PDF로 내보내기
+```
+
+Short description:
+
+```text
+컴퓨터에서 쓰는 완전한 다이빙 로그: USB나 Bluetooth로 다이빙을 내려받고, 프로필을 비교하고, 다이빙을 계획하고, 통계를 보세요. 로그북은 컴퓨터에 저장돼요.
+```
+
+### Simplified Chinese (zh-cn)
+
+Description:
+
+```text
+Benthic Bureau 是一款面向水肺潜水员的潜水日志，在电脑大屏幕上使用。
+
+通过 USB 或蓝牙从潜水电脑表下载潜水记录，详细查看每条剖面，比较潜水，计划下一次潜水，并查看统计和潜点地图。日志保存在你的电脑上。
+
+- 支持大多数潜水电脑表下载（libdivecomputer）
+- 潜水剖面：水温、气体、ppO2 和组织
+- 潜水统计，可按需筛选
+- 潜点地图
+- 潜水计划器（Bühlmann ZH-L16C 与梯度系数）
+- 从 20 种日志格式导入，包括 Subsurface、UDDF、FIT 和 CSV；导出为 UDDF、Subsurface、CSV 和 PDF
+- 单位逐项设置：深度、温度、压力、体积、重量
+
+先用示例日志试用，无需账户。Benthic Bureau 在 benthicdivelog.app 一次性购买（USD 29.99，无订阅）。Benthic+ 订阅同样包含桌面版应用，并将日志与手机同步。
+```
+
+Product features:
+
+```text
+通过 USB 或蓝牙从潜水电脑表下载潜水记录
+详细的潜水剖面：深度、水温、气体、ppO2 和组织
+潜水计划器（Bühlmann ZH-L16C 与梯度系数）
+潜水统计，可筛选
+潜点地图
+从 20 种日志格式导入；导出为 UDDF、Subsurface、CSV 和 PDF
+```
+
+Short description:
+
+```text
+电脑上的完整潜水日志：通过 USB 或蓝牙下载潜水记录，比较剖面，计划潜水，查看统计。日志保存在你的电脑上。
+```
