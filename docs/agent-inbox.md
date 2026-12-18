@@ -12097,7 +12097,7 @@ Translations: en « QR code or handwritten signature », de « QR-Code oder hand
 - [x] The row matches the mock-ups in fr, en, de and es, desktop and mobile.
 - [x] Nothing else on the site or in the apps still says the free app or Benthic Bureau can have a dive signed by a buddy; report any place that does.
 
-Done (CVC, 18 December 2026): the row reads « — » for Benthic and Benthic Bureau and « Code QR ou signature manuscrite » for Benthic+, in the eight languages of the site (ja, it, ko, zh too). Nothing else on the site says otherwise; the phone and tablet apps already offer « Faire signer » to Benthic+ only. One place to look at: on the desktop app, the multiple-selection menu offers « Faire signer » (app/src/lib/desktop-table.js) without a Benthic+ check.
+Done (CVC, 18 December 2026): the row reads « — » for Benthic and Benthic Bureau and « Code QR ou signature manuscrite » for Benthic+, in the eight languages of the site (ja, it, ko, zh too). Nothing else on the site says otherwise; the phone and tablet apps already offer « Faire signer » to Benthic+ only. The desktop app also offers « Faire signer » to Benthic+ only (the action is added to the menu's available actions only for a subscriber, app/src/pages/DesktopLogbook.svelte; the signatures card likewise).
 
 
 ## [x] 2026-12-18-628 Correction to task 625: weight-step value shown as plain text at rest
