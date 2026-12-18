@@ -12081,3 +12081,18 @@ Not in scope: the planner's profiles and the « Profil d'une plongée » illustr
 - [ ] ✕ / Back / Échap / portrait close it.
 - [ ] TalkBack, VoiceOver and keyboard can use every control.
 - [ ] Screenshots beside the mock-ups.
+
+## [ ] 2026-12-18-627 Site, comparison page: buddy signature is Benthic+ only
+
+Christian decided this on 18 December 2026. On the comparison page (« Benthic, Benthic Bureau ou Benthic+ »), section « Compagnons », row « Signature par un buddy de plongée »:
+
+- Benthic (free) and Benthic Bureau: not included (the usual « Non inclus » dash), no longer « Code QR ».
+- Benthic+: « Code QR ou signature manuscrite » (replaces « Vérifiable en ligne »).
+
+Translations: en « QR code or handwritten signature », de « QR-Code oder handschriftliche Unterschrift », es « Código QR o firma manuscrita ». Desktop and mobile.
+
+**Mock-ups** (`docs/mockups`): `site-comparer`, `site-m-comparer`.
+
+**Check:**
+- [ ] The row matches the mock-ups in fr, en, de and es, desktop and mobile.
+- [ ] Nothing else on the site or in the apps still says the free app or Benthic Bureau can have a dive signed by a buddy; report any place that does.
