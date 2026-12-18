@@ -12001,3 +12001,19 @@ Christian decided this on 18 December 2026. The floating action bar (`bt-floatin
 - [ ] Selection mode and the site sheet open their actions from ⋮.
 - [ ] TalkBack and VoiceOver read the full accessible name of the dive's ⋮.
 - [ ] Screenshots beside the mock-ups.
+
+## [ ] 2026-12-18-623 Site sheet ⋮ menu: mock-ups aligned with the app (no code work)
+
+Christian decided this on 18 December 2026 (follow-up to task 622). **Mock-up alignment only: the app already does this. No code change is expected.**
+
+The ⋮ menu of a site sheet keeps « Partager », because on Android it is the only way to share a site (as `docs/ui-specification.md` says). Its entries, in this order: Modifier le site, Partager, Fusionner avec un autre site, separator, Supprimer le site (destructive style). The ⋮ button's accessible name: « Plus d'options : modifier le site, partager, fusionner avec un autre site, supprimer le site ».
+
+Mock-ups updated to match:
+- `sites-fiche-android`: the ⋮ menu is now drawn open with the four entries; « Partager » uses the share icon of the dive's ⋮ menu.
+- `android-tablette-site-paysage`: the last floating action bar (Modifier, Cartes, Partager, ⋮) is gone; a ⋮ button sits at the right of the header row, with the accessible name above. « Ouvrir dans Cartes » stays in the sheet.
+- `android-tablette-carnet-site-paysage`: accessible name of the ⋮ updated.
+
+The `android-tablette-site-partage-*` boards (the sharing flow) are unchanged.
+
+**Check:**
+- [ ] Nothing to code; confirm in your report that the app matches these mock-ups (menu entries, order, accessible name), and that no floating bar remains on the tablet site sheet.
