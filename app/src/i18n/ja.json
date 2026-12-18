@@ -945,7 +945,18 @@
     "tissues": "組織",
     "tissuesLabel": "組織の窒素負荷（速い組織から遅い組織の順）",
     "layers": "表示する曲線",
-    "ceilingCalc": "計算した減圧天井"
+    "ceilingCalc": "計算した減圧天井",
+    "fullscreen": "プロファイルを全画面で表示",
+    "fullscreenTitle": "{dive} · プロファイル",
+    "fullscreenClose": "全画面を終了",
+    "zoomOut": "縮小",
+    "zoomIn": "拡大",
+    "zoomReset": "全体を表示",
+    "zoomHint": "ピンチで拡大・縮小 · ドラッグで移動",
+    "zoomHintDesktop": "ホイールまたは Ctrl + ホイールで拡大 · ドラッグで移動 · Esc で終了",
+    "windowStart": "表示範囲の開始",
+    "windowEnd": "表示範囲の終了",
+    "minSec": "{m} 分 {s} 秒"
   },
   "weightFeedback": {
     "title": "このウェイトは",

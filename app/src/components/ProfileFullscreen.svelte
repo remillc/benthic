@@ -1,0 +1,511 @@
+<script>
+  // @ts-check
+  // The dive profile in full screen, with zoom (task 2026-12-18-626; detail-zoom-plein-ecran-android, ios-profil-plein-ecran,
+  // android-tablette-profil-plein-ecran-paysage, ipad-profil-plein-ecran, bureau-profil-plein-ecran). A layer over the whole
+  // app, moved to <body> as the Sites map's full screen is: the header (✕, « Nº x · site · profil », the curve chips, − / + /
+  // « Tout voir »), the profile of the time window (DiveProfile.svelte with `big`), and an overview strip of the whole dive
+  // with the window and its two handles (two sliders). ✕, Back and Escape (lib/back-button.js sends « bc-cancel ») and,
+  // on a phone, turning back to portrait close it; the zoom is not kept.
+  import { onMount, tick } from 'svelte';
+  import { theme } from 'framework7-svelte';
+  import DiveProfile from './DiveProfile.svelte';
+  import { t } from '../lib/i18n.js';
+  import { desktopApp, phoneDevice } from '../lib/layout.svelte.js';
+  import { deviceStore } from '../lib/device-store.js';
+  import { decimate } from '../lib/profile-decimate.js';
+  import { formatDuration } from '../lib/format.js';
+  import { STEP_FACTOR, clampWindow, fullWindow, isWhole, minSpan, panBy, recentre, setEdge, sliderKey, zoomBy } from '../lib/profile-zoom.js';
+
+  /**
+   * @type {{
+   *   samples: import('benthic-core').DiveSamples,
+   *   cylinders: import('benthic-core').Cylinder[],
+   *   divemode: string,
+   *   maxDepthMm: number,
+   *   durationSeconds: number,
+   *   startIso?: string,
+   *   meanDepthMm?: number,
+   *   prefs: import('benthic-core').Prefs,
+   *   name: string,
+   *   hover?: boolean,
+   *   onclose: () => void,
+   * }}
+   */
+  let { samples, cylinders, divemode, maxDepthMm, durationSeconds, startIso, meanDepthMm = 0, prefs, name, hover = false, onclose } = $props();
+
+  const times = $derived(samples.timeSeconds);
+  const depths = $derived(samples.depthMm);
+  const total = $derived(Math.max(1, times.length ? times[times.length - 1] : durationSeconds));
+  let win = $state(fullWindow(Math.max(1, samples.timeSeconds.length ? samples.timeSeconds[samples.timeSeconds.length - 1] : durationSeconds)));
+  /** @param {import('../lib/profile-zoom.js').TimeWindow} next */
+  const show = (next) => (win = clampWindow(next, total));
+  const whole = $derived(isWhole(win, total));
+  const closest = $derived(win.end - win.start <= minSpan(total) + 0.5);
+
+  // The one-time hint, gone at the first touch, wheel or key (and never shown again on this device).
+  const HINT_KEY = 'bc.profileZoomHintSeen';
+  let hint = $state(deviceStore.getItem(HINT_KEY) !== '1');
+  function dismissHint() {
+    if (!hint) return;
+    hint = false;
+    deviceStore.setItem(HINT_KEY, '1');
+  }
+  /** A mouse and a wheel: the desktop's words; fingers: the touch words. */
+  const pointerFine = desktopApp || (typeof matchMedia !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine)').matches);
+
+  /** @type {HTMLElement|undefined} */
+  let root = $state();
+  /** The button that opened the view gets the focus back. */
+  const opener = typeof document !== 'undefined' ? /** @type {HTMLElement|null} */ (document.activeElement) : null;
+
+  /** Moves the view to <body>, over the whole app, which is out of reach meanwhile. @param {HTMLElement} node */
+  function lift(node) {
+    document.body.append(node);
+    const app = document.getElementById('app');
+    if (app) app.inert = true;
+    return {
+      destroy() {
+        node.remove();
+        if (app) app.inert = false;
+        opener?.focus?.(/** @type {any} */ ({ preventScroll: true }));
+      },
+    };
+  }
+
+  onMount(() => {
+    // The view itself takes the focus (a screen reader reads its name; Tab reaches ✕ first), without a ring on a button.
+    tick().then(() => root?.focus({ preventScroll: true }));
+    // A phone turned back to portrait returns to the detail.
+    if (!phoneDevice || typeof matchMedia === 'undefined') return;
+    const portrait = matchMedia('(orientation: portrait)');
+    const turned = () => portrait.matches && onclose();
+    portrait.addEventListener('change', turned);
+    return () => portrait.removeEventListener('change', turned);
+  });
+
+  /** + − 0 and the arrows, from anywhere in the view but the strip's sliders (they take their own keys). @param {KeyboardEvent} e */
+  function key(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const target = /** @type {HTMLElement} */ (e.target);
+    if (target.getAttribute?.('role') === 'slider') return;
+    const span = win.end - win.start;
+    /** @type {import('../lib/profile-zoom.js').TimeWindow|null} */
+    let next = null;
+    if (e.key === '+' || e.key === '=') next = zoomBy(win, STEP_FACTOR, total);
+    else if (e.key === '-') next = zoomBy(win, 1 / STEP_FACTOR, total);
+    else if (e.key === '0') next = fullWindow(total);
+    else if (e.key === 'ArrowLeft' && target.tagName !== 'BUTTON') next = panBy(win, -span / 10, total);
+    else if (e.key === 'ArrowRight' && target.tagName !== 'BUTTON') next = panBy(win, span / 10, total);
+    if (!next) return;
+    e.preventDefault();
+    dismissHint();
+    show(next);
+  }
+
+  // --- The overview strip: the whole dive, the window and its two handles (two sliders, WAI-ARIA).
+  let stripWidth = $state(800);
+  const STRIP_H = 40;
+  const INSET = 16;
+  /** @param {HTMLElement} node */
+  function measure(node) {
+    const observer = new ResizeObserver((entries) => {
+      const w = Math.round(entries[entries.length - 1].contentRect.width);
+      if (w) stripWidth = w;
+    });
+    observer.observe(node);
+    return { destroy: () => observer.disconnect() };
+  }
+  const stripInner = $derived(Math.max(10, stripWidth - 2 * INSET));
+  /** @param {number} s */
+  const sx = (s) => INSET + (s / total) * stripInner;
+  const deepest = $derived.by(() => {
+    let d = Math.max(1, maxDepthMm);
+    for (let i = 0; i < depths.length; i++) if (depths[i] > d) d = depths[i];
+    return d;
+  });
+  /** @param {number} mm */
+  const sy = (mm) => 4 + (mm / deepest) * 32;
+  const overview = $derived.by(() => {
+    if (!times.length) return { line: '', water: '' };
+    const picked = decimate(times, depths, { width: stripInner, tMax: total }) ?? times.map((_, i) => i);
+    let line = '';
+    for (const i of picked) line += `${line ? 'L' : 'M'}${sx(times[i]).toFixed(1)},${sy(depths[i]).toFixed(1)}`;
+    const last = times.length - 1;
+    return { line, water: `${line}L${sx(times[last]).toFixed(1)},${sy(0)}L${sx(times[0]).toFixed(1)},${sy(0)}Z` };
+  });
+
+  /** @type {HTMLElement|undefined} */
+  let stripEl = $state();
+  /** The time under a screen x on the strip. @param {number} clientX */
+  function stripTime(clientX) {
+    const r = stripEl?.getBoundingClientRect();
+    if (!r) return 0;
+    return ((clientX - r.left - INSET) / stripInner) * total;
+  }
+  /** @type {{ part: 'start'|'end'|'window'|null, x: number, win: import('../lib/profile-zoom.js').TimeWindow }} */
+  let drag = { part: null, x: 0, win: fullWindow(0) };
+  /** @param {PointerEvent} e @param {'start'|'end'|'window'|'outside'} part */
+  function stripDown(e, part) {
+    dismissHint();
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.stopPropagation();
+    if (part === 'outside') {
+      show(recentre(win, stripTime(e.clientX), total));
+      part = 'window';
+    }
+    try {
+      /** @type {Element} */ (e.currentTarget).setPointerCapture(e.pointerId);
+    } catch {
+      // A pointer the browser no longer knows (a synthetic one): no capture.
+    }
+    drag = { part, x: e.clientX, win };
+  }
+  /** @param {PointerEvent} e */
+  function stripMove(e) {
+    if (!drag.part) return;
+    if (drag.part === 'window') show(panBy(drag.win, ((e.clientX - drag.x) / stripInner) * total, total));
+    else win = setEdge(win, drag.part, stripTime(e.clientX), total);
+  }
+  function stripUp() {
+    drag = { ...drag, part: null };
+  }
+  /** @param {KeyboardEvent} e @param {'start'|'end'} edge */
+  function sliderKeys(e, edge) {
+    const next = sliderKey(win, edge, e.key, total);
+    if (!next) return;
+    e.preventDefault();
+    dismissHint();
+    win = next;
+  }
+  /** @param {number} s */
+  const spoken = (s) => formatDuration(s, 'minutes');
+</script>
+
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<div
+  class="bc-profile-fullscreen"
+  class:bc-profile-fullscreen--desk={desktopApp}
+  role="dialog"
+  aria-modal="true"
+  aria-label={t('profile.fullscreenTitle', { dive: name })}
+  tabindex="-1"
+  bind:this={root}
+  use:lift
+  onbc-cancel={onclose}
+  onkeydown={key}
+>
+  {#snippet head(/** @type {import('svelte').Snippet} */ chips)}
+    <div class="bc-profile-fullscreen--bar">
+      <button type="button" class="bc-profile-fullscreen--close" aria-label={t('profile.fullscreenClose')} onclick={onclose}>
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18" /></svg>
+      </button>
+      <h1 class="bc-profile-fullscreen--title">{t('profile.fullscreenTitle', { dive: name })}</h1>
+      <div class="bc-profile-fullscreen--chips">{@render chips()}</div>
+      <span class="bc-profile-fullscreen--gap"></span>
+      <button type="button" class="bc-profile-fullscreen--zoom" aria-label={t('profile.zoomOut')} disabled={whole} onclick={() => (dismissHint(), show(zoomBy(win, 1 / STEP_FACTOR, total)))}>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+      </button>
+      <button type="button" class="bc-profile-fullscreen--zoom" aria-label={t('profile.zoomIn')} disabled={closest} onclick={() => (dismissHint(), show(zoomBy(win, STEP_FACTOR, total)))}>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14" /></svg>
+      </button>
+      <button type="button" class="bc-profile-fullscreen--zoom" aria-label={t('profile.zoomReset')} disabled={whole} onclick={() => (dismissHint(), show(fullWindow(total)))}>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6 M4 4v4h4" /></svg>
+      </button>
+    </div>
+  {/snippet}
+  {#snippet hintOverlay()}
+    {#if hint}
+      <div class="bc-profile-fullscreen--hint" aria-hidden="true">
+        {#if theme.md && phoneDevice}
+          <svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 4l6 6 M20 20l-6-6 M4 4h4 M4 4v4 M20 20h-4 M20 20v-4" /></svg>
+        {/if}
+        {t(pointerFine ? 'profile.zoomHintDesktop' : 'profile.zoomHint')}
+      </div>
+    {/if}
+  {/snippet}
+
+  <DiveProfile
+    big
+    {hover}
+    view={win}
+    onview={show}
+    oninteract={dismissHint}
+    header={head}
+    overlay={hintOverlay}
+    {samples}
+    {cylinders}
+    {divemode}
+    {maxDepthMm}
+    {durationSeconds}
+    {startIso}
+    {meanDepthMm}
+    {prefs}
+  />
+
+  <div class="bc-profile-fullscreen--strip" bind:this={stripEl} use:measure>
+    <svg width={stripWidth} height={STRIP_H} aria-hidden="true">
+      <rect class="bc-profile-fullscreen--strip-ground" x={INSET} y="0" width={stripInner} height={STRIP_H} rx="6" />
+      <path class="bc-profile-fullscreen--strip-water" d={overview.water} />
+      <path class="bc-profile-fullscreen--strip-line" d={overview.line} />
+      <rect class="bc-profile-fullscreen--strip-dim" x={INSET} y="0" width={Math.max(0, sx(win.start) - INSET)} height={STRIP_H} />
+      <rect class="bc-profile-fullscreen--strip-dim" x={sx(win.end)} y="0" width={Math.max(0, INSET + stripInner - sx(win.end))} height={STRIP_H} />
+      <rect class="bc-profile-fullscreen--strip-window" x={sx(win.start)} y="1" width={Math.max(1, sx(win.end) - sx(win.start))} height={STRIP_H - 2} rx="4" />
+      {#each [win.start, win.end] as at, i (i)}
+        <rect class="bc-profile-fullscreen--strip-handle" x={sx(at) - 6} y="6" width="12" height="28" rx="6" />
+        <line class="bc-profile-fullscreen--strip-grip" x1={sx(at)} x2={sx(at)} y1="14" y2="26" />
+      {/each}
+    </svg>
+    <!-- The hit areas: outside the window (recentres it), the window (moves it), the two handles (sliders). -->
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="bc-profile-fullscreen--strip-outside" onpointerdown={(e) => stripDown(e, 'outside')} onpointermove={stripMove} onpointerup={stripUp} onpointercancel={stripUp}></div>
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div
+      class="bc-profile-fullscreen--strip-move"
+      style:left="{sx(win.start)}px"
+      style:width="{Math.max(0, sx(win.end) - sx(win.start))}px"
+      onpointerdown={(e) => stripDown(e, 'window')}
+      onpointermove={stripMove}
+      onpointerup={stripUp}
+      onpointercancel={stripUp}
+    ></div>
+    {#each /** @type {const} */ (['start', 'end']) as edge (edge)}
+      {@const value = edge === 'start' ? win.start : win.end}
+      <div
+        class="bc-profile-fullscreen--strip-thumb"
+        style:left="{sx(value)}px"
+        role="slider"
+        tabindex="0"
+        aria-label={t(edge === 'start' ? 'profile.windowStart' : 'profile.windowEnd')}
+        aria-orientation="horizontal"
+        aria-valuemin={0}
+        aria-valuemax={Math.round(total)}
+        aria-valuenow={Math.round(value)}
+        aria-valuetext={spoken(value)}
+        onkeydown={(e) => sliderKeys(e, edge)}
+        onpointerdown={(e) => stripDown(e, edge)}
+        onpointermove={stripMove}
+        onpointerup={stripUp}
+        onpointercancel={stripUp}
+      ></div>
+    {/each}
+  </div>
+</div>
+
+<style>
+  @layer bc.components {
+    /* Over every bar of the app, under the desktop's menu bar, as the Sites map's full screen. */
+    .bc-profile-fullscreen {
+      --bc-profile-fullscreen-bar: 52px;
+      position: fixed;
+      inset: var(--bc-menu-bar-h, 0px) 0 0;
+      z-index: 12000;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      padding: 0 var(--f7-safe-area-right, 0px) max(6px, var(--f7-safe-area-bottom, 0px)) var(--f7-safe-area-left, 0px);
+      background: var(--bc-background);
+      color: var(--bc-text);
+      outline: none;
+    }
+    .bc-profile-fullscreen--desk {
+      --bc-profile-fullscreen-bar: 56px;
+    }
+
+    .bc-profile-fullscreen--bar {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: var(--bc-profile-fullscreen-bar);
+      box-sizing: border-box;
+      /* The status bar, or the Mac's window buttons. */
+      padding: max(var(--f7-safe-area-top, 0px), var(--bc-window-buttons-height, 0px)) 12px 0 8px;
+    }
+    .bc-profile-fullscreen--close {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 22px;
+      background: none;
+      color: var(--bc-text);
+      cursor: pointer;
+
+      svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+      }
+    }
+
+    .bc-profile-fullscreen--title {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 20px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bc-profile-fullscreen--chips {
+      display: flex;
+      min-width: 0;
+    }
+
+    .bc-profile-fullscreen--gap {
+      flex: none;
+      width: 0;
+    }
+
+    .bc-profile-fullscreen--zoom {
+      flex: none;
+      position: relative;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 20px;
+      border: 1px solid var(--bc-separator);
+      background: var(--bc-surface);
+      color: var(--bc-text);
+      cursor: pointer;
+
+      svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* Material 3's disabled button: 38 %. */
+      &:disabled {
+        cursor: default;
+        svg {
+          opacity: 0.38;
+        }
+      }
+    }
+
+    :is(.bc-profile-fullscreen--close, .bc-profile-fullscreen--zoom, .bc-profile-fullscreen--strip-thumb):focus-visible {
+      outline: 2px solid var(--bc-text);
+      outline-offset: 2px;
+    }
+
+    .bc-profile-fullscreen--hint {
+      position: absolute;
+      left: 50%;
+      top: 14px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--bc-inverse-surface) 85%, transparent);
+      color: var(--bc-inverse-on-surface);
+      font-size: 13px;
+      line-height: 18px;
+      max-width: calc(100% - 32px);
+      box-sizing: border-box;
+      text-align: center;
+      pointer-events: none;
+
+      svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    }
+
+    .bc-profile-fullscreen--strip {
+      flex: none;
+      position: relative;
+      height: 40px;
+      margin-top: 6px;
+      touch-action: none;
+      user-select: none;
+
+      svg {
+        display: block;
+      }
+    }
+    .bc-profile-fullscreen--strip-ground {
+      fill: var(--bc-background);
+    }
+    .bc-profile-fullscreen--strip-water {
+      fill: var(--bc-profile-zoom-strip-water);
+    }
+    .bc-profile-fullscreen--strip-line {
+      fill: none;
+      stroke: var(--bc-text-2);
+      stroke-width: 1;
+    }
+    .bc-profile-fullscreen--strip-dim {
+      fill: color-mix(in srgb, var(--bc-background) 70%, transparent);
+    }
+    .bc-profile-fullscreen--strip-window {
+      fill: none;
+      stroke: var(--bc-profile-zoom-accent);
+      stroke-width: 2;
+    }
+    .bc-profile-fullscreen--strip-handle {
+      fill: var(--bc-profile-zoom-accent);
+    }
+    .bc-profile-fullscreen--strip-grip {
+      stroke: var(--bc-surface);
+      stroke-width: 1.5;
+    }
+
+    .bc-profile-fullscreen--strip-outside {
+      position: absolute;
+      inset: 0;
+    }
+    .bc-profile-fullscreen--strip-move {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      cursor: grab;
+    }
+    /* A 32 px target around each 12 px handle. */
+    .bc-profile-fullscreen--strip-thumb {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 32px;
+      margin-left: -16px;
+      border-radius: 8px;
+      cursor: ew-resize;
+    }
+
+    /* A narrow window (a phone held upright): the chips and the zoom buttons go to a second row. */
+    @media (max-width: 599px) {
+      .bc-profile-fullscreen--bar {
+        flex-wrap: wrap;
+        padding-bottom: 4px;
+      }
+      .bc-profile-fullscreen--title {
+        flex-basis: calc(100% - 60px);
+      }
+      .bc-profile-fullscreen--chips {
+        flex: 1;
+      }
+      .bc-profile-fullscreen--gap {
+        display: none;
+      }
+    }
+
+  }
+</style>

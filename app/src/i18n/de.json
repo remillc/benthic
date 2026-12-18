@@ -945,7 +945,18 @@
     "tissues": "Gewebe",
     "tissuesLabel": "Gewebesättigung, von schnellen zu langsamen Kompartimenten",
     "layers": "Angezeigte Kurven",
-    "ceilingCalc": "Berechnete Deckelung"
+    "ceilingCalc": "Berechnete Deckelung",
+    "fullscreen": "Profil im Vollbild anzeigen",
+    "fullscreenTitle": "{dive} · Profil",
+    "fullscreenClose": "Vollbild beenden",
+    "zoomOut": "Verkleinern",
+    "zoomIn": "Vergrößern",
+    "zoomReset": "Alles zeigen",
+    "zoomHint": "Zum Vergrößern oder Verkleinern zusammenziehen · zum Verschieben ziehen",
+    "zoomHintDesktop": "Mausrad oder Strg + Mausrad zum Zoomen · ziehen zum Verschieben · Esc zum Beenden",
+    "windowStart": "Beginn des Ausschnitts",
+    "windowEnd": "Ende des Ausschnitts",
+    "minSec": "{m} min {s} s"
   },
   "weightFeedback": {
     "title": "Dieses Blei war",

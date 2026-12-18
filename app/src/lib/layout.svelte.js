@@ -87,6 +87,12 @@ export const androidPanes = !ios && !desktopApp && tabletScreen;
  * sidebar too, and the desktop app keep their list width.
  */
 export const tabletDevice = !desktopApp && tabletScreen;
+
+/**
+ * A phone (Android or iPhone), read from the screen too: it stays one when held sideways, where its window is wide enough for
+ * the tablet layout. Turning it to landscape opens a dive's profile full screen (task 2026-12-18-626).
+ */
+export const phoneDevice = !desktopApp && typeof screen !== 'undefined' && !tabletScreen;
 if (tabletDevice && typeof document !== 'undefined') document.documentElement.classList.add('bc-tablet-screen');
 
 /** Width under which the phone layout shows: 600 dp on Android (Material 3 compact), 768 px elsewhere. */

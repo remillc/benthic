@@ -14,6 +14,7 @@
   import { trace } from '../lib/nav-trace.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import DiveProfile from '../components/DiveProfile.svelte';
+  import ProfileFullscreen from '../components/ProfileFullscreen.svelte';
   import DiveFigures from '../components/DiveFigures.svelte';
   import Icon from '../components/Icon.svelte';
   import { isRelease } from '../lib/edition.js';
@@ -756,8 +757,11 @@
   function chooseTab(key) {
     tab = key;
   }
-  /** « Agrandir le profil »: the profile fills the pane; Échap returns. */
-  let profileBig = $state(false);
+  /**
+   * The profile in full screen, with zoom (task 2026-12-18-626): its ⤢ button, a phone turned to landscape, and on the desktop
+   * a double click on the profile or Ctrl+P (« Agrandir le profil » until then). It closes itself (✕, Back, Échap, portrait).
+   */
+  let profileFull = $state(false);
   /**
    * The icons right of the title (task 2026-11-15-194). Export, share and delete act through the
    * Carnet's selection, which is this dive: the table handles them (DesktopLogbook.svelte).
@@ -783,10 +787,9 @@
     if (!desk || preview) return;
     /** @param {KeyboardEvent} e */
     const key = (e) => {
-      if (profileBig && e.key === 'Escape') profileBig = false;
-      else if ((desktopMac ? e.metaKey : e.ctrlKey) && e.key.toLowerCase() === 'p' && navigation.section === 'logbook') {
+      if ((desktopMac ? e.metaKey : e.ctrlKey) && e.key.toLowerCase() === 'p' && navigation.section === 'logbook') {
         e.preventDefault();
-        profileBig = !profileBig;
+        profileFull = !profileFull;
       }
     };
     window.addEventListener('keydown', key);
@@ -1018,11 +1021,12 @@
     <div class="bc-dive-detail--body">
     <DiveFigures {dive} {prefs} />
 
-    <!-- Desktop: « Agrandir le profil » (Ctrl+P or a double click) lifts the card over the pane. -->
-    <div class:bc-dive-detail--desk-card={desk} class:bc-dive-detail--desk-big={desk && profileBig}>
+    <!-- ⤢, landscape on a phone, and on the desktop Ctrl+P or a double click: the profile in full screen. -->
+    <div class:bc-dive-detail--desk-card={desk}>
     <DiveProfile
       hover={desk}
-      onenlarge={desk ? () => (profileBig = !profileBig) : undefined}
+      onenlarge={desk ? () => (profileFull = true) : undefined}
+      onfullscreen={() => (profileFull = true)}
       samples={dive.samples}
       cylinders={dive.cylinders}
       divemode={dive.divemode}
@@ -1033,6 +1037,21 @@
       {prefs}
     />
     </div>
+    {#if profileFull}
+      <ProfileFullscreen
+        hover={desk}
+        name={[diveNumber ? t('detail.number', { number: String(diveNumber) }) : '', dive.site || t('dive.siteNotSet')].filter(Boolean).join(' · ')}
+        samples={dive.samples}
+        cylinders={dive.cylinders}
+        divemode={dive.divemode}
+        maxDepthMm={dive.maxDepthMm}
+        durationSeconds={dive.durationSeconds}
+        startIso={dive.date}
+        meanDepthMm={dive.meanDepthMm}
+        {prefs}
+        onclose={() => (profileFull = false)}
+      />
+    {/if}
 
     {#if facts.length}
       <dl class="bc-dive-detail--facts">
@@ -1199,22 +1218,9 @@
         background: color-mix(in srgb, var(--bc-table-selected) 95%, transparent);
       }
     }
-    /* The profile card is DiveProfile's own (the tablet's); this wrapper only lifts it over the pane when enlarged. */
+    /* The profile card is DiveProfile's own (the tablet's). */
     .bc-dive-detail--desk-card {
       position: relative;
-    }
-    /* « Agrandir le profil »: the card covers the pane. */
-    .bc-dive-detail--desk-big {
-      position: fixed;
-      inset: 16px 16px 16px calc(var(--f7-page-master-width, 50%) + var(--bc-rail-room) + 16px);
-      z-index: 50;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      border-radius: 16px;
-      background: var(--bc-surface);
-      box-shadow: 0 2px 12px rgb(0 0 0 / 0.2);
     }
     .bc-dive-detail--desk-tabs {
       display: flex;

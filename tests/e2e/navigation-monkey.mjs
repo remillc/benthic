@@ -83,10 +83,10 @@ export async function readHealth() {
   const router = view?.f7View?.router;
   const modals = [...document.querySelectorAll('.modal-in:not(.toast)')];
   const top = modals[modals.length - 1] ?? null;
-  // The middle of the screen belongs to the top layer: an open modal or its scrim, else the active section's current page.
+  // The middle of the screen belongs to the top layer: an open modal or its scrim, a full screen (map, dive profile), else the active section's current page.
   const hit = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
   const current = view ? [...view.querySelectorAll(':scope > .page-current')] : [];
-  const layerOk = !hit || !!hit.closest('.modal-in, .modal-out, .backdrop-in, .panel, .panel-backdrop, .bc-fab-menu, [popover], .bc-map-fullscreen, [class*="bc-select-field--"], .bc-row-menu') || current.some((p) => p.contains(hit)) || !!hit.closest('.bc-navigation-bar, .bc-nav-rail') || (!!view && view.classList.contains('view-master-detail') && view.contains(hit));
+  const layerOk = !hit || !!hit.closest('.modal-in, .modal-out, .backdrop-in, .panel, .panel-backdrop, .bc-fab-menu, [popover], .bc-map-fullscreen, .bc-profile-fullscreen, [class*="bc-select-field--"], .bc-row-menu') || current.some((p) => p.contains(hit)) || !!hit.closest('.bc-navigation-bar, .bc-nav-rail') || (!!view && view.classList.contains('view-master-detail') && view.contains(hit));
   // Framework7 can finish the modal's transition before the independent backdrop fade. Only a running
   // opacity/visibility transition delays the check: a scrim left visible without one is still a failure.
   const fadingBackdrop = [...document.querySelectorAll('.sheet-backdrop, .popup-backdrop, .dialog-backdrop, .actions-backdrop, .popover-backdrop')].some((el) =>

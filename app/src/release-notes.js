@@ -71,6 +71,17 @@ export const RELEASE_NOTES = {
       title: OTHER,
       lines: [
         {
+          label: 'new',
+          fr: 'Profil d’une plongée en plein écran : le bouton ⤢ du profil, ou le téléphone tourné à l’horizontale, puis pincez, glissez ou touchez deux fois pour agrandir une partie.',
+          en: 'Dive profile in full screen: the profile’s ⤢ button, or the phone turned sideways, then pinch, drag or double-tap to zoom into a part.',
+          de: 'Tauchprofil im Vollbild: die Taste ⤢ am Profil oder das Smartphone quer halten, dann zusammenziehen, ziehen oder zweimal tippen, um einen Teil zu vergrößern.',
+          es: 'Perfil de la inmersión en pantalla completa: el botón ⤢ del perfil, o el móvil en horizontal; luego pellizque, deslice o toque dos veces para ampliar una parte.',
+          ja: 'ダイブプロファイルを全画面表示：プロファイルの ⤢ ボタン、またはスマートフォンを横向きに。ピンチ、ドラッグ、ダブルタップで一部を拡大できます。',
+          it: 'Profilo dell’immersione a schermo intero: il pulsante ⤢ del profilo, o il telefono in orizzontale; poi pizzica, trascina o tocca due volte per ingrandire una parte.',
+          ko: '다이브 프로파일 전체 화면: 프로파일의 ⤢ 버튼을 누르거나 휴대폰을 가로로 돌린 뒤, 핀치·드래그·두 번 탭으로 일부를 확대합니다.',
+          zh: '全屏查看潜水曲线：点按曲线上的 ⤢ 按钮，或将手机横放；然后双指缩放、拖动或轻点两下即可放大某一段。',
+        },
+        {
           label: 'improved',
           only: 'plus',
           fr: 'Réglages › Équipement › Correction du lest suggéré : choisissez de combien le lest suggéré change après « trop lourd » ou « trop léger » (2 lb ou 1 kg par défaut).',

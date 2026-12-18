@@ -942,7 +942,18 @@
     "tissues": "Tissus",
     "tissuesLabel": "Saturation des tissus, des compartiments rapides aux lents",
     "layers": "Courbes affichées",
-    "ceilingCalc": "Plafond calculé"
+    "ceilingCalc": "Plafond calculé",
+    "fullscreen": "Afficher le profil en plein écran",
+    "fullscreenTitle": "{dive} · profil",
+    "fullscreenClose": "Quitter le plein écran",
+    "zoomOut": "Zoom arrière",
+    "zoomIn": "Zoom avant",
+    "zoomReset": "Tout voir",
+    "zoomHint": "Pincez pour agrandir ou réduire · glissez pour vous déplacer",
+    "zoomHintDesktop": "Molette ou Ctrl + molette pour agrandir · glisser pour se déplacer · Échap pour quitter",
+    "windowStart": "Début de la fenêtre",
+    "windowEnd": "Fin de la fenêtre",
+    "minSec": "{m} min {s} s"
   },
   "weightFeedback": {
     "title": "Ce lest était",

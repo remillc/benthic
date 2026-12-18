@@ -945,7 +945,18 @@
     "tissues": "组织",
     "tissuesLabel": "组织负荷，从快速到慢速组织",
     "layers": "显示的曲线",
-    "ceilingCalc": "计算的减压上限"
+    "ceilingCalc": "计算的减压上限",
+    "fullscreen": "全屏显示潜水曲线",
+    "fullscreenTitle": "{dive} · 潜水曲线",
+    "fullscreenClose": "退出全屏",
+    "zoomOut": "缩小",
+    "zoomIn": "放大",
+    "zoomReset": "显示全部",
+    "zoomHint": "双指缩放 · 拖动以移动",
+    "zoomHintDesktop": "滚轮或 Ctrl + 滚轮缩放 · 拖动以移动 · 按 Esc 退出",
+    "windowStart": "显示范围起点",
+    "windowEnd": "显示范围终点",
+    "minSec": "{m} 分 {s} 秒"
   },
   "weightFeedback": {
     "title": "这个配重",

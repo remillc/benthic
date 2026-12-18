@@ -1,0 +1,332 @@
+[
+ {
+  "name": "626-full-android",
+  "mockup": "docs/mockups/detail-zoom-plein-ecran-android.dc.html",
+  "device": "phone-landscape",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.removeItem?.('bc.profileZoomHintSeen');m.deviceStore.setItem('bc.profileZoomHintSeen','0');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length).pop().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "freshly opened: whole dive, hint"
+ },
+ {
+  "name": "626-zoom-android",
+  "mockup": "docs/mockups/detail-zoom-plein-ecran-android.dc.html",
+  "device": "phone-landscape",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length).pop().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "eval": "(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const fs=document.querySelector('.bc-profile-fullscreen');fs.querySelectorAll('.bc-profile-fullscreen--zoom')[1].click();await w(200);const [a,b]=fs.querySelectorAll('[role=slider]');const k=(el,key,n)=>{for(let i=0;i<n;i++)el.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));};k(a,'ArrowLeft',7);await w(50);k(b,'ArrowLeft',19);await w(300);const svg=fs.querySelector('.bc-dive-profile--frame svg');const r=svg.getBoundingClientRect();const start=+a.getAttribute('aria-valuenow'),end=+b.getAttribute('aria-valuenow');const plotL=r.left+40,plotW=r.width-74;const x=plotL+(1770-start)/(end-start)*plotW;const o={bubbles:true,clientX:x,clientY:r.top+100,pointerId:7,isPrimary:true,pointerType:'touch',button:0};svg.dispatchEvent(new PointerEvent('pointerdown',o));await w(60);svg.dispatchEvent(new PointerEvent('pointerup',o));await w(500);})()"
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "zoomed about 14-44 min, value read at 29:30"
+ },
+ {
+  "name": "626-full-ios",
+  "mockup": "docs/mockups/ios-profil-plein-ecran.dc.html",
+  "device": "iphone-landscape",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.removeItem?.('bc.profileZoomHintSeen');m.deviceStore.setItem('bc.profileZoomHintSeen','0');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length).pop().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "freshly opened: whole dive, hint"
+ },
+ {
+  "name": "626-zoom-ios",
+  "mockup": "docs/mockups/ios-profil-plein-ecran.dc.html",
+  "device": "iphone-landscape",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length).pop().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "eval": "(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const fs=document.querySelector('.bc-profile-fullscreen');fs.querySelectorAll('.bc-profile-fullscreen--zoom')[1].click();await w(200);const [a,b]=fs.querySelectorAll('[role=slider]');const k=(el,key,n)=>{for(let i=0;i<n;i++)el.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));};k(a,'ArrowLeft',7);await w(50);k(b,'ArrowLeft',19);await w(300);const svg=fs.querySelector('.bc-dive-profile--frame svg');const r=svg.getBoundingClientRect();const start=+a.getAttribute('aria-valuenow'),end=+b.getAttribute('aria-valuenow');const plotL=r.left+40,plotW=r.width-74;const x=plotL+(1770-start)/(end-start)*plotW;const o={bubbles:true,clientX:x,clientY:r.top+100,pointerId:7,isPrimary:true,pointerType:'touch',button:0};svg.dispatchEvent(new PointerEvent('pointerdown',o));await w(60);svg.dispatchEvent(new PointerEvent('pointerup',o));await w(500);})()"
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "zoomed about 14-44 min, value read at 29:30"
+ },
+ {
+  "name": "626-full-atab",
+  "mockup": "docs/mockups/android-tablette-profil-plein-ecran-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.removeItem?.('bc.profileZoomHintSeen');m.deviceStore.setItem('bc.profileZoomHintSeen','0');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length).pop().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "freshly opened: whole dive, hint"
+ },
+ {
+  "name": "626-zoom-atab",
+  "mockup": "docs/mockups/android-tablette-profil-plein-ecran-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length).pop().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "eval": "(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const fs=document.querySelector('.bc-profile-fullscreen');fs.querySelectorAll('.bc-profile-fullscreen--zoom')[1].click();await w(200);const [a,b]=fs.querySelectorAll('[role=slider]');const k=(el,key,n)=>{for(let i=0;i<n;i++)el.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));};k(a,'ArrowLeft',7);await w(50);k(b,'ArrowLeft',19);await w(300);const svg=fs.querySelector('.bc-dive-profile--frame svg');const r=svg.getBoundingClientRect();const start=+a.getAttribute('aria-valuenow'),end=+b.getAttribute('aria-valuenow');const plotL=r.left+40,plotW=r.width-74;const x=plotL+(1770-start)/(end-start)*plotW;const o={bubbles:true,clientX:x,clientY:r.top+100,pointerId:7,isPrimary:true,pointerType:'touch',button:0};svg.dispatchEvent(new PointerEvent('pointerdown',o));await w(60);svg.dispatchEvent(new PointerEvent('pointerup',o));await w(500);})()"
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "zoomed about 14-44 min, value read at 29:30"
+ },
+ {
+  "name": "626-full-ipad",
+  "mockup": "docs/mockups/ipad-profil-plein-ecran.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.removeItem?.('bc.profileZoomHintSeen');m.deviceStore.setItem('bc.profileZoomHintSeen','0');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length).pop().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "freshly opened: whole dive, hint"
+ },
+ {
+  "name": "626-zoom-ipad",
+  "mockup": "docs/mockups/ipad-profil-plein-ecran.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length).pop().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "eval": "(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const fs=document.querySelector('.bc-profile-fullscreen');fs.querySelectorAll('.bc-profile-fullscreen--zoom')[1].click();await w(200);const [a,b]=fs.querySelectorAll('[role=slider]');const k=(el,key,n)=>{for(let i=0;i<n;i++)el.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));};k(a,'ArrowLeft',7);await w(50);k(b,'ArrowLeft',19);await w(300);const svg=fs.querySelector('.bc-dive-profile--frame svg');const r=svg.getBoundingClientRect();const start=+a.getAttribute('aria-valuenow'),end=+b.getAttribute('aria-valuenow');const plotL=r.left+40,plotW=r.width-74;const x=plotL+(1770-start)/(end-start)*plotW;const o={bubbles:true,clientX:x,clientY:r.top+100,pointerId:7,isPrimary:true,pointerType:'touch',button:0};svg.dispatchEvent(new PointerEvent('pointerdown',o));await w(60);svg.dispatchEvent(new PointerEvent('pointerup',o));await w(500);})()"
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "zoomed about 14-44 min, value read at 29:30"
+ },
+ {
+  "name": "626-full-desk",
+  "mockup": "docs/mockups/bureau-profil-plein-ecran.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.removeItem?.('bc.profileZoomHintSeen');m.deviceStore.setItem('bc.profileZoomHintSeen','0');})()"
+   },
+   {
+    "eval": "(async()=>{await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('.bc-desktop-logbook--row')];(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length).pop().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "freshly opened: whole dive, hint"
+ },
+ {
+  "name": "626-zoom-desk",
+  "mockup": "docs/mockups/bureau-profil-plein-ecran.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('.bc-desktop-logbook--row')];(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length).pop().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "eval": "(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const fs=document.querySelector('.bc-profile-fullscreen');fs.querySelectorAll('.bc-profile-fullscreen--zoom')[1].click();await w(200);const [a,b]=fs.querySelectorAll('[role=slider]');const k=(el,key,n)=>{for(let i=0;i<n;i++)el.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));};k(a,'ArrowLeft',7);await w(50);k(b,'ArrowLeft',19);await w(300);const svg=fs.querySelector('.bc-dive-profile--frame svg');const r=svg.getBoundingClientRect();const start=+a.getAttribute('aria-valuenow'),end=+b.getAttribute('aria-valuenow');const plotL=r.left+40,plotW=r.width-74;const x=plotL+(1770-start)/(end-start)*plotW;const o={bubbles:true,clientX:x,clientY:r.top+100,pointerId:7,isPrimary:true,pointerType:'touch',button:0};svg.dispatchEvent(new PointerEvent('pointerdown',o));await w(60);svg.dispatchEvent(new PointerEvent('pointerup',o));await w(500);})()"
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "zoomed about 14-44 min, value read at 29:30"
+ },
+ {
+  "name": "626-button-android",
+  "mockup": "docs/mockups/detail3-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "wait": 600
+   }
+  ],
+  "note": "the ⤢ button in the profile card"
+ },
+ {
+  "name": "626-button-ios",
+  "mockup": "docs/mockups/detail3-ios.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "wait": 600
+   }
+  ],
+  "note": "the ⤢ button in the profile card"
+ },
+ {
+  "name": "626-button-atab",
+  "mockup": "docs/mockups/android-tablette-detail-onglets-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "wait": 600
+   }
+  ],
+  "note": "the ⤢ button in the profile card"
+ },
+ {
+  "name": "626-button-ipad",
+  "mockup": "docs/mockups/tablette-plongee-lecture.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "wait": 600
+   }
+  ],
+  "note": "the ⤢ button in the profile card"
+ },
+ {
+  "name": "626-button-desk",
+  "mockup": "docs/mockups/bureau-carnet-profil-droite.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('.bc-desktop-logbook--row')];(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "wait": 600
+   }
+  ],
+  "note": "the ⤢ button in the profile card"
+ }
+]

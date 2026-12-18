@@ -11,14 +11,15 @@
  * @param {object} options
  * @param {number} options.width the plot's width in px
  * @param {number} options.tMax the time at the right edge, in seconds
+ * @param {number} [options.tMin] the time at the left edge (the full-screen zoom); samples outside the edges fold into the end columns
  * @param {(i: number) => boolean} [options.valid] samples the series has no value for are left out of the extremes (a gap breaks the line)
  * @param {(i: number) => boolean} [options.must] samples that stay whatever the zoom (a gas switch, a ceiling violation)
  * @returns {ArrayLike<number>|null} the indices to draw, ascending; null when every sample is drawn
  */
-export function decimate(times, values, { width, tMax, valid = () => true, must = () => false }) {
+export function decimate(times, values, { width, tMax, tMin = 0, valid = () => true, must = () => false }) {
   const n = times.length;
   const columns = Math.max(1, Math.floor(width));
-  if (n <= 2 * columns || !(tMax > 0)) return null;
+  if (n <= 2 * columns || !(tMax > tMin)) return null;
   /** @type {number[]} */
   const out = [];
   let column = -1;
@@ -38,7 +39,7 @@ export function decimate(times, values, { width, tMax, valid = () => true, must 
   };
   let before = true;
   for (let i = 0; i < n; i++) {
-    const c = Math.min(columns - 1, Math.max(0, Math.floor((times[i] / tMax) * columns)));
+    const c = Math.min(columns - 1, Math.max(0, Math.floor(((times[i] - tMin) / (tMax - tMin)) * columns)));
     if (c !== column) {
       flush();
       column = c;

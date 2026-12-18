@@ -945,7 +945,18 @@
     "tissues": "Tessuti",
     "tissuesLabel": "Saturazione dei tessuti, dai compartimenti veloci a quelli lenti",
     "layers": "Curve mostrate",
-    "ceilingCalc": "Ceiling calcolato"
+    "ceilingCalc": "Ceiling calcolato",
+    "fullscreen": "Mostra il profilo a schermo intero",
+    "fullscreenTitle": "{dive} · profilo",
+    "fullscreenClose": "Esci dallo schermo intero",
+    "zoomOut": "Riduci",
+    "zoomIn": "Ingrandisci",
+    "zoomReset": "Mostra tutto",
+    "zoomHint": "Pizzica per ingrandire o ridurre · trascina per spostarti",
+    "zoomHintDesktop": "Rotellina o Ctrl + rotellina per ingrandire · trascina per spostarti · Esc per uscire",
+    "windowStart": "Inizio della finestra",
+    "windowEnd": "Fine della finestra",
+    "minSec": "{m} min {s} s"
   },
   "weightFeedback": {
     "title": "Questa zavorra era",

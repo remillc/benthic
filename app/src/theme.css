@@ -728,6 +728,14 @@
     --bc-on-primary-action: var(--bc-on-action);
     --bc-cursor: var(--bc-action);
     --bc-water-top: #D4E2F2;
+    /* The full-screen profile (task 2026-12-18-626): its reading cursor, the overview strip's window and handles. */
+    --bc-profile-zoom-accent: #1F5C99;
+    /* Its water (lighter than the card's, detail-zoom-plein-ecran-android), its tooltip (the ink) and the strip's water. */
+    --bc-profile-zoom-water-top: #EAF1F9;
+    --bc-profile-zoom-water-bottom: #C9D8EA;
+    --bc-profile-zoom-tip: #1F2124;
+    --bc-profile-zoom-on-tip: #FFFFFF;
+    --bc-profile-zoom-strip-water: #DCE6F2;
     /* The active item of the bottom navigation bar (task 2026-11-14-120): primary container and primary. */
     --bc-nav-active-container: #D4E2F2;
     --bc-nav-active: #114477;
@@ -924,6 +932,14 @@
 
   /* Dark mode: system surfaces from Framework7, bright water with an outlined line. */
   html.dark {
+    /* The full-screen profile (task 2026-12-18-626): the top of the dark water column (#BFD6F0 to #4C8BD4), the tooltip inverted
+       as the desktop's, the strip's water a dark blue under its light line. */
+    --bc-profile-zoom-accent: #7FB0E6;
+    --bc-profile-zoom-water-top: #BFD6F0;
+    --bc-profile-zoom-water-bottom: #A3C3E8;
+    --bc-profile-zoom-tip: #E8E8E5;
+    --bc-profile-zoom-on-tip: #1F2124;
+    --bc-profile-zoom-strip-water: #2A3F57;
     /* First launch of the release edition: the panel keeps its blues; tiles, label, dividers and scrim follow dark mode. */
     --bc-no-plan-dot: #FF8A80;
     --bc-no-plan-dot-ring: #1F2124;
@@ -1434,6 +1450,12 @@
    * darker in light, lighter in dark. Containers are unchanged.
    */
   html.bc-high-contrast:not(.dark) {
+    --bc-profile-zoom-accent: #0A2D52;
+    --bc-profile-zoom-water-top: #D4E2F2;
+    --bc-profile-zoom-water-bottom: #B4C9E2;
+    --bc-profile-zoom-tip: #000000;
+    --bc-profile-zoom-on-tip: #FFFFFF;
+    --bc-profile-zoom-strip-water: #C9D8EA;
     --bc-text: #000000;
     --bc-text-2: #26282B;
     --bc-separator: #74777C;
@@ -1458,6 +1480,12 @@
   }
 
   html.dark.bc-high-contrast {
+    --bc-profile-zoom-accent: #C2DAF7;
+    --bc-profile-zoom-water-top: #BFD6F0;
+    --bc-profile-zoom-water-bottom: #8DB2DE;
+    --bc-profile-zoom-tip: #FFFFFF;
+    --bc-profile-zoom-on-tip: #000000;
+    --bc-profile-zoom-strip-water: #1E3552;
     --bc-text: #FFFFFF;
     --bc-text-2: #E2E4E7;
     --bc-separator: #8E9196;

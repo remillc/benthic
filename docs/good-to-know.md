@@ -14,6 +14,20 @@ When a change makes such a feature, or changes one listed here, add or update it
 
 ---
 
+## Zoom into the dive profile
+
+- **What it does:** the ⤢ button of a dive's profile shows it full screen; on a phone, turning the phone sideways does the
+  same, and turning it back returns to the dive. There, pinch (or the mouse wheel, Ctrl + wheel too) zooms on the time
+  axis and the depths fit the part shown; one finger (or the mouse) drags it sideways; a double tap zooms ×2 where it
+  lands; the strip at the bottom shows the whole dive, its handles set the start and end of the part shown, and a tap
+  beside the window centres it there. On the desktop, + and − zoom, 0 shows everything, the arrows move, and a double
+  click on the profile or Ctrl+P opens it.
+- **For whom:** everyone.
+- **Where it could appear:** a tip on the profile, the help of the dive's page, the release notes.
+- **Source:** task 2026-12-18-626; `app/src/components/ProfileFullscreen.svelte`, `app/src/lib/profile-zoom.js`.
+
+---
+
 ## The suggested weight learns from « Ce lest était »
 
 - **What it does:** after a dive marked « Trop lourd » or « Trop léger », the weight suggested for the next dive with the
