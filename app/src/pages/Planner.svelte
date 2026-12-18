@@ -1894,8 +1894,9 @@
       min-width: 0;
     }
 
-    /* The date is the longer text (« 2026年12月18日 », « 2026년 12월 18일 »): it gets more of the row than the time. */
-    .bc-planner--grow.bc-planner--grow-date {
+    /* In Chinese, Japanese and Korean the date is the longer text (« 2026年12月18日 », « 2026년 12월 18일 »): it gets more of
+       the row than the time. Other languages keep the two equal halves of the mock-ups. */
+    :global(html:is(:lang(zh), :lang(ja), :lang(ko))) .bc-planner--grow.bc-planner--grow-date {
       flex: 3;
     }
 
