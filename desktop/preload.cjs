@@ -132,6 +132,7 @@ if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
   /** The Mac's « Mon profil de plongeur » window, and the menu item's availability (the diver has Benthic+). */
   openProfileWindow: () => invoke('bc:profileWindow'),
   setProfileAvailable: (on) => invoke('bc:profileAvailable', !!on),
+  setWideLayout: (on) => invoke('bc:wideLayout', !!on),
   saveAs: (options) => invoke('bc:saveAs', options),
   saveVisible: (options) => invoke('bc:saveVisible', options),
   /** Copy and paste of dives (task 2026-11-15-178): text plus the private type application/x-benthic-dives. */
