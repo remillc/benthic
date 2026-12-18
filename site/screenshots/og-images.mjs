@@ -4,7 +4,7 @@
 // tablet picture of the app in that language (site/images/tablet-<language>-1400.webp, made by capture.mjs).
 //
 //   node site/build.mjs                        # first: the heading is read from build/site/<language>/index.html
-//   node site/screenshots/og-images.mjs [--lang en,fr,de,es]
+//   node site/screenshots/og-images.mjs [--lang en,fr,de,es,ja,it,ko,zh]
 //   node site/build.mjs                        # again: it copies the pictures
 //
 // Chrome (CHROME, else its usual place on Windows) draws a page of 1200 × 630 in a taller window (headless Chrome's
@@ -24,6 +24,12 @@ const argv = process.argv.slice(2);
 const i = argv.indexOf('--lang');
 const langs = (i >= 0 ? argv[i + 1] : 'en,fr,de,es').split(',');
 const MAX_BYTES = 300 * 1024;
+/** The system's CJK fonts of a language, after the Latin ones (Windows, macOS, Linux), so the heading is never tofu. */
+const CJK_FONTS = {
+  ja: "'Yu Gothic UI', 'Yu Gothic', Meiryo, 'Hiragino Sans', 'Noto Sans CJK JP', ",
+  ko: "'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans CJK KR', ",
+  zh: "'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', ",
+};
 
 const chrome = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(
   (p) => p && existsSync(p),
@@ -42,7 +48,7 @@ try {
     const heading = readFileSync(built, 'utf8').match(/<section class="bc-home-hero">[\s\S]*?<h1>([\s\S]*?)<\/h1>/)?.[1];
     if (!heading) throw new Error(`no heading in ${built}`);
     const html = `<!doctype html>
-<html lang="${lang}">
+<html lang="${lang === 'zh' ? 'zh-CN' : lang}">
 <head>
 <meta charset="utf-8">
 <style>
@@ -51,7 +57,7 @@ try {
     position: relative;
     background: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 30%, #0C3866 100%);
     color: #fff;
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-family: system-ui, -apple-system, 'Segoe UI', ${CJK_FONTS[/** @type {keyof typeof CJK_FONTS} */ (lang)] ?? ''}Roboto, sans-serif;
   }
   .brand { position: absolute; left: 72px; top: 64px; display: flex; align-items: center; gap: 16px; font-size: 40px; font-weight: 700; }
   .brand img { width: 64px; height: 64px; }
