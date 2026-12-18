@@ -12020,7 +12020,7 @@ The `android-tablette-site-partage-*` boards (the sharing flow) are unchanged.
 
 **Done (18 December 2026).** Checked on main after task 622: the site sheet's ⋮ menu reads Modifier le site, Partager, Fusionner avec un autre site, separator, Supprimer le site in red (capture beside sites-fiche-android); the ⋮ button's hidden label is sites.moreOptionsList, the text above; FloatingToolbar no longer exists in app/src, so no floating bar remains on the tablet site sheet.
 
-## [ ] 2026-12-18-624 Site: feature carousels keep to the page's content width (desktop)
+## [x] 2026-12-18-624 Site: feature carousels keep to the page's content width (desktop)
 
 Christian decided this on 18 December 2026. On desktop, the feature carousels (home, Benthic Bureau, Benthic+ / comparison) ran edge to edge: their ← → buttons sat 20 px from the window edges, outside the column the rest of the page uses. They now keep to the page's content column.
 
@@ -12031,9 +12031,11 @@ Christian decided this on 18 December 2026. On desktop, the feature carousels (h
 **Mock-ups** (`docs/mockups`): `site-accueil`, `site-accueil-langue`, `site-accueil-large` (1920 px), `site-bureau`, `site-comparer`, and the carousel strips `site-accueil-carrousel`, `site-bureau-carrousel`, `site-btplus-carrousel-1`, `site-btplus-carrousel-2`.
 
 **Check:**
-- [ ] At 1440 px and 1920 px, the arrows' outer edges line up with the header logo and the plan cards' edges; nothing in the carousel goes outside the content column.
-- [ ] Between 1024 and 1440 px, the arrows never overlap the slide text or illustration.
-- [ ] Screenshots at 1440 and 1920 px beside the mock-ups.
+- [x] At 1440 px and 1920 px, the arrows' outer edges line up with the header logo and the plan cards' edges; nothing in the carousel goes outside the content column.
+- [x] Between 1024 and 1440 px, the arrows never overlap the slide text or illustration.
+- [x] Screenshots at 1440 and 1920 px beside the mock-ups.
+
+Done (CVC, 18 December 2026): band full width, arrows at `--bc-site-gutter`, slide padding `gutter + 80px`, so it follows the column at every width. Also, at Christian's request in the chat, a 56 px margin (32 px on a phone) between the comparison page's plan cards and its carousel.
 
 ## [ ] 2026-12-18-625 Setting: how much the weight suggestion changes after « trop lourd » / « trop léger »
 
