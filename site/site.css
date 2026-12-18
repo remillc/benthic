@@ -2850,12 +2850,15 @@ body:has(> .bc-consent:not([hidden])) {
 
 .bc-feature-carousel {
   position: relative;
-  /* A card within the page's width (--bc-site-gutter), apart from what comes before it (Christian, 18 December 2026). */
-  margin: 56px var(--bc-site-gutter) 0;
-  padding: 72px 96px 88px;
-  border-radius: 24px;
-  border: 1px solid var(--bc-card-border);
+  /* A full-width band; the arrows sit on the page's content column (--bc-site-gutter) and the slide between them: the
+     column's margin, the arrow's 64px and a 16px gap (task 2026-12-18-624). */
+  padding: 72px calc(var(--bc-site-gutter) + 80px) 88px;
   background: var(--bc-surface);
+}
+
+/* Below the plan cards of the comparison page, a margin keeps the band off them (Christian, 18 December 2026). */
+.bc-compare-plans + .bc-feature-carousel {
+  margin-top: 56px;
 }
 
 .bc-feature-carousel--track {
@@ -2953,11 +2956,11 @@ body:has(> .bc-consent:not([hidden])) {
 }
 
 .bc-feature-carousel--prev {
-  left: 16px;
+  left: var(--bc-site-gutter);
 }
 
 .bc-feature-carousel--next {
-  right: 16px;
+  right: var(--bc-site-gutter);
 }
 
 .bc-feature-carousel--dots {
@@ -3517,8 +3520,11 @@ body:has(> .bc-consent:not([hidden])) {
 /* A phone (docs/mockups/site-m-accueil-carrousel.dc.html): no arrows, a swipe moves the slides, the dots under them. */
 @media (max-width: 720px) {
   .bc-feature-carousel {
+    padding: 48px 20px 32px;
+  }
+
+  .bc-compare-plans + .bc-feature-carousel {
     margin-top: 32px;
-    padding: 40px 20px 32px;
   }
 
   .bc-feature-carousel--track {
