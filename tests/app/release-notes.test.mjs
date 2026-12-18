@@ -95,6 +95,10 @@ const PAGES = {
   fr: ['fr/', 'quoi-de-neuf'],
   de: ['de/', 'neuheiten'],
   es: ['es/', 'novedades'],
+  ja: ['ja/', 'whats-new'],
+  it: ['it/', 'novita'],
+  ko: ['ko/', 'whats-new'],
+  zh: ['zh/', 'whats-new'],
 };
 const OFFERS = { mobile: 'benthic', plus: 'benthic-plus', desktop: 'benthic-bureau' };
 // A folder of its own: another test builds build/site at the same time.
@@ -106,7 +110,7 @@ before(() => void execFileSync(process.execPath, [fileURLToPath(new URL('site/bu
 after(() => rmSync(site, { recursive: true, force: true }));
 
 test('the pages of the site show the same groups, labels and words as the app', () => {
-  for (const lang of NOTE_LANGUAGES.filter((l) => PAGES[l])) { // the site's pages in a language exist once site/ has it
+  for (const lang of NOTE_LANGUAGES) {
     const labels = JSON.parse(read(`app/src/i18n/${lang}.json`)).about.releaseLabels;
     for (const audience of AUDIENCES) {
       const page = html(`${PAGES[lang][0]}${PAGES[lang][1]}/${OFFERS[audience]}.html`);
@@ -126,7 +130,7 @@ test('the pages of the site show the same groups, labels and words as the app', 
 test('« Quoi de neuf ? » is in the header of every page, and current on its four pages', () => {
   const files = readdirSync(site, { recursive: true }).map((f) => String(f).replace(/\\/g, '/')).filter((f) => f.endsWith('.html') && !/^(404|open)\.html$/.test(f));
   for (const file of files) {
-    const lang = file.match(/^(fr|de|es)\//)?.[1] ?? 'en';
+    const lang = file.match(/^(fr|de|es|ja|it|ko|zh)\//)?.[1] ?? 'en';
     const [folder, news] = PAGES[lang];
     const link = html(file).match(new RegExp(`<a class="bc-site-header--link"([^>]*) href="/${folder}${news}">`));
     assert.ok(link, file);

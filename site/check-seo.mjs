@@ -2,7 +2,7 @@
 // Checks the head of every page of build/site for search engines and sharing, after `node site/build.mjs`:
 //   node site/check-seo.mjs
 // Every indexed page: a canonical link to itself, absolute hreflang alternates with x-default that all lead to a page
-// of build/site, a title of 50 to 60 characters and a description of 140 to 160, unique, Open Graph and Twitter card
+// of build/site, a title of 50 to 60 characters and a description of 140 to 160 (CJK languages: LENGTHS), unique, Open Graph and Twitter card
 // tags whose picture is in build/site, JSON-LD that parses with the expected schema.org types. The sitemap lists every
 // indexed page and nothing else, each address leading to the page whose canonical it is. Exit code 1 on any problem.
 
@@ -26,6 +26,15 @@ function fileOf(url) {
 /** @param {string} dir @returns {string[]} */
 const htmlFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? htmlFiles(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : []));
 const attr = (/** @type {string} */ head, /** @type {RegExp} */ re) => [...head.matchAll(re)].map((m) => m[1]);
+
+/**
+ * The title's and the description's lengths, in characters, of a language whose words are not spaced like Latin ones:
+ * a CJK character is about twice as wide in a search result, and Google cuts a title near 600 px. Japanese 25-32 and
+ * 80-120, Korean (spaced words, wide syllables) 25-40 and 70-110, Simplified Chinese (Baidu cuts near 30 and 80) 20-30
+ * and 60-80. Every other language: 50-60 and 140-160.
+ */
+const LENGTHS = { ja: [25, 32, 80, 120], ko: [25, 40, 70, 110], zh: [20, 30, 60, 80] };
+const lengthsOf = (/** @type {string} */ name) => LENGTHS[/** @type {keyof typeof LENGTHS} */ (name.split('/')[0])] ?? [50, 60, 140, 160];
 
 const indexed = new Map();
 const seen = new Map();
@@ -51,8 +60,9 @@ for (const file of htmlFiles(out)) {
   indexed.set(canonical[0], file);
   const title = attr(head, /<title>([^<]*)<\/title>/g)[0] ?? '';
   const description = attr(head, /<meta name="description" content="([^"]*)">/g)[0] ?? '';
-  if (title.length < 50 || title.length > 60) fail(name, `title of ${title.length} characters: ${title}`);
-  if (description.length < 140 || description.length > 160) fail(name, `description of ${description.length} characters`);
+  const [tMin, tMax, dMin, dMax] = lengthsOf(name);
+  if (title.length < tMin || title.length > tMax) fail(name, `title of ${title.length} characters: ${title}`);
+  if (description.length < dMin || description.length > dMax) fail(name, `description of ${description.length} characters`);
   if (!/Benthic/.test(title)) fail(name, 'no brand in the title');
   for (const t of [title, description]) {
     if (seen.has(t)) fail(name, `same text as ${seen.get(t)}: ${t}`);
@@ -65,8 +75,8 @@ for (const file of htmlFiles(out)) {
   if (data['@context'] !== 'https://schema.org') fail(name, 'JSON-LD @context');
   const types = data['@graph'].map((n) => n['@type']);
   const expected = ['Organization', ...(/(^|\/)index\.html$/.test(name) ? ['MobileApplication'] : ['BreadcrumbList'])];
-  if (/^(desktop|fr\/bureau|de\/desktop|es\/escritorio)\.html$/.test(name)) expected.push('SoftwareApplication');
-  if (/^(help|fr\/aide|de\/hilfe|es\/ayuda)\.html$/.test(name)) expected.push('FAQPage');
+  if (/^(desktop|fr\/bureau|de\/desktop|es\/escritorio|(ja|it|ko|zh)\/desktop)\.html$/.test(name)) expected.push('SoftwareApplication');
+  if (/^(help|fr\/aide|de\/hilfe|es\/ayuda|it\/aiuto|(ja|ko|zh)\/help)\.html$/.test(name)) expected.push('FAQPage');
   for (const t of expected) if (!types.includes(t)) fail(name, `JSON-LD has no ${t}`);
   for (const n of data['@graph']) {
     if (n.offers && !(n.offers['@type'] === 'Offer' && /^\d+(\.\d{2})?$/.test(n.offers.price) && n.offers.priceCurrency === 'USD')) fail(name, `${n['@type']}: bad offer`);
