@@ -61,7 +61,7 @@ for (const name of fs.readdirSync(ownXslt).filter((n) => /\.xslt?$/.test(n))) fs
 // The sample logbook (« Essayer avec des plongées d'exemple »), as on Android.
 fs.copyFileSync(path.join(root, 'core', 'sample', 'SampleLogbook.ssrf'), path.join(stage, 'SampleDivesV2.ssrf'));
 
-for (const lang of ['fr', 'en', 'de', 'es']) fs.copyFileSync(path.join(root, 'app', 'src', 'i18n', `${lang}.json`), path.join(stage, 'i18n', `${lang}.json`));
+for (const lang of ['fr', 'en', 'de', 'es', 'ja', 'it', 'ko', 'zh']) fs.copyFileSync(path.join(root, 'app', 'src', 'i18n', `${lang}.json`), path.join(stage, 'i18n', `${lang}.json`));
 
 // The OAuth clients (Google sign-in, the personal clouds), git-ignored: packaged next to the resources (stage-oauth-clients.cjs).
 require('./stage-oauth-clients.cjs').stageOAuthClients({ root, stage });

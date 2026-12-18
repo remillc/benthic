@@ -9,7 +9,7 @@ import { NBSP } from './nbsp.js';
 /** The labels, in the order of the lines of a group; their words are `about.releaseLabels` in app/src/i18n. */
 export const LABELS = /** @type {const} */ (['new', 'improved', 'fixed']);
 /** The languages of the notes; fr-CA reads French, any other language English. */
-export const NOTE_LANGUAGES = /** @type {const} */ (['fr', 'en', 'de', 'es']);
+export const NOTE_LANGUAGES = /** @type {const} */ (['fr', 'en', 'de', 'es', 'ja', 'it', 'ko', 'zh']);
 
 /**
  * Who reads the notes: the desktop app and the Benthic Bureau page, the phone and tablet app and the Benthic page, the

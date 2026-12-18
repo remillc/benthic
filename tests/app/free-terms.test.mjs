@@ -54,10 +54,10 @@ test('a store that fails counts as not accepted', () => {
   assert.deepEqual(reports, [true]);
 });
 
-test('the full text exists in fr, en, de and es; other languages read English, fr-CA reads French', () => {
+test('the full text exists in every app language; other languages read English, fr-CA reads French', () => {
   assert.equal(freeTermsFile('fr-CA'), 'terms/free/fr.html');
-  assert.equal(freeTermsFile('it'), 'terms/free/en.html');
-  for (const lang of ['fr', 'en', 'de', 'es']) {
+  assert.equal(freeTermsFile('pt'), 'terms/free/en.html');
+  for (const lang of ['fr', 'en', 'de', 'es', 'ja', 'it', 'ko', 'zh']) {
     const html = read(`app/public/${freeTermsFile(lang)}`);
     assert.equal((html.match(/<h2>/g) ?? []).length, 5, lang);
     assert.match(html, /<p class="bc-about-text--updated">/, lang);
@@ -131,7 +131,7 @@ test('Android Back and Escape go through lib/back-button.js: the dialog cancels 
 
 test('the texts exist in every language of the app, and the site publishes the full terms', () => {
   const keys = ['title', 'lead', 'freeTitle', 'freeText', 'yoursTitle', 'yoursText', 'warrantyTitle', 'warrantyText', 'readAll', 'fullTitle', 'accept', 'refuse'];
-  for (const lang of ['fr', 'en', 'de', 'es']) {
+  for (const lang of ['fr', 'en', 'de', 'es', 'ja', 'it', 'ko', 'zh']) {
     const t = JSON.parse(read(`app/src/i18n/${lang}.json`)).freeTerms;
     for (const k of keys) assert.ok(t?.[k], `${lang} ${k}`);
   }

@@ -10,11 +10,11 @@ import { FIRST_LAUNCH_SNACKBARS_DESKTOP, deviceKey, deviceSuffix } from '../../a
 
 const root = new URL('../../app/src/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
-const langs = Object.fromEntries(['fr', 'en', 'de', 'es'].map((l) => [l, JSON.parse(read(`i18n/${l}.json`))]));
+const langs = Object.fromEntries(['fr', 'en', 'de', 'es', 'ja', 'it', 'ko', 'zh'].map((l) => [l, JSON.parse(read(`i18n/${l}.json`))]));
 const get = (obj, path) => path.split('.').reduce((o, k) => o?.[k], obj);
 
 test('the texts of « Carnet fermé », in the four languages; the old start screen\'s are gone', () => {
-  for (const lang of ['fr', 'en', 'de', 'es']) {
+  for (const lang of ['fr', 'en', 'de', 'es', 'ja', 'it', 'ko', 'zh']) {
     const d = langs[lang].desktopLogbooks;
     for (const key of ['title', 'open', 'import', 'note', 'dives', 'diveOne', 'sites', 'siteOne', 'here']) assert.ok(d.closed[key], `${lang} closed.${key}`);
     for (const key of ['start', 'recents', 'source', 'when']) assert.equal(d[key], undefined, `${lang} ${key} is gone`);

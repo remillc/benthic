@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0
-// The store listings' graphics of Benthic Dive Log (app.benthicdivelog), made from the real app, in English, French, German and
-// Spanish: Google Play's (the default) and the App Store's (`--store apple`).
+// The store listings' graphics of Benthic Dive Log (app.benthicdivelog), made from the real app, in English, French, German,
+// Spanish, Japanese, Italian, Korean and Simplified Chinese: Google Play's (the default) and the App Store's (`--store apple`).
 //
-//   node site/screenshots/store.mjs [--store play|apple] [--lang en,fr,de,es] [--only icon|feature|phone|tablet]
-//   node site/screenshots/store.mjs --store apple [--lang en,fr,de,es] [--only iphone|ipad|header]
+//   node site/screenshots/store.mjs [--store play|apple] [--lang en,fr,de,es,ja,it,ko,zh] [--only icon|feature|phone|tablet]
+//   node site/screenshots/store.mjs --store apple [--lang en,fr,de,es,ja,it,ko,zh] [--only iphone|ipad|header]
 //
 // For Google Play it writes into build/store/ (not in git):
 //   - icon-512.png                 512 × 512, 32-bit PNG with transparent corners: the Benthic logo, the wave on its round
@@ -84,8 +84,21 @@ const HEADLINE = {
   fr: 'Votre carnet de plongée, sur tous vos appareils.',
   de: 'Dein Tauchlogbuch, auf all deinen Geräten.',
   es: 'Tu diario de buceo, en todos tus dispositivos.',
+  ja: 'あなたのダイブログを、すべての端末で。',
+  it: 'Il tuo logbook delle immersioni, su tutti i tuoi dispositivi.',
+  ko: '모든 기기에서 만나는 다이빙 로그.',
+  zh: '你的潜水日志，在你的所有设备上。',
 };
-const FONT_STACK = "'Source Sans 3', Roboto, system-ui, sans-serif";
+/** The system's CJK fonts after the brand's (Windows, macOS, Linux), so a Japanese, Korean or Chinese headline is never tofu. */
+const CJK_FONTS = {
+  ja: "'Yu Gothic UI', 'Yu Gothic', Meiryo, 'Hiragino Sans', 'Noto Sans CJK JP', ",
+  ko: "'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans CJK KR', ",
+  zh: "'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', ",
+};
+/** @param {string} lang */
+const fontStack = (lang) => `'Source Sans 3', Roboto, ${CJK_FONTS[/** @type {keyof typeof CJK_FONTS} */ (lang)] ?? ''}system-ui, sans-serif`;
+/** The page's lang: Simplified Chinese as zh-CN, so that the browser picks mainland glyphs. @param {string} lang */
+const htmlLang = (lang) => (lang === 'zh' ? 'zh-CN' : lang);
 
 // A picture given to the store has no debug overlay and no development account button.
 process.env.VITE_SHOW_ROUTE = '';
@@ -160,18 +173,18 @@ async function render(name, width, height, html, scale = 1) {
 function featureHtml(lang) {
   const iconSvg = readFileSync(path.join(root, 'docs/brand/benthic-logo.svg'), 'utf8');
   const font = pathToFileURL(path.join(root, 'docs/brand/fonts')).href;
-  return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><style>
+  return `<!DOCTYPE html><html lang="${htmlLang(lang)}"><head><meta charset="utf-8"><style>
 ${fontFaces(font)}
 html, body { margin: 0; width: 1024px; height: 500px; overflow: hidden; }
 /* The site's hero (site/site.css, --bc-hero): the brand's ocean-night blue. */
-body { background: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 30%, #0C3866 100%); color: #FFFFFF; font-family: ${FONT_STACK}; display: flex; align-items: center; justify-content: center; position: relative; }
+body { background: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 30%, #0C3866 100%); color: #FFFFFF; font-family: ${fontStack(lang)}; display: flex; align-items: center; justify-content: center; position: relative; }
 /* The site's light rays (site/build.mjs, HELP_RAYS; site/site.css, .bc-help-contact--rays): the app's drawing scaled by
    the width / 390 from the top left, the sun far beyond the top right corner, blurred 2 px, fading out at 65 %. */
 .bc-store-feature--rays { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(2px); mask-image: linear-gradient(180deg, #000 0, transparent 65%); }
 .bc-store-feature { display: flex; align-items: center; gap: 48px; padding: 0 96px; position: relative; }
 .bc-store-feature--icon { width: 168px; height: 168px; flex: none; }
 .bc-store-feature--icon svg { width: 100%; height: 100%; display: block; }
-.bc-store-feature--name { font-family: 'Outfit', ${FONT_STACK}; font-size: 72px; font-weight: 600; letter-spacing: -0.5px; margin: 0 0 14px; line-height: 1; }
+.bc-store-feature--name { font-family: 'Outfit', ${fontStack(lang)}; font-size: 72px; font-weight: 600; letter-spacing: -0.5px; margin: 0 0 14px; line-height: 1; }
 .bc-store-feature--headline { font-size: 32px; font-weight: 400; line-height: 1.25; margin: 0; max-width: 560px; color: #E3ECF6; }
 </style></head><body>${rays()}<div class="bc-store-feature">
 <div class="bc-store-feature--icon">${iconSvg}</div>
@@ -192,17 +205,18 @@ function headerHtml(lang) {
   const turns = [[0, 0], [0.06, 0.55], [0.12, 0.8], [0.2, 0.86], [0.28, 0.74], [0.34, 0.9], [0.42, 0.82], [0.5, 0.62], [0.58, 0.66],
     [0.66, 0.48], [0.72, 0.5], [0.78, 0.3], [0.86, 0.3], [0.9, 0.14], [0.96, 0.14], [1, 0]];
   const pts = turns.map(([x, d]) => `${(x * W).toFixed(0)},${(surface + d * 300).toFixed(0)}`).join(' ');
-  return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><style>
+  return `<!DOCTYPE html><html lang="${htmlLang(lang)}"><head><meta charset="utf-8"><style>
 ${fontFaces(font)}
 html, body { margin: 0; width: ${W}px; height: ${H}px; overflow: hidden; }
-body { background: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 30%, #0C3866 100%); color: #FFFFFF; font-family: ${FONT_STACK}; position: relative; }
+body { background: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 30%, #0C3866 100%); color: #FFFFFF; font-family: ${fontStack(lang)}; position: relative; }
 .bc-store-feature--rays { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(4px); mask-image: linear-gradient(180deg, #000 0, transparent 70%); }
 .bc-store-header--profile { position: absolute; left: 0; top: 0; width: ${W}px; height: ${H}px; }
 .bc-store-header { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); width: 960px; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .bc-store-header--icon { width: 280px; height: 280px; margin-bottom: 44px; }
 .bc-store-header--icon svg { width: 100%; height: 100%; display: block; }
-.bc-store-header--name { font-family: 'Outfit', ${FONT_STACK}; font-size: 168px; font-weight: 600; letter-spacing: -1px; margin: 0 0 28px; line-height: 1; }
+.bc-store-header--name { font-family: 'Outfit', ${fontStack(lang)}; font-size: 168px; font-weight: 600; letter-spacing: -1px; margin: 0 0 28px; line-height: 1; }
 .bc-store-header--headline { font-size: 64px; font-weight: 400; line-height: 1.2; margin: 0; color: #E3ECF6; }
+:lang(ja) .bc-store-header--headline, :lang(zh) .bc-store-header--headline, :lang(ko) .bc-store-header--headline { word-break: keep-all; text-wrap: balance; }
 </style></head><body>${rays()}
 <svg class="bc-store-header--profile" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="water" x1="0" y1="${surface}" x2="0" y2="${surface + 300}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#D4E2F2"/><stop offset="1" stop-color="#5584B5"/></linearGradient></defs>
 <polygon points="0,${surface} ${pts} ${W},${surface}" fill="url(#water)"/><polyline points="${pts}" fill="none" stroke="#1F2124" stroke-width="6" stroke-linejoin="round"/></svg>
@@ -429,6 +443,10 @@ function gearNames(lang) {
     en: { kit: 'Lake / fresh water', regulator: 'Cold-water regulator', bcd: 'Backplate and wing', suit: 'Trilaminate drysuit', undersuit: 'Fleece undersuit', computer: 'Wrist computer', light: 'Primary light', cylinder: 'AL80 cylinder' },
     de: { kit: 'See / Süßwasser', regulator: 'Kaltwasser-Atemregler', bcd: 'Backplate und Wing', suit: 'Trilaminat-Trockenanzug', undersuit: 'Fleece-Unterzieher', computer: 'Handgelenk-Computer', light: 'Hauptlampe', cylinder: 'AL80-Flasche' },
     es: { kit: 'Lago / agua dulce', regulator: 'Regulador de agua fría', bcd: 'Placa y wing', suit: 'Traje seco trilaminado', undersuit: 'Ropa interior polar', computer: 'Ordenador de muñeca', light: 'Foco principal', cylinder: 'Botella AL80' },
+    ja: { kit: '湖 / 淡水', regulator: '寒冷地用レギュレーター', bcd: 'バックプレートとウイング', suit: 'トリラミネートのドライスーツ', undersuit: 'フリースのアンダースーツ', computer: '腕時計型ダイブコンピューター', light: 'メインライト', cylinder: 'AL80 タンク' },
+    it: { kit: 'Lago / acqua dolce', regulator: 'Erogatore per acque fredde', bcd: 'Piastra e wing', suit: 'Muta stagna trilaminata', undersuit: 'Sottomuta in pile', computer: 'Computer da polso', light: 'Torcia principale', cylinder: 'Bombola AL80' },
+    ko: { kit: '호수 / 담수', regulator: '냉수용 레귤레이터', bcd: '백플레이트와 윙', suit: '트라이라미네이트 드라이슈트', undersuit: '플리스 언더슈트', computer: '손목형 다이브 컴퓨터', light: '메인 라이트', cylinder: 'AL80 탱크' },
+    zh: { kit: '湖泊 / 淡水', regulator: '冷水调节器', bcd: '背板和翼', suit: '三层压干式潜水服', undersuit: '抓绒内层潜水服', computer: '腕式潜水电脑表', light: '主灯', cylinder: 'AL80气瓶' },
     fr: { kit: 'Lac / eau douce', regulator: 'Détendeur eau froide', bcd: 'Plaque et wing', suit: 'Étanche trilaminé', undersuit: 'Sous-vêtement polaire', computer: 'Ordinateur poignet', light: 'Lampe principale', cylinder: 'Bouteille AL80' },
   }[lang];
 }
@@ -527,7 +545,7 @@ async function openDive(tab) {
     for (const button of document.querySelectorAll('.bc-dive-profile--filter')) {
       if (!button.getClientRects().length) continue;
       const label = button.textContent?.trim() ?? '';
-      const want = /^(Temp|Tissu|Tissue|Plafond|Ceiling|Gewebe|Deckelung|Tejidos|Techo)/.test(label);
+      const want = /^(Temp|Tissu|Tissue|Plafond|Ceiling|Gewebe|Deckelung|Tejidos|Techo|Tessuti|水温|温度|減圧天井|組織|수온|감압 한계|조직|减压上限|组织)/.test(label);
       if (want && button.getAttribute('aria-pressed') !== 'true') {
         off++;
         if (click && !tapped.has(label)) {

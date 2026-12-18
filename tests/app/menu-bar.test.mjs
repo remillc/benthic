@@ -77,9 +77,9 @@ test('the keys, as each language writes them, and the commands they give', () =>
 });
 
 test('Alt and a letter: one letter for each menu in the four languages, and the letters of an open menu', () => {
-  const letters = (lang) => menuLetters(menuBar(state, texts(lang)).map((m) => m.label)).map((l) => l.letter).join('');
-  assert.equal(letters('fr'), 'feapi');
-  for (const lang of ['fr', 'en', 'de', 'es']) assert.equal(new Set(letters(lang)).size, 5, `${lang}: ${letters(lang)}`);
+  const letters = (lang) => menuLetters(menuBar(state, texts(lang)).map((m) => m.label)).map((l) => l.letter);
+  assert.equal(letters('fr').join(''), 'feapi');
+  for (const lang of ['fr', 'en', 'de', 'es', 'ja', 'it', 'ko', 'zh']) assert.equal(new Set(letters(lang)).size, 5, `${lang}: ${letters(lang).join('')}`);
   const { items } = menuBar(state, fr)[0];
   const at = (from, letter) => items[letterItem(items, from, letter)]?.label;
   assert.equal(at(-1, 'e'), 'Enregistrer');
@@ -89,7 +89,7 @@ test('Alt and a letter: one letter for each menu in the four languages, and the 
 });
 
 test('every label and key exists in the four languages, and the arrows skip what is dimmed', () => {
-  for (const lang of ['fr', 'en', 'de', 'es']) {
+  for (const lang of ['fr', 'en', 'de', 'es', 'ja', 'it', 'ko', 'zh']) {
     const t = texts(lang);
     for (const s of [state, plus]) for (const menu of menuBar(s, t)) for (const item of menu.items) if (item?.keys) assert.ok(keysText(item.keys, t));
   }
