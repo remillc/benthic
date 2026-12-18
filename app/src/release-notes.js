@@ -44,6 +44,18 @@ export const RELEASE_NOTES = {
         {
           label: 'improved',
           only: 'mobile',
+          fr: 'Tablette Android : la recherche du carnet se replie en loupe quand vous faites défiler la liste, comme sur le téléphone.',
+          en: 'Android tablet: the logbook search folds into a magnifier when you scroll the list, as on the phone.',
+          de: 'Android-Tablet: Die Suche im Logbuch wird beim Scrollen der Liste zur Lupe, wie auf dem Smartphone.',
+          es: 'Tableta Android: la búsqueda del diario se pliega en una lupa al desplazar la lista, como en el móvil.',
+          ja: 'Android タブレット：リストをスクロールすると、ログブックの検索欄が虫めがねに折りたたまれます（スマートフォンと同じ）。',
+          it: 'Tablet Android: la ricerca del logbook si riduce a una lente quando scorri l’elenco, come sul telefono.',
+          ko: 'Android 태블릿: 목록을 스크롤하면 로그북 검색창이 돋보기로 접힙니다(휴대폰과 동일).',
+          zh: 'Android 平板：滚动列表时，日志的搜索框会收起为放大镜，与手机相同。',
+        },
+        {
+          label: 'improved',
+          only: 'mobile',
           fr: 'Plus de barre d’actions flottante en bas de l’écran : les actions d’une plongée, d’un site et de la sélection sont dans le menu ⋮ en haut.',
           en: 'No more floating action bar at the bottom of the screen: the actions of a dive, a site and the selection are in the ⋮ menu at the top.',
           de: 'Keine schwebende Aktionsleiste mehr unten am Bildschirm: Die Aktionen eines Tauchgangs, eines Tauchplatzes und der Auswahl sind im Menü ⋮ oben.',

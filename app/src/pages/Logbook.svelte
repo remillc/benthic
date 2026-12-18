@@ -1261,8 +1261,9 @@
   /** The month shown under the top bar, null while the band is fully visible. */
   let sticky = $state(/** @type {string|null} */ (null));
   let stickyFrame = 0;
-  /** Phones: the search box folds into a magnifier while the list scrolls (task 2026-11-23-339; iPhone since its blue band). */
-  const foldSearch = $derived((!theme.ios || iphone()) && layout.phone && !desktopApp);
+  /** Phones and Android tablets: the search box folds into a magnifier while the list scrolls (task 2026-11-23-339;
+   *  iPhone since its blue band; Android tablets since 18 December 2026, as on the phone). */
+  const foldSearch = $derived((!theme.ios || iphone()) && !desktopApp);
   /** The search box is there while the logbook has dives or is loading. */
   const hasSearch = $derived(logbook.dives.length > 0 || logbook.loading);
   const stickyGroup = $derived(sticky ? monthGroups.find((g) => g.key === sticky) : undefined);
@@ -2077,7 +2078,8 @@
   :global(.md .bc-tablet .bc-logbook > .navbar .navbar-bg) {
     background-image: none;
   }
-  :global(.md .bc-tablet .bc-logbook .searchbar.bc-band-search) {
+  :global(.md .bc-tablet .bc-logbook .searchbar.bc-band-search),
+  :global(.md .bc-tablet .bc-logbook .bc-folding-search--slot) {
     margin-top: 16px;
   }
   :global(.md .bc-tablet .bc-logbook .bc-section-band--band.bc-section-band--tall:has(.bc-band-search, .bc-folding-search--slot)) {
