@@ -515,6 +515,12 @@
     if (on) rememberHero(heroOf(logbook, benthicPlusAccount));
   });
 
+  // The Mac's menu bar has « Colonnes » only while the window shows the table (1200 px, task 2026-12-18-621).
+  $effect(() => {
+    if (!desktopMac || sideWindow) return;
+    /** @type {any} */ (window).benthicDesktop.setWideLayout?.(layout.desktop);
+  });
+
   // The right to the desktop app (task 2026-11-27-414): checked again each time the network returns and when the account changes.
   $effect(() => {
     if (!accessEnforced || !access.ready || !connection.online) return;

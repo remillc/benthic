@@ -1,0 +1,4 @@
+/* The system notification of an access request (inbox task 2026-11-23-356): the server sends the loc-keys. */
+"ACCESS_REQUEST_TITLE" = "Zugriff auf „%@“ erlauben?";
+"ACCESS_REQUEST_BODY" = "Bestätigungscode %@. Zum Antworten tippen.";
+"ACCESS_REQUEST_ACTION" = "Antworten";

@@ -140,6 +140,8 @@ let settingsWin = null;
 let profileWin = null;
 /** « Mon profil de plongeur » is a Benthic+ feature: the menu item is on while the interface says the diver has it. */
 let profileAvailable = false;
+/** The window is wide enough for the logbook's table (1200 px): « Colonnes » is in the menu only then (task 2026-12-18-621). */
+let wideLayout = true;
 
 /**
  * The Mac's Réglages window (task 2026-11-15-202, bureau-reglages-macos): the same app loaded at
@@ -218,7 +220,7 @@ function sendMenu(/** @type {string} */ command) {
 function menuTexts() {
   const dir = app.isPackaged ? path.join(resources, 'i18n') : path.join(__dirname, '..', 'app', 'src', 'i18n');
   const code = app.getLocale().toLowerCase().split('-')[0];
-  const lang = ['fr', 'de', 'es'].includes(code) ? code : 'en';
+  const lang = ['fr', 'de', 'es', 'ja', 'it', 'ko', 'zh'].includes(code) ? code : 'en';
   return JSON.parse(fs.readFileSync(path.join(dir, `${lang}.json`), 'utf8'));
 }
 
@@ -277,6 +279,7 @@ function rebuildMenu() {
   Menu.setApplicationMenu(
     buildMenu(menuTexts(), sendMenu, {
       profileAvailable,
+      wide: wideLayout,
       documents: windows.documentMenu(),
       actions: {
         openProfile: () => openProfileWindow(),
@@ -417,6 +420,14 @@ app.whenReady().then(async () => {
     const next = !!on;
     if (next !== profileAvailable) {
       profileAvailable = next;
+      rebuildMenu();
+    }
+    return { ok: true, value: true };
+  });
+  ipcMain.handle('bc:wideLayout', (_event, on) => {
+    const next = !!on;
+    if (next !== wideLayout) {
+      wideLayout = next;
       rebuildMenu();
     }
     return { ok: true, value: true };

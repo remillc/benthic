@@ -77,9 +77,9 @@ test('the keys, as each language writes them, and the commands they give', () =>
 });
 
 test('Alt and a letter: one letter for each menu in the four languages, and the letters of an open menu', () => {
-  const letters = (lang) => menuLetters(menuBar(state, texts(lang)).map((m) => m.label)).map((l) => l.letter).join('');
-  assert.equal(letters('fr'), 'feapi');
-  for (const lang of ['fr', 'en', 'de', 'es']) assert.equal(new Set(letters(lang)).size, 5, `${lang}: ${letters(lang)}`);
+  const letters = (lang) => menuLetters(menuBar(state, texts(lang)).map((m) => m.label)).map((l) => l.letter);
+  assert.equal(letters('fr').join(''), 'feapi');
+  for (const lang of ['fr', 'en', 'de', 'es', 'ja', 'it', 'ko', 'zh']) assert.equal(new Set(letters(lang)).size, 5, `${lang}: ${letters(lang).join('')}`);
   const { items } = menuBar(state, fr)[0];
   const at = (from, letter) => items[letterItem(items, from, letter)]?.label;
   assert.equal(at(-1, 'e'), 'Enregistrer');
@@ -89,7 +89,7 @@ test('Alt and a letter: one letter for each menu in the four languages, and the 
 });
 
 test('every label and key exists in the four languages, and the arrows skip what is dimmed', () => {
-  for (const lang of ['fr', 'en', 'de', 'es']) {
+  for (const lang of ['fr', 'en', 'de', 'es', 'ja', 'it', 'ko', 'zh']) {
     const t = texts(lang);
     for (const s of [state, plus]) for (const menu of menuBar(s, t)) for (const item of menu.items) if (item?.keys) assert.ok(keysText(item.keys, t));
   }
@@ -98,4 +98,17 @@ test('every label and key exists in the four languages, and the arrows skip what
   assert.equal(nextItem(items, 3, 1), 2);
   assert.equal(nextItem(items, 2, -1), 3);
   assert.equal(nextItem([null, { command: 'a', label: 'a', disabled: true }], -1, 1), -1);
+});
+
+test('below 1200 px (task 2026-12-18-621): Importer, Exporter and Imprimer work, « Colonnes » is left out with one separator', () => {
+  const narrow = menuBar({ ...state, wide: false, selected: 0 }, fr);
+  for (const command of ['import', 'export', 'print']) assert.equal(findItem(narrow, command)?.disabled, false, command);
+  assert.equal(findItem(narrow, 'columns'), undefined);
+  const view = narrow.find((m) => m.key === 'view').items;
+  assert.ok(view.every((item, i) => item !== null || (view[i - 1] !== null && view[i + 1] !== null && i > 0 && i < view.length - 1)), 'no separator at an end or twice in a row');
+  const wide = menuBar(state, fr).find((m) => m.key === 'view').items;
+  assert.equal(wide.length - view.length, 2);
+  assert.equal(findItem(menuBar(state, fr), 'columns')?.disabled, false);
+  // Still dimmed when no logbook is shown, or a dialog is open.
+  assert.equal(findItem(menuBar({ ...state, wide: false, blocked: true }, fr), 'export')?.disabled, true);
 });

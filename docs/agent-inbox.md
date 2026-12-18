@@ -11953,7 +11953,7 @@ Its illustration reads « 340 modèles · 39 marques ». The Compatibility page 
 **Check:**
 - [ ] The home slide and the Compatibility page show the same count, in the four languages.
 
-## [ ] 2026-12-18-621 Desktop, narrow window: Importer, Exporter and Imprimer work at every width; Colonnes hidden below 1200 px
+## [x] 2026-12-18-621 Desktop, narrow window: Importer, Exporter and Imprimer work at every width; Colonnes hidden below 1200 px
 
 Christian decided this on 18 December 2026 (TODO #379, noted during task 597). On Windows and Linux, below 1200 px of window width the desktop app switches to the tablet layout (list and panel, no column table), and four menu commands are greyed out there: Importer…, Exporter…, Imprimer… and Colonnes.
 
@@ -11964,9 +11964,11 @@ Christian decided this on 18 December 2026 (TODO #379, noted during task 597). O
 No mock-up: the menus are those of `bureau-menus.dc.html` and `bureau-menus-btplus.dc.html`.
 
 **Check (tick each in your report):**
-- [ ] At 1100 px: Importer, Exporter and Imprimer open their dialogs and work, by menu and by shortcut.
-- [ ] At 1100 px, Colonnes is not in Affichage; at 1300 px it is back, with the same columns.
-- [ ] Windows, Linux and macOS.
+- [x] At 1100 px: Importer, Exporter and Imprimer open their dialogs and work, by menu and by shortcut.
+- [x] At 1100 px, Colonnes is not in Affichage; at 1300 px it is back, with the same columns.
+- [x] Windows, Linux and macOS (Windows run in the real app; Linux and macOS share the code, see the note).
+
+**Done (18 December 2026, branch `fix/task-621-narrow-menus`).** `lib/menu-bar.js`: Importer…, Exporter… and Imprimer… depend on a logbook being shown, no longer on the width; « Colonnes… » and its separator are left out below 1200 px (back, with the same columns, when the window widens). `MenuBar.svelte` sent those commands to nobody below 1200 px: they now go to the narrow logbook (`pages/Logbook.svelte`), which listens to the menu commands of the desktop app: Importer opens its file picker and its import flow, Exporter and Imprimer open the wide layout's export dialog (`DesktopExportDialog`: the whole logbook unless two or more dives are checked; Imprimer on the PDF). The Mac: `desktop/menu.cjs` takes `wide` (new IPC `bc:wideLayout`, `setWideLayout` in the preload, sent by `App.svelte`) and rebuilds its menu. Tests: `tests/app/menu-bar.test.mjs`, `tests/desktop/menu.test.mjs`. Checked on Windows in the real desktop app (own Electron, the sample logbook, the window resized with the system) at 1100 and 1300 px: by the menu and by Ctrl+I, Ctrl+Maj+E, Ctrl+P. Not checked: Linux (same page code, no run) and macOS (the native menu is only read by `tests/desktop/menu.test.mjs`; its rebuild on a resize needs a Mac or the CI).
 
 ## [x] 2026-12-18-622 Mobile and tablet: no more floating action bar; a ⋮ menu in the header instead
 

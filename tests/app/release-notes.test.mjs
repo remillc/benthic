@@ -22,7 +22,7 @@ test('the notes hold the version of the app and the one being prepared, nothing 
   for (const audience of AUDIENCES) assert.ok(releaseNotes(version, audience, 'fr').length, `${version}: no line for ${audience}`);
 });
 
-test('every line is in the four languages, with an allowed label and marker', () => {
+test('every line is in every note language, with an allowed label and marker', () => {
   for (const [v, groups] of Object.entries(RELEASE_NOTES)) {
     for (const { title, lines } of groups) {
       assert.deepEqual(Object.keys(title).sort(), [...NOTE_LANGUAGES].sort());
@@ -33,7 +33,7 @@ test('every line is in the four languages, with an allowed label and marker', ()
         assert.ok(LABELS.includes(label), where);
         if ('only' in line) assert.ok(AUDIENCES.includes(only), where);
         assert.deepEqual(Object.keys(texts).sort(), [...NOTE_LANGUAGES].sort(), where);
-        for (const text of Object.values(texts)) assert.match(text, /^\S.*[^\s.]\.$/, where);
+        for (const text of Object.values(texts)) assert.match(text, /^\S.*[^\s.。](\.|。)$/, where);
         assert.doesNotMatch(texts.fr, /;/, 'docs/ui-writing.md, rule 8: no semicolon in French');
       }
     }
@@ -41,7 +41,7 @@ test('every line is in the four languages, with an allowed label and marker', ()
   }
 });
 
-test('the labels have their words in the four languages, and the former list is gone', () => {
+test('the labels have their words in every note language, and the former list is gone', () => {
   for (const lang of NOTE_LANGUAGES) {
     const { about } = JSON.parse(read(`app/src/i18n/${lang}.json`));
     assert.deepEqual(Object.keys(about.releaseLabels), [...LABELS]);
@@ -80,7 +80,7 @@ test('the highlights: the new lines first, completed with the others', () => {
 
 test('Canadian French reads French, another language English; the version without a zero patch', () => {
   assert.deepEqual(releaseNotes(version, 'mobile', 'fr-CA'), releaseNotes(version, 'mobile', 'fr'));
-  assert.deepEqual(releaseNotes(version, 'mobile', 'it'), releaseNotes(version, 'mobile', 'en'));
+  assert.deepEqual(releaseNotes(version, 'mobile', 'pt-BR'), releaseNotes(version, 'mobile', 'en'));
   assert.deepEqual(['0.11.0', '0.11.2', '1.0.0'].map(shortVersion), ['0.11', '0.11.2', '1.0']);
 });
 
@@ -95,6 +95,10 @@ const PAGES = {
   fr: ['fr/', 'quoi-de-neuf'],
   de: ['de/', 'neuheiten'],
   es: ['es/', 'novedades'],
+  ja: ['ja/', 'whats-new'],
+  it: ['it/', 'novita'],
+  ko: ['ko/', 'whats-new'],
+  zh: ['zh/', 'whats-new'],
 };
 const OFFERS = { mobile: 'benthic', plus: 'benthic-plus', desktop: 'benthic-bureau' };
 // A folder of its own: another test builds build/site at the same time.
@@ -126,7 +130,7 @@ test('the pages of the site show the same groups, labels and words as the app', 
 test('« Quoi de neuf ? » is in the header of every page, and current on its four pages', () => {
   const files = readdirSync(site, { recursive: true }).map((f) => String(f).replace(/\\/g, '/')).filter((f) => f.endsWith('.html') && !/^(404|open)\.html$/.test(f));
   for (const file of files) {
-    const lang = file.match(/^(fr|de|es)\//)?.[1] ?? 'en';
+    const lang = file.match(/^(fr|de|es|ja|it|ko|zh)\//)?.[1] ?? 'en';
     const [folder, news] = PAGES[lang];
     const link = html(file).match(new RegExp(`<a class="bc-site-header--link"([^>]*) href="/${folder}${news}">`));
     assert.ok(link, file);

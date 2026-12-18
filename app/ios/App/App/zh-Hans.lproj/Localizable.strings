@@ -1,0 +1,4 @@
+/* The system notification of an access request (inbox task 2026-11-23-356): the server sends the loc-keys. */
+"ACCESS_REQUEST_TITLE" = "允许访问“%@”吗？";
+"ACCESS_REQUEST_BODY" = "验证码 %@。轻点即可回复。";
+"ACCESS_REQUEST_ACTION" = "回复";

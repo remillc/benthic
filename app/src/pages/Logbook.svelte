@@ -39,6 +39,8 @@
   import DesktopEditTogetherDialog from '../components/DesktopEditTogetherDialog.svelte';
   import RenameLogbook from '../components/RenameLogbook.svelte';
   import ExportSheet from '../components/ExportSheet.svelte';
+  import DesktopExportDialog from '../components/DesktopExportDialog.svelte';
+  import { onMenuCommand } from '../lib/menu-commands.js';
   import { exportDives } from '../lib/share.js';
   import { replaceEligibility, replacementFromFile, replaceQuestion, replaceDialog, confirmReplace } from '../lib/replace-logbook.js';
   import { startReplace } from '../lib/replace-logbook-ui.js';
@@ -492,6 +494,29 @@
 
   let exporting = $state(false);
   let exportWhole = $state(false);
+  /** « Imprimer… » of the desktop app: the dialog opens on the PDF. */
+  let exportFormat = $state('');
+
+  // The desktop app's narrow window (under 1200 px, the tablet layout): Importer…, Exporter… and Imprimer… of the menu bar and
+  // their shortcuts work here too, with the wide layout's export dialog (task 2026-12-18-621).
+  $effect(() => {
+    if (!desktopApp) return;
+    return onMenuCommand((c) => {
+      if (c !== 'import' && c !== 'export' && c !== 'print') return;
+      const modal = document.querySelector('.bc-md3-dialog, .dialog.modal-in, .sheet-modal.modal-in, .popup.modal-in:not(.bc-welcome), .bc-open-benthic, .bc-renumber-from-dialog.modal-in');
+      if (layout.desktop || navigation.section !== 'logbook' || exporting || modal || !document.querySelector('.bc-logbook.page-current, .bc-logbook.page-master')) return;
+      if (desktopReadOnly() && c === 'import') return void showSnackbar(t('desktopAccess.readOnly.snackbar'));
+      if (c === 'import') fileInput?.click();
+      else if (c === 'print') {
+        exportFormat = 'pdf';
+        exporting = true;
+      } else {
+        // As in the wide layout: the whole logbook unless several dives are checked.
+        exportWhole = checkedIds.length < 2;
+        exporting = true;
+      }
+    });
+  });
 
   /**
    * Export the whole logbook or the checked dives, then open the system's share sheet.
@@ -1887,7 +1912,24 @@
     </List>
   </Popover>
 
-  {#if exporting}
+  {#if exporting && desktopApp}
+    <DesktopExportDialog
+      selected={logbook.dives.filter((d) => checkedIds.includes(d.id))}
+      filtered={filter.ids ? [...filter.ids] : null}
+      all={logbook.dives.map((d) => d.id)}
+      prefs={logbook.prefs}
+      whole={exportWhole}
+      format={exportFormat}
+      onclose={() => {
+        exporting = false;
+        exportWhole = false;
+        exportFormat = '';
+        const after = exportClosed;
+        exportClosed = null;
+        after?.();
+      }}
+    />
+  {:else if exporting}
     <ExportSheet count={exportWhole ? logbook.dives.length : checkedCount} ids={exportWhole ? logbook.dives.map((d) => d.id) : checkedIds} whole={exportWhole} logbookName={logbookName || t('welcomeSteps.defaultName')} onexport={exportFromSheet} onclose={() => {
       exporting = false;
       exportWhole = false;

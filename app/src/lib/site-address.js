@@ -1,6 +1,7 @@
 /**
  * The public site's address of a page, in the app's language (task 2026-12-08-559).
- * The site has English at its root, French under /fr/, German under /de/ and Spanish under /es/
+ * The site has English at its root, French under /fr/, German under /de/, Spanish under /es/, Japanese under /ja/,
+ * Italian under /it/, Korean under /ko/ and Simplified Chinese under /zh/
  * (`languages` in site/build.mjs);
  * a language the site does not have yet gets the English page. Adding a site language
  * is one entry in SITE_PAGES.
@@ -14,6 +15,10 @@ const SITE_PAGES = {
   fr: { home: '/fr/', desktop: '/fr/bureau', compare: '/fr/comparer', help: '/fr/aide' },
   de: { home: '/de/', desktop: '/de/desktop', compare: '/de/vergleich', help: '/de/hilfe' },
   es: { home: '/es/', desktop: '/es/escritorio', compare: '/es/comparar', help: '/es/ayuda' },
+  ja: { home: '/ja/', desktop: '/ja/desktop', compare: '/ja/compare', help: '/ja/help' },
+  it: { home: '/it/', desktop: '/it/desktop', compare: '/it/confronta', help: '/it/aiuto' },
+  ko: { home: '/ko/', desktop: '/ko/desktop', compare: '/ko/compare', help: '/ko/help' },
+  zh: { home: '/zh/', desktop: '/zh/desktop', compare: '/zh/compare', help: '/zh/help' },
 };
 
 /**

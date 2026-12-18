@@ -12,7 +12,16 @@ import { deviceTag, languageState } from './language-state.svelte.js';
 export { catalogChain, deviceLanguage, formatLocale, pickLanguage };
 
 /**
- * Interface language ('fr', 'fr-CA', 'en', 'de', 'es'). It can change while the app runs (setLanguage): read it when it is used,
+ * The `lang` of the page: Simplified Chinese says its script, so that a WebView on a Traditional Chinese device still
+ * draws Simplified glyphs (and the CJK fallback font is chosen from it).
+ * @param {string} language
+ */
+function htmlLang(language) {
+  return language === 'zh' ? 'zh-Hans' : language;
+}
+
+/**
+ * Interface language ('fr', 'fr-CA', 'en', 'de', 'es', 'ja', 'it', 'ko', 'zh'). It can change while the app runs (setLanguage): read it when it is used,
  * never once into a constant. In a component, `const language = $derived(currentLanguage())`.
  */
 export function currentLanguage() {
@@ -76,7 +85,7 @@ export async function setLanguage(choice) {
   if (next === previous) return false;
   languageState.language = next;
   languageState.locale = formatLocale(next, deviceTag);
-  if (typeof document !== 'undefined') document.documentElement.lang = next;
+  if (typeof document !== 'undefined') document.documentElement.lang = htmlLang(next);
   for (const listener of changeListeners) {
     try {
       listener(previous);
@@ -143,4 +152,4 @@ export function tIfExists(key) {
   return typeof value === 'string' ? value : undefined;
 }
 
-if (typeof document !== 'undefined') document.documentElement.lang = languageState.language;
+if (typeof document !== 'undefined') document.documentElement.lang = htmlLang(languageState.language);
