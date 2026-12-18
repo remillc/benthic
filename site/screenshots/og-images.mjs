@@ -45,7 +45,7 @@ try {
   for (const lang of langs) {
     const built = path.join(root, 'build', 'site', lang === 'en' ? '' : lang, 'index.html');
     if (!existsSync(built)) throw new Error(`${built} is missing: run node site/build.mjs first`);
-    const heading = readFileSync(built, 'utf8').match(/<section class="bc-home-hero">[\s\S]*?<h1>([\s\S]*?)<\/h1>/)?.[1];
+    const heading = readFileSync(built, 'utf8').match(/<section class="[^"]*\bbc-home-hero">[\s\S]*?<h1>([\s\S]*?)<\/h1>/)?.[1];
     if (!heading) throw new Error(`no heading in ${built}`);
     const html = `<!doctype html>
 <html lang="${lang === 'zh' ? 'zh-CN' : lang}">
@@ -62,6 +62,8 @@ try {
   .brand { position: absolute; left: 72px; top: 64px; display: flex; align-items: center; gap: 16px; font-size: 40px; font-weight: 700; }
   .brand img { width: 64px; height: 64px; }
   h1 { position: absolute; left: 72px; top: 190px; width: 470px; margin: 0; font-size: 56px; line-height: 64px; font-weight: 800; }
+  h1:lang(ja) { word-break: auto-phrase; }
+  h1:lang(ko) { word-break: keep-all; }
   .address { position: absolute; left: 72px; bottom: 64px; font-size: 26px; opacity: 0.8; }
   .tablet {
     position: absolute; left: 600px; top: 110px; width: 760px; padding: 14px; border-radius: 28px;
