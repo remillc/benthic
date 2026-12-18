@@ -12,6 +12,10 @@ const loaders = {
   en: () => import('../i18n/en.json'),
   de: () => import('../i18n/de.json'),
   es: () => import('../i18n/es.json'),
+  ja: () => import('../i18n/ja.json'),
+  it: () => import('../i18n/it.json'),
+  ko: () => import('../i18n/ko.json'),
+  zh: () => import('../i18n/zh.json'),
 };
 /** @type {Record<string, Record<string, any>>} the catalogs loaded so far */
 export const catalogs = {};
@@ -84,6 +88,9 @@ export async function loadCatalogs(lang) {
  */
 export function formatLocale(lang, deviceTag) {
   if (lang === 'fr-CA') return 'fr-CA';
+  // The Chinese interface is Simplified, for mainland China: without a device tag, or with a Traditional one
+  // (zh-TW, zh-HK, zh-Hant…), the words Intl writes stay Simplified (zh-CN); any other device region is kept.
+  if (lang === 'zh' && (!deviceTag || /^zh(-hant|-tw|-hk|-mo)/i.test(deviceTag))) return 'zh-CN';
   if (!deviceTag) return lang;
   // The device's region keeps its conventions (date order, separators), but the words Intl writes (months, weekdays,
   // « il y a 6 jours ») follow the interface language: English chosen on a French device is en-<region>, not fr-<region>.

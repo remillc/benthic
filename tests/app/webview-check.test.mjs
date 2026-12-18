@@ -42,7 +42,7 @@ test('index.html runs the check before the app, and main.js stops', () => {
 
 /** @param {string} userAgent @param {string} language */
 function page(userAgent, language) {
-  const texts = Object.fromEntries(['fr', 'en', 'de', 'es'].map((l) => [l, JSON.parse(read(`src/i18n/${l}.json`)).oldWebView]));
+  const texts = Object.fromEntries(['fr', 'en', 'de', 'es', 'ja', 'it', 'ko', 'zh'].map((l) => [l, JSON.parse(read(`src/i18n/${l}.json`)).oldWebView]));
   const nodes = /** @type {Record<string, any>} */ ({ texts: { textContent: JSON.stringify(texts) }, title: {}, text: {}, action: {} });
   const document = { documentElement: /** @type {any} */ ({}), getElementById: (/** @type {string} */ id) => nodes[id] };
   vm.runInNewContext(read('public/webview-update.js'), { window: {}, document, navigator: { userAgent, language }, requestAnimationFrame: (/** @type {() => void} */ f) => f() });
@@ -57,6 +57,8 @@ test('the page names what to update and opens it in Google Play', () => {
   const nine = page(android('83.0.4103.106', '9'), 'en-US');
   assert.equal(nine.title, 'Update Google Chrome');
   assert.equal(nine.href, 'market://details?id=com.android.chrome');
-  assert.equal(page(android('83.0.4103.106'), 'ja-JP').lang, 'en');
-  for (const lang of ['fr', 'en', 'de', 'es']) for (const release of ['9', '11']) for (const value of Object.values(page(android('83.0.0.0', release), lang))) assert.ok(value);
+  assert.equal(page(android('83.0.4103.106'), 'pt-BR').lang, 'en');
+  assert.equal(page(android('83.0.4103.106'), 'ja-JP').lang, 'ja');
+  assert.equal(page(android('83.0.4103.106'), 'zh-TW').lang, 'zh');
+  for (const lang of ['fr', 'en', 'de', 'es', 'ja', 'it', 'ko', 'zh']) for (const release of ['9', '11']) for (const value of Object.values(page(android('83.0.0.0', release), lang))) assert.ok(value);
 });

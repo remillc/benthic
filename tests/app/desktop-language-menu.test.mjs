@@ -15,6 +15,10 @@ test('options: the system language first with its help line, then Français and 
     { value: 'en', label: 'English' },
     { value: 'de', label: 'Deutsch' },
     { value: 'es', label: 'Español' },
+    { value: 'ja', label: '日本語' },
+    { value: 'it', label: 'Italiano' },
+    { value: 'ko', label: '한국어' },
+    { value: 'zh', label: '简体中文' },
   ]);
   assert.equal(languageOptions('system', 'en', 'x')[0].example, 'English');
 });
@@ -69,7 +73,7 @@ test('the menu shows only on the desktop first launch', () => {
 test('colour token with a dark value, and the keys in both languages', () => {
   const theme = src('theme.css');
   assert.equal(theme.match(/--bc-language-divider:/g).length, 2);
-  for (const lang of ['fr', 'en', 'de', 'es']) {
+  for (const lang of ['fr', 'en', 'de', 'es', 'ja', 'it', 'ko', 'zh']) {
     const json = JSON.parse(src(`i18n/${lang}.json`));
     for (const key of ['system', 'button']) assert.ok(lookup(json, `desktopLanguage.${key}`), `${lang}: ${key}`);
   }
