@@ -59,6 +59,18 @@ export const RELEASE_NOTES = {
       title: OTHER,
       lines: [
         {
+          label: 'improved',
+          only: 'plus',
+          fr: 'Réglages › Équipement › Correction du lest suggéré : choisissez de combien le lest suggéré change après « trop lourd » ou « trop léger » (2 lb ou 1 kg par défaut).',
+          en: 'Settings › Equipment › Suggested weight correction: choose how much the suggested weight changes after “too heavy” or “too light” (2 lb or 1 kg by default).',
+          de: 'Einstellungen › Ausrüstung › Korrektur des vorgeschlagenen Bleis: Wählen Sie, um wie viel sich das vorgeschlagene Blei nach „zu schwer“ oder „zu leicht“ ändert (standardmäßig 2 lb oder 1 kg).',
+          es: 'Ajustes › Equipo › Corrección del lastre sugerido: elige cuánto cambia el lastre sugerido tras «demasiado pesado» o «demasiado ligero» (2 lb o 1 kg por defecto).',
+          ja: '設定 › 器材 › 提案ウェイトの補正：「重すぎた」「軽すぎた」のあとに提案ウェイトをどれだけ変えるかを選べます（初期値は 2 lb または 1 kg）。',
+          it: 'Impostazioni › Attrezzatura › Correzione della zavorra suggerita: scegli di quanto cambia la zavorra suggerita dopo «troppo pesante» o «troppo leggera» (2 lb o 1 kg di default).',
+          ko: '설정 › 장비 › 제안 웨이트 보정: ‘너무 무거웠어요’나 ‘너무 가벼웠어요’ 뒤에 제안 웨이트가 얼마나 바뀔지 고를 수 있어요(기본값 2 lb 또는 1 kg).',
+          zh: '设置 › 装备 › 建议配重的调整量：选择在“太重”或“太轻”之后建议配重变化多少（默认 2 lb 或 1 kg）。',
+        },
+        {
           label: 'fixed',
           fr: 'L’écran d’accueil ne dit plus que la carte des sites marche sans réseau : elle demande une connexion.',
           en: 'The welcome screen no longer says the site map works offline: it needs a connection.',

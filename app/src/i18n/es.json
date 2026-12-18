@@ -1267,6 +1267,20 @@
       "label": "Tipos de lastre",
       "text": "Añadir, renombrar, peso"
     },
+    "weightCorrection": {
+      "label": "Corrección del lastre sugerido",
+      "text": "Tras «demasiado pesado» o «demasiado ligero»",
+      "fieldLb": "Corrección del lastre sugerido, en libras",
+      "fieldKg": "Corrección del lastre sugerido, en kilogramos",
+      "optionLb": {
+        "one": "{n} libra",
+        "other": "{n} libras"
+      },
+      "optionKg": {
+        "one": "{n} kilogramo",
+        "other": "{n} kilogramos"
+      }
+    },
     "cylinderTypes": {
       "label": "Tipos de botella",
       "text": "Añadir, renombrar, quitar"

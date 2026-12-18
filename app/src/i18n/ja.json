@@ -1209,6 +1209,20 @@
       "label": "ウェイトの種類",
       "text": "追加、名前の変更、重量"
     },
+    "weightCorrection": {
+      "label": "提案ウェイトの補正",
+      "text": "「重すぎた」または「軽すぎた」のあと",
+      "fieldLb": "提案ウェイトの補正（ポンド）",
+      "fieldKg": "提案ウェイトの補正（キログラム）",
+      "optionLb": {
+        "one": "{n} ポンド",
+        "other": "{n} ポンド"
+      },
+      "optionKg": {
+        "one": "{n} キログラム",
+        "other": "{n} キログラム"
+      }
+    },
     "cylinderTypes": {
       "label": "タンクの種類",
       "text": "追加、名前の変更、削除"

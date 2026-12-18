@@ -1209,6 +1209,20 @@
       "label": "Tipi di zavorra",
       "text": "Aggiungi, rinomina, peso"
     },
+    "weightCorrection": {
+      "label": "Correzione della zavorra suggerita",
+      "text": "Dopo «troppo pesante» o «troppo leggera»",
+      "fieldLb": "Correzione della zavorra suggerita, in libbre",
+      "fieldKg": "Correzione della zavorra suggerita, in chilogrammi",
+      "optionLb": {
+        "one": "{n} libbra",
+        "other": "{n} libbre"
+      },
+      "optionKg": {
+        "one": "{n} chilogrammo",
+        "other": "{n} chilogrammi"
+      }
+    },
     "cylinderTypes": {
       "label": "Tipi di bombola",
       "text": "Aggiungi, rinomina, rimuovi"

@@ -85,6 +85,8 @@ const UNIT_KEYS = /** @type {const} */ (['length', 'temperature', 'pressure', 'v
  *   (lib/maintenance-notify.js). Per device
  * @property {14|30|60} maintenanceLeadDays the default lead time before a due date; a reminder may have its own
  * @property {boolean} maintenanceOverdue "Rappeler si en retard": once a week until the maintenance is recorded
+ * @property {number} weightCorrectionGrams « Correction du lest suggéré » (task 2026-12-18-625): how much « trop lourd » or
+ *   « trop léger » moves the next weight suggestion, in grams; 0 for the default, 2 lb or 1 kg (lib/weight-correction.js)
  * @property {boolean} documentNotify "Expiration des documents" (task 2026-11-19-309): the notifications before an insurance,
  *   a medical certificate or another document expires (lib/document-notify.js). Per device; the lead time is set in each document
  */
@@ -121,6 +123,7 @@ const APP_DEFAULTS = {
   maintenanceLeadDays: 30,
   maintenanceOverdue: true,
   documentNotify: true,
+  weightCorrectionGrams: 0,
 };
 
 /**

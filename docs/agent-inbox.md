@@ -12037,7 +12037,7 @@ Christian decided this on 18 December 2026. On desktop, the feature carousels (h
 
 Done (CVC, 18 December 2026): band full width, arrows at `--bc-site-gutter`, slide padding `gutter + 80px`, so it follows the column at every width. Also, at Christian's request in the chat, a 56 px margin (32 px on a phone) between the comparison page's plan cards and its carousel.
 
-## [ ] 2026-12-18-625 Setting: how much the weight suggestion changes after « trop lourd » / « trop léger »
+## [x] 2026-12-18-625 Setting: how much the weight suggestion changes after « trop lourd » / « trop léger »
 
 Christian decided this on 18 December 2026. After a dive, the weight widget asks whether the weight was too heavy, too light or right. The next suggestion currently changes by a hard-coded 2 lb (1 kg). This amount becomes a setting.
 
@@ -12051,8 +12051,8 @@ Christian decided this on 18 December 2026. After a dive, the weight widget asks
 **Mock-ups** (`docs/mockups`): `reglages-equipement-android` (field at rest), `reglages2-lest-correction-android` (field focused, list open).
 
 **Check:**
-- [ ] The weight widget uses the setting on all apps; default behaviour unchanged.
-- [ ] Typing a custom value (e.g. 2.5 lb) works; 0, empty and invalid input revert.
-- [ ] Switching lb ↔ kg converts the displayed value.
+- [x] The weight widget uses the setting on all apps; default behaviour unchanged.
+- [x] Typing a custom value (e.g. 2.5 lb) works; 0, empty and invalid input revert.
+- [x] Switching lb ↔ kg converts the displayed value.
 - [ ] TalkBack / VoiceOver read the combobox and its options.
-- [ ] Screenshots beside the mock-ups.
+- [x] Screenshots beside the mock-ups.

@@ -11,10 +11,13 @@ const MARGIN = 8;
 /**
  * Svelte action for the list element.
  * @param {HTMLElement} node
- * @param {string | undefined} [anchorSelector] the field's box, found among the list's ancestors' descendants;
- *   the list's parent when omitted
+ * @param {string | { anchor?: string, width?: number, gap?: number } | undefined} [options] the field's box, found among
+ *   the list's ancestors' descendants, the list's parent when omitted; or an object with that selector (`anchor`), a
+ *   fixed width aligned on the field's end (`width`, « Correction du lest suggéré », task 2026-12-18-625) and the gap
+ *   between the field and the list (`gap`)
  */
-export function floatMenu(node, anchorSelector) {
+export function floatMenu(node, options) {
+  const { anchor: anchorSelector = undefined, width = 0, gap = GAP } = typeof options === 'object' ? options : { anchor: options };
   const parent = node.parentElement;
   const anchor = /** @type {HTMLElement|null} */ ((anchorSelector && parent?.querySelector(anchorSelector)) || parent);
   node.setAttribute('popover', 'manual');
@@ -34,17 +37,20 @@ export function floatMenu(node, anchorSelector) {
     const vv = window.visualViewport;
     const top = vv ? vv.offsetTop : 0;
     const bottom = top + (vv ? vv.height : window.innerHeight);
-    const below = bottom - r.bottom - GAP - MARGIN;
-    const above = r.top - top - GAP - MARGIN;
+    const below = bottom - r.bottom - gap - MARGIN;
+    const above = r.top - top - gap - MARGIN;
     node.style.maxHeight = '';
     const natural = Math.min(node.scrollHeight, 280);
     const up = natural > below && above > below;
     const room = Math.max(up ? above : below, 96);
     const height = Math.min(natural, room);
-    node.style.left = `${r.left}px`;
-    node.style.width = `${r.width}px`;
+    // A fixed width ends where the field ends (its start, in a right-to-left page), kept inside the window.
+    const rtl = getComputedStyle(node).direction === 'rtl';
+    const left = width ? Math.max(MARGIN, Math.min(rtl ? r.left : r.right - width, window.innerWidth - MARGIN - width)) : r.left;
+    node.style.left = `${left}px`;
+    node.style.width = `${width || r.width}px`;
     node.style.maxHeight = `${room}px`;
-    node.style.top = `${up ? Math.max(r.top - GAP - height, top + MARGIN) : r.bottom + GAP}px`;
+    node.style.top = `${up ? Math.max(r.top - gap - height, top + MARGIN) : r.bottom + gap}px`;
   }
   function schedule() {
     if (!frame) frame = requestAnimationFrame(place);

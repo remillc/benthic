@@ -1206,6 +1206,20 @@
       "label": "Weight types",
       "text": "Add, rename, weight"
     },
+    "weightCorrection": {
+      "label": "Suggested weight correction",
+      "text": "After “too heavy” or “too light”",
+      "fieldLb": "Suggested weight correction, in pounds",
+      "fieldKg": "Suggested weight correction, in kilograms",
+      "optionLb": {
+        "one": "{n} pound",
+        "other": "{n} pounds"
+      },
+      "optionKg": {
+        "one": "{n} kilogram",
+        "other": "{n} kilograms"
+      }
+    },
     "cylinderTypes": {
       "label": "Cylinder types",
       "text": "Add, rename, remove"

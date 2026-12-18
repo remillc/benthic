@@ -188,3 +188,21 @@ test('without Benthic+ the last comparable dive gives its weight with no correct
   assert.equal(Math.round(plain.grams / LB), 6);
   assert.equal(suggestWeight(current, [light], 'lbs', true).grams, corrected.grams);
 });
+
+test('« Correction du lest suggéré » sets the adjustment (task 2026-12-18-625)', () => {
+  const lb = (tags, setting) => suggestWeight(current, [dive({ tags })], 'lbs', true, setting)?.grams ?? 0;
+  // 0 (the default) keeps 2 lb.
+  assert.ok(Math.abs(lb(['weight-too-light'], 0) - 8 * LB) < 1e-6);
+  // 3 lb stored: too light adds 3, too heavy removes 3, right changes nothing.
+  assert.ok(Math.abs(lb(['weight-too-light'], 3 * LB) - 9 * LB) < 1e-6);
+  assert.ok(Math.abs(lb(['weight-too-heavy'], 3 * LB) - 3 * LB) < 1e-6);
+  assert.ok(Math.abs(lb(['weight-ok'], 3 * LB) - 6 * LB) < 1e-6);
+  // A typed 2.5 lb.
+  assert.ok(Math.abs(lb(['weight-too-heavy'], 2.5 * LB) - 3.5 * LB) < 1e-6);
+  // In kilograms, the stored amount is shown and applied rounded to 0.5 kg: 3 lb (1.36 kg) is 1.5 kg.
+  const kg = suggestWeight(current, [dive({ tags: ['weight-too-light'], weights: [{ description: 'belt', grams: 6000 }] })], 'kg', true, 3 * LB);
+  assert.equal(kg?.grams, 7500);
+  assert.equal(adjustmentGrams('kg', 1500), 1500);
+  // Without Benthic+ (no correction) the setting changes nothing.
+  assert.ok(Math.abs((suggestWeight(current, [dive({ tags: ['weight-too-light'] })], 'lbs', false, 3 * LB)?.grams ?? 0) - 6 * LB) < 1e-6);
+});

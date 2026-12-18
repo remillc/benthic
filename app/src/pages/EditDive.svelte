@@ -361,7 +361,7 @@
     return () => clearTimeout(timer);
   });
 
-  const suggestion = $derived(suggestWeight(ruleDive, sources, prefs.weight, benthicPlusSubscriber()));
+  const suggestion = $derived(suggestWeight(ruleDive, sources, prefs.weight, benthicPlusSubscriber(), settings.weightCorrectionGrams));
   /** The dive's total weight now, in grams. */
   const weightsNow = $derived(weights.reduce((sum, w) => sum + (Number.isFinite(gramsOf(w)) ? gramsOf(w) : 0), 0));
   const suggestionShown = $derived(suggestionAllowed && showSuggestion(suggestion, weightsNow, prefs.weight));
