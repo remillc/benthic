@@ -21,7 +21,7 @@ Your dive log: downloads from your dive computer, profiles, stats, site map.
 ### Full description
 
 ```text
-Benthic is a dive log for your phone and tablet. Your dives go from your dive computer to your logbook in one move, with their profiles, statistics and a map of your sites, even offline.
+Benthic is a dive log for your phone and tablet. Your dives go from your dive computer to your logbook in one move, with their profiles, statistics and a map of your sites.
 
 DOWNLOAD YOUR DIVES
 • Reads most dive computers over Bluetooth, thanks to the libdivecomputer library
@@ -66,7 +66,7 @@ Carnet de plongée : téléchargement, profils, statistiques et carte des sites.
 ### Full description
 
 ```text
-Benthic est un carnet de plongée pour votre téléphone et votre tablette. Vos plongées passent de votre ordinateur de plongée à votre carnet en un geste, avec leurs profils, des statistiques et la carte de vos sites, même sans réseau.
+Benthic est un carnet de plongée pour votre téléphone et votre tablette. Vos plongées passent de votre ordinateur de plongée à votre carnet en un geste, avec leurs profils, des statistiques et la carte de vos sites.
 
 TÉLÉCHARGEZ VOS PLONGÉES
 • Lit la plupart des ordinateurs de plongée par Bluetooth, grâce à la bibliothèque libdivecomputer
