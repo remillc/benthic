@@ -27,7 +27,6 @@ Next number: 387
   Question de Christian : comment passer d'un compte gratuit à un compte payant ? Une fois abonné, l'envoi du carnet local se trouve aujourd'hui dans Compte → Sauvegarde et restauration → Envoyer le carnet au serveur ; ce chemin n'était pas évident.
 - #101 [site] création d'un site du produit : promotion, information, abonnement, aide. À décider ici : la carte partagée des sites (#76) est-elle réservée à OpenDives+, ouverte aux gratuits en lecture seule, ou publique sur le site ?
 - #112 [beta] Liste des bêta-testeurs : Marc Bélaire, Martin Dupuis, Nicolas Pinsonneault, Julie Cardinal, Cyrill Jouzeau, Véronique Lizy, Benoît Turcotte.
-- #121 [code] Bouton Profile sur Desktop: faire en sorte qu'un click sur le bouton lorsque le menu est ouvert, le ferme.
 - #134 [code] On /profile/info, in edit mode, place Save at the bottom right.
 - #136 [code] Encrypt all the information in the profile > Information. Evaluate the impacts on the rest of the application. On /profile/info, update the sentence to say that all information in this section is encrypted. Décidé le 22 nov. 2026 : la date de naissance, le contact d’urgence et les informations de santé sont chiffrés de bout en bout.
 - #161 [code] trouver pouquoi une app, lorsqu'elle se charge, reste autant de temps sur le premier écran, celui du logo.
