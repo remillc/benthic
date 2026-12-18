@@ -110,7 +110,7 @@ before(() => void execFileSync(process.execPath, [fileURLToPath(new URL('site/bu
 after(() => rmSync(site, { recursive: true, force: true }));
 
 test('the pages of the site show the same groups, labels and words as the app', () => {
-  for (const lang of NOTE_LANGUAGES.filter((l) => PAGES[l])) { // the site's pages in a language exist once site/ has it
+  for (const lang of NOTE_LANGUAGES) {
     const labels = JSON.parse(read(`app/src/i18n/${lang}.json`)).about.releaseLabels;
     for (const audience of AUDIENCES) {
       const page = html(`${PAGES[lang][0]}${PAGES[lang][1]}/${OFFERS[audience]}.html`);
