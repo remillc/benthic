@@ -942,7 +942,18 @@
     "tissues": "Tissues",
     "tissuesLabel": "Tissue loading, from fast to slow compartments",
     "layers": "Curves shown",
-    "ceilingCalc": "Computed ceiling"
+    "ceilingCalc": "Computed ceiling",
+    "fullscreen": "Show the profile full screen",
+    "fullscreenTitle": "{dive} · profile",
+    "fullscreenClose": "Exit full screen",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "zoomReset": "Show all",
+    "zoomHint": "Pinch to zoom in or out · drag to move",
+    "zoomHintDesktop": "Wheel or Ctrl + wheel to zoom · drag to move · Esc to exit",
+    "windowStart": "Window start",
+    "windowEnd": "Window end",
+    "minSec": "{m} min {s} s"
   },
   "weightFeedback": {
     "title": "This weight was",

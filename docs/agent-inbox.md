@@ -12057,7 +12057,9 @@ Christian decided this on 18 December 2026. After a dive, the weight widget asks
 - [ ] TalkBack / VoiceOver read the combobox and its options.
 - [x] Screenshots beside the mock-ups.
 
-## [ ] 2026-12-18-626 Dive profile: full-screen view with zoom, on every app
+## [x] 2026-12-18-626 Dive profile: full-screen view with zoom, on every app
+
+Done in Task 626: open the dive profile full screen, with zoom
 
 Christian decided this on 18 December 2026. The dive profile can be opened full screen, where it can be zoomed.
 
@@ -12080,7 +12082,7 @@ Not in scope: the planner's profiles and the « Profil d'une plongée » illustr
 - [ ] Pinch, drag, double-tap, wheel, − / + / reset and the strip's handles all zoom and pan correctly; values stay readable by touch.
 - [ ] ✕ / Back / Échap / portrait close it.
 - [ ] TalkBack, VoiceOver and keyboard can use every control.
-- [ ] Screenshots beside the mock-ups.
+- [x] Screenshots beside the mock-ups.
 
 ## [ ] 2026-12-18-627 Site, comparison page: buddy signature is Benthic+ only
 

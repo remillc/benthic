@@ -729,6 +729,8 @@
     --bc-on-primary-action: var(--bc-on-action);
     --bc-cursor: var(--bc-action);
     --bc-water-top: #D4E2F2;
+    /* The full-screen profile (task 2026-12-18-626): its reading cursor, the overview strip's window and handles. */
+    --bc-profile-zoom-accent: var(--bc-code-active);
     /* The active item of the bottom navigation bar (task 2026-11-14-120): primary container and primary. */
     --bc-nav-active-container: #D4E2F2;
     --bc-nav-active: #114477;

@@ -4,7 +4,8 @@
 // come here. Framework7 does not use the browser history and neither does the app: without this bridge, Back would
 // close the application.
 //
-// Back closes the topmost thing that can close, one per press, in this order: a map's card or full screen, a row
+// Back closes the topmost thing that can close, one per press, in this order: a map's card or full screen, the dive profile's
+// full screen, a row
 // menu, a dropdown, a suggestion list, the side menu, the « + » choices, the topmost dialog, sheet, popup or popover
 // (a form with unsaved changes asks first), a page shown as a bottom dialog, a tool open in the right pane of Outils (tablet), the logbook's or the equipment's selection, a search; then it goes back one page (through
 // the router guard, lib/router-guard.js), then to the Logbook, then it sends the app to the background.
@@ -76,6 +77,9 @@ function dispatch(layersOnly) {
   if (siteCard && siteCard.getClientRects().length && !document.querySelector('.modal-in:not(.toast)')) return cancel(siteCard, 'map-card');
   const fullMap = document.querySelector('.bc-map-fullscreen');
   if (fullMap) return cancel(fullMap, 'map-fullscreen');
+  // 0'. The dive profile shown full screen (components/ProfileFullscreen.svelte) returns to the dive (task 2026-12-18-626).
+  const fullProfile = document.querySelector('.bc-profile-fullscreen');
+  if (fullProfile) return cancel(fullProfile, 'profile-fullscreen');
   // 0a. An open Settings row menu (components/RowMenu.svelte) closes first.
   const rowMenu = document.querySelector('.bc-row-menu');
   if (rowMenu) return cancel(rowMenu, 'row-menu');
@@ -210,7 +214,7 @@ function dispatch(layersOnly) {
  */
 function enableEscape() {
   /** What is on top when the key goes down, before anyone answers it. */
-  const top = () => document.querySelector('.bc-row-menu, .bc-select-field--open, [data-bc-float-menu], .panel.panel-in, .bc-fab-menu--open, .fab-opened') ?? topModal() ?? document.querySelector('.page-current .bc-tools--pane') ?? document.querySelector('.page-current .bc-pf--box-bottom');
+  const top = () => document.querySelector('.bc-profile-fullscreen, .bc-row-menu, .bc-select-field--open, [data-bc-float-menu], .panel.panel-in, .bc-fab-menu--open, .fab-opened') ?? topModal() ?? document.querySelector('.page-current .bc-tools--pane') ?? document.querySelector('.page-current .bc-pf--box-bottom');
   window.addEventListener(
     'keydown',
     (e) => {

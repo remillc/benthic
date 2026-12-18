@@ -998,7 +998,18 @@
     "tissues": "Tejidos",
     "tissuesLabel": "Saturación de los tejidos, de compartimentos rápidos a lentos",
     "layers": "Curvas mostradas",
-    "ceilingCalc": "Techo calculado"
+    "ceilingCalc": "Techo calculado",
+    "fullscreen": "Mostrar el perfil en pantalla completa",
+    "fullscreenTitle": "{dive} · perfil",
+    "fullscreenClose": "Salir de pantalla completa",
+    "zoomOut": "Alejar",
+    "zoomIn": "Acercar",
+    "zoomReset": "Ver todo",
+    "zoomHint": "Pellizque para acercar o alejar · deslice para moverse",
+    "zoomHintDesktop": "Rueda o Ctrl + rueda para acercar · arrastrar para moverse · Esc para salir",
+    "windowStart": "Inicio de la ventana",
+    "windowEnd": "Fin de la ventana",
+    "minSec": "{m} min {s} s"
   },
   "weightFeedback": {
     "title": "Este lastre era",

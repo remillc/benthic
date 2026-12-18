@@ -78,6 +78,9 @@ const DEVICES = {
   // An iPhone with a home button (SE, 375x667, 20 px status bar) and a small Android phone (360x640) (task 2026-12-10-569).
   'iphone-se': { width: 375, height: 667, theme: 'ios', mobile: true, desktop: false, scale: 2, inset: 20 },
   'phone-360': { width: 360, height: 640, theme: 'md', mobile: true, desktop: false, scale: 2, inset: 32 },
+  // Phones held sideways, status bar hidden (task 2026-12-18-626: the profile full screen).
+  'phone-landscape': { width: 844, height: 390, theme: 'md', mobile: true, desktop: false, scale: 2, inset: 0 },
+  'iphone-landscape': { width: 852, height: 393, theme: 'ios', mobile: true, desktop: false, scale: 2, inset: 0 },
   tablet: { width: 1280, height: 800, theme: 'md', mobile: false, desktop: false, scale: 1, inset: 24 },
   ipad: { width: 1180, height: 820, theme: 'ios', mobile: false, desktop: false, scale: 1, inset: 24 },
   desktop: { width: 1440, height: 900, theme: 'md', mobile: false, desktop: true, scale: 1, inset: 0 },

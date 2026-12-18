@@ -9,6 +9,7 @@
   import { BenthicCore } from 'benthic-core';
   import DiveFigures from '../components/DiveFigures.svelte';
   import DiveProfile from '../components/DiveProfile.svelte';
+  import ProfileFullscreen from '../components/ProfileFullscreen.svelte';
   import { logbook } from '../lib/logbook.svelte.js';
   import { setDiveSite } from '../lib/dive-site.js';
   import { chooseSite } from '../lib/site-choice.js';
@@ -21,6 +22,8 @@
   const diveId = Number(f7route.params.diveId);
 
   let dive = $state(/** @type {import('benthic-core').DiveDetail|null} */ (null));
+  /** The profile in full screen (task 2026-12-18-626). */
+  let profileFull = $state(false);
   /** @type {import('benthic-core').SiteSummary[]} */
   let sites = $state([]);
 
@@ -62,7 +65,22 @@
       startIso={dive.date}
       meanDepthMm={dive.meanDepthMm}
       prefs={logbook.prefs}
+      onfullscreen={() => (profileFull = true)}
     />
+    {#if profileFull}
+      <ProfileFullscreen
+        name={formatDateTime(dive.date)}
+        samples={dive.samples}
+        cylinders={dive.cylinders}
+        divemode={dive.divemode}
+        maxDepthMm={dive.maxDepthMm}
+        durationSeconds={dive.durationSeconds}
+        startIso={dive.date}
+        meanDepthMm={dive.meanDepthMm}
+        prefs={logbook.prefs}
+        onclose={() => (profileFull = false)}
+      />
+    {/if}
     {#if facts}<p class="bc-dive-no-site-profile--facts">{facts}</p>{/if}
     <div class="bc-dive-no-site-profile--end"></div>
   {/if}

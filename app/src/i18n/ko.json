@@ -945,7 +945,18 @@
     "tissues": "조직",
     "tissuesLabel": "조직 부하, 빠른 구획에서 느린 구획까지",
     "layers": "표시할 곡선",
-    "ceilingCalc": "계산된 감압 한계"
+    "ceilingCalc": "계산된 감압 한계",
+    "fullscreen": "프로파일을 전체 화면으로 보기",
+    "fullscreenTitle": "{dive} · 프로파일",
+    "fullscreenClose": "전체 화면 종료",
+    "zoomOut": "축소",
+    "zoomIn": "확대",
+    "zoomReset": "전체 보기",
+    "zoomHint": "핀치하여 확대/축소 · 드래그하여 이동",
+    "zoomHintDesktop": "휠 또는 Ctrl + 휠로 확대 · 드래그하여 이동 · Esc로 종료",
+    "windowStart": "표시 구간 시작",
+    "windowEnd": "표시 구간 끝",
+    "minSec": "{m}분 {s}초"
   },
   "weightFeedback": {
     "title": "이 웨이트는",
