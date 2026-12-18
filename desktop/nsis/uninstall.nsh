@@ -4,7 +4,7 @@
 ; offers to delete the user data too: the logbook (`carnet`), the encrypted account and key files (*.bin), the settings and
 ; the caches, in %APPDATA%\benthic-desktop (Electron's userData, the package name), plus the updater's download cache in
 ; %LOCALAPPDATA%\benthic-desktop-updater. « No » is the default, and the answer of a silent uninstall (/S).
-; The texts follow the uninstaller's language (French, French Canadian, German, Spanish, English otherwise).
+; The texts follow the uninstaller's language (French, French Canadian, German, Spanish, Japanese, Italian, Korean, Simplified Chinese, English otherwise).
 
 !macro customUnInstall
   ${ifNot} ${isUpdated}
@@ -23,6 +23,14 @@
     ${elseIf} $LANGUAGE == 1034
     ${orIf} $LANGUAGE == 3082
       StrCpy $R8 "¿Borrar también todos tus datos de Benthic en este ordenador: tu diario, tus cuentas y tus ajustes?$\r$\n$\r$\nExporta antes tu diario si quieres conservarlo. No se puede deshacer."
+    ${elseIf} $LANGUAGE == 1041
+      StrCpy $R8 "このパソコンのBenthicのデータもすべて削除しますか？ログブック、アカウント、設定が消えます。$\r$\n$\r$\n残したい場合は、先にログブックをエクスポートしてください。この操作は元に戻せません。"
+    ${elseIf} $LANGUAGE == 1040
+      StrCpy $R8 "Eliminare anche tutti i dati di Benthic su questo computer: il tuo logbook, i tuoi account e le tue impostazioni?$\r$\n$\r$\nEsporta prima il tuo logbook se vuoi conservarlo. L’operazione non si può annullare."
+    ${elseIf} $LANGUAGE == 1042
+      StrCpy $R8 "이 컴퓨터의 Benthic 데이터를 모두 삭제할까요? 로그북, 계정, 설정이 지워집니다.$\r$\n$\r$\n보관하려면 먼저 로그북을 내보내세요. 이 작업은 되돌릴 수 없습니다."
+    ${elseIf} $LANGUAGE == 2052
+      StrCpy $R8 "是否同时删除此电脑上的所有 Benthic 数据：您的日志、账户和设置？$\r$\n$\r$\n如需保留日志，请先导出。此操作无法撤销。"
     ${endIf}
     MessageBox MB_YESNO|MB_ICONEXCLAMATION|MB_DEFBUTTON2 "$R8" /SD IDNO IDNO bc_keep_data
       RMDir /r "$APPDATA\benthic-desktop"

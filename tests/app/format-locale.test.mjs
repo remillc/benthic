@@ -31,3 +31,12 @@ test('the dive detail info grid has no entry, exit or mean depth cell', async ()
   const source = await readFile(new URL('../../app/src/pages/DiveDetail.svelte', import.meta.url), 'utf8');
   for (const key of ['detail.entry', 'detail.exit', 'detail.meanDepth']) assert.ok(!source.includes(`t('${key}')`), key);
 });
+
+test('Chinese is Simplified, for mainland China, unless the device region says otherwise', () => {
+  assert.equal(formatLocale('zh', undefined), 'zh-CN');
+  assert.equal(formatLocale('zh', 'zh-CN'), 'zh-CN');
+  assert.equal(formatLocale('zh', 'zh-Hans-SG'), 'zh-Hans-SG');
+  assert.equal(formatLocale('zh', 'zh-TW'), 'zh-CN');
+  assert.equal(formatLocale('zh', 'zh-Hant-HK'), 'zh-CN');
+  assert.equal(formatLocale('ja', 'ja-JP'), 'ja-JP');
+});

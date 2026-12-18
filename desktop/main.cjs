@@ -218,7 +218,7 @@ function sendMenu(/** @type {string} */ command) {
 function menuTexts() {
   const dir = app.isPackaged ? path.join(resources, 'i18n') : path.join(__dirname, '..', 'app', 'src', 'i18n');
   const code = app.getLocale().toLowerCase().split('-')[0];
-  const lang = ['fr', 'de', 'es'].includes(code) ? code : 'en';
+  const lang = ['fr', 'de', 'es', 'ja', 'it', 'ko', 'zh'].includes(code) ? code : 'en';
   return JSON.parse(fs.readFileSync(path.join(dir, `${lang}.json`), 'utf8'));
 }
 

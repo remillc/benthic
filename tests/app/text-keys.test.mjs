@@ -21,7 +21,7 @@ test('every whole text key used in the app exists in each language', () => {
     }
   }
   assert.ok(used.size > 1000, `only ${used.size} keys read`);
-  for (const lang of ['fr', 'en', 'de', 'es']) {
+  for (const lang of ['fr', 'en', 'de', 'es', 'ja', 'it', 'ko', 'zh']) {
     const texts = JSON.parse(readFileSync(new URL(`i18n/${lang}.json`, src), 'utf8'));
     assert.deepEqual([...used].filter(([key]) => !has(texts, key)).map(([key, file]) => `${key} (${file})`), [], lang);
   }

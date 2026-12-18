@@ -104,7 +104,11 @@
         "fr-FR",
         "fr-CA",
         "de-DE",
-        "es-ES"
+        "es-ES",
+        "ja-JP",
+        "it-IT",
+        "ko-KR",
+        "zh-CN"
       ]
     },
     "mac": {
