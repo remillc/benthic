@@ -3004,7 +3004,7 @@ function siteFooter(lang, key) {
   const f = languages[lang].footer;
   const current = (/** @type {string} */ k) => (key === k ? ' aria-current="page"' : '');
   return `<footer class="bc-site-section bc-site-footer">
-  <span class="bc-site-footer--copyright">© ${new Date().getFullYear()} Benthic</span>
+  <span class="bc-site-footer--copyright">© 2026 Christian Rémillard</span>
   <a${current('privacy')} href="${href(lang, 'privacy')}">${f.privacy}</a>
   <button type="button" class="bc-site-footer--consent">${languages[lang].consent.title}</button>
   <a${current('freeTerms')} href="${href(lang, 'freeTerms')}">${f.freeTerms}</a>
