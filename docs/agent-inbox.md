@@ -12034,3 +12034,23 @@ Christian decided this on 18 December 2026. On desktop, the feature carousels (h
 - [ ] At 1440 px and 1920 px, the arrows' outer edges line up with the header logo and the plan cards' edges; nothing in the carousel goes outside the content column.
 - [ ] Between 1024 and 1440 px, the arrows never overlap the slide text or illustration.
 - [ ] Screenshots at 1440 and 1920 px beside the mock-ups.
+
+## [ ] 2026-12-18-625 Setting: how much the weight suggestion changes after « trop lourd » / « trop léger »
+
+Christian decided this on 18 December 2026. After a dive, the weight widget asks whether the weight was too heavy, too light or right. The next suggestion currently changes by a hard-coded 2 lb (1 kg). This amount becomes a setting.
+
+1. **Where.** Réglages > Équipement, right after « Types de lest ». Title « Correction du lest suggéré », subtitle « Après « trop lourd » ou « trop léger » ».
+2. **Control: an editable combo box.** The value is a small text field on the row (number + unit), e.g. « 2 lb ». Touching it focuses the field (blinking cursor, keyboard with decimals) and opens a list just below it with the preset values; the current value is checked. The user either picks a preset or types another value. The list closes on pick, on keyboard « OK », or on focus loss.
+3. **Values.** Follows the weight unit chosen in Réglages > Unités: presets 1, 2, 3, 4 lb, or 0.5, 1, 1.5, 2 kg. Default 2 lb / 1 kg (today's behaviour). A typed value must be greater than 0; an empty or invalid entry reverts to the previous value. Store the amount in one canonical unit and convert for display, so switching units keeps the same amount (rounded to 0.5).
+4. **Use.** « Trop lourd » lowers the next suggestion by this amount; « Trop léger » raises it by this amount; « Correct » changes nothing. Replace the hard-coded 2 lb / 1 kg everywhere.
+5. **All apps.** The setting syncs with the logbook settings and exists on every app that has Réglages > Équipement (Android, iOS, tablet, desktop), with each platform's own combo-box style. Only Android is drawn.
+6. **Accessibility.** The field is a combobox: name « Correction du lest suggéré, en livres » (or « en kilogrammes »), expanded state announced, options read with their unit.
+
+**Mock-ups** (`docs/mockups`): `reglages-equipement-android` (field at rest), `reglages2-lest-correction-android` (field focused, list open).
+
+**Check:**
+- [ ] The weight widget uses the setting on all apps; default behaviour unchanged.
+- [ ] Typing a custom value (e.g. 2.5 lb) works; 0, empty and invalid input revert.
+- [ ] Switching lb ↔ kg converts the displayed value.
+- [ ] TalkBack / VoiceOver read the combobox and its options.
+- [ ] Screenshots beside the mock-ups.
