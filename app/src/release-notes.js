@@ -37,7 +37,20 @@ export const PLUS_FIRST = new Map([
 
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
-  next: [],
+  next: [
+    {
+      title: OTHER,
+      lines: [
+        {
+          label: 'fixed',
+          fr: 'L’écran d’accueil ne dit plus que la carte des sites marche sans réseau : elle demande une connexion.',
+          en: 'The welcome screen no longer says the site map works offline: it needs a connection.',
+          de: 'Der Startbildschirm sagt nicht mehr, dass die Karte der Tauchplätze offline funktioniert: Sie braucht eine Verbindung.',
+          es: 'La pantalla de bienvenida ya no dice que el mapa de sitios funciona sin conexión: necesita conexión.',
+        },
+      ],
+    },
+  ],
   '0.14.0': [
     {
       title: { fr: 'Carnet et Sites', en: 'Logbook and Sites', de: 'Logbuch und Tauchplätze', es: 'Diario y Sitios' },

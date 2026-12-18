@@ -1932,7 +1932,7 @@
   },
   "welcomeRelease": {
     "headline": "Your dive log,\non all your devices.",
-    "intro": "Dives go from your dive computer to your logbook in one step. Profiles, statistics and a map of your sites, even offline.",
+    "intro": "Dives go from your dive computer to your logbook in one step. Profiles, statistics and a map of your sites.",
     "profileLabel": "Profile of a dive",
     "maxDepthValue": "32.4 m",
     "maxDepthLabel": "Max. depth",
@@ -5612,7 +5612,7 @@
   },
   "firstLaunch": {
     "bandHeadline": "Your dive log,\non all your devices.",
-    "bandIntro": "Your dives go from your dive computer to your logbook in one step. Profiles, statistics and a map of your sites, even offline.",
+    "bandIntro": "Your dives go from your dive computer to your logbook in one step. Profiles, statistics and a map of your sites.",
     "profile": "Dive profile",
     "signIn": {
       "intro": "The same account as in Subsurface on a computer. Your dives are downloaded, then a copy stays on this phone.",

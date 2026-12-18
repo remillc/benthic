@@ -1932,7 +1932,7 @@
   },
   "welcomeRelease": {
     "headline": "Votre carnet de plongée,\nsur tous vos appareils.",
-    "intro": "Vos plongées passent de votre ordinateur de plongée à votre carnet en un geste. Profils, statistiques et carte de vos sites, même sans réseau.",
+    "intro": "Vos plongées passent de votre ordinateur de plongée à votre carnet en un geste. Profils, statistiques et carte de vos sites.",
     "profileLabel": "Profil d’une plongée",
     "maxDepthValue": "32,4 m",
     "maxDepthLabel": "Profondeur max.",
@@ -5612,7 +5612,7 @@
   },
   "firstLaunch": {
     "bandHeadline": "Votre carnet de plongée,\nsur tous vos appareils.",
-    "bandIntro": "Vos plongées passent de votre ordinateur de plongée à votre carnet en un geste. Profils, statistiques et carte de vos sites, même sans réseau.",
+    "bandIntro": "Vos plongées passent de votre ordinateur de plongée à votre carnet en un geste. Profils, statistiques et carte de vos sites.",
     "profile": "Profil d’une plongée",
     "signIn": {
       "intro": "Le même compte que dans Subsurface sur ordinateur. Vos plongées sont téléchargées, puis une copie reste sur ce téléphone.",
