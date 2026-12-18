@@ -446,7 +446,7 @@
       fill: var(--bc-background);
     }
     .bc-profile-fullscreen--strip-water {
-      fill: var(--bc-water-top);
+      fill: var(--bc-profile-zoom-strip-water);
     }
     .bc-profile-fullscreen--strip-line {
       fill: none;

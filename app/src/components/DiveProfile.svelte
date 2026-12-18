@@ -673,10 +673,18 @@
       ondblclick={big ? undefined : onenlarge}
     >
       <defs>
+        {#if big}
+          <!-- Full screen: the mock-ups' lighter water, from the plot's top to its bottom. -->
+          <linearGradient id="water-{uid}" x1="0" y1={MARGIN_TOP} x2="0" y2={MARGIN_TOP + plotHeight} gradientUnits="userSpaceOnUse">
+            <stop offset="0" style="stop-color: var(--bc-profile-zoom-water-top)" />
+            <stop offset="1" style="stop-color: var(--bc-profile-zoom-water-bottom)" />
+          </linearGradient>
+        {:else}
         <linearGradient id="water-{uid}" x1="0" y1={y(0)} x2="0" y2={y(dMax)} gradientUnits="userSpaceOnUse">
           <stop offset="0" style="stop-color: var(--bc-water-top)" />
           <stop offset="1" style="stop-color: {waterBottomColor(maxDepthMm)}" />
         </linearGradient>
+        {/if}
         {#if big}
           <clipPath id="plot-{uid}"><rect x={MARGIN_LEFT} y={MARGIN_TOP} width={plotWidth} height={plotHeight} /></clipPath>
         {/if}
@@ -1210,7 +1218,8 @@
         gap: 0;
         padding: 4px 8px;
         line-height: 16px;
-        background: var(--bc-inverse-surface);
+        background: var(--bc-profile-zoom-tip);
+        color: var(--bc-profile-zoom-on-tip);
       }
       .bc-dive-profile--tip-left {
         transform: translate(calc(-100% - 8px), 12px);
