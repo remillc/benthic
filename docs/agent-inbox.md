@@ -12096,3 +12096,18 @@ Translations: en « QR code or handwritten signature », de « QR-Code oder hand
 **Check:**
 - [ ] The row matches the mock-ups in fr, en, de and es, desktop and mobile.
 - [ ] Nothing else on the site or in the apps still says the free app or Benthic Bureau can have a dive signed by a buddy; report any place that does.
+
+## [ ] 2026-12-18-628 Correction to task 625: weight-step value shown as plain text at rest
+
+Christian decided this on 18 December 2026. Corrects item 2 of task 625 (« Correction du lest suggéré »):
+
+1. **At rest**, the value is plain text like the other values in Réglages > Équipement (e.g. « 2 lb »): no box, no border, no field background. The number and the unit sit close together (a normal space), right-aligned.
+2. **On touch**, the value becomes the editable field as in task 625 (border, blinking cursor, list of presets below), sized to its content; the number and the unit stay close together.
+
+Everything else in task 625 is unchanged.
+
+**Mock-ups** (`docs/mockups`): `reglages-equipement-android` (at rest), `reglages2-lest-correction-android` (editing).
+
+**Check:**
+- [ ] At rest, no box around the value; « 2 lb » reads as one value.
+- [ ] Touching it still opens the editable field and the presets.
