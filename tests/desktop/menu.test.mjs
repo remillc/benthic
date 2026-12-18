@@ -45,3 +45,14 @@ test('« Aide » holds « À propos de Benthic » only, and is not the menu macO
   assert.equal(declared.length, 1);
   assert.equal(declared[0].visible, false);
 });
+
+test('« Colonnes » is in « Affichage » only while the window is wide (task 2026-12-18-621), with one separator less', () => {
+  const view = (logbooks) => menuTemplate(texts, () => {}, logbooks)[3].submenu;
+  const wide = view({ wide: true });
+  const narrow = view({ wide: false });
+  assert.ok(names({ submenu: wide }).includes('Colonnes…'));
+  assert.ok(!names({ submenu: narrow }).includes('Colonnes…'));
+  assert.equal(wide.length - narrow.length, 2);
+  assert.ok(narrow.every((i, k) => i.type !== 'separator' || narrow[k - 1]?.type !== 'separator'));
+  assert.ok(names({ submenu: view({}) }).includes('Colonnes…'));
+});

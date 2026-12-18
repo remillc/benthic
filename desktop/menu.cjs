@@ -9,12 +9,14 @@
  * The menu bar's content (tests/desktop/menu.test.mjs reads it without Electron).
  * @param {any} texts the app's translations (app/src/i18n/<lang>.json)
  * @param {(command: string) => void} send
- * @param {{ profileAvailable?: boolean, documents?: { on: boolean, recents: { id: string, name: string }[] }, actions?: { openProfile?: () => void, closeLogbook?: () => void } }} [logbooks]
+ * @param {{ profileAvailable?: boolean, wide?: boolean, documents?: { on: boolean, recents: { id: string, name: string }[] }, actions?: { openProfile?: () => void, closeLogbook?: () => void } }} [logbooks]
  *   what the logbook items do in the main process (one logbook since 12 December 2026); `documents`: the logbook is a document
  *   of Benthic Bureau (task 2026-12-14-596), with its own Fichier menu
  * @returns {import('electron').MenuItemConstructorOptions[]}
  */
 function menuTemplate(texts, send, logbooks = {}) {
+  // « Colonnes » only applies to the table of the wide layout (1200 px): in a narrower window it is left out, with its separator.
+  const wide = logbooks.wide !== false;
   const m = texts.desktop.macMenu;
   const l = texts.desktopLogbooks.menu;
   const actions = logbooks.actions ?? {};
@@ -90,8 +92,7 @@ function menuTemplate(texts, send, logbooks = {}) {
         item(m.statistics, 'section:statistics', 'Cmd+3'),
         item(m.tools, 'section:tools', 'Cmd+4'),
         { type: 'separator' },
-        item(m.columns, 'columns'),
-        { type: 'separator' },
+        ...(wide ? [item(m.columns, 'columns'), { type: 'separator' }] : []),
         // « Taille du texte » (task 2026-11-15-202): the app's three sizes, not Chromium's free zoom.
         item(m.textBigger, 'text:bigger', 'Cmd+Plus'),
         item(m.textSmaller, 'text:smaller', 'Cmd+-'),

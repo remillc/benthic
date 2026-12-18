@@ -99,3 +99,16 @@ test('every label and key exists in the four languages, and the arrows skip what
   assert.equal(nextItem(items, 2, -1), 3);
   assert.equal(nextItem([null, { command: 'a', label: 'a', disabled: true }], -1, 1), -1);
 });
+
+test('below 1200 px (task 2026-12-18-621): Importer, Exporter and Imprimer work, « Colonnes » is left out with one separator', () => {
+  const narrow = menuBar({ ...state, wide: false, selected: 0 }, fr);
+  for (const command of ['import', 'export', 'print']) assert.equal(findItem(narrow, command)?.disabled, false, command);
+  assert.equal(findItem(narrow, 'columns'), undefined);
+  const view = narrow.find((m) => m.key === 'view').items;
+  assert.ok(view.every((item, i) => item !== null || (view[i - 1] !== null && view[i + 1] !== null && i > 0 && i < view.length - 1)), 'no separator at an end or twice in a row');
+  const wide = menuBar(state, fr).find((m) => m.key === 'view').items;
+  assert.equal(wide.length - view.length, 2);
+  assert.equal(findItem(menuBar(state, fr), 'columns')?.disabled, false);
+  // Still dimmed when no logbook is shown, or a dialog is open.
+  assert.equal(findItem(menuBar({ ...state, wide: false, blocked: true }, fr), 'export')?.disabled, true);
+});

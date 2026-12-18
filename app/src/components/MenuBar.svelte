@@ -123,8 +123,9 @@
       showSection('logbook');
       await new Promise((resolve) => setTimeout(resolve, 60));
     }
-    if (layout.desktop) return sendMenuCommand(command);
-    if (command === 'new') f7.views.get('#view-logbook')?.router.navigate('/dives/new');
+    // Importer, Exporter and Imprimer work at every width (task 2026-12-18-621): the narrow logbook (pages/Logbook.svelte) answers them too.
+    if (layout.desktop || command !== 'new') return sendMenuCommand(command);
+    f7.views.get('#view-logbook')?.router.navigate('/dives/new');
   }
 
   /** @param {string} command */

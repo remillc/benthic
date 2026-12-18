@@ -76,6 +76,19 @@ export const RELEASE_NOTES = {
         },
       ],
     },
+    {
+      title: DESKTOP,
+      lines: [
+        {
+          label: 'fixed',
+          only: 'desktop',
+          fr: 'Dans une fenêtre étroite, Importer, Exporter et Imprimer marchent comme dans une fenêtre large. Colonnes n’apparaît que lorsque le tableau est affiché.',
+          en: 'In a narrow window, Import, Export and Print work as in a wide one. Columns only appears when the table is shown.',
+          de: 'In einem schmalen Fenster funktionieren Importieren, Exportieren und Drucken wie in einem breiten. Spalten erscheint nur, wenn die Tabelle angezeigt wird.',
+          es: 'En una ventana estrecha, Importar, Exportar e Imprimir funcionan como en una ancha. Columnas solo aparece cuando se muestra la tabla.',
+        },
+      ],
+    },
   ],
   '0.14.0': [
     {

@@ -1,8 +1,9 @@
 // @ts-check
 // The menu bar of the desktop app on Windows and Linux (task 2026-12-14-597; docs/mockups/bureau-menus.dc.html and
 // bureau-menus-btplus.dc.html): its menus, what each item can do now, and the keys. Pure, so that node:test reads it; the Mac's
-// bar is desktop/menu.cjs and components/MenuBar.svelte draws this one. Below 1200 px the logbook is the tablet's, without import,
-// export, print, columns, selection or search field of the table: those items stay, dimmed.
+// bar is desktop/menu.cjs and components/MenuBar.svelte draws this one. Below 1200 px the logbook is the tablet's, without the
+// selection or search field of the table: those items stay, dimmed. Importer, Exporter and Imprimer work at every width (task
+// 2026-12-18-621); « Colonnes » only applies to the table, so below 1200 px it is left out, with its separator.
 
 /**
  * @typedef {{ command: string, label: string, keys?: string, disabled?: boolean, items?: Item[] }} Item
@@ -35,6 +36,7 @@ export function menuBar(s, t) {
   const inTable = table && s.section === 'logbook';
   const inSites = free && s.logbook && s.wide && s.section === 'sites';
   const dives = inTable && s.selected > 0;
+  const file = free && s.logbook;
   const canOpen = free && (s.canOpen ?? s.documents);
 
   /** @type {(Item|null)[]} */
@@ -57,10 +59,10 @@ export function menuBar(s, t) {
       items: [
         ...(s.documents ? documents : []),
         item('new', m('newDive'), 'Ctrl+N', free && s.logbook && write),
-        item('import', m('import'), 'Ctrl+I', table && write),
-        item('export', m('export'), 'Ctrl+Shift+E', table),
+        item('import', m('import'), 'Ctrl+I', file && write),
+        item('export', m('export'), 'Ctrl+Shift+E', file),
         null,
-        item('print', m('print'), 'Ctrl+P', table),
+        item('print', m('print'), 'Ctrl+P', file),
         null,
         item('settings', m('settings'), 'Ctrl+,', free),
         null,
@@ -93,8 +95,7 @@ export function menuBar(s, t) {
         item('section:statistics', m('statistics'), 'Ctrl+3', free && s.logbook),
         item('section:tools', m('tools'), 'Ctrl+4', free && s.logbook),
         null,
-        item('columns', m('columns'), '', table),
-        null,
+        ...(s.wide ? [item('columns', m('columns'), '', table), null] : []),
         item('text:bigger', m('textBigger'), 'Ctrl++'),
         item('text:smaller', m('textSmaller'), 'Ctrl+-'),
         item('text:actual', m('textActual'), 'Ctrl+0'),
