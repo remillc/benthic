@@ -5,7 +5,7 @@
   // unit of Réglages › Unités, or picked in the list of usual values that opens under the field while it has the focus.
   // The list closes on a pick, on the keyboard's « OK » (Enter) or when the field loses the focus; an empty, zero or
   // invalid entry goes back to the previous value (lib/weight-correction.js).
-  // Looks: 'android' (the drawn one: 88 px outlined field, Material menu), 'ios' (a plain value on the right of the row,
+  // Looks: 'android' (the drawn one: a plain value at rest, an outlined field with the focus (task 628), Material menu), 'ios' (a plain value on the right of the row,
   // the list in the look of a UIMenu, as RowMenu), 'desktop' (the 120 px field of the desktop Réglages).
   import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';
@@ -183,18 +183,40 @@
       color: var(--bc-text-2);
     }
 
-    /* Android (reglages-equipement-android): 88 × 40, 1 px outline, 8 dp corners; 2 px ink outline with the focus. */
+    /* Android (task 2026-12-18-628): at rest a plain value like the row's others (reglages-equipement-android: 14 px,
+       secondary ink, no box); with the focus the editable field (reglages2-lest-correction-android: 40 px high, 2 px ink
+       outline, 8 dp corners, the surface), sized to its content. The number and the unit stay 3 px apart. */
     .bc-weight-correction--android .bc-weight-correction--box {
-      width: 88px;
+      gap: 3px;
+      align-items: baseline;
+    }
+    .bc-weight-correction--android .bc-weight-correction--number {
+      flex: none;
+      width: auto;
+      min-width: 1ch;
+      field-sizing: content;
+      font-size: 14px;
+      color: var(--bc-text-2);
+      text-align: end;
+    }
+    .bc-weight-correction--android .bc-weight-correction--unit {
+      font-size: 14px;
+    }
+    .bc-weight-correction--android.bc-weight-correction--focused .bc-weight-correction--box {
       height: 40px;
-      padding: 0 10px;
-      border: 1px solid var(--bc-combo-outline);
+      align-items: center;
+      padding: 0 12px;
+      border: 2px solid var(--bc-text);
       border-radius: 8px;
       background: var(--bc-surface);
     }
-    .bc-weight-correction--android.bc-weight-correction--focused .bc-weight-correction--box {
-      border: 2px solid var(--bc-text);
-      padding: 0 9px;
+    .bc-weight-correction--android.bc-weight-correction--focused .bc-weight-correction--number {
+      font-size: 16px;
+      color: var(--bc-text);
+      text-align: start;
+    }
+    .bc-weight-correction--android.bc-weight-correction--focused .bc-weight-correction--unit {
+      font-size: 16px;
     }
 
     /* iPhone and iPad: the value on the right of the row, as the other values of Réglages, typed in place. */
