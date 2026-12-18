@@ -2,17 +2,17 @@
 // The suggested weight (task 2026-11-13-99): the total weight of the most
 // recent other dive of the logbook with the same suit, the same cylinders
 // (by capacity, not by name) and the same water type that has a weight, adjusted by how that
-// weight felt ("Ce lest était"): too light adds 2 lb (1 kg), too heavy removes
-// 2 lb (1 kg). Pure: the dives are read by the caller.
+// weight felt ("Ce lest était"): too light adds « Correction du lest suggéré » (Réglages › Équipement, task
+// 2026-12-18-625; 2 lb or 1 kg by default), too heavy removes it. Pure: the dives and the setting are read by the caller.
 import { feedbackOf } from './weight-feedback.js';
-
-const G_PER_LB = 453.59237;
+import { G_PER_LB, correctionGrams } from './weight-correction.js';
 
 /**
  * How much a "too light" or "too heavy" dive moves the suggestion, in grams.
  * @param {'kg'|'lbs'} unit
+ * @param {number} [setting] the app setting weightCorrectionGrams; 0 or absent for the default, 2 lb or 1 kg
  */
-export const adjustmentGrams = (unit) => (unit === 'lbs' ? 2 * G_PER_LB : 1000);
+export const adjustmentGrams = (unit, setting = 0) => correctionGrams(setting, unit);
 
 /**
  * Whether two weights show as the same number in the unit (0.1 shown).
@@ -84,13 +84,15 @@ export function isMostRecent(id, dives) {
  * @param {'kg'|'lbs'} unit
  * @param {boolean} [corrected] whether « Ce lest était » corrects the weight (Benthic+, task 2026-11-22-333); without it the
  *   suggestion is the last comparable dive's weight as it is
+ * @param {number} [correction] the app setting weightCorrectionGrams (lib/weight-correction.js); 0 or absent for the default
  * @returns {WeightSuggestion|null}
  */
-export function suggestWeight(current, dives, unit, corrected = true) {
+export function suggestWeight(current, dives, unit, corrected = true, correction = 0) {
   const source = [...dives].sort(mostRecentFirst).find((d) => matches(d, current));
   if (!source) return null;
   const feedback = corrected ? feedbackOf(source.tags) : '';
-  const delta = feedback === 'too-light' ? adjustmentGrams(unit) : feedback === 'too-heavy' ? -adjustmentGrams(unit) : 0;
+  const step = adjustmentGrams(unit, correction);
+  const delta = feedback === 'too-light' ? step : feedback === 'too-heavy' ? -step : 0;
   const weights = source.weights.filter((w) => w.grams > 0).map((w) => ({ description: w.description, grams: w.grams }));
   const base = total(weights);
   const grams = base + delta;

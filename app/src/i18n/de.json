@@ -1209,6 +1209,20 @@
       "label": "Bleitypen",
       "text": "Hinzufügen, umbenennen, Gewicht"
     },
+    "weightCorrection": {
+      "label": "Korrektur des vorgeschlagenen Bleis",
+      "text": "Nach „zu schwer“ oder „zu leicht“",
+      "fieldLb": "Korrektur des vorgeschlagenen Bleis, in Pfund",
+      "fieldKg": "Korrektur des vorgeschlagenen Bleis, in Kilogramm",
+      "optionLb": {
+        "one": "{n} Pfund",
+        "other": "{n} Pfund"
+      },
+      "optionKg": {
+        "one": "{n} Kilogramm",
+        "other": "{n} Kilogramm"
+      }
+    },
     "cylinderTypes": {
       "label": "Flaschentypen",
       "text": "Hinzufügen, umbenennen, entfernen"

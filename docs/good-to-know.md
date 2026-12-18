@@ -14,6 +14,17 @@ When a change makes such a feature, or changes one listed here, add or update it
 
 ---
 
+## The suggested weight learns from « Ce lest était »
+
+- **What it does:** after a dive marked « Trop lourd » or « Trop léger », the weight suggested for the next dive with the
+  same suit, cylinders and water is lowered or raised by an amount the diver chooses in Réglages › Équipement ›
+  « Correction du lest suggéré » (2 lb or 1 kg by default; a value can be typed). « Juste » keeps the same weight.
+- **For whom:** Benthic+ (« Ce lest était » is a Benthic+ field); the setting follows the account.
+- **Where it could appear:** a tip under « Ce lest était », the help of the weight suggestion, the release notes.
+- **Source:** task 2026-12-18-625; `app/src/lib/weight-correction.js`, `app/src/lib/weight-suggestion.js`.
+
+---
+
 ## Note dives by hand on the boat, complete them from the dive computer
 
 - **What it does:** a dive entered by hand (site, buddies, notes, photos) is completed by the dive computer's dive of

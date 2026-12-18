@@ -1209,6 +1209,20 @@
       "label": "配重类型",
       "text": "添加、重命名、重量"
     },
+    "weightCorrection": {
+      "label": "建议配重的调整量",
+      "text": "选择“太重”或“太轻”之后",
+      "fieldLb": "建议配重的调整量，单位为磅",
+      "fieldKg": "建议配重的调整量，单位为千克",
+      "optionLb": {
+        "one": "{n} 磅",
+        "other": "{n} 磅"
+      },
+      "optionKg": {
+        "one": "{n} 千克",
+        "other": "{n} 千克"
+      }
+    },
     "cylinderTypes": {
       "label": "气瓶类型",
       "text": "添加、重命名、移除"

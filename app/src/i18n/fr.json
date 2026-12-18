@@ -1206,6 +1206,20 @@
       "label": "Types de lest",
       "text": "Ajouter, renommer, poids"
     },
+    "weightCorrection": {
+      "label": "Correction du lest suggéré",
+      "text": "Après « trop lourd » ou « trop léger »",
+      "fieldLb": "Correction du lest suggéré, en livres",
+      "fieldKg": "Correction du lest suggéré, en kilogrammes",
+      "optionLb": {
+        "one": "{n} livre",
+        "other": "{n} livres"
+      },
+      "optionKg": {
+        "one": "{n} kilogramme",
+        "other": "{n} kilogrammes"
+      }
+    },
     "cylinderTypes": {
       "label": "Types de bouteilles",
       "text": "Ajouter, renommer, retirer"

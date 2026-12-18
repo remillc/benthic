@@ -553,7 +553,7 @@
     }, 300);
     return () => clearTimeout(timer);
   });
-  const suggestion = $derived(suggestionAllowed ? suggestWeight(ruleDive, sources, prefs.weight, plus) : null);
+  const suggestion = $derived(suggestionAllowed ? suggestWeight(ruleDive, sources, prefs.weight, plus, settings.weightCorrectionGrams) : null);
   const weightsNow = $derived((dive.weights ?? []).reduce((sum, w) => sum + Math.max(0, w.grams), 0));
   const suggestionShown = $derived(!!suggestion && dismissedFor !== ruleKey && showSuggestion(suggestion, weightsNow, prefs.weight)
     ? { weight: formatWeight(suggestion.grams, prefs), date: formatDate(suggestion.from.date) }

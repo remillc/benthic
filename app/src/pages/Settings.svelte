@@ -63,6 +63,7 @@
   import { cylinderChoices, ensureCylinderType } from '../lib/cylinder-choices.js';
   import DesktopCylinderTypes from '../components/DesktopCylinderTypes.svelte';
   import DesktopWeightTypes from '../components/DesktopWeightTypes.svelte';
+  import WeightCorrectionField from '../components/WeightCorrectionField.svelte';
   import NotifyRefusedBanner from '../components/NotifyRefusedBanner.svelte';
   import { pushState, refreshPushPermission } from '../lib/push-notifications.svelte.js';
   import { escapeHtml } from '../lib/html.js';
@@ -77,6 +78,7 @@
    *   | { kind: 'number', id: string, label: string, text?: string, value: string, title?: string, dialogText?: string,
    *       wheels: () => {label: string, values: string[], index: number, defaultIndex: number}[], set: (indexes: number[]) => unknown, dimmed?: boolean, dropdowns?: boolean }
    *   | { kind: 'altitude', id: string, label: string }
+   *   | { kind: 'weightCorrection', id: string, label: string, text: string }
    *   | { kind: 'segmented', id: string, label: string, text?: string, current: string, options: { value: string, label: string }[], set: (v: string) => unknown, dimmed?: boolean }
    *   | { kind: 'link', id: string, label: string, text?: string, href?: string, action?: () => void, disabled?: boolean, value?: string, badge?: string }
    *   | { kind: 'info', id: string, label: string, value: string }} Row
@@ -111,6 +113,8 @@
   const section = f7route?.params?.section ?? '';
 
   let search = $state('');
+  /** Whether the list of « Correction du lest suggéré » is open: its row takes the menu tint. */
+  let weightCorrectionOpen = $state(false);
   const UNIT_SYSTEMS = /** @type {const} */ (['metric', 'imperial', 'personalize']);
 
   /** @type {{ kind: 'choice', row: Extract<Row, {kind: 'choice'}>, options: Option[], anchor: HTMLElement } | { kind: 'number', row: Extract<Row, {kind: 'number'}> } | null} */
@@ -572,6 +576,8 @@
         // "Types de bouteilles" first (task 2026-11-12-53).
         { kind: 'link', id: 'cylinderTypes', label: t('settings.cylinderTypes.label'), text: t('settings.cylinderTypes.text'), href: '/settings/cylinders/' },
         { kind: 'link', id: 'weightTypes', label: t('settings.weightTypes.label'), text: t('settings.weightTypes.text'), href: '/settings/weights/' },
+        // « Correction du lest suggéré » (task 2026-12-18-625): an editable combo box on the row, after « Types de lest ».
+        { kind: 'weightCorrection', id: 'weightCorrection', label: t('settings.weightCorrection.label'), text: t('settings.weightCorrection.text') },
         {
           kind: 'choice',
           id: 'defaultCylinder',
@@ -1143,12 +1149,16 @@
                 .map((row) => (row.id === 'defaultBailout' ? { ...row, kind: 'bailout', text: row.value, value: '' } : row)),
             }
           : null;
-      // Types de lest (task 2026-11-26-403, bureau-reglages-equipement-lest): the list is the card itself; the one row is what the search finds.
+      // Types de lest (task 2026-11-26-403, bureau-reglages-equipement-lest): the list is the card itself; the first row is what the search
+      // finds. « Correction du lest suggéré » (task 2026-12-18-625) follows the list in the same card.
       case 'weightTypes':
         return {
           title: t('settings.weights.title'),
           custom: 'weightTypes',
-          rows: [{ kind: 'weightTypes', id: 'weightTypesList', label: t('settings.weights.title'), text: t('settings.weights.intro') }],
+          rows: [
+            { kind: 'weightTypes', id: 'weightTypesList', label: t('settings.weights.title'), text: t('settings.weights.intro') },
+            ...(groups.find((g) => g.id === 'equipment')?.rows ?? []).filter((row) => row.kind === 'weightCorrection'),
+          ],
         };
       case 'cylinderTypes':
         return {
@@ -1343,6 +1353,22 @@
         />
       </span>
     </label>
+  {:else if row.kind === 'weightCorrection'}
+    <!-- The amount typed or picked on the row (reglages-equipement-android); the row takes the menu tint while its list is
+         open (reglages2-lest-correction-android). -->
+    <div class="bc-settings--row bc-settings--weight-correction" class:bc-settings--weight-correction-open={weightCorrectionOpen}>
+      <span class="bc-settings--texts">
+        <span class="bc-settings--label">{row.label}</span>
+        <span class="bc-settings--supporting">{row.text}</span>
+      </span>
+      <WeightCorrectionField
+        grams={settings.weightCorrectionGrams}
+        unit={p.weight}
+        look={ios ? 'ios' : 'android'}
+        onchange={(grams) => setAppSetting('weightCorrectionGrams', grams)}
+        onopen={(open) => (weightCorrectionOpen = open)}
+      />
+    </div>
   {:else if row.kind === 'segmented'}
     <div class="bc-settings--segmented-row" class:bc-settings--dimmed={row.dimmed}>
       <span class="bc-settings--texts">
@@ -1460,6 +1486,8 @@
         <ButtonGroup outlined look="desktop" ariaLabel={row.label} value={row.current} options={small} onchange={(v) => row.set(v)} />
       {:else if menu}
         <span class="bc-desktop-settings--value">{row.value}</span>
+      {:else if row.kind === 'weightCorrection'}
+        <WeightCorrectionField grams={settings.weightCorrectionGrams} unit={p.weight} look="desktop" onchange={(grams) => setAppSetting('weightCorrectionGrams', grams)} />
       {:else if row.kind === 'number'}
         <!-- A number: a 120 px field, the value on its right (bureau-reglages-gaz, -decompression). -->
         <button type="button" class="bc-desktop-settings--number" aria-haspopup="dialog" aria-label="{row.label} : {row.value}" disabled={row.dimmed} onclick={(e) => open(row, e.currentTarget)}>{row.value}</button>
@@ -1596,6 +1624,7 @@
                       </DesktopCylinderTypes>
                     {:else if block.custom === 'weightTypes'}
                       <DesktopWeightTypes />
+                      {#each block.rows.filter((row) => row.kind === 'weightCorrection') as row (row.id)}<div class="bc-desktop-settings--line" role="separator"></div>{@render deskRow(row, '')}{/each}
                     {:else}
                       {#each block.rows as row, i (row.id)}{#if i}<div class="bc-desktop-settings--line" role="separator"></div>{/if}{@render deskRow(row, '')}{/each}
                     {/if}
@@ -1759,8 +1788,9 @@
   {#if inPage('logbook')}{@render groupView('logbook', !section)}{/if}
   {#if inPage('equipment')}
     {#if ios && section && !query}
-      <!-- iPhone: the type lists, the default cylinders, then the switch, each in its own group (ios-reglages-equipement). -->
-      {#each [(/** @type {Row} */ r) => r.kind === 'link' && r.id !== 'defaultBailout', (/** @type {Row} */ r) => (r.kind !== 'link' && r.kind !== 'switch') || r.id === 'defaultBailout', (/** @type {Row} */ r) => r.kind === 'switch'] as keep, i (i)}
+      <!-- iPhone: the type lists, the default cylinders, then the switch, each in its own group (ios-reglages-equipement).
+           « Correction du lest suggéré » stays with « Types de lest », right after it (task 2026-12-18-625). -->
+      {#each [(/** @type {Row} */ r) => (r.kind === 'link' && r.id !== 'defaultBailout') || r.kind === 'weightCorrection', (/** @type {Row} */ r) => (r.kind !== 'link' && r.kind !== 'switch' && r.kind !== 'weightCorrection') || r.id === 'defaultBailout', (/** @type {Row} */ r) => r.kind === 'switch'] as keep, i (i)}
         {@const rows = (group('equipment')?.rows ?? []).filter(keep)}
         {#if rows.length}
           <div class="bc-settings--surface bc-settings--ios-group" role="list">
@@ -2172,6 +2202,12 @@
 
     div.bc-settings--row {
       cursor: default;
+    }
+
+    /* « Correction du lest suggéré » while its list is open: the tint and corners of a row whose menu is open. */
+    .bc-settings--weight-correction-open {
+      background: var(--bc-surface-container-highest);
+      border-radius: 12px;
     }
 
     /* A row with a label and its segmented buttons under it (« Délai par défaut », reglages-notifications-android):

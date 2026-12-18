@@ -1209,6 +1209,20 @@
       "label": "웨이트 종류",
       "text": "추가, 이름 변경, 무게"
     },
+    "weightCorrection": {
+      "label": "제안 웨이트 보정",
+      "text": "‘너무 무거웠어요’ 또는 ‘너무 가벼웠어요’를 고른 뒤",
+      "fieldLb": "제안 웨이트 보정, 파운드 단위",
+      "fieldKg": "제안 웨이트 보정, 킬로그램 단위",
+      "optionLb": {
+        "one": "{n}파운드",
+        "other": "{n}파운드"
+      },
+      "optionKg": {
+        "one": "{n}킬로그램",
+        "other": "{n}킬로그램"
+      }
+    },
     "cylinderTypes": {
       "label": "탱크 종류",
       "text": "추가, 이름 변경, 삭제"
