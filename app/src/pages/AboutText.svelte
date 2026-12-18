@@ -30,7 +30,8 @@
     if (which !== 'privacy') return;
     /** @param {string} lang */
     const read = (lang) => fetch(`privacy/${lang}.html`).then((r) => (r.ok ? r.text() : Promise.reject(r.status)));
-    read(language.startsWith('fr') ? 'fr' : 'en')
+    // The policy exists in en, fr, de, es, ja, it, ko and zh (fr-CA reads fr), like the terms; any other language reads English.
+    read(language.slice(0, 2))
       .catch(() => read('en'))
       .then((html) => (policy = html))
       .catch((e) => console.error('Privacy policy', e));
