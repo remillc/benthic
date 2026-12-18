@@ -160,6 +160,11 @@
     --bc-ios-alert: rgb(242 242 239 / 0.98);
     --bc-ios-alert-line: #C7C7CC;
     --bc-ios-alert-pressed: rgb(0 0 0 / 0.08);
+    /* The iOS pull-down menu of a dive (detail2-ios-menu): a hairline between items, an 8 pt band between groups. */
+    --bc-ios-menu-line: rgb(60 60 67 / 0.29);
+    --bc-ios-menu-gap: rgb(60 60 67 / 0.12);
+    /* An icon button whose menu is open (task 2026-12-18-622): Material's pressed state, ink at 12 %. */
+    --bc-more-open: rgb(31 33 36 / 0.12);
     /* The dim behind every iOS alert (task 2026-12-02-479): black at 20 %, in both themes. */
     --bc-ios-alert-scrim: rgb(0 0 0 / 0.2);
     /* The account sheets' « Synchronisation en pause » line (pending container; task 2026-12-06-520). */
@@ -885,11 +890,6 @@
     --bc-link-ok: #1E6B3A;
     --bc-link-ok-badge: #DCEFE2;
     --bc-tile-shadow: 0 1px 3px rgb(17 68 119 / 0.12), 0 4px 12px rgb(17 68 119 / 0.08);
-    /* Vibrant floating toolbar (spec, section 8): ink container, light icons. */
-    --bc-toolbar-container: #1F2124;
-    --bc-toolbar-on-container: #F5F4F0;
-    --bc-toolbar-primary: #F5F4F0;
-    --bc-toolbar-on-primary: #1F2124;
     /* Snackbar (ui-foundations, section 8): surface, text 12.0:1, action 6.3:1. */
     --bc-inverse-surface: #2E3033;
     --bc-inverse-on-surface: #F5F4F0;
@@ -1065,6 +1065,9 @@
     --bc-ios-alert: rgb(44 44 46 / 0.98);
     --bc-ios-alert-line: #545458;
     --bc-ios-alert-pressed: rgb(255 255 255 / 0.1);
+    --bc-ios-menu-line: rgb(84 84 88 / 0.6);
+    --bc-ios-menu-gap: rgb(0 0 0 / 0.3);
+    --bc-more-open: rgb(244 244 242 / 0.12);
     --bc-ios-bar: #1C1D1F;
     --bc-ios-destructive: #FF6961;
     --bc-pending-container: #3A2A1C;
@@ -1266,10 +1269,6 @@
     --bc-link-ok: #7FD39B;
     --bc-link-ok-badge: #1F3A2B;
     --bc-tile-shadow: 0 1px 3px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.3);
-    --bc-toolbar-container: #E3E1DC;
-    --bc-toolbar-on-container: #1F2124;
-    --bc-toolbar-primary: #1F2124;
-    --bc-toolbar-on-primary: #F4F4F2;
     --bc-text: #F4F4F2;
     --bc-text-2: #B5B8BC;
     --bc-kbd-text: #F4F4F2;
@@ -2543,6 +2542,36 @@ html.bc-ipad .bc-band-search.searchbar {
     .ios .bc-menu .bc-menu-item--destructive .item-title,
     .ios .bc-menu .bc-menu-item--destructive .item-after {
       color: var(--bc-alarm);
+    }
+
+    /* The dive's menu on iOS (task 2026-12-18-622, detail2-ios-menu): 300 pt, a hairline between items, an 8 pt band between
+       groups. */
+    .ios .popover.bc-dive-detail--menu {
+      --f7-popover-width: 300px;
+    }
+
+    .ios .bc-dive-detail--menu .item-content,
+    .ios .bc-dive-detail--menu .item-inner {
+      min-height: 44px;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    .ios .bc-dive-detail--menu .bc-menu-item + .bc-menu-item {
+      border-top: 0.5px solid var(--bc-ios-menu-line);
+    }
+
+    .ios .bc-dive-detail--menu .bc-menu-divider {
+      height: 8px;
+      margin: 0;
+      background: var(--bc-ios-menu-gap);
+    }
+
+    /* Android: the ⋮ whose menu is open shows Material's pressed state, a 48 dp circle (validation-menu-android,
+       carnet-selection-menu-android). */
+    .md .bc-more-open {
+      border-radius: 24px;
+      background: var(--bc-more-open);
     }
 
     .ios .bc-menu .item-after {

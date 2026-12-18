@@ -39,6 +39,23 @@ export const PLUS_FIRST = new Map([
 export const RELEASE_NOTES = {
   next: [
     {
+      title: MOBILE,
+      lines: [
+        {
+          label: 'improved',
+          only: 'mobile',
+          fr: 'Plus de barre d’actions flottante en bas de l’écran : les actions d’une plongée, d’un site et de la sélection sont dans le menu ⋮ en haut.',
+          en: 'No more floating action bar at the bottom of the screen: the actions of a dive, a site and the selection are in the ⋮ menu at the top.',
+          de: 'Keine schwebende Aktionsleiste mehr unten am Bildschirm: Die Aktionen eines Tauchgangs, eines Tauchplatzes und der Auswahl sind im Menü ⋮ oben.',
+          es: 'Ya no hay barra de acciones flotante abajo: las acciones de una inmersión, de un sitio y de la selección están en el menú ⋮ de arriba.',
+          ja: '画面下のフローティング操作バーはなくなりました。ダイブ、ダイブサイト、選択中の項目の操作は、上部の ⋮ メニューにあります。',
+          it: 'Niente più barra di azioni mobile in fondo allo schermo: le azioni di un’immersione, di un sito e della selezione sono nel menu ⋮ in alto.',
+          ko: '화면 아래의 떠 있는 작업 막대가 없어졌어요. 다이빙, 사이트, 선택 항목의 작업은 위쪽 ⋮ 메뉴에 있어요.',
+          zh: '屏幕底部不再有浮动操作栏：潜水、潜点和所选项的操作都在顶部的 ⋮ 菜单中。',
+        },
+      ],
+    },
+    {
       title: OTHER,
       lines: [
         {

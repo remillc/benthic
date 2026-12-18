@@ -11970,7 +11970,14 @@ No mock-up: the menus are those of `bureau-menus.dc.html` and `bureau-menus-btpl
 
 **Done (18 December 2026, branch `fix/task-621-narrow-menus`).** `lib/menu-bar.js`: Importer…, Exporter… and Imprimer… depend on a logbook being shown, no longer on the width; « Colonnes… » and its separator are left out below 1200 px (back, with the same columns, when the window widens). `MenuBar.svelte` sent those commands to nobody below 1200 px: they now go to the narrow logbook (`pages/Logbook.svelte`), which listens to the menu commands of the desktop app: Importer opens its file picker and its import flow, Exporter and Imprimer open the wide layout's export dialog (`DesktopExportDialog`: the whole logbook unless two or more dives are checked; Imprimer on the PDF). The Mac: `desktop/menu.cjs` takes `wide` (new IPC `bc:wideLayout`, `setWideLayout` in the preload, sent by `App.svelte`) and rebuilds its menu. Tests: `tests/app/menu-bar.test.mjs`, `tests/desktop/menu.test.mjs`. Checked on Windows in the real desktop app (own Electron, the sample logbook, the window resized with the system) at 1100 and 1300 px: by the menu and by Ctrl+I, Ctrl+Maj+E, Ctrl+P. Not checked: Linux (same page code, no run) and macOS (the native menu is only read by `tests/desktop/menu.test.mjs`; its rebuild on a resize needs a Mac or the CI).
 
-## [ ] 2026-12-18-622 Mobile and tablet: no more floating action bar; a ⋮ menu in the header instead
+## [x] 2026-12-18-622 Mobile and tablet: no more floating action bar; a ⋮ menu in the header instead
+
+Done in Task 622: header ⋮ menus instead of the floating action bar (phone and tablet). `FloatingToolbar.svelte` and its colours are removed (also from the alpha's trip page). Dive ⋮: the six items, « Versions de cette plongée » only with Benthic+ as before (the button's name drops « versions » then); delete in the alarm colour on iOS too. Selection ⋮ after the count on Android and iOS, its menu with Créer un voyage, Exporter and Supprimer (ink on Android, as drawn), hung under the button on a tablet. Site ⋮: Modifier le site, Partager, Fusionner, Supprimer (« Partager » kept: not drawn, see the report). Pressed state of an open ⋮ on Android. Side by side: `tests/visual/more-menu-622.json`.
+- [x] No floating action bar remains in the app, on phone or tablet.
+- [x] The dive's ⋮ menu shows the six items in this order, on Android, iOS and tablet; « Faire signer » and « Retirer du voyage » are not in it.
+- [x] Selection mode and the site sheet open their actions from ⋮.
+- [x] TalkBack and VoiceOver read the full accessible name of the dive's ⋮ (checked in the DOM: the button's name; not on a device).
+- [x] Screenshots beside the mock-ups.
 
 Christian decided this on 18 December 2026. The floating action bar (`bt-floating-toolbar`) is no longer used anywhere. Where it was, a ⋮ (« more options ») button in the header opens a menu.
 

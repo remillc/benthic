@@ -497,8 +497,7 @@
     "menuRenumber": "Tauchgänge neu nummerieren",
     "selectionClose": "Auswahl beenden",
     "selectionActions": "Aktionen für Auswahl",
-    "selectionMore": "Weitere Optionen: filtern, neu nummerieren, zu Reise hinzufügen",
-    "toolbarExport": "Exportieren",
+    "selectionMore": "Weitere Optionen: Reise erstellen, exportieren, löschen, filtern, neu nummerieren, zu Reise hinzufügen",
     "countFiltered": {
       "one": "{n} Tauchgang von {total}",
       "other": "{n} Tauchgänge von {total}"
@@ -684,9 +683,11 @@
     "moreOptions": "Weitere Optionen",
     "actions": "Aktionen für Tauchgang",
     "moreOptionsList": "Weitere Optionen: {items}",
-    "moreItemValidate": "Tauchgang signieren lassen",
+    "moreItemPlan": "planen",
+    "moreItemShare": "teilen",
     "moreItemRenumber": "neu nummerieren",
-    "moreItemTrip": "aus Reise entfernen",
+    "moreItemRenumberFrom": "ab hier neu nummerieren",
+    "moreItemVersions": "Versionen",
     "moreItemDelete": "löschen",
     "plan": "Aus diesem Tauchgang planen",
     "number": "Nr. {number}",
@@ -779,10 +780,6 @@
     },
     "figureWaterMin": "Wasser, Minimum",
     "tripLine": "Reise: {name}",
-    "removeFromTrip": "Aus Reise entfernen",
-    "removedFromTrip": "Tauchgang aus Reise entfernt",
-    "removedFromTripEmpty": "Tauchgang entfernt. Die nun leere Reise wurde gelöscht.",
-    "removeFromTripFailed": "Der Tauchgang konnte nicht aus der Reise entfernt werden.",
     "ratingLabel": "Gesamtbewertung: {n} von 5",
     "water": "Wasser",
     "waterTypes": {
@@ -2532,9 +2529,7 @@
     "edit": "Reise bearbeiten",
     "done": "Reise geändert",
     "ungroupConfirm": "Löschen",
-    "actions": "Reiseaktionen",
-    "moreOptionsList": "Weitere Optionen: mit anderer Reise zusammenführen, Reise auflösen",
-    "actionsNote": "Das Menü eines Tauchgangs entfernt ihn aus der Reise oder teilt die Reise dort. In der unteren Leiste fügt „+“ Tauchgänge hinzu, und das Menü ⋮ führt diese Reise mit einer anderen zusammen oder löst sie auf."
+    "moreOptionsList": "Weitere Optionen: mit anderer Reise zusammenführen, Reise auflösen"
   },
   "sites": {
     "title": "Tauchplätze",
@@ -2545,7 +2540,7 @@
     "editTitle": "Tauchplatz bearbeiten",
     "edit": "Tauchplatz bearbeiten",
     "actions": "Tauchplatzaktionen",
-    "moreOptionsList": "Weitere Optionen: mit anderem Tauchplatz zusammenführen, Tauchplatz löschen",
+    "moreOptionsList": "Weitere Optionen: Tauchplatz bearbeiten, teilen, mit anderem Tauchplatz zusammenführen, Tauchplatz löschen",
     "mergeWithOther": "Mit anderem Tauchplatz zusammenführen",
     "mergeOtherTitle": "Mit welchem Tauchplatz zusammenführen?",
     "mergeOtherNote": "Die Tauchgänge des anderen Tauchplatzes wechseln zu diesem, und der andere verschwindet. Das lässt sich rückgängig machen.",

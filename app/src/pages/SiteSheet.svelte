@@ -7,12 +7,9 @@
   import { ios, ipad } from '../lib/layout.svelte.js';
   import BackLink from '../components/BackLink.svelte';
   import { Page, Navbar, Link, List, Popover, f7, theme } from 'framework7-svelte';
-  import FloatingToolbar from '../components/FloatingToolbar.svelte';
   import ChoiceDialog from '../components/ChoiceDialog.svelte';
   import SiteShare from '../components/SiteShare.svelte';
   import MenuItem from '../components/MenuItem.svelte';
-  import { layout } from '../lib/layout.svelte.js';
-  import { navigation } from '../lib/navigation.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { confirmAction } from '../lib/dialogs.js';
   import { offerUndo } from '../lib/undo.js';
@@ -49,15 +46,11 @@
 
   /** « Partager le site » open (components/SiteShare.svelte, task 2026-12-08-555). */
   let sharing = $state(false);
+  /** The ⋮ menu is open: the button shows its pressed state. */
+  let moreOpen = $state(false);
 
   function edit() {
     f7router.navigate(`/sites/${uuid}/edit`);
-  }
-
-  /** "Open in Maps" from the toolbar: the same system link as the text button, opened by a click on it. */
-  function openInMaps() {
-    if (!site) return;
-    openInMapsApp(site.latUdeg, site.lonUdeg, site.name);
   }
 
   // As the Sites list's "Merge sites": the other site's dives come to this one,
@@ -120,9 +113,13 @@
     {#snippet left()}
       <BackLink label={t('sites.title')} name={t('common.back')} />
     {/snippet}
-    <!-- Android: the actions are in the floating toolbar; the top bar keeps only ←. -->
+    <!-- Android (task 2026-12-18-622, sites-fiche-android): the site's actions in a ⋮ menu at the right of the top bar. -->
     {#snippet right()}
-      {#if theme.ios}
+      {#if !theme.ios && site && site.uuid}
+        <Link iconOnly popoverOpen="#{menuId}" class="bc-site-sheet--more {moreOpen ? 'bc-more-open' : ''}" aria-haspopup="menu" aria-expanded={moreOpen}>
+          <Icon name="more" weight={4} /><span class="bc-sr-only">{t('sites.moreOptionsList')}</span>
+        </Link>
+      {:else if theme.ios}
         {#if iphone}
           <!-- ios-sites-fiche: « Modifier » as text; the mock-up has no share button. -->
           <Link href="/sites/{uuid}/edit" class="bc-site-sheet--edit" aria-label={t('sites.edit')}>{t('detail.edit')}</Link>
@@ -135,8 +132,10 @@
   </Navbar>
 
   {#if !theme.ios}
-    <Popover id={menuId} class="bc-menu" backdrop={false}>
+    <Popover id={menuId} class="bc-menu" backdrop={false} aria-label={t('detail.moreOptions')} onPopoverOpen={() => (moreOpen = true)} onPopoverClose={() => (moreOpen = false)}>
       <List noChevron>
+        <MenuItem icon="edit" text={t('sites.edit')} onclick={edit} />
+        <MenuItem icon="share" text={t('share.title')} onclick={() => (sharing = true)} />
         <MenuItem icon="merge" text={t('sites.mergeWithOther')} onclick={chooseOtherSite} />
         <li class="bc-menu-divider" role="separator"></li>
         <MenuItem icon="delete" text={t('sites.deleteSite')} destructive onclick={deleteSite} />
@@ -253,20 +252,6 @@
     {/if}
   {/if}
 
-  {#snippet fixedContent()}
-    {#if !theme.ios && site && site.uuid}
-      <FloatingToolbar
-        label={t('sites.actions')}
-        clearFab={layout.split && !layout.rail && navigation.section === 'logbook'}
-        actions={[
-          { key: 'edit', icon: 'edit', label: t('sites.edit'), text: t('detail.edit'), onclick: edit },
-          ...(site.hasLocation ? [{ key: 'maps', icon: /** @type {const} */ ('map'), label: t(ios ? 'sites.openInPlans' : 'sites.openInMaps'), onclick: openInMaps }] : []),
-          { key: 'share', icon: 'share', label: t('share.title'), onclick: () => (sharing = true) },
-          { key: 'more', icon: 'more', label: t('sites.moreOptionsList'), menu: `#${menuId}` },
-        ]}
-      />
-    {/if}
-  {/snippet}
 </Page>
 
 {#if sharing && site}
@@ -274,6 +259,11 @@
 {/if}
 
 <style>
+  /* sites-fiche-android: ⋮ 4 dp further from the edge than the bar's own padding. */
+  :global(.md .bc-site-sheet--more) {
+    margin-right: 4px;
+  }
+
   @layer bc.components {
     .bc-site-sheet--head {
       padding: 0 20px;

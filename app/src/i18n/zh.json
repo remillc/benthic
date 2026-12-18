@@ -497,8 +497,7 @@
     "menuRenumber": "重新编号潜水",
     "selectionClose": "退出选择",
     "selectionActions": "选择操作",
-    "selectionMore": "更多选项：筛选、重新编号、加入旅行",
-    "toolbarExport": "导出",
+    "selectionMore": "更多选项：创建旅行、导出、删除、筛选、重新编号、加入旅行",
     "countFiltered": {
       "one": "{n}/{total}次潜水",
       "other": "{n}/{total}次潜水"
@@ -684,9 +683,11 @@
     "moreOptions": "更多选项",
     "actions": "潜水操作",
     "moreOptionsList": "更多选项：{items}",
-    "moreItemValidate": "请人签署潜水",
+    "moreItemPlan": "计划",
+    "moreItemShare": "分享",
     "moreItemRenumber": "重新编号",
-    "moreItemTrip": "移出旅行",
+    "moreItemRenumberFrom": "从此处重新编号",
+    "moreItemVersions": "版本",
     "moreItemDelete": "删除",
     "plan": "依此次潜水制定计划",
     "number": "第{number}次",
@@ -779,10 +780,6 @@
     },
     "figureWaterMin": "最低水温",
     "tripLine": "旅行：{name}",
-    "removeFromTrip": "移出旅行",
-    "removedFromTrip": "潜水已移出旅行",
-    "removedFromTripEmpty": "潜水已移出。旅行已空，已被删除。",
-    "removeFromTripFailed": "无法将潜水移出旅行。",
     "ratingLabel": "总体评分：{n}/5",
     "water": "水体",
     "waterTypes": {
@@ -2532,9 +2529,7 @@
     "edit": "编辑旅行",
     "done": "旅行已更改",
     "ungroupConfirm": "删除",
-    "actions": "旅行操作",
-    "moreOptionsList": "更多选项：与另一次旅行合并、取消旅行分组",
-    "actionsNote": "潜水的菜单可将其移出旅行，或在此处拆分旅行。底部栏中，“+”添加潜水，⋮菜单可将此旅行与另一次合并或取消分组。"
+    "moreOptionsList": "更多选项：与另一次旅行合并、取消旅行分组"
   },
   "sites": {
     "title": "潜点",
@@ -2545,7 +2540,7 @@
     "editTitle": "编辑潜点",
     "edit": "编辑潜点",
     "actions": "潜点操作",
-    "moreOptionsList": "更多选项：与另一潜点合并、删除潜点",
+    "moreOptionsList": "更多选项：编辑潜点、分享、与另一潜点合并、删除潜点",
     "mergeWithOther": "与另一潜点合并",
     "mergeOtherTitle": "与哪个潜点合并？",
     "mergeOtherNote": "另一潜点的潜水会移到此潜点，另一潜点随之消失。可以撤销。",

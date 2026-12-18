@@ -37,7 +37,7 @@
   import { filter } from '../lib/filter.svelte.js';
   import { horizontalSwipe, swipeGoesThrough, settle } from '../lib/swipe.js';
   import Stars from '../components/Stars.svelte';
-  import { logbook, deleteDive, deleteDives, tripChange } from '../lib/logbook.svelte.js';
+  import { logbook, deleteDive, deleteDives } from '../lib/logbook.svelte.js';
   import { openDiveVersions } from '../lib/backup-nav.js';
   import { layout, desktopMac, androidPanes, ipad } from '../lib/layout.svelte.js';
   import { shownTrip } from '../lib/trip-shown.js';
@@ -679,27 +679,24 @@
 
   const rebreather = $derived(dive ? dive.divemode === 'CCR' || dive.divemode === 'PSCR' : false);
 
-  /** The dive can leave its trip only when the logbook shows that trip (lib/trip-shown.js, task 2026-11-12-67). */
-  const removableFromTrip = $derived(
-    !!shownTrip(dive, logbook.dives),
+  /**
+   * The ⋮ button's accessible name (task 2026-12-18-622): « Plus d’options » and what the menu holds, in its order. « Versions »
+   * only with Benthic+, like the item. « Faire signer » and « Retirer du voyage » are in Informations.
+   */
+  /** The ⋮ menu is open: the button shows its pressed state (validation-menu-android). */
+  let moreOpen = $state(false);
+  const moreLabel = $derived(
+    t('detail.moreOptionsList', {
+      items: [
+        t('detail.moreItemPlan'),
+        t('detail.moreItemShare'),
+        t('detail.moreItemRenumber'),
+        t('detail.moreItemRenumberFrom'),
+        ...(logbook.benthicPlus ? [t('detail.moreItemVersions')] : []),
+        t('detail.moreItemDelete'),
+      ].join(', '),
+    }),
   );
-
-  // "Retirer du voyage": at once, as Subsurface's "Remove dive(s) from trip".
-  // A trip left empty is deleted by the core; "Annuler" brings both back.
-  async function removeFromTrip() {
-    f7.popover.close(`#${menuId}`);
-    const tripId = dive?.trip?.id;
-    const last = logbook.dives.filter((d) => d.trip?.id === tripId).length <= 1;
-    try {
-      await tripChange({ action: 'remove', diveIds: [Number(diveId)] });
-      await loadDive();
-      offerUndo(t(last ? 'detail.removedFromTripEmpty' : 'detail.removedFromTrip'), loadDive);
-    } catch (e) {
-      const code = String(/** @type {any} */ (e)?.message ?? '');
-      console.error('Remove from trip', code);
-      showSnackbar(code.startsWith('WRITE_LOCKED') ? t('edit.writeLocked') : t('detail.removeFromTripFailed'));
-    }
-  }
 
   /** The dive's trip as the logbook shows it (lib/trip-shown.js): a trip of one dive is no trip. */
   const trip = $derived(shownTrip(dive, logbook.dives));
@@ -922,8 +919,8 @@
     <!-- The actions of a dive are in the ⋮ menu (tasks 2026-11-24-382, 386, 387): no « Modifier » on a phone or a tablet, every field is edited in place. -->
     {#snippet right()}
       {#if !desk}
-        <Link iconOnly popoverOpen="#{menuId}">
-          <Icon name={theme.ios ? 'ellipsis' : 'more'} size={theme.ios ? 28 : 24} /><span class="bc-sr-only">{selectionMenuActive ? t('logbook.selectionActions') : t('detail.moreOptions')}</span>
+        <Link iconOnly popoverOpen="#{menuId}" class="bc-dive-detail--more {moreOpen ? 'bc-more-open' : ''}" aria-haspopup="menu" aria-expanded={moreOpen}>
+          <Icon name={theme.ios ? 'ellipsis' : 'more'} size={theme.ios ? 28 : 24} /><span class="bc-sr-only">{selectionMenuActive ? t('logbook.selectionActions') : moreLabel}</span>
         </Link>
       {/if}
     {/snippet}
@@ -932,10 +929,12 @@
   <!-- Overflow menu (detail2 mock-ups): an MD3 menu on Android, icon before the
        label; an iOS pull-down menu, label then icon at the end, no arrow. This page's router, not a link: the menu
        opens at the app's root, where a link would use the Carnet's view even when the dive is shown in another section. -->
-  <Popover id={menuId} class="bc-menu" backdrop={false}>
+  <Popover id={menuId} class="bc-menu bc-dive-detail--menu" backdrop={false} aria-label={t('detail.moreOptions')} onPopoverOpen={() => (moreOpen = true)} onPopoverClose={() => (moreOpen = false)}>
     <List noChevron>
-      <MenuItem icon="plan" text={t('detail.plan')} onclick={() => { f7.popover.close(`#${menuId}`); f7router.navigate(`/plan/${diveParam}`); }} />
-      <MenuItem icon="share" text={t('share.title')} onclick={() => { f7.popover.close(`#${menuId}`); sharing = true; }} />
+      <MenuItem icon={theme.ios ? 'planIos' : 'plan'} text={t('detail.plan')} onclick={() => { f7.popover.close(`#${menuId}`); f7router.navigate(`/plan/${diveParam}`); }} />
+      <MenuItem icon={theme.ios ? 'shareIos' : 'share'} text={t('share.title')} onclick={() => { f7.popover.close(`#${menuId}`); sharing = true; }} />
+      <!-- iOS (detail2-ios-menu): a group gap after « Partager ». -->
+      {#if theme.ios}<li class="bc-menu-divider" role="separator"></li>{/if}
       <MenuItem
         icon="renumber"
         text={t('renumberDive.title')}
@@ -945,16 +944,13 @@
         }}
       />
       <MenuItem
-        icon="renumber"
+        icon="renumberFrom"
         text={t('renumberFrom.title')}
         onclick={() => {
           f7.popover.close(`#${menuId}`);
           renumberingFrom = true;
         }}
       />
-      {#if removableFromTrip}
-        <MenuItem icon="tripRemove" text={t('detail.removeFromTrip')} onclick={removeFromTrip} />
-      {/if}
       <!-- Benthic+ (task 2026-11-19-290): the syncs that touched this dive, to restore one of them. -->
       {#if logbook.benthicPlus && dive}
         <MenuItem
@@ -967,11 +963,11 @@
         />
       {/if}
       <li class="bc-menu-divider" role="separator"></li>
-      <!-- Alarm colour on Android; iOS keeps ink. -->
+      <!-- In the alarm colour, on Android and iOS (task 2026-12-18-622: detail2-ios-menu). -->
       {#if selectionMenuActive}
-        <MenuItem icon="delete" text={t('detail.deleteSelected')} destructive={!theme.ios} onclick={confirmDeleteSelected} />
+        <MenuItem icon="delete" text={t('detail.deleteSelected')} destructive onclick={confirmDeleteSelected} />
       {:else}
-        <MenuItem icon="delete" text={t('detail.delete')} destructive={!theme.ios} onclick={confirmDelete} />
+        <MenuItem icon="delete" text={t('detail.delete')} destructive onclick={confirmDelete} />
       {/if}
     </List>
   </Popover>

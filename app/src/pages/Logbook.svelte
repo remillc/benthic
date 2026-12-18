@@ -22,7 +22,6 @@
   import FabMenu from '../components/FabMenu.svelte';
   import { scanQr } from '../lib/qr-receive.svelte.js';
   import { benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
-  import FloatingToolbar from '../components/FloatingToolbar.svelte';
   import MenuItem from '../components/MenuItem.svelte';
   import { enterFromMenu } from '../lib/first-launch.svelte.js';
   import { desktopReadOnly } from '../lib/desktop-access.svelte.js';
@@ -204,6 +203,36 @@
   // ✕ of the top bar, Android's Back or unchecking the last dive leaves it.
 
   let selecting = $state(false);
+  /** The logbook's ⋮ menu is open: the selection's ⋮ shows its pressed state (carnet-selection-menu-android). */
+  let menuOpen = $state(false);
+  /**
+   * The menu opened from the selection's ⋮ hangs under it, its right edge on the button's (left edge right to left), as
+   * android-tablette-carnet-selection-menu-paysage draws it: on a tablet the ⋮ is in the middle of the screen.
+   * @param {any} popover
+   */
+  function menuOpened(popover) {
+    menuOpen = true;
+    const target = selecting ? [...document.querySelectorAll('.bc-logbook--selection-more')].find((e) => e.getClientRects().length) : null;
+    const el = popover?.el ?? document.querySelector('.popover.bc-logbook-menu');
+    if (!target || !el) return;
+    // After Framework7 has placed it (it places it again on resize: the same correction follows).
+    const align = () => {
+      const r = target.getBoundingClientRect();
+      const width = el.offsetWidth;
+      const left = document.documentElement.dir === 'rtl' ? r.left : r.right - width;
+      el.style.left = `${Math.max(8, Math.min(left, window.innerWidth - width - 8))}px`;
+    };
+    requestAnimationFrame(align);
+    if (popover && !popover.bcAligned) {
+      const resize = popover.resize.bind(popover);
+      popover.resize = () => {
+        resize();
+        if (popover.bcAlign) popover.bcAlign();
+      };
+      popover.bcAligned = true;
+    }
+    if (popover) popover.bcAlign = align;
+  }
   /** Checked dives, by identifier of the current load. */
   let checked = $state(/** @type {Record<number, boolean>} */ ({}));
   // The core read the log again (a change from another device): the checked dives keep their new ids, the ones deleted leave.
@@ -1783,7 +1812,7 @@
     Overflow menu: Filter, and with a selection Delete, Create a trip, Add to
     the trip above / below.
   -->
-  <Popover class="bc-menu bc-logbook-menu" backdrop={false}>
+  <Popover class="bc-menu bc-logbook-menu" backdrop={false} aria-label={t('detail.moreOptions')} onPopoverOpen={menuOpened} onPopoverClose={(/** @type {any} */ p) => { menuOpen = false; if (p) p.bcAlign = null; }}>
     <List noChevron mediaList={tabletMenu || androidPhoneMenu}>
       <!-- Undo and Redo always come first. -->
       {#if logbook.dives.length && logbook.undoText}
@@ -1848,11 +1877,11 @@
       {:else}
         <MenuItem icon="renumber" text={t('logbook.menuRenumberChecked', { n: checkedCount })} onclick={() => (renumbering = true)} />
         {#if checkedCount === 1}
-          <MenuItem icon="renumber" text={t('renumberFrom.title')} onclick={() => (renumberFrom = checkedIds[0])} />
+          <MenuItem icon="renumberFrom" text={t('renumberFrom.title')} onclick={() => (renumberFrom = checkedIds[0])} />
         {/if}
       {/if}
       {#if selecting}
-        {#if theme.ios}<MenuItem icon="plus" text={t('logbook.menuCreateTrip')} onclick={createTrip} />{/if}
+        <MenuItem icon="plus" text={t('logbook.menuCreateTrip')} onclick={createTrip} />
         {#if checkedTrips.length}
           <MenuItem icon="ungroup" text={t('logbook.menuDeleteTrip', { n: checkedTrips.length })} destructive onclick={deleteCheckedTrips} />
         {/if}
@@ -1867,18 +1896,17 @@
           {@const id = neighbourTrips.below}
           <MenuItem icon="arrowDown" text={t('logbook.menuAddBelow', { n: checkedCount })} onclick={() => addToTrip(id)} />
         {/if}
-        {#if theme.ios}
-          <MenuItem
-            icon="download"
-            text={t('logbook.menuExport')}
-            onclick={() => {
-              f7.popover.close('.bc-logbook-menu');
-              exporting = true;
-            }}
-          />
-          <li class="bc-menu-divider" role="separator"></li>
-          <MenuItem icon="delete" text={t('logbook.menuDelete')} destructive onclick={deleteChecked} />
-        {/if}
+        <MenuItem
+          icon="download"
+          text={t('logbook.menuExport')}
+          onclick={() => {
+            f7.popover.close('.bc-logbook-menu');
+            exporting = true;
+          }}
+        />
+        <li class="bc-menu-divider" role="separator"></li>
+        <!-- Ink on Android (carnet-selection-menu-android), the alarm colour on iOS. -->
+        <MenuItem icon="delete" text={t('logbook.menuDelete')} destructive={theme.ios} onclick={deleteChecked} />
       {/if}
       {/if}
     </List>
@@ -2005,26 +2033,13 @@
           <Icon name="close" /><span class="bc-sr-only">{t('logbook.selectionClose')}</span>
         </button>
         <span class="bc-logbook--selection-count bc-value" role="status">{t('logbook.selected', { n: checkedCount })}</span>
-        {#if theme.ios}
-          <!-- popover-open: Framework7 opens data-popover on a click of this class (its name, not ours). -->
-          <a href="#" class="link icon-only popover-open bc-logbook--selection-more" data-popover=".bc-logbook-menu" role="button">
-            <Icon name="ellipsis" size={28} />
-            <span class="bc-sr-only">{t('detail.moreOptions')}</span>
-          </a>
-        {/if}
+        <!-- Task 2026-12-18-622 (carnet-selection-menu-android): every action of the selection in the ⋮ menu that follows the count, on
+             Android and iOS; no floating toolbar. popover-open: Framework7 opens data-popover on a click of this class (its name, not ours). -->
+        <a href="#" class="link icon-only popover-open bc-logbook--selection-more" class:bc-more-open={menuOpen} data-popover=".bc-logbook-menu" role="button" aria-haspopup="menu" aria-expanded={menuOpen}>
+          {#if theme.ios}<Icon name="ellipsis" size={28} />{:else}<Icon name="more" weight={4} />{/if}
+          <span class="bc-sr-only">{t('logbook.selectionMore')}</span>
+        </a>
       </div>
-      <!-- Android: the actions of the selection in a floating toolbar (Material 3 Expressive). -->
-      {#if !theme.ios}
-        <FloatingToolbar
-          label={t('logbook.selectionActions')}
-          actions={[
-            { key: 'trip', icon: 'plus', label: t('logbook.menuCreateTrip'), text: t('logbook.menuCreateTrip'), onclick: createTrip },
-            { key: 'export', icon: 'download', label: t('logbook.toolbarExport'), onclick: () => (exporting = true) },
-            { key: 'delete', icon: 'delete', label: t('logbook.menuDelete'), onclick: deleteChecked },
-            { key: 'more', icon: 'more', label: t('logbook.selectionMore'), menu: '.bc-logbook-menu' },
-          ]}
-        />
-      {/if}
     {/if}
     {#if !theme.ios && logbook.dives.length && !selecting && !desktopReadOnly()}
       <!-- Hidden while the download pane shows: it is the task the + opened, and it covered "Retry". -->
@@ -2137,11 +2152,11 @@
       right: 0;
       z-index: 600;
       height: calc(var(--f7-navbar-height) + var(--f7-safe-area-top));
-      padding: var(--f7-safe-area-top) 8px 0 4px;
+      padding: var(--f7-safe-area-top) 4px 0;
       box-sizing: border-box;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 4px;
       background: var(--bc-surface-2);
     }
 
@@ -2151,8 +2166,15 @@
       color: var(--bc-text);
     }
 
+    /* carnet-selection-android: a 48 dp button, 4 dp from the edge (8 dp with the bar's padding). */
     .bc-logbook--selection-more {
-      margin-left: auto;
+      flex: none;
+      width: 48px;
+      height: 48px;
+      margin: 0 4px 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     /* Dragging dives to a trip or out of it: the row lifted under the finger,
