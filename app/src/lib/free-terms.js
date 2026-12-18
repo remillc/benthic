@@ -48,8 +48,8 @@ export function acceptFreeTerms(store, reports, setReports) {
   setReports(reports);
 }
 
-/** The full text's file for a language: the four languages it exists in, English otherwise (fr-CA reads fr). @param {string} language */
+/** The full text's file for a language: the languages it exists in (all the app's), English otherwise (fr-CA reads fr). @param {string} language */
 export function freeTermsFile(language) {
   const lang = language.slice(0, 2);
-  return `terms/free/${['en', 'fr', 'de', 'es'].includes(lang) ? lang : 'en'}.html`;
+  return `terms/free/${['en', 'fr', 'de', 'es', 'ja', 'it', 'ko', 'zh'].includes(lang) ? lang : 'en'}.html`;
 }

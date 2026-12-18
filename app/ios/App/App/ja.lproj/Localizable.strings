@@ -1,0 +1,4 @@
+/* The system notification of an access request (inbox task 2026-11-23-356): the server sends the loc-keys. */
+"ACCESS_REQUEST_TITLE" = "「%@」へのアクセスを許可しますか？";
+"ACCESS_REQUEST_BODY" = "確認コード %@。タップして応答します。";
+"ACCESS_REQUEST_ACTION" = "応答";
