@@ -40,12 +40,14 @@ test('a typed value: greater than 0, a comma or a point, rounded to 0.5; otherwi
   for (const bad of ['', ' ', '0', '0.0', '0.2', '-1', 'abc', '2 lb', '1.2.3', '1e3', '500']) assert.equal(parseCorrection(bad, 'lbs'), null, bad);
 });
 
-test('the row follows « Types de lest » on every app; the field is a named combobox with its options', async () => {
+test('the row follows « Types de lest » on every app, for Benthic+ only; the field is a named combobox with its options', async () => {
   const { readFileSync } = await import('node:fs');
   const settings = readFileSync(new URL('../../app/src/pages/Settings.svelte', import.meta.url), 'utf8');
   const weights = settings.indexOf("id: 'weightTypes', label: t('settings.weightTypes.label')");
   const row = settings.indexOf("kind: 'weightCorrection', id: 'weightCorrection'");
   assert.ok(weights > 0 && row > weights && row < settings.indexOf("id: 'defaultCylinder'"), 'right after « Types de lest »');
+  // Benthic+ only (Christian, 18 December 2026): the free app never shows the row.
+  assert.match(settings.slice(row - 200, row), /\.\.\.\(isSubscriber\(\)\s*\?\s*\[\{\s*$/);
   assert.match(settings, /look=\{ios \? 'ios' : 'android'\}/);
   assert.match(settings, /look="desktop"/);
   assert.match(settings, /setAppSetting\('weightCorrectionGrams', grams\)/);
