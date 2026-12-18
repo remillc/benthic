@@ -577,7 +577,10 @@
         { kind: 'link', id: 'cylinderTypes', label: t('settings.cylinderTypes.label'), text: t('settings.cylinderTypes.text'), href: '/settings/cylinders/' },
         { kind: 'link', id: 'weightTypes', label: t('settings.weightTypes.label'), text: t('settings.weightTypes.text'), href: '/settings/weights/' },
         // « Correction du lest suggéré » (task 2026-12-18-625): an editable combo box on the row, after « Types de lest ».
-        { kind: 'weightCorrection', id: 'weightCorrection', label: t('settings.weightCorrection.label'), text: t('settings.weightCorrection.text') },
+        // Benthic+ only: « Ce lest était », which it corrects, is a Benthic+ field (Christian, 18 December 2026).
+        ...(isSubscriber()
+          ? [{ kind: 'weightCorrection', id: 'weightCorrection', label: t('settings.weightCorrection.label'), text: t('settings.weightCorrection.text') }]
+          : []),
         {
           kind: 'choice',
           id: 'defaultCylinder',
