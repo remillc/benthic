@@ -2850,7 +2850,11 @@ body:has(> .bc-consent:not([hidden])) {
 
 .bc-feature-carousel {
   position: relative;
-  padding: 72px 128px 88px;
+  /* A card within the page's width (--bc-site-gutter), apart from what comes before it (Christian, 18 December 2026). */
+  margin: 56px var(--bc-site-gutter) 0;
+  padding: 72px 96px 88px;
+  border-radius: 24px;
+  border: 1px solid var(--bc-card-border);
   background: var(--bc-surface);
 }
 
@@ -2949,11 +2953,11 @@ body:has(> .bc-consent:not([hidden])) {
 }
 
 .bc-feature-carousel--prev {
-  left: 20px;
+  left: 16px;
 }
 
 .bc-feature-carousel--next {
-  right: 20px;
+  right: 16px;
 }
 
 .bc-feature-carousel--dots {
@@ -3513,7 +3517,8 @@ body:has(> .bc-consent:not([hidden])) {
 /* A phone (docs/mockups/site-m-accueil-carrousel.dc.html): no arrows, a swipe moves the slides, the dots under them. */
 @media (max-width: 720px) {
   .bc-feature-carousel {
-    padding: 48px 20px 32px;
+    margin-top: 32px;
+    padding: 40px 20px 32px;
   }
 
   .bc-feature-carousel--track {
