@@ -1,7 +1,7 @@
 // @ts-check
 // What the desktop app does in every section (task 2026-11-15-202): Ctrl+, opens Réglages,
 // Ctrl++ / Ctrl+- / Ctrl+0 change « Taille du texte », and the Mac's menu bar commands « À propos
-// d'Benthic » and the text size. On the Mac, a change made in the separate Réglages window
+// d'Benthic », « Réglages… » and the text size. On the Mac, a change made in the separate profile window
 // reaches this window through the shared storage.
 import { desktopApp, desktopMac, macWindow, sideWindow } from './layout.svelte.js';
 import { openSettings, openAbout, showSection } from './navigation.svelte.js';
@@ -55,13 +55,14 @@ export function startDesktopShell() {
 
   onMenuCommand((command) => {
     if (command === 'about' && !sideWindow) openAbout();
+    else if (command === 'settings' && !sideWindow) openSettings();
     else if (command.startsWith('section:') && !sideWindow) showSection(/** @type {any} */ (command.slice('section:'.length)));
     else if (command === 'text:bigger') stepSize(1);
     else if (command === 'text:smaller') stepSize(-1);
     else if (command === 'text:actual') stepSize(0);
   });
 
-  // Mac: the Réglages window writes the settings (Capacitor's Preferences are the web storage's
+  // Mac: the profile window writes to the device's store (Capacitor's Preferences are the web storage's
   // « CapacitorStorage.bc.* » keys); this window reads them again from a fresh start.
   if (desktopMac && !sideWindow) {
     /** @type {ReturnType<typeof setTimeout>|undefined} */

@@ -5132,7 +5132,6 @@
   "desktopSettings": {
     "saved": "Saved at once, on this computer",
     "search": "Search settings",
-    "searchShort": "Search",
     "results": {
       "one": "{n} setting for “{text}”",
       "other": "{n} settings for “{text}”"

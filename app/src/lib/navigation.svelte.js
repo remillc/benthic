@@ -1,7 +1,7 @@
 // @ts-check
 // Main sections and the side menu of the phone layout (spec, section 3).
 import { f7 } from 'framework7-svelte';
-import { layout, bottomNav, desktopMac } from './layout.svelte.js';
+import { layout, bottomNav } from './layout.svelte.js';
 import { horizontalSwipe, swipeGoesThrough, settle } from './swipe.js';
 import { isBusy, overFullWidthMaster } from './router-guard.js';
 import { trace } from './nav-trace.js';
@@ -352,12 +352,7 @@ export function openBackup() {
 
 /** Settings open over the current section, from the side menu or the tablet navigation. */
 export function openSettings() {
-  // The Mac: a separate window (task 2026-11-15-202, desktop/main.cjs).
-  const desk = /** @type {any} */ (typeof window === 'undefined' ? null : window).benthicDesktop;
-  if (desktopMac && desk?.openSettingsWindow) {
-    desk.openSettingsWindow().catch((/** @type {unknown} */ e) => console.error('Settings window', e));
-    return;
-  }
+  // The Mac too: in the main window, as on Windows and Linux (task 2026-12-19-632).
   openOver('/settings/');
 }
 

@@ -12151,7 +12151,7 @@ Christian decided this on 19 December 2026. In the « Partager le site » sheet,
 
 **Done (19 December 2026):** one list in components/SiteShare.svelte (site sheet on phone, tablet and iPad, desktop site card): « Fiche PDF », « Fichier », « Code QR », in the DOM order TalkBack and VoiceOver read.
 
-## [ ] 2026-12-19-632 macOS desktop: Settings in the main window, as on Windows
+## [x] 2026-12-19-632 macOS desktop: Settings in the main window, as on Windows
 
 Christian decided this on 19 December 2026. On macOS, Réglages no longer opens in a separate window. It opens in the main window, with the same layout as on Windows and Linux: the navigation rail on the left, the categories list (Général, Plongée, Appareils et données), the selected category on the right, the « Rechercher un réglage » field at the top right.
 
@@ -12165,10 +12165,14 @@ The separate « Réglages » window (`bureau-reglages-macos`) is replaced; « Mo
 **Mock-up** (`docs/mockups`): `bureau-reglages-unites-macos` (Unités selected). The other categories follow the Windows mock-ups `bureau-reglages-*`.
 
 **Check:**
-- [ ] On macOS, ⌘, and the account menu open the settings in the main window, no separate window.
-- [ ] Layout matches the Windows settings; search shows ⌘F.
-- [ ] Screenshot beside the mock-up at 1440 × 900.
+- [x] On macOS, ⌘, and the account menu open the settings in the main window, no separate window.
+- [x] Layout matches the Windows settings; search shows ⌘F.
+- [x] Screenshot beside the mock-up at 1440 × 900.
 
-## [ ] 2026-12-19-633 Correction to 632: wrong task reference
+**Done (19 December 2026):** on the Mac, `openSettings()` opens Réglages in the main window as on Windows and Linux (rail, three groups, « Rechercher un réglage » with ⌘F); « Benthic › Réglages… » (⌘,) reaches it from every section, and from « Mon profil de plongeur » it brings the main window forward. The separate Réglages window (`?settings-window`, its `windowed` layout) is removed; « Mon profil de plongeur » keeps its window. Side by side: tests/visual/settings.json (bureau-reglages-unites-macos).
+
+## [x] 2026-12-19-633 Correction to 632: wrong task reference
 
 In task 632, « task 11170's « One bar at the top » » should read « task 594's « One bar at the top » » (2026-12-14-594, macOS window buttons in the menu bar). Nothing else changes.
+
+**Done (19 December 2026):** read as task 594 in the work of 632.

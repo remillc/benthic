@@ -135,48 +135,11 @@ let windows = null;
 let documents = null;
 
 /** @type {import('electron').BrowserWindow|null} */
-let settingsWin = null;
-/** @type {import('electron').BrowserWindow|null} */
 let profileWin = null;
 /** « Mon profil de plongeur » is a Benthic+ feature: the menu item is on while the interface says the diver has it. */
 let profileAvailable = false;
 /** The window is wide enough for the logbook's table (1200 px): « Colonnes » is in the menu only then (task 2026-12-18-621). */
 let wideLayout = true;
-
-/**
- * The Mac's Réglages window (task 2026-11-15-202, bureau-reglages-macos): the same app loaded at
- * `?settings-window=1` (the interface shows Réglages only and does not load the logbook), 980 x 680,
- * one at a time. ⌘W closes it (the Window menu's Close). Changes made there reach the main window
- * through the shared storage (see lib/desktop-shell.js). Not tested on a Mac.
- */
-function openSettingsWindow() {
-  if (settingsWin && !settingsWin.isDestroyed()) {
-    if (settingsWin.isMinimized()) settingsWin.restore();
-    settingsWin.focus();
-    return;
-  }
-  settingsWin = new BrowserWindow({
-    width: 980,
-    height: 680,
-    minWidth: 768,
-    minHeight: 520,
-    show: false,
-    title: 'Benthic',
-    backgroundColor: '#F5F4F0',
-    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false },
-  });
-  settingsWin.once('ready-to-show', () => settingsWin?.show());
-  settingsWin.webContents.setWindowOpenHandler(({ url }) => {
-    if (/^https?:/.test(url)) shell.openExternal(url);
-    return { action: 'deny' };
-  });
-  const url = new URL(devUrl || 'app://benthic/index.html');
-  url.searchParams.set('settings-window', '1');
-  settingsWin.loadURL(url.toString());
-  settingsWin.on('closed', () => {
-    settingsWin = null;
-  });
-}
 
 /**
  * The Mac's « Mon profil de plongeur » window (task 2026-11-18-277, bureau-profil-macos): the same app loaded at
@@ -211,9 +174,18 @@ function openProfileWindow() {
   });
 }
 
-/** The menu bar's commands reach the interface of the focused window as "bc:menu" messages. */
+/**
+ * The menu bar's commands reach the interface of the focused window as "bc:menu" messages. Réglages… opens in the main
+ * window (task 2026-12-19-632): from « Mon profil de plongeur », the main window comes to the front and shows it.
+ */
 function sendMenu(/** @type {string} */ command) {
-  BrowserWindow.getFocusedWindow()?.webContents.send('bc:menu', command);
+  let win = BrowserWindow.getFocusedWindow();
+  if (command === 'settings' && win && win === profileWin) {
+    win = windows?.all()[0] ?? null;
+    if (win?.isMinimized()) win.restore();
+    win?.focus();
+  }
+  win?.webContents.send('bc:menu', command);
 }
 
 /** Translations of the menu bar: the app's own files, in the system's language. */
@@ -450,10 +422,6 @@ app.whenReady().then(async () => {
     } catch (e) {
       return { ok: false, error: String(e && e.message ? e.message : e) };
     }
-  });
-  ipcMain.handle('bc:settingsWindow', () => {
-    openSettingsWindow();
-    return { ok: true, value: true };
   });
   // The logbook document of Benthic Bureau (document.cjs, task 2026-12-14-596): nothing of it runs before the interface adopts the
   // logbook, which it does for a Benthic Bureau buyer only (app/src/lib/desktop-access.js `documentMode`).

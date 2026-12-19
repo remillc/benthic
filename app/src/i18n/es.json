@@ -5383,7 +5383,6 @@
   "desktopSettings": {
     "saved": "Guardado al instante, en este equipo",
     "search": "Buscar ajustes",
-    "searchShort": "Buscar",
     "results": {
       "one": "{n} ajuste para “{text}”",
       "many": "{n} ajustes para “{text}”",

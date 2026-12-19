@@ -5180,7 +5180,6 @@
   "desktopSettings": {
     "saved": "Sofort auf diesem Computer gespeichert",
     "search": "Einstellungen durchsuchen",
-    "searchShort": "Suchen",
     "results": {
       "one": "{n} Einstellung für „{text}“",
       "other": "{n} Einstellungen für „{text}“"

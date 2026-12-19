@@ -814,11 +814,13 @@
   "mockup": "docs/mockups/bureau-reglages-macos.dc.html",
   "device": "desktop",
   "route": "/settings/",
-  "name": "bureau-reglages-macos-fenetre",
-  "frameStyle": "width: 980px; height: 680px",
+  "skip": "the separate macOS Réglages window, replaced by Réglages in the main window (task 2026-12-19-632, bureau-reglages-unites-macos)"
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-unites-macos.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
   "platform": "darwin",
-  "query": "settings-window",
-  "chrome": 0,
   "category": "units"
  },
  {

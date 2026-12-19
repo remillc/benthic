@@ -288,15 +288,26 @@ export async function desktopSettingsFlows(h) {
     }
   }
 
-  console.log('macOS settings window, 980x680: the compact sidebar');
+  console.log('macOS main window, 1440x900: Réglages… opens Réglages in it (task 2026-12-19-632)');
   {
-    const tab = await openTab(980, 680, false, false, true, { theme: 'md', scale: 1, platform: 'darwin', query: 'settings-window' });
+    const tab = await openPlusTab(1440, 900, false, false, true, { theme: 'md', scale: 1, platform: 'darwin' });
     try {
+      await until(tab, () => !!document.querySelector('.bc-nav-rail'));
+      // « Benthic › Réglages… » (⌘,): the menu bar's command.
+      await tab.run(async () => { (await import('/src/lib/menu-commands.js')).sendMenuCommand('settings'); return 1; });
       await until(tab, () => !!document.querySelector('.page-current .bc-desktop-settings--category'));
       await sleep(600);
       const menu = await tab.run(readMenu);
-      expect('macOS: the same groups in the compact sidebar (bureau-reglages-macos)', MENU.map((g) => ({ ...g, card: 'rgb(255, 255, 255)' })), menu?.groups);
-      expect('macOS: 268 px (every name and summary on one line), rows at least 40 px, 11 px summaries', { width: 268, oneLine: [], minHeight: 40, summarySize: '11px', everySummary: true }, { width: menu?.width, oneLine: menu?.oneLine, minHeight: menu?.minHeight, summarySize: menu?.summarySize, everySummary: menu?.everySummary });
+      expect('macOS: the menu grouped as on Windows (bureau-reglages-unites-macos)', MENU, menu?.groups);
+      expect('macOS: 340 px, rows at least 56 px, 13 px summaries, as on Windows', { width: 340, minHeight: 56, summarySize: '13px', everySummary: true, oneLine: [] }, { width: menu?.width, minHeight: menu?.minHeight, summarySize: menu?.summarySize, everySummary: menu?.everySummary, oneLine: menu?.oneLine });
+      const shell = await tab.run(() => ({
+        rail: !!document.querySelector('.bc-nav-rail')?.getClientRects().length,
+        title: document.querySelector('.page-current .bc-desktop-settings--title')?.textContent.trim() ?? '',
+        kbd: document.querySelector('.page-current .bc-desktop-settings--kbd')?.textContent.trim() ?? '',
+        inMainViews: !!document.querySelector('.page-current .bc-desktop-settings--frame')?.closest('.views'),
+        separateWindow: location.search.includes('settings-window'),
+      }));
+      expect('macOS: in the main window, beside the rail, the search showing ⌘F', { rail: true, title: 'Réglages', kbd: '⌘F', inMainViews: true, separateWindow: false }, shell);
     } finally {
       await tab.send('Page.close').catch(() => {});
       tab.ws.close();

@@ -127,8 +127,6 @@ if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
   setZoom: (factor) => webFrame.setZoomFactor(Number(factor) || 1),
   /** « Afficher dans le dossier »: the logbook's folder in the system's file manager. */
   showInFolder: (options) => invoke('bc:showInFolder', options),
-  /** The Mac's Réglages window (desktop/main.cjs): opens it, or brings it forward. */
-  openSettingsWindow: () => invoke('bc:settingsWindow'),
   /** The Mac's « Mon profil de plongeur » window, and the menu item's availability (the diver has Benthic+). */
   openProfileWindow: () => invoke('bc:profileWindow'),
   setProfileAvailable: (on) => invoke('bc:profileAvailable', !!on),

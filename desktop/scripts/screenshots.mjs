@@ -233,13 +233,15 @@ async function logbook() {
       await wait(4000);
       return { before, during, inner, after: await app.run(room) };
     });
-    await step('settings window', async () => {
+    // Réglages open in the main window (task 2026-12-19-632): still one window; Escape closes them.
+    await step('settings', async () => {
       await osa('tell application "System Events" to keystroke "," using {command down}');
       await wait(5000);
-      await app.shot('11-settings-window');
-      await osa('tell application "System Events" to keystroke "w" using {command down}');
+      await app.shot('11-settings');
+      const windows = await app.events('get {name, position, size} of windows');
+      await osa('tell application "System Events" to key code 53');
       await wait(1000);
-      return app.events('get {name, position, size} of windows');
+      return windows;
     });
     await step('menus', () => menus(app));
   } finally {

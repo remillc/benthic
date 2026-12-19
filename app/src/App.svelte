@@ -80,7 +80,7 @@
   import DesktopUpdateNotice from './components/DesktopUpdateNotice.svelte';
   import { watchUpdates } from './lib/desktop-updates.svelte.js';
   import { accountGuard } from './lib/demo.svelte.js';
-  import { layout, ios, listWidth, masterDetailWidth, bottomNav, ipad, desktopApp, desktopMac, settingsWindow, profileWindow, sideWindow } from './lib/layout.svelte.js';
+  import { layout, ios, listWidth, masterDetailWidth, bottomNav, ipad, desktopApp, desktopMac, profileWindow, sideWindow } from './lib/layout.svelte.js';
   import { deviceStore } from './lib/device-store.js';
   import { logbooks, noLogbook, enableLogbookCommands, renameLogbook, renameNote, renameRefusal, renameFailure, replaceWithEmpty, runAfterOpen, loadTransition, refreshRecent, exportBeforeNew, newDialogClosed } from './lib/desktop-logbooks.svelte.js';
   import { displayName } from './lib/desktop-logbooks.js';
@@ -158,7 +158,7 @@
     { path: '/import/merge', ...lazy(() => import('./pages/Download.svelte'), { imported: true }) },
     // Desktop app from 1200 dp: Réglages as categories with a search, and À propos as a dialog
     // (task 2026-11-15-202); else the phone's pages.
-    { path: '/settings/', ...(settingsWindow ? { component: Settings, options: { props: { desk: true, windowed: true } } } : { component: AdaptivePage, options: { props: { wide: Settings, narrow: Settings, wideProps: { desk: true }, narrowProps: { desk: false } } } }) },
+    { path: '/settings/', component: AdaptivePage, options: { props: { wide: Settings, narrow: Settings, wideProps: { desk: true }, narrowProps: { desk: false } } } },
     { path: '/about', async: safeAsync(async ({ resolve }) => {
       const { default: About } = await import('./pages/About.svelte');
       await stylesheetsReady();
@@ -549,7 +549,7 @@
     // The Benthic+ account of the device (signed in, subscribed), whatever the place of the logbook.
     void loadBenthicPlusAccount();
     void startDesktopAccess();
-    // The desktop app's shortcuts and text size; the Mac's Réglages window stops there (task 2026-11-15-202).
+    // The desktop app's shortcuts and text size; the Mac's profile window stops there (task 2026-11-18-277).
     startDesktopShell();
     // A language picked while the app runs: Framework7's dialog buttons and the notifications follow it.
     startLanguageFollow(() => f7, { notifications: !sideWindow });
@@ -633,7 +633,7 @@
 {#if sideWindow}
 <App {...f7params}>
   <Views class="safe-areas">
-    <View id={profileWindow ? 'view-profile-window' : 'view-settings-window'} main url={profileWindow ? '/profile/gear/' : '/settings/'} />
+    <View id="view-profile-window" main url="/profile/gear/" />
   </Views>
 </App>
 {:else}

@@ -47,7 +47,7 @@
   import { canMerge, mergeErrorKey } from '../lib/multi-dive.js';
   import { selectionText, copyDives, clipboardDives, textToBase64 } from '../lib/desktop-clipboard.js';
   import { filter } from '../lib/filter.svelte.js';
-  import { navigation, openSettings, onSectionReset } from '../lib/navigation.svelte.js';
+  import { navigation, onSectionReset } from '../lib/navigation.svelte.js';
   import { desktopMac, layout } from '../lib/layout.svelte.js';
   import { logbookSummaryLines } from '../lib/logbook-summary.js';
   import { undoNameKey } from '../lib/undo-name.js';
@@ -1044,9 +1044,6 @@
         return true;
       case 'selectAll':
         desk.selection = { ids: [...order], anchor: order[0] ?? null, focus: order.at(-1) ?? null };
-        return true;
-      case 'settings':
-        openSettings();
         return true;
       case 'columns':
         columnsOpen = true;
