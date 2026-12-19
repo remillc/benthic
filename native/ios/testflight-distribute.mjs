@@ -48,7 +48,17 @@ function whatsNew(lang) {
   const groups = releaseNotes(VERSION, 'mobile', lang);
   if (!groups.length) console.warn(`app/src/release-notes.js has no entry for ${VERSION}: « What to Test » holds the version only`);
   const text = groups.map((g) => [g.title, ...g.lines.map((l) => `• ${labels[l.label]}${lang === 'fr' ? '\u00a0' : ''}: ${l.text}`)].join('\n')).join('\n\n');
-  return `${VERSION}\n\n${text}`.slice(0, 4000);
+  return testFlightSafe(`${VERSION}\n\n${text}`).slice(0, 4000);
+}
+
+/**
+ * App Store Connect refuses some symbols in « What to Test » (409 « contains invalid characters », '✕' for 0.15.0 on
+ * 19 December 2026). The arrows, mathematical operators, technical symbols and dingbats of the notes (✕, ⤢, ⋮…) are
+ * dropped, with the space they leave; the ✕ of a close button becomes an X.
+ * @param {string} text
+ */
+function testFlightSafe(text) {
+  return text.replace(/✕/g, 'X').replace(/[\u2190-\u2BFF]/g, '').replace(/ {2,}/g, ' ').replace(/ ([,.:;)])/g, '$1');
 }
 
 const app = (await call('GET', `/apps?filter[bundleId]=${BUNDLE_ID}`)).data[0];
