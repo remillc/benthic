@@ -173,6 +173,13 @@ if ('showPhotos' in storedApp) {
   delete (/** @type {any} */ (storedApp)).showPhotos;
   writeJson(APP_KEY, storedApp);
 }
+// Feedback #19: a water type that is not one of the choices (an empty one was seen) goes back to its default.
+for (const [key, allowed] of /** @type {const} */ ([['defaultWater', ['fresh', 'salt', 'en13319']], ['downloadWater', ['none', 'fresh', 'salt', 'en13319']]])) {
+  if (key in storedApp && !(/** @type {readonly string[]} */ (allowed)).includes(/** @type {any} */ (storedApp)[key])) {
+    delete (/** @type {any} */ (storedApp))[key];
+    writeJson(APP_KEY, storedApp);
+  }
+}
 // Task 2026-11-12-74: the app's own stress factor and divers. Devices from before keep the
 // core factor they had if the diver changed it (200, the old default, counts as unchanged).
 const reserve = reserveSettings(storedApp, storedCore.sacFactor);

@@ -12,6 +12,7 @@
   import SiteMap from '../components/SiteMap.svelte';
   import SharedSiteReport from '../components/SharedSiteReport.svelte';
   import { t } from '../lib/i18n.js';
+  import { waterTypeName } from '../lib/tools.js';
   import { depthUnit, depthValue, formatDepth } from '../lib/format.js';
   import { logbook } from '../lib/logbook.svelte.js';
   import { formatCoordinates } from '../lib/sites.svelte.js';
@@ -144,7 +145,7 @@
       <h2 class="bc-shared-site--title">{t('sharedSites.card.logbooksSay')}</h2>
       <ul class="bc-shared-site--surface">
         {#if site.carnets.waterType}
-          <li class="bc-shared-site--row"><span class="bc-shared-site--label">{t('tools.waterType')}</span><span>{t(`tools.waterTypes.${site.carnets.waterType}`)}</span></li>
+          <li class="bc-shared-site--row"><span class="bc-shared-site--label">{t('tools.waterType')}</span><span>{waterTypeName(site.carnets.waterType)}</span></li>
         {/if}
         {#if depthText}
           <li class="bc-shared-site--row"><span class="bc-shared-site--label">{t('sharedSites.card.usualDepth')}</span><span class="bc-value">{depthText}</span></li>

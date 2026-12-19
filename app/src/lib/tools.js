@@ -100,9 +100,13 @@ export const WATER_TYPES = /** @type {const} */ ([
 
 export const SEA_WATER_SALINITY = 10300;
 
-/** The name of a water type, e.g. "Eau de mer". @param {string} id */
+/**
+ * The name of a water type, e.g. "Eau de mer"; empty for an empty or unknown id (feedback #19: an iPad asked for
+ * « tools.waterTypes. », a missing text).
+ * @param {string} id
+ */
 export function waterTypeName(id) {
-  return t(`tools.waterTypes.${id}`);
+  return WATER_TYPES.some((w) => w.id === id) ? t(`tools.waterTypes.${id}`) : '';
 }
 
 /** The name of the "water type of downloaded dives" choice. @param {string} id 'none' or a water type */
