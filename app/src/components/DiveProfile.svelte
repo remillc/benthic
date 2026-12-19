@@ -1172,7 +1172,8 @@
       transform: translate(calc(-100% - 12px), -50%);
     }
 
-    /* ⤢ (task 2026-12-18-626, detail3-android): 32 px, round, outlined, in the card's top right corner. */
+    /* ⤢ (task 2026-12-18-626, detail3-android): in the card's top right corner, the icon alone (no circle under it, Christian,
+       19 December 2026); the 32 px button and its 48 px target stay. */
     .bc-dive-profile--profile {
       position: relative;
     }
@@ -1188,8 +1189,8 @@
       align-items: center;
       justify-content: center;
       border-radius: 16px;
-      border: 1px solid var(--bc-separator);
-      background: var(--bc-surface);
+      border: 0;
+      background: none;
       color: var(--bc-text);
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
