@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0
 // Navigation e2e in a real browser (Chromium headless, driven through the DevTools protocol, no dependency).
 //
-//   node tests/e2e/navigation.mjs [--delete-only|--tablet-only|--phone-only|--gestures-only|--regressions-only|--monkey-only|--export-only|--divelogs-only|--desktop-only|--computer-photo-only|--units-only|--profile-section-only|--profile-insets-only|--gear-add-only|--gear-type-dialog-only|--gear-dates-only|--gear-delete-only|--gear-selection-only|--gear-pane-edit-only|--maintenance-entry-only|--profile-info-widths-only|--profile-layers-only|--sync-line-only|--dive-renumber-only|--dive-media-only|--download-only|--certs-fab-only|--cert-agencies-only|--settings-computers-only|--long-press-only|--equipment-only|--computer-duplicates-only|--benthic-import-only|--list-header-only|--multi-dive-only|--dive-tabs-only|--access-only|--new-site-only|--detail-only|--no-monkey|--cylinder-types-only|--profile-times-only|--rating-stars-only] [--keep]
+//   node tests/e2e/navigation.mjs [--delete-only|--tablet-only|--phone-only|--gestures-only|--regressions-only|--monkey-only|--export-only|--divelogs-only|--desktop-only|--computer-photo-only|--units-only|--profile-section-only|--profile-insets-only|--gear-add-only|--gear-type-dialog-only|--gear-dates-only|--gear-delete-only|--gear-selection-only|--gear-pane-edit-only|--maintenance-entry-only|--profile-info-widths-only|--profile-layers-only|--sync-line-only|--dive-renumber-only|--dive-media-only|--download-only|--certs-fab-only|--cert-agencies-only|--cert-full-only|--settings-computers-only|--long-press-only|--equipment-only|--computer-duplicates-only|--benthic-import-only|--list-header-only|--multi-dive-only|--dive-tabs-only|--access-only|--new-site-only|--detail-only|--no-monkey|--cylinder-types-only|--profile-times-only|--rating-stars-only] [--keep]
 //   node tests/e2e/navigation.mjs [--delete-only|--tablet-only|--phone-only|--gestures-only|--regressions-only|--monkey-only|--export-only|--divelogs-only|--desktop-only|--computer-photo-only|--units-only|--profile-section-only|--profile-insets-only|--gear-add-only|--gear-type-dialog-only|--gear-dates-only|--gear-delete-only|--gear-selection-only|--gear-pane-edit-only|--maintenance-entry-only|--profile-info-widths-only|--profile-layers-only|--sync-line-only|--dive-renumber-only|--dive-media-only|--download-only|--certs-fab-only|--cert-agencies-only|--settings-computers-only|--long-press-only|--equipment-only|--computer-duplicates-only|--benthic-import-only|--list-header-only|--multi-dive-only|--dive-tabs-only|--access-only|--new-site-only|--detail-only|--no-monkey|--cylinder-types-only|--desktop-settings-only|--settings-leave-only] [--keep]
 //
 // It starts the app's development server (app/vite.e2e.config.js, port BC_E2E_PORT, default 5541) and opens the
@@ -2172,6 +2172,97 @@ async function certsFabFlows(expect) {
       return { empty: !!page.querySelector('.bc-docs--empty'), card: !!page.querySelector('.bc-docs--card') };
     });
     expect(`${label}: a saved document replaces the empty state`, { empty: false, card: true }, populated);
+    // The card's sheet has the Back arrow in its bar, also in the pane beside the profile (android-tablette-profil-brevet-paysage).
+    await tab.run(() => document.querySelector('.page-current.bc-docs .bc-docs--card').click());
+    await sleep(1200);
+    const certSheet = await tab.run(() => {
+      const page = document.querySelector('.page-current.bc-cert');
+      const back = page?.querySelector(':scope > .navbar .left .bc-cert--back');
+      const rect = back?.getBoundingClientRect();
+      return { sheet: !!page, back: !!rect && rect.width > 0 && getComputedStyle(back.closest('.left')).display !== 'none' };
+    });
+    expect(`${label}: a card’s sheet shows the Back arrow`, { sheet: true, back: true }, certSheet);
+    await tab.run(() => document.querySelector('.page-current.bc-cert > .navbar .left .bc-cert--back').click());
+    await sleep(1200);
+    expect(`${label}: the Back arrow returns to the list`, { list: true }, { list: await tab.run(() => !!document.querySelector('.page-current.bc-docs')) });
+    tab.ws.close();
+  }
+}
+
+async function certFullScreenFlows(expect) {
+  // A card with both sides photographed: a tap on the photo opens it full screen, a swipe either way shows the other
+  // side (as a tap does), and turning the phone keeps the viewer over everything (report of 19 December 2026).
+  for (const [label, theme] of [['Android phone', 'md'], ['iPhone', 'ios']]) {
+    const tab = await openPlusTab(390, 844, true, false, false, { theme });
+    const id = await tab.run(async () => {
+      const jpeg = async (color) => {
+        const cv = document.createElement('canvas');
+        cv.width = 856;
+        cv.height = 540;
+        const x = cv.getContext('2d');
+        x.fillStyle = color;
+        x.fillRect(0, 0, 856, 540);
+        const b = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));
+        return new Uint8Array(await b.arrayBuffer());
+      };
+      const { changeProfile } = await import('/src/lib/profile.svelte.js');
+      const card = await changeProfile((p) => p.saveCertification({ agency: 'PADI', level: 'Open Water', number: 'full-1' }));
+      await changeProfile(async (p) => p.saveCertification({ id: card.id, agency: 'PADI', level: 'Open Water', number: 'full-1', photos: { front: await jpeg('#2D6FA8'), back: await jpeg('#8A2A1F') } }));
+      (await import('/src/lib/navigation.svelte.js')).openOver('/profile/certs/' + card.id);
+      return card.id;
+    });
+    await sleep(1800);
+    const box = await tab.run(() => {
+      const r = document.querySelector('.page-current.bc-cert .bc-cert--photo-open')?.getBoundingClientRect();
+      return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
+    });
+    expect(`${label}: the card's photo is a button`, { found: true }, { found: !!box });
+    if (!box) { tab.ws.close(); continue; }
+    const pageTurn = await tab.run(async () => {
+      const verso = [...document.querySelectorAll('.page-current.bc-cert .bc-cert--toggle button')].find((b) => /Verso|Back/.test(b.textContent ?? ''));
+      verso?.click();
+      await new Promise((r) => setTimeout(r, 40));
+      const turning = (document.querySelector('.page-current.bc-cert .bc-cert--flip')?.getAnimations() ?? []).length > 0;
+      await new Promise((r) => setTimeout(r, 700));
+      return { turning, back: verso?.getAttribute('aria-pressed') === 'true' || verso?.getAttribute('aria-checked') === 'true' || verso?.classList.contains('bc-button-group--chosen') === true };
+    });
+    expect(`${label}: Recto / Verso turns the card over on its page`, { turning: true }, pageTurn);
+    await tab.tapAt(box.x, box.y);
+    await sleep(700);
+    const side = () => tab.run(() => document.querySelector('.bc-doc-full--image img')?.getAttribute('alt') ?? '');
+    const opened = await tab.run(() => {
+      const viewer = document.querySelector('.bc-doc-full');
+      return { open: !!viewer, outsideViews: !!viewer && !viewer.closest('.view, .page') };
+    });
+    expect(`${label}: a tap on the photo opens it full screen, over the views`, { open: true, outsideViews: true }, opened);
+    const first = await side();
+    await tab.swipe(300, 80, 420);
+    await sleep(800);
+    const second = await side();
+    await tab.swipe(80, 300, 420);
+    await sleep(800);
+    const third = await side();
+    await tab.tapAt(195, 420);
+    const turning = await tab.run(() => (document.querySelector('.bc-doc-full--space')?.getAnimations() ?? []).some((a) => String(a.effect?.getKeyframes?.()[0]?.transform ?? '').includes('rotateY')));
+    await sleep(600);
+    const fourth = await side();
+    expect(`${label}: the card turns over about the vertical axis`, { turning: true }, { turning });
+    expect(`${label}: a swipe left, a swipe right and a tap each show the other side`, { left: true, right: true, tap: true }, { left: !!first && second !== first, right: third === first, tap: fourth === second });
+    expect(`${label}: the swipe in the viewer does not move the page under it`, { cert: true }, { cert: await tab.run(() => !!document.querySelector('.page-current.bc-cert')) });
+    await tab.send('Emulation.setDeviceMetricsOverride', { width: 844, height: 390, deviceScaleFactor: 1, mobile: true });
+    await sleep(800);
+    const landscape = await tab.run(() => {
+      const viewer = document.querySelector('.bc-doc-full');
+      const points = [[10, 10], [422, 10], [834, 195], [10, 380], [422, 380], [834, 380]];
+      const img = viewer?.querySelector('.bc-doc-full--image img')?.getBoundingClientRect();
+      const space = viewer?.querySelector('.bc-doc-full--space')?.getBoundingClientRect();
+      return {
+        covered: !!viewer && points.every(([x, y]) => viewer.contains(document.elementFromPoint(x, y))),
+        fills: !!img && !!space && (Math.abs(img.width - space.width) < 2 || Math.abs(img.height - space.height) < 2),
+      };
+    });
+    expect(`${label}: turned to landscape, the viewer covers the whole screen and the card fills its space`, { covered: true, fills: true }, landscape);
+    await tab.run((id) => import('/src/lib/profile.svelte.js').then(({ changeProfile }) => changeProfile((p) => p.deleteCertification(id))), id);
     tab.ws.close();
   }
 }
@@ -4147,7 +4238,7 @@ const blocks = [];
 // Imported by another script (tests/visual/compare.mjs): the harness above is set up, no flow runs.
 if (isMain) {
   try {
-    const ONLY = ['--trip-arrivals-only', '--noted-merge-only', '--trip-free-only', '--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--encrypted-only', '--external-links-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--profile-times-only', '--segmented-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--trips-wide-only', '--live-language-only', '--piece-mockups-only', '--choice-menu-only', '--new-site-only', '--site-edit-only', '--cylinder-type-delete-only', '--menu-reset-only', '--desktop-settings-only', '--settings-back-only', '--account-settings-only', '--settings-leave-only', '--one-name-only', '--rating-stars-only', '--tablet-panes-only', '--ipad-reading-only', '--dive-suit-only', '--weight-suggestion-only', '--equipment-columns-only', '--planner-ipad-only', '--ios-bar-only', '--header-fold-only', '--tools-offer-only', '--computer-duplicates-only'];
+    const ONLY = ['--trip-arrivals-only', '--noted-merge-only', '--trip-free-only', '--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--encrypted-only', '--external-links-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--cert-full-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--profile-times-only', '--segmented-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--trips-wide-only', '--live-language-only', '--piece-mockups-only', '--choice-menu-only', '--new-site-only', '--site-edit-only', '--cylinder-type-delete-only', '--menu-reset-only', '--desktop-settings-only', '--settings-back-only', '--account-settings-only', '--settings-leave-only', '--one-name-only', '--rating-stars-only', '--tablet-panes-only', '--ipad-reading-only', '--dive-suit-only', '--weight-suggestion-only', '--equipment-columns-only', '--planner-ipad-only', '--ios-bar-only', '--header-fold-only', '--tools-offer-only', '--computer-duplicates-only'];
     const fixed = !ONLY.some((flag) => args.has(flag));
     const [phoneOnly, tabletOnly, welcomeOnly] = ['--phone-only', '--tablet-only', '--welcome-only'].map((flag) => args.has(flag));
     /** One check: every key of `want` has that value in `got`. */
@@ -4224,6 +4315,7 @@ if (isMain) {
       ['gear pane edit', '--gear-pane-edit-only', 25, !welcomeOnly, () => gearPaneEditFlows(expect)],
       ['certifications add', '--certs-fab-only', 20, !phoneOnly && !welcomeOnly, () => certsFabFlows(expect)],
       ['certification agencies', '--cert-agencies-only', 12, true, () => certificationAgencyFlows(expect)],
+      ['certification full screen', '--cert-full-only', 12, !tabletOnly && !welcomeOnly, () => certFullScreenFlows(expect)],
       ['settings', '--settings-computers-only', 45, true, () => settingsComputersFlows(expect)],
       ['profile layers', '--profile-layers-only', 5, true, () => profileLayersFlows(expect)],
       ['sync line', '--sync-line-only', 45, !phoneOnly && !tabletOnly && !welcomeOnly, () => syncLineFlows({ ...harness, shot })],

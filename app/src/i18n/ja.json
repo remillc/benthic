@@ -7215,6 +7215,7 @@
       "instructorHint": "インストラクターの名前",
       "instructorNumber": "インストラクター番号",
       "instructorNumberOptional": "インストラクター番号（任意）",
+      "instructorRow": "インストラクター",
       "required": "必須です。",
       "recto": "表面",
       "verso": "裏面",

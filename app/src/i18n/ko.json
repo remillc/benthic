@@ -7215,6 +7215,7 @@
       "instructorHint": "강사 이름",
       "instructorNumber": "강사 번호",
       "instructorNumberOptional": "강사 번호(선택)",
+      "instructorRow": "강사",
       "required": "필수 항목이에요.",
       "recto": "앞면",
       "verso": "뒷면",

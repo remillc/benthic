@@ -75,3 +75,13 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **For whom:** the Mac App Store version only (not built for divers yet).
 - **Where it could appear:** the help of « Acheter Benthic Bureau », the App Store listing, the site's FAQ.
 - **Source:** tasks 2026-12-12-586 and 587; `app/src/lib/desktop-store.js`, `desktop/mas-store.cjs`.
+
+## Show a certification card full screen
+
+- **What it does:** on a certification's page, a tap on the card's photo shows it full screen, as the ⤢ button does,
+  with the screen at full brightness for a dive centre; a tap on the card, or a swipe left or right, shows the other
+  side (the arrow keys on a keyboard too): the card turns over, and a swipe turns it with the finger. On a phone held
+  upright, the card is turned to use the whole height. On the page, Recto / Verso turns the card over too.
+- **For whom:** Benthic+ (the profile).
+- **Where it could appear:** a tip on the certification's page, the release notes.
+- **Source:** `app/src/pages/ProfileCert.svelte`, `app/src/components/DocumentFullScreen.svelte`.

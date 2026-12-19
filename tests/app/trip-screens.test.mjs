@@ -131,7 +131,7 @@ test('task 530: the wide editing screen takes the detail pane, in two columns, a
   assert.match(edit, /\{@render mdPlace\(\)\}\{@render mdPhotos\(\)\}\{@render mdOrganisation\(\)\}\{@render mdMemories\(\)\}\{@render mdOnSite\(\)\}\{@render mdSafety\(\)\}\{@render mdNotes\(\)\}/);
   assert.match(edit, /\{@render iosPlace\(\)\}\{@render iosPhotos\(\)\}\{@render iosOrganisation\(\)\}\{@render iosMemories\(\)\}\{@render iosOnSite\(\)\}\{@render iosSafety\(\)\}\{@render iosNotes\(\)\}/);
   // The × (iPad: « Annuler ») stays in the pane's bar and goes through the leave guard.
-  assert.match(src('components/ProfileFrame.svelte'), /\.bc-trip-edit--pane-close\)\)\)/);
+  assert.match(src('components/ProfileFrame.svelte'), /\.bc-trip-edit--pane-close[,)]/);
   assert.match(edit, /<LeaveGuard bind:this=\{guard\} noun="trip"/);
   assert.equal((edit.match(/onclick=\{\(e\) => \(e\.preventDefault\(\), guard\?\.attempt\(\)\)\}/g) ?? []).length, 2);
   assert.ok(has(fr, 'leave.text.trip') && has(en, 'leave.text.trip'));

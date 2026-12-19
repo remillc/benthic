@@ -7124,6 +7124,7 @@
       "instructorHint": "Instructor’s name",
       "instructorNumber": "Instructor number",
       "instructorNumberOptional": "Instructor number (optional)",
+      "instructorRow": "Instructor",
       "required": "Required.",
       "recto": "Front",
       "verso": "Back",
