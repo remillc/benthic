@@ -36,6 +36,9 @@
 //    NASE https://www.naseworldwide.org/nase-courses/recreational-diving, PDA https://www.pdaww.eu/kurse/sporttauchen,
 //    VIT https://www.vit.info/beginner and https://www.vit.info/tauchlehrer,
 //    YMCA https://en.wikipedia.org/wiki/YMCA_SCUBA_Program (consulted 20 Nov 2026).
+//  - NACD: its Standards and Procedures manual v2025, https://www.nacdmembers.org/standards-and-procedures (consulted
+//    19 Dec 2026): Cavern, Introduction-to-Cave, Apprentice Cave and Cave Diver courses, the specialties (survey, stage /
+//    extended range, sidemount, DPV, CCR cave, cave trimix) and the instructor ratings.
 //  - ANMP https://anmp-plongee.com/diploma-recognition.html, FEDAS https://elearning.fedas.es/cursos/buceador-1-estrella/,
 //    FIAS https://www.fias.it/corsi/corsi-di-formazione-ara.html,
 //    FIPSAS http://web.tiscali.it/fipsasfc/sub_didattica.html, DSF https://tekniskudvalg.sportsdykning.dk/wp-content/uploads/sites/10/2024/10/Bindende-krav-P2_2024_v1.pdf,
@@ -108,6 +111,7 @@ export const CERT_LEVELS = {
   ISE: ['Technical Foundation'],
   KUA: ['One star diver', 'Two star diver'],
   MOLCHANOVS: ['Lap 1', 'Wave 1', 'Lap 2', 'Wave 2', 'Lap 3', 'Wave 3', 'Lap 4', 'Wave 4'],
+  NACD: ['Cavern Diver', 'Introduction to Cave Diver', 'Apprentice Cave Diver', 'Cave Diver', 'Cave Survey Diver', 'Cave Stage Diver', 'Cave Sidemount Diver', 'Cave DPV Diver', 'CCR Cave Diver', 'Cave Trimix Diver', 'Cavern Diver Instructor', 'Introduction to Cave Diver Instructor', 'Cave Diver Instructor', 'Specialty Cave Diver Instructor', 'Cave Rebreather Instructor', 'Cave Trimix Instructor', 'Training Director'],
   NASDS: ['Pool Diver', 'Basic Diver', 'Open Water Diver', 'Advanced Open Water Diver', 'Master Diver'],
   NASE: ['Open Water Diver', 'Master Diver'],
   'NSS-CDS': ['Single Tank Cavern Diver', 'Cavern Tech Diver', 'Nitrox Diver', 'Apprentice Cave Diver', 'Cave Diver', 'Advanced Cave Diver', 'CCR Cave Diver', 'Stage Cave Diver', 'DPV Cave Diver', 'Advanced Sidemount Diver', 'Trimix Cave Diver', 'CCR Trimix Cave Diver', 'Tech Nitrox and Cave Decompression Diver'],

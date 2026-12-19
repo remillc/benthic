@@ -19,6 +19,7 @@ import { CERT_LEVELS } from './cert-levels.js';
 //  - additions consulted 20 Nov 2026: WRSTC's US and European councils https://wrstc.com/wrstc-member-councils/,
 //    https://www.divecalc.app/references/dive-agencies, https://quebecsubaquatique.ca/,
 //    https://www.divercertification.com/certification/, and https://www.aaus.org/AAUS/AAUS/Certification_Program.aspx.
+//  - NACD (added 19 Dec 2026): https://www.nacdmembers.org/ (safecavediving.com redirects there).
 //
 // The shared list keeps its original order; the edit page sorts its displayed labels. The name under `name` is the official full
 // name; `country` is where it is based or serves ('INT' international).
@@ -74,6 +75,7 @@ const OTHERS = [
   { id: 'KUA', name: 'Korea Underwater Association', country: 'KR', status: 'active', site: 'kua.or.kr' },
   { id: 'MOLCHANOVS', name: 'Molchanovs Freediving Education', country: 'INT', status: 'active', site: 'molchanovs.com' },
   { id: 'NASDS', name: 'National Association of Scuba Diving Schools', country: 'US', status: 'historical', site: '' },
+  { id: 'NACD', name: 'National Association for Cave Diving', country: 'US', status: 'active', site: 'nacdmembers.org' },
   { id: 'NASE', name: 'National Academy of Scuba Educators', country: 'US', status: 'active', site: '' },
   { id: 'NSS-CDS', name: 'National Speleological Society Cave Diving Section', country: 'US', status: 'active', site: 'nsscds.org' },
   { id: 'PDA', name: 'Professional Diving Association', country: 'DE', status: 'active', site: 'pdaww.eu' },
