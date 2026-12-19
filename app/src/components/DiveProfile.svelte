@@ -1273,8 +1273,7 @@
         background: var(--bc-surface);
       }
 
-      /* The chips in the header: 30 px, 13 px text, outlined; a chosen one filled with its curve's colour, its text on it
-         (Christian, 19 December 2026), without ✓. */
+      /* The chips in the header: 30 px, 13 px text, outlined; a chosen one filled with its curve's colour (below), without ✓. */
       .bc-dive-profile--layers {
         padding: 0;
         flex: 0 1 auto;
@@ -1290,15 +1289,6 @@
 
         &.bc-dive-profile--chip-outline {
           box-shadow: inset 0 0 0 1px var(--bc-chip-outline);
-        }
-        &:not(.bc-dive-profile--chip-outline) {
-          background: var(--bc-curve);
-          color: var(--bc-on-action);
-          box-shadow: none;
-
-          .chip-label {
-            color: var(--bc-on-action);
-          }
         }
       }
       .bc-dive-profile--face > span:not(.bc-dive-profile--face-shown),
@@ -1367,14 +1357,15 @@
     .bc-dive-profile--chip {
       --bc-curve: var(--bc-trace);
 
-      /* Selected curve button: text, check and border in the colour of its curve. */
+      /* Selected curve button: filled with the colour of its curve, its text and check on it (Christian, 19 December
+         2026, as in the full screen). */
       &:not(.bc-dive-profile--chip-outline) {
-        background: var(--bc-curve-chip-bg);
-        color: var(--bc-curve);
-        box-shadow: inset 0 0 0 var(--bc-curve-chip-border-width) var(--bc-curve);
+        background: var(--bc-curve);
+        color: var(--bc-on-action);
+        box-shadow: none;
 
         .chip-label {
-          color: var(--bc-curve);
+          color: var(--bc-on-action);
         }
       }
     }
