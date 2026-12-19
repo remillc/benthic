@@ -118,6 +118,11 @@ ${body}`,
     { js: true },
   );
 const drag = (x, y, dx, dy) => mouse(`post(5, ${x}, ${y}); delay(0.2); post(1, ${x}, ${y}, 1); for (let i = 1; i <= 10; i++) post(6, ${x} + ${dx} * i / 10, ${y} + ${dy} * i / 10, 1); post(2, ${x + dx}, ${y + dy}, 1);`);
+/** A click of the left button, the mouse moved there first. */
+const nativeClick = (x, y) => mouse(`post(5, ${x}, ${y}); delay(0.3); post(1, ${x}, ${y}, 1); delay(0.08); post(2, ${x}, ${y}, 1);`);
+/** Wheel notches (a mouse's wheel, in lines; negative: down) at a point, the mouse moved there first. */
+const nativeWheel = (x, y, lines, notches = 5) =>
+  mouse(`post(5, ${x}, ${y}); delay(0.3); for (let i = 0; i < ${notches}; i++) { const w = $.CGEventCreateScrollWheelEvent2($(), 1, 1, ${lines}, 0, 0); $.CGEventSetLocation(w, { x: ${x}, y: ${y} }); $.CGEventPost(0, w); delay(0.1); }`);
 const doubleClick = (x, y) => mouse(`post(5, ${x}, ${y}); delay(0.2); post(1, ${x}, ${y}, 1); post(2, ${x}, ${y}, 1); post(1, ${x}, ${y}, 2); post(2, ${x}, ${y}, 2);`);
 
 /** The menu bar: each menu's items as the system holds them, and a picture of it open. */
@@ -139,6 +144,82 @@ async function menus(app) {
       return { items, inside };
     });
   }
+}
+
+/**
+ * The mouse of the system on the page (Christian, 19 December 2026: on the Mac, the wheel did not scroll the lists, and the « × » of
+ * « À propos » took two clicks). Real events, posted to the system: a wheel over the list, a click in a row then the wheel again,
+ * « À propos » from the menu bar and one click on its « × ». What reaches the page is counted. Then the same without the
+ * page's window regions (`-webkit-app-region`), to tell them apart from the rest.
+ */
+async function nativeInput(app) {
+  await app.events('set frontmost to true');
+  await app.events('set size of window 1 to {1300, 700}');
+  await wait(1500);
+  await app.run(`(() => { window.__bcSeen = {}; for (const t of ['pointerdown', 'pointerup', 'click', 'wheel']) addEventListener(t, () => (window.__bcSeen[t] = (window.__bcSeen[t] ?? 0) + 1), true); return 1; })()`);
+  const seen = () => app.run(`(() => { const s = window.__bcSeen; window.__bcSeen = {}; return s; })()`);
+  /** The screen point of an element's centre (or of a point inside it). */
+  const at = async (selector, dy = 0.5) => {
+    const b = await app.bounds();
+    const r = await app.run(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(selector)})].find((e) => e.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height * ${dy} }; })()`);
+    if (!r) throw new Error(`nothing for ${selector}`);
+    const top = b.height - b.inner;
+    return { x: Math.round(b.x + r.x), y: Math.round(b.y + top + r.y) };
+  };
+  const scrollTop = () => app.run(`(() => { const e = document.querySelector('.bc-desktop-logbook--scroll'); return e ? [Math.round(e.scrollTop), e.scrollHeight - e.clientHeight] : null; })()`);
+  const resetScroll = () => app.run(`(() => { const e = document.querySelector('.bc-desktop-logbook--scroll'); if (e) e.scrollTop = 0; return 1; })()`);
+  const aboutOpen = () => app.run(`!!document.querySelector('.bc-about-dialog.modal-in')`);
+
+  async function round() {
+    const result = {};
+    await resetScroll();
+    await wait(500);
+    const list = await at('.bc-desktop-logbook--scroll', 0.6);
+    await seen();
+    await nativeWheel(list.x, list.y, -3);
+    await wait(1200);
+    result.wheelFirst = { scroll: await scrollTop(), seen: await seen() };
+    await nativeClick(list.x, list.y);
+    await wait(800);
+    result.click = await seen();
+    await resetScroll();
+    await wait(500);
+    await nativeWheel(list.x, list.y, -3);
+    await wait(1200);
+    result.wheelAfterClick = { scroll: await scrollTop(), seen: await seen() };
+    // « À propos de Benthic », the first item of the app's menu.
+    await app.events('click menu item 1 of menu 1 of menu bar item 2 of menu bar 1');
+    await wait(2500);
+    result.aboutOpened = await aboutOpen();
+    if (result.aboutOpened) {
+      const x = await at('.bc-about-dialog.modal-in .bc-about-card--x');
+      await seen();
+      await nativeClick(x.x, x.y);
+      await wait(1500);
+      result.aboutAfterOneClick = { open: await aboutOpen(), seen: await seen() };
+      if (result.aboutAfterOneClick.open) {
+        await nativeClick(x.x, x.y);
+        await wait(1500);
+        result.aboutAfterTwoClicks = { open: await aboutOpen(), seen: await seen() };
+        if (await aboutOpen()) await osa('tell application "System Events" to key code 53');
+      }
+    }
+    await wait(1000);
+    return result;
+  }
+
+  const regions = () => app.run(`document.querySelectorAll('*').length + ' elements, ' + [...document.querySelectorAll('*')].filter((e) => getComputedStyle(e).webkitAppRegion === 'no-drag').length + ' no-drag'`);
+  const out = { regions: await regions(), asIs: await round() };
+  await app.shot('12-native-input');
+  // Without the « no-drag » of every clickable element: the strip alone.
+  await app.run(`(document.head.insertAdjacentHTML('beforeend', '<style id="bc-probe">html.bc-mac-window *:not(.bc-window-drag) { -webkit-app-region: initial !important; }</style>'), 1)`);
+  await wait(1000);
+  out.stripOnly = { regions: await regions(), ...(await round()) };
+  // Without any region.
+  await app.run(`(document.querySelector('.bc-window-drag')?.remove(), 1)`);
+  await wait(1000);
+  out.noRegion = { regions: await regions(), ...(await round()) };
+  return out;
 }
 
 async function firstStart() {
@@ -190,6 +271,7 @@ async function logbook() {
       });
     }
     if (!mac) return;
+    await step('native input', () => nativeInput(app));
     await step('window buttons', () => app.events('get {subrole, position, size} of buttons of window 1'));
     await step('window', () => app.events('get {position, size} of window 1'));
     await step('drag the strip', async () => {
