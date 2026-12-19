@@ -12150,3 +12150,21 @@ Christian decided this on 19 December 2026. In the « Partager le site » sheet,
 - [x] « Fichier » is second in the site share sheet on every device.
 
 **Done (19 December 2026):** one list in components/SiteShare.svelte (site sheet on phone, tablet and iPad, desktop site card): « Fiche PDF », « Fichier », « Code QR », in the DOM order TalkBack and VoiceOver read.
+
+## [ ] 2026-12-19-632 macOS desktop: Settings in the main window, as on Windows
+
+Christian decided this on 19 December 2026. On macOS, Réglages no longer opens in a separate window. It opens in the main window, with the same layout as on Windows and Linux: the navigation rail on the left, the categories list (Général, Plongée, Appareils et données), the selected category on the right, the « Rechercher un réglage » field at the top right.
+
+Only the macOS specifics differ:
+- the menu bar stays the Mac one (Benthic, Fichier, Édition, Affichage, Plongée, Fenêtre, Aide), with no window title bar, as in task 11170's « One bar at the top »;
+- the search shortcut shows ⌘F instead of Ctrl+F;
+- « Benthic › Réglages… » (⌘,) opens this view in the main window; the rail and the account button work as elsewhere.
+
+The separate « Réglages » window (`bureau-reglages-macos`) is replaced; « Mon profil de plongeur » keeps its own window.
+
+**Mock-up** (`docs/mockups`): `bureau-reglages-unites-macos` (Unités selected). The other categories follow the Windows mock-ups `bureau-reglages-*`.
+
+**Check:**
+- [ ] On macOS, ⌘, and the account menu open the settings in the main window, no separate window.
+- [ ] Layout matches the Windows settings; search shows ⌘F.
+- [ ] Screenshot beside the mock-up at 1440 × 900.
