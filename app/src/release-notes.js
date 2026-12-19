@@ -39,6 +39,22 @@ export const PLUS_FIRST = new Map([
 export const RELEASE_NOTES = {
   next: [
     {
+      title: OTHER,
+      lines: [
+        {
+          label: 'new',
+          fr: 'Brevets : la National Association for Cave Diving (NACD) et ses niveaux sont dans la liste des agences.',
+          en: 'Certifications: the National Association for Cave Diving (NACD) and its levels are in the list of agencies.',
+          de: 'Brevets: Die National Association for Cave Diving (NACD) und ihre Stufen stehen in der Liste der Verbände.',
+          es: 'Certificaciones: la National Association for Cave Diving (NACD) y sus niveles están en la lista de agencias.',
+          ja: '認定：National Association for Cave Diving（NACD）とそのレベルが指導団体の一覧に入りました。',
+          it: 'Brevetti: la National Association for Cave Diving (NACD) e i suoi livelli sono nell’elenco delle didattiche.',
+          ko: '자격증: National Association for Cave Diving(NACD)와 그 등급이 교육 단체 목록에 들어갔어요.',
+          zh: '潜水证书：National Association for Cave Diving（NACD）及其级别已加入认证机构列表。',
+        },
+      ],
+    },
+    {
       title: DESKTOP,
       lines: [
         {

@@ -268,6 +268,7 @@ const AGENCY_WORDS = [
   { id: 'UTD', re: /\bUTD\b|unified team diving/g },
   { id: 'SNSI', re: /\bSNSI\b|scuba and nitrox safety international/gi },
   { id: 'ANDI', re: /\bANDI\b|american nitrox divers international/g },
+  { id: 'NACD', re: /\bNACD\b|national association for cave diving/gi },
   { id: 'NASE', re: /\bNASE\b|national academy of scuba educators/g },
   { id: 'IDEA', re: /\bIDEA\b|international diving educators association/g },
   { id: 'VDST', re: /\bVDST\b|verband deutscher sporttaucher/gi },
