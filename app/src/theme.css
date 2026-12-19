@@ -3470,7 +3470,7 @@ html.md.bc-bottom-nav .navbar .left:not(:has(a, button)) + .title {
 
     :is(button, a, input, select, textarea, label, summary, video, canvas, iframe, [tabindex], [draggable='true'], [contenteditable='true'],
       [role='button'], [role='link'], [role='row'], [role='option'], [role='tab'], [role='slider'], [role='separator'], [role^='menuitem'], .maplibregl-map) {
-      --bc-tmp: 1;
+      -webkit-app-region: no-drag;
     }
   }
 }
