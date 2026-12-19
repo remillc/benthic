@@ -18,7 +18,7 @@
   import { deviceStore } from '../lib/device-store.js';
   import { decimate, changesAt } from '../lib/profile-decimate.js';
   import { readLayers, saveLayers, sessionLayers, setLayer } from '../lib/profile-layers.js';
-  import { depthRange, depthTicks, fullWindow, isWhole, nearestIndex, panBy, pinchWindow, timeTicks as zoomTimeTicks, zoomAt, STEP_FACTOR } from '../lib/profile-zoom.js';
+  import { depthRange, keptDepthRange, depthTicks, fullWindow, isWhole, nearestIndex, panBy, pinchWindow, timeTicks as zoomTimeTicks, zoomAt, STEP_FACTOR } from '../lib/profile-zoom.js';
 
   /**
    * @type {{
@@ -216,7 +216,18 @@
   // The deepest point sits just above the time axis.
   const scaleHeight = $derived(big ? plotHeight : plotHeight - 1);
   /** Full screen: the depths of the window, with room above and below (lib/profile-zoom.js). */
-  const depthWindow = $derived(big ? depthRange(times, depths, win) : { lo: 0, hi: dMax });
+  // Full screen: the depth axis fits the window on a zoom and stays put on a pan (lib/profile-zoom.js, keptDepthRange).
+  /** @type {{ lo: number, hi: number }|null} */
+  let keptDepth = null;
+  /** @type {import('../lib/profile-zoom.js').TimeWindow|null} */
+  let keptWin = null;
+  const depthWindow = $derived.by(() => {
+    if (!big) return { lo: 0, hi: dMax };
+    const range = keptDepthRange(keptDepth, keptWin, win, depthRange(times, depths, win));
+    keptDepth = range;
+    keptWin = win;
+    return range;
+  });
   /** The time at the plot's left edge and the seconds its width shows. */
   const tStart = $derived(big ? win.start : 0);
   const tSpan = $derived(big ? Math.max(1, win.end - win.start) : timeTicks.axisSeconds);

@@ -8,6 +8,7 @@ import {
   depthTicks,
   fullWindow,
   isWhole,
+  keptDepthRange,
   nearestIndex,
   niceStep,
   panBy,
@@ -121,4 +122,17 @@ test('the decimation of a zoomed window counts its columns from the window’s s
   assert.ok(picked.length < 440);
   // Without tMin, as before.
   assert.deepEqual(decimate(times, values, { width: 100, tMax: n - 1 }), decimate(times, values, { width: 100, tMin: 0, tMax: n - 1 }));
+});
+
+test('keptDepthRange: a zoom fits the depth axis, a pan keeps it and only grows it to keep the curve whole', () => {
+  const fitted = { lo: 5000, hi: 12000 };
+  // First draw: the fitted axis.
+  assert.deepEqual(keptDepthRange(null, null, { start: 0, end: 600 }, fitted), fitted);
+  const kept = { lo: 4000, hi: 15000 };
+  // Zoom (the span changes): fitted again.
+  assert.deepEqual(keptDepthRange(kept, { start: 0, end: 600 }, { start: 100, end: 400 }, fitted), fitted);
+  // Pan (same span) with the visible values inside: the same axis.
+  assert.equal(keptDepthRange(kept, { start: 0, end: 600 }, { start: 300, end: 900 }, fitted), kept);
+  // Pan to deeper water: the axis grows, never shrinks.
+  assert.deepEqual(keptDepthRange(kept, { start: 0, end: 600 }, { start: 300, end: 900 }, { lo: 6000, hi: 20000 }), { lo: 4000, hi: 20000 });
 });
