@@ -165,17 +165,18 @@
       position: relative;
     }
 
-    /* « Merci ! » of Benthic Bureau bought in the Mac App Store (bureau-mas-achat-reussi): a small lockup, the column centred. */
+    /* « Merci ! » of Benthic Bureau bought in the Mac App Store (bureau-mas-achat-reussi): the large lockup at half its size, as
+       the mock-up draws it (scale 0.5), the column centred. */
     .bc-desktop-first-launch--bought .bc-desktop-first-launch--brand :global(.bc-brand-lockup) {
-      --bc-lockup-logo: 38px;
-      --bc-lockup-gap: 8px;
-      --bc-lockup-name: 24px;
-      --bc-lockup-name-line: 26px;
-      --bc-lockup-name-spacing: 0.2px;
-      --bc-lockup-sub: 8px;
-      --bc-lockup-sub-line: 10px;
+      --bc-lockup-logo: 42px;
+      --bc-lockup-gap: 10px;
+      --bc-lockup-name: 26px;
+      --bc-lockup-name-line: 27px;
+      --bc-lockup-name-spacing: 0.15px;
+      --bc-lockup-sub: 7.5px;
+      --bc-lockup-sub-line: 9px;
       --bc-lockup-sub-spacing: 2px;
-      --bc-lockup-sub-gap: 1px;
+      --bc-lockup-sub-gap: 2px;
     }
 
     .bc-desktop-first-launch--bought {

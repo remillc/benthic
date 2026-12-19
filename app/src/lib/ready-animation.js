@@ -55,7 +55,32 @@ export const BUBBLES_PANEL = [
   { cx: 40, cy: 580, r: 3.5, dy: -640, duration: 2100, phase: 600 },
 ];
 
-let played = false;
+/**
+ * The bubbles of « Merci ! », Benthic Bureau bought in the Mac App Store (task 2026-12-12-587, bureau-mas-achat-reussi):
+ * the mock-up's sixteen, in its panel's 700 × 864 box, each rising out through the top.
+ * @type {ReadonlyArray<{ cx: number, cy: number, r: number, dy: number, duration: number, phase: number }>}
+ */
+export const BUBBLES_BUREAU = [
+  { cx: 361, cy: 370, r: 5, dy: -410, duration: 1757, phase: 0 },
+  { cx: 79, cy: 290, r: 6, dy: -330, duration: 1708, phase: 230 },
+  { cx: 126, cy: 590, r: 6, dy: -630, duration: 2457, phase: 460 },
+  { cx: 89, cy: 735, r: 3.5, dy: -775, duration: 2530, phase: 690 },
+  { cx: 68, cy: 304, r: 5, dy: -344, duration: 1744, phase: 220 },
+  { cx: 458, cy: 287, r: 3.5, dy: -327, duration: 1827, phase: 450 },
+  { cx: 122, cy: 780, r: 5, dy: -820, duration: 2632, phase: 680 },
+  { cx: 90, cy: 795, r: 3, dy: -835, duration: 2782, phase: 210 },
+  { cx: 258, cy: 812, r: 3, dy: -852, duration: 2937, phase: 440 },
+  { cx: 620, cy: 815, r: 5, dy: -855, duration: 2712, phase: 670 },
+  { cx: 80, cy: 442, r: 3, dy: -482, duration: 2048, phase: 200 },
+  { cx: 600, cy: 352, r: 4, dy: -392, duration: 1978, phase: 430 },
+  { cx: 459, cy: 363, r: 6, dy: -403, duration: 1770, phase: 660 },
+  { cx: 150, cy: 800, r: 4, dy: -840, duration: 2807, phase: 190 },
+  { cx: 603, cy: 401, r: 3, dy: -441, duration: 2088, phase: 420 },
+  { cx: 625, cy: 800, r: 7, dy: -840, duration: 2695, phase: 650 },
+];
+
+/** The screens that already played their sequence in this launch (« Votre carnet est prêt », « Merci ! »). */
+const played = new Set();
 
 /** @returns {boolean} the system asks for less motion */
 export function prefersReducedMotion() {
@@ -66,16 +91,18 @@ export function prefersReducedMotion() {
  * What to show now; call once per display of the screen. The first call starts the sequence (it plays once per launch).
  * Reduced motion: nothing moves, the check mark is shown at once and the bubbles stay in place.
  * @param {boolean} [reduce]
+ * @param {'ready' | 'bureau'} [screen] `bureau`: « Merci ! » of Benthic Bureau bought in the Mac App Store, which plays its own
+ *   sequence once
  * @returns {{ play: boolean, bubbles: boolean, still: boolean }} `still`: the bubbles are shown but do not move
  */
-export function claimReadyMotion(reduce = prefersReducedMotion()) {
+export function claimReadyMotion(reduce = prefersReducedMotion(), screen = 'ready') {
   if (reduce) return { play: false, bubbles: true, still: true };
-  const first = !played;
-  played = true;
+  const first = !played.has(screen);
+  played.add(screen);
   return { play: first, bubbles: first, still: false };
 }
 
 /** For tests: the screen has not been shown yet. */
 export function resetReadyMotion() {
-  played = false;
+  played.clear();
 }
