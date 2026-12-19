@@ -12168,3 +12168,7 @@ The separate « Réglages » window (`bureau-reglages-macos`) is replaced; « Mo
 - [ ] On macOS, ⌘, and the account menu open the settings in the main window, no separate window.
 - [ ] Layout matches the Windows settings; search shows ⌘F.
 - [ ] Screenshot beside the mock-up at 1440 × 900.
+
+## [ ] 2026-12-19-633 Correction to 632: wrong task reference
+
+In task 632, « task 11170's « One bar at the top » » should read « task 594's « One bar at the top » » (2026-12-14-594, macOS window buttons in the menu bar). Nothing else changes.
