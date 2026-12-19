@@ -8,6 +8,12 @@ in fewer words.
 
 ## [Unreleased]
 
+### Fixed
+
+- Settings that follow the account: a device that received Impérial (or Métrique) chosen on another device after units set
+  one by one showed the core's default units (metric) until the next start: the five forgotten units were sent to the core
+  after the system. The defaults now go first and the system last (`applyIncomingSettings`).
+
 ## [0.15.0] - 2026-12-19
 
 ### Added
