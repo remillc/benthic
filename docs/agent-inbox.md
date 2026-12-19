@@ -11202,7 +11202,7 @@ Built on 14 December 2026, branch `feature/macos-window-bar-594`; merged the sam
 - **Checked on macOS 15** (workflow `desktop`, system `mac-screens`, run 49298572160, artifact `desktop-mac-screens`): start screen, sample, four sections, drag, double click, 768x560, full screen, Réglages window, each menu open. The runner's screen is 1024x768 and the app runs from the sources: the 1440 px layout was compared in simulation only, the packaged app was not run, nor was the « Mon profil de plongeur » window.
 - `tests/e2e/macos-window.mjs`: 27 screens in 3 window sizes, nothing under the buttons.
 
-## [ ] 2026-12-14-595 macOS desktop: the app is named « Benthic » (correction to task 594)
+## [x] 2026-12-14-595 macOS desktop: the app is named « Benthic » (correction to task 594)
 
 Christian decided this on 14 December 2026. Correction to task 594, which still said « Benthic Log ».
 
@@ -11213,12 +11213,13 @@ Christian decided this on 14 December 2026. Correction to task 594, which still 
 **Check (tick each in your report):**
 - [x] The menu bar and the app menu read « Benthic » on a Mac.
 - [x] fr, en, de and es.
-- [ ] Updates from an installed « Benthic Log » still work (or the reason, asked first).
+- [x] Updates from an installed « Benthic Log » still work (or the reason, asked first): no, see below; Christian closed it as is.
 
 **Progress (14 December 2026, branch `feature/macos-app-name-595`).** « Benthic » in the menu bar, « Masquer Benthic », « Quitter Benthic » (fr, en, de, es), seen on macOS 15 (workflow `desktop`, system `mac-screens`, run 49301256097, from the sources). Every macOS build command passes `-c.productName=Benthic` (dmg and zip, Mac App Store, ad hoc); Windows and Linux stay « Benthic Log ».
 - **What the change touches:** the installed file becomes `Benthic.app` (a diver who installs the new .dmg by hand over « Benthic Log.app » keeps both until the old one is put in the Trash). Not touched: the bundle id `app.benthicdivelog`, the diver's data folder (`benthic-desktop`), the file names of the installers, the App Store listing.
 - **Left:** the names of the packaged app (the `mac-app` job now prints them) and the last check: the only published Mac package (0.11.0) is unsigned and macOS updates signed apps only, so it has to be tried from one signed version to the next.
 - **Answer to the last check (19 December 2026, read from the code and the CI logs; not changed, Christian decides):** no installed « Benthic Log » can update, but not because of the name. The only Mac package ever named « Benthic Log » is 0.11.0 (desktop run 49151856225, 13 December): it was built **unsigned** (the Developer ID secret came on 14 December), and electron-updater on macOS installs through Squirrel.Mac, which refuses to update an app that has no code signature. Every Mac package since 0.12.0 (run 49639835297, 15 December, and 0.14.0, run 50148026127) is `Benthic.app`, signed with Developer ID (Q9555WKT28) and notarised, bundle id `app.benthicdivelog`, the same `Benthic-<version>-mac.zip` and `latest-mac.yml` on the generic feed: Squirrel.Mac replaces the running bundle in place when the update has the same bundle id and satisfies its designated requirement (same team), so updates from one signed « Benthic » to the next should work; not yet tried end to end. **Proposal:** a diver of 0.11.0 downloads the current .dmg once (both apps stay side by side until « Benthic Log » goes to the Trash; the data folder `benthic-desktop` is shared, so nothing is lost); to try the signed path, a hand-started macOS job could install 0.14.0, let it find 0.15.0 on the feed and check the version after a restart. The update path is not changed.
+- **Closed (19 December 2026, Christian):** nothing more is done; no CI job, no message to the 0.11.0 users.
 
 ## [x] 2026-12-14-596 Benthic Bureau desktop: the logbook is a document you save (Fichier › Enregistrer), in a file, a git repository or on a WebDAV server
 
