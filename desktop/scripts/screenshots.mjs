@@ -154,17 +154,22 @@ async function menus(app) {
  */
 async function nativeInput(app) {
   await app.events('set frontmost to true');
-  await app.events('set size of window 1 to {1300, 700}');
+  // The runner's screen is 1024 px wide: the page is zoomed out to get the wide layout (1200 px) and its dialogs.
+  const zoom = 0.75;
+  await app.events('set position of window 1 to {0, 25}');
+  await app.events('set size of window 1 to {1024, 700}');
+  await app.run(`(window.benthicDesktop.setZoom(${zoom}), 1)`);
+  await wait(2500);
+  await app.run(`(window.dispatchEvent(new Event('resize')), 1)`);
   await wait(1500);
   await app.run(`(() => { window.__bcSeen = {}; for (const t of ['pointerdown', 'pointerup', 'click', 'wheel']) addEventListener(t, () => (window.__bcSeen[t] = (window.__bcSeen[t] ?? 0) + 1), true); return 1; })()`);
   const seen = () => app.run(`(() => { const s = window.__bcSeen; window.__bcSeen = {}; return s; })()`);
   /** The screen point of an element's centre (or of a point inside it). */
   const at = async (selector, dy = 0.5) => {
-    const b = await app.bounds();
+    const [px, py] = (await app.events('get position of window 1')).split(', ').map(Number);
     const r = await app.run(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(selector)})].find((e) => e.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height * ${dy} }; })()`);
     if (!r) throw new Error(`nothing for ${selector}`);
-    const top = b.height - b.inner;
-    return { x: Math.round(b.x + r.x), y: Math.round(b.y + top + r.y) };
+    return { x: Math.round(px + r.x * zoom), y: Math.round(py + r.y * zoom) };
   };
   const scrollTop = () => app.run(`(() => { const e = document.querySelector('.bc-desktop-logbook--scroll'); return e ? [Math.round(e.scrollTop), e.scrollHeight - e.clientHeight] : null; })()`);
   const resetScroll = () => app.run(`(() => { const e = document.querySelector('.bc-desktop-logbook--scroll'); if (e) e.scrollTop = 0; return 1; })()`);
@@ -209,7 +214,7 @@ async function nativeInput(app) {
   }
 
   const regions = () => app.run(`document.querySelectorAll('*').length + ' elements, ' + [...document.querySelectorAll('*')].filter((e) => getComputedStyle(e).webkitAppRegion === 'no-drag').length + ' no-drag'`);
-  const out = { regions: await regions(), asIs: await round() };
+  const out = { width: await app.run('innerWidth'), regions: await regions(), asIs: await round() };
   await app.shot('12-native-input');
   // Without the « no-drag » of every clickable element: the strip alone.
   await app.run(`(document.head.insertAdjacentHTML('beforeend', '<style id="bc-probe">html.bc-mac-window *:not(.bc-window-drag) { -webkit-app-region: initial !important; }</style>'), 1)`);
@@ -219,6 +224,10 @@ async function nativeInput(app) {
   await app.run(`(document.querySelector('.bc-window-drag')?.remove(), 1)`);
   await wait(1000);
   out.noRegion = { regions: await regions(), ...(await round()) };
+  // As before for the next steps: the strip, no zoom.
+  await app.run('(window.benthicDesktop.setZoom(1), 1)');
+  await app.reload();
+  await app.until(`document.querySelectorAll('.bc-desktop-logbook--row, .bc-list-row').length`);
   return out;
 }
 
