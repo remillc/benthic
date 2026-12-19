@@ -6,11 +6,15 @@
 // with the page, not after the settings.
 import './theme.css';
 import { loadDeviceStore } from './lib/device-store.js';
+import { Capacitor } from '@capacitor/core';
 import { installSafeArea } from './lib/safe-area.js';
+import { installKeyboard } from './lib/keyboard.js';
 import { installListRipple } from './lib/list-ripple.js';
 
 // Android: the window's insets, before anything is laid out (lib/safe-area.js).
 installSafeArea();
+// The on-screen keyboard: the page ends at its top edge, the focused field stays in view (lib/keyboard.js).
+installKeyboard(Capacitor.getPlatform());
 // The press ripple of the rows of the dive and site lists (lib/list-ripple.js).
 installListRipple();
 

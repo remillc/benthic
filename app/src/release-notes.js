@@ -55,6 +55,23 @@ export const RELEASE_NOTES = {
       ],
     },
     {
+      title: MOBILE,
+      lines: [
+        {
+          label: 'fixed',
+          only: 'mobile',
+          fr: 'Formulaires : le clavier ne cache plus les derniers champs. Le champ touché reste visible au-dessus du clavier.',
+          en: 'Forms: the keyboard no longer hides the last fields. The field you tap stays visible above the keyboard.',
+          de: 'Formulare: Die Tastatur verdeckt die letzten Felder nicht mehr. Das angetippte Feld bleibt über der Tastatur sichtbar.',
+          es: 'Formularios: el teclado ya no oculta los últimos campos. El campo que tocas queda visible encima del teclado.',
+          ja: 'フォーム：キーボードが最後の項目を隠さなくなりました。タップした項目はキーボードの上に表示されたままです。',
+          it: 'Moduli: la tastiera non nasconde più gli ultimi campi. Il campo toccato resta visibile sopra la tastiera.',
+          ko: '양식: 키보드가 더 이상 마지막 항목을 가리지 않아요. 누른 항목은 키보드 위에 계속 보여요.',
+          zh: '表单：键盘不再遮住最后几个字段；你点按的字段会保持在键盘上方可见。',
+        },
+      ],
+    },
+    {
       title: DESKTOP,
       lines: [
         {

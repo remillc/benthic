@@ -13,7 +13,7 @@ function fakeRoot() {
     props,
     classes,
     style: { setProperty: (k, v) => props.set(k, v) },
-    classList: { add: (c) => classes.add(c) },
+    classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) },
   };
 }
 

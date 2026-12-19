@@ -11,6 +11,10 @@
     "LocalNotifications": {
       "smallIcon": "ic_stat_flight",
       "iconColor": "#2D5E90"
+    },
+    "Keyboard": {
+      "resize": "native",
+      "resizeOnFullScreen": false
     }
   },
   "android": {
