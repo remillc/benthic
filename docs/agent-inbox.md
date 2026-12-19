@@ -12140,11 +12140,13 @@ Christian decided this on 19 December 2026. Android tablet, landscape.
 
 **Done (19 December 2026):** `androidTabletLandscape()` (lib/layout.svelte.js) gives the site sheet and « Modifier le site » a 320 dp map; « Nouveau site » from a dive drops its cards there (two `h2` sections, coordinates 320 dp max, Pays + Région side by side). Phone, iPad and desktop unchanged. Side by side: tests/visual/site-tablet-629.json.
 
-## [ ] 2026-12-19-631 Site share sheet: « Fichier » second
+## [x] 2026-12-19-631 Site share sheet: « Fichier » second
 
 Christian decided this on 19 December 2026. In the « Partager le site » sheet, the options are in this order: « Fiche PDF », « Fichier », « Code QR ». Same order on every device where the sheet exists (phone, tablet, desktop), and in the order TalkBack / VoiceOver reads them.
 
 **Mock-up** (`docs/mockups`): `android-tablette-site-partage-paysage`.
 
 **Check:**
-- [ ] « Fichier » is second in the site share sheet on every device.
+- [x] « Fichier » is second in the site share sheet on every device.
+
+**Done (19 December 2026):** one list in components/SiteShare.svelte (site sheet on phone, tablet and iPad, desktop site card): « Fiche PDF », « Fichier », « Code QR », in the DOM order TalkBack and VoiceOver read.

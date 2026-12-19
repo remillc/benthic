@@ -60,6 +60,17 @@ export const RELEASE_NOTES = {
       lines: [
         {
           label: 'improved',
+          fr: 'Partager le site : « Fichier » vient maintenant avant « Code QR ».',
+          en: 'Share site: « File » now comes before « QR code ».',
+          de: 'Tauchplatz teilen: « Datei » steht jetzt vor « QR-Code ».',
+          es: 'Compartir el sitio: « Archivo » aparece ahora antes de « Código QR ».',
+          ja: 'ダイブサイトを共有：「ファイル」が「QR コード」の前に表示されるようになりました。',
+          it: 'Condividi il sito: « File » ora viene prima di « Codice QR ».',
+          ko: '다이브 사이트 공유: 이제 「파일」이 「QR 코드」보다 먼저 나와요.',
+          zh: '分享潜点：“文件”现在排在“二维码”之前。',
+        },
+        {
+          label: 'improved',
           fr: 'Nouveau site : en quittant par ✕ avec des changements, le dialogue propose seulement Enregistrer ou Quitter.',
           en: 'New site: leaving with ✕ after changes, the dialog only offers Save or Leave.',
           de: 'Neuer Tauchplatz: Beim Verlassen mit ✕ nach Änderungen bietet der Dialog nur Speichern oder Verlassen an.',
