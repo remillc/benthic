@@ -824,8 +824,6 @@
     --bc-chart-grid: #EBEAE5;
     --bc-chip-outline: #75787C;
     /* Selected curve button of the profile: white with a 1 px border in the curve colour. */
-    --bc-curve-chip-bg: #FFFFFF;
-    --bc-curve-chip-border-width: 1px;
     /* Pin on the aerial view of a site. */
     --bc-pin: #1F2124;
     --bc-on-pin: #FFFFFF;
@@ -1377,8 +1375,6 @@
     --bc-chart-grid: #3A3C40;
     --bc-chip-outline: #8E9196;
     /* Dark: the usual selected background, no border. */
-    --bc-curve-chip-bg: var(--bc-primary-container);
-    --bc-curve-chip-border-width: 0px;
     --bc-pin: #BFD6F0;
     --bc-on-pin: #121314;
     --bc-map-action: rgba(28, 29, 31, 0.85);
