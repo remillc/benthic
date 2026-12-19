@@ -580,7 +580,22 @@ export async function applyIncomingSettings(incoming) {
   if (unset.length) {
     const prefs = await BenthicCore.getPrefs().catch(() => null);
     const defaults = /** @type {Record<string, unknown>|undefined} */ (prefs?.defaults);
-    for (const name of unset) if (defaults && name in defaults) coreChanges[name] = defaults[name];
+    // The core applies the changes in their order (core/libbenthic/settings.cpp, set_prefs): the defaults go first, so
+    // that a value that came in is never undone by one. A unit forgotten because a system was chosen (Métrique or
+    // Impérial forget the five units kept one by one) follows that system, not the core's default (metric): the system
+    // goes last (bug of 19 December 2026, a new Mac showed metric units for an account set to Impérial).
+    /** @type {Record<string, unknown>} */
+    const restored = {};
+    for (const name of unset) if (defaults && name in defaults) restored[name] = defaults[name];
+    const system = storedCore.unitSystem;
+    const unitForgotten = unset.some((name) => /** @type {readonly string[]} */ (UNIT_KEYS).includes(name));
+    for (const name of Object.keys(coreChanges)) restored[name] = coreChanges[name];
+    if (unitForgotten && system) {
+      delete restored.unitSystem;
+      restored.unitSystem = system;
+    }
+    for (const name of Object.keys(coreChanges)) delete coreChanges[name];
+    Object.assign(coreChanges, restored);
   }
   if (applied.includes('app.stressFactor') || applied.includes('app.reserveDivers')) {
     storedCore.sacFactor = coreSacFactor(settings.stressFactor, settings.reserveDivers);

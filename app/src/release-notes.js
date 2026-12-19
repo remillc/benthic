@@ -37,7 +37,25 @@ export const PLUS_FIRST = new Map([
 
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
-  next: [],
+  next: [
+    {
+      title: ACCOUNT,
+      lines: [
+        {
+          label: 'fixed',
+          only: 'plus',
+          fr: 'Unités : un appareil qui reçoit le choix Impérial ou Métrique fait sur un autre appareil montre maintenant les bonnes unités sans redémarrer.',
+          en: 'Units: a device that receives Imperial or Metric chosen on another device now shows the right units without a restart.',
+          de: 'Einheiten: Ein Gerät, das „Imperial“ oder „Metrisch“ von einem anderen Gerät erhält, zeigt jetzt ohne Neustart die richtigen Einheiten.',
+          es: 'Unidades: un dispositivo que recibe Imperial o Métrico elegido en otro dispositivo ahora muestra las unidades correctas sin reiniciar.',
+          ja: '単位：別のデバイスで選んだヤード・ポンド法またはメートル法を受け取ったデバイスが、再起動しなくても正しい単位を表示するようになりました。',
+          it: 'Unità: un dispositivo che riceve Imperiale o Metrico scelto su un altro dispositivo ora mostra le unità giuste senza riavviare.',
+          ko: '단위: 다른 기기에서 고른 야드파운드법 또는 미터법을 받은 기기가 이제 다시 시작하지 않아도 올바른 단위를 보여 줘요.',
+          zh: '单位：接收在另一台设备上选择的英制或公制的设备，现在无需重启即可显示正确的单位。',
+        },
+      ],
+    },
+  ],
   '0.15.0': [
     {
       title: MOBILE,

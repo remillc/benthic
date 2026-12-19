@@ -457,7 +457,8 @@ sur deux appareils »; a first sync (no base), different keys or the same value 
 **Applying.** `lib/account-sync.svelte.js` runs `syncSettingsCopy` before each run (the copy sent is current) and after a run
 that received something, after the join, and after a key-file commit that received something. What the account holds that is
 newer is applied by `applyIncomingSettings`: the app's settings, the text size, the core's preferences (`setPrefs`; a key set
-back to its default gets the core's default; `sacFactor` is derived again from the stress factor and divers), with the other
+back to its default gets the core's default, sent before the values that came in, and a unit forgotten by Métrique or
+Impérial follows that system, which is sent last; `sacFactor` is derived again from the stress factor and divers), with the other
 device's times, so nothing is counted as a change here and nothing is written back (no loop). The theme is applied at once
 (`f7.setDarkMode`), the notifications are planned again (no permission is asked: on a device that has not granted it, the
 reminders stay silent and Settings shows the refused banner), the screens read the core's preferences again. A language that
