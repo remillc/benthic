@@ -179,6 +179,26 @@ export function depthRange(times, depths, win) {
 }
 
 /**
+ * The depth axis of the full-screen profile as the window changes (Christian, 19 December 2026): a zoom (the window's
+ * span changes: pinch, − / +, wheel, a handle) fits the axis to the visible values; a pan (same span: drag, arrows,
+ * the strip's window, a tap beside it) keeps the axis, so the curve does not stretch while it slides. It only grows
+ * when the visible values leave it, so the curve is never cut.
+ * @param {{ lo: number, hi: number }|null} kept the axis shown before, mm
+ * @param {TimeWindow|null} before the window shown before
+ * @param {TimeWindow} win the new window
+ * @param {{ lo: number, hi: number }} fitted depthRange() of the new window
+ * @returns {{ lo: number, hi: number }}
+ */
+export function keptDepthRange(kept, before, win, fitted) {
+  if (!kept || !before) return fitted;
+  const span = win.end - win.start;
+  const panned = Math.abs(span - (before.end - before.start)) <= span * 1e-6;
+  if (!panned) return fitted;
+  if (fitted.lo >= kept.lo && fitted.hi <= kept.hi) return kept;
+  return { lo: Math.min(kept.lo, fitted.lo), hi: Math.max(kept.hi, fitted.hi) };
+}
+
+/**
  * The smallest step of `steps` whose marks come at least `minPx` apart.
  * @param {number} range in the steps' unit
  * @param {number} pixels the length that range takes on the screen
