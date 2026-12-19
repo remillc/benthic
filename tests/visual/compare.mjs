@@ -29,7 +29,7 @@
 //   { "name"?: "…", "mockup": "docs/…dc.html", "frame"?: 0, "route": "/settings/units", "device": "phone",
 //     "theme"?: "md"|"ios", "plus"?: true, "setup"?: [step…], "skip"?: "why", "note"?: "…", "category"?: "units",
 //     "chrome"?: 36, "frameStyle"?: "width: 980px", "platform"?: "darwin", "query"?: "profile-window", "access"?: { "noLogbook"?: true, "signedIn"?: true, "granted"?: true, "plan"?: "bureau" }, "crop"?: { "selector": "…", "text"?: "<regex>", "top"?: 16 },
-//     "window"?: { "top": 1360, "height": 800 } }
+//     "window"?: { "top": 1360, "height": 800 }, "animationsAt"?: 2000 }
 // Steps, run in order after the route is open (each waits a little after itself):
 //   { "click": "<selector>", "text"?: "<regex>" }   clicks the first visible match (whose text matches);
 //   { "eval": "<expression>" }                      runs in the page (awaited);
@@ -39,6 +39,10 @@
 //   { "wait": 500 }.
 // With "direct": true only the steps run. Without setup: phone and iPhone open the route over the current section; tablet and iPad open Réglages and put the
 // route in its detail pane; the desktop opens Réglages and clicks the category `category` (an entry field).
+// `animationsAt`: a screen that animates as it appears (« Merci ! », bureau-mas-achat-reussi) is caught on both sides at the
+// same moment: every CSS animation and every SVG animation of the page is paused that many ms after its start, so a still
+// capture shows the same frame of the sequence in the mock-up and in the app (keep the setup's waits short: an animation
+// that ended before the pause is no longer listed).
 // `access` puts the desktop app in a state of its right and plan (the options of tests/e2e/navigation.mjs openTab, task 483).
 
 import { spawnSync } from 'node:child_process';
@@ -59,7 +63,29 @@ const opt = (name) => {
 const out = path.resolve(opt('out') ?? path.join(tmpdir(), 'bc-visual'));
 const only = opt('only');
 
-/** @typedef {{ name?: string, mockup: string, frame?: number, route: string, device: string, theme?: string, plus?: boolean, setup?: any[], skip?: string, note?: string, category?: string, chrome?: number, frameStyle?: string, platform?: string, query?: string, access?: Record<string, any>, crop?: { selector: string, text?: string, top?: number }, direct?: boolean, window?: { top?: number, height: number } }} Entry */
+/**
+ * Runs in the page: pauses every CSS animation `ms` after its start, and every SVG animation (SMIL) `ms` after it began.
+ * @param {number} ms
+ */
+function freezeAnimations(ms) {
+  for (const a of document.getAnimations()) {
+    a.pause();
+    a.currentTime = ms;
+  }
+  for (const svg of document.querySelectorAll('svg')) {
+    const animate = svg.querySelector('animate, animateTransform, animateMotion, set');
+    if (!animate || svg.ownerSVGElement) continue;
+    let start = 0;
+    try {
+      start = /** @type {any} */ (animate).getStartTime();
+    } catch {}
+    svg.pauseAnimations();
+    svg.setCurrentTime(start + ms / 1000);
+  }
+  return 1;
+}
+
+/** @typedef {{ name?: string, mockup: string, frame?: number, route: string, device: string, theme?: string, plus?: boolean, setup?: any[], skip?: string, note?: string, category?: string, chrome?: number, frameStyle?: string, platform?: string, query?: string, access?: Record<string, any>, crop?: { selector: string, text?: string, top?: number }, direct?: boolean, window?: { top?: number, height: number }, animationsAt?: number }} Entry */
 /** @type {Entry[]} */
 let entries;
 if (opt('list')) entries = JSON.parse(readFileSync(path.resolve(opt('list')), 'utf8'));
@@ -150,6 +176,7 @@ async function renderMockup(/** @type {Entry} */ e, /** @type {string} */ file, 
     await tab.send('Page.navigate', { url: `${mockupBase}/${e.mockup.replace(/\\/g, '/')}` });
     for (let i = 0; i < 50 && !(await tab.run(() => document.readyState === 'complete').catch(() => false)); i++) await sleep(100);
     await tab.run(() => document.fonts.ready.then(() => true));
+    if (e.animationsAt != null) await tab.run(freezeAnimations, e.animationsAt);
     await sleep(200);
     // `frameStyle`: a frame drawn inside another (the Mac's separate settings window over its main window), found by a
     // text of its inline style.
@@ -288,6 +315,7 @@ for (const e of entries) {
       // --bc-safe-top too: the app's own panes (the profile's, ProfileFrame) read it, as on the device where both are the same.
       if (d.inset) await tab.run((px) => { document.documentElement.style.setProperty('--f7-safe-area-top', `${px}px`); document.documentElement.style.setProperty('--bc-safe-top', `${px}px`); return 1; }, d.inset);
       await setUp(tab, e, e.device);
+      if (e.animationsAt != null) await tab.run(freezeAnimations, e.animationsAt);
       if (macWindow) await tab.run(drawWindowButtons, MAC_WINDOW.trafficLightPosition);
       else if (d.desktop && !sideWindow) await tab.run(drawCaptionButtons);
       let y = 0;

@@ -33,6 +33,20 @@
   "direct": true,
   "platform": "darwin",
   "access": { "noLogbook": true, "signedIn": true, "granted": true, "daysAgo": 0, "plan": "bureau", "bureauStore": "apple", "email": "vous@exemple.com", "mas": true },
-  "setup": [{ "wait": 800 }, { "eval": "window.__desktopStore.masStore.bought = true" }, { "wait": 2500 }]
+  "name": "bureau-mas-achat-reussi-0.8s",
+  "note": "« Merci ! » 0.8 s in: the disc turning, the wave, every bubble on its way up",
+  "setup": [{ "wait": 800 }, { "eval": "window.__desktopStore.masStore.bought = true" }, { "wait": 100 }],
+  "animationsAt": 800
+ },
+ {
+  "mockup": "docs/mockups/bureau-mas-achat-reussi.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "platform": "darwin",
+  "access": { "noLogbook": true, "signedIn": true, "granted": true, "daysAgo": 0, "plan": "bureau", "bureauStore": "apple", "email": "vous@exemple.com", "mas": true },
+  "note": "the end of « Merci ! »'s sequence: the white disc and the check mark, the slowest bubbles still rising",
+  "setup": [{ "wait": 800 }, { "eval": "window.__desktopStore.masStore.bought = true" }, { "wait": 100 }],
+  "animationsAt": 2000
  }
 ]
