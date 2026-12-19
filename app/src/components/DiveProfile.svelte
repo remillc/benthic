@@ -382,8 +382,32 @@
 
   /** @param {{ clientX: number }} e */
   function placeCursor(e) {
+    if (big) {
+      const span = win.end - win.start;
+      guide = span > 0 ? Math.min(1, Math.max(0, (timeAt(e.clientX) - win.start) / span)) : 0.5;
+      return;
+    }
     const i = nearestIndex(times, Math.min(tMax, timeAt(e.clientX)));
     if (i >= 0) cursor = i;
+  }
+
+  // Full screen (Christian, 19 December 2026): the dashed guide is always there, so the diver sees how to read the
+  // values. It keeps its place on the screen (`guide`, a share of the window's width, the middle at first): a pan or a
+  // zoom slides the curve under it and its values follow. A press on it grabs it and a drag moves it; a tap elsewhere
+  // puts it there.
+  let guide = $state(0.5);
+  $effect(() => {
+    if (!big || !times.length) return;
+    const i = nearestIndex(times, win.start + guide * (win.end - win.start));
+    if (i >= 0) cursor = i;
+  });
+  /** Within this distance of the guide (px), a press grabs it. */
+  const GRAB_PX = 24;
+  /** The guide's x on the screen. */
+  function guideClientX() {
+    const r = svgEl?.getBoundingClientRect();
+    if (!r || cursor === null) return NaN;
+    return r.left + x(times[cursor]) * (r.width ? r.width / width : 1);
   }
 
   /** @param {PointerEvent} e */
@@ -394,7 +418,7 @@
 
   /** Desktop: the mouse leaving the profile hides the reading. */
   function leave(/** @type {PointerEvent} */ e) {
-    if (hover && e.pointerType === 'mouse' && !(big && gesture.mode !== 'none')) cursor = null;
+    if (hover && e.pointerType === 'mouse' && !big) cursor = null;
   }
 
   // --- Full screen (task 2026-12-18-626): the gestures. One finger: a tap or a hold reads the values; a drag pans when zoomed
@@ -443,10 +467,14 @@
     if (pointers.size === 2) {
       const { distance, mid } = twoFingers();
       gesture = { ...gesture, mode: 'pinch', win, distance, anchor: timeAt(mid), hold: undefined };
-      cursor = null;
       return;
     }
     if (pointers.size > 2) return;
+    // A press on the guide grabs it at once: the drag moves it, whatever the zoom.
+    if (Math.abs(e.clientX - guideClientX()) <= GRAB_PX) {
+      gesture = { ...gesture, mode: 'read', x: e.clientX, y: e.clientY, win, hold: undefined };
+      return;
+    }
     gesture = {
       ...gesture,
       mode: 'pending',
@@ -479,7 +507,6 @@
     if (gesture.mode === 'pending' && Math.hypot(e.clientX - gesture.x, e.clientY - gesture.y) > SLOP_PX) {
       clearTimeout(gesture.hold);
       gesture.mode = isWhole(win, tMax) ? 'read' : 'pan';
-      if (gesture.mode === 'pan') cursor = null;
     }
     if (gesture.mode === 'pan') {
       const seconds = -((e.clientX - gesture.x) / plotPx()) * (gesture.win.end - gesture.win.start);
@@ -530,8 +557,7 @@
   /** The tooltip under the mouse (desktop): its place in the frame and its two lines. */
   const tip = $derived.by(() => {
     if ((!hover && !big) || cursor === null) return null;
-    // Full screen: the reading hides when the window leaves it.
-    if (big && (times[cursor] < win.start || times[cursor] > win.end)) return null;
+
     const px = x(times[cursor]);
     const py = y(depths[cursor]);
     const water = showTemperature && temperature && temperature.mk[cursor] > 0 ? formatTemperature(temperature.mk[cursor], prefs) : '';
