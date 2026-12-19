@@ -2535,6 +2535,8 @@
     "noName": "No name",
     "newSite": "New site",
     "editTitle": "Edit the site",
+    "sectionLocation": "Location",
+    "sectionDescriptionNotes": "Description and notes",
     "edit": "Edit the site",
     "actions": "Site actions",
     "moreOptionsList": "More options: edit the site, share, merge with another site, delete the site",

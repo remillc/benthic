@@ -37,10 +37,11 @@ test('« Nouveau site »: no instruction over the map and no supporting text und
   const edit = read('app/src/pages/SiteEdit.svelte');
   assert.doesNotMatch(edit, /diveSite\.touchToPlace|diveSite\.computerPosition/);
   assert.match(edit, /\{:else if editing\}\s*<span class="chip bc-site-edit--chip"/);
-  // 30 November 2026: no hint under the fields of a new site or of an edit; the coordinates' error keeps its line (a no-break space).
-  assert.ok(edit.includes("supporting={coordsBad ? t('sites.coordinatesInvalid') : '\\u00a0'}"));
+  // 30 November 2026: no hint under the fields of a new site or of an edit; the coordinates' error keeps its line (a no-break space),
+  // except in the card-less form of an Android tablet in landscape, whose mock-up has no line there (task 2026-12-19-629).
+  assert.ok(edit.includes("supporting={coordsBad ? t('sites.coordinatesInvalid') : plainForm ? '' : '\\u00a0'}"));
   assert.doesNotMatch(edit, /sites\.coordinatesHint|sites\.placeExplain|sites\.fromPosition/);
-  assert.match(edit, /const flatMap = \$derived\(!editing && !layout\.phone && !layout\.portrait\);/);
+  assert.match(edit, /const flatMap = \$derived\(\(!editing && !layout\.phone && !layout\.portrait\) \|\| androidTabletLandscape\(\)\);/);
   assert.match(read('app/src/components/MapPlaceSearch.svelte'), /&\.bc-map-place-search--wide \{\s*width: min\(420px, calc\(100% - 80px\)\);/);
   const desktop = read('app/src/components/DesktopSiteNew.svelte');
   assert.doesNotMatch(desktop, /clickOrShared|clickToPlace|computerPosition|desktopSites\.placeExplain|coordinatesExample/);

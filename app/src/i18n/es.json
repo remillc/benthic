@@ -2693,6 +2693,8 @@
     "noName": "Sin nombre",
     "newSite": "Nuevo sitio",
     "editTitle": "Editar el sitio",
+    "sectionLocation": "Ubicación",
+    "sectionDescriptionNotes": "Descripción y notas",
     "edit": "Editar el sitio",
     "actions": "Acciones del sitio",
     "moreOptionsList": "Más opciones: editar el sitio, compartir, combinar con otro sitio, eliminar el sitio",

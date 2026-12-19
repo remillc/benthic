@@ -185,6 +185,13 @@ export const bottomNav = () => layout.phone;
 export const ipad = () => ios && !desktopApp && !layout.phone;
 
 /**
+ * An Android tablet in landscape with the tablet layout (task 2026-12-19-629): the site maps are 320 dp high there, and
+ * « Nouveau site » opened from a dive drops its cards. Phones, iPad and the desktop app are not concerned.
+ * @returns {boolean}
+ */
+export const androidTabletLandscape = () => androidPanes && !layout.phone && !layout.portrait;
+
+/**
  * iPhone (the Benthic — Téléphone mock-ups of 6 December 2026, ios-carnet and the other section boards): the sections open with
  * the blue header band of the Android phone, its title row, summary, folding search and month header (Logbook, Sites,
  * Statistiques, Outils); only the buttons, the lists and the tab bar keep the iOS look.

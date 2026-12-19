@@ -1,0 +1,78 @@
+[
+ {
+  "name": "site-tablette-629",
+  "mockup": "docs/mockups/android-tablette-site-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const n=await import('/src/lib/navigation.svelte.js');n.showSection('sites');await new Promise(r=>setTimeout(r,1500));const c=await import('/src/lib/core-cache.js');const list=await c.cachedSites();const s=list.filter(x=>x.hasLocation&&x.dives>1).sort((a,b)=>b.dives-a.dives)[0];window.__site=s.uuid;document.querySelector('#view-sites').f7View.router.navigate('/sites/'+s.uuid,{reloadDetail:true,animate:false});await new Promise(r=>setTimeout(r,2000));})()"
+   }
+  ]
+ },
+ {
+  "name": "site-partage-tablette-629",
+  "mockup": "docs/mockups/android-tablette-site-partage-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const n=await import('/src/lib/navigation.svelte.js');n.showSection('sites');await new Promise(r=>setTimeout(r,1500));const c=await import('/src/lib/core-cache.js');const list=await c.cachedSites();const s=list.filter(x=>x.hasLocation&&x.dives>1).sort((a,b)=>b.dives-a.dives)[0];window.__site=s.uuid;document.querySelector('#view-sites').f7View.router.navigate('/sites/'+s.uuid,{reloadDetail:true,animate:false});await new Promise(r=>setTimeout(r,2000));})()"
+   },
+   {
+    "eval": "(async()=>{const inView=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth;};[...document.querySelectorAll('.page-current .bc-site-sheet--more')].filter(inView).pop().click();await new Promise(r=>setTimeout(r,700));const m=[...document.querySelectorAll('.popover.modal-in .bc-menu-item')].find(e=>/Partager/.test(e.textContent));(m.querySelector('.item-link, .item-content')||m).click();await new Promise(r=>setTimeout(r,1200));})()"
+   }
+  ]
+ },
+ {
+  "name": "site-partage-fichier-tablette-629",
+  "mockup": "docs/mockups/android-tablette-site-partage-fichier-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const n=await import('/src/lib/navigation.svelte.js');n.showSection('sites');await new Promise(r=>setTimeout(r,1500));const c=await import('/src/lib/core-cache.js');const list=await c.cachedSites();const s=list.filter(x=>x.hasLocation&&x.dives>1).sort((a,b)=>b.dives-a.dives)[0];document.querySelector('#view-sites').f7View.router.navigate('/sites/'+s.uuid,{reloadDetail:true,animate:false});await new Promise(r=>setTimeout(r,2000));})()"
+   },
+   {
+    "eval": "(async()=>{const inView=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth;};[...document.querySelectorAll('.page-current .bc-site-sheet--more')].filter(inView).pop().click();await new Promise(r=>setTimeout(r,700));const m=[...document.querySelectorAll('.popover.modal-in .bc-menu-item')].find(e=>/Partager/.test(e.textContent));(m.querySelector('.item-link, .item-content')||m).click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "click": ".bc-share-sheet--row",
+    "text": "Fichier"
+   },
+   {
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "name": "site-modifier-tablette-629",
+  "mockup": "docs/mockups/android-tablette-site-modifier-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const n=await import('/src/lib/navigation.svelte.js');n.showSection('sites');await new Promise(r=>setTimeout(r,1500));const c=await import('/src/lib/core-cache.js');const list=await c.cachedSites();const s=list.filter(x=>x.hasLocation&&x.dives>1).sort((a,b)=>b.dives-a.dives)[0];window.__site=s.uuid;document.querySelector('#view-sites').f7View.router.navigate('/sites/'+s.uuid,{reloadDetail:true,animate:false});await new Promise(r=>setTimeout(r,2000));})()"
+   },
+   {
+    "eval": "(async()=>{document.querySelector('#view-sites').f7View.router.navigate('/sites/'+window.__site+'/edit',{animate:false});await new Promise(r=>setTimeout(r,2500));})()"
+   }
+  ]
+ },
+ {
+  "name": "site-nouveau-plongee-tablette-629",
+  "mockup": "docs/mockups/android-tablette-site-nouveau-plongee-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('sites');await new Promise(r=>setTimeout(r,1500));document.querySelector('#view-sites').f7View.router.navigate('/sites/new?dive=1&lat=48390000&lon=-4490000',{animate:false});await new Promise(r=>setTimeout(r,2500));})()"
+   }
+  ]
+ }
+]

@@ -2,7 +2,8 @@
   // @ts-check
   // « Partager le site » (task 2026-12-08-555; mock-ups android-tablette-site-partage-paysage and
   // android-tablette-site-partage-fichier-paysage): the share sheet of the dives (ShareSheet.svelte, tertiary icons) with
-  // three rows, « Fiche PDF », « Code QR » and « Fichier »; « Fichier » turns the same sheet into « Choisir le format »,
+  // three rows, « Fiche PDF », « Fichier » and « Code QR » (that order since task 2026-12-19-631, on every device and for
+  // TalkBack and VoiceOver); « Fichier » turns the same sheet into « Choisir le format »,
   // with a back arrow and one row per format. A map format is disabled for a site without coordinates. The link that
   // opened the site in the app is no longer offered (task 2026-12-08-554). Used by the site sheet and the desktop card.
   import ShareSheet from './ShareSheet.svelte';
@@ -39,8 +40,8 @@
 
   const options = $derived([
     { id: 'pdf', icon: 'pdf', title: t('share.pdf'), text: t('siteShare.pdfText'), onclick: () => share(() => shareSitePdf(site, logbook.prefs)) },
-    { id: 'qr', icon: 'qrRounded', title: t('share.qr'), text: t('share.qrText'), onclick: () => (step = 'qr') },
     { id: 'file', icon: 'fileDownload', title: t('siteShare.file'), text: t('siteShare.fileText'), onclick: () => (step = 'formats') },
+    { id: 'qr', icon: 'qrRounded', title: t('share.qr'), text: t('share.qrText'), onclick: () => (step = 'qr') },
   ]);
 
   const formats = $derived(

@@ -12120,7 +12120,7 @@ Everything else in task 625 is unchanged.
 Done (CVC, 18 December 2026): Android only (the iOS look was already a plain value; the desktop keeps its field, as the other desktop Réglages fields). At rest 14 px secondary ink, number and unit 3 px apart; with the focus the 40 px field with the 2 px ink outline, sized to its content (`field-sizing: content`). The unused `--bc-combo-outline` token is removed. tests/visual/weight-correction-625.json now runs as a Benthic+ subscriber, since the row is Benthic+ only.
 
 
-## [ ] 2026-12-19-629 Tablet landscape: smaller site map; new-site-from-dive form layout
+## [x] 2026-12-19-629 Tablet landscape: smaller site map; new-site-from-dive form layout
 
 Christian decided this on 19 December 2026. Android tablet, landscape.
 
@@ -12134,15 +12134,19 @@ Christian decided this on 19 December 2026. Android tablet, landscape.
 **Mock-ups** (`docs/mockups`): `android-tablette-site-paysage`, `android-tablette-site-partage-paysage`, `android-tablette-site-partage-fichier-paysage`, `android-tablette-site-modifier-paysage`, `android-tablette-site-nouveau-plongee-paysage`.
 
 **Check:**
-- [ ] Map is 320 dp high on the four site screens, pin centred.
-- [ ] « Nouveau site, depuis une plongée » matches the mock-up (narrow coordinates, Pays + Région on one row, no cards, two section titles).
-- [ ] Screenshots beside the mock-ups.
+- [x] Map is 320 dp high on the four site screens, pin centred.
+- [x] « Nouveau site, depuis une plongée » matches the mock-up (narrow coordinates, Pays + Région on one row, no cards, two section titles).
+- [x] Screenshots beside the mock-ups.
 
-## [ ] 2026-12-19-631 Site share sheet: « Fichier » second
+**Done (19 December 2026):** `androidTabletLandscape()` (lib/layout.svelte.js) gives the site sheet and « Modifier le site » a 320 dp map; « Nouveau site » from a dive drops its cards there (two `h2` sections, coordinates 320 dp max, Pays + Région side by side). Phone, iPad and desktop unchanged. Side by side: tests/visual/site-tablet-629.json.
+
+## [x] 2026-12-19-631 Site share sheet: « Fichier » second
 
 Christian decided this on 19 December 2026. In the « Partager le site » sheet, the options are in this order: « Fiche PDF », « Fichier », « Code QR ». Same order on every device where the sheet exists (phone, tablet, desktop), and in the order TalkBack / VoiceOver reads them.
 
 **Mock-up** (`docs/mockups`): `android-tablette-site-partage-paysage`.
 
 **Check:**
-- [ ] « Fichier » is second in the site share sheet on every device.
+- [x] « Fichier » is second in the site share sheet on every device.
+
+**Done (19 December 2026):** one list in components/SiteShare.svelte (site sheet on phone, tablet and iPad, desktop site card): « Fiche PDF », « Fichier », « Code QR », in the DOM order TalkBack and VoiceOver read.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0
-// Tasks 2026-12-08-554 and 555: « Partager le site » offers « Fiche PDF », « Code QR » and « Fichier » (no « Lien »); the
+// Tasks 2026-12-08-554 and 555: « Partager le site » offers « Fiche PDF », « Fichier » and « Code QR » (no « Lien »; order of task 631); the
 // five files of « Choisir le format », the site in a QR code, and a UDDF file of sites read back.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -216,10 +216,11 @@ test('the shared file flow reads a UDDF file of sites as a sites file', () => {
   assert.match(src, /if \(isUddfSitesOnly\(text\)\) return offerSites\(readUddfSites\(text\)\);/);
 });
 
-test('the site share sheet: PDF, QR code, File, then the five formats; no link', () => {
+test('the site share sheet: PDF, File, QR code (task 2026-12-19-631), then the five formats; no link', () => {
   const share = read('app/src/components/SiteShare.svelte');
   const ids = [...share.matchAll(/\{ id: '(\w+)', icon: '(\w+)', title: t\('([\w.]+)'\)/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ['pdf', 'qr', 'file']);
+  // One list for every device (site sheet and desktop card), read in this order by TalkBack and VoiceOver.
+  assert.deepEqual(ids, ['pdf', 'file', 'qr']);
   assert.match(share, /text: f\.map && !site\.hasLocation \? t\('siteShare\.noCoordinates'\)/);
   assert.match(share, /disabled: f\.map && !site\.hasLocation/);
   assert.match(share, /onback=\{step === 'formats' \?/);

@@ -4,7 +4,7 @@
   // map, coordinates with "Open in Maps", description, notes, region and city
   // found from the position, then the dives at this site.
   import { diveUrl } from '../lib/dive-id.js';
-  import { ios, ipad } from '../lib/layout.svelte.js';
+  import { androidTabletLandscape, ios, ipad } from '../lib/layout.svelte.js';
   import BackLink from '../components/BackLink.svelte';
   import { Page, Navbar, Link, List, Popover, f7, theme } from 'framework7-svelte';
   import ChoiceDialog from '../components/ChoiceDialog.svelte';
@@ -166,10 +166,11 @@
     </header>
 
     {#if site.hasLocation}
-      <!-- Inside the margins, 16 dp corners, aspect ratio 2.1 : 1 (tasks 2026-11-07-24, 2026-11-19-314). -->
+      <!-- Inside the margins, 16 dp corners, aspect ratio 2.1 : 1 (tasks 2026-11-07-24, 2026-11-19-314); 320 dp high on an
+           Android tablet in landscape (task 2026-12-19-629). -->
       {#if !iphone}
         <div class="bc-site-sheet--map">
-          <SiteMap pin={{ latUdeg: site.latUdeg, lonUdeg: site.lonUdeg }} ratio={2.1} />
+          <SiteMap pin={{ latUdeg: site.latUdeg, lonUdeg: site.lonUdeg }} ratio={androidTabletLandscape() ? 0 : 2.1} height={androidTabletLandscape() ? '320px' : undefined} />
         </div>
       {/if}
       {#if ios}

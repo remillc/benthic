@@ -2563,6 +2563,8 @@
     "noName": "이름 없음",
     "newSite": "새 사이트",
     "editTitle": "사이트 편집",
+    "sectionLocation": "위치",
+    "sectionDescriptionNotes": "설명 및 메모",
     "edit": "사이트 편집",
     "actions": "사이트 동작",
     "moreOptionsList": "더 보기: 사이트 편집, 공유, 다른 사이트와 병합, 사이트 삭제",

@@ -2535,6 +2535,8 @@
     "noName": "Sans nom",
     "newSite": "Nouveau site",
     "editTitle": "Modifier le site",
+    "sectionLocation": "Emplacement",
+    "sectionDescriptionNotes": "Description et notes",
     "edit": "Modifier le site",
     "actions": "Actions du site",
     "moreOptionsList": "Plus d’options : modifier le site, partager, fusionner avec un autre site, supprimer le site",
