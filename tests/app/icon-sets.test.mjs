@@ -48,8 +48,8 @@ test('96 keys are Material Symbols glyphs, the others Benthic drawings (blender 
   // Task 2026-12-16-612: the USB trident redrawn as android-telechargement-usb-* draw it, and crossed out (usbOff) for « Câble débranché ».
   // Task 2026-12-17-614: mergeDown, pencilLine and arrowDownLine for the merge of noted dives.
   // Task 2026-12-18-622: renumberFrom (« Renuméroter à partir d’ici », as validation-menu-android draws it), and the iOS
-  // « Planifier » and « Partager » of the dive's menu (planIos, shareIos, as detail2-ios-menu draws them): three drawings more, 88.
-  assert.equal(Object.keys(paths).filter((k) => k !== 'blank').length, 88);
+  // « Planifier » and « Partager » of the dive's menu (planIos, shareIos, as detail2-ios-menu draws them): three drawings more, 88. The certification full-screen button (qrCard), as its mock-ups draw it: 89.
+  assert.equal(Object.keys(paths).filter((k) => k !== 'blank').length, 89);
   for (const k of Object.keys(symbols)) assert.ok(!(k in paths), `${k} is in both tables`);
   assert.ok(!('blender' in symbols));
   assert.match(paths.blender, /^M13\.5 10a3\.5 3\.5 0 0 1 7 0v9\.5/);
