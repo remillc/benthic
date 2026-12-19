@@ -196,9 +196,6 @@
 >
   {#snippet head(/** @type {import('svelte').Snippet} */ chips)}
     <div class="bc-profile-fullscreen--bar">
-      <button type="button" class="bc-profile-fullscreen--close" aria-label={t('profile.fullscreenClose')} onclick={onclose}>
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18" /></svg>
-      </button>
       <h1 class="bc-profile-fullscreen--title">{t('profile.fullscreenTitle', { dive: name })}</h1>
       <div class="bc-profile-fullscreen--chips">{@render chips()}</div>
       <span class="bc-profile-fullscreen--gap"></span>
@@ -210,6 +207,10 @@
       </button>
       <button type="button" class="bc-profile-fullscreen--zoom" aria-label={t('profile.zoomReset')} disabled={whole} onclick={() => (dismissHint(), show(fullWindow(total)))}>
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6 M4 4v4h4" /></svg>
+      </button>
+      <!-- ✕ last, right of « Tout voir » (Christian, 19 December 2026). -->
+      <button type="button" class="bc-profile-fullscreen--close" aria-label={t('profile.fullscreenClose')} onclick={onclose}>
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18" /></svg>
       </button>
     </div>
   {/snippet}
@@ -319,7 +320,7 @@
       min-height: var(--bc-profile-fullscreen-bar);
       box-sizing: border-box;
       /* The status bar, or the Mac's window buttons. */
-      padding: max(var(--f7-safe-area-top, 0px), var(--bc-window-buttons-height, 0px)) 12px 0 8px;
+      padding: max(var(--f7-safe-area-top, 0px), var(--bc-window-buttons-height, 0px)) 8px 0 16px;
     }
     .bc-profile-fullscreen--close {
       flex: none;
@@ -498,6 +499,11 @@
       }
       .bc-profile-fullscreen--title {
         flex-basis: calc(100% - 60px);
+        order: -2;
+      }
+      /* The ✕ stays on the first row, right of the title. */
+      .bc-profile-fullscreen--close {
+        order: -1;
       }
       .bc-profile-fullscreen--chips {
         flex: 1;
