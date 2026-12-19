@@ -24,11 +24,13 @@ test('the folding search keeps the 40 px under the box too (its slot is as high 
   assert.match(folding, /ICON_HEIGHT = 48/);
 });
 
-test('the Carnet and Sites use the folding box on phones (Android and, since its blue band, iPhone) only', () => {
+test('the Carnet uses the folding box on phones and Android tablets, Sites on phones (Android and, since its blue band, iPhone)', () => {
+  // The Carnet folds its search on Android tablets too (Christian, 19 December 2026); the iPad and the desktop keep theirs.
+  const logbook = readFileSync(new URL('../../app/src/pages/Logbook.svelte', import.meta.url), 'utf8');
+  assert.match(logbook, /\(!theme\.ios \|\| iphone\(\)\) && !desktopApp/);
+  assert.match(logbook, /<FoldingSearch bind:value=\{query\}/);
   // Sites keeps the phone's page below 768 dp, beside an Android tablet's rail too (task 2026-12-01-472): `layout.narrow`.
-  for (const [page, width] of [['Logbook', 'phone'], ['Sites', 'narrow']]) {
-    const src = readFileSync(new URL(`../../app/src/pages/${page}.svelte`, import.meta.url), 'utf8');
-    assert.match(src, new RegExp(`\\(!theme\\.ios \\|\\| iphone\\(\\)\\) && layout\\.${width} && !desktopApp`));
-    assert.match(src, /<FoldingSearch bind:value=\{query\}/);
-  }
+  const sites = readFileSync(new URL('../../app/src/pages/Sites.svelte', import.meta.url), 'utf8');
+  assert.match(sites, /\(!theme\.ios \|\| iphone\(\)\) && layout\.narrow && !desktopApp/);
+  assert.match(sites, /<FoldingSearch bind:value=\{query\}/);
 });

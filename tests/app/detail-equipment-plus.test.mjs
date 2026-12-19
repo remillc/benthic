@@ -26,7 +26,7 @@ test('the Kit card has the one menu and no separate button pair', () => {
 
 test('Autre équipement rows say the type, or « Hors inventaire · empruntée »', () => {
   const fields = read('components/DesktopDiveFields.svelte');
-  assert.match(fields, /line: t\(`gear\.inventory\.type\.\$\{g\.type\}`\)/);
+  assert.match(fields, /line: tValue\('gear\.inventory\.type', g\.type, 'other'\)/);
   assert.match(fields, /line: t\('desktopDetail\.otherGearBorrowed'\)/);
   assert.match(read('components/DesktopOtherGear.svelte'), /bc-desktop-other-gear--line/);
   assert.equal(json('fr').desktopDetail.otherGearBorrowed, 'Hors inventaire · empruntée');
