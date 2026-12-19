@@ -12137,3 +12137,12 @@ Christian decided this on 19 December 2026. Android tablet, landscape.
 - [ ] Map is 320 dp high on the four site screens, pin centred.
 - [ ] « Nouveau site, depuis une plongée » matches the mock-up (narrow coordinates, Pays + Région on one row, no cards, two section titles).
 - [ ] Screenshots beside the mock-ups.
+
+## [ ] 2026-12-19-631 Site share sheet: « Fichier » second
+
+Christian decided this on 19 December 2026. In the « Partager le site » sheet, the options are in this order: « Fiche PDF », « Fichier », « Code QR ». Same order on every device where the sheet exists (phone, tablet, desktop), and in the order TalkBack / VoiceOver reads them.
+
+**Mock-up** (`docs/mockups`): `android-tablette-site-partage-paysage`.
+
+**Check:**
+- [ ] « Fichier » is second in the site share sheet on every device.
