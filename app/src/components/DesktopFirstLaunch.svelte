@@ -28,6 +28,7 @@
   import { t } from '../lib/i18n.js';
   import DesktopNoPlanAccount from './DesktopNoPlanAccount.svelte';
   import DesktopTransition from './DesktopTransition.svelte';
+  import { desktopMas, masStore } from '../lib/desktop-store.svelte.js';
 
   /** A page is open over the start screen: the token help of the git step (About is a popup, above this screen). */
   let pushed = $state(false);
@@ -42,6 +43,8 @@
   // account with a plan and recent logbooks keeps the recent logbooks. The steps a sign-in started are never cut: only the
   // first step is set when the screen comes, and nothing is reset when it goes.
   const accessMode = $derived(activationScreen(noLogbook, logbooks.recent.length > 0));
+  /** Benthic Bureau just bought in the Mac App Store: « Merci ! » on the panel (bureau-mas-achat-reussi). */
+  const boughtPanel = $derived(desktopMas && masStore.bought && accessMode === 'plan' && flow.stack.length <= 1);
   /** The sample's « Se connecter » loaded the window again to sign in: the sign-in step opens once. */
   let signInPending = signInAsked;
   $effect(() => {
@@ -86,12 +89,14 @@
 </script>
 
 <main class="bc-desktop-first-launch" class:bc-desktop-first-launch--away={!visible} aria-label={t('welcomeSteps.startTitle')}>
-  <section class="bc-desktop-first-launch--panel">
+  <section class="bc-desktop-first-launch--panel" class:bc-desktop-first-launch--bought={boughtPanel}>
     <div class="bc-desktop-first-launch--panel-light" aria-hidden="true"></div>
     <div class="bc-desktop-first-launch--panel-rays"><FirstLaunchRays /></div>
     <div class="bc-desktop-first-launch--brand"><BrandLockup size="large" /></div>
     {#if plusPanel}
       <BenthicPlusPanel />
+    {:else if boughtPanel}
+      <BenthicPlusPanel bureau centered />
     {:else}
       <h1 class="bc-desktop-first-launch--headline">{t('welcomeRelease.headline')}</h1>
       <p class="bc-desktop-first-launch--intro">{t('welcomeRelease.intro')}</p>
@@ -158,6 +163,23 @@
 
     .bc-desktop-first-launch--brand {
       position: relative;
+    }
+
+    /* « Merci ! » of Benthic Bureau bought in the Mac App Store (bureau-mas-achat-reussi): a small lockup, the column centred. */
+    .bc-desktop-first-launch--bought .bc-desktop-first-launch--brand :global(.bc-brand-lockup) {
+      --bc-lockup-logo: 38px;
+      --bc-lockup-gap: 8px;
+      --bc-lockup-name: 24px;
+      --bc-lockup-name-line: 26px;
+      --bc-lockup-name-spacing: 0.2px;
+      --bc-lockup-sub: 8px;
+      --bc-lockup-sub-line: 10px;
+      --bc-lockup-sub-spacing: 2px;
+      --bc-lockup-sub-gap: 1px;
+    }
+
+    .bc-desktop-first-launch--bought {
+      padding: 40px 40px 0;
     }
 
     .bc-desktop-first-launch--headline {

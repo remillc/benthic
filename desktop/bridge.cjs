@@ -999,7 +999,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
   };
 
   ipcMain.on('bc:paths', (event) => {
-    event.returnValue = { ...paths, platform: process.platform, logbook: contextFor(event).descriptor, adoptedFrom, transitionPending: transitionPending() };
+    event.returnValue = { ...paths, platform: process.platform, mas, logbook: contextFor(event).descriptor, adoptedFrom, transitionPending: transitionPending() };
   });
   ipcMain.handle('bc:core', answer((event, method, args) => coreCall(method, args, contextFor(event))));
   // Bluetooth packets for the download (web-bluetooth.js -> WindowBtTransport): one message per packet, in order,

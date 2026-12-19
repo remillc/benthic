@@ -37,6 +37,7 @@
   import { doc } from './lib/document-state.svelte.js';
   import DesktopAccessBanner from './components/DesktopAccessBanner.svelte';
   import { access, accessEnforced, activationScreen, accountChanged, checkDesktopAccess, startDesktopAccess } from './lib/desktop-access.svelte.js';
+  import { startDesktopStore } from './lib/desktop-store.svelte.js';
   import AdaptivePage from './components/AdaptivePage.svelte';
   import { logbookToNarrow, settingsToNarrow, settingsToWide, statisticsToNarrow, statisticsToWide, toolsToNarrow, toolsToWide } from './lib/adaptive-handoff.js';
   import DesktopSites from './pages/DesktopSites.svelte';
@@ -549,6 +550,8 @@
     // The Benthic+ account of the device (signed in, subscribed), whatever the place of the logbook.
     void loadBenthicPlusAccount();
     void startDesktopAccess();
+    // The Mac App Store build: the price of Benthic Bureau and the silent check of the App Store's purchases (tasks 586 and 587).
+    void startDesktopStore();
     // The desktop app's shortcuts and text size; the Mac's Réglages window stops there (task 2026-11-15-202).
     startDesktopShell();
     // A language picked while the app runs: Framework7's dialog buttons and the notifications follow it.

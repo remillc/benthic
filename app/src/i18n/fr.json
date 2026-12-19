@@ -5784,6 +5784,21 @@
       "open": "Ouvrir un carnet",
       "openHelp": "Un fichier .benthic, un dépôt git, un serveur WebDAV, ou un carnet d’une autre app."
     },
+    "mas": {
+      "restore": "Restaurer les achats",
+      "buyHelp": "{price}, une fois, dans l’App Store. Aussi inclus dans Benthic+.",
+      "buyHelpNoPrice": "Une fois, dans l’App Store. Aussi inclus dans Benthic+.",
+      "failed": "L’achat n’a pas abouti. Rien n’a été facturé.",
+      "thanks": "Merci !",
+      "thanksLine": "Enregistrez votre carnet où vous voulez, même sans réseau.",
+      "boughtTitle": "Benthic Bureau est à vous",
+      "boughtText": "Achat unique dans l’App Store, lié à {email}. Sur un autre Mac, connectez-vous au même compte, puis Restaurer les achats.",
+      "pending": "L’achat attend une approbation. Benthic Bureau s’ouvrira ensuite.",
+      "otherAccount": "Cet achat est lié à un autre compte Benthic.",
+      "unconfirmed": "Achat fait. Benthic Bureau s’ouvrira dès que notre serveur l’aura confirmé.",
+      "nothingToRestore": "Aucun achat de Benthic Bureau à restaurer pour ce compte Apple.",
+      "restoreFailed": "Impossible de restaurer les achats. Réessayez plus tard."
+    },
     "noPlan": {
       "title": "Aucun forfait actif",
       "ended": "Votre abonnement Benthic+ a pris fin le {date}.",

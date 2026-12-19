@@ -153,6 +153,15 @@
     ],
     "mas": {
       "artifactName": "Benthic-${version}-mas.${ext}",
+      "extraFiles": [
+        {
+          "from": "../build/desktop/stage/mas",
+          "to": "MacOS",
+          "filter": [
+            "benthic-storekit"
+          ]
+        }
+      ],
       "entitlements": "mas/entitlements.mas.plist",
       "entitlementsInherit": "mas/entitlements.mas.inherit.plist",
       "hardenedRuntime": false,

@@ -1,0 +1,38 @@
+[
+ {
+  "mockup": "docs/mockups/bureau-mas-premier-lancement.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "platform": "darwin",
+  "access": { "noLogbook": true, "signedIn": false, "mas": true },
+  "setup": [{ "wait": 800 }]
+ },
+ {
+  "mockup": "docs/mockups/bureau-mas-compte-sans-forfait.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "platform": "darwin",
+  "access": { "noLogbook": true, "signedIn": true, "granted": false, "daysAgo": 0, "endedOn": "2026-11-03", "store": "apple", "dataDeletedOn": "2026-12-03", "email": "vous@exemple.com", "mas": true },
+  "setup": [{ "wait": 800 }, { "click": ".bc-no-plan-account--button" }]
+ },
+ {
+  "mockup": "docs/mockups/bureau-mas-achat-annule.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "platform": "darwin",
+  "access": { "noLogbook": true, "signedIn": true, "granted": false, "daysAgo": 0, "endedOn": "2026-11-03", "store": "apple", "dataDeletedOn": "2026-12-03", "email": "vous@exemple.com", "mas": true },
+  "setup": [{ "wait": 800 }, { "eval": "window.__desktopStore.masStore.failed = true" }]
+ },
+ {
+  "mockup": "docs/mockups/bureau-mas-achat-reussi.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "platform": "darwin",
+  "access": { "noLogbook": true, "signedIn": true, "granted": true, "daysAgo": 0, "plan": "bureau", "bureauStore": "apple", "email": "vous@exemple.com", "mas": true },
+  "setup": [{ "wait": 800 }, { "eval": "window.__desktopStore.masStore.bought = true" }, { "wait": 2500 }]
+ }
+]

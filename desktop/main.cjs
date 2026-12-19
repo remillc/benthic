@@ -15,6 +15,7 @@ const { pathToFileURL } = require('node:url');
 const { setupBridge } = require('./bridge.cjs');
 const { setupBluetooth } = require('./bluetooth.cjs');
 const { setupUsbPorts } = require('./usb-ports.cjs');
+const { createMasStore, setupMasStore, helperAt } = require('./mas-store.cjs');
 const { setupPower } = require('./power.cjs');
 const { buildMenu } = require('./menu.cjs');
 const windowState = require('./window-state.cjs');
@@ -368,6 +369,13 @@ app.whenReady().then(async () => {
   setupBluetooth({ ipcMain, log: (text) => console.error('[bluetooth]', text) });
   // The download over a USB serial cable: the system's USB serial ports (usb-ports.cjs).
   setupUsbPorts({ ipcMain, log: (text) => console.error('[usb]', text) });
+  // Benthic Bureau bought in the Mac App Store (mas-store.cjs): its StoreKit 2 helper lies next to the app's executable.
+  if (process.mas) {
+    const { inAppPurchase } = require('electron');
+    const helper = path.join(path.dirname(process.execPath), 'benthic-storekit');
+    const store = createMasStore({ iap: inAppPurchase, helper: fs.existsSync(helper) ? helperAt(helper) : null, log: (text) => console.error('[store]', text) });
+    setupMasStore({ ipcMain, store });
+  }
   // The display stays on during a download and while the page asks for it (power.cjs).
   setupPower({ ipcMain, powerSaveBlocker, log: (text) => console.error('[power]', text) });
   // « Seulement sur Wi-Fi ou câble » (task 2026-11-15-202): the connection type, asked of the system here (network.cjs).

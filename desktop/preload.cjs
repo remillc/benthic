@@ -49,10 +49,12 @@ ipcRenderer.on('bc:full-screen', (_event, on) => {
 // it gets no bridge either.
 const fromApp = ipcRenderer.sendSync('bc:paths');
 const documentActive = !!fromApp && ipcRenderer.sendSync('bc:document-active') === true;
-const { platform, logbook, adoptedFrom, transitionPending, ...paths } = fromApp || {};
+const { platform, mas, logbook, adoptedFrom, transitionPending, ...paths } = fromApp || {};
 
 if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
   platform,
+  /** The Mac App Store build (`process.mas`): Benthic Bureau is bought there, with `store` (tasks 2026-12-12-586 and 587). */
+  mas: mas === true,
   /** Who draws the title bar: 'page' (Windows and Linux, components/MenuBar.svelte), or 'system' (the Mac, and a Linux desktop that keeps its own). */
   titleBar: process.platform === 'darwin' || process.argv.includes('--bc-system-title-bar') ? 'system' : 'page',
   paths,
@@ -97,6 +99,17 @@ if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
       return () => ipcRenderer.removeListener('bc:bluetooth', listener);
     },
   },
+  /**
+   * The Mac App Store's purchase of Benthic Bureau (desktop/mas-store.cjs), only in that build: the answers of the plugin's
+   * store methods (plugins/benthic-core/core-api.js). `current`: the transactions the Apple account holds now.
+   */
+  store: mas === true ? {
+    products: (options) => invoke('bc:store', 'products', options),
+    purchase: (options) => invoke('bc:store', 'purchase', options),
+    sync: () => invoke('bc:store', 'sync'),
+    current: () => invoke('bc:store', 'current'),
+    finish: (options) => invoke('bc:store', 'finish', options),
+  } : null,
   /** The USB serial ports for the download (desktop/usb-ports.cjs): [{address, vid, pid, manufacturer, name, driver}]. */
   usb: { serialPorts: () => invoke('bc:usb', 'serialPorts') },
   /** « Continuer avec Google » and « Continuer avec Apple » (desktop/provider-sign-in.cjs): the system browser, the answer of the plugin's googleSignIn / appleSignIn. */
