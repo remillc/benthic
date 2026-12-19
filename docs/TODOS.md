@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 387
+Next number: 395
 
 ## List
 
@@ -90,3 +90,4 @@ Next number: 387
 - #391 [après-lancement] Connecter les compagnons de plongée qui utilisent Benthic : consulter les plongées l’un de l’autre et signer une plongée à distance. Noté le 18 déc. 2026.
 - #392 [design] Harmoniser le visuel des pages d’édition (formulaires) sur toutes les apps : aujourd’hui trois fonds s’empilent (page, cartes blanches, champs gris), ce qui crée de la confusion. Modèle retenu : « 05 · Nouveau site, depuis une plongée · tablette Android, paysage » — pas de cartes, champs remplis directement sur le fond de page, regroupés sous des titres de section. Noté le 19 déc. 2026.
 - #393 [design] Cartes : permettre de basculer en mode photo satellite (bouton de couche sur les cartes de site, de plongée et de voyage). Noté le 19 déc. 2026.
+- #394 [code] Installateur Windows du site sans avertissement SmartScreen : le Microsoft Store comme lien principal du site, un .exe signé avec Azure Trusted Signing (environ 10 $ US/mois, ouvert aux développeurs individuels du Canada, signature prise en charge par electron-builder ; vérifier l'admissibilité et le prix à l'inscription), et une publication sur winget (gratuite, sans avertissement). Écartés : certificat OV/EV classique (plus cher, clé matérielle, réputation à bâtir quand même) et SignPath Foundation (douteux pour une app vendue). Noté le 19 déc. 2026.
