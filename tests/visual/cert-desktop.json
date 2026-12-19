@@ -1,0 +1,19 @@
+[
+ {
+  "name": "bureau-profil-brevet",
+  "mockup": "docs/mockups-release/bureau-profil-brevet.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const P=await import('/src/lib/profile.svelte.js');const pr=P.services().profile;let c=(await pr.listCertifications()).find(x=>x.number==='1504AB2231');if(!c){const cv=document.createElement('canvas');cv.width=856;cv.height=540;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,300,540);gr.addColorStop(0,'#2D6FA8');gr.addColorStop(1,'#0C3866');g.fillStyle=gr;g.fillRect(0,0,856,540);g.fillStyle='#fff';g.font='bold 26px sans-serif';g.fillText('PADI',40,52);g.font='bold 42px sans-serif';g.fillText('Advanced Open Water Diver',40,440);g.font='28px sans-serif';g.fillText('Valérie Tremblay · N° 1504AB2231',40,494);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));const bytes=new Uint8Array(await b.arrayBuffer());c=await P.changeProfile(p=>p.saveCertification({agency:'PADI',level:'Advanced Open Water Diver',number:'1504AB2231',issuedOn:'2015-06-12',instructor:'Julie Gagnon',instructorNumber:'245187',photos:{front:bytes}}));}const all=await pr.listCertifications();const id=all.find(x=>x.number==='1504AB2231').id;(await import('/src/lib/navigation.svelte.js')).openOver('/profile/certs/'+id);await new Promise(r=>setTimeout(r,1800));return id;})()"
+   },
+   {
+    "wait": 600
+   }
+  ],
+  "note": "a PADI card with its front photo"
+ }
+]
