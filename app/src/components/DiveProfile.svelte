@@ -569,17 +569,16 @@
       // Full screen (detail-zoom-plein-ecran-android): under the dot, above it near the bottom.
       up: big && py > HEIGHT * 0.6,
       first: big ? t('profile.minSec', { m: String(Math.floor(whole / 60)), s: String(whole % 60) }) : `${formatMinSec(times[cursor])} · ${formatDepth(depths[cursor], prefs)}`,
-      // The values of the curves turned on, as the phone's readout.
-      second: [
+      // The values of the curves turned on, as the phone's readout: on one line under the mouse, one value per line in
+      // full screen (Christian, 19 December 2026).
+      lines: [
         big ? formatDepth(depths[cursor], prefs) : '',
         water,
         showPpo2 ? `${t('profile.ppo2')} ${formatPartialPressure(samples.ppo2Mbar[cursor] / 1000, 2)}` : '',
         ceilingLayer && ceilingMm ? `${t('profile.ceiling')} ${formatDepth(ceilingMm[cursor], prefs)}` : '',
         ceilingLayer && calcCeilingMm ? `${t('profile.ceilingCalc')} ${formatDepth(calcCeilingMm[cursor], prefs)}` : '',
         gasLayer ? (gasSegments.find((g) => times[cursor] >= g.start && times[cursor] <= g.end)?.name ?? '') : '',
-      ]
-        .filter(Boolean)
-        .join(' · '),
+      ].filter(Boolean),
     };
   });
 
@@ -845,7 +844,9 @@
     {#if tip}
       <div class="bc-dive-profile--tip bc-value" class:bc-dive-profile--tip-left={tip.flip} class:bc-dive-profile--tip-up={tip.up} style:left="{tip.left}px" style:top="{tip.top}px" aria-hidden="true">
         <span>{tip.first}</span>
-        {#if tip.second}<span>{tip.second}</span>{/if}
+        {#if big}
+          {#each tip.lines as line, i (i)}<span>{line}</span>{/each}
+        {:else if tip.lines.length}<span>{tip.lines.join(' · ')}</span>{/if}
       </div>
     {/if}
   </div>
