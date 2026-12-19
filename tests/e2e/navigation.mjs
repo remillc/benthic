@@ -383,7 +383,7 @@ async function navigateTab(tab, url) {
   }
 }
 
-/** `opts`: `scale` (device pixel ratio, 2 by default), `platform` (the desktop bridge's, win32 by default), `query` (more of the address, « settings-window »), `plus` (a Benthic+ account from the first screen), `theme` (md or ios; else BC_THEME), `reducedMotion` (« Remove animations »), `throttle` (a slower processor; else BC_THROTTLE). */
+/** `opts`: `scale` (device pixel ratio, 2 by default), `platform` (the desktop bridge's, win32 by default), `query` (more of the address, « settings-window »), `plus` (a Benthic+ account from the first screen), `theme` (md or ios; else BC_THEME), `mouse` (a desktop computer: no touch, a desktop browser's user agent, as in Electron), `reducedMotion` (« Remove animations »), `throttle` (a slower processor; else BC_THROTTLE). */
 async function openTab(width, height, mobile, welcome = false, desktop = false, opts = {}) {
   const tab = await blankTab();
   await tab.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: opts.scale ?? 2, mobile });
@@ -396,8 +396,11 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
   const throttle = Number(opts.throttle || process.env.BC_THROTTLE || 0);
   if (throttle) await tab.send('Emulation.setCPUThrottlingRate', { rate: throttle });
   if (opts.reducedMotion) await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  await tab.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-  await tab.send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36' });
+  if (opts.mouse) await tab.send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Benthic/0.15.0 Chrome/138.0 Electron/37.0 Safari/537.36', platform: 'MacIntel' });
+  else {
+    await tab.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    await tab.send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36' });
+  }
   // The stand-in of the desktop bridge: the core through this process, files in the work folder, nothing else.
   await tab.send('Runtime.addBinding', { name: '__bcCall' });
   tab.onBinding = async (name, payload) => {
