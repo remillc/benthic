@@ -24,6 +24,7 @@ import { applyDeviceSettings, keepDiveComputers, prefsAfterLoad, setLogbookName 
 import { fitFilesInZip, isZipName, MAX_ZIP_BYTES, toBase64 } from './zip-fit.js';
 import { chronologicalRenumber } from './time-shift.js';
 import { stageFile } from './staged-file.js';
+import { canadianToImperial, isCanadianMacDive, MACDIVE_HEAD_BYTES } from './macdive-units.js';
 import { importProgress } from './import-progress.svelte.js';
 import { CANCELLED, isCancelled } from './import-progress.js';
 import { importPayload } from './import-files.js';
@@ -638,11 +639,22 @@ export async function stageForImport(file) {
     const fits = await fitFilesInZip(new Uint8Array(await file.arrayBuffer()));
     if (fits.length) return () => importFits(fits);
   }
+  file = await macDiveInImperial(file);
   // The file goes to the app's cache in pieces and the core reads it there: a logbook is never one string
   // (the plugin's bridge and the Android Java heap cannot hold 100 MB).
   importProgress.phase('copy', file.size);
   const staged = await stageFile(BenthicCore, file, undefined, importProgress.reporter('copy'));
   return () => importData(file.name, { path: staged.path });
+}
+
+/** A MacDive export in « Canadian » units, rewritten so that Subsurface reads its feet and psi (lib/macdive-units.js). */
+const MAX_MACDIVE_BYTES = 64 * 1024 * 1024;
+
+/** @param {File} file @returns {Promise<File>} */
+async function macDiveInImperial(file) {
+  if (!/\.xml$/i.test(file.name) || file.size > MAX_MACDIVE_BYTES) return file;
+  if (!isCanadianMacDive(await file.slice(0, MACDIVE_HEAD_BYTES).text())) return file;
+  return new File([canadianToImperial(await file.text())], file.name, { type: file.type });
 }
 
 /**
@@ -661,7 +673,7 @@ export async function importFiles(files) {
     return added;
   }
   const before = logbook.dives.length;
-  const result = await BenthicCore.importDivesFiles({ files: await importPayload(files) });
+  const result = await BenthicCore.importDivesFiles({ files: await importPayload(await Promise.all(files.map(macDiveInImperial))) });
   logbook.undoText = result.undo;
   logbook.redoText = result.redo ?? '';
   await readArrivals();

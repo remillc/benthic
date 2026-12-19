@@ -71,6 +71,17 @@ export const RELEASE_NOTES = {
       title: OTHER,
       lines: [
         {
+          label: 'fixed',
+          fr: 'Import de MacDive : un fichier en unités « Canadian » garde ses profondeurs en pieds et ses pressions en psi, au lieu de les lire comme des mètres et des bars.',
+          en: 'MacDive import: a file in « Canadian » units keeps its depths in feet and pressures in psi, instead of reading them as metres and bar.',
+          de: 'MacDive-Import: Eine Datei in « Canadian »-Einheiten behält ihre Tiefen in Fuß und Drücke in psi, statt sie als Meter und bar zu lesen.',
+          es: 'Importación de MacDive: un archivo en unidades « Canadian » conserva sus profundidades en pies y sus presiones en psi, en lugar de leerlas como metros y bar.',
+          ja: 'MacDive の読み込み：「Canadian」単位のファイルで、深度をフィート、圧力を psi として正しく読み込むようになりました（メートルや bar と誤読しません）。',
+          it: 'Importazione da MacDive: un file in unità « Canadian » mantiene le profondità in piedi e le pressioni in psi, invece di leggerle come metri e bar.',
+          ko: 'MacDive 가져오기: « Canadian » 단위 파일의 수심(피트)과 압력(psi)을 미터와 bar로 잘못 읽지 않아요.',
+          zh: 'MacDive 导入：“Canadian”单位的文件，深度按英尺、压力按 psi 读取，不再误读为米和 bar。',
+        },
+        {
           label: 'new',
           fr: 'Profil d’une plongée en plein écran : le bouton ⤢ du profil, ou le téléphone tourné à l’horizontale, puis pincez, glissez ou touchez deux fois pour agrandir une partie.',
           en: 'Dive profile in full screen: the profile’s ⤢ button, or the phone turned sideways, then pinch, drag or double-tap to zoom into a part.',
