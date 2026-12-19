@@ -11,6 +11,10 @@
 // navigation, a swipe that starts within them is the system's Back gesture, and the system takes the touch away from
 // the page. The app's own swipes do not start there (lib/swipe.js). Zero with the 3-button navigation, and when the
 // native side does not send them.
+//
+// It also carries the on-screen keyboard's height (`keyboard`, CSS pixels, 0 when closed): lib/keyboard.js.
+
+import { applyKeyboard, parseKeyboard } from './keyboard.js';
 
 /** @typedef {{ top: number, right: number, bottom: number, left: number }} Insets */
 
@@ -93,6 +97,7 @@ export function installSafeArea(win = window) {
   const apply = (/** @type {unknown} */ raw) => {
     const applied = applyInsets(raw, win.document.documentElement);
     if (applied) gestureZone = parseGestureZone(raw);
+    if (applied) applyKeyboard(parseKeyboard(raw), win.document.documentElement);
     if (applied) win.dispatchEvent(new CustomEvent('bc-insets', { detail: applied }));
   };
   win.__bcSetInsets = apply;

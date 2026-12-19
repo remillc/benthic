@@ -3240,6 +3240,17 @@ html.ios.bc-bottom-nav-on {
   --bc-bottom-nav-height: 49px;
 }
 
+/* The on-screen keyboard is open (lib/keyboard.js): the page ends at its top edge, and the bottom navigation bar, which
+   the keyboard covers in a native app, is not lifted above it. The room kept for it goes too. */
+html.bc-keyboard-open .bc-navigation-bar {
+  display: none;
+}
+
+html.bc-keyboard-open.bc-bottom-nav-on {
+  --bc-bottom-nav-room: 0px;
+  --bc-bottom-nav-height: 0px;
+}
+
 /* iPhone, every page with a back button (task 2026-12-02-479, to-do #287; compte-ios-*, ios-reglages-*, ios-sauvegarde*,
    ios-apropos, ios-profil-*, ios-sites-fiche, ios-ent-liste): the app's iOS bar, no background and no line, the back button
    Framework7's white glass capsule (« ‹ Compte »), then the title, bold 17 pt, on the left rather than centred. Framework7
