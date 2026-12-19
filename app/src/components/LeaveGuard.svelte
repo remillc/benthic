@@ -10,7 +10,8 @@
   // - `dirty()`: the values differ from those at opening (lib/leave-guard.js).
   // - `save()`: the form's own "Enregistrer"; it leaves by itself when it works.
   // - `leave()`: leaves the form, as the ← did before.
-  // - `onstay()`: the diver stays on the form.
+  // - `onstay()`: the diver stays on the form (Escape, or « Rester » when `canStay`).
+  // - `canStay`: false drops « Rester » from the dialog (« Nouveau site »: Christian, 19 December 2026).
   // The Android Back key goes through lib/back-button.js (backThroughGuard).
   // iOS: a dirty page takes `no-swipeback` (Framework7 cannot cancel a swipe
   // back once started), and a swipe from the left edge opens the same dialog;
@@ -29,9 +30,10 @@
    *   leave: () => void,
    *   canSave?: () => boolean,
    *   onstay?: () => void,
+   *   canStay?: boolean,
    * }}
    */
-  let { noun, dirty, save, leave, canSave = () => true, onstay = () => {} } = $props();
+  let { noun, dirty, save, leave, canSave = () => true, onstay = () => {}, canStay = true } = $props();
 
   let asking = $state(false);
   /** @type {HTMLElement|undefined} */
@@ -124,7 +126,7 @@
   <Md3Dialog class="bc-leave-guard--dialog" title={t('leave.title')} text={t(`leave.text.${noun}`)} role="alertdialog" oncancel={stay}>
     {#snippet children()}{/snippet}
     {#snippet actions()}
-      <button type="button" onclick={stay}>{t('leave.stay')}</button>
+      {#if canStay}<button type="button" onclick={stay}>{t('leave.stay')}</button>{/if}
       {#if canSave()}<button type="button" onclick={saveAndLeave}>{t('leave.save')}</button>{/if}
       <button type="button" class="bc-leave-guard--discard" onclick={discard}>{t('leave.discard')}</button>
     {/snippet}

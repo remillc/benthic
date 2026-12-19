@@ -443,7 +443,7 @@
       <Link onClick={save} class={saving ? 'disabled' : ''}>{t(ios ? 'dialog.ok' : 'edit.save')}</Link>
     {/snippet}
   </Navbar>
-  <LeaveGuard bind:this={guard} noun="site" {dirty} {save} leave={() => f7router.back()} />
+  <LeaveGuard bind:this={guard} noun="site" {dirty} {save} leave={() => f7router.back()} canStay={!!editing} />
 
   {#if editing}
     <TextField label={t('sites.name')} bind:value={name} />

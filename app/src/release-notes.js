@@ -37,7 +37,24 @@ export const PLUS_FIRST = new Map([
 
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
-  next: [],
+  next: [
+    {
+      title: OTHER,
+      lines: [
+        {
+          label: 'improved',
+          fr: 'Nouveau site : en quittant par ✕ avec des changements, le dialogue propose seulement Enregistrer ou Quitter.',
+          en: 'New site: leaving with ✕ after changes, the dialog only offers Save or Leave.',
+          de: 'Neuer Tauchplatz: Beim Verlassen mit ✕ nach Änderungen bietet der Dialog nur Speichern oder Verlassen an.',
+          es: 'Nuevo sitio: al salir con ✕ tras hacer cambios, el diálogo solo ofrece Guardar o Salir.',
+          ja: '新しいダイブサイト：変更後に ✕ で閉じると、ダイアログには「保存」と「終了」だけが表示されます。',
+          it: 'Nuovo sito: uscendo con ✕ dopo delle modifiche, la finestra propone solo Salva o Esci.',
+          ko: '새 사이트: 변경 후 ✕로 나가면 대화상자에 저장과 나가기만 표시돼요.',
+          zh: '新建潜点：修改后用 ✕ 退出时，对话框只提供“保存”或“退出”。',
+        },
+      ],
+    },
+  ],
   '0.15.0': [
     {
       title: MOBILE,
