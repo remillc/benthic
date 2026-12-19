@@ -24,6 +24,7 @@
   import { showSnackbar } from '../lib/snackbar.js';
   import { t, currentLanguage } from '../lib/i18n.js';
   import { siteUrl } from '../lib/site-address.js';
+  import { buyDesktopInStore, desktopMas, masStore } from '../lib/desktop-store.svelte.js';
 
   /** The kind of band shown, '' for none. */
   // The activation screen has no band (bureau-premier-lancement-production.dc.html); the recent logbooks keep it.
@@ -80,8 +81,13 @@
   <div class="bc-access-banner bc-access-banner--{mode}" role="status" bind:this={band}>
     <span class="bc-access-banner--icon"><Icon name={mode === 'sample' ? 'sampleBook' : 'info'} size={20} weight={mode === 'sample' ? 1.8 : 2} /></span>
     {#if mode === 'sample'}
-      <span class="bc-access-banner--text"><strong>{t('desktopPlan.sample.title')}</strong> {t('desktopPlan.sample.text')} <a class="bc-access-banner--link external" href={siteUrl(currentLanguage(), 'compare')} target="_blank" rel="noopener noreferrer">{t('desktopPlan.sample.compare')}</a></span>
-      <a class="bc-access-banner--button bc-access-banner--outlined external" href={desktopPurchaseUrl()} target="_blank" rel="noopener noreferrer">{t('desktopPlan.sample.buy')}<ExternalMark size={16} /></a>
+      <span class="bc-access-banner--text"><strong>{t('desktopPlan.sample.title')}</strong> {t('desktopPlan.sample.text')}{#if !desktopMas}{' '}<a class="bc-access-banner--link external" href={siteUrl(currentLanguage(), 'compare')} target="_blank" rel="noopener noreferrer">{t('desktopPlan.sample.compare')}</a>{/if}</span>
+      <!-- The Mac App Store build sells in the App Store only (task 2026-12-12-586): « Acheter » goes to « Pour commencer », whose row buys. -->
+      {#if desktopMas}
+        <button type="button" class="bc-access-banner--button bc-access-banner--outlined" onclick={() => leaveSample()}>{t('desktopPlan.sample.buy')}</button>
+      {:else}
+        <a class="bc-access-banner--button bc-access-banner--outlined external" href={desktopPurchaseUrl()} target="_blank" rel="noopener noreferrer">{t('desktopPlan.sample.buy')}<ExternalMark size={16} /></a>
+      {/if}
       <button type="button" class="bc-access-banner--button bc-access-banner--filled" onclick={() => leaveSample({ signIn: true })}>{t('desktopPlan.sample.signIn')}</button>
     {:else if mode === 'warning'}
       <span class="bc-access-banner--text">
@@ -92,7 +98,11 @@
     {:else}
       <span class="bc-access-banner--text"><strong>{t('desktopAccess.readOnly.title')}</strong> {reasonText} {t('desktopAccess.readOnly.tail')}{#if actions.renewOnDevice}{' '}{t('desktopAccess.readOnly.renewOnDevice')}{/if}</span>
       {#if actions.buttons.includes('export')}<button type="button" class="bc-access-banner--button" onclick={requestExport}>{t('desktopAccess.readOnly.export')}</button>{/if}
-      <a class="bc-access-banner--button external" class:bc-access-banner--primary={!actions.buttons.includes('renew')} href={desktopPurchaseUrl()} target="_blank" rel="noopener noreferrer">{t('desktopAccess.readOnly.buy')}<ExternalMark size={16} /></a>
+      {#if desktopMas}
+        <button type="button" class="bc-access-banner--button" class:bc-access-banner--primary={!actions.buttons.includes('renew')} disabled={masStore.busy} onclick={() => buyDesktopInStore({ band: true })}>{t('desktopAccess.readOnly.buy')}</button>
+      {:else}
+        <a class="bc-access-banner--button external" class:bc-access-banner--primary={!actions.buttons.includes('renew')} href={desktopPurchaseUrl()} target="_blank" rel="noopener noreferrer">{t('desktopAccess.readOnly.buy')}<ExternalMark size={16} /></a>
+      {/if}
       {#if actions.buttons.includes('renew')}<a class="bc-access-banner--button bc-access-banner--primary external" href={renewUrl} target="_blank" rel="noopener noreferrer">{t('desktopAccess.readOnly.renew')}<ExternalMark size={16} /></a>{/if}
     {/if}
   </div>

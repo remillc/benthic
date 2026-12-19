@@ -43,10 +43,20 @@ find "$app/Contents/Frameworks" -maxdepth 1 -name '*.framework' -print0 | xargs 
 find "$app/Contents/Frameworks" -maxdepth 1 -name '*.app' -print0 | xargs -0 -n1 codesign --force -s - --entitlements "$child"
 [ -d "$app/Contents/Library/LoginItems" ] && find "$app/Contents/Library/LoginItems" -maxdepth 1 -name '*.app' -print0 | xargs -0 -n1 codesign --force -s - --entitlements "$child"
 codesign --force -s - --entitlements "$child" "$app/Contents/Resources/bin/benthic-host"
+# The StoreKit 2 helper (desktop/mas/storekit), next to the app's executable so that its main bundle is the app.
+helper="$root/build/desktop/stage/mas/benthic-storekit"
+if [ -x "$helper" ]; then
+  cp "$helper" "$app/Contents/MacOS/benthic-storekit"
+  codesign --force -s - --entitlements "$child" "$app/Contents/MacOS/benthic-storekit"
+else
+  echo "no StoreKit helper: run desktop/mas/storekit/build.sh $arch first"
+fi
 codesign --force -s - --entitlements "$mainPlist" "$app"
 codesign --verify --deep --strict "$app"
 echo '--- entitlements of the app'
 codesign -d --entitlements :- "$app" 2>/dev/null || true
+echo '--- entitlements of benthic-storekit'
+codesign -d --entitlements :- "$app/Contents/MacOS/benthic-storekit" 2>/dev/null || true
 echo '--- entitlements of benthic-host'
 codesign -d --entitlements :- "$app/Contents/Resources/bin/benthic-host" 2>/dev/null || true
 

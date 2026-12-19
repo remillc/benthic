@@ -36,7 +36,7 @@ export const APPLE_PLUS_PRODUCT_ID = 'app.benthicdivelog.plus.yearly';
  *   storeSync: () => Promise<any>,
  *   storeUnfinished: () => Promise<{ transactions: import('benthic-core').StoreTransaction[] }>,
  * }} StoreBridge
- * @typedef {{ subscribed: boolean, endsOn: string|null, pending?: boolean, session?: import('./server-api.js').ServerSession }} PurchaseAnswer
+ * @typedef {{ subscribed: boolean, endsOn: string|null, pending?: boolean, desktop?: boolean, session?: import('./server-api.js').ServerSession }} PurchaseAnswer
  * @typedef {{
  *   appleAccountToken: (sessionToken: string) => Promise<string>,
  *   applePurchase: (sessionToken: string, signedTransaction: string) => Promise<PurchaseAnswer>,
@@ -150,7 +150,7 @@ export async function storePrice(store) {
  * offers it again at the next launch.
  * @param {Billing} billing
  * @param {import('benthic-core').StoreTransaction} transaction
- * @returns {Promise<{ result: 'accepted', subscribed: boolean, endsOn: string|null, session?: import('./server-api.js').ServerSession } | { result: 'otherAccount' } | { result: 'pending' } | { result: 'failed' }>}
+ * @returns {Promise<{ result: 'accepted', subscribed: boolean, endsOn: string|null, desktop?: boolean, session?: import('./server-api.js').ServerSession } | { result: 'otherAccount' } | { result: 'pending' } | { result: 'failed' }>}
  */
 export async function deliverTransaction(billing, transaction) {
   const { store, api, sessionToken } = billing;
@@ -169,7 +169,7 @@ export async function deliverTransaction(billing, transaction) {
   // A payment still to clear (Google Play): nothing to finish yet; the server is told again once it is paid.
   if (answer.pending) return { result: 'pending' };
   await finish(store, transaction);
-  return { result: 'accepted', subscribed: answer.subscribed, endsOn: answer.endsOn, ...(answer.session ? { session: answer.session } : {}) };
+  return { result: 'accepted', subscribed: answer.subscribed, endsOn: answer.endsOn, desktop: answer.desktop === true, ...(answer.session ? { session: answer.session } : {}) };
 }
 
 /** @param {StoreBridge} store @param {import('benthic-core').StoreTransaction} transaction */

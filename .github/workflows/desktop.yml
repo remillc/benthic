@@ -345,6 +345,12 @@ jobs:
         env:
           BC_OAUTH_CLIENTS_JSON: ${{ secrets.DESKTOP_OAUTH_CLIENTS }}
         run: node desktop/scripts/prepare.cjs mac-${{ matrix.arch }}
+      # The StoreKit 2 helper (tasks 586 and 587): the signed App Store transactions the server checks. Built here, put in
+      # Contents/MacOS by electron-builder (mas.extraFiles) or by mas-adhoc.sh; run once to show it starts.
+      - name: StoreKit helper
+        run: |
+          bash desktop/mas/storekit/build.sh ${{ matrix.arch }}
+          build/desktop/stage/mas/benthic-storekit || echo "exit code $? (expected: usage, outside the app bundle)"
       - name: Are the signing secrets there
         id: signing
         run: |

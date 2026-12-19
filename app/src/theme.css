@@ -554,6 +554,13 @@
     --bc-no-plan-notice: #FDECEA;
     --bc-on-no-plan-notice: #8C1D18;
     --bc-no-plan-tile-icon: #114477;
+    /* « Benthic Bureau acheté », Mac App Store build (task 2026-12-12-587): the green disc and its check (1E5B2E on DCEFE0: 7.6:1),
+       the outlined and the filled button. */
+    --bc-mas-bought-mark: #DCEFE0;
+    --bc-on-mas-bought-mark: #1E5B2E;
+    --bc-mas-bought-outline: #8F8D86;
+    --bc-mas-bought-action: #114477;
+    --bc-on-mas-bought-action: #FFFFFF;
     --bc-release-tile: #E6EEF7;
     --bc-tile-violet: #EBE3F3;
     /* Gear type tiles (inventory, new piece): green for regulators, beige for suits; blue, purple and grey use the tiles above. */
@@ -944,6 +951,11 @@
     --bc-no-plan-notice: #4A2420;
     --bc-on-no-plan-notice: #FFDAD6;
     --bc-no-plan-tile-icon: #8FB6E6;
+    --bc-mas-bought-mark: #21382A;
+    --bc-on-mas-bought-mark: #B6E3C0;
+    --bc-mas-bought-outline: #8F8D86;
+    --bc-mas-bought-action: #8FB6E6;
+    --bc-on-mas-bought-action: #10233A;
     --bc-release-tile: #1E3552;
     --bc-tile-violet: #35294A;
     --bc-tile-green: #21382A;

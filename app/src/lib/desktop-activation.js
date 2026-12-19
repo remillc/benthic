@@ -4,12 +4,15 @@
 //   - an account with a plan keeps its session; Benthic Bureau (no logbook on the server) shows « Pour commencer » with its
 //     plan line, Benthic+ goes on to the existing download (its logbook opens directly, or the plan line when it has none);
 //   - an account with no plan shows « Aucun forfait actif »: an ended Benthic+ keeps its session (to-do #239), any other
-//     address keeps nothing (no account before the purchase) and the screen only names it.
+//     address keeps nothing (no account before the purchase) and the screen only names it. The Mac App Store build keeps that
+//     session in memory, as the phone's offer does: « Acheter Benthic Bureau » buys for it (lib/desktop-store.svelte.js).
 import { BenthicCore } from 'benthic-core';
 import { flow } from './first-launch.svelte.js';
 import { access, accountChanged, noPlanSignedIn } from './desktop-access.svelte.js';
 import { keepsFreeSession } from './benthic-plus.js';
 import { keepFreeSession } from './benthic-plus-state.svelte.js';
+import { rememberOfferSession } from './benthic-plus-billing.js';
+import { desktopMas, forgetPurchaseRequest, leaveBoughtScreen, signedInForPurchase } from './desktop-store.svelte.js';
 
 /**
  * Keeps a session on this device. A Benthic Bureau session has no logbook on the server: its repository and git fields are empty.
@@ -38,12 +41,16 @@ export async function activationSignIn(session, save = saveServerSession) {
   if (user?.desktopAccess === true) {
     await save(session);
     await accountChanged();
+    signedInForPurchase(true);
     if (session.repository?.url) return 'download';
   } else if (keepsFreeSession(user)) {
     await keepFreeSession(session, save);
     await accountChanged();
+    signedInForPurchase(false);
   } else {
+    if (desktopMas) rememberOfferSession(session);
     noPlanSignedIn(user?.email ?? '');
+    signedInForPurchase(false);
   }
   flow.direction = 'forward';
   flow.stack = ['start'];
@@ -62,6 +69,9 @@ export async function leaveAccount({ signIn }) {
     console.error('Signing out', e);
   }
   noPlanSignedIn('');
+  rememberOfferSession(null);
+  forgetPurchaseRequest();
+  leaveBoughtScreen();
   await accountChanged();
   flow.direction = 'forward';
   flow.stack = signIn ? ['start', 'benthicPlusConnect'] : ['start'];

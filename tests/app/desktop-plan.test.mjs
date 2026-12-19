@@ -124,7 +124,9 @@ test('the screens: activation, no plan, plan line, account sheet, no account ava
   }
   // Offline: « Se connecter » and « Acheter Benthic Bureau » dimmed, the sample not.
   assert.match(activation, /icon="login"[^\n]*dimmed=\{offline\}/);
-  assert.match(activation, /icon="cart"[^\n]*dimmed=\{offline\}/);
+  // The purchase row is one snippet (the site, or the App Store in the Mac App Store build, task 2026-12-12-586), dimmed offline.
+  assert.match(activation, /\{@render buyRow\(offline\)\}/);
+  assert.equal((activation.match(/<ReleaseChoiceRow icon="cart"[^\n]*\{dimmed\}/g) ?? []).length, 2);
   assert.doesNotMatch(activation, /icon="sampleBook"[^\n]*dimmed/);
   const sheet = read('components/DesktopAccountSheet.svelte');
   assert.match(sheet, /desktopPlan\.account\.row/);

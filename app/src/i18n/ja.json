@@ -5913,6 +5913,21 @@
       "onDevice": "スマートフォンまたはタブレットのBenthicアプリで、アカウントから定期購入します。",
       "signIn": "定期購入済みの方はサインイン",
       "appStore": "App Storeで定期購入"
+    },
+    "mas": {
+      "restore": "購入を復元",
+      "buyHelp": "{price}、買い切り、App Storeで購入。Benthic+にも含まれます。",
+      "buyHelpNoPrice": "買い切り、App Storeで購入。Benthic+にも含まれます。",
+      "failed": "購入は完了しませんでした。料金は請求されていません。",
+      "thanks": "ありがとうございます！",
+      "thanksLine": "ログブックを好きな場所に保存できます。オフラインでも使えます。",
+      "boughtTitle": "Benthic Bureauをご購入いただきました",
+      "boughtText": "App Storeでの買い切り。{email}に関連付けられています。別のMacでは同じアカウントでサインインし、「購入を復元」を選んでください。",
+      "pending": "購入は承認待ちです。承認後にBenthic Bureauが開きます。",
+      "otherAccount": "この購入は別のBenthicアカウントに関連付けられています。",
+      "unconfirmed": "購入が完了しました。サーバーで確認されるとBenthic Bureauが開きます。",
+      "nothingToRestore": "このApple Accountで復元できるBenthic Bureauの購入はありません。",
+      "restoreFailed": "購入を復元できませんでした。後でもう一度お試しください。"
     }
   },
   "desktopUpdates": {

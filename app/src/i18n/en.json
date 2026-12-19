@@ -5784,6 +5784,21 @@
       "open": "Open a logbook",
       "openHelp": "A .benthic file, a git repository, a WebDAV server, or a logbook from another app."
     },
+    "mas": {
+      "restore": "Restore purchases",
+      "buyHelp": "{price}, once, in the App Store. Also included in Benthic+.",
+      "buyHelpNoPrice": "Once, in the App Store. Also included in Benthic+.",
+      "failed": "The purchase did not go through. You were not charged.",
+      "thanks": "Thank you!",
+      "thanksLine": "Save your logbook wherever you like, even offline.",
+      "boughtTitle": "Benthic Bureau is yours",
+      "boughtText": "One-time purchase in the App Store, linked to {email}. On another Mac, sign in to the same account, then Restore purchases.",
+      "pending": "The purchase is waiting for approval. Benthic Bureau will open then.",
+      "otherAccount": "This purchase is linked to another Benthic account.",
+      "unconfirmed": "Purchase done. Benthic Bureau will open as soon as our server confirms it.",
+      "nothingToRestore": "No Benthic Bureau purchase to restore for this Apple account.",
+      "restoreFailed": "Could not restore purchases. Try again later."
+    },
     "noPlan": {
       "title": "No active plan",
       "ended": "Your Benthic+ subscription ended on {date}.",

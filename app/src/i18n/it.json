@@ -5913,6 +5913,21 @@
       "onDevice": "Abbonati nell’app Benthic sul tuo telefono o tablet, da Account.",
       "signIn": "Già abbonato? Accedi",
       "appStore": "Abbonati nell’App Store"
+    },
+    "mas": {
+      "restore": "Ripristina acquisti",
+      "buyHelp": "{price}, una sola volta, nell’App Store. Incluso anche in Benthic+.",
+      "buyHelpNoPrice": "Una sola volta, nell’App Store. Incluso anche in Benthic+.",
+      "failed": "L’acquisto non è andato a buon fine. Non ti è stato addebitato nulla.",
+      "thanks": "Grazie!",
+      "thanksLine": "Salva il tuo logbook dove vuoi, anche senza rete.",
+      "boughtTitle": "Benthic Bureau è tuo",
+      "boughtText": "Acquisto unico nell’App Store, collegato a {email}. Su un altro Mac, accedi con lo stesso account, poi Ripristina acquisti.",
+      "pending": "L’acquisto è in attesa di approvazione. Poi Benthic Bureau si aprirà.",
+      "otherAccount": "Questo acquisto è collegato a un altro account Benthic.",
+      "unconfirmed": "Acquisto fatto. Benthic Bureau si aprirà appena il nostro server lo conferma.",
+      "nothingToRestore": "Nessun acquisto di Benthic Bureau da ripristinare per questo account Apple.",
+      "restoreFailed": "Impossibile ripristinare gli acquisti. Riprova più tardi."
     }
   },
   "desktopUpdates": {

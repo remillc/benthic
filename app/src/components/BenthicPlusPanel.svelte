@@ -1,6 +1,7 @@
 <script>
   // @ts-check
-  // The ready step's blue panel on a tablet and on the desktop.
+  // The ready step's blue panel on a tablet and on the desktop; also « Merci ! » of Benthic Bureau bought in the Mac App Store
+  // (`bureau`, bureau-mas-achat-reussi, task 2026-12-12-587).
   import BenthicPlusChip from './BenthicPlusChip.svelte';
   import BenthicPlusReadyLogo from './BenthicPlusReadyLogo.svelte';
   import BenthicPlusReadyBubbles from './BenthicPlusReadyBubbles.svelte';
@@ -9,8 +10,8 @@
   import { desktopApp, ios, layout } from '../lib/layout.svelte.js';
   import { t } from '../lib/i18n.js';
 
-  /** `centered`: a tablet (task 2026-11-23-335), the column sits on the panel's axis, 176 dp from its top; the desktop keeps it at the left. @type {{ centered?: boolean }} */
-  let { centered = false } = $props();
+  /** `centered`: a tablet (task 2026-11-23-335), the column sits on the panel's axis, 176 dp from its top; the desktop keeps it at the left. @type {{ centered?: boolean, bureau?: boolean }} */
+  let { centered = false, bureau = false } = $props();
 
   const kind = $derived(deviceKind({ phone: layout.phone, ios, desktop: desktopApp }));
 </script>
@@ -18,9 +19,9 @@
 {#if readyMotion.bubbles}<BenthicPlusReadyBubbles panel still={readyMotion.still} />{/if}
 <div class="bc-plus-panel" class:bc-plus-panel--centered={centered}>
   <BenthicPlusReadyLogo play={readyMotion.play} size={120} />
-  <div class="bc-plus-panel--chip"><BenthicPlusChip /></div>
-  <h1 class="bc-plus-panel--title">{t('benthicPlus.ready.title')}</h1>
-  <p class="bc-plus-panel--lead">{t(deviceKey('benthicPlus.ready.lead', kind))}</p>
+  <div class="bc-plus-panel--chip"><BenthicPlusChip label={bureau ? t('desktopPlan.pill.bureau') : ''} /></div>
+  <h1 class="bc-plus-panel--title">{t(bureau ? 'desktopPlan.mas.thanks' : 'benthicPlus.ready.title')}</h1>
+  <p class="bc-plus-panel--lead">{bureau ? t('desktopPlan.mas.thanksLine') : t(deviceKey('benthicPlus.ready.lead', kind))}</p>
 </div>
 
 <style>

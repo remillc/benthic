@@ -220,8 +220,9 @@ test('Google Play: the Android plugin, the server calls and the desktop answer',
   assert.match(kt, /queryProductDetailsAsync/);
   assert.match(read('plugins/benthic-core/android/build.gradle'), /com\.android\.billingclient:billing:9\.1\.0/);
   const desktop = read('plugins/benthic-core/desktop.js');
-  assert.match(desktop, /async storePurchase\(\) \{\s*return \{ action: 'unavailable' \};/);
-  assert.match(desktop, /async storeUnfinished\(\) \{\s*return \{ transactions: \[] \};/);
+  // The desktop has no store, except the Mac App Store build (its bridge's `store`, desktop/mas-store.cjs, tasks 586 and 587).
+  assert.match(desktop, /async storePurchase\(options\) \{\s*if \(!this\.bridge\?\.store\) return \{ action: 'unavailable' \};/);
+  assert.match(desktop, /async storeUnfinished\(\) \{\s*if \(!this\.bridge\?\.store\) return \{ transactions: \[] \};/);
   const serverApi = read('app/src/lib/server-api.js');
   assert.match(serverApi, new RegExp('/v1/purchases/google/token'));
   assert.match(serverApi, new RegExp("'/v1/purchases/google'"));
