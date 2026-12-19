@@ -28,7 +28,7 @@
 // A list file is a JSON array of entries:
 //   { "name"?: "…", "mockup": "docs/…dc.html", "frame"?: 0, "route": "/settings/units", "device": "phone",
 //     "theme"?: "md"|"ios", "plus"?: true, "setup"?: [step…], "skip"?: "why", "note"?: "…", "category"?: "units",
-//     "chrome"?: 36, "frameStyle"?: "width: 980px", "platform"?: "darwin", "query"?: "settings-window", "access"?: { "noLogbook"?: true, "signedIn"?: true, "granted"?: true, "plan"?: "bureau" }, "crop"?: { "selector": "…", "text"?: "<regex>", "top"?: 16 },
+//     "chrome"?: 36, "frameStyle"?: "width: 980px", "platform"?: "darwin", "query"?: "profile-window", "access"?: { "noLogbook"?: true, "signedIn"?: true, "granted"?: true, "plan"?: "bureau" }, "crop"?: { "selector": "…", "text"?: "<regex>", "top"?: 16 },
 //     "window"?: { "top": 1360, "height": 800 } }
 // Steps, run in order after the route is open (each waits a little after itself):
 //   { "click": "<selector>", "text"?: "<regex>" }   clicks the first visible match (whose text matches);

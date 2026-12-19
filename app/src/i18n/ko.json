@@ -5180,7 +5180,6 @@
   "desktopSettings": {
     "saved": "바로 저장됨, 이 컴퓨터에",
     "search": "설정 검색",
-    "searchShort": "검색",
     "results": {
       "one": "“{text}” 검색 결과: 설정 {n}개",
       "other": "“{text}” 검색 결과: 설정 {n}개"

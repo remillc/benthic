@@ -16,7 +16,7 @@ const { createAppUrlCheck, lockNavigation, guardIpc, lockPdfSession, pdfRequestA
 const isAppUrl = createAppUrlCheck({ devUrl: 'http://localhost:5180/', legacyHosts: ['opendives'] });
 
 test('the app\'s addresses: app://benthic, the hand-over page\'s old origin, the development server', () => {
-  assert.ok(isAppUrl('app://benthic/index.html?settings-window=1'));
+  assert.ok(isAppUrl('app://benthic/index.html?profile-window=1'));
   assert.ok(isAppUrl('app://opendives/legacy-migrate.html'));
   assert.ok(isAppUrl('http://localhost:5180/index.html'));
   for (const url of ['https://example.org/', 'app://benthic.evil/', 'app://media/abc', 'file:///etc/hostname', 'http://localhost:5181/', 'http://localhost:5180.evil.org/', '', undefined]) {

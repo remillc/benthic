@@ -18,14 +18,8 @@ export const ios =
  */
 export const desktopApp = typeof window !== 'undefined' && !!(/** @type {any} */ (window).benthicDesktop);
 
-/** The Mac's desktop app: its menu bar, ⌘ in shortcuts, no Réglages in the rail. */
+/** The Mac's desktop app: its menu bar, ⌘ in shortcuts. */
 export const desktopMac = desktopApp && /** @type {any} */ (window).benthicDesktop.platform === 'darwin';
-
-/**
- * The Mac's separate Réglages window (task 2026-11-15-202, desktop/main.cjs): the same app, loaded at
- * `?settings-window=1`, which shows Réglages only and does not load the logbook.
- */
-export const settingsWindow = desktopApp && new URLSearchParams(location.search).has('settings-window');
 
 /**
  * The Mac's separate « Mon profil de plongeur » window (task 2026-11-18-277, desktop/main.cjs): the same app, loaded at
@@ -34,7 +28,7 @@ export const settingsWindow = desktopApp && new URLSearchParams(location.search)
 export const profileWindow = desktopApp && new URLSearchParams(location.search).has('profile-window');
 
 /** A window that shows one screen of the app and leaves the logbook to the main window. */
-export const sideWindow = settingsWindow || profileWindow;
+export const sideWindow = profileWindow;
 
 /**
  * The Mac's main window (task 2026-12-14-594): no title bar, its three buttons lie over the app (desktop/windows.cjs). The

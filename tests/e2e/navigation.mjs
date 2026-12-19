@@ -383,7 +383,7 @@ async function navigateTab(tab, url) {
   }
 }
 
-/** `opts`: `scale` (device pixel ratio, 2 by default), `platform` (the desktop bridge's, win32 by default), `query` (more of the address, « settings-window »), `plus` (a Benthic+ account from the first screen), `theme` (md or ios; else BC_THEME), `mouse` (a desktop computer: no touch, a desktop browser's user agent, as in Electron), `reducedMotion` (« Remove animations »), `throttle` (a slower processor; else BC_THROTTLE). */
+/** `opts`: `scale` (device pixel ratio, 2 by default), `platform` (the desktop bridge's, win32 by default), `query` (more of the address, « profile-window »), `plus` (a Benthic+ account from the first screen), `theme` (md or ios; else BC_THEME), `mouse` (a desktop computer: no touch, a desktop browser's user agent, as in Electron), `reducedMotion` (« Remove animations »), `throttle` (a slower processor; else BC_THROTTLE). */
 async function openTab(width, height, mobile, welcome = false, desktop = false, opts = {}) {
   const tab = await blankTab();
   await tab.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: opts.scale ?? 2, mobile });

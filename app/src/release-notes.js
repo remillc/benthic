@@ -39,6 +39,23 @@ export const PLUS_FIRST = new Map([
 export const RELEASE_NOTES = {
   next: [
     {
+      title: DESKTOP,
+      lines: [
+        {
+          label: 'improved',
+          only: 'desktop',
+          fr: 'Mac : Réglages s’ouvrent dans la fenêtre principale, comme sous Windows et Linux.',
+          en: 'Mac: Settings open in the main window, as on Windows and Linux.',
+          de: 'Mac: Die Einstellungen öffnen sich im Hauptfenster, wie unter Windows und Linux.',
+          es: 'Mac: los Ajustes se abren en la ventana principal, como en Windows y Linux.',
+          ja: 'Mac：設定は Windows や Linux と同じく、メインウインドウで開きます。',
+          it: 'Mac: le Impostazioni si aprono nella finestra principale, come su Windows e Linux.',
+          ko: 'Mac: Windows와 Linux처럼 설정이 기본 창에서 열려요.',
+          zh: 'Mac：设置与 Windows 和 Linux 一样，在主窗口中打开。',
+        },
+      ],
+    },
+    {
       title: ACCOUNT,
       lines: [
         {

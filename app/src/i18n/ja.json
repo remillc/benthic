@@ -5180,7 +5180,6 @@
   "desktopSettings": {
     "saved": "このコンピューターにすぐ保存されます",
     "search": "設定を検索",
-    "searchShort": "検索",
     "results": {
       "one": "「{text}」の設定：{n}件",
       "other": "「{text}」の設定：{n}件"

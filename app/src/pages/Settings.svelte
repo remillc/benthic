@@ -102,10 +102,10 @@
   const sacUnit = () => t(cuft ? 'units.cubicFeetPerMinute' : 'units.litersPerMinute');
   const defaults = $derived(/** @type {CorePrefValues} */ (logbook.prefs.defaults ?? p));
 
-  /** @type {{ f7route?: { params?: { section?: string } }, f7router?: any, desk?: boolean, windowed?: boolean }} */
-  let { f7route = undefined, f7router = undefined, desk = false, windowed = false } = $props();
+  /** @type {{ f7route?: { params?: { section?: string } }, f7router?: any, desk?: boolean }} */
+  let { f7route = undefined, f7router = undefined, desk = false } = $props();
   // Adaptive page: arriving from the tablet layout, the desktop opens the category of the subpage shown there.
-  if (desk && !windowed && selected.id) deskState.category = categoryOf(selected.id) || deskState.category;
+  if (desk && selected.id) deskState.category = categoryOf(selected.id) || deskState.category;
   /**
    * The subpage shown (task 2026-11-13-111): '' for the overview (/settings/), else one
    * group of rows (/settings/<section>).
@@ -1316,18 +1316,13 @@
     /** @param {KeyboardEvent} e */
     const keydown = (e) => {
       if (!(desktopMac ? e.metaKey : e.ctrlKey) || e.shiftKey || e.key.toLowerCase() !== 'f') return;
-      if (!windowed && navigation.section !== 'account') return;
+      if (navigation.section !== 'account') return;
       e.preventDefault();
       searchField?.focus();
       searchField?.select();
     };
     window.addEventListener('keydown', keydown);
     return () => window.removeEventListener('keydown', keydown);
-  });
-
-  // The Mac's separate window carries the chosen category's name as its title.
-  $effect(() => {
-    if (desk && windowed) document.title = searching ? t('settings.title') : t(`desktopSettings.categories.${deskState.category}`);
   });</script>
 
 {#snippet rowView(/** @type {Row} */ row)}
@@ -1428,11 +1423,11 @@
       type="search"
       bind:this={searchField}
       bind:value={search}
-      placeholder={t(windowed ? 'desktopSettings.searchShort' : 'desktopSettings.search')}
+      placeholder={t('desktopSettings.search')}
       aria-label={t('desktopSettings.search')}
       onkeydown={(e) => e.key === 'Escape' && search && ((search = ''), e.stopPropagation())}
     />
-    {#if search}<SearchClear onclear={() => (search = '')} />{:else if !windowed}<kbd class="bc-desktop-settings--kbd">{desktopMac ? '⌘F' : 'Ctrl+F'}</kbd>{/if}
+    {#if search}<SearchClear onclear={() => (search = '')} />{:else}<kbd class="bc-desktop-settings--kbd">{desktopMac ? '⌘F' : 'Ctrl+F'}</kbd>{/if}
   </div>
 {/snippet}
 
@@ -1531,18 +1526,15 @@
 
 {#snippet deskView()}
   <Page class="bc-desktop-settings" pageContent={false} onPageBeforeIn={() => (navigation.page = 'settings')} onPageBeforeOut={() => (navigation.page = '')}>
-    <div class="bc-desktop-settings--frame" class:bc-desktop-settings--windowed={windowed}>
-      {#if !windowed}
-        <header class="bc-desktop-settings--bar">
-          <h1 class="bc-desktop-settings--title">{t('settings.title')}</h1>
-          <p class="bc-desktop-settings--summary">{t('desktopSettings.saved')}</p>
-          <span class="bc-desktop-settings--spacer"></span>
-          {@render deskSearchField()}
-        </header>
-      {/if}
+    <div class="bc-desktop-settings--frame">
+      <header class="bc-desktop-settings--bar">
+        <h1 class="bc-desktop-settings--title">{t('settings.title')}</h1>
+        <p class="bc-desktop-settings--summary">{t('desktopSettings.saved')}</p>
+        <span class="bc-desktop-settings--spacer"></span>
+        {@render deskSearchField()}
+      </header>
       <div class="bc-desktop-settings--columns">
         <nav class="bc-desktop-settings--categories" data-bc-scroll aria-label={t('settings.title')}>
-          {#if windowed}{@render deskSearchField()}{/if}
           <!-- Three groups, each a bold heading over a white card, a one-line summary under each name (bureau-reglages*,
                tasks 2026-11-30-461 and 462). -->
           <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -2731,45 +2723,6 @@
         border-top: 1px solid var(--bc-desktop-menu-divider);
       }
     }
-    /* The Mac's settings window (bureau-reglages-macos): the grey sidebar, 268 px so that every name and summary holds on
-       one line in French and English (240 in the mock-up, « Métrique : mètres, bar, kilogrammes · °C » needs 26 px more:
-       Christian, 30 November 2026), its search field 30 px high. */
-    .bc-desktop-settings--windowed .bc-desktop-settings--categories {
-      width: 268px;
-      padding: 52px 0 6px;
-      background: var(--bc-desktop-field);
-
-      ul {
-        margin: 0 8px;
-      }
-      .bc-desktop-settings--search {
-        width: auto;
-        height: 30px;
-        margin: 0 12px 6px;
-        padding: 0 8px;
-        gap: 6px;
-        border-radius: 8px;
-        background: var(--bc-desktop-mac-search);
-        font-size: 13px;
-
-        svg {
-          width: 14px;
-          height: 14px;
-        }
-        input {
-          font-size: 13px;
-        }
-      }
-      .bc-desktop-settings--menu-heading {
-        padding: 10px 16px 4px;
-        font-family: inherit;
-        font-size: 13px;
-        line-height: 18px;
-      }
-      .bc-desktop-settings--menu-card {
-        border-radius: 12px;
-      }
-    }
     .bc-desktop-settings--category {
       display: flex;
       align-items: center;
@@ -2833,45 +2786,6 @@
     }
     .bc-desktop-settings--selected .bc-desktop-settings--category-summary {
       color: inherit;
-    }
-    /* macOS: the compact sidebar (bureau-reglages-macos), rows 40 high, 14 px names, 18 px icons, 11 px summaries. */
-    .bc-desktop-settings--windowed .bc-desktop-settings--category {
-      min-height: 40px;
-      font-size: 14px;
-
-      svg {
-        width: 18px;
-        height: 18px;
-      }
-    }
-    .bc-desktop-settings--windowed .bc-desktop-settings--category-summary {
-      font-size: 11px;
-      line-height: 15px;
-    }
-    /* ... no line between the sidebar and the page; the page's title in a 52 px bar, 15 / 600, the page 24 px in. */
-    .bc-desktop-settings--windowed {
-      .bc-desktop-settings--split {
-        display: none;
-      }
-      .bc-desktop-settings--pane {
-        padding: 0 24px 24px;
-      }
-      .bc-desktop-settings--head:not(:has(.bc-desktop-settings--back)) {
-        height: 52px;
-        display: flex;
-        align-items: center;
-        flex: none;
-        margin-bottom: -20px;
-
-        .bc-desktop-settings--pane-title {
-          font-family: inherit;
-          font-size: 15px;
-          font-weight: 600;
-        }
-        .bc-desktop-settings--pane-note {
-          display: none;
-        }
-      }
     }
     /* The page (bureau-reglages*): 8 px above, 24 px around, its parts 20 px apart. */
     .bc-desktop-settings--pane {

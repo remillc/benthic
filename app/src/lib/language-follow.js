@@ -20,7 +20,7 @@ export function replanNotifications() {
 /**
  * Starts following the language; once, from App.svelte.
  * @param {() => any} app Framework7's app (read when the language changes)
- * @param {{ notifications: boolean }} options whether this window plans the notifications (not the Mac's Réglages window)
+ * @param {{ notifications: boolean }} options whether this window plans the notifications (not the Mac's profile window)
  */
 export function startLanguageFollow(app, { notifications }) {
   return onLanguageChange(() => {

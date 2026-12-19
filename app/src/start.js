@@ -20,7 +20,7 @@ mark('main');
 // The core starts on the logbook now, on its own thread, while the screens are
 // built: the settings of this device first, then the account and the device's
 // copy of the log (on a first launch, nothing is loaded until a choice).
-// The Mac's Réglages window shows the settings only: the main window owns the logbook.
+// The Mac's profile window shows the profile only: the main window owns the logbook.
 if (!sideWindow) noteFirstOpen();
 // The paper grain trial's choice (task 2026-11-13-108): the grain is now always on (task 109).
 deviceStore.removeItem('bc.paperGrain');

@@ -5132,7 +5132,6 @@
   "desktopSettings": {
     "saved": "Enregistrés tout de suite, sur cet ordinateur",
     "search": "Rechercher un réglage",
-    "searchShort": "Rechercher",
     "results": {
       "one": "{n} réglage pour « {text} »",
       "other": "{n} réglages pour « {text} »"

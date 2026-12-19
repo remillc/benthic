@@ -5180,7 +5180,6 @@
   "desktopSettings": {
     "saved": "立即保存，保存在此电脑上",
     "search": "搜索设置",
-    "searchShort": "搜索",
     "results": {
       "one": "“{text}”的{n}项设置",
       "other": "“{text}”的{n}项设置"
