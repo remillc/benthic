@@ -123,7 +123,7 @@ export const RELEASE_NOTES = {
         {
           label: 'improved',
           only: 'mobile',
-          fr: 'Brevets : un toucher sur la photo de la carte l’affiche en plein écran, plus grande ; glissez à gauche ou à droite pour voir l’autre côté.',
+          fr: 'Brevets : un toucher sur la photo de la carte l’affiche en plein écran, plus grande. Glissez à gauche ou à droite pour voir l’autre côté.',
           en: 'Certifications: a tap on the card’s photo shows it full screen, larger; swipe left or right to see the other side.',
           de: 'Brevets: Ein Tippen auf das Foto der Karte zeigt sie größer im Vollbild; nach links oder rechts wischen zeigt die andere Seite.',
           es: 'Certificaciones: un toque en la foto de la tarjeta la muestra a pantalla completa, más grande; desliza a la izquierda o a la derecha para ver el otro lado.',
