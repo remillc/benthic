@@ -37,7 +37,8 @@ export const PLUS_FIRST = new Map([
 
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
-  next: [
+  next: [],
+  '0.15.0': [
     {
       title: MOBILE,
       lines: [
@@ -53,40 +54,6 @@ export const RELEASE_NOTES = {
           ko: 'Android 태블릿 가로 모드: 사이트 지도의 높이가 낮아지고, 다이브에서 만드는 새 사이트 양식이 더 간결해졌어요.',
           zh: 'Android 平板横屏：潜点地图更矮，从潜水新建潜点的表单更紧凑。',
         },
-      ],
-    },
-    {
-      title: OTHER,
-      lines: [
-        {
-          label: 'improved',
-          fr: 'Partager le site : « Fichier » vient maintenant avant « Code QR ».',
-          en: 'Share site: « File » now comes before « QR code ».',
-          de: 'Tauchplatz teilen: « Datei » steht jetzt vor « QR-Code ».',
-          es: 'Compartir el sitio: « Archivo » aparece ahora antes de « Código QR ».',
-          ja: 'ダイブサイトを共有：「ファイル」が「QR コード」の前に表示されるようになりました。',
-          it: 'Condividi il sito: « File » ora viene prima di « Codice QR ».',
-          ko: '다이브 사이트 공유: 이제 「파일」이 「QR 코드」보다 먼저 나와요.',
-          zh: '分享潜点：“文件”现在排在“二维码”之前。',
-        },
-        {
-          label: 'improved',
-          fr: 'Nouveau site : en quittant par ✕ avec des changements, le dialogue propose seulement Enregistrer ou Quitter.',
-          en: 'New site: leaving with ✕ after changes, the dialog only offers Save or Leave.',
-          de: 'Neuer Tauchplatz: Beim Verlassen mit ✕ nach Änderungen bietet der Dialog nur Speichern oder Verlassen an.',
-          es: 'Nuevo sitio: al salir con ✕ tras hacer cambios, el diálogo solo ofrece Guardar o Salir.',
-          ja: '新しいダイブサイト：変更後に ✕ で閉じると、ダイアログには「保存」と「終了」だけが表示されます。',
-          it: 'Nuovo sito: uscendo con ✕ dopo delle modifiche, la finestra propone solo Salva o Esci.',
-          ko: '새 사이트: 변경 후 ✕로 나가면 대화상자에 저장과 나가기만 표시돼요.',
-          zh: '新建潜点：修改后用 ✕ 退出时，对话框只提供“保存”或“退出”。',
-        },
-      ],
-    },
-  ],
-  '0.15.0': [
-    {
-      title: MOBILE,
-      lines: [
         {
           label: 'improved',
           only: 'mobile',
@@ -116,6 +83,28 @@ export const RELEASE_NOTES = {
     {
       title: OTHER,
       lines: [
+        {
+          label: 'improved',
+          fr: 'Partager le site : « Fichier » vient maintenant avant « Code QR ».',
+          en: 'Share site: « File » now comes before « QR code ».',
+          de: 'Tauchplatz teilen: « Datei » steht jetzt vor « QR-Code ».',
+          es: 'Compartir el sitio: « Archivo » aparece ahora antes de « Código QR ».',
+          ja: 'ダイブサイトを共有：「ファイル」が「QR コード」の前に表示されるようになりました。',
+          it: 'Condividi il sito: « File » ora viene prima di « Codice QR ».',
+          ko: '다이브 사이트 공유: 이제 「파일」이 「QR 코드」보다 먼저 나와요.',
+          zh: '分享潜点：“文件”现在排在“二维码”之前。',
+        },
+        {
+          label: 'improved',
+          fr: 'Nouveau site : en quittant par ✕ avec des changements, le dialogue propose seulement Enregistrer ou Quitter.',
+          en: 'New site: leaving with ✕ after changes, the dialog only offers Save or Leave.',
+          de: 'Neuer Tauchplatz: Beim Verlassen mit ✕ nach Änderungen bietet der Dialog nur Speichern oder Verlassen an.',
+          es: 'Nuevo sitio: al salir con ✕ tras hacer cambios, el diálogo solo ofrece Guardar o Salir.',
+          ja: '新しいダイブサイト：変更後に ✕ で閉じると、ダイアログには「保存」と「終了」だけが表示されます。',
+          it: 'Nuovo sito: uscendo con ✕ dopo delle modifiche, la finestra propone solo Salva o Esci.',
+          ko: '새 사이트: 변경 후 ✕로 나가면 대화상자에 저장과 나가기만 표시돼요.',
+          zh: '新建潜点：修改后用 ✕ 退出时，对话框只提供“保存”或“退出”。',
+        },
         {
           label: 'fixed',
           fr: 'Import de MacDive : un fichier en unités « Canadian » garde ses profondeurs en pieds et ses pressions en psi, au lieu de les lire comme des mètres et des bars.',

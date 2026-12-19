@@ -30,6 +30,11 @@ in fewer words.
 - The privacy policy is in all eight languages, in the app and on the site.
 - Public site: feature carousels keep to the page's content width, with a margin above; the comparison page gives the
   buddy signature to Benthic+ only.
+- Android tablet in landscape: the site map is 320 dp high (site sheet, its share sheets, « Modifier le site »); « Nouveau
+  site » opened from a dive has no cards, its fields grouped under « Emplacement » and « Description et notes », the
+  coordinates narrower, country and region side by side.
+- « Partager le site »: the options are « Fiche PDF », « Fichier », « Code QR », in that order.
+- « Nouveau site »: leaving with ✕ after changes, the dialog offers only « Enregistrer » or « Quitter ».
 
 ### Fixed
 
