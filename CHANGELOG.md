@@ -8,6 +8,38 @@ in fewer words.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-19
+
+### Added
+
+- Languages: the app, the public site, the privacy policy, the terms of the free version and the store listings in
+  Japanese, Italian, Korean and Simplified Chinese (second language wave).
+- Dive profile in full screen, from the profile's ⤢ button or by turning the phone sideways: pinch, drag or double-tap
+  to zoom into a part. The depth axis fits on a zoom and stays put while panning; a dashed guide is always shown and
+  moves with a press and a drag; its reading shows one value per line.
+- Settings › Equipment › Suggested weight correction (Benthic+): how much the suggested weight changes after « too
+  heavy » or « too light » (2 lb or 1 kg by default).
+
+### Changed
+
+- Phone and tablet: the floating action bar is gone; the actions of a dive, a site and the selection are in the header's
+  ⋮ menu.
+- Android tablet: the logbook search folds into a magnifier while scrolling, as on the phone.
+- Dive profile: a chosen curve chip (temperature, gases…) is filled with its colour and keeps its check, in the dive's
+  detail and in full screen; the full-screen button has no circle.
+- The privacy policy is in all eight languages, in the app and on the site.
+- Public site: feature carousels keep to the page's content width, with a margin above; the comparison page gives the
+  buddy signature to Benthic+ only.
+
+### Fixed
+
+- MacDive import: a file in « Canadian » units (feet, psi, Celsius) was read as metric (feet as metres, psi as bar).
+- Texts: a water type, gear type, maintenance kind, document kind, trip kind, signature method, plan error or stored
+  setting the app does not know no longer shows « Missing text » (feedback #19); an unknown cylinder use is named
+  « OC-gas » instead of reading outside the core's table.
+- Desktop: in a narrow window, Import, Export and Print work as in a wide one; Columns only appears with the table.
+- The welcome screen no longer says the site map works offline.
+
 ## [0.14.0] - 2026-12-17
 
 ### Added

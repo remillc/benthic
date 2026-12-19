@@ -37,7 +37,8 @@ export const PLUS_FIRST = new Map([
 
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
-  next: [
+  next: [],
+  '0.15.0': [
     {
       title: MOBILE,
       lines: [
@@ -153,102 +154,6 @@ export const RELEASE_NOTES = {
           it: 'In una finestra stretta, Importa, Esporta e Stampa funzionano come in una larga. Colonne compare solo quando è mostrata la tabella.',
           ko: '좁은 창에서도 가져오기, 내보내기, 프린트가 넓은 창과 똑같이 작동해요. 열은 표가 보일 때만 나타나요.',
           zh: '在窄窗口中，导入、导出和打印与宽窗口中一样可用。“列”仅在显示表格时出现。',
-        },
-      ],
-    },
-  ],
-  '0.14.0': [
-    {
-      title: { fr: 'Carnet et Sites', en: 'Logbook and Sites', de: 'Logbuch und Tauchplätze', es: 'Diario y Sitios', ja: 'ログブックとサイト', it: 'Logbook e siti', ko: '로그북과 사이트', zh: '日志与潜点' },
-      lines: [
-        {
-          label: 'improved',
-          only: 'mobile',
-          fr: 'Sur téléphone, l’en-tête bleu se replie d’un seul geste quand vous faites défiler la liste vers le bas, et se déplie quand vous remontez. Il ne reste plus à moitié replié.',
-          en: 'On a phone, the blue header folds in one motion when you scroll the list down, and unfolds when you scroll back up. It no longer stays half folded.',
-          de: 'Auf dem Telefon klappt die blaue Kopfzeile in einer Bewegung ein, wenn Sie die Liste nach unten scrollen, und klappt beim Zurückscrollen wieder auf. Sie bleibt nicht mehr halb eingeklappt.',
-          es: 'En el teléfono, el encabezado azul se pliega de una vez al desplazar la lista hacia abajo y se despliega al volver arriba. Ya no se queda medio plegado.',
-          ja: 'スマートフォンでは、リストを下にスクロールすると青いヘッダーが一度に折りたたまれ、上に戻すと開きます。半分だけ折りたたまれたままになることはなくなりました。',
-          it: 'Sul telefono, l’intestazione blu si chiude in un solo gesto quando scorri l’elenco verso il basso e si riapre quando torni su. Non resta più a metà.',
-          ko: '휴대폰에서는 목록을 아래로 스크롤하면 파란 머리글이 한 번에 접히고, 다시 올리면 펼쳐집니다. 더 이상 반쯤 접힌 채로 남지 않습니다.',
-          zh: '在手机上，向下滚动列表时蓝色标题栏会一次性收起，向上滚动时再展开，不会再停在半收起的状态。',
-        },
-      ],
-    },
-    {
-      title: { fr: 'Voyages', en: 'Trips', de: 'Reisen', es: 'Viajes', ja: '旅行', it: 'Viaggi', ko: '여행', zh: '旅行' },
-      lines: [
-        {
-          label: 'improved',
-          only: 'plus',
-          fr: 'Fuseau horaire d’un voyage : le décalage des heures est proposé aussi pour les plongées téléchargées après votre réponse.',
-          en: 'Trip time zone: the time shift is also offered for the dives downloaded after you answered.',
-          de: 'Zeitzone einer Reise: Die Zeitverschiebung wird auch für Tauchgänge angeboten, die nach Ihrer Antwort heruntergeladen wurden.',
-          es: 'Zona horaria de un viaje: el ajuste de hora también se ofrece para las inmersiones descargadas después de tu respuesta.',
-          ja: '旅行のタイムゾーン：回答のあとにダウンロードしたダイブにも、時刻のずれの修正が提案されます。',
-          it: 'Fuso orario di un viaggio: lo spostamento dell’ora viene proposto anche per le immersioni scaricate dopo la tua risposta.',
-          ko: '여행의 시간대: 답한 뒤에 다운로드한 다이브에도 시간 이동이 제안됩니다.',
-          zh: '旅行时区：在您回答之后下载的潜水也会提示调整时差。',
-        },
-        {
-          label: 'new',
-          fr: 'Voyage ouvert depuis le Carnet : le nombre de plongées, le temps sous l’eau, la plus grande profondeur et la carte des sites, dans l’ordre des plongées.',
-          en: 'A trip opened from the Logbook: the number of dives, the time under water, the greatest depth and the map of the sites, in dive order.',
-          de: 'Eine Reise, aus dem Logbuch geöffnet: Anzahl der Tauchgänge, Zeit unter Wasser, größte Tiefe und die Karte der Tauchplätze in Tauchgang-Reihenfolge.',
-          es: 'Un viaje abierto desde el Diario: el número de inmersiones, el tiempo bajo el agua, la mayor profundidad y el mapa de los sitios, en el orden de las inmersiones.',
-          ja: 'ログブックから開いた旅行には、ダイブ数、水中にいた時間、最大水深、サイトの地図がダイブ順に表示されます。',
-          it: 'Un viaggio aperto dal Logbook: il numero di immersioni, il tempo sott’acqua, la profondità massima e la mappa dei siti, nell’ordine delle immersioni.',
-          ko: '로그북에서 연 여행에는 다이브 수, 수중 시간, 최대 수심, 사이트 지도가 다이브 순서대로 표시됩니다.',
-          zh: '从日志中打开的旅行：潜水次数、水下时间、最大深度和潜点地图，按潜水顺序显示。',
-        },
-      ],
-    },
-    {
-      title: { fr: 'Téléchargement', en: 'Download', de: 'Herunterladen', es: 'Descarga', ja: 'ダウンロード', it: 'Download', ko: '다운로드', zh: '下载' },
-      lines: [
-        {
-          label: 'new',
-          fr: 'Les plongées notées à la main se fusionnent avec celles de l’ordinateur de plongée, après un téléchargement ou une importation. L’ordinateur fournit les mesures, et le site, les compagnons, les notes et les photos restent.',
-          en: 'Dives noted by hand merge with the dive computer’s dives after a download or an import. The computer gives the measurements, and the site, buddies, notes and photos stay.',
-          de: 'Von Hand notierte Tauchgänge werden nach dem Herunterladen oder Importieren mit denen des Tauchcomputers zusammengeführt. Der Computer liefert die Messwerte, Tauchplatz, Buddys, Notizen und Fotos bleiben.',
-          es: 'Las inmersiones anotadas a mano se fusionan con las del ordenador de buceo tras una descarga o una importación. El ordenador da las medidas, y el sitio, los compañeros, las notas y las fotos se mantienen.',
-          ja: '手で記録したダイブは、ダウンロードまたはインポートのあと、ダイブコンピュータのダイブと統合されます。測定値はコンピュータのものになり、サイト、バディ、メモ、写真はそのまま残ります。',
-          it: 'Le immersioni annotate a mano si uniscono a quelle del computer subacqueo dopo uno scaricamento o un’importazione. Le misure vengono dal computer; sito, compagni, note e foto restano.',
-          ko: '손으로 기록한 다이브는 다운로드나 가져오기 후 다이브 컴퓨터의 다이브와 합쳐집니다. 측정값은 컴퓨터의 것이 되고, 사이트, 버디, 메모, 사진은 그대로 남습니다.',
-          zh: '手动记录的潜水会在下载或导入后与潜水电脑表的潜水合并。测量数据来自电脑表，潜点、潜伴、备注和照片都会保留。',
-        },
-        {
-          label: 'new',
-          fr: 'Quand le nombre de plongées diffère, vous choisissez la note de chaque plongée téléchargée.',
-          en: 'When the number of dives differs, you choose the note of each downloaded dive.',
-          de: 'Wenn die Anzahl der Tauchgänge abweicht, wählen Sie die Notiz jedes heruntergeladenen Tauchgangs.',
-          es: 'Cuando el número de inmersiones no coincide, eliges la nota de cada inmersión descargada.',
-          ja: 'ダイブ数が異なるときは、ダウンロードしたダイブごとにメモを選べます。',
-          it: 'Quando il numero di immersioni è diverso, scegli la nota di ogni immersione scaricata.',
-          ko: '다이브 수가 다를 때는 다운로드한 다이브마다 메모를 고릅니다.',
-          zh: '潜水次数不一致时，您可以为每次下载的潜水选择备注。',
-        },
-        {
-          label: 'improved',
-          fr: 'Un ordinateur de plongée sans photo montre le logo de sa marque, sinon un dessin de montre de plongée.',
-          en: 'A dive computer without a photo shows its brand’s logo, else a drawing of a dive watch.',
-          de: 'Ein Tauchcomputer ohne Foto zeigt das Logo seiner Marke, sonst die Zeichnung einer Tauchuhr.',
-          es: 'Un ordenador de buceo sin foto muestra el logotipo de su marca o, si no, el dibujo de un reloj de buceo.',
-          ja: '写真のないダイブコンピュータには、ブランドのロゴが表示されます。ロゴもない場合はダイブウォッチのイラストが表示されます。',
-          it: 'Un computer subacqueo senza foto mostra il logo della sua marca, altrimenti il disegno di un orologio subacqueo.',
-          ko: '사진이 없는 다이브 컴퓨터는 브랜드 로고를, 로고도 없으면 다이브 워치 그림을 보여줍니다.',
-          zh: '没有照片的潜水电脑表会显示其品牌标志，否则显示潜水表的图案。',
-        },
-        {
-          label: 'improved',
-          fr: 'Photos de 129 autres modèles d’ordinateurs de plongée, et 32 photos corrigées.',
-          en: 'Photos of 129 more dive computer models, and 32 corrected photos.',
-          de: 'Fotos von 129 weiteren Tauchcomputer-Modellen und 32 korrigierte Fotos.',
-          es: 'Fotos de 129 modelos más de ordenadores de buceo y 32 fotos corregidas.',
-          ja: 'さらに129機種のダイブコンピュータの写真を追加し、32枚の写真を修正しました。',
-          it: 'Foto di altri 129 modelli di computer subacquei e 32 foto corrette.',
-          ko: '다이브 컴퓨터 129개 모델의 사진을 추가하고 사진 32장을 고쳤습니다.',
-          zh: '新增129款潜水电脑表的照片，并更正了32张照片。',
         },
       ],
     },
