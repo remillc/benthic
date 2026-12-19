@@ -1,0 +1,3 @@
+#!/bin/sh
+# Development only (macOS VM): the mouse diagnostic of the installed Benthic (diag.py). Run: curl -s 10.0.2.2:8000/d|sh
+cd "$HOME" && curl -fsO http://10.0.2.2:8000/diag/diag.py && python3 diag.py < /dev/tty

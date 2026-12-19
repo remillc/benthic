@@ -42,12 +42,12 @@ const osa = (script, { js = false, timeout = 8000 } = {}) =>
   });
 
 /** The app, started on a staged folder, with the connection to its main page. */
-async function start(stage, name, port) {
+async function start(stage, name, port, extra = []) {
   const env = { ...process.env, BC_DUMP_MENU: path.join(out, 'menu.json'), BC_USER_DATA: path.join(out, `user-data-${name}`), ...(stage ? { BC_STAGE: path.resolve(stage) } : {}) };
   // Never as plain Node: VS Code's terminals set ELECTRON_RUN_AS_NODE, and even empty it counts.
   delete env.ELECTRON_RUN_AS_NODE;
   // In French, as the mock-ups: the Mac takes the language from its own preference, given here as an argument.
-  const args = ['.', `--remote-debugging-port=${port}`, '--lang=fr', ...(mac ? ['-AppleLanguages', '(fr)'] : [])];
+  const args = ['.', `--remote-debugging-port=${port}`, '--lang=fr', ...extra, ...(mac ? ['-AppleLanguages', '(fr)'] : [])];
   const app = spawn(electron, args, { cwd: desktop, env, stdio: ['ignore', 'inherit', 'inherit'] });
   let ws;
   let id = 0;
@@ -255,6 +255,30 @@ async function firstStart() {
   }
 }
 
+/** A new logbook with the sample's dives, in the free version's window. */
+async function sampleLogbook(app) {
+  await app.until(`document.querySelector('.bc-release-row')`);
+  await wait(1500);
+  if (!(await app.click('.bc-release-row', 'Commencer un carnet'))) throw new Error('no « Commencer un carnet »');
+  await wait(1500);
+  if (!(await app.click('.bc-first-launch--action', 'Créer le carnet'))) throw new Error('no « Créer le carnet »');
+  await wait(5000);
+  await app.run(`window.Capacitor.Plugins.BenthicCore.importSample().then(() => 1)`);
+  await app.reload();
+  await app.until(`document.querySelectorAll('.bc-desktop-logbook--row, .bc-list-row').length`);
+  await wait(2500);
+}
+
+async function softwareInput() {
+  const app = await start(process.env.BC_STAGE_FREE, 'software', 9336, ['--disable-gpu', '--disable-gpu-compositing']);
+  try {
+    await sampleLogbook(app);
+    return { gpu: await app.run('(() => { const c = document.createElement("canvas").getContext("webgl"); return c ? c.getParameter(c.RENDERER) : "no webgl"; })()'), ...(await nativeInput(app)) };
+  } finally {
+    await app.stop();
+  }
+}
+
 async function logbook() {
   const app = await start(process.env.BC_STAGE_FREE, 'free', 9335);
   try {
@@ -340,5 +364,7 @@ async function logbook() {
 
 await step('first start', firstStart);
 if (process.env.BC_STAGE_FREE) await step('logbook without the access check', logbook);
+// The macOS VM draws without a graphics processor: the same mouse there, the drawing in software (Christian, 19 December 2026).
+if (process.env.BC_STAGE_FREE && mac) await step('native input, software drawing', softwareInput);
 fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2));
 process.exit(0);

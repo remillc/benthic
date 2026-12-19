@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<!-- Development only (tools/dev/mac-vm-input/diag.py): a scrolling box inside a page that does not scroll, as Benthic's lists. -->
+<html lang="fr"><meta charset="utf-8"><title>Cadre qui défile</title>
+<style>html, body { height: 100%; margin: 0; overflow: hidden; font: 16px system-ui; } p { margin: 16px; }
+.box { position: absolute; inset: 80px 40px 40px; overflow: auto; background: #ddd; border-radius: 12px; } .box div { padding: 10px 16px; border-bottom: 1px solid #bbb; }</style>
+<p>Cliquez dans le cadre gris, puis tournez la roulette.</p>
+<div class="box"></div>
+<script>const b = document.querySelector('.box'); for (let i = 1; i <= 200; i++) b.insertAdjacentHTML('beforeend', `<div>Ligne ${i}</div>`);</script>
+</html>
