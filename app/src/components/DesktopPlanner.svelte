@@ -39,7 +39,7 @@
   import { waterBottomColor } from '../lib/water-column.js';
   import { formatDate, formatDateTime, formatDuration, formatGasVolume, formatGasLong, formatMixName, formatNumber, formatPartialPressure, formatTimeOfDay, decoSummary, depthUnit, currentLocale } from '../lib/format.js';
   const locale = $derived(currentLocale());
-  import { t } from '../lib/i18n.js';
+  import { t, tValue } from '../lib/i18n.js';
   import { WATER_TYPES, altitudeToPressureMbar, formatHoursMinutes, pressureToAltitudeMm, waterTypeName, waterTypeOfSalinity } from '../lib/tools.js';
   import { sharePlanPdf, sharePlanSummary } from '../lib/share.js';
   import { planShareRows, sharePlanFile, sharePlanTableImage } from '../lib/slate-share.js';
@@ -324,7 +324,7 @@
 
   // --- The result. ---
 
-  const errorText = $derived(result?.error ? t(`plan.errors.${result.error}`) : '');
+  const errorText = $derived(result?.error ? tValue('plan.errors', result.error, 'UNKNOWN') : '');
 
   const rows = $derived(result?.stops?.length ? planRows(result) : []);
   const tableRows = $derived(

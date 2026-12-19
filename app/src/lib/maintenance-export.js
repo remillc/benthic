@@ -6,7 +6,7 @@
 import { Share } from '@capacitor/share';
 import { BenthicCore } from 'benthic-core';
 import { formatDate, formatNumber } from './format.js';
-import { t } from './i18n.js';
+import { t, tValue } from './i18n.js';
 import { taskLabel } from './maintenance-text.js';
 import { localDay } from './logbook-name.js';
 
@@ -25,7 +25,7 @@ export function historyRows(items) {
         id: h.id,
         date: h.doneOn,
         // A service is named after the reminder's task (« Inspection visuelle »); the other kinds by their own name.
-        type: h.kind === 'service' ? taskLabel(item) : t(`maintenance.kind.${h.kind}`),
+        type: h.kind === 'service' ? taskLabel(item) : tValue('maintenance.kind', h.kind, 'other'),
         by: h.doneBy ?? '',
         cost: h.cost ?? null,
         notes: h.notes ?? '',

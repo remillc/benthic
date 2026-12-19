@@ -23,7 +23,7 @@ import {
   formatTimeOfDay,
   formatWeight,
 } from './format.js';
-import { t, tIfExists, currentLocale } from './i18n.js';
+import { t, tIfExists, currentLocale, tValue } from './i18n.js';
 import { deviceStore } from './device-store.js';
 import { logbookExportName, localDay } from './logbook-name.js';
 import { getLogbookName, settings } from './settings.svelte.js';
@@ -210,7 +210,7 @@ export function sheetHtml(dive, prefs, svg, anonymize = false, validations = [],
     .filter((v) => !v.pending)
     .map((v) => {
       const role = (tIfExists(`validation.roles.${v.role}`) ?? v.role).toLocaleLowerCase(currentLocale());
-      const detail = [t(`validation.method.${v.method}`), v.at ? formatInstantDate(new Date(v.at)) : '', v.instructorNumber].filter(Boolean).join(' · ');
+      const detail = [tValue('validation.method', v.method), v.at ? formatInstantDate(new Date(v.at)) : '', v.instructorNumber].filter(Boolean).join(' · ');
       const image = v.signature ? `<img class="sig" src="${esc(v.signature)}" alt="">` : '';
       const modified = v.modified ? `<div class="modified">${esc(t('validation.modified'))}</div>` : '';
       return `<div class="validation"><div><b>${esc(t('validation.itemName', { name: v.name, role }))}</b><div class="legend">${esc(detail)}</div>${modified}</div>${image}</div>`;

@@ -13,7 +13,7 @@
   import { desktopApp } from '../lib/layout.svelte.js';
   import { formatDate, formatMonthYear, formatNumber } from '../lib/format.js';
   import { showSnackbar } from '../lib/snackbar.js';
-  import { t } from '../lib/i18n.js';
+  import { t, tValue } from '../lib/i18n.js';
 
   /**
    * `piece`: the piece; `dives`: its dive count, for the PDF; `next`: its next maintenance in words, for the PDF; `noteHref`:
@@ -54,7 +54,7 @@
     exporting = true;
     try {
       await exportHistory(
-        { name: piece.name, typeLabel: t(`gear.inventory.type.${piece.type}`), note: piece.note, serial: piece.serial, purchasedOn: piece.purchasedOn, dives, next, rows: historyRows(items) },
+        { name: piece.name, typeLabel: tValue('gear.inventory.type', piece.type, 'other'), note: piece.note, serial: piece.serial, purchasedOn: piece.purchasedOn, dives, next, rows: historyRows(items) },
         { letter: letterPaper(), readPhoto, desktop: desktopApp },
       );
     } catch (e) {
@@ -101,7 +101,7 @@
             </svg>
           </span>
           <span class="bc-piece-history--texts">
-            <span class="bc-piece-history--kind">{h.kind === 'service' ? taskLabel(h.item) : t(`maintenance.kind.${h.kind}`)}</span>
+            <span class="bc-piece-history--kind">{h.kind === 'service' ? taskLabel(h.item) : tValue('maintenance.kind', h.kind, 'other')}</span>
             <span class="bc-piece-history--line">{lineOf(h)}</span>
             {#if h.notes}<span class="bc-piece-history--notes">{h.notes}</span>{/if}
           </span>

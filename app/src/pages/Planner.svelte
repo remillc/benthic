@@ -38,7 +38,7 @@
   import { planProfileShape } from '../lib/plan-profile.js';
   import { formatDate, formatDateTime, formatDuration, formatGasVolume, formatMixName, formatGasLong, formatNumber, formatPartialPressure, formatSac, formatTimeOfDay, decoSummary, depthUnit, currentLocale } from '../lib/format.js';
   const locale = $derived(currentLocale());
-  import { t } from '../lib/i18n.js';
+  import { t, tValue } from '../lib/i18n.js';
   import { ios, androidPanes } from '../lib/layout.svelte.js';
   import { WATER_TYPES, altitudeToPressureMbar, formatHoursMinutes, pressureToAltitudeMm, waterTypeName, waterTypeOfSalinity } from '../lib/tools.js';
   import { sharePlanPdf, sharePlanSummary } from '../lib/share.js';
@@ -474,7 +474,7 @@
 
   // --- The result -------------------------------------------------------------
 
-  const errorText = $derived(result?.error ? t(`plan.errors.${result.error}`) : '');
+  const errorText = $derived(result?.error ? tValue('plan.errors', result.error, 'UNKNOWN') : '');
 
   /**
    * Android tablets (Christian's request of 1 December 2026): the profile is at least 33 % as high as the visible part of the

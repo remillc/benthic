@@ -305,7 +305,7 @@ export function detailRows(type, details, text) {
   for (const f of [...before, ...after, ...late]) {
     const v = (details?.[f.key] ?? '').trim();
     if (!v) continue;
-    const value = f.kind === 'switch' ? (v === 'yes' ? text.yes : '') : f.kind === 'segments' || f.kind === 'select' ? text.option(f.key, v) : f.kind === 'date' ? text.date(v) : f.kind === 'stamp' ? stampText(v) : v;
+    const value = f.kind === 'switch' ? (v === 'yes' ? text.yes : '') : f.kind === 'segments' || f.kind === 'select' ? ((f.options ?? []).includes(v) ? text.option(f.key, v) : '') : f.kind === 'date' ? text.date(v) : f.kind === 'stamp' ? stampText(v) : v;
     if (value) rows.push({ label: text.label(f.key), value });
   }
   return rows;

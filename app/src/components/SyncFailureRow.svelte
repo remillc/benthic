@@ -28,6 +28,7 @@
       const dives = conflictDiveCount(logbook.conflict);
       return dives ? t('conflict.stoppedDives', { n: dives }) : t('conflict.stopped');
     }
+    if (!logbook.syncFailure) return '';
     if (logbook.syncFailure !== 'server') return t(`sync.failure.${logbook.syncFailure}.row`);
     const git = syncFlavour();
     return logbook.retryMinutes ? t(`sync.failure.server.row${git}`, { n: logbook.retryMinutes }) : t(`sync.failure.server.rowManual${git}`);

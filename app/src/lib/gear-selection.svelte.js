@@ -6,7 +6,7 @@ import { gear, change, mergePieces, undoPieceMerge } from './inventory.svelte.js
 import { offerUndo } from './undo.js';
 import { mergeGroups, selectionActions } from './gear-selection.js';
 import { showSnackbar } from './snackbar.js';
-import { t } from './i18n.js';
+import { t, tValue } from './i18n.js';
 
 /**
  * @typedef {'retire'|'delete'|{ merge: import('./inventory.js').GearType }|null} SelectionDialog
@@ -122,7 +122,7 @@ export function createGearSelection() {
             : a === 'delete'
               ? { label: t('gear.piece.delete'), onclick: guarded(() => (dialog = 'delete')), danger: true }
               : {
-                  label: t('gear.inventory.mergeMenu', { type: t(`gear.inventory.typePlural.${a.merge}`).toLocaleLowerCase() }),
+                  label: t('gear.inventory.mergeMenu', { type: tValue('gear.inventory.typePlural', a.merge, 'other').toLocaleLowerCase() }),
                   onclick: guarded(() => (dialog = { merge: a.merge })),
                 },
       );

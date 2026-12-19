@@ -11,7 +11,7 @@
   import Icon from './Icon.svelte';
   import RowMenu from './RowMenu.svelte';
   import { formatDepth, formatNumber } from '../lib/format.js';
-  import { t } from '../lib/i18n.js';
+  import { t, tValue } from '../lib/i18n.js';
   import { simplifyProfile } from '../lib/profile-levels.js';
   import { letterPaper, planGas } from '../lib/share.js';
   import { settings, setAppSetting } from '../lib/settings.svelte.js';
@@ -189,7 +189,7 @@
       </button>
       <button type="button" class="bc-plan-slate--row bc-plan-slate--menu-row" onclick={(e) => openMenu('file', e)} aria-haspopup="listbox">
         <span class="bc-plan-slate--label bc-plan-slate--grow">{t('slate.fileLabel')}</span>
-        <span class="bc-plan-slate--value">{t(`slate.files.${settings.slateFile}`)}</span>
+        <span class="bc-plan-slate--value">{tValue('slate.files', settings.slateFile, 'pdf')}</span>
         <Icon name="expand" size={18} weight={2} />
       </button>
     </div>

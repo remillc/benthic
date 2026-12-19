@@ -66,7 +66,8 @@
     if (!id) return;
     const d = await services().profile.getCertification(id);
     if (!d || d.kind === 'certification') return;
-    kind = d.kind;
+    // A kind this version does not know (written by a newer one) is edited as « Autre ».
+    kind = d.kind === 'insurance' || d.kind === 'medical' ? d.kind : 'other';
     insurer = d.insurer;
     plan = d.plan;
     policyNumber = d.policyNumber;

@@ -9,7 +9,7 @@
   import BenthicPlusChip from './BenthicPlusChip.svelte';
   import { gear, gearMap } from '../lib/inventory.svelte.js';
   import { isSubscriber } from '../lib/logbook.svelte.js';
-  import { t } from '../lib/i18n.js';
+  import { t, tValue } from '../lib/i18n.js';
 
   /** @type {{ equipment: import('../lib/inventory.js').DiveEquipment }} */
   let { equipment } = $props();
@@ -29,7 +29,7 @@
               <span class="bc-dive-gear-block--icon"><GearIcon type={g.type} name={g.name} size={22} piece={g} tile={40} /></span>
               <span class="bc-dive-gear-block--texts">
                 <span class="bc-dive-gear-block--name">{g.name}</span>
-                <span class="bc-dive-gear-block--line">{g.note || t(`gear.inventory.type.${g.type}`)}</span>
+                <span class="bc-dive-gear-block--line">{g.note || tValue('gear.inventory.type', g.type, 'other')}</span>
               </span>
             </li>
           {/if}

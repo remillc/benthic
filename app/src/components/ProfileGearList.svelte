@@ -23,7 +23,7 @@
   import { openPopupMenu } from '../lib/popup-menu.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { formatDate } from '../lib/format.js';
-  import { t } from '../lib/i18n.js';
+  import { t, tValue } from '../lib/i18n.js';
   import { upkeepLines } from '../lib/upkeep-lines.js';
 
   /** The tint of a type's tile, the same as the new piece dialog's (`GEAR_TONES`). @type {Record<string, string>} */
@@ -64,7 +64,7 @@
   /** While pieces are checked the retired ones show too, with their boxes: they can be checked as well. */
   const retiredShown = $derived(retiredOpen || selection.active);
   /** A retired piece's line: the day and the reason, as on the phone's page. @param {import('../lib/inventory.js').Gear} g */
-  const retiredLine = (g) => [g.retiredOn ? t('gear.retire.retiredOn', { date: formatDate(g.retiredOn) }) : t('gear.retire.retired'), g.retiredReason ? t(`gear.retire.reason.${g.retiredReason}`) : ''].filter(Boolean).join(' · ');
+  const retiredLine = (g) => [g.retiredOn ? t('gear.retire.retiredOn', { date: formatDate(g.retiredOn) }) : t('gear.retire.retired'), g.retiredReason ? tValue('gear.retire.reason', g.retiredReason, 'other') : ''].filter(Boolean).join(' · ');
 
   onMount(loadInventory);
   // The dives of each computer, read again whenever the pieces change: a merge moves dives in the logbook too (task

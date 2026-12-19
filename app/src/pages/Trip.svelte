@@ -32,7 +32,7 @@
   import { diver, loadProfile } from '../lib/profile.svelte.js';
   import { kindLabel, documentTitle } from '../lib/documents-text.js';
   import { formatDate, formatDateTime, formatDuration, formatHours, formatNumber, depthUnit, formatDepth } from '../lib/format.js';
-  import { t } from '../lib/i18n.js';
+  import { t, tValue } from '../lib/i18n.js';
   import { confirmAction } from '../lib/dialogs.js';
   import { gear } from '../lib/inventory.svelte.js';
   import { fillEmptyTrip } from '../lib/trip-joins.svelte.js';
@@ -683,7 +683,7 @@
         {#if cover}<img class="bc-trip--cover-image" src={cover} alt={t('trips.coverLabel', { place: tripPlace(trip) })} />{/if}
         {@render coverButtons()}
         <div class="bc-trip--cover-text">
-          {#if file?.kind}<p class="bc-trip--kind">{t(`trips.kinds.${file.kind}`)}</p>{/if}
+          {#if file?.kind}<p class="bc-trip--kind">{tValue('trips.kinds', file.kind)}</p>{/if}
           <h1 class="bc-trip--place" class:bc-trip--not-set={!trip.location}>{tripPlace(trip)}</h1>
           <p class="bc-trip--line">{[region, tripDates(trip.start, trip.end)].filter(Boolean).join(' · ')}</p>
         </div>
@@ -745,7 +745,7 @@
         {#if cover}<img class="bc-trip--cover-image" src={cover} alt={t('trips.coverLabel', { place: f.location ?? '' })} />{:else}<span class="bc-trip--cover-icon"><Icon name="suitcase" size={36} weight={1.6} /></span>{/if}
         {@render coverButtons()}
         <div class="bc-trip--cover-text">
-          {#if f.kind}<p class="bc-trip--kind">{t(`trips.kinds.${f.kind}`)}</p>{/if}
+          {#if f.kind}<p class="bc-trip--kind">{tValue('trips.kinds', f.kind)}</p>{/if}
           <h1 class="bc-trip--place" class:bc-trip--not-set={!f.location}>{f.location || t('tripScreen.placeToSpecify')}</h1>
           {#if emptyLine}<p class="bc-trip--line">{emptyLine}</p>{/if}
         </div>

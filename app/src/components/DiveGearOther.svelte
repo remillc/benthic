@@ -13,7 +13,7 @@
   import { isSubscriber } from '../lib/logbook.svelte.js';
   import { removeFromEquipment } from '../lib/inventory.js';
   import { showSnackbar } from '../lib/snackbar.js';
-  import { t } from '../lib/i18n.js';
+  import { t, tValue } from '../lib/i18n.js';
 
   /** @type {{ equipment: import('../lib/inventory.js').DiveEquipment }} */
   let { equipment = $bindable() } = $props();
@@ -51,7 +51,7 @@
           <span class="bc-dive-gear--icon"><GearIcon type={g.type} name={g.name} size={22} piece={g} tile={40} /></span>
           <span class="bc-dive-gear--texts">
             <span class="bc-dive-gear--name">{g.name}</span>
-            <span class="bc-dive-gear--line">{g.note || t(`gear.inventory.type.${g.type}`)}</span>
+            <span class="bc-dive-gear--line">{g.note || tValue('gear.inventory.type', g.type, 'other')}</span>
           </span>
           <button type="button" class="bc-dive-gear--remove" disabled={locked} aria-label={t('gear.diveGear.remove', { name: g.name })} onclick={() => (equipment = removeFromEquipment(equipment, { gearId: g.id }))}>
             <Icon name="close" size={20} />

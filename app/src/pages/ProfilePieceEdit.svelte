@@ -37,7 +37,7 @@
   import { photoToDataUrl } from '../lib/photo.js';
   import { liveError } from '../lib/live-validation.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
-  import { t, currentLocale } from '../lib/i18n.js';
+  import { t, currentLocale, tValue } from '../lib/i18n.js';
   const locale = $derived(currentLocale());
   import ProfileFrame from '../components/ProfileFrame.svelte';
   import { profileWide } from '../lib/profile-frame.js';
@@ -164,7 +164,7 @@
   const brandOptions = $derived(brandSuggestions(type, gear.pieces));
   /** The computer's catalog name from what is typed, for its photo. */
   const catalogModel = $derived([brand, model].map((s) => s.trim()).filter(Boolean).join(' '));
-  const typeLabel = $derived(type ? t(`gear.pieceNew.tile.${type}`) : '');
+  const typeLabel = $derived(tValue('gear.pieceNew.tile', type));
   /** The type is the only required field: a piece with nothing typed is named by its type. */
   const effectiveName = $derived(
     namedByHand ? name.trim() || (type === 'other' ? (details.typeName ?? '').trim() : '') || typeLabel : derivedName({ brand, model }, (piece && piece.type === type && piece.name) || typeLabel),
@@ -730,7 +730,7 @@
 
 <MaintenanceRuleSheet
   opened={ruleOpen}
-  name={effectiveName || t(`gear.pieceNew.tile.${type}`)}
+  name={effectiveName || tValue('gear.pieceNew.tile', type, 'other')}
   initial={{
     months: reminder ? reminder.months : (suggestion?.months ?? 24),
     dives: reminder ? reminder.dives : (suggestion?.dives ?? null),

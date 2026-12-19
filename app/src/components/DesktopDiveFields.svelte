@@ -63,7 +63,7 @@
   import { computerList } from '../lib/gas-summary.js';
   import { useKey } from '../lib/cylinder-use.js';
   import { formatCylinderSize, formatNumber, formatPressure, formatTemperature } from '../lib/format.js';
-  import { t } from '../lib/i18n.js';
+  import { t, tValue } from '../lib/i18n.js';
   import { computerRole, consumption, cylinderSpan, diveTypeOptions, gasCards, gasText, gasTiles, knownMode, parseGas, parsePressurePair, setpointsOf, weightChips } from '../lib/desktop-detail.js';
   import { KIT_MANAGE, KIT_PREVIOUS, kitMenuOptions } from '../lib/detail-pick.js';
   import { addUndersuit, copyEquipment, removeUndersuit } from '../lib/inventory.js';
@@ -101,7 +101,7 @@
       ? [
           ...equipment.gearIds.flatMap((id) => {
             const g = gearMap().get(id);
-            return g ? [{ id: `g:${id}`, name: g.name, type: g.type, line: t(`gear.inventory.type.${g.type}`) }] : [];
+            return g ? [{ id: `g:${id}`, name: g.name, type: g.type, line: tValue('gear.inventory.type', g.type, 'other') }] : [];
           }),
           ...equipment.adhoc.map((p) => ({ id: `a:${p.id}`, name: p.name, type: /** @type {'other'} */ ('other'), line: t('desktopDetail.otherGearBorrowed') })),
         ]
