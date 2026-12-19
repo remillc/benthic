@@ -2563,6 +2563,8 @@
     "noName": "名称なし",
     "newSite": "新しいダイブサイト",
     "editTitle": "ダイブサイトを編集",
+    "sectionLocation": "場所",
+    "sectionDescriptionNotes": "説明とメモ",
     "edit": "ダイブサイトを編集",
     "actions": "ダイブサイトの操作",
     "moreOptionsList": "その他：ダイブサイトを編集、共有、別のダイブサイトと統合、ダイブサイトを削除",

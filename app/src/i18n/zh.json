@@ -2563,6 +2563,8 @@
     "noName": "无名称",
     "newSite": "新建潜点",
     "editTitle": "编辑潜点",
+    "sectionLocation": "位置",
+    "sectionDescriptionNotes": "说明和备注",
     "edit": "编辑潜点",
     "actions": "潜点操作",
     "moreOptionsList": "更多选项：编辑潜点、分享、与另一潜点合并、删除潜点",

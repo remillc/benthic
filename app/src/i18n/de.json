@@ -2563,6 +2563,8 @@
     "noName": "Ohne Namen",
     "newSite": "Neuer Tauchplatz",
     "editTitle": "Tauchplatz bearbeiten",
+    "sectionLocation": "Lage",
+    "sectionDescriptionNotes": "Beschreibung und Notizen",
     "edit": "Tauchplatz bearbeiten",
     "actions": "Tauchplatzaktionen",
     "moreOptionsList": "Weitere Optionen: Tauchplatz bearbeiten, teilen, mit anderem Tauchplatz zusammenführen, Tauchplatz löschen",

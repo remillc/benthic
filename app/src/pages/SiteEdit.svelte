@@ -19,7 +19,7 @@
   // (lib/site-name-suggestions.js); a logbook site offers « Utiliser ce site », a world map's site is used as its dot is.
   import { onMount } from 'svelte';
   import { Page, Navbar, Link } from 'framework7-svelte';
-  import { ios, layout } from '../lib/layout.svelte.js';
+  import { androidTabletLandscape, ios, layout } from '../lib/layout.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { BenthicCore } from 'benthic-core';
   import Icon from '../components/Icon.svelte';
@@ -98,7 +98,13 @@
   /** The map of a new site (from a dive or not, to-do #202): square on a phone (358 x 360), wide on a tablet (1128 x 400); other forms 2.1 : 1. */
   const mapRatio = $derived(!editing ? (layout.phone ? 1 : 2.8) : 2.1);
   /** A tablet in landscape: « Nouveau site »'s map is 320 px high, the width of the fields (task 2026-11-27-420). */
-  const flatMap = $derived(!editing && !layout.phone && !layout.portrait);
+  const flatMap = $derived((!editing && !layout.phone && !layout.portrait) || androidTabletLandscape());
+  /**
+   * « Nouveau site » opened from a dive on an Android tablet in landscape (task 2026-12-19-629): no cards, the fields on the
+   * page background under two section titles, the coordinates 320 dp wide at most, Pays and Région side by side. A trial on
+   * this screen only (TODO #392).
+   */
+  const plainForm = $derived(!editing && forDive > 0 && androidTabletLandscape());
   const pins = $derived(!editing ? known.filter((x) => x.hasLocation) : []);
   /** Where the map looks: the world map's sites and the name suggestions start from it while there is no pin. */
   let mapCentre = $state.raw(/** @type {{latUdeg: number, lonUdeg: number}|null} */ (null));
@@ -452,7 +458,7 @@
   {/if}
 
   <!-- Full screen (SiteMap's button): the pin still moves, and the new position is kept. -->
-  <div class="bc-site-edit--map-card">
+  <div class="bc-site-edit--map-card" class:bc-site-edit--map-card-plain={plainForm}>
     <SiteMap pin={position} editable cross={!editing} sites={pins} hideDiveCounts names="atZoom" namesFromZoom={12} base={baseLayer} onbaseselect={useShared} label={!editing ? t('diveSite.mapLabel') : undefined} onmove={setPosition} onview={viewMoved} ratio={flatMap ? 0 : mapRatio} height={flatMap ? '320px' : undefined}>
       {#snippet overlay(/** @type {boolean} */ full)}
         {#if !editing}
@@ -485,31 +491,37 @@
     </div>
   {/if}
   <!-- Position: coordinates, then country and region found from them. -->
-  <div class="bc-form-surface">
-    <TextField
-      label={t('sites.coordinates')}
-      bind:value={coordsText}
-      onchange={typedCoordinates}
-      oninput={() => { ++lookups; }}
-      invalid={coordsBad}
-      supporting={coordsBad ? t('sites.coordinatesInvalid') : '\u00a0'}
-    >
-      {#snippet trailing()}
-        <button type="button" class="bc-icon-button" onclick={useDevicePosition}>
-          <Icon name="locate" />
-          <span class="bc-sr-only">{t('sites.useDevicePosition')}</span>
-        </button>
-      {/snippet}
-    </TextField>
-    <SuggestField label={t('sites.country')} bind:value={country} suggest={completeCountry} />
-    <SuggestField label={t('sites.region')} bind:value={region} suggest={completeRegion} />
-    <!-- No hint under the fields, new site or edit (30 November 2026): the form keeps its height; the coordinates' error has its line reserved. -->
-  </div>
+  <section class={plainForm ? 'bc-site-edit--section' : 'bc-form-surface'} aria-labelledby={plainForm ? 'bc-site-edit-location' : undefined}>
+    {#if plainForm}<h2 class="bc-site-edit--section-title" id="bc-site-edit-location">{t('sites.sectionLocation')}</h2>{/if}
+    <div class:bc-site-edit--coords-field={plainForm}>
+      <TextField
+        label={t('sites.coordinates')}
+        bind:value={coordsText}
+        onchange={typedCoordinates}
+        oninput={() => { ++lookups; }}
+        invalid={coordsBad}
+        supporting={coordsBad ? t('sites.coordinatesInvalid') : plainForm ? '' : '\u00a0'}
+      >
+        {#snippet trailing()}
+          <button type="button" class="bc-icon-button" onclick={useDevicePosition}>
+            <Icon name="locate" />
+            <span class="bc-sr-only">{t('sites.useDevicePosition')}</span>
+          </button>
+        {/snippet}
+      </TextField>
+    </div>
+    <div class:bc-site-edit--pair={plainForm}>
+      <SuggestField label={t('sites.country')} bind:value={country} suggest={completeCountry} />
+      <SuggestField label={t('sites.region')} bind:value={region} suggest={completeRegion} />
+    </div>
+    <!-- No hint under the fields, new site or edit (30 November 2026): the form keeps its height; the coordinates' error has its line reserved (except in the card-less form, task 629). -->
+  </section>
 
-  <div class="bc-form-surface">
+  <section class={plainForm ? 'bc-site-edit--section' : 'bc-form-surface'} aria-labelledby={plainForm ? 'bc-site-edit-notes' : undefined}>
+    {#if plainForm}<h2 class="bc-site-edit--section-title" id="bc-site-edit-notes">{t('sites.sectionDescriptionNotes')}</h2>{/if}
     <TextField label={t('sites.description')} bind:value={description} multiline />
     <TextField label={t('sites.notes')} bind:value={notes} multiline />
-  </div>
+  </section>
 
   {#if forDive && diveNumber !== ''}
     <p class="bc-site-edit--explain">{t('diveSite.newNote', { action: t(ios ? 'dialog.ok' : 'edit.save'), number: diveNumber })}</p>
@@ -536,6 +548,11 @@
       /* The credits stay inside the rounded corners. */
       --bc-map-credits-right: 12px;
       --bc-map-credits-bottom: 8px;
+    }
+
+    /* The card-less form (task 629): the map 18 dp under the name, as the fields' sections. */
+    .bc-site-edit--map-card-plain {
+      margin-top: 18px;
     }
 
     .bc-site-edit--chip {
@@ -661,6 +678,41 @@
 
     .bc-site-edit--use {
       align-self: flex-end;
+    }
+
+    /* « Nouveau site » from a dive, Android tablet in landscape (android-tablette-site-nouveau-plongee-paysage, task 629):
+       the fields on the page background under a section title, 12 dp inside the 16 dp margins, 10 dp apart. */
+    .bc-site-edit--section {
+      margin: 22px 16px 0;
+      padding: 0 0 8px;
+      --bc-field-margin: 12px;
+
+      :global(.bc-text-field--field) {
+        margin-top: 10px;
+      }
+    }
+    .bc-site-edit--section-title {
+      margin: 0 12px;
+      padding-top: 6px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--bc-text-2);
+    }
+    .bc-site-edit--coords-field {
+      max-width: calc(320px + 2 * var(--bc-field-margin));
+    }
+    .bc-site-edit--pair {
+      display: flex;
+      gap: 12px;
+      margin: 0 12px;
+      --bc-field-margin: 0;
+
+      > :global(*) {
+        flex: 1;
+        min-width: 0;
+      }
     }
 
     .bc-site-edit--end {

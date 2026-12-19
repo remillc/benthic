@@ -39,6 +39,23 @@ export const PLUS_FIRST = new Map([
 export const RELEASE_NOTES = {
   next: [
     {
+      title: MOBILE,
+      lines: [
+        {
+          label: 'improved',
+          only: 'mobile',
+          fr: 'Tablette Android à l’horizontale : la carte d’un site est moins haute, et le formulaire d’un nouveau site créé depuis une plongée est plus compact.',
+          en: 'Android tablet held sideways: a site’s map is shorter, and the form of a new site made from a dive is more compact.',
+          de: 'Android-Tablet im Querformat: Die Karte eines Tauchplatzes ist niedriger, und das Formular für einen neuen Tauchplatz aus einem Tauchgang ist kompakter.',
+          es: 'Tableta Android en horizontal: el mapa de un sitio es más bajo y el formulario de un sitio nuevo creado desde una inmersión es más compacto.',
+          ja: 'Android タブレットの横向き：ダイブサイトの地図が低くなり、ダイブから作る新しいサイトのフォームがコンパクトになりました。',
+          it: 'Tablet Android in orizzontale: la mappa di un sito è più bassa e il modulo di un nuovo sito creato da un’immersione è più compatto.',
+          ko: 'Android 태블릿 가로 모드: 사이트 지도의 높이가 낮아지고, 다이브에서 만드는 새 사이트 양식이 더 간결해졌어요.',
+          zh: 'Android 平板横屏：潜点地图更矮，从潜水新建潜点的表单更紧凑。',
+        },
+      ],
+    },
+    {
       title: OTHER,
       lines: [
         {
