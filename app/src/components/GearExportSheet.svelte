@@ -18,7 +18,7 @@
   import { profileWide } from '../lib/profile-frame.js';
   import { formatDate } from '../lib/format.js';
   import { localDay } from '../lib/logbook-name.js';
-  import { t } from '../lib/i18n.js';
+  import { t, tValue } from '../lib/i18n.js';
 
   /** @type {{ opened: boolean, pieces: import('../lib/inventory.js').Gear[], onclose: () => void }} */
   let { opened, pieces, onclose } = $props();
@@ -79,7 +79,7 @@
       }
       return;
     }
-    const text = gearCsv(chosen, t('gear.inventory.exportHeader').split('|'), (type) => t(`gear.inventory.type.${type}`));
+    const text = gearCsv(chosen, t('gear.inventory.exportHeader').split('|'), (type) => tValue('gear.inventory.type', type, 'other'));
     onclose();
     try {
       await Share.share({ title: t('gear.inventory.exportTitle'), text, dialogTitle: t('gear.inventory.exportTitle') });

@@ -11,7 +11,7 @@
   import { logbook } from '../lib/logbook.svelte.js';
   import { filter } from '../lib/filter.svelte.js';
   import { computeStatistics, decodeCriteria, summaryLine } from '../lib/statistics.svelte.js';
-  import { t } from '../lib/i18n.js';
+  import { t, tValue } from '../lib/i18n.js';
 
   /** @type {{ f7route: { query: { section?: string, title?: string, c?: string } } }} */
   let { f7route } = $props();
@@ -19,7 +19,7 @@
   // The route of a page does not change.
   const query = untrack(() => f7route.query);
   const title = query.title ?? '';
-  const section = $derived(t(`stats.${query.section}`));
+  const section = $derived(tValue('stats', query.section));
   const criteria = decodeCriteria(query.c);
 
   let result = $state(/** @type {import('../lib/statistics.svelte.js').StatsResult|null} */ (null));

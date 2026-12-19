@@ -29,7 +29,7 @@
   import { formatDate } from '../lib/format.js';
   import { formatStorageSize } from '../lib/storage-format.js';
   import { desktopApp, ios } from '../lib/layout.svelte.js';
-  import { t } from '../lib/i18n.js';
+  import { t, tValue } from '../lib/i18n.js';
   import { benthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
   import { accountSync, readAccountKeys } from '../lib/account-sync.svelte.js';
   import { askNewRecoveryKey, holdsAccountKey } from '../lib/account-sync-flows.svelte.js';
@@ -195,7 +195,7 @@
             {:else}
               <Icon name="mail" size={18} />
             {/if}
-            {t(`account.manage.signedIn.${method}`)}
+            {tValue('account.manage.signedIn', method)}
           </span>
         {/if}
       </span>

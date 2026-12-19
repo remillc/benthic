@@ -27,6 +27,21 @@ test('every whole text key used in the app exists in each language', () => {
   }
 });
 
+test('every family read with tValue has its fallback in each language', () => {
+  const used = new Map();
+  for (const file of files) {
+    const text = readFileSync(new URL(file.replaceAll('\\', '/'), src), 'utf8');
+    for (const m of text.matchAll(/(?<![\w.$])tValue\(\s*'([a-z]\w*(?:\.\w+)*)'\s*,[^,()]*(?:\([^()]*\))?[^,()]*(?:,\s*'([\w-]+)')?/g)) {
+      used.set(m[2] ? `${m[1]}.${m[2]}` : m[1], file);
+    }
+  }
+  assert.ok(used.size > 10, `only ${used.size} families read`);
+  for (const lang of ['fr', 'en', 'de', 'es', 'ja', 'it', 'ko', 'zh']) {
+    const texts = JSON.parse(readFileSync(new URL(`i18n/${lang}.json`, src), 'utf8'));
+    assert.deepEqual([...used].filter(([key]) => !has(texts, key)).map(([key, file]) => `${key} (${file})`), [], lang);
+  }
+});
+
 test('the planner names its water type from the first render', () => {
   for (const file of ['pages/Planner.svelte', 'components/DesktopPlanner.svelte']) {
     assert.match(readFileSync(new URL(file, src), 'utf8'), /let water = \$state\(waterTypeOfSalinity\(planner\.salinity\)\);/, file);

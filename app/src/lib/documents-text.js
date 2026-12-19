@@ -1,7 +1,7 @@
 // @ts-check
 // The words of « Brevets et documents » that more than one screen needs: the badge, the lines of a row, the line of
 // « Mon profil de plongeur ».
-import { t, currentLocale } from './i18n.js';
+import { t, currentLocale, tValue } from './i18n.js';
 import { badgeKey, expiryState, agencyLabel } from './documents.js';
 import { addDays } from './maintenance.js';
 
@@ -25,7 +25,7 @@ export function documentTitle(doc) {
 }
 
 /** The small capital line above the title: the agency of a card, else the kind. @param {Doc} doc */
-export const kindLabel = (doc) => (doc.kind === 'certification' ? agencyLabel(doc, t('diverProfile.cert.agencyOther')) : t(`docs.kind.${doc.kind}`));
+export const kindLabel = (doc) => (doc.kind === 'certification' ? agencyLabel(doc, t('diverProfile.cert.agencyOther')) : tValue('docs.kind', doc.kind, 'other'));
 
 /**
  * The line under the title: a card's number and date, else the expiry, else the notes of another document.

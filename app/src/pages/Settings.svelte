@@ -32,7 +32,7 @@
   import { layout, ios, ipad, bottomNav, desktopApp, desktopMac } from '../lib/layout.svelte.js';
   import { navigation, leaveSettings } from '../lib/navigation.svelte.js';
   import WheelDialog from '../components/WheelDialog.svelte';
-  import { t, tIfExists, deviceLanguage, currentLocale } from '../lib/i18n.js';
+  import { t, tIfExists, deviceLanguage, currentLocale, tValue } from '../lib/i18n.js';
   const locale = $derived(currentLocale());
   import { MENU, CATEGORIES, categoryOf, searchBlocks, highlightParts, categoriesOf, TEXT_SIZES, textSizeOf } from '../lib/desktop-settings.js';
   import { textSize, setTextSize } from '../lib/text-size.svelte.js';
@@ -338,7 +338,7 @@
           text: settings.paperSize === 'system'
             ? t('settings.paperSize.text', { name: t(regionUsesLetter() ? 'settings.paperSize.letter' : 'settings.paperSize.a4') })
             : undefined,
-          value: settings.paperSize === 'system' ? t('settings.paperSize.auto') : t(`settings.paperSize.${settings.paperSize}`),
+          value: settings.paperSize === 'system' ? t('settings.paperSize.auto') : tValue('settings.paperSize', settings.paperSize, 'auto'),
           current: settings.paperSize,
           options: () => [
             { value: 'system', label: t('settings.paperSize.auto'), example: t(regionUsesLetter() ? 'settings.paperSize.letter' : 'settings.paperSize.a4') },
@@ -415,7 +415,7 @@
           id: 'coordinates',
           label: t('settings.coordinates.label'),
           text: coordinateExamples[settings.coordinatesFormat](),
-          value: t(`settings.coordinates.${settings.coordinatesFormat}`),
+          value: tValue('settings.coordinates', settings.coordinatesFormat, 'decimal'),
           current: settings.coordinatesFormat,
           options: () =>
             /** @type {const} */ (['decimal', 'minutes', 'seconds']).map((format) => ({
@@ -814,7 +814,7 @@
           id: 'theme',
           label: t('settings.display.theme'),
           text: settings.theme === 'system' ? t('settings.display.themeText') : undefined,
-          value: settings.theme === 'system' ? t('settings.system') : t(`settings.display.${settings.theme}`),
+          value: tValue('settings.display', settings.theme) || t('settings.system'),
           current: settings.theme,
           options: () => [
             { value: 'system', label: t('settings.system') },
@@ -1191,7 +1191,7 @@
                 id: 'contrast',
                 label: t('desktopSettings.contrast.label'),
                 text: settings.contrast === 'system' ? t('desktopSettings.contrast.text') : undefined,
-                value: t(`desktopSettings.contrast.${settings.contrast}`),
+                value: tValue('desktopSettings.contrast', settings.contrast, 'system'),
                 current: settings.contrast,
                 options: () => CONTRAST_CHOICES.map((value) => ({ value, label: t(`desktopSettings.contrast.${value}`) })),
                 set: (/** @type {string} */ v) => {

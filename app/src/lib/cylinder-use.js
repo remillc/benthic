@@ -7,9 +7,12 @@
 /** @param {string} divemode */
 export const isRebreather = (divemode) => divemode === 'CCR' || divemode === 'PSCR';
 
+/** The core's uses (Subsurface's cylinderuse_text), each with its `edit.uses.*` text. */
+export const USES_NAMED = Object.freeze(['OC-gas', 'diluent', 'oxygen', 'not used', 'Travel Gas']);
+
 /**
- * The i18n key naming a use, `edit.uses.*`.
+ * The i18n key naming a use, `edit.uses.*`. An empty or unknown use is named as the core's default, « OC-gas ».
  * @param {string} use the core's value ("OC-gas", "diluent"…)
  * @param {string} divemode the dive's mode ("OC", "CCR", "PSCR"…)
  */
-export const useKey = (use, divemode) => (use === 'OC-gas' && isRebreather(divemode) ? 'edit.uses.bailout' : `edit.uses.${use}`);
+export const useKey = (use, divemode) => (use === 'OC-gas' && isRebreather(divemode) ? 'edit.uses.bailout' : USES_NAMED.includes(use) ? `edit.uses.${use}` : 'edit.uses.OC-gas');

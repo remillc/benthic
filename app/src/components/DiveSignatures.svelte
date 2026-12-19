@@ -11,7 +11,7 @@
   import { confirmAction } from '../lib/dialogs.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { formatDate } from '../lib/format.js';
-  import { t, tIfExists } from '../lib/i18n.js';
+  import { t, tIfExists, tValue } from '../lib/i18n.js';
 
   /** @type {{ dive: import('benthic-core').DiveDetail, onsign: () => void }} */
   let { dive, onsign } = $props();
@@ -65,7 +65,7 @@
             <span class="bc-dive-signatures--detail">{t('validation.pendingText')}</span>
           {:else}
             <span class="bc-dive-signatures--name">{v.name} <span class="bc-dive-signatures--role">· {(tIfExists(`validation.roles.${v.role}`) ?? v.role).toLocaleLowerCase()}</span></span>
-            <span class="bc-dive-signatures--detail">{[t(`validation.method.${v.method}`), formatDate(v.at), v.instructorNumber].filter(Boolean).join(' · ')}</span>
+            <span class="bc-dive-signatures--detail">{[tValue('validation.method', v.method), formatDate(v.at), v.instructorNumber].filter(Boolean).join(' · ')}</span>
             {#if v.modified}<span class="bc-dive-signatures--modified">{t('validation.modified')}</span>{/if}
           {/if}
         </div>

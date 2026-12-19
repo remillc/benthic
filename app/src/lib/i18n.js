@@ -101,7 +101,8 @@ export async function setLanguage(choice) {
  * @param {string} key e.g. "logbook.title"
  */
 function lookup(catalog, key) {
-  return key.split('.').reduce((node, part) => (node == null ? undefined : node[part]), /** @type {any} */ (catalog));
+  // Own properties only: a value from outside (`constructor`, `toString`) is not a text.
+  return key.split('.').reduce((node, part) => (node != null && typeof node === 'object' && Object.hasOwn(node, part) ? node[part] : undefined), /** @type {any} */ (catalog));
 }
 
 /** @param {string} key */
@@ -150,6 +151,25 @@ export function t(key, params = {}) {
 export function tIfExists(key) {
   const value = find(key);
   return typeof value === 'string' ? value : undefined;
+}
+
+/** @param {unknown} value a text, or a plural object (`one`, `other`…) */
+const isText = (value) => typeof value === 'string' || (value != null && typeof value === 'object' && typeof (/** @type {any} */ (value)).other === 'string');
+
+/**
+ * The text of one value of a family of keys, `<prefix>.<value>`, when the value comes from outside the code: synced data
+ * written by a newer version, a stored setting, the server, the core. An empty or unknown value gives the text of
+ * `<prefix>.<fallback>` when a fallback is given, else '' (never « Missing text »).
+ * @param {string} prefix e.g. "gear.inventory.type"
+ * @param {unknown} value e.g. a piece's type
+ * @param {string} [fallback] a value of the family, e.g. "other"
+ * @param {Record<string, string|number>} [params]
+ * @returns {string}
+ */
+export function tValue(prefix, value, fallback = '', params = {}) {
+  const name = typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+  if (name && !name.includes('.') && isText(find(`${prefix}.${name}`))) return t(`${prefix}.${name}`, params);
+  return fallback ? t(`${prefix}.${fallback}`, params) : '';
 }
 
 if (typeof document !== 'undefined') document.documentElement.lang = htmlLang(languageState.language);

@@ -25,7 +25,7 @@
   import { openPopupMenu } from '../lib/popup-menu.js';
   import { connection } from '../lib/online.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
-  import { t } from '../lib/i18n.js';
+  import { t, tValue } from '../lib/i18n.js';
   import { formatDate } from '../lib/format.js';
   import { upkeepLines } from '../lib/upkeep-lines.js';
   import ProfileFrame from '../components/ProfileFrame.svelte';
@@ -64,7 +64,7 @@
   /** The retired pieces listed while pieces are checked: those the search finds. */
   const retiredChecking = $derived(searchGear(retired, query));
   /** A retired piece's line while it is listed here to be checked: the day and the reason, as on « Pièces retirées ». @param {import('../lib/inventory.js').Gear} g */
-  const retiredLine = (g) => [g.retiredOn ? t('gear.retire.retiredOn', { date: formatDate(g.retiredOn) }) : t('gear.retire.retired'), g.retiredReason ? t(`gear.retire.reason.${g.retiredReason}`) : ''].filter(Boolean).join(' · ');
+  const retiredLine = (g) => [g.retiredOn ? t('gear.retire.retiredOn', { date: formatDate(g.retiredOn) }) : t('gear.retire.retired'), g.retiredReason ? tValue('gear.retire.reason', g.retiredReason, 'other') : ''].filter(Boolean).join(' · ');
 
   onMount(loadInventory);
   // The dives of each computer, read again whenever the pieces change: a merge moves dives in the logbook too (task

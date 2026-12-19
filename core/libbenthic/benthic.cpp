@@ -556,7 +556,11 @@ int get_dive(int id, std::string &json, std::string &error)
 		json += ",\"gas\":";
 		append_json_string(json, c.gasmix.name());
 		json += ",\"use\":";
-		append_json_string(json, cylinderuse_text[c.cylinder_use]);
+		// A use the core could not read (cylinderuse_from_text gives -1 for an unknown word) is named as its default.
+		{
+			const int use = static_cast<int>(c.cylinder_use);
+			append_json_string(json, use >= 0 && use < static_cast<int>(NUM_GAS_USE) ? cylinderuse_text[use] : cylinderuse_text[OC_GAS]);
+		}
 		json += ",\"used\":";
 		json += d->is_cylinder_used(static_cast<int>(i)) ? "true" : "false";
 		json += ",\"gasUsedMl\":" + std::to_string(i < gas_used.size() ? gas_used[i].mliter : 0);

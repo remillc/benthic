@@ -25,7 +25,7 @@
   import { formatDepth, formatDate, formatNumber, formatHours } from '../lib/format.js';
   import { openPopupMenu } from '../lib/popup-menu.js';
   import { showSnackbar } from '../lib/snackbar.js';
-  import { t } from '../lib/i18n.js';
+  import { t, tValue } from '../lib/i18n.js';
   import { serviceTime, serviceText } from '../lib/service-time.js';
   import { historyRows, exportHistory } from '../lib/maintenance-export.js';
   import { letterPaper } from '../lib/share.js';
@@ -147,7 +147,7 @@
     try {
       const items = gear.maintenance.filter((m) => m.gearId === piece.id);
       await exportHistory(
-        { name: piece.name, typeLabel: t(`gear.inventory.type.${piece.type}`), note: piece.note, serial: piece.serial, purchasedOn: piece.purchasedOn, dives: figures.dives, next: '', rows: historyRows(items) },
+        { name: piece.name, typeLabel: tValue('gear.inventory.type', piece.type, 'other'), note: piece.note, serial: piece.serial, purchasedOn: piece.purchasedOn, dives: figures.dives, next: '', rows: historyRows(items) },
         { letter: letterPaper(), readPhoto, desktop: desktopApp },
       );
     } catch (e) {
@@ -217,7 +217,7 @@
     <div class="bc-piece-page--image" role="img" aria-label={t('gear.piece.image')}>
       {#if piece.type === 'computer'}<DcTile model={computerPhotoModels(piece)} size={150} radius={16} photo={photoUrl} fallback={genericIcon} />{:else if photoUrl}<img class="bc-piece-page--photo" src={photoUrl} alt="" />{:else}<GearIcon type={piece.type} name={piece.name} size={72} {piece} />{/if}
     </div>
-    <p class="bc-piece-page--type">{t(`gear.inventory.type.${piece.type}`)}</p>
+    <p class="bc-piece-page--type">{tValue('gear.inventory.type', piece.type, 'other')}</p>
     <h2 class="bc-piece-page--name">{piece.name}</h2>
     {#if piece.retired}
       <!-- A retired piece (profil-piece-retiree-android, android-tablette-profil-piece-retiree-paysage, bureau-profil-piece-retiree;
@@ -229,7 +229,7 @@
           <span class="bc-piece-page--retired-texts">
             <span class="bc-piece-page--retired">{piece.retiredOn ? t('gear.retire.retiredOn', { date: formatDate(piece.retiredOn) }) : t('gear.retire.retired')}</span>
             {#if serviceLine}<span class="bc-piece-page--service"><b>{serviceLine}</b>, {t('gear.retire.serviceSince', { date: formatDate(piece.purchasedOn) })}</span>{/if}
-            <span class="bc-piece-page--retired-line">{[piece.retiredReason ? t(`gear.retire.reasonLine.${piece.retiredReason}`) : '', t('gear.retire.noReminders')].filter(Boolean).join('. ')}</span>
+            <span class="bc-piece-page--retired-line">{[piece.retiredReason ? tValue('gear.retire.reasonLine', piece.retiredReason, 'other') : '', t('gear.retire.noReminders')].filter(Boolean).join('. ')}</span>
           </span>
         </div>
         <div class="bc-piece-page--retired-buttons">

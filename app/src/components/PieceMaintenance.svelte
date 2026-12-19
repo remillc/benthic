@@ -19,7 +19,7 @@
   import { formatDate, formatMonthYear, formatNumber, formatHours } from '../lib/format.js';
   import { logbook } from '../lib/logbook.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
-  import { t } from '../lib/i18n.js';
+  import { t, tValue } from '../lib/i18n.js';
 
   /** `id`: the piece; `f7router`: the router that opens « Noter un entretien » (absent when the screen is only shown behind a dialog, which also passes `sheet` false: no rule sheet). @type {{ id: string, f7router?: any, sheet?: boolean }} */
   let { id, f7router, sheet = true } = $props();
@@ -134,7 +134,7 @@
     <div class="bc-piece-maintenance--head">
       <span class="bc-piece-maintenance--tile"><GearIcon type={piece.type} name={piece.name} size={26} {piece} tile={48} radius={14} /></span>
       <span class="bc-piece-maintenance--who">
-        <span class="bc-piece-maintenance--type">{t(`gear.inventory.type.${piece.type}`)}</span>
+        <span class="bc-piece-maintenance--type">{tValue('gear.inventory.type', piece.type, 'other')}</span>
         <span class="bc-piece-maintenance--name">{piece.name}</span>
         <span class="bc-piece-maintenance--line">{[piece.note, figures.dives ? t('gear.inventory.dives', { n: figures.dives }) : ''].filter(Boolean).join(' · ')}</span>
       </span>
@@ -197,7 +197,7 @@
           <li>
             <span class="bc-piece-maintenance--history-icon"><Icon name="check" size={18} /></span>
             <span class="bc-piece-maintenance--history-texts">
-              <span class="bc-piece-maintenance--history-title">{h.kind === 'service' ? taskLabel(h.item) : t(`maintenance.kind.${h.kind}`)}</span>
+              <span class="bc-piece-maintenance--history-title">{h.kind === 'service' ? taskLabel(h.item) : tValue('maintenance.kind', h.kind, 'other')}</span>
               <span class="bc-piece-maintenance--history-line">
                 {[h.item.task === 'hydrostatic' ? formatMonthYear(h.doneOn) : formatDate(h.doneOn), h.item.task === 'hydrostatic' ? t('maintenance.piece.stampedEntry') : '', h.doneBy ? t('maintenance.piece.by', { who: h.doneBy }) : t('maintenance.piece.byYou'), h.cost != null ? money(h.cost) : ''].filter(Boolean).join(' · ')}
               </span>

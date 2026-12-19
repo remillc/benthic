@@ -1,9 +1,12 @@
 // @ts-check
 // Words of the maintenance screens that more than one place needs.
-import { currentLanguage, t } from './i18n.js';
+import { currentLanguage, t, tValue } from './i18n.js';
 
-/** The name of a reminder's task: the diver's own words for a custom one. @param {{ task: string, label?: string }} item */
-export const taskLabel = (item) => (item.task === 'custom' ? (item.label ?? '') : t(`maintenance.task.${item.task}`));
+/**
+ * The name of a reminder's task: the diver's own words for a custom one. A task this version does not know (written by a newer
+ * one) shows its words when it has some. @param {{ task: string, label?: string }} item
+ */
+export const taskLabel = (item) => (item.task === 'custom' ? (item.label ?? '') : tValue('maintenance.task', item.task) || (item.label ?? ''));
 
 /**
  * Sentence-case text in the middle of a line (« Apeks XTX50 · entretien »). German keeps the capital: its task names
