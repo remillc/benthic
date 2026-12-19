@@ -1272,7 +1272,8 @@
         background: var(--bc-surface);
       }
 
-      /* The chips in the header: 30 px, 13 px text, outlined; a chosen one in its curve's colour, without ✓. */
+      /* The chips in the header: 30 px, 13 px text, outlined; a chosen one filled with its curve's colour, its text on it
+         (Christian, 19 December 2026), without ✓. */
       .bc-dive-profile--layers {
         padding: 0;
         flex: 0 1 auto;
@@ -1290,8 +1291,13 @@
           box-shadow: inset 0 0 0 1px var(--bc-chip-outline);
         }
         &:not(.bc-dive-profile--chip-outline) {
-          background: transparent;
-          box-shadow: inset 0 0 0 1px var(--bc-curve);
+          background: var(--bc-curve);
+          color: var(--bc-on-action);
+          box-shadow: none;
+
+          .chip-label {
+            color: var(--bc-on-action);
+          }
         }
       }
       .bc-dive-profile--face > span:not(.bc-dive-profile--face-shown),
