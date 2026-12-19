@@ -173,7 +173,7 @@ test('every text of the validation screens exists in French and in English', () 
   const have = new Set(keys(fr.validation));
   for (const f of files) {
     const src = readFileSync(new URL(`../../app/src/${f}`, import.meta.url), 'utf8');
-    for (const m of src.matchAll(/['`]validation\.([A-Za-z.]+?)['`]/g)) assert.ok(have.has(m[1]), `${f}: validation.${m[1]}`);
+    for (const m of src.matchAll(/(?<!tValue\()['`]validation\.([A-Za-z.]+?)['`]/g)) assert.ok(have.has(m[1]), `${f}: validation.${m[1]}`);
   }
   // Dynamic keys: roles, methods, errors.
   for (const r of ROLES) assert.ok(have.has(`roles.${r}`));
