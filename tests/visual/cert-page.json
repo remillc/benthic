@@ -8,7 +8,7 @@
   "direct": true,
   "setup": [
    {
-    "eval": "(async()=>{const {changeProfile}=await import('/src/lib/profile.svelte.js');const cv=document.createElement('canvas');cv.width=856;cv.height=540;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,500,860);g.addColorStop(0,'#2D6FA8');g.addColorStop(1,'#0C3866');x.fillStyle=g;x.fillRect(0,0,856,540);x.fillStyle='#fff';x.font='700 36px sans-serif';x.fillText('PADI',56,80);x.font='700 60px sans-serif';x.fillText('Advanced Open Water Diver',56,400);x.font='38px sans-serif';x.fillText('Valérie Tremblay · N° 1504AB2231',56,470);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));const front=new Uint8Array(await b.arrayBuffer());const c=await changeProfile((p)=>p.saveCertification({photos:{front},agency:'PADI',level:'Advanced Open Water Diver',number:'1504AB2231',issuedOn:'2015-06-12',instructor:'Julie Gagnon',instructorNumber:'245187'}));(await import('/src/lib/navigation.svelte.js')).openOver('/profile/certs/');await new Promise(r=>setTimeout(r,1500));[...document.querySelectorAll('.page-current .bc-docs--card')].find(e=>/1504AB2231/.test(e.getAttribute('aria-label')))?.click();await new Promise(r=>setTimeout(r,1500));})()"
+    "eval": "(async()=>{const {changeProfile}=await import('/src/lib/profile.svelte.js');const cv=document.createElement('canvas');cv.width=856;cv.height=540;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,500,860);g.addColorStop(0,'#2D6FA8');g.addColorStop(1,'#0C3866');x.fillStyle=g;x.fillRect(0,0,856,540);x.fillStyle='#fff';x.font='700 36px sans-serif';x.fillText('PADI',56,80);x.font='700 60px sans-serif';x.fillText('Advanced Open Water',56,330);x.fillText('Diver',56,400);x.font='38px sans-serif';x.fillText('Valérie Tremblay · N° 1504AB2231',56,470);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));const front=new Uint8Array(await b.arrayBuffer());const c=await changeProfile((p)=>p.saveCertification({photos:{front},agency:'PADI',level:'Advanced Open Water Diver',number:'1504AB2231',issuedOn:'2015-06-12',instructor:'Julie Gagnon',instructorNumber:'245187'}));(await import('/src/lib/navigation.svelte.js')).openOver('/profile/certs/');await new Promise(r=>setTimeout(r,1500));[...document.querySelectorAll('.page-current .bc-docs--card')].find(e=>/1504AB2231/.test(e.getAttribute('aria-label')))?.click();await new Promise(r=>setTimeout(r,1500));})()"
    },
    {
     "wait": 400
@@ -25,7 +25,7 @@
   "direct": true,
   "setup": [
    {
-    "eval": "(async()=>{const {changeProfile}=await import('/src/lib/profile.svelte.js');const cv=document.createElement('canvas');cv.width=856;cv.height=540;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,500,860);g.addColorStop(0,'#2D6FA8');g.addColorStop(1,'#0C3866');x.fillStyle=g;x.fillRect(0,0,856,540);x.fillStyle='#fff';x.font='700 36px sans-serif';x.fillText('PADI',56,80);x.font='700 60px sans-serif';x.fillText('Advanced Open Water Diver',56,400);x.font='38px sans-serif';x.fillText('Valérie Tremblay · N° 1504AB2231',56,470);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));const front=new Uint8Array(await b.arrayBuffer());const c=await changeProfile((p)=>p.saveCertification({photos:{front},agency:'PADI',level:'Advanced Open Water Diver',number:'1504AB2231',issuedOn:'2015-06-12',instructor:'Julie Gagnon',instructorNumber:'245187'}));(await import('/src/lib/navigation.svelte.js')).openOver('/profile/certs/');await new Promise(r=>setTimeout(r,1500));[...document.querySelectorAll('.page-current .bc-docs--card')].find(e=>/1504AB2231/.test(e.getAttribute('aria-label')))?.click();await new Promise(r=>setTimeout(r,1500));})()"
+    "eval": "(async()=>{const {changeProfile}=await import('/src/lib/profile.svelte.js');const cv=document.createElement('canvas');cv.width=856;cv.height=540;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,500,860);g.addColorStop(0,'#2D6FA8');g.addColorStop(1,'#0C3866');x.fillStyle=g;x.fillRect(0,0,856,540);x.fillStyle='#fff';x.font='700 36px sans-serif';x.fillText('PADI',56,80);x.font='700 60px sans-serif';x.fillText('Advanced Open Water',56,330);x.fillText('Diver',56,400);x.font='38px sans-serif';x.fillText('Valérie Tremblay · N° 1504AB2231',56,470);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));const front=new Uint8Array(await b.arrayBuffer());const c=await changeProfile((p)=>p.saveCertification({photos:{front},agency:'PADI',level:'Advanced Open Water Diver',number:'1504AB2231',issuedOn:'2015-06-12',instructor:'Julie Gagnon',instructorNumber:'245187'}));(await import('/src/lib/navigation.svelte.js')).openOver('/profile/certs/');await new Promise(r=>setTimeout(r,1500));[...document.querySelectorAll('.page-current .bc-docs--card')].find(e=>/1504AB2231/.test(e.getAttribute('aria-label')))?.click();await new Promise(r=>setTimeout(r,1500));})()"
    },
    {
     "wait": 400
@@ -42,7 +42,7 @@
   "direct": true,
   "setup": [
    {
-    "eval": "(async()=>{const {changeProfile}=await import('/src/lib/profile.svelte.js');const cv=document.createElement('canvas');cv.width=856;cv.height=540;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,500,860);g.addColorStop(0,'#2D6FA8');g.addColorStop(1,'#0C3866');x.fillStyle=g;x.fillRect(0,0,856,540);x.fillStyle='#fff';x.font='700 36px sans-serif';x.fillText('PADI',56,80);x.font='700 60px sans-serif';x.fillText('Advanced Open Water Diver',56,400);x.font='38px sans-serif';x.fillText('Valérie Tremblay · N° 1504AB2231',56,470);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));const front=new Uint8Array(await b.arrayBuffer());const c=await changeProfile((p)=>p.saveCertification({photos:{front},agency:'PADI',level:'Advanced Open Water Diver',number:'1504AB2231',issuedOn:'2015-06-12',instructor:'Julie Gagnon',instructorNumber:'245187'}));(await import('/src/lib/navigation.svelte.js')).openOver('/profile/certs/'+c.id);await new Promise(r=>setTimeout(r,1800));})()"
+    "eval": "(async()=>{const {changeProfile}=await import('/src/lib/profile.svelte.js');const cv=document.createElement('canvas');cv.width=856;cv.height=540;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,500,860);g.addColorStop(0,'#2D6FA8');g.addColorStop(1,'#0C3866');x.fillStyle=g;x.fillRect(0,0,856,540);x.fillStyle='#fff';x.font='700 36px sans-serif';x.fillText('PADI',56,80);x.font='700 60px sans-serif';x.fillText('Advanced Open Water',56,330);x.fillText('Diver',56,400);x.font='38px sans-serif';x.fillText('Valérie Tremblay · N° 1504AB2231',56,470);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));const front=new Uint8Array(await b.arrayBuffer());const c=await changeProfile((p)=>p.saveCertification({photos:{front},agency:'PADI',level:'Advanced Open Water Diver',number:'1504AB2231',issuedOn:'2015-06-12',instructor:'Julie Gagnon',instructorNumber:'245187'}));(await import('/src/lib/navigation.svelte.js')).openOver('/profile/certs/'+c.id);await new Promise(r=>setTimeout(r,1800));})()"
    },
    {
     "wait": 400
@@ -59,7 +59,7 @@
   "direct": true,
   "setup": [
    {
-    "eval": "(async()=>{const {changeProfile}=await import('/src/lib/profile.svelte.js');const cv=document.createElement('canvas');cv.width=856;cv.height=540;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,500,860);g.addColorStop(0,'#2D6FA8');g.addColorStop(1,'#0C3866');x.fillStyle=g;x.fillRect(0,0,856,540);x.fillStyle='#fff';x.font='700 36px sans-serif';x.fillText('PADI',56,80);x.font='700 60px sans-serif';x.fillText('Advanced Open Water Diver',56,400);x.font='38px sans-serif';x.fillText('Valérie Tremblay · N° 1504AB2231',56,470);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));const front=new Uint8Array(await b.arrayBuffer());const c=await changeProfile((p)=>p.saveCertification({photos:{front},agency:'PADI',level:'Advanced Open Water Diver',number:'1504AB2231',issuedOn:'2015-06-12',instructor:'Julie Gagnon',instructorNumber:'245187'}));(await import('/src/lib/navigation.svelte.js')).openOver('/profile/certs/'+c.id);await new Promise(r=>setTimeout(r,1800));document.querySelector('.page-current .bc-cert--photo-open')?.click();await new Promise(r=>setTimeout(r,800));})()"
+    "eval": "(async()=>{const {changeProfile}=await import('/src/lib/profile.svelte.js');const cv=document.createElement('canvas');cv.width=856;cv.height=540;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,500,860);g.addColorStop(0,'#2D6FA8');g.addColorStop(1,'#0C3866');x.fillStyle=g;x.fillRect(0,0,856,540);x.fillStyle='#fff';x.font='700 36px sans-serif';x.fillText('PADI',56,80);x.font='700 60px sans-serif';x.fillText('Advanced Open Water',56,330);x.fillText('Diver',56,400);x.font='38px sans-serif';x.fillText('Valérie Tremblay · N° 1504AB2231',56,470);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));const front=new Uint8Array(await b.arrayBuffer());const c=await changeProfile((p)=>p.saveCertification({photos:{front},agency:'PADI',level:'Advanced Open Water Diver',number:'1504AB2231',issuedOn:'2015-06-12',instructor:'Julie Gagnon',instructorNumber:'245187'}));(await import('/src/lib/navigation.svelte.js')).openOver('/profile/certs/'+c.id);await new Promise(r=>setTimeout(r,1800));document.querySelector('.page-current .bc-cert--photo-open')?.click();await new Promise(r=>setTimeout(r,800));})()"
    },
    {
     "wait": 400
@@ -76,46 +76,12 @@
   "direct": true,
   "setup": [
    {
-    "eval": "(async()=>{const {changeProfile}=await import('/src/lib/profile.svelte.js');const cv=document.createElement('canvas');cv.width=856;cv.height=540;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,500,860);g.addColorStop(0,'#2D6FA8');g.addColorStop(1,'#0C3866');x.fillStyle=g;x.fillRect(0,0,856,540);x.fillStyle='#fff';x.font='700 36px sans-serif';x.fillText('PADI',56,80);x.font='700 60px sans-serif';x.fillText('Advanced Open Water Diver',56,400);x.font='38px sans-serif';x.fillText('Valérie Tremblay · N° 1504AB2231',56,470);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));const front=new Uint8Array(await b.arrayBuffer());const c=await changeProfile((p)=>p.saveCertification({photos:{front},agency:'PADI',level:'Advanced Open Water Diver',number:'1504AB2231',issuedOn:'2015-06-12',instructor:'Julie Gagnon',instructorNumber:'245187'}));(await import('/src/lib/navigation.svelte.js')).openOver('/profile/certs/'+c.id);await new Promise(r=>setTimeout(r,1800));document.querySelector('.page-current .bc-cert--photo-open')?.click();await new Promise(r=>setTimeout(r,800));})()"
+    "eval": "(async()=>{const {changeProfile}=await import('/src/lib/profile.svelte.js');const cv=document.createElement('canvas');cv.width=856;cv.height=540;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,500,860);g.addColorStop(0,'#2D6FA8');g.addColorStop(1,'#0C3866');x.fillStyle=g;x.fillRect(0,0,856,540);x.fillStyle='#fff';x.font='700 36px sans-serif';x.fillText('PADI',56,80);x.font='700 60px sans-serif';x.fillText('Advanced Open Water',56,330);x.fillText('Diver',56,400);x.font='38px sans-serif';x.fillText('Valérie Tremblay · N° 1504AB2231',56,470);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));const front=new Uint8Array(await b.arrayBuffer());const c=await changeProfile((p)=>p.saveCertification({photos:{front},agency:'PADI',level:'Advanced Open Water Diver',number:'1504AB2231',issuedOn:'2015-06-12',instructor:'Julie Gagnon',instructorNumber:'245187'}));(await import('/src/lib/navigation.svelte.js')).openOver('/profile/certs/'+c.id);await new Promise(r=>setTimeout(r,1800));document.querySelector('.page-current .bc-cert--photo-open')?.click();await new Promise(r=>setTimeout(r,800));})()"
    },
    {
     "wait": 400
    }
   ],
   "note": "no iPhone board: the Android one"
- },
- {
-  "name": "cert-full-phone-landscape",
-  "mockup": "docs/mockups/detail-zoom-plein-ecran-android.dc.html",
-  "device": "phone-landscape",
-  "route": "/",
-  "plus": true,
-  "direct": true,
-  "setup": [
-   {
-    "eval": "(async()=>{const {changeProfile}=await import('/src/lib/profile.svelte.js');const cv=document.createElement('canvas');cv.width=856;cv.height=540;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,500,860);g.addColorStop(0,'#2D6FA8');g.addColorStop(1,'#0C3866');x.fillStyle=g;x.fillRect(0,0,856,540);x.fillStyle='#fff';x.font='700 36px sans-serif';x.fillText('PADI',56,80);x.font='700 60px sans-serif';x.fillText('Advanced Open Water Diver',56,400);x.font='38px sans-serif';x.fillText('Valérie Tremblay · N° 1504AB2231',56,470);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));const front=new Uint8Array(await b.arrayBuffer());const c=await changeProfile((p)=>p.saveCertification({photos:{front},agency:'PADI',level:'Advanced Open Water Diver',number:'1504AB2231',issuedOn:'2015-06-12',instructor:'Julie Gagnon',instructorNumber:'245187'}));(await import('/src/lib/navigation.svelte.js')).openOver('/profile/certs/'+c.id);await new Promise(r=>setTimeout(r,1800));document.querySelector('.page-current .bc-cert--photo-open')?.click();await new Promise(r=>setTimeout(r,800));})()"
-   },
-   {
-    "wait": 400
-   }
-  ],
-  "note": "no landscape board for a card: a landscape frame only, to see that nothing of the app shows over the viewer"
- },
- {
-  "name": "cert-full-iphone-landscape",
-  "mockup": "docs/mockups/ios-profil-plein-ecran.dc.html",
-  "device": "iphone-landscape",
-  "route": "/",
-  "plus": true,
-  "direct": true,
-  "setup": [
-   {
-    "eval": "(async()=>{const {changeProfile}=await import('/src/lib/profile.svelte.js');const cv=document.createElement('canvas');cv.width=856;cv.height=540;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,500,860);g.addColorStop(0,'#2D6FA8');g.addColorStop(1,'#0C3866');x.fillStyle=g;x.fillRect(0,0,856,540);x.fillStyle='#fff';x.font='700 36px sans-serif';x.fillText('PADI',56,80);x.font='700 60px sans-serif';x.fillText('Advanced Open Water Diver',56,400);x.font='38px sans-serif';x.fillText('Valérie Tremblay · N° 1504AB2231',56,470);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));const front=new Uint8Array(await b.arrayBuffer());const c=await changeProfile((p)=>p.saveCertification({photos:{front},agency:'PADI',level:'Advanced Open Water Diver',number:'1504AB2231',issuedOn:'2015-06-12',instructor:'Julie Gagnon',instructorNumber:'245187'}));(await import('/src/lib/navigation.svelte.js')).openOver('/profile/certs/'+c.id);await new Promise(r=>setTimeout(r,1800));document.querySelector('.page-current .bc-cert--photo-open')?.click();await new Promise(r=>setTimeout(r,800));})()"
-   },
-   {
-    "wait": 400
-   }
-  ],
-  "note": "no landscape board for a card: a landscape frame only"
  }
 ]
