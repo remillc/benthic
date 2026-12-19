@@ -7215,6 +7215,7 @@
       "instructorHint": "Nome dell’istruttore",
       "instructorNumber": "Numero dell’istruttore",
       "instructorNumberOptional": "Numero dell’istruttore (facoltativo)",
+      "instructorRow": "Istruttore",
       "required": "Obbligatorio.",
       "recto": "Fronte",
       "verso": "Retro",

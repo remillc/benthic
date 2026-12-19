@@ -7215,6 +7215,7 @@
       "instructorHint": "Name des Tauchlehrers",
       "instructorNumber": "Nummer des Tauchlehrers",
       "instructorNumberOptional": "Nummer des Tauchlehrers (optional)",
+      "instructorRow": "Tauchlehrer",
       "required": "Erforderlich.",
       "recto": "Vorderseite",
       "verso": "Rückseite",

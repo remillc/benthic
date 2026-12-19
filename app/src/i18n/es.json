@@ -7486,6 +7486,7 @@
       "instructorHint": "Nombre del instructor",
       "instructorNumber": "Número del instructor",
       "instructorNumberOptional": "Número del instructor (opcional)",
+      "instructorRow": "Instructor",
       "required": "Obligatorio.",
       "recto": "Anverso",
       "verso": "Reverso",

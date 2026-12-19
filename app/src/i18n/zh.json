@@ -7215,6 +7215,7 @@
       "instructorHint": "教练姓名",
       "instructorNumber": "教练编号",
       "instructorNumberOptional": "教练编号（可选）",
+      "instructorRow": "教练",
       "required": "必填。",
       "recto": "正面",
       "verso": "背面",

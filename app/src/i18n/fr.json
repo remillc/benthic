@@ -7127,6 +7127,7 @@
       "instructorHint": "Nom du moniteur",
       "instructorNumber": "Numéro de l’instructeur",
       "instructorNumberOptional": "Numéro de l’instructeur (facultatif)",
+      "instructorRow": "Moniteur",
       "required": "À remplir.",
       "recto": "Recto",
       "verso": "Verso",

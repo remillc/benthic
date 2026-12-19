@@ -3,7 +3,12 @@
   // The sheet of a certification card (task 2026-11-18-272, docs/mockups-release/profil-brevet-android.dc.html): the
   // photo of the card with a Recto / Verso toggle, then Agence, Niveau, Numéro, Date and Moniteur. The top bar has the
   // card full screen, Modifier and ⋮ (Supprimer). The photos are sealed on the device and opened here, nothing else.
-  import { onDestroy, onMount } from 'svelte';
+  // Wide (a tablet in landscape, the desktop: android-tablette-profil-brevet-paysage, bureau-profil-brevet): beside the
+  // profile, the pane's bar has the Back arrow to the list and the level over the agency; the card and its Recto / Verso
+  // on the left, the details on the right.
+  // Recto / Verso turns the card over (lib/card-flip.js); a tap on the photo opens it full screen.
+  import { onDestroy, onMount, tick } from 'svelte';
+  import { flipCard } from '../lib/card-flip.js';
   import { Page, Navbar, Link } from 'framework7-svelte';
   import Icon from '../components/Icon.svelte';
   import ButtonGroup from '../components/ButtonGroup.svelte';
@@ -54,6 +59,29 @@
 
   const agency = $derived(card ? (card.agency === 'other' ? card.agencyName || t('diverProfile.cert.agencyOther') : card.agency) : '');
   const photo = $derived(urls[side] ?? '');
+  /** « Julie Gagnon · n° 245187 » (the Moniteur row of the mock-ups): the name, the number, or both. */
+  const instructor = $derived(
+    card ? [card.instructor, card.instructorNumber ? t('docs.card.numberAria', { number: card.instructorNumber }) : ''].filter(Boolean).join(' · ') : '',
+  );
+  const wide = $derived(profileWide());
+
+  /** The card on the page, turned over when Recto / Verso changes. @type {HTMLElement|undefined} */
+  let cardEl = $state();
+  let flipping = false;
+  /** @param {string} value */
+  async function chooseSide(value) {
+    if (value === side || flipping) return;
+    flipping = true;
+    try {
+      await flipCard(cardEl, value === 'back' ? -1 : 1, async () => {
+        side = value;
+        await tick();
+        await cardEl?.querySelector('img')?.decode?.().catch(() => {});
+      });
+    } finally {
+      flipping = false;
+    }
+  }
   const sides = $derived([
     { value: 'front', label: t('diverProfile.cert.recto') },
     { value: 'back', label: t('diverProfile.cert.verso') },
@@ -90,27 +118,37 @@
   {#if missing}
     <p class="bc-cert--missing">{t('diverProfile.cert.notFound')}</p>
   {:else if card}
-    <div class="bc-cert--photo" class:bc-cert--photo-empty={!photo}>
-      {#if photo}
+    <div class="bc-cert--layout" class:bc-cert--wide={wide}>
+    <div class="bc-cert--side">
+    <div class="bc-cert--flip" bind:this={cardEl}>
+    {#if photo}
+      <!-- A tap on the photo opens it full screen, as the bar's button does. -->
+      <button type="button" class="bc-cert--photo bc-cert--photo-open" onclick={() => (full = true)} aria-label={t('diverProfile.cert.fullscreen')}>
         <img src={photo} alt={t('diverProfile.cert.photoOf')} />
-      {:else}
+      </button>
+    {:else}
+      <div class="bc-cert--photo bc-cert--photo-empty">
         <Icon name="idCard" size={40} weight={1.4} />
         <span>{t('diverProfile.cert.noPhoto')}</span>
-      {/if}
+      </div>
+    {/if}
     </div>
     <div class="bc-cert--toggle">
-      <ButtonGroup secondary options={sides} value={side} onchange={(v) => (side = v)} ariaLabel={t('diverProfile.cert.photoOf')} />
+      <ButtonGroup secondary options={sides} value={side} onchange={chooseSide} ariaLabel={t('diverProfile.cert.photoOf')} />
+    </div>
     </div>
 
+    <div class="bc-cert--details">
     <h2 class="bc-cert--section">{t('diverProfile.cert.details')}</h2>
     <div class="bc-cert--card">
       <div class="bc-cert--row"><span class="bc-cert--label">{t('diverProfile.cert.agency')}</span><span class="bc-cert--value">{agency}</span></div>
       <div class="bc-cert--row"><span class="bc-cert--label">{t('diverProfile.cert.level')}</span><span class="bc-cert--value">{card.level}</span></div>
       {#if card.number.trim()}<div class="bc-cert--row"><span class="bc-cert--label">{t('diverProfile.cert.number')}</span><span class="bc-cert--value">{card.number}</span></div>{/if}
       {#if card.issuedOn}<div class="bc-cert--row"><span class="bc-cert--label">{t('diverProfile.cert.date')}</span><span class="bc-cert--value">{formatDate(card.issuedOn)}</span></div>{/if}
-      {#if card.instructor}<div class="bc-cert--row"><span class="bc-cert--label">{t('diverProfile.cert.instructor')}</span><span class="bc-cert--value">{card.instructor}</span></div>{/if}
-      {#if card.instructorNumber}<div class="bc-cert--row"><span class="bc-cert--label">{t('diverProfile.cert.instructorNumber')}</span><span class="bc-cert--value">{card.instructorNumber}</span></div>{/if}
+      {#if instructor}<div class="bc-cert--row"><span class="bc-cert--label">{t('diverProfile.cert.instructorRow')}</span><span class="bc-cert--value">{instructor}</span></div>{/if}
       {#if card.instructorCert}<div class="bc-cert--row"><span class="bc-cert--label">{t('diverProfile.cert.instructorCert')}</span><span class="bc-cert--value bc-cert--value-small">{t('diverProfile.cert.instructorCertText')}</span></div>{/if}
+    </div>
+    </div>
     </div>
   {/if}
 {/snippet}
@@ -118,19 +156,21 @@
 <Page class="bc-cert">
   <Navbar>
     {#snippet left()}
-      <Link back iconOnly>
+      <Link back iconOnly class="bc-cert--back">
         <i class="icon icon-back"></i>
         <span class="bc-sr-only">{t('diverProfile.certs.back')}</span>
       </Link>
     {/snippet}
-    {#snippet title()}{agency}{/snippet}
+    {#snippet title()}
+      {#if wide && card}<span class="bc-cert--title">{card.level}</span><span class="bc-cert--title-agency">{agency}</span>{:else}{agency}{/if}
+    {/snippet}
     {#snippet right()}
-      <button type="button" class="link icon-only bc-cert--bar" disabled={!photo} onclick={() => (full = true)} aria-label={t('diverProfile.cert.fullscreen')}><Icon name="fullscreen" /></button>
+      <button type="button" class="link icon-only bc-cert--bar" disabled={!photo} onclick={() => (full = true)} aria-label={t('diverProfile.cert.fullscreen')}><Icon name="qrCard" /></button>
       <a href={`/profile/certs/${id}/edit`} class="link icon-only" aria-label={t('diverProfile.cert.edit')}><Icon name="edit" /></a>
       <button type="button" class="link icon-only bc-cert--bar" onclick={more} aria-label={t('diverProfile.cert.menu')}><Icon name="more" /></button>
     {/snippet}
   </Navbar>
-  {#if profileWide()}
+  {#if wide}
     <ProfileFrame section="certs">{@render body()}</ProfileFrame>
   {:else}
     {@render body()}
@@ -179,6 +219,17 @@
         height: 100%;
         object-fit: contain;
       }
+    }
+
+    .bc-cert--photo-open {
+      box-sizing: border-box;
+      width: calc(100% - 32px);
+      padding: 0;
+      border: none;
+      cursor: zoom-in;
+    }
+    .bc-cert--wide .bc-cert--photo-open {
+      width: 100%;
     }
 
     .bc-cert--photo-empty {
@@ -237,6 +288,96 @@
       font-size: 14px;
       line-height: 20px;
       color: var(--bc-text-2);
+    }
+
+    /* Wide: the pane's bar (android-tablette-profil-brevet-paysage): the Back arrow, the title right after it (the
+       frame's 16 px start is for a bar without the arrow), the level, 22 px, over the agency, 13 px. */
+    :global(.page.bc-cert:has(.bc-pf--bar-main) > .navbar .title) {
+      margin-inline-start: 0;
+    }
+    .bc-cert--title,
+    .bc-cert--title-agency {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bc-cert--title {
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 500;
+    }
+    .bc-cert--title-agency {
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 400;
+      color: var(--bc-text-2);
+    }
+
+    /* Wide: the card (304 px on a tablet, 440 px on the desktop) and its Recto / Verso on the left, the details beside. */
+    .bc-cert--wide {
+      --bc-cert-photo: 304px;
+      margin: 6px 24px 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+
+      & .bc-cert--side {
+        flex: none;
+        width: var(--bc-cert-photo);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      & .bc-cert--photo {
+        margin: 0;
+        border-radius: 18px;
+      }
+      & .bc-cert--toggle {
+        margin: 0;
+      }
+      & .bc-cert--details {
+        flex: 1;
+        min-width: 0;
+      }
+      & .bc-cert--section {
+        margin: 0 4px 8px;
+      }
+      & .bc-cert--card {
+        margin: 0;
+        padding: 4px;
+      }
+      & .bc-cert--row {
+        min-height: 56px;
+        padding: 8px 16px;
+        box-sizing: border-box;
+        justify-content: center;
+        /* The separator between two rows, 72 px in, outside their 56 px. */
+        & + .bc-cert--row {
+          position: relative;
+          margin-top: 1px;
+          border-top: none;
+          &::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 72px;
+            right: 0;
+            height: 1px;
+            background: var(--bc-separator);
+          }
+        }
+      }
+      & .bc-cert--label {
+        line-height: normal;
+      }
+      & .bc-cert--value {
+        font-size: 16px;
+        line-height: normal;
+      }
+    }
+    :global(.bc-desktop-app) .bc-cert--wide {
+      --bc-cert-photo: 440px;
     }
 
     .bc-cert--missing {
