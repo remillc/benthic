@@ -12119,3 +12119,21 @@ Everything else in task 625 is unchanged.
 
 Done (CVC, 18 December 2026): Android only (the iOS look was already a plain value; the desktop keeps its field, as the other desktop Réglages fields). At rest 14 px secondary ink, number and unit 3 px apart; with the focus the 40 px field with the 2 px ink outline, sized to its content (`field-sizing: content`). The unused `--bc-combo-outline` token is removed. tests/visual/weight-correction-625.json now runs as a Benthic+ subscriber, since the row is Benthic+ only.
 
+
+## [ ] 2026-12-19-629 Tablet landscape: smaller site map; new-site-from-dive form layout
+
+Christian decided this on 19 December 2026. Android tablet, landscape.
+
+1. **Site map height.** On the site sheet, its share sheets and « Modifier le site », the map is 320 dp high instead of a 2.1 : 1 ratio (about 550 dp). The pin stays centred, the attribution stays at the bottom right, and « À propos du site » / « Plongées à ce site » come up accordingly.
+2. **« Nouveau site, depuis une plongée ».**
+   - The Coordonnées field is narrower (320 dp max), not full width.
+   - Pays and Région sit side by side, two equal columns.
+   - No white cards: the filled fields sit directly on the page background, grouped under section titles « Emplacement » (coordinates, country, region) and « Description et notes ». Section titles are headings for TalkBack.
+   This card-less layout is a trial on this screen only; harmonising all edit pages is TODO #392.
+
+**Mock-ups** (`docs/mockups`): `android-tablette-site-paysage`, `android-tablette-site-partage-paysage`, `android-tablette-site-partage-fichier-paysage`, `android-tablette-site-modifier-paysage`, `android-tablette-site-nouveau-plongee-paysage`.
+
+**Check:**
+- [ ] Map is 320 dp high on the four site screens, pin centred.
+- [ ] « Nouveau site, depuis une plongée » matches the mock-up (narrow coordinates, Pays + Région on one row, no cards, two section titles).
+- [ ] Screenshots beside the mock-ups.
