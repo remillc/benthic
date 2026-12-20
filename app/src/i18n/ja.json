@@ -917,6 +917,8 @@
     "deletedElsewhere": "このダイブは別の端末で削除されました。",
     "deleteFailed": "ダイブを削除できませんでした。ダイブは変更されていません。",
     "computersRow": "コンピューター",
+    "computerDeco": "コンピューターの減圧設定",
+    "computerData": "コンピューターのデータ",
     "computersLabel": "コンピューター：{list}。このダイブのコンピューターを表示",
     "computerMain": "{name}、メイン",
     "computersTitle": "このダイブのコンピューター",

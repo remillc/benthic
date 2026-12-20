@@ -914,6 +914,8 @@
     "deletedElsewhere": "Cette plongée a été supprimée sur un autre appareil.",
     "deleteFailed": "La plongée n'a pas pu être supprimée. Aucune plongée n'a été modifiée.",
     "computersRow": "Ordinateurs",
+    "computerDeco": "Déco de l’ordinateur",
+    "computerData": "Données de l’ordinateur",
     "computersLabel": "Ordinateurs : {list}. Afficher les ordinateurs de cette plongée",
     "computerMain": "{name}, principal",
     "computersTitle": "Ordinateurs de cette plongée",

@@ -502,6 +502,25 @@ int get_dive(int id, std::string &json, std::string &error)
 		// per model and serial number): the dive's computers sheet opens it (task 2026-11-14-144).
 		json += ",\"serial\":";
 		append_json_string(json, d->dcs[i].serial);
+		// The name : value pairs the computer or the source software stored (firmware, battery, deco model…),
+		// in their order, for « Données de l'ordinateur » and « Déco de l'ordinateur » (task 2026-12-20-634).
+		// Benthic's own keys (plan, title, id) are left out: they are not the computer's.
+		json += ",\"extraData\":[";
+		bool first_pair = true;
+		for (const extra_data &e: d->dcs[i].extra_data) {
+			if (e.key == internal::PLAN_KEY || e.key == internal::TITLE_KEY || e.key == internal::ID_KEY ||
+			    e.key == internal::LEGACY_PLAN_KEY || e.key == internal::LEGACY_TITLE_KEY)
+				continue;
+			if (!first_pair)
+				json += ',';
+			first_pair = false;
+			json += '[';
+			append_json_string(json, e.key);
+			json += ',';
+			append_json_string(json, e.value);
+			json += ']';
+		}
+		json += ']';
 		json += '}';
 	}
 	json += ']';

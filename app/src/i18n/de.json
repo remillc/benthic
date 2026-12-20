@@ -917,6 +917,8 @@
     "deletedElsewhere": "Dieser Tauchgang wurde auf einem anderen Gerät gelöscht.",
     "deleteFailed": "Der Tauchgang konnte nicht gelöscht werden. Kein Tauchgang wurde geändert.",
     "computersRow": "Tauchcomputer",
+    "computerDeco": "Deko des Computers",
+    "computerData": "Daten des Computers",
     "computersLabel": "Tauchcomputer: {list}. Tauchcomputer dieses Tauchgangs anzeigen",
     "computerMain": "{name}, Haupt",
     "computersTitle": "Tauchcomputer dieses Tauchgangs",

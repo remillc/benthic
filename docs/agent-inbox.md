@@ -12195,7 +12195,7 @@ In task 632, « task 11170's « One bar at the top » » should read « task 594
 
 **Done (19 December 2026):** read as task 594 in the work of 632.
 
-## [ ] 2026-12-20-634 Dive sheet: the computer's deco model and its own data
+## [x] 2026-12-20-634 Dive sheet: the computer's deco model and its own data
 
 Christian decided this on 20 December 2026. First part of the work on showing the read-only data Benthic keeps from the dive computer or an import (MacDive, UDDF, Shearwater…). Read-only: the diver does not edit them. All apps: phone (Android, iOS), tablet (Android, iPad, landscape and portrait), desktop (Windows, Linux, macOS).
 

@@ -228,7 +228,7 @@ export function withWaterType(result) {
  * @property {boolean} invalid marked invalid
  * @property {boolean} manual entered by hand: duration and depth can be edited
  * @property {number} pictures number of pictures and videos referenced
- * @property {{model: string, nickname: string, divemode: string, serial: string}[]} diveComputers the first is the main one; `serial` as « Ordinateurs du carnet » names it
+ * @property {{model: string, nickname: string, divemode: string, serial: string, extraData?: [string, string][]}[]} diveComputers the first is the main one; `serial` as « Ordinateurs du carnet » names it; `extraData` the pairs the computer stored, without Benthic's own keys
  * @property {string} divemode OC, CCR, PSCR, Freedive
  * @property {string} computer model of the first dive computer
  * @property {number} computers number of dive computers

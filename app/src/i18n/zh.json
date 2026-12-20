@@ -917,6 +917,8 @@
     "deletedElsewhere": "此次潜水已在另一台设备上删除。",
     "deleteFailed": "无法删除潜水。没有潜水被更改。",
     "computersRow": "潜水电脑表",
+    "computerDeco": "潜水电脑表减压设置",
+    "computerData": "潜水电脑表数据",
     "computersLabel": "潜水电脑表：{list}。显示此次潜水的潜水电脑表",
     "computerMain": "{name}，主表",
     "computersTitle": "此次潜水的潜水电脑表",

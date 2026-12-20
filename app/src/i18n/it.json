@@ -917,6 +917,8 @@
     "deletedElsewhere": "Questa immersione è stata eliminata su un altro dispositivo.",
     "deleteFailed": "Impossibile eliminare l’immersione. Nessuna immersione è stata modificata.",
     "computersRow": "Computer",
+    "computerDeco": "Deco del computer",
+    "computerData": "Dati del computer",
     "computersLabel": "Computer: {list}. Mostra i computer di questa immersione",
     "computerMain": "{name}, principale",
     "computersTitle": "Computer di questa immersione",

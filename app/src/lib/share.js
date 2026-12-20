@@ -29,6 +29,7 @@ import { logbookExportName, localDay } from './logbook-name.js';
 import { getLogbookName, settings } from './settings.svelte.js';
 import { bottomVolumeKey, reserveLegendKey } from './reserve-factor.js';
 import { visibleTags } from './weight-feedback.js';
+import { diveComputerDeco } from './dc-data.js';
 
 /** @typedef {import('benthic-core').DiveDetail} DiveDetail */
 /** @typedef {import('benthic-core').Prefs} Prefs */
@@ -240,6 +241,8 @@ export function sheetHtml(dive, prefs, svg, anonymize = false, validations = [],
   ]
     .map(([k, v]) => [k, v ?? ''])
     .filter(([, v]) => v);
+  // The computer's own deco model and GF across the whole width, as on the sheet (task 2026-12-20-634, partage-pdf-fiche).
+  const computerDeco = diveComputerDeco(dive);
   const cylinders = dive.cylinders.filter((c) => c.used || c.startMbar);
   const weightTotal = dive.weights.reduce((s, w) => s + w.grams, 0);
   const weights = dive.weights
@@ -283,7 +286,7 @@ h2 { font-size: 11pt; margin: 14px 0 6px; }
 .legend { color: #4B4A47; font-size: 9pt; margin-top: 2px; }
 svg { width: 78%; height: auto; display: block; }
 .facts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 12px; margin: 0; }
-.kv { border-bottom: 1px solid #ECECEA; padding: 3px 0; } dt { color: #4B4A47; font-size: 8.5pt; } dd { margin: 0; font-weight: 600; }
+.kv { border-bottom: 1px solid #ECECEA; padding: 3px 0; } .kv.wide { grid-column: 1 / -1; } dt { color: #4B4A47; font-size: 8.5pt; } dd { margin: 0; font-weight: 600; }
 table { width: 100%; border-collapse: collapse; } th { text-align: left; color: #4B4A47; font-weight: normal; font-size: 8.5pt; border-bottom: 1px solid #DADAD6; padding: 3px 4px; }
 td { padding: 3px 4px; border-bottom: 1px solid #ECECEA; } td.n { font-variant-numeric: tabular-nums; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
@@ -298,7 +301,7 @@ footer { margin-top: 16px; border-top: 1px solid #DADAD6; padding-top: 6px; colo
 <div class="place">${esc([place, trip].filter(Boolean).join(' · '))}</div>
 </div><div class="figures">${figures.map((f) => `<div class="figure"><b>${esc(/** @type {string[]} */ (f)[0])}</b><span>${esc(/** @type {string[]} */ (f)[1])}</span></div>`).join('')}</div></header>
 ${profile ? `<h2>${esc(t('share.profile'))}</h2>${profile}<div class="legend">${esc(t(typeof svg !== 'string' && dive.samples.temperatureMk ? 'share.legendTemperature' : 'share.legend'))}</div>` : ''}
-<dl class="facts" style="margin-top:10px">${rows(facts)}</dl>
+<dl class="facts" style="margin-top:10px">${rows(facts)}${computerDeco ? `<div class="kv wide"><dt>${esc(t('detail.computerDeco'))}</dt><dd>${esc(computerDeco)}</dd></div>` : ''}</dl>
 ${cylinders.length || equipment.length ? `<h2>${esc(t('detail.gasAndEquipment'))}</h2>` : ''}
 ${cylinders.length ? `<table><thead><tr><th>${esc(t('share.cylinder'))}</th><th>${esc(t('edit.size'))}</th><th>${esc(t('edit.use'))}</th><th>${esc(t('share.gas'))}</th><th>${esc(t('edit.start'))}</th><th>${esc(t('edit.end'))}</th></tr></thead><tbody>${cylinders
     .map(
