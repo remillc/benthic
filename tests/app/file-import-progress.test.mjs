@@ -23,6 +23,8 @@ test('the format on the card comes from the extension; a shared extension (.db) 
   assert.equal(fileFormat('plongees.ssrf'), 'Subsurface');
   assert.equal(fileFormat('Export.UDDF'), 'UDDF');
   assert.equal(fileFormat('dives.dld'), 'divelogs.de');
+  // MacDive's .xml is named from the content only: the extension still says Subsurface.
+  assert.equal(fileFormat('Export.xml'), 'Subsurface');
   assert.equal(fileFormat('Shearwater.db'), '');
   assert.equal(fileFormat('notes'), '');
   assert.equal(fileCardDetail({ name: 'plongees.ssrf', size: 3.4 * 1024 ** 2, dives: 0 }, t, size), 'Subsurface, 3,4 Mo');

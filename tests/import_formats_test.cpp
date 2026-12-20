@@ -489,6 +489,10 @@ int main(int argc, char **argv)
 						if (ev.name == "SP change")
 							changes += " " + std::to_string(ev.time.seconds) + "=" + std::to_string(ev.value);
 				}
+				// The « works » line of MacDive in docs/import-formats.md.
+				bool profile = d && d->dcs[0].samples.size() > 1;
+				printf("result: macdive-imperial-gear.xml: %d dives, %d with a profile\n", d ? 1 : 0, profile ? 1 : 0);
+				check(profile, "macdive-imperial-gear.xml: a profile");
 				check(d && d->dcs[0].divemode == CCR, "macdive-imperial-gear.xml: CCR");
 				check(held == std::set<int>{ 700, 1300 }, "macdive-imperial-gear.xml: sample setpoints 0.7 and 1.3 bar");
 				check(changes == " 0=700 190=1300 5730=700", "macdive-imperial-gear.xml: SP changes 0:00 0.7, 3:10 1.3, 95:30 0.7 (got" + changes + ")");

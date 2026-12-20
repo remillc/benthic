@@ -197,6 +197,17 @@ export const RELEASE_NOTES = {
           ko: 'MacDive 파일 가져오기: CCR 또는 SCR 리브리더 다이브는 모드를 유지하고, CCR 다이브는 셋포인트도 유지해요.',
           zh: '导入 MacDive 文件：CCR 或 SCR 循环呼吸器潜水会保留其模式，CCR 潜水还会保留其设定点。',
         },
+        {
+          label: 'improved',
+          fr: 'Formats acceptés : MacDive (export XML) est dans la liste, qui compte maintenant 21 formats.',
+          en: 'Accepted formats: MacDive (XML export) is in the list, which now has 21 formats.',
+          de: 'Unterstützte Formate: MacDive (XML-Export) steht in der Liste, die jetzt 21 Formate umfasst.',
+          es: 'Formatos aceptados: MacDive (exportación XML) está en la lista, que ahora tiene 21 formatos.',
+          ja: '対応形式：MacDive（XML エクスポート）が一覧に加わり、対応形式は 21 になりました。',
+          it: 'Formati accettati: MacDive (esportazione XML) è nell’elenco, che ora conta 21 formati.',
+          ko: '지원 형식: MacDive(XML 내보내기)가 목록에 추가되어 이제 21가지 형식을 지원해요.',
+          zh: '支持的格式：MacDive（XML 导出）已加入列表，现在共支持 21 种格式。',
+        },
       ],
     },
     {

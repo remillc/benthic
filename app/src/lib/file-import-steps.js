@@ -29,7 +29,8 @@ const extension = (name) => {
  */
 export function fileFormat(name) {
   const ext = extension(name);
-  const all = IMPORT_FORMATS.filter((f) => f.extensions.includes(ext));
+  // A format named only from the content (MacDive's .xml) leaves the extension to the other (Subsurface).
+  const all = IMPORT_FORMATS.filter((f) => f.extensions.includes(ext) && !f.byContent);
   if (!all.length) return '';
   // .uddf: plain UDDF and the APD Inspiration's are both UDDF.
   if (all.every((f) => f.name.startsWith(all[0].name))) return all[0].name;
