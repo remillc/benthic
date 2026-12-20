@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseKeyboard, applyKeyboard, isTextField, scrollDelta, installKeyboard } from '../../app/src/lib/keyboard.js';
+import { parseKeyboard, applyKeyboard, isTextField, scrollDelta, installKeyboard, layoutSize, keyboardUp } from '../../app/src/lib/keyboard.js';
 import { installSafeArea } from '../../app/src/lib/safe-area.js';
 
 const read = (path) => readFileSync(new URL(`../../app/${path}`, import.meta.url), 'utf8');
@@ -87,4 +87,32 @@ test('the native sides make room for the keyboard', () => {
   assert.match(JSON.parse(read('package.json')).dependencies['@capacitor/keyboard'], /^\^7\./);
   assert.match(read('src/main.js'), /installKeyboard\(Capacitor\.getPlatform\(\)\);/);
   assert.match(read('src/theme.css'), /html\.bc-keyboard-open \.bc-navigation-bar \{\s*display: none;/);
+});
+
+test('layoutSize: the keyboard never shortens the window the layout reads (bug of 20 December 2026)', () => {
+  const landscape = { width: 1280, height: 800 };
+  // The keyboard opens: the same width, a lower window, the size before it kept.
+  assert.deepEqual(layoutSize(landscape, { width: 1280, height: 420 }, true), landscape);
+  // Without the keyboard (a split screen), the new height is taken.
+  assert.deepEqual(layoutSize(landscape, { width: 1280, height: 420 }, false), { width: 1280, height: 420 });
+  // A rotation, keyboard open or not, and a taller window are taken as they are.
+  assert.deepEqual(layoutSize(landscape, { width: 800, height: 700 }, true), { width: 800, height: 700 });
+  assert.deepEqual(layoutSize({ width: 1280, height: 420 }, landscape, true), landscape);
+});
+
+test('keyboardUp: the open keyboard, or a text field with the focus before its height arrives', () => {
+  const doc = (open, active) => ({ documentElement: { classList: { contains: (c) => open && c === 'bc-keyboard-open' } }, activeElement: active });
+  assert.equal(keyboardUp(doc(true, null)), true);
+  assert.equal(keyboardUp(doc(false, { tagName: 'INPUT', type: 'text' })), true);
+  assert.equal(keyboardUp(doc(false, { tagName: 'BUTTON' })), false);
+  assert.equal(keyboardUp(doc(false, null)), false);
+});
+
+test('the panes and the orientation follow the window without the keyboard', () => {
+  const layout = readFileSync(new URL('../../app/src/lib/layout.svelte.js', import.meta.url), 'utf8');
+  assert.match(layout, /layoutSize\(shape, \{ width: window\.innerWidth, height: window\.innerHeight \}, !desktopApp && keyboardUp\(document\)\)/);
+  assert.match(layout, /layout\.split = !!splitQuery\?\.matches && \(!androidPanes \|\| shape\.height >= splitMinHeight\)/);
+  // The logbook's list width reads html.bc-portrait, not the orientation query the keyboard can flip.
+  const app = readFileSync(new URL('../../app/src/App.svelte', import.meta.url), 'utf8');
+  assert.ok(!/@media \(orientation: (portrait|landscape)\) \{\s*:global\([^)]*#view-logbook/.test(app));
 });

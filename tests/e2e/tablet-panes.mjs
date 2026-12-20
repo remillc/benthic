@@ -211,6 +211,61 @@ export async function tabletPanesFlows(h) {
   s = await tab.run(panes);
   expect('turned back: the same dive beside the list', { two: true, listShown: true, diveShown: true, route: href }, s);
   await snap(tab, 'large-tablet-turned-back-landscape');
+
+  // The on-screen keyboard (bug of 20 December 2026): editing a field of the dive opens it, and the native side shortens the
+  // WebView by its height at the same width (SafeAreaInsets.java, lib/keyboard.js). The panes and the orientation stay.
+  /** Edits the air temperature, the keyboard open over `kb` dp of the window's height. */
+  const keyboardOpen = async (width, height, kb) => {
+    await tab.run(() => (/** @type {HTMLElement} */ (document.querySelector('#view-logbook > .page-current.bc-dive-detail [data-field="airTemp"] .bc-desktop-edit-field--rest'))?.click(), 1));
+    await waitFor(tab, () => !!document.querySelector('#view-logbook > .page-current.bc-dive-detail [data-field="airTemp"] input'));
+    const focused = await tab.run(() => {
+      const input = /** @type {HTMLInputElement} */ (document.querySelector('#view-logbook > .page-current.bc-dive-detail [data-field="airTemp"] input'));
+      input?.focus();
+      return document.activeElement === input;
+    });
+    expect(`${width}x${height}: the air temperature is being edited`, { focused: true }, { focused });
+    await resize(tab, width, height - kb);
+    await tab.run((k) => {
+      document.documentElement.style.setProperty('--bc-keyboard-height', `${k}px`);
+      document.documentElement.classList.add('bc-keyboard-open');
+      return 1;
+    }, kb);
+    await sleep(600);
+  };
+  const keyboardClosed = async (width, height) => {
+    await tab.run(() => {
+      document.documentElement.style.setProperty('--bc-keyboard-height', '0px');
+      document.documentElement.classList.remove('bc-keyboard-open');
+      /** @type {HTMLElement|null} */ (document.activeElement)?.blur();
+      return 1;
+    });
+    await resize(tab, width, height);
+  };
+  const shape = () => ({ portrait: document.documentElement.classList.contains('bc-portrait') });
+  console.log('Android large tablet, 1280x800 and 800x1280: the keyboard keeps the panes');
+  await keyboardOpen(1280, 800, 380);
+  s = await tab.run(panes);
+  expect('1280x800, keyboard open: the list and the dive still side by side, the list 468 dp wide', { two: true, listShown: true, diveShown: true, route: href, listWidth: 468 }, s);
+  expect('1280x800, keyboard open: still landscape', { portrait: false }, await tab.run(shape));
+  await snap(tab, 'large-tablet-landscape-keyboard');
+  await keyboardClosed(1280, 800);
+  s = await tab.run(panes);
+  expect('1280x800, keyboard closed: the list and the dive side by side', { two: true, listShown: true, diveShown: true, route: href }, s);
+  // Upright, the keyboard leaves a window wider than tall: it stays a portrait one.
+  await resize(tab, 800, 1280);
+  await keyboardOpen(800, 1280, 600);
+  s = await tab.run(panes);
+  expect('800x1280, keyboard open: the same dive, alone, with the back arrow', { two: false, listShown: false, diveShown: true, route: href, backShown: true }, s);
+  expect('800x1280, keyboard open: still portrait', { portrait: true }, await tab.run(shape));
+  await keyboardClosed(800, 1280);
+  // Turned with the keyboard open: the new width is taken.
+  await keyboardOpen(800, 1280, 600);
+  await resize(tab, 1280, 800 - 380);
+  s = await tab.run(panes);
+  expect('turned to landscape with the keyboard open: landscape', { portrait: false }, await tab.run(shape));
+  await keyboardClosed(1280, 800);
+  s = await tab.run(panes);
+  expect('turned back to landscape, keyboard closed: the dive beside the list', { two: true, listShown: true, diveShown: true, route: href }, s);
   tab.ws.close();
 
   // ================================================================================================================

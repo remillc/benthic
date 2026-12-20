@@ -1,4 +1,5 @@
 // @ts-check
+import { keyboardUp, layoutSize } from './keyboard.js';
 // Width decides the layout, not the type of device (spec, section 3): below
 // 768 px (Android: 600 dp), phone layout. A foldable therefore changes layout without restarting.
 
@@ -124,7 +125,7 @@ const NARROW_QUERY = '(max-width: 767.98px)';
 const query = typeof matchMedia === 'function' ? matchMedia(`(max-width: ${phoneBreakpoint - 0.02}px)`) : null;
 const narrowQuery = typeof matchMedia === 'function' ? matchMedia(NARROW_QUERY) : null;
 const railQuery = typeof matchMedia === 'function' ? matchMedia(`(min-width: ${railBreakpoint}px)`) : null;
-const splitQuery = typeof matchMedia === 'function' ? matchMedia(androidPanes ? `(min-width: ${splitBreakpoint}px) and (min-height: ${splitMinHeight}px)` : `(min-width: ${splitBreakpoint}px)`) : null;
+const splitQuery = typeof matchMedia === 'function' ? matchMedia(`(min-width: ${splitBreakpoint}px)`) : null;
 const portraitQuery = typeof matchMedia === 'function' ? matchMedia('(orientation: portrait)') : null;
 const desktopQuery = desktopApp && typeof matchMedia === 'function' ? matchMedia(`(min-width: ${desktopBreakpoint}px)`) : null;
 const tripPanesQuery = desktopApp && typeof matchMedia === 'function' ? matchMedia(`(min-width: ${tripPanesBreakpoint}px)`) : null;
@@ -138,9 +139,12 @@ export const layout = $state({
   narrow: narrowQuery ? narrowQuery.matches : true,
   /** Rail (Android) or sidebar (iPad) on screen; otherwise the ☰ button and the side menu. */
   rail: railQuery ? railQuery.matches : false,
-  /** Tablet layout with room for the list and the detail side by side. */
-  split: splitQuery ? splitQuery.matches : false,
-  /** The window is taller than wide (the tablet's list opens its trips in portrait, folds them in landscape). */
+  /** Tablet layout with room for the list and the detail side by side (Android: and the height of `splitMinHeight`). */
+  split: splitQuery ? splitQuery.matches && (!androidPanes || window.innerHeight >= splitMinHeight) : false,
+  /**
+   * The window is taller than wide (the tablet's list opens its trips in portrait, folds them in landscape). Read with
+   * the height before the keyboard opened (`readShape`), as `split`: html.bc-portrait for the CSS.
+   */
   portrait: portraitQuery ? portraitQuery.matches : true,
   /** Desktop app, wide enough for the logbook's table and the detail pane. */
   desktop: desktopQuery ? desktopQuery.matches : false,
@@ -195,12 +199,28 @@ export const iphone = () => ios && !desktopApp && layout.phone;
 railQuery?.addEventListener('change', (e) => {
   layout.rail = e.matches;
 });
-splitQuery?.addEventListener('change', (e) => {
-  layout.split = e.matches;
-});
-portraitQuery?.addEventListener('change', (e) => {
-  layout.portrait = e.matches;
-});
+/**
+ * The two panes and the orientation follow the window's size, but not the on-screen keyboard (bug of 20 December 2026: on an
+ * Android tablet in landscape, a field of the dive page opened the keyboard, the window fell under the 680 dp of
+ * `splitMinHeight` and the list of dives went away). While the keyboard is up, a height that drops at the same width
+ * keeps the size before it (lib/keyboard.js, `layoutSize`); the desktop app has no on-screen keyboard.
+ */
+let shape = typeof window !== 'undefined' ? { width: window.innerWidth, height: window.innerHeight } : { width: 0, height: 0 };
+const readShape = () => {
+  shape = layoutSize(shape, { width: window.innerWidth, height: window.innerHeight }, !desktopApp && keyboardUp(document));
+  layout.split = !!splitQuery?.matches && (!androidPanes || shape.height >= splitMinHeight);
+  // (orientation: portrait) is a height at least equal to the width.
+  layout.portrait = shape.height >= shape.width;
+  document.documentElement.classList.toggle('bc-portrait', layout.portrait);
+};
+if (splitQuery && typeof window !== 'undefined') {
+  splitQuery.addEventListener('change', readShape);
+  portraitQuery?.addEventListener('change', readShape);
+  window.addEventListener('resize', readShape);
+  // The keyboard closed while the window kept its size (focus moved off a field): the held size is read again.
+  document.addEventListener('focusout', () => setTimeout(readShape, 0));
+}
+if (typeof document !== 'undefined') document.documentElement.classList.toggle('bc-portrait', layout.portrait);
 desktopQuery?.addEventListener('change', (e) => {
   layout.desktop = e.matches;
 });
