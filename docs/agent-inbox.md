@@ -12223,3 +12223,32 @@ The expanded list is drawn on Android only; the other platforms follow it.
 - [ ] Two computers: each has its own data.
 - [ ] `docs/ui-specification.md` updated.
 - [ ] Screenshots beside the mock-ups (phone, tablet, desktop).
+
+## [ ] 2026-12-20-635 Dive profile: values at the cursor, a dot on each curve, a « Déco » layer, a minimum height
+
+Christian decided this on 20 December 2026. All apps: phone (Android, iOS), tablet (Android, iPad), desktop (Windows, Linux, macOS); the profile in the dive sheet and the full-screen profile (task 626).
+
+1. **Details bar above the profile.** When the profile is hovered (desktop) or touched (touch screens), a one-line bar right above the chart shows the values at the cursor: time, Profondeur, Température, then what the computer recorded at that sample: NDL (« NDL 12 min ») or, in deco, an « En déco » badge (icon + text, not colour alone) with « Palier 20 ft · 3 min » and « TTS 14 min », then CNS; ppO₂ when that layer is on. A value the dive does not have is left out. On a phone the bar wraps to a second line when needed. At rest, the sheet shows the existing hint (« Survolez le profil… » / « Touchez le profil… »). The bar is a `role="status"` live region. Nothing is drawn above the chart other than this bar.
+2. **A dot on each curve at the cursor.** The depth curve keeps its dot with a bubble « time / depth » (temperature no longer in that bubble). Each other active curve (temperature, ppO₂, gas…) gets a dot in its colour and a small bubble with its value only (« 6,3 °C », « 1,27 »). Bubbles move apart vertically so they never overlap (on phones the depth bubble goes above its dot).
+3. **Full screen: checked layer buttons.** An active layer button shows a ✓ and a tinted fill, as in the sheet (it was colour only).
+4. **Minimum profile height (desktop first).** The chart follows the width at about 3.5 : 1 with `clamp(240px, …, 420px)`: never under 240 px, never over 420 px. Today a wide window flattens it to about 100 px (Christian's screenshot at 2560 px). The tissue bar keeps its own height.
+5. **New « Déco » layer** (computer data, read-only): a layer button « Déco » after « Plafond calculé », shown only when the computer recorded deco stops. Drawn in red: the stop depth the computer required, as a solid stepped line that starts at 0, steps down as the obligation grows, back up during the ascent and closes at 0, with a light red fill between the surface and that line. Smooth when the computer stores a continuous ceiling instead of rounded stops.
+6. **« Plafond » becomes « Plafond calculé » and turns violet.** Benthic's computed ceiling (GF from Réglages) is now a violet solid line, no fill, so it never looks like the computer's Déco layer. Rename the button and its translations.
+
+Data: per-sample NDL, TTS, stop depth and time, in-deco flag and CNS are already stored from libdivecomputer / UDDF / MacDive / Shearwater imports; this task shows them.
+
+**Mock-ups** (`docs/mockups`):
+- Desktop: `bureau-carnet-profil-droite` (hovered, bar + dots), `bureau-profil-plein-ecran` (bar, dots, ✓), `bureau-profil-plein-ecran-deco` (in deco, ppO₂ on), `bureau-profil-couche-deco` (Déco on, Plafond calculé on).
+- Android: `detail3-android-curseur` (touched, bar, dots, Déco on), `detail-zoom-plein-ecran-android`.
+- iOS: `detail3-ios` (Déco on), `ios-profil-plein-ecran`.
+- Tablet: `android-tablette-accueil-paysage`, `tablette-plongee-lecture` (Déco on), `android-tablette-profil-plein-ecran-paysage`, `ipad-profil-plein-ecran`.
+- Every board with the layer buttons now shows « Plafond calculé » and « Déco ».
+
+**Check:**
+- [ ] Hover / touch shows the bar and the dots; values match the samples; nothing overlaps.
+- [ ] A hand-entered dive: no Déco button, no NDL/TTS/CNS in the bar.
+- [ ] Full screen: active layers show ✓.
+- [ ] Desktop at 1280, 1920 and 2560 px wide: profile between 240 and 420 px high.
+- [ ] Déco layer matches the computer's stops on a Shearwater dive; Plafond calculé is violet.
+- [ ] `docs/ui-specification.md` updated (profile section).
+- [ ] Screenshots beside the mock-ups.
