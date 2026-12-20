@@ -113,6 +113,18 @@ export const RELEASE_NOTES = {
           ko: '자격증: 전체 화면 카드가 휴대폰을 돌려도 전체 화면을 유지하고 탐색 막대가 위에 겹치지 않아요.',
           zh: '潜水证书：旋转手机时，全屏卡片保持全屏，导航栏不会盖在上面。',
         },
+        {
+          label: 'improved',
+          only: 'mobile',
+          fr: 'Fichier ouvert depuis une autre app : un export XML de MacDive, Suunto Dive Manager, Diving Log, JDiveLog, divelogs.de ou d’un autre carnet accepté est maintenant importé.',
+          en: 'File opened from another app: an XML export from MacDive, Suunto Dive Manager, Diving Log, JDiveLog, divelogs.de or another accepted logbook is now imported.',
+          de: 'Aus einer anderen App geöffnete Datei: Ein XML-Export von MacDive, Suunto Dive Manager, Diving Log, JDiveLog, divelogs.de oder einem anderen unterstützten Logbuch wird jetzt importiert.',
+          es: 'Archivo abierto desde otra app: ahora se importa una exportación XML de MacDive, Suunto Dive Manager, Diving Log, JDiveLog, divelogs.de u otro diario aceptado.',
+          ja: '他のアプリから開いたファイル：MacDive、Suunto Dive Manager、Diving Log、JDiveLog、divelogs.de など対応ログブックの XML エクスポートをインポートできるようになりました。',
+          it: 'File aperto da un’altra app: un’esportazione XML di MacDive, Suunto Dive Manager, Diving Log, JDiveLog, divelogs.de o di un altro logbook accettato ora viene importata.',
+          ko: '다른 앱에서 연 파일: MacDive, Suunto Dive Manager, Diving Log, JDiveLog, divelogs.de 등 지원하는 로그북의 XML 내보내기 파일을 이제 가져올 수 있어요.',
+          zh: '从其他应用打开的文件：现在可以导入 MacDive、Suunto Dive Manager、Diving Log、JDiveLog、divelogs.de 或其他受支持日志的 XML 导出文件。',
+        },
       ],
     },
     {
