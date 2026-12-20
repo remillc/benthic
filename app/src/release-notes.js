@@ -156,6 +156,17 @@ export const RELEASE_NOTES = {
         },
         {
           label: 'improved',
+          fr: 'Import d’un fichier MacDive : les types de plongée (trimix, déco, CCR…) deviennent des étiquettes, chacune une seule fois.',
+          en: 'Importing a MacDive file: the dive types (trimix, deco, CCR…) become tags, each one once.',
+          de: 'Import einer MacDive-Datei: Die Tauchgangstypen (Trimix, Deko, CCR …) werden zu Tags, jeder nur einmal.',
+          es: 'Importación de un archivo de MacDive: los tipos de inmersión (trimix, deco, CCR…) se convierten en etiquetas, cada una una sola vez.',
+          ja: 'MacDive ファイルのインポート：ダイブの種類（トライミックス、減圧、CCR など）がタグになります。同じタグは1つだけです。',
+          it: 'Importazione di un file MacDive: i tipi di immersione (trimix, deco, CCR…) diventano etichette, ognuna una sola volta.',
+          ko: 'MacDive 파일 가져오기: 다이브 유형(트라이믹스, 감압, CCR 등)이 태그가 돼요. 같은 태그는 한 번만 들어가요.',
+          zh: '导入 MacDive 文件：潜水类型（三混气、减压、CCR 等）会变成标签，每个只加一次。',
+        },
+        {
+          label: 'improved',
           fr: 'Brevets : la carte se retourne quand vous passez du recto au verso.',
           en: 'Certifications: the card turns over when you switch between front and back.',
           de: 'Brevets: Die Karte dreht sich um, wenn Sie zwischen Vorder- und Rückseite wechseln.',
