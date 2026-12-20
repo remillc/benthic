@@ -105,3 +105,13 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **Where it could appear:** the help of « Importer », a tip in the inventory, the site's Benthic+ page, the release notes.
 - **Source:** Christian's decision of 20 December 2026; `app/src/lib/gear-import.js`, `importGear` in
   `app/src/lib/inventory.svelte.js`.
+
+## A MacDive rebreather dive keeps its mode and setpoints
+
+- **What it does:** importing a MacDive XML export, a dive whose types include CCR comes in as a CCR rebreather dive (SCR
+  or pSCR: semi-closed), and its setpoints are read from MacDive's « Set Point » events and from the logged ppO₂ when
+  that is made of fixed steps (a ppO₂ that changes all the time is a sensor reading and is not taken as a setpoint).
+  Nothing tells it on screen.
+- **For whom:** everyone.
+- **Where it could appear:** the help of « Importer », the release notes.
+- **Source:** Christian's decision of 20 December 2026; `core/compat/xslt/MacDive.xslt` (header comment).
