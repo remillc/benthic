@@ -119,6 +119,18 @@ export const RELEASE_NOTES = {
       title: OTHER,
       lines: [
         {
+          label: 'new',
+          only: 'plus',
+          fr: 'Import d’un fichier MacDive ou UDDF : l’équipement qu’il liste entre dans votre inventaire, chaque pièce une seule fois, et chaque plongée importée garde l’équipement utilisé.',
+          en: 'Importing a MacDive or UDDF file: the gear it lists goes into your inventory, each piece once, and each imported dive keeps the gear it used.',
+          de: 'Import einer MacDive- oder UDDF-Datei: Die darin aufgeführte Ausrüstung kommt in Ihr Inventar, jedes Teil nur einmal, und jeder importierte Tauchgang behält die verwendete Ausrüstung.',
+          es: 'Importación de un archivo de MacDive o UDDF: el equipo que contiene entra en tu inventario, cada pieza una sola vez, y cada inmersión importada conserva el equipo usado.',
+          ja: 'MacDive または UDDF ファイルのインポート：ファイルにある器材がインベントリに入ります。同じ器材は1つだけで、インポートした各ダイブには使った器材が記録されます。',
+          it: 'Importazione di un file MacDive o UDDF: l’attrezzatura che elenca entra nel tuo inventario, ogni pezzo una sola volta, e ogni immersione importata conserva l’attrezzatura usata.',
+          ko: 'MacDive 또는 UDDF 파일 가져오기: 파일에 있는 장비가 인벤토리에 들어가요. 같은 장비는 한 번만 들어가고, 가져온 각 다이브에는 사용한 장비가 남아요.',
+          zh: '导入 MacDive 或 UDDF 文件：文件中列出的装备会加入你的装备清单，每件只加一次，每次导入的潜水都会记录所用的装备。',
+        },
+        {
           label: 'improved',
           fr: 'Brevets : la carte se retourne quand vous passez du recto au verso.',
           en: 'Certifications: the card turns over when you switch between front and back.',

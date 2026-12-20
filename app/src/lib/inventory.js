@@ -24,6 +24,7 @@ import { WEIGHT_TYPES_FOLDER, isWeightTypeFile, pathOfWeightType } from './weigh
 import { ruleProblems } from './maintenance.js';
 import { planO2Cells } from './o2-cells-migration.js';
 import { rekey as rekeyValidations } from './validation.js';
+import { planGearImport, newPieceFile } from './gear-import.js';
 
 /** @typedef {import('./file-store.js').FileStore} FileStore */
 /** @typedef {import('./maintenance.js').MaintenanceItem} MaintenanceItem */
@@ -1159,6 +1160,52 @@ export function createInventory(store, { now = () => new Date(), id = newId } = 
       // The dive's validations follow it (lib/validation.js).
       for (const v of rekeyValidations(await store.readAll('dive-validations/'), from, to)) writes.push([`dive-validations/${v.id}.json`, { ...v, updatedAt: stamp() }]);
       if (writes.length) await commit(writes);
+    },
+
+    /**
+     * The gear of an imported file (lib/gear-import.js): the pieces no piece already is, made once, and each dive found in the
+     * logbook tied to the pieces it used, added to what its record holds. One write. Throws `ReadOnlyError` when read only.
+     * @param {import('./gear-import.js').GearRead} read
+     * @param {(start: string) => string} keyOfStart the key of the logbook's dive with that start; '' for none
+     * @returns {Promise<{ pieces: number, dives: number }>} the pieces made and the dive records written
+     */
+    async importGear(read, keyOfStart) {
+      const plan = planGearImport(read, await store.readAll('gear/'), keyOfStart);
+      const at = stamp();
+      /** @type {[string, unknown][]} */
+      const writes = plan.create.map((p) => {
+        const piece = newPieceFile(p, plan.idOf(p), at);
+        return [`gear/${piece.id}.json`, piece];
+      });
+      const records = await store.readAll('dive-equipment/');
+      let dives = 0;
+      for (const link of plan.links) {
+        const existing = records.find((r) => recordKey(r.diveKey) === link.diveKey);
+        const undersuits = undersuitIdsOf(existing);
+        const gearIds = existing?.gearIds ?? [];
+        const suitGearId = existing?.suitGearId || link.suitGearId;
+        const next = {
+          suitGearId,
+          undersuitGearIds: [...new Set([...undersuits, ...link.undersuitGearIds])],
+          gearIds: [...new Set([...gearIds, ...link.gearIds])],
+        };
+        if (existing && next.suitGearId === (existing.suitGearId ?? '') && next.undersuitGearIds.length === undersuits.length && next.gearIds.length === gearIds.length) continue;
+        if (!next.suitGearId && !next.undersuitGearIds.length && !next.gearIds.length) continue;
+        /** @type {Record<string, any>} */
+        const rec = {
+          ...(existing ?? { format: 1, createdAt: at, adhoc: [], kitId: '' }),
+          id: existing?.id ?? id(),
+          diveKey: keyField(link.diveKey),
+          suitGearId: next.suitGearId,
+          ...undersuitFields(next.undersuitGearIds),
+          gearIds: next.gearIds,
+          updatedAt: at,
+        };
+        writes.push([`dive-equipment/${rec.id}.json`, rec]);
+        dives++;
+      }
+      if (writes.length) await commit(writes);
+      return { pieces: plan.create.length, dives };
     },
 
     /** A dive was deleted from the logbook. @param {string} diveKey */

@@ -549,6 +549,42 @@ export async function suitFigures(g) {
   }
 }
 
+/**
+ * The gear an imported file listed (lib/gear-import.js), into the inventory: Benthic+ only (without it nothing of the gear is
+ * kept), never while read only, and on a signed-in device only after its first sync. Each dive is found in the logbook by its
+ * start (to the second, else to the minute). Errors are logged: the dives are imported either way.
+ * @param {import('./gear-import.js').GearRead|null} read
+ * @returns {Promise<{ pieces: number, dives: number }>}
+ */
+export async function importGear(read) {
+  const none = { pieces: 0, dives: 0 };
+  if (!read?.dives.length || !isSubscriber()) return none;
+  try {
+    if (!gear.ready) await loadInventory();
+    if (gear.readOnly) return none;
+    const inv = open();
+    if (!(await inv.piecesMayBeMade(benthicPlusAccount.signedIn))) return none;
+    /** @type {Map<string, string>} */
+    const bySecond = new Map();
+    /** @type {Map<string, string>} */
+    const byMinute = new Map();
+    for (const d of logbook.dives) {
+      const start = startKeyOf(d);
+      bySecond.set(start, diveKeyOf(d));
+      if (!byMinute.has(start.slice(0, 16))) byMinute.set(start.slice(0, 16), diveKeyOf(d));
+    }
+    const done = await inv.importGear(read, (start) => bySecond.get(start) ?? byMinute.get(start.slice(0, 16)) ?? '');
+    if (done.pieces || done.dives) {
+      await loadInventory();
+      signalAccountData('edit');
+    }
+    return done;
+  } catch (e) {
+    console.error('Adding the gear of an imported file to the inventory', e);
+    return none;
+  }
+}
+
 /** Sets or lifts the read-only state: what the end of a Benthic+ subscription will do (no billing exists yet). @param {boolean} on */
 export const setReadOnly = (on) => change((inv) => inv.setReadOnly(on));
 
