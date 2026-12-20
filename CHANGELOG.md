@@ -13,6 +13,10 @@ in fewer words.
 - Settings that follow the account: a device that received Impérial (or Métrique) chosen on another device after units set
   one by one showed the core's default units (metric) until the next start: the five forgotten units were sent to the core
   after the system. The defaults now go first and the system last (`applyIncomingSettings`).
+- Import of a dive file: the progress screen named the format from the extension only, so a MacDive export (or any other
+  `.xml` export: Suunto Dive Manager, Diving Log, JDiveLog, Mares…) was shown as « Subsurface », and a `.db` had no name.
+  The format is now read from the file's content the way Subsurface's core picks its reader (the XML root element; the
+  tables of a SQLite database; a UDDF file's generator): `app/src/lib/file-sniff.js`.
 
 ## [0.15.0] - 2026-12-19
 

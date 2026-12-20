@@ -23,11 +23,12 @@ import { failureCause, isRefused, retryDelay } from './sync-failure.js';
 import { applyDeviceSettings, keepDiveComputers, prefsAfterLoad, setLogbookName } from './settings.svelte.js';
 import { fitFilesInZip, isZipName, MAX_ZIP_BYTES, toBase64 } from './zip-fit.js';
 import { chronologicalRenumber } from './time-shift.js';
-import { stageFile } from './staged-file.js';
+import { stageFile, stagedReader } from './staged-file.js';
 import { canadianToImperial, isCanadianMacDive, MACDIVE_HEAD_BYTES } from './macdive-units.js';
 import { readGear, mayHoldGear, MAX_GEAR_FILE_BYTES } from './gear-import.js';
 import { importProgress } from './import-progress.svelte.js';
 import { CANCELLED, isCancelled } from './import-progress.js';
+import { blobReader, identifyImport } from './file-sniff.js';
 import { importPayload } from './import-files.js';
 import { isRelease } from './edition.js';
 import { sheetVariant } from './account-sheet.js';
@@ -636,6 +637,8 @@ export function importedFile(file, dives = 0) {
  * @returns {Promise<() => Promise<number>>} the import: the dives added
  */
 export async function stageForImport(file) {
+  // The progress screen names the format from the content (a MacDive export is a .xml too).
+  await identifyImport(importProgress, file.name, blobReader(file));
   if (isZipName(file.name) && file.size <= MAX_ZIP_BYTES) {
     const fits = await fitFilesInZip(new Uint8Array(await file.arrayBuffer()));
     if (fits.length) return () => importFits(fits);
@@ -766,6 +769,7 @@ async function dropCancelledImport() {
 export function importData(name, data, file = null) {
   return importProgress.session(['import', 'save'], name, async () => {
     if (file) importProgress.describe(file);
+    if (typeof data !== 'string') await identifyImport(importProgress, name, stagedReader(BenthicCore, data.path));
     const before = logbook.dives.length;
     // The core reports nothing inside the import but the pieces of a big UDDF file: else the segment is indeterminate. On the
     // progress screen of a dive file, « Annuler » stays during the core's import: what it added is undone once it returns.

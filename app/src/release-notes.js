@@ -163,6 +163,17 @@ export const RELEASE_NOTES = {
           ko: '자격증: National Association for Cave Diving(NACD)와 그 등급이 교육 단체 목록에 들어갔어요.',
           zh: '潜水证书：National Association for Cave Diving（NACD）及其级别已加入认证机构列表。',
         },
+        {
+          label: 'fixed',
+          fr: 'Importer un fichier : un export de MacDive, de Suunto Dive Manager ou d’un autre carnet n’est plus présenté comme un fichier Subsurface. Le format affiché est lu dans le fichier.',
+          en: 'Import a file: an export from MacDive, Suunto Dive Manager or another logbook is no longer shown as a Subsurface file. The format shown is read from the file.',
+          de: 'Datei importieren: Ein Export aus MacDive, Suunto Dive Manager oder einem anderen Logbuch wird nicht mehr als Subsurface-Datei angezeigt. Das angezeigte Format wird aus der Datei gelesen.',
+          es: 'Importar un archivo: una exportación de MacDive, Suunto Dive Manager u otro cuaderno ya no se muestra como un archivo de Subsurface. El formato mostrado se lee en el archivo.',
+          ja: 'ファイルの読み込み：MacDive、Suunto Dive Manager などのログブックから書き出したファイルが、Subsurface のファイルとして表示されなくなりました。表示される形式はファイルの中身から判断します。',
+          it: 'Importa un file: un’esportazione da MacDive, Suunto Dive Manager o da un altro logbook non viene più mostrata come un file Subsurface. Il formato mostrato viene letto nel file.',
+          ko: '파일 가져오기: MacDive, Suunto Dive Manager 등 다른 로그북에서 내보낸 파일이 더 이상 Subsurface 파일로 표시되지 않아요. 표시되는 형식은 파일 내용에서 읽어요.',
+          zh: '导入文件：从 MacDive、Suunto Dive Manager 或其他潜水日志导出的文件不再显示为 Subsurface 文件。显示的格式根据文件内容判断。',
+        },
       ],
     },
     {

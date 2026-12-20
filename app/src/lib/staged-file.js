@@ -76,6 +76,9 @@ export async function readRange(core, path, offset, length) {
   return { bytes: bytesOf(data), size };
 }
 
+/** A reader of pieces of a staged file (lib/file-sniff.js). @param {StagedCore} core @param {string} path */
+export const stagedReader = (core, path) => async (/** @type {number} */ offset, /** @type {number} */ length) => (await readRange(core, path, offset, length)).bytes;
+
 /** The beginning of a staged file, for the sniffing of its kind. @param {StagedCore} core @param {string} path @param {number} [length] */
 export async function stagedHead(core, path, length = 4096) {
   return (await readRange(core, path, 0, length)).bytes;

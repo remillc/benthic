@@ -51,6 +51,8 @@ export const isCancelled = (e) => String(/** @type {any} */ (e)?.code ?? /** @ty
  * @property {string} name
  * @property {number} size bytes; 0 when unknown (a file already in the app's cache)
  * @property {number} dives the dives the file holds when they were counted before (first launch), else 0
+ * @property {string} [format] the format's name read from the file's content (lib/file-sniff.js); '' when the content tells
+ *   none; absent until read, the extension names it then (lib/file-import-steps.js)
  */
 
 /** @returns {ImportState} */
@@ -85,6 +87,7 @@ export function overallFraction(phases, phase, inside) {
  * @property {(name: ImportPhase) => (done: number, total?: number) => void} reporter a report function that enters the phase on its first call
  * @property {(file: ImportFile) => void} describe the flow running is the import of a dive file: its progress screen (when it had
  *   no file yet)
+ * @property {(format: string) => void} identify the format of the dive file on the progress screen, read from its content
  * @property {() => void} pause hides the line while the diver answers a question; the next phase brings it back
  * @property {() => void} end the flow is over
  * @property {() => void} cancel « Annuler » (only in a cancellable phase)
@@ -167,6 +170,9 @@ export function createImportProgress(sink) {
     },
     describe(file) {
       if (state.active && !state.file) set({ file: { ...file } });
+    },
+    identify(format) {
+      if (state.active && state.file) set({ file: { ...state.file, format } });
     },
     pause() {
       if (state.active) set({ visible: false, cancellable: false });
