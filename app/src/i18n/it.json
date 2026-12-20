@@ -523,6 +523,11 @@
       "one": "{n} immersione importata da “{name}”",
       "other": "{n} immersioni importate da “{name}”"
     },
+    "gearAdded": {
+      "one": "{n} articolo aggiunto all’inventario",
+      "other": "{n} articoli aggiunti all’inventario"
+    },
+    "importedWithGear": "{dives}. {gear}",
     "importTitle": "Importa un file",
     "importNothingNew": "Nessuna immersione nuova: tutte le immersioni di questo file sono già nel logbook.",
     "importNoDives": "Questo file non contiene immersioni. Nessuna immersione è stata modificata.",

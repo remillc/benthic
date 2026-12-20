@@ -131,6 +131,18 @@ export const RELEASE_NOTES = {
           zh: '导入 MacDive 或 UDDF 文件：文件中列出的装备会加入你的装备清单，每件只加一次，每次导入的潜水都会记录所用的装备。',
         },
         {
+          label: 'new',
+          only: 'plus',
+          fr: 'Import d’un fichier : le message de fin dit combien de pièces sont entrées dans votre inventaire.',
+          en: 'File import: the closing message says how many pieces were added to your inventory.',
+          de: 'Dateiimport: Die Abschlussmeldung nennt die Anzahl der Teile, die in Ihr Inventar aufgenommen wurden.',
+          es: 'Importar un archivo: el mensaje final indica cuántas piezas se añadieron a tu inventario.',
+          ja: 'ファイルのインポート：完了メッセージに、器材一覧に追加された器材の数を表示します。',
+          it: 'Importazione di un file: il messaggio finale indica quanti articoli sono stati aggiunti al tuo inventario.',
+          ko: '파일 가져오기: 완료 메시지에 장비 목록에 추가된 장비 수가 표시돼요.',
+          zh: '导入文件：完成提示会显示有多少件装备加入了你的清单。',
+        },
+        {
           label: 'improved',
           fr: 'Brevets : la carte se retourne quand vous passez du recto au verso.',
           en: 'Certifications: the card turns over when you switch between front and back.',

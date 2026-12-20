@@ -520,6 +520,11 @@
       "other": "{n} dives imported"
     },
     "importedFrom": {"one": "{n} dive imported from “{name}”", "other": "{n} dives imported from “{name}”"},
+    "gearAdded": {
+      "one": "{n} piece added to the inventory",
+      "other": "{n} pieces added to the inventory"
+    },
+    "importedWithGear": "{dives}. {gear}",
     "importTitle": "Import a file",
     "importNothingNew": "No new dives: every dive of this file is already in the logbook.",
     "importNoDives": "This file holds no dive. No dive was changed.",

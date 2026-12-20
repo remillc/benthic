@@ -523,6 +523,11 @@
       "one": "已从“{name}”导入{n}次潜水",
       "other": "已从“{name}”导入{n}次潜水"
     },
+    "gearAdded": {
+      "one": "已向清单添加{n}件装备",
+      "other": "已向清单添加{n}件装备"
+    },
+    "importedWithGear": "{dives}。{gear}",
     "importTitle": "导入文件",
     "importNothingNew": "没有新的潜水：此文件中的潜水都已在日志中。",
     "importNoDives": "此文件不含潜水。没有潜水被更改。",

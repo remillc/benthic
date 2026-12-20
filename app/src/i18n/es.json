@@ -557,6 +557,12 @@
       "many": "{n} inmersiones importadas de «{name}»",
       "other": "{n} inmersiones importadas de «{name}»"
     },
+    "gearAdded": {
+      "one": "{n} pieza añadida al inventario",
+      "many": "{n} piezas añadidas al inventario",
+      "other": "{n} piezas añadidas al inventario"
+    },
+    "importedWithGear": "{dives}. {gear}",
     "importTitle": "Importar un archivo",
     "importNothingNew": "Ninguna inmersión nueva: todas las de este archivo ya están en el diario.",
     "importNoDives": "Este archivo no contiene ninguna inmersión. No se modificó ninguna inmersión.",
