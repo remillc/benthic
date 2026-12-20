@@ -3,7 +3,9 @@
 // screens *-telechargement-fusion and *-telechargement-fusion-manuelle show, read once the dives are in the logbook. The pairing
 // itself is lib/noted-merge.js; the merge, lib/logbook.svelte.js (mergeNotedDives).
 import { BenthicCore } from 'benthic-core';
-import { logbook, takeArrivals } from './logbook.svelte.js';
+import { logbook, takeArrivals, takeImportedGear } from './logbook.svelte.js';
+import { withGearCount } from './gear-import.js';
+import { t } from './i18n.js';
 import { mergeCandidates, planPairs } from './noted-merge.js';
 import { offerUndo } from './undo.js';
 
@@ -52,11 +54,13 @@ export function takeImportOffer() {
 
 /**
  * After a file import: the merge screen (route /import/merge) when dives noted by hand may take the new dives' measurements;
- * else the import's message with « Annuler », as before.
+ * else the import's message with « Annuler », as before. The pieces the import added to the Benthic+ inventory follow the
+ * message (« 7 pièces ajoutées à l’inventaire »).
  * @param {{ navigate: (url: string) => unknown }} router
  * @param {string} message « 3 plongées importées »
  */
 export async function afterImport(router, message) {
+  message = withGearCount(message, takeImportedGear(), t);
   /** @type {MergeOffer|null} */
   let offer = null;
   try {

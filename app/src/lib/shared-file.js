@@ -25,6 +25,8 @@ import { hasBenthicManifest, isBenthicName, isDiveFile } from './benthic-import.
 import { stagedSource } from './zip-read.js';
 import { MAX_SITES_FILE, readAllBytes, scanIsSitesOnly, scanLogbook, stageBytes, stagedHead } from './staged-file.js';
 import { isUddfSitesOnly, readUddfSites } from './site-uddf.js';
+import { isSitesXml } from './deep-link.js';
+import { xmlFormat } from './file-sniff.js';
 
 /** The largest old-format file (`<dives>` root) whose dangling site references are cleaned in memory. */
 const MAX_REWRITE_FILE = 48 * 1024 * 1024;
@@ -544,7 +546,9 @@ async function handleStaged(deps, staged, replaced, keep, wait) {
     }
   }
   const bodyHead = new TextDecoder().decode(await stagedHead(core, current.path));
-  const isXml = /\.(ssrf|xml)$/i.test(name) && /^\s*(<\?xml|<)/.test(bodyHead.replace(/^﻿/, ''));
+  // A Subsurface file (or its sites file): its sites are checked and it may replace the logbook. Another XML format (MacDive,
+  // Suunto DM4…) goes to the import as it is (lib/file-sniff.js `xmlFormat`, the core's choice of reader).
+  const isXml = /\.(ssrf|xml)$/i.test(name) && /^\s*(<\?xml|<)/.test(bodyHead.replace(/^﻿/, '')) && (isSitesXml(bodyHead) || xmlFormat(bodyHead) === 'Subsurface');
   /** @type {import('./staged-file.js').LogbookScan|null} */
   let scan = null;
 

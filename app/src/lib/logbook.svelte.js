@@ -241,6 +241,16 @@ export function takeArrivals() {
   return out;
 }
 
+/** The pieces the last file import added to the Benthic+ inventory (gearArrived); 0 without Benthic+. */
+let importedPieces = 0;
+
+/** The pieces the last file import added to the inventory, once: the next call gives 0 until another import adds some. */
+export function takeImportedGear() {
+  const out = importedPieces;
+  importedPieces = 0;
+  return out;
+}
+
 /** Sets what is done with the dives a download, an import or a hand entry adds. @param {ArrivalHandler} fn */
 export function onDivesArrived(fn) {
   arrivalHandler = fn;
@@ -674,10 +684,11 @@ async function gearOf(file) {
 
 /** The gear of the files just imported into the Benthic+ inventory (lib/inventory.svelte.js `importGear`). @param {(import('./gear-import.js').GearRead|null)[]} reads */
 async function gearArrived(reads) {
+  importedPieces = 0;
   const dives = reads.flatMap((r) => r?.dives ?? []);
   if (!dives.length || !isSubscriber()) return;
   const { importGear } = await import('./inventory.svelte.js');
-  await importGear({ dives });
+  importedPieces = (await importGear({ dives })).pieces;
 }
 
 /** A MacDive export in « Canadian » units, rewritten so that Subsurface reads its feet and psi (lib/macdive-units.js). */
@@ -702,7 +713,12 @@ export async function importFiles(files) {
   // Small files travel together (a Suunto .json and its .fit are read as one dive); a big one cannot, it goes alone.
   if (files.reduce((n, f) => n + f.size, 0) > MAX_TOGETHER_BYTES) {
     let added = 0;
-    for (const file of files) added += await importFile(file);
+    let pieces = 0;
+    for (const file of files) {
+      added += await importFile(file);
+      pieces += takeImportedGear();
+    }
+    importedPieces = pieces;
     return added;
   }
   const before = logbook.dives.length;
@@ -768,6 +784,8 @@ async function dropCancelledImport() {
  */
 export function importData(name, data, file = null) {
   return importProgress.session(['import', 'save'], name, async () => {
+    // A count left by an import whose message was not shown is not this one's.
+    importedPieces = 0;
     if (file) importProgress.describe(file);
     if (typeof data !== 'string') await identifyImport(importProgress, name, stagedReader(BenthicCore, data.path));
     const before = logbook.dives.length;

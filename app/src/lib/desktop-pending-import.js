@@ -1,7 +1,8 @@
 // @ts-check
 // The dives the first launch of the desktop app parked before its window reloaded on the new logbook (see
 // lib/desktop-first-launch.js): imported once that logbook is open, then « N plongées importées ».
-import { importFile, importCsvFile, importData } from './logbook.svelte.js';
+import { importFile, importCsvFile, importData, takeImportedGear } from './logbook.svelte.js';
+import { withGearCount } from './gear-import.js';
 import { isCancelled } from './import-progress.js';
 import { runBenthicImport } from './benthic-import.svelte.js';
 import { inspectBenthic } from './benthic-import.js';
@@ -59,7 +60,7 @@ async function resumeParkedImport() {
       importCsv: importCsvFile,
       remove: (path) => bridge().fs.remove({ path }),
     });
-    if (added) showSnackbar(t('logbook.imported', { n: added }));
+    if (added) showSnackbar(withGearCount(t('logbook.imported', { n: added }), takeImportedGear(), t));
   } catch (e) {
     // « Annuler » of the file's progress screen: nothing was added.
     if (isCancelled(e)) return void showSnackbar(t('importFlow.cancelled'));

@@ -523,6 +523,11 @@
       "one": "{n} Tauchgang aus „{name}“ importiert",
       "other": "{n} Tauchgänge aus „{name}“ importiert"
     },
+    "gearAdded": {
+      "one": "{n} Teil zum Inventar hinzugefügt",
+      "other": "{n} Teile zum Inventar hinzugefügt"
+    },
+    "importedWithGear": "{dives}. {gear}",
     "importTitle": "Datei importieren",
     "importNothingNew": "Keine neuen Tauchgänge: Alle Tauchgänge dieser Datei sind schon im Logbuch.",
     "importNoDives": "Diese Datei enthält keinen Tauchgang. Kein Tauchgang wurde geändert.",

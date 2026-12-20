@@ -36,6 +36,7 @@ Results: **works** (every dive read, a profile on each, identical to Subsurface'
 | Shearwater Cloud | `.db` | `TestDiveShearwaterCloud.db` | works | 2 dives, identical to the reference. The other sample (`…GpsError.db`) is broken on purpose: the core drops that dive, as Subsurface's own test expects. |
 | Seac Sync | `.db` | `TestDiveSeacSync.db` | works | 2 dives with profile; no reference. |
 | Diving Log 4.1 | `.sql` (an SQLite database) | `TestDivingLog4.1.1.sql` | works | 1 dive with profile; no reference. |
+| MacDive XML export | `.xml` | `tests/data/real-logs/macdive-imperial-gear.xml` (a real export: a CCR dive, MacDive's « Canadian » units), and the files the test writes (sites, rebreather dives) | works | 1 dive with profile, read as CCR with its setpoints; no reference (Subsurface has no MacDive sample). The core reads it with `core/compat/xslt/MacDive.xslt`, picked from the root element `<dives>`; the app rewrites « Canadian » units first (`app/src/lib/macdive-units.js`). |
 | OSTCtools | `.dive` | `ostc_00087_….dive`, `ostc_00173_….dive` | works | 1 dive each, with profile; no reference. |
 | Divesoft Freedom and Liberty | `.dlf` | five `.dlf` files (Freedom MIX v1 and v2, MIX2, factory test, Liberty CCR) | works | One dive each, references matched. |
 | DataTrak | `.log` | `Example.log` | works | 76 dives with profile; no reference. A `.add` file next to it (WLog extensions) is read if present; none in the sample. |
@@ -44,7 +45,7 @@ Results: **works** (every dive read, a profile on each, identical to Subsurface'
 | SmartTrak | `.slg` | `Demo_SmartTrak.slg` | not reachable | The core has no reader: Subsurface reads it with a separate program (`smtk-import/`, not part of the core). |
 | CSV with a column mapping | `.csv`, `.tsv` | `test41.csv`, `test41.tsv`, `TestDiveSeabearHUDC.csv`, `TestDiveSeabearH3_0002SBDT.CSV` to `…T1_0005…`, `TestSensusSingle.csv`, `Poseidon_MkVILog.csv` and `.txt`, `test-csv-detail-bare-samples.csv` | works | The core refuses a `.csv` opened directly; the app asks for the column mapping (task 2026-11-16-224), then calls the façade's `import_csv()`. See « CSV » below. |
 | DL7 | `.zxu` | `DL7.zxu` | not reachable | Read only through the column-mapping dialog, which has no DL7 type yet. |
-Total: **20 formats work** (19 without differences, 1 with differences: Suunto app JSON); 2 are not reachable (SmartTrak and DL7); none fails. Counting only the formats other than Subsurface's own log and Benthic's own export, 18 work.
+Total: **21 formats work** (20 without differences, 1 with differences: Suunto app JSON); 2 are not reachable (SmartTrak and DL7); none fails. Counting only the formats other than Subsurface's own log and Benthic's own export, 19 work.
 
 ## What differs from Subsurface's references
 
@@ -57,7 +58,7 @@ Total: **20 formats work** (19 without differences, 1 with differences: Suunto a
 
 ## Formats in the core without a sample
 
-The core reads these too, but Subsurface has no sample file for them, so they were not checked: Shearwater (desktop `.db`), Atomic Cobalt (`.db`), Cochran (`.CAN`, and the `.DPT`, `.TMP`, `.HP1` exports), Liquivision (`.LVD`), Scubapro Logtrak (`.script`), Scubapro ASD (`.asd`), and the XML exports of MacDive, Mares, DiveLog, AV1, Suunto Dive Manager (SDM) and Diving Log, JDiveLog (`.xml`). They are not counted in the total.
+The core reads these too, but Subsurface has no sample file for them, so they were not checked: Shearwater (desktop `.db`), Atomic Cobalt (`.db`), Cochran (`.CAN`, and the `.DPT`, `.TMP`, `.HP1` exports), Liquivision (`.LVD`), Scubapro Logtrak (`.script`), Scubapro ASD (`.asd`), and the XML exports of Mares, DiveLog, AV1, Suunto Dive Manager (SDM) and Diving Log, JDiveLog (`.xml`). They are not counted in the total.
 
 ## CSV
 

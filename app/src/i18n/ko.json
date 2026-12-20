@@ -523,6 +523,11 @@
       "one": "“{name}”에서 다이빙 {n}회를 가져왔어요",
       "other": "“{name}”에서 다이빙 {n}회를 가져왔어요"
     },
+    "gearAdded": {
+      "one": "장비 목록에 장비 {n}개를 추가했어요",
+      "other": "장비 목록에 장비 {n}개를 추가했어요"
+    },
+    "importedWithGear": "{dives}. {gear}",
     "importTitle": "파일 가져오기",
     "importNothingNew": "새 다이빙이 없어요. 이 파일의 다이빙은 모두 이미 로그북에 있어요.",
     "importNoDives": "이 파일에는 다이빙이 없어요. 변경된 다이빙이 없어요.",

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createFileStore, memoryBackend } from '../../app/src/lib/file-store.js';
 import { createInventory, ReadOnlyError } from '../../app/src/lib/inventory.js';
-import { readGear, readMacDiveGear, readUddfGear, mapGearType, samePiece, planGearImport, xmlChildren, xmlText, startOf } from '../../app/src/lib/gear-import.js';
+import { readGear, readMacDiveGear, readUddfGear, mapGearType, samePiece, planGearImport, xmlChildren, xmlText, startOf, withGearCount } from '../../app/src/lib/gear-import.js';
 
 const sample = readFileSync(new URL('../data/real-logs/macdive-imperial-gear.xml', import.meta.url), 'utf8');
 const START = '2026-12-14T12:05:53';
@@ -188,4 +188,21 @@ test('planGearImport ties nothing to a dive the logbook does not have', () => {
   const plan = planGearImport(readGear('a.xml', sample), [], () => '');
   assert.equal(plan.create.length, 7);
   assert.deepEqual(plan.links, []);
+});
+
+test('the import message names the pieces added to the inventory, and nothing when none was', () => {
+  const fr = JSON.parse(readFileSync(new URL('../../app/src/i18n/fr.json', import.meta.url), 'utf8')).logbook;
+  const en = JSON.parse(readFileSync(new URL('../../app/src/i18n/en.json', import.meta.url), 'utf8')).logbook;
+  /** @param {any} strings */
+  const tOf = (strings, rules) => (/** @type {string} */ key, /** @type {any} */ params = {}) => {
+    let v = strings[key.replace('logbook.', '')];
+    if (typeof v === 'object') v = v[rules.select(params.n)] ?? v.other;
+    return v.replace(/\{(\w+)\}/g, (_, k) => String(params[k]));
+  };
+  const tFr = tOf(fr, new Intl.PluralRules('fr'));
+  const tEn = tOf(en, new Intl.PluralRules('en'));
+  assert.equal(withGearCount('3 plongées importées', 7, tFr), '3 plongées importées. 7 pièces ajoutées à l’inventaire');
+  assert.equal(withGearCount('3 plongées importées', 1, tFr), '3 plongées importées. 1 pièce ajoutée à l’inventaire');
+  assert.equal(withGearCount('3 dives imported', 2, tEn), '3 dives imported. 2 pieces added to the inventory');
+  assert.equal(withGearCount('3 plongées importées', 0, tFr), '3 plongées importées');
 });

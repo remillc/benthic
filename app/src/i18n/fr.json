@@ -520,6 +520,11 @@
       "other": "{n} plongées importées"
     },
     "importedFrom": {"one": "{n} plongée importée depuis « {name} »", "other": "{n} plongées importées depuis « {name} »"},
+    "gearAdded": {
+      "one": "{n} pièce ajoutée à l’inventaire",
+      "other": "{n} pièces ajoutées à l’inventaire"
+    },
+    "importedWithGear": "{dives}. {gear}",
     "importTitle": "Importer un fichier",
     "importNothingNew": "Aucune nouvelle plongée : toutes celles de ce fichier sont déjà dans le carnet.",
     "importNoDives": "Ce fichier ne contient aucune plongée. Aucune plongée n'a été modifiée.",

@@ -16,8 +16,10 @@ export const FORMAT_COLUMNS = /** @type {const} */ (['open', 'devices', 'logbook
  *   column: 'open'|'devices'|'logbooks',
  *   name: string,
  *   extensions: string[],
+ *   byContent?: boolean,
  * }} ImportFormat
- * `report` is the format's name in the first column of docs/import-formats.md.
+ * `report` is the format's name in the first column of docs/import-formats.md. `byContent`: the extension is another format's
+ * too (a MacDive export is a `.xml`, as Subsurface's): only the file's content names it (lib/file-sniff.js), never the extension.
  */
 
 /** @type {ImportFormat[]} */
@@ -44,6 +46,7 @@ export const IMPORT_FORMATS = [
   { report: 'divelogs.de export', column: 'logbooks', name: 'divelogs.de, export', extensions: ['.divelogs'] },
   { report: 'JDiveLog', column: 'logbooks', name: 'JDiveLog', extensions: ['.jlb'] },
   { report: 'Diving Log 4.1', column: 'logbooks', name: 'Diving Log 4.1', extensions: ['.sql'] },
+  { report: 'MacDive XML export', column: 'logbooks', name: 'MacDive', extensions: ['.xml'], byContent: true },
 ];
 
 /** The number of accepted formats: what the help line and the dialog say. */

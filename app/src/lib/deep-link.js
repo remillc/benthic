@@ -29,6 +29,7 @@
 // opens the first. A site has a uuid, kept by the cloud, used as is (decimal).
 
 import { IMPORT_FORMATS } from './import-formats.js';
+import { xmlFormat } from './file-sniff.js';
 
 /** The host of the verified links. */
 export const LINK_HOST = 'benthicdivelog.app';
@@ -182,8 +183,11 @@ export function isSitesXml(head) {
  * reads the format from the extension). The mime type is never trusted: mail and
  * Drive send .ssrf as application/octet-stream or text/plain. Subsurface XML (a dive log, or a
  * dive sites export) is accepted by its contents, whatever its name ends in (a name that
- * does not end in .ssrf or .xml becomes .ssrf). Any other file is accepted by an extension
- * of the import list; a .csv needs its column mapping and is refused here (CSV).
+ * does not end in .ssrf or .xml becomes .ssrf). So is every other XML the core reads (MacDive,
+ * Suunto DM4, Diving Log, JDiveLog, divelogs.de, UDCF, UDDF…; lib/file-sniff.js `xmlFormat`): its
+ * name is kept when it ends in .xml or an extension of the import list, else it gets .xml (.uddf
+ * for UDDF), and the core picks the reader from the root element. Any other file is accepted by
+ * an extension of the import list; a .csv needs its column mapping and is refused here (CSV).
  * @param {string} name display name of the file
  * @param {string} head the first characters of the file, as text
  * @param {number} size bytes
@@ -194,9 +198,15 @@ export function checkSharedFile(name, head, size) {
   if (size > MAX_FILE_BYTES) return { ok: false, reason: 'TOO_BIG' };
   const base = (name || '').split(/[\\/]/).pop() || '';
   const extension = (/\.[^.]*$/.exec(base)?.[0] ?? '').toLowerCase();
-  if (isSubsurfaceXml(head) || isSitesXml(head)) {
+  const xml = /^\s*</.test(head.replace(/^(\uFEFF|\xEF\xBB\xBF)/, '')) ? xmlFormat(head) : '';
+  const stem = base.replace(/\.[^.]*$/, '') || 'import';
+  if (isSitesXml(head) || (isSubsurfaceXml(head) && xml !== 'MacDive')) {
     const ext = /\.(ssrf|xml)$/i.test(base);
-    return { ok: true, name: ext ? base : `${base.replace(/\.[^.]*$/, '') || 'import'}.ssrf` };
+    return { ok: true, name: ext ? base : `${stem}.ssrf` };
+  }
+  if (xml) {
+    if (extension === '.xml' || OTHER_EXTENSIONS.has(extension)) return { ok: true, name: base };
+    return { ok: true, name: `${stem}${xml.startsWith('UDDF') ? '.uddf' : '.xml'}` };
   }
   if (extension === '.csv' || extension === '.tsv') return { ok: false, reason: 'CSV' };
   if (OTHER_EXTENSIONS.has(extension)) return { ok: true, name: base };

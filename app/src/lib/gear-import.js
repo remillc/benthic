@@ -415,3 +415,15 @@ export function planGearImport(read, pieces, keyOfStart) {
   }
   return { create: created.map((c) => c.piece), links: [...links.values()], idOf };
 }
+
+/**
+ * The import's message with the pieces it added to the Benthic+ inventory: « 3 plongées importées. 7 pièces ajoutées à
+ * l’inventaire »; the message alone when none was added (and always without Benthic+, which imports no gear).
+ * @param {string} message « 3 plongées importées »
+ * @param {number} pieces
+ * @param {(key: string, params?: Record<string, unknown>) => string} t
+ */
+export function withGearCount(message, pieces, t) {
+  if (!(pieces > 0)) return message;
+  return t('logbook.importedWithGear', { dives: message, gear: t('logbook.gearAdded', { n: pieces }) });
+}

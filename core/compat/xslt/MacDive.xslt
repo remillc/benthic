@@ -17,13 +17,16 @@
     - for a CCR dive only, every event named "Set Point ..." whose detail (else name) ends with a value in brackets,
       "Set Point High (1.30)", becomes a setpoint change ("SP change", type 20 = SAMPLE_EVENT_PO2, value in mbar), as
       Subsurface writes them;
-    - for a CCR dive only, the samples' ppo2 is the setpoint the computer held (po2 on the sample, Subsurface's
-      sample setpoint) when it is made of fixed plateaus: at most 10 changes of value over the dive. A trace that
-      changes more often is a cell reading or a computed ppO2 and is not kept. Without such plateaus, a sample takes
-      the value of the last setpoint event at or before its time (none before the first);
-    - when the plateaus give the setpoint at the start and the first setpoint event comes later, a setpoint change at
-      0:00 with the first plateau's value is added, so that Subsurface's profile does not show no setpoint until the
-      first event.
+    - when a CCR dive has such events, they are the source of the setpoint (decided 20 December 2026): a sample's
+      setpoint (po2 on the sample, Subsurface's sample setpoint) is the value of the last event at or before its time.
+      Before the first event: when the first event is a High one ("High" in its name or detail) and a Low one exists,
+      the Low one's value, and a setpoint change at 0:00 with it is added (the High one's value when the first is a
+      Low one); otherwise no setpoint before the first event;
+    - only when a CCR dive has no setpoint event, the samples' ppo2 is the setpoint the computer held when it is made
+      of fixed plateaus: at most 10 changes of value over the dive. A trace that changes more often is a cell reading
+      or a computed ppO2 and is not kept.
+    - for a CCR dive with exactly one cylinder, that cylinder is the diluent (use='diluent', as Subsurface writes it);
+      with several cylinders nothing is guessed and they stay open-circuit gases.
   The country list and the taxonomy rules are in benthic-geo.xsl. The sites of a file are given an uuid each (the
   dive's position in the file) and a dive points to its site with divesiteid; read_import_file renumbers the sites
   of a file once it is read, so that those of another file do not meet them, and joins the sites that are the same.
@@ -179,7 +182,17 @@
     <xsl:variable name="bcPpo2" select="samples/sample[$bcMode = 'CCR' and number(ppo2) &gt; 0]"/>
     <xsl:variable name="bcPpo2Changes"
         select="count($bcPpo2[number(ppo2) != number(preceding-sibling::sample[number(ppo2) &gt; 0][1]/ppo2)])"/>
-    <xsl:variable name="bcPlateaus" select="count($bcPpo2) &gt; 0 and $bcPpo2Changes &lt;= 11"/>
+    <xsl:variable name="bcPlateaus" select="not($bcSpEvents) and count($bcPpo2) &gt; 0 and $bcPpo2Changes &lt;= 11"/>
+    <!-- The setpoint before the first event: the Low event's when the first is a High one, the High event's when the first
+         is a Low one ("High" or "Low" in the name or the detail); none otherwise, or when the first event is at 0:00. -->
+    <xsl:variable name="bcSpFirst" select="$bcSpEvents[1]"/>
+    <xsl:variable name="bcSpFirstText" select="translate(concat($bcSpFirst/name, ' ', $bcSpFirst/detail), $bc-md-lower, $bc-md-upper)"/>
+    <xsl:variable name="bcSpLows" select="$bcSpEvents[contains(translate(concat(name, ' ', detail), $bc-md-lower, $bc-md-upper), 'LOW')]"/>
+    <xsl:variable name="bcSpHighs" select="$bcSpEvents[contains(translate(concat(name, ' ', detail), $bc-md-lower, $bc-md-upper), 'HIGH')]"/>
+    <xsl:variable name="bcSpStart" select="($bcSpLows[contains($bcSpFirstText, 'HIGH') and not(contains($bcSpFirstText, 'LOW'))]
+        | $bcSpHighs[contains($bcSpFirstText, 'LOW') and not(contains($bcSpFirstText, 'HIGH'))])[1][number($bcSpFirst/time) &gt; 0]"/>
+    <!-- A CCR dive's one cylinder is its diluent. -->
+    <xsl:variable name="bcDiluent" select="$bcMode = 'CCR' and count(gases/gas) + count(o2percent[. != '']) = 1"/>
 
     <!-- Count the amount of temeprature samples during the dive -->
     <xsl:variable name="temperatureSamples">
@@ -256,6 +269,7 @@
           <xsl:attribute name="o2">
             <xsl:value-of select="concat(o2percent, '%')"/>
           </xsl:attribute>
+          <xsl:if test="$bcDiluent"><xsl:attribute name="use">diluent</xsl:attribute></xsl:if>
         </cylinder>
       </xsl:if>
 
@@ -310,6 +324,7 @@
               <xsl:value-of select="tankName"/>
             </xsl:attribute>
           </xsl:if>
+          <xsl:if test="$bcDiluent"><xsl:attribute name="use">diluent</xsl:attribute></xsl:if>
         </cylinder>
       </xsl:for-each>
 
@@ -518,23 +533,23 @@
                 </xsl:call-template>
               </xsl:attribute>
             </xsl:if>
-            <!-- The setpoint: the ppo2 plateaus, else the last setpoint event so far (Subsurface carries a sample's
-                 setpoint to the next ones). -->
+            <!-- The setpoint: the last setpoint event so far (before the first, the start value), else, without events,
+                 the ppo2 plateaus (Subsurface carries a sample's setpoint to the next ones). -->
             <xsl:choose>
-              <xsl:when test="$bcPlateaus">
-                <xsl:if test="number(ppo2) &gt; 0">
-                  <xsl:attribute name="po2"><xsl:value-of select="number(ppo2)"/></xsl:attribute>
-                </xsl:if>
-              </xsl:when>
-              <xsl:otherwise>
+              <xsl:when test="$bcSpEvents">
                 <xsl:variable name="time" select="number(time)"/>
-                <xsl:variable name="lastSp" select="$bcSpEvents[number(time) &lt;= $time][last()]"/>
+                <xsl:variable name="lastSp" select="($bcSpEvents[number(time) &lt;= $time][last()] | $bcSpStart[not($bcSpEvents[number(time) &lt;= $time])])[1]"/>
                 <xsl:if test="$lastSp">
                   <xsl:attribute name="po2">
                     <xsl:for-each select="$lastSp"><xsl:call-template name="bc-md-sp-value"/></xsl:for-each>
                   </xsl:attribute>
                 </xsl:if>
-              </xsl:otherwise>
+              </xsl:when>
+              <xsl:when test="$bcPlateaus">
+                <xsl:if test="number(ppo2) &gt; 0">
+                  <xsl:attribute name="po2"><xsl:value-of select="number(ppo2)"/></xsl:attribute>
+                </xsl:if>
+              </xsl:when>
             </xsl:choose>
           </sample>
 
@@ -580,12 +595,12 @@
           </xsl:if>
         </xsl:for-each>
 
-        <xsl:if test="$bcSpEvents and $bcPlateaus and number($bcSpEvents[1]/time) &gt; number($bcPpo2[1]/time)">
+        <xsl:for-each select="$bcSpStart">
           <xsl:call-template name="bc-md-sp-event">
-            <xsl:with-param name="bar" select="number($bcPpo2[1]/ppo2)"/>
+            <xsl:with-param name="bar"><xsl:call-template name="bc-md-sp-value"/></xsl:with-param>
             <xsl:with-param name="timeSec" select="0"/>
           </xsl:call-template>
-        </xsl:if>
+        </xsl:for-each>
         <xsl:for-each select="$bcSpEvents">
           <xsl:call-template name="bc-md-sp-event">
             <xsl:with-param name="bar"><xsl:call-template name="bc-md-sp-value"/></xsl:with-param>

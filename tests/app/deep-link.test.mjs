@@ -91,6 +91,33 @@ test('a shared file: contents decide, the name only gives the extension', () => 
   assert.deepEqual(checkSharedFile('dives.ssrf', SSRF, 2 * 1024 * 1024 * 1024), { ok: false, reason: 'TOO_BIG' });
 });
 
+test('a shared file in another XML format the core reads goes to the import under a name the core reads', () => {
+  const macDive = '<?xml version="1.0" encoding="UTF-8"?>\n<dives>\n<units>Imperial</units>\n<schema>2.2.0</schema>\n<dive>';
+  assert.deepEqual(checkSharedFile('example-MacDive.xml', macDive, 1000), { ok: true, name: 'example-MacDive.xml' });
+  // MacDive's <dives> root is not renamed .ssrf: .xml, the core picks the stylesheet from the root.
+  assert.deepEqual(checkSharedFile('document 12', macDive, 1000), { ok: true, name: 'document 12.xml' });
+  const heads = {
+    'Suunto DM4': '<?xml version="1.0"?><Dive xmlns="http://www.suunto.com/schemas/DM4">',
+    'Shearwater': '<?xml version="1.0"?><dive version="2.0">',
+    JDiveLog: '<?xml version="1.0"?><JDiveLog>',
+    'divelogs.de': '<?xml version="1.0"?><DIVELOGSDATA>',
+    UDCF: '<?xml version="1.0"?><PROFILE>',
+    'Diving Log': '<?xml version="1.0"?><DivingLog>',
+    DiveLog: '<?xml version="1.0"?><Logbook>',
+    AV1: '<?xml version="1.0"?><AV1>',
+    Mares: '<?xml version="1.0"?><ExportTrak>',
+    SDM: '<?xml version="1.0"?><SUUNTO>',
+  };
+  for (const [what, head] of Object.entries(heads)) assert.deepEqual(checkSharedFile('export.xml', head, 1000), { ok: true, name: 'export.xml' }, what);
+  // A known extension is kept (the core reads a .dld or a .udcf by it); an unknown one becomes .xml, UDDF .uddf.
+  assert.deepEqual(checkSharedFile('log.dld', heads['divelogs.de'], 1000), { ok: true, name: 'log.dld' });
+  assert.deepEqual(checkSharedFile('log.txt', heads.JDiveLog, 1000), { ok: true, name: 'log.xml' });
+  assert.deepEqual(checkSharedFile('share', '<?xml version="1.0"?><uddf version="3.2.0">', 1000), { ok: true, name: 'share.uddf' });
+  // XML the core has no reader for stays refused.
+  assert.deepEqual(checkSharedFile('page.xml', '<?xml version="1.0"?><html>', 1000), { ok: false, reason: 'NOT_A_LOGBOOK' });
+  assert.deepEqual(checkSharedFile('feed.xml', '<?xml version="1.0"?><rss>', 1000), { ok: false, reason: 'NOT_A_LOGBOOK' });
+});
+
 test('import errors keep their message', () => {
   assert.equal(importErrorKey('NO_NEW_DIVES: x'), 'logbook.importNothingNew');
   assert.equal(importErrorKey('NO_DIVES'), 'logbook.importNoDives');

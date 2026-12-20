@@ -46,6 +46,9 @@ test('the count is the report\'s total, and the lines the dialog draws', () => {
   // No format that is not reachable (DL7, SmartTrak) is named; CSV is, through its column mapping (task 224).
   for (const f of IMPORT_FORMATS) assert.ok(!/dl7|smarttrak/i.test(f.name + f.extensions.join()), f.name);
   assert.deepEqual(IMPORT_FORMATS.find((f) => f.name === 'CSV')?.extensions, ['.csv', '.tsv']);
+  // MacDive's XML export, among the other logbooks; its .xml is told from Subsurface's by the content (lib/file-sniff.js).
+  assert.deepEqual(IMPORT_FORMATS.find((f) => f.name === 'MacDive'), { report: 'MacDive XML export', column: 'logbooks', name: 'MacDive', extensions: ['.xml'], byContent: true });
+  assert.equal(IMPORT_FORMAT_COUNT, 21);
 });
 
 test('the help line reads the count from the list; the dialog shows no number (task 224)', () => {
