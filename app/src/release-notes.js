@@ -210,6 +210,17 @@ export const RELEASE_NOTES = {
           zh: '导入 MacDive 文件：CCR 或 SCR 循环呼吸器潜水会保留其模式，CCR 潜水还会保留其设定点。',
         },
         {
+          label: 'fixed',
+          fr: 'Import d’un fichier MacDive : la bouteille d’une plongée CCR qui n’en a qu’une devient son diluant.',
+          en: 'Importing a MacDive file: the cylinder of a CCR dive that has only one becomes its diluent.',
+          de: 'Import einer MacDive-Datei: Die Flasche eines CCR-Tauchgangs mit nur einer Flasche wird sein Diluent.',
+          es: 'Importación de un archivo de MacDive: la botella de una inmersión CCR que solo tiene una pasa a ser su diluyente.',
+          ja: 'MacDive ファイルのインポート：シリンダーが 1 本だけの CCR ダイブでは、そのシリンダーがディリュエントになります。',
+          it: 'Importazione di un file MacDive: la bombola di un’immersione CCR che ne ha una sola diventa il suo diluente.',
+          ko: 'MacDive 파일 가져오기: 실린더가 하나뿐인 CCR 다이브에서는 그 실린더가 희석 가스가 돼요.',
+          zh: '导入 MacDive 文件：只有一个气瓶的 CCR 潜水，该气瓶会作为稀释气。',
+        },
+        {
           label: 'improved',
           fr: 'Formats acceptés : MacDive (export XML) est dans la liste, qui compte maintenant 21 formats.',
           en: 'Accepted formats: MacDive (XML export) is in the list, which now has 21 formats.',

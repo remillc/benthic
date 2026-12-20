@@ -24,6 +24,8 @@
     - when the plateaus give the setpoint at the start and the first setpoint event comes later, a setpoint change at
       0:00 with the first plateau's value is added, so that Subsurface's profile does not show no setpoint until the
       first event.
+    - for a CCR dive with exactly one cylinder, that cylinder is the diluent (use='diluent', as Subsurface writes it);
+      with several cylinders nothing is guessed and they stay open-circuit gases.
   The country list and the taxonomy rules are in benthic-geo.xsl. The sites of a file are given an uuid each (the
   dive's position in the file) and a dive points to its site with divesiteid; read_import_file renumbers the sites
   of a file once it is read, so that those of another file do not meet them, and joins the sites that are the same.
@@ -180,6 +182,8 @@
     <xsl:variable name="bcPpo2Changes"
         select="count($bcPpo2[number(ppo2) != number(preceding-sibling::sample[number(ppo2) &gt; 0][1]/ppo2)])"/>
     <xsl:variable name="bcPlateaus" select="count($bcPpo2) &gt; 0 and $bcPpo2Changes &lt;= 11"/>
+    <!-- A CCR dive's one cylinder is its diluent. -->
+    <xsl:variable name="bcDiluent" select="$bcMode = 'CCR' and count(gases/gas) + count(o2percent[. != '']) = 1"/>
 
     <!-- Count the amount of temeprature samples during the dive -->
     <xsl:variable name="temperatureSamples">
@@ -256,6 +260,7 @@
           <xsl:attribute name="o2">
             <xsl:value-of select="concat(o2percent, '%')"/>
           </xsl:attribute>
+          <xsl:if test="$bcDiluent"><xsl:attribute name="use">diluent</xsl:attribute></xsl:if>
         </cylinder>
       </xsl:if>
 
@@ -310,6 +315,7 @@
               <xsl:value-of select="tankName"/>
             </xsl:attribute>
           </xsl:if>
+          <xsl:if test="$bcDiluent"><xsl:attribute name="use">diluent</xsl:attribute></xsl:if>
         </cylinder>
       </xsl:for-each>
 

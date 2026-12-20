@@ -380,25 +380,29 @@ int main(int argc, char **argv)
 		}
 	}
 	// A rebreather dive (xslt/MacDive.xslt): the mode from MacDive's types, the setpoints from its "Set Point ... (x.xx)"
-	// events and from the samples' ppo2 when it is made of fixed plateaus, for a CCR dive only.
+	// events and from the samples' ppo2 when it is made of fixed plateaus, for a CCR dive only; a CCR dive's one cylinder is
+	// its diluent.
 	{
 		struct Spec {
 			const char *types;
 			bool events;   // "Set Point High (1.30)" at 60 s, "Set Point Low (0.70)" at 300 s
 			bool plateaus; // ppo2 0.70 until 60 s, 1.30 until 300 s, 0.70 after; else a cell reading changing every sample
+			const char *gases;
 		};
+		const char *oneGas = "<gases><gas><oxygen>10</oxygen><helium>50</helium></gas></gases>";
+		const char *twoGases = "<gases><gas><oxygen>10</oxygen><helium>50</helium></gas><gas><oxygen>21</oxygen><helium>0</helium></gas></gases>";
 		const Spec specs[] = {
-			{ "<type>trimix</type><type>CCR</type>", true, true },
-			{ "<type>ccr</type>", false, true },
-			{ "<type>CCR</type>", true, false },
-			{ "<type>trimix</type>", true, true },
-			{ "<type>pSCR</type>", true, true },
+			{ "<type>trimix</type><type>CCR</type>", true, true, oneGas },
+			{ "<type>ccr</type>", false, true, twoGases },
+			{ "<type>CCR</type>", true, false, "<o2percent>21</o2percent>" },
+			{ "<type>trimix</type>", true, true, oneGas },
+			{ "<type>pSCR</type>", true, true, oneGas },
 		};
 		std::string body;
 		int day = 1;
 		for (const Spec &sp: specs) {
 			body += "<dive><identifier>ccr" + std::to_string(day) + "</identifier><date>2021-05-0" + std::to_string(day) +
-				" 10:00:00</date><duration>360</duration><maxDepth>30</maxDepth><types>" + sp.types + "</types><samples>";
+				" 10:00:00</date><duration>360</duration><maxDepth>30</maxDepth><types>" + sp.types + "</types>" + sp.gases + "<samples>";
 			for (int t = 0; t <= 360; t += 20) {
 				double ppo2 = sp.plateaus ? (t >= 60 && t < 300 ? 1.30 : 0.70) : 1.0 + (t % 40 ? 0.05 : 0.0) + t / 1000.0;
 				char buf[160];
@@ -433,10 +437,14 @@ int main(int argc, char **argv)
 					added.push_back(x.get());
 			std::sort(added.begin(), added.end(), [](const dive *a, const dive *b) { return a->when < b->when; });
 			check(added.size() == 5, "MacDive rebreather dives: 5 dives added (got " + std::to_string(added.size()) + ")");
-			// "mode setpoints-at-0,30,60,120,300,340 | SP changes time=value ..."
+			// "mode diluent=<diluent cylinders>/<cylinders> setpoints-at-0,30,60,120,300,340 | SP changes time=value ..."
 			auto describe = [](const dive *d) {
 				const divecomputer &dc = d->dcs[0];
 				std::string out = divemode_text[dc.divemode];
+				int diluents = 0;
+				for (const auto &cyl: d->cylinders)
+					diluents += cyl.cylinder_use == DILUENT;
+				out += " diluent=" + std::to_string(diluents) + "/" + std::to_string(d->cylinders.size());
 				for (int t: { 0, 40, 60, 120, 300, 340 })
 					for (const auto &smp: dc.samples)
 						if (smp.time.seconds == t)
@@ -448,16 +456,18 @@ int main(int argc, char **argv)
 				return out;
 			};
 			const char *expected[] = {
-				// CCR, events and plateaus: the plateaus in the samples, the events, and the first plateau at 0:00.
-				"CCR 700 700 1300 1300 700 700 | 0=700 60=1300 300=700",
-				// CCR, plateaus only (type in lower case).
-				"CCR 700 700 1300 1300 700 700 |",
-				// CCR, a ppo2 that is a cell reading: the samples take the events' values, nothing before the first.
-				"CCR 0 0 1300 1300 700 700 | 60=1300 300=700",
-				// Open circuit: the ppo2 and the setpoint events are not setpoints.
-				"OC 0 0 0 0 0 0 |",
+				// CCR, events and plateaus: the plateaus in the samples, the events, and the first plateau at 0:00; its one gas is
+				// the diluent.
+				"CCR diluent=1/1 700 700 1300 1300 700 700 | 0=700 60=1300 300=700",
+				// CCR, plateaus only (type in lower case); two gases: no guess.
+				"CCR diluent=0/2 700 700 1300 1300 700 700 |",
+				// CCR, a ppo2 that is a cell reading: the samples take the events' values, nothing before the first; the one
+				// cylinder of o2percent is the diluent.
+				"CCR diluent=1/1 0 0 1300 1300 700 700 | 60=1300 300=700",
+				// Open circuit: the ppo2 and the setpoint events are not setpoints, the gas is not a diluent.
+				"OC diluent=0/1 0 0 0 0 0 0 |",
 				// Semi-closed: the mode only.
-				"PSCR 0 0 0 0 0 0 |",
+				"PSCR diluent=0/1 0 0 0 0 0 0 |",
 			};
 			for (size_t i = 0; i < added.size() && i < 5; i++) {
 				std::string got = describe(added[i]);
@@ -494,6 +504,7 @@ int main(int argc, char **argv)
 				printf("result: macdive-imperial-gear.xml: %d dives, %d with a profile\n", d ? 1 : 0, profile ? 1 : 0);
 				check(profile, "macdive-imperial-gear.xml: a profile");
 				check(d && d->dcs[0].divemode == CCR, "macdive-imperial-gear.xml: CCR");
+				check(d && d->cylinders.size() == 1 && d->cylinders[0].cylinder_use == DILUENT, "macdive-imperial-gear.xml: its one cylinder is the diluent");
 				check(held == std::set<int>{ 700, 1300 }, "macdive-imperial-gear.xml: sample setpoints 0.7 and 1.3 bar");
 				check(changes == " 0=700 190=1300 5730=700", "macdive-imperial-gear.xml: SP changes 0:00 0.7, 3:10 1.3, 95:30 0.7 (got" + changes + ")");
 			}
