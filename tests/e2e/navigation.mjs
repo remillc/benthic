@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0
 // Navigation e2e in a real browser (Chromium headless, driven through the DevTools protocol, no dependency).
 //
-//   node tests/e2e/navigation.mjs [--delete-only|--tablet-only|--phone-only|--gestures-only|--regressions-only|--monkey-only|--export-only|--divelogs-only|--desktop-only|--computer-photo-only|--units-only|--profile-section-only|--profile-insets-only|--gear-add-only|--gear-type-dialog-only|--gear-dates-only|--gear-delete-only|--gear-selection-only|--gear-pane-edit-only|--maintenance-entry-only|--profile-info-widths-only|--profile-layers-only|--sync-line-only|--dive-renumber-only|--dive-media-only|--download-only|--certs-fab-only|--cert-agencies-only|--cert-full-only|--settings-computers-only|--long-press-only|--equipment-only|--computer-duplicates-only|--benthic-import-only|--list-header-only|--multi-dive-only|--dive-tabs-only|--access-only|--new-site-only|--detail-only|--no-monkey|--cylinder-types-only|--profile-times-only|--rating-stars-only] [--keep]
+//   node tests/e2e/navigation.mjs [--delete-only|--tablet-only|--phone-only|--gestures-only|--regressions-only|--monkey-only|--export-only|--divelogs-only|--desktop-only|--computer-photo-only|--units-only|--profile-section-only|--profile-insets-only|--gear-add-only|--gear-type-dialog-only|--gear-dates-only|--gear-delete-only|--gear-selection-only|--gear-pane-edit-only|--maintenance-entry-only|--profile-info-widths-only|--profile-layers-only|--sync-line-only|--dive-renumber-only|--dive-media-only|--download-only|--certs-fab-only|--cert-agencies-only|--cert-full-only|--cert-swipe-only|--settings-computers-only|--long-press-only|--equipment-only|--computer-duplicates-only|--benthic-import-only|--list-header-only|--multi-dive-only|--dive-tabs-only|--access-only|--new-site-only|--detail-only|--no-monkey|--cylinder-types-only|--profile-times-only|--rating-stars-only] [--keep]
 //   node tests/e2e/navigation.mjs [--delete-only|--tablet-only|--phone-only|--gestures-only|--regressions-only|--monkey-only|--export-only|--divelogs-only|--desktop-only|--computer-photo-only|--units-only|--profile-section-only|--profile-insets-only|--gear-add-only|--gear-type-dialog-only|--gear-dates-only|--gear-delete-only|--gear-selection-only|--gear-pane-edit-only|--maintenance-entry-only|--profile-info-widths-only|--profile-layers-only|--sync-line-only|--dive-renumber-only|--dive-media-only|--download-only|--certs-fab-only|--cert-agencies-only|--settings-computers-only|--long-press-only|--equipment-only|--computer-duplicates-only|--benthic-import-only|--list-header-only|--multi-dive-only|--dive-tabs-only|--access-only|--new-site-only|--detail-only|--no-monkey|--cylinder-types-only|--desktop-settings-only|--settings-leave-only] [--keep]
 //
 // It starts the app's development server (app/vite.e2e.config.js, port BC_E2E_PORT, default 5541) and opens the
@@ -2267,6 +2267,74 @@ async function certFullScreenFlows(expect) {
   }
 }
 
+async function certSwipeFlows(expect) {
+  // On a phone, a swipe left or right on a certification's page shows the next or previous card of « Brevets et
+  // documents », in the list's order, as the dive page does (lib/page-swipe.js, request of 20 December 2026); a swipe
+  // that starts on the photo does it too, and the last card only gives a little. Back then goes to the list.
+  for (const [label, theme] of [['Android phone', 'md'], ['iPhone', 'ios']]) {
+    const tab = await openPlusTab(390, 844, true, false, false, { theme });
+    await tab.run(() => new Promise((resolve) => {
+      const open = indexedDB.open('benthic-files');
+      open.onerror = () => resolve(null);
+      open.onsuccess = () => {
+        const db = open.result;
+        const names = [...db.objectStoreNames];
+        if (!names.length) return (db.close(), resolve(null));
+        const tx = db.transaction(names, 'readwrite');
+        for (const name of names) tx.objectStore(name).clear();
+        tx.oncomplete = tx.onerror = () => (db.close(), resolve(null));
+      };
+    }));
+    await tab.send('Page.reload');
+    await sleep(2500);
+    await makePlus(tab);
+    const ids = await tab.run(async () => {
+      const cv = document.createElement('canvas');
+      cv.width = 856;
+      cv.height = 540;
+      const x = cv.getContext('2d');
+      x.fillStyle = '#2D6FA8';
+      x.fillRect(0, 0, 856, 540);
+      const b = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));
+      const front = new Uint8Array(await b.arrayBuffer());
+      const { changeProfile } = await import('/src/lib/profile.svelte.js');
+      const made = [];
+      for (const [number, issuedOn] of [['swipe-1', '2001-05-01'], ['swipe-2', '2005-06-02'], ['swipe-3', '2010-07-03']]) {
+        const card = await changeProfile((p) => p.saveCertification({ agency: 'PADI', level: 'Open Water', number, issuedOn }));
+        made.push(card.id);
+      }
+      await changeProfile((p) => p.saveCertification({ id: made[1], agency: 'PADI', level: 'Open Water', number: 'swipe-2', issuedOn: '2005-06-02', photos: { front } }));
+      (await import('/src/lib/navigation.svelte.js')).openOver('/profile/certs/');
+      return made;
+    });
+    await sleep(1600);
+    await settled(tab, `${label}: the certifications list`, { route: '/profile/certs/', setup: true });
+    await tapText(tab, 'swipe-1', '.page-current.bc-docs');
+    await settled(tab, `${label}: the first card is open`, { route: `/profile/certs/${ids[0]}` });
+    await tab.swipe(330, 60, 640);
+    await settled(tab, `${label}: a swipe left shows the next card`, { route: `/profile/certs/${ids[1]}` });
+    await sleep(600);
+    const photo = await tab.run(() => {
+      const r = document.querySelector('.page-current.bc-cert .bc-cert--photo-open')?.getBoundingClientRect();
+      return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
+    });
+    expect(`${label}: the middle card has its photo`, { found: true }, { found: !!photo });
+    if (photo) {
+      await tab.swipe(330, 60, photo.y);
+      await settled(tab, `${label}: a swipe that starts on the photo shows the next card`, { route: `/profile/certs/${ids[2]}` });
+      expect(`${label}: the swipe on the photo does not open it full screen`, { open: false }, { open: await tab.run(() => !!document.querySelector('.bc-doc-full')) });
+    }
+    await tab.swipe(330, 60, 640);
+    await settled(tab, `${label}: the last card only gives a little`, { route: `/profile/certs/${ids[2]}` });
+    await tab.swipe(60, 330, 640);
+    await settled(tab, `${label}: a swipe right shows the previous card`, { route: `/profile/certs/${ids[1]}` });
+    await tab.run(() => document.querySelector('.page-current.bc-cert .bc-cert--back')?.click());
+    await settled(tab, `${label}: Back goes to the list, not to the cards seen before`, { route: '/profile/certs/' });
+    await tab.run((made) => import('/src/lib/profile.svelte.js').then(async ({ changeProfile }) => { for (const id of made) await changeProfile((p) => p.deleteCertification(id)); }), ids);
+    tab.ws.close();
+  }
+}
+
 async function certificationAgencyFlows(expect) {
   // The agencies and their levels are in tests/app/cert-agencies.test.mjs; one layout shows that the form uses them.
   for (const [label, width, height, mobile, desktop] of [['phone', 390, 844, true, false]]) {
@@ -4238,7 +4306,7 @@ const blocks = [];
 // Imported by another script (tests/visual/compare.mjs): the harness above is set up, no flow runs.
 if (isMain) {
   try {
-    const ONLY = ['--trip-arrivals-only', '--noted-merge-only', '--trip-free-only', '--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--encrypted-only', '--external-links-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--cert-full-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--profile-times-only', '--segmented-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--trips-wide-only', '--live-language-only', '--piece-mockups-only', '--choice-menu-only', '--new-site-only', '--site-edit-only', '--cylinder-type-delete-only', '--menu-reset-only', '--desktop-settings-only', '--settings-back-only', '--account-settings-only', '--settings-leave-only', '--one-name-only', '--rating-stars-only', '--tablet-panes-only', '--ipad-reading-only', '--dive-suit-only', '--weight-suggestion-only', '--equipment-columns-only', '--planner-ipad-only', '--ios-bar-only', '--header-fold-only', '--tools-offer-only', '--computer-duplicates-only'];
+    const ONLY = ['--trip-arrivals-only', '--noted-merge-only', '--trip-free-only', '--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--encrypted-only', '--external-links-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--cert-full-only', '--cert-swipe-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--profile-times-only', '--segmented-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--trips-wide-only', '--live-language-only', '--piece-mockups-only', '--choice-menu-only', '--new-site-only', '--site-edit-only', '--cylinder-type-delete-only', '--menu-reset-only', '--desktop-settings-only', '--settings-back-only', '--account-settings-only', '--settings-leave-only', '--one-name-only', '--rating-stars-only', '--tablet-panes-only', '--ipad-reading-only', '--dive-suit-only', '--weight-suggestion-only', '--equipment-columns-only', '--planner-ipad-only', '--ios-bar-only', '--header-fold-only', '--tools-offer-only', '--computer-duplicates-only'];
     const fixed = !ONLY.some((flag) => args.has(flag));
     const [phoneOnly, tabletOnly, welcomeOnly] = ['--phone-only', '--tablet-only', '--welcome-only'].map((flag) => args.has(flag));
     /** One check: every key of `want` has that value in `got`. */
@@ -4316,6 +4384,7 @@ if (isMain) {
       ['certifications add', '--certs-fab-only', 20, !phoneOnly && !welcomeOnly, () => certsFabFlows(expect)],
       ['certification agencies', '--cert-agencies-only', 12, true, () => certificationAgencyFlows(expect)],
       ['certification full screen', '--cert-full-only', 12, !tabletOnly && !welcomeOnly, () => certFullScreenFlows(expect)],
+      ['certification swipe', '--cert-swipe-only', 20, !tabletOnly && !welcomeOnly, () => certSwipeFlows(expect)],
       ['settings', '--settings-computers-only', 45, true, () => settingsComputersFlows(expect)],
       ['profile layers', '--profile-layers-only', 5, true, () => profileLayersFlows(expect)],
       ['sync line', '--sync-line-only', 45, !phoneOnly && !tabletOnly && !welcomeOnly, () => syncLineFlows({ ...harness, shot })],

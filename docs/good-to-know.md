@@ -85,3 +85,13 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **For whom:** Benthic+ (the profile).
 - **Where it could appear:** a tip on the certification's page, the release notes.
 - **Source:** `app/src/pages/ProfileCert.svelte`, `app/src/components/DocumentFullScreen.svelte`.
+
+## Swipe from one certification to the next
+
+- **What it does:** on a phone (and a tablet held upright), a swipe left on a certification's page shows the next card
+  of « Brevets et documents », a swipe right the previous one, in the list's order; the page follows the finger, as on
+  a dive's page. A swipe that starts on the card's photo does it too (a tap still opens the photo full screen). The
+  first and last cards only give a little. Back then goes to the list, not to the cards seen before.
+- **For whom:** Benthic+ (the profile).
+- **Where it could appear:** a tip on the certification's page, the release notes.
+- **Source:** `app/src/pages/ProfileCert.svelte`, `app/src/lib/page-swipe.js`.
