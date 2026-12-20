@@ -31,6 +31,8 @@
 #include "core/divelog.h"
 #include "core/divesite.h"
 #include "core/event.h"
+#include "core/extradata.h"
+#include "core/tag.h"
 #include "core/taxonomy.h"
 #include "core/file.h"
 #include "core/sample.h"
@@ -54,6 +56,21 @@ static void check(bool ok, const std::string &what)
 	printf("%s: %s\n", ok ? "ok" : "FAIL", what.c_str());
 	if (!ok)
 		failures++;
+}
+
+// A dive's tags, comma-separated, then its first dive computer's "Deco model", "GF Low" and "GF High":
+// "a,b | Deco model=... GF Low=.. GF High=..".
+static std::string describe_tags_gf(const dive *d)
+{
+	std::string out;
+	for (const divetag *t: d->tags)
+		out += (out.empty() ? "" : ",") + t->name;
+	out += " |";
+	for (const char *key: { "Deco model", "GF Low", "GF High" })
+		for (const auto &e: d->dcs[0].extra_data)
+			if (e.key == key)
+				out += std::string(" ") + key + "=" + e.value;
+	return out;
 }
 
 // What a sample gives.
@@ -513,6 +530,78 @@ int main(int argc, char **argv)
 				check(d && d->cylinders.size() == 1 && d->cylinders[0].cylinder_use == DILUENT, "macdive-imperial-gear.xml: its one cylinder is the diluent");
 				check(held == std::set<int>{ 700, 1300 }, "macdive-imperial-gear.xml: sample setpoints 0.7 and 1.3 bar");
 				check(changes == " 0=700 190=1300 5730=700", "macdive-imperial-gear.xml: SP changes 0:00 0.7, 3:10 1.3, 95:30 0.7 (got" + changes + ")");
+				// Its decoModel « ZHL-16C GF 50/75 » and its types trimix, deco, CCR with its tag « drysuit cf200 »; the same once
+				// the log is written in git format and read again.
+				const char *want = "CCR,deco,drysuit cf200,trimix | Deco model=ZHL-16C GF 50/75 GF Low=50 GF High=75";
+				std::string got = d ? describe_tags_gf(d) : std::string("no dive");
+				check(got == want, std::string("macdive-imperial-gear.xml: ") + want + " (got " + got + ")");
+				timestamp_t when = d ? d->when : 0;
+				if (save_dives(log.c_str())) {
+					check(false, "macdive-imperial-gear.xml: the log could not be written");
+				} else {
+					struct divelog reread;
+					const dive *again = nullptr;
+					if (parse_file(log.c_str(), &reread) == 0)
+						for (const auto &x: reread.dives)
+							if (x->when == when)
+								again = x.get();
+					got = again ? describe_tags_gf(again) : std::string("no dive");
+					check(got == want, std::string("macdive-imperial-gear.xml, git format: ") + want + " (got " + got + ")");
+				}
+			}
+		}
+	}
+	// A MacDive dive's decoModel: the text under "Deco model" and its gradient factors as "GF Low", "GF High" (as uddf.xslt
+	// writes them); its types become tags with its tags and entry type, each once whatever its case (xslt/MacDive.xslt).
+	{
+		struct Spec {
+			const char *fields;
+			const char *expected;
+		};
+		const Spec specs[] = {
+			{ "<decoModel>ZHL-16C GF 50/75</decoModel><entryType>Boat</entryType><tags><tag>Wreck</tag><tag>deco</tag></tags>"
+			  "<types><type>Deco</type><type>wreck</type><type>trimix</type><type> </type></types>",
+			  "Boat,Wreck,deco,trimix | Deco model=ZHL-16C GF 50/75 GF Low=50 GF High=75" },
+			{ "<decoModel>Bühlmann ZHL-16C gf30/70</decoModel>", " | Deco model=Bühlmann ZHL-16C gf30/70 GF Low=30 GF High=70" },
+			{ "<decoModel>GF 0.3/0.85</decoModel>", " | Deco model=GF 0.3/0.85 GF Low=30 GF High=85" },
+			{ "<decoModel>VPM-B +2</decoModel>", " | Deco model=VPM-B +2" },
+			{ "<decoModel>ZHL-16C GF 80/50</decoModel>", " | Deco model=ZHL-16C GF 80/50" },
+			{ "<decoModel>ZHL-16C GF 50/120</decoModel>", " | Deco model=ZHL-16C GF 50/120" },
+			{ "<decoModel>ZHL-16C GF high/low</decoModel>", " | Deco model=ZHL-16C GF high/low" },
+			{ "<decoModel></decoModel><types><type>CCR</type></types>", "CCR |" },
+		};
+		std::string body;
+		int day = 1;
+		for (const Spec &sp: specs) {
+			body += "<dive><identifier>gf" + std::to_string(day) + "</identifier><date>2022-03-0" + std::to_string(day) +
+				" 10:00:00</date><duration>360</duration><maxDepth>30</maxDepth>" + sp.fields +
+				"<samples><sample><time>0.00</time><depth>0</depth></sample><sample><time>60.00</time><depth>20</depth></sample></samples></dive>\n";
+			day++;
+		}
+		std::string file = folder + "/gf.xml";
+		std::ofstream(file) << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<dives><units>Metric</units><schema>2.2.0</schema>\n" << body << "</dives>\n";
+		std::string log = folder + "/log-gf[main]";
+		error.clear();
+		if (import_file(dives + "/test1.xml", log, error) <= 0) {
+			check(false, "the logbook to import into (" + error + ")");
+			return 1;
+		}
+		std::vector<const dive *> known;
+		for (const auto &x: divelog.dives)
+			known.push_back(x.get());
+		if (import_dives(file, "Import", result, error)) {
+			check(false, "MacDive deco models and types: refused (" + error + ")");
+		} else {
+			std::vector<const dive *> added;
+			for (const auto &x: divelog.dives)
+				if (std::find(known.begin(), known.end(), x.get()) == known.end())
+					added.push_back(x.get());
+			std::sort(added.begin(), added.end(), [](const dive *a, const dive *b) { return a->when < b->when; });
+			size_t n = sizeof specs / sizeof specs[0];
+			check(added.size() == n, "MacDive deco models and types: " + std::to_string(n) + " dives added (got " + std::to_string(added.size()) + ")");
+			for (size_t i = 0; i < added.size() && i < n; i++) {
+				std::string got = describe_tags_gf(added[i]);
+				check(got == specs[i].expected, "MacDive deco model and types " + std::to_string(i + 1) + ": " + specs[i].expected + " (got " + got + ")");
 			}
 		}
 	}

@@ -27,6 +27,12 @@
       or a computed ppO2 and is not kept.
     - for a CCR dive with exactly one cylinder, that cylinder is the diluent (use='diluent', as Subsurface writes it);
       with several cylinders nothing is guessed and they stay open-circuit gases.
+  - The deco model and the dive types (decided 20 December 2026):
+    - decoModel goes on the dive computer as extra data "Deco model" (libdivecomputer's key), as written; when it holds
+      gradient factors, « ZHL-16C GF 50/75 », they also go as "GF Low" and "GF High", in percent, as Subsurface's
+      uddf.xslt writes them (template bc-md-gf: anything it cannot read surely writes no GF);
+    - the dive types (types/type) become tags with the tags and the entry type, in the file's order, each once whatever
+      its case (the first spelling is kept). gasModel is not read: it repeats the types.
   The country list and the taxonomy rules are in benthic-geo.xsl. The sites of a file are given an uuid each (the
   dive's position in the file) and a dive points to its site with divesiteid; read_import_file renumbers the sites
   of a file once it is read, so that those of another file do not meet them, and joins the sites that are the same.
@@ -146,6 +152,26 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- The gradient factors of a deco model text, « ZHL-16C GF 50/75 »: the numbers around the "/" after "GF" (any
+       case), in percent, or as fractions when both have a decimal point and the high one is at most 1 (« GF 0.3/0.8 »).
+       Written only when 0 <= low <= high <= 100 and high > 0; anything else writes nothing. -->
+  <xsl:template name="bc-md-gf">
+    <xsl:param name="text"/>
+    <xsl:variable name="upper" select="translate($text, $bc-md-lower, $bc-md-upper)"/>
+    <xsl:if test="contains($upper, 'GF')">
+      <xsl:variable name="rest" select="translate(normalize-space(substring-after($upper, 'GF')), ',', '.')"/>
+      <xsl:variable name="lowText" select="normalize-space(substring-before($rest, '/'))"/>
+      <xsl:variable name="highText" select="substring-before(concat(normalize-space(substring-after($rest, '/')), ' '), ' ')"/>
+      <xsl:variable name="fractions" select="contains($lowText, '.') and contains($highText, '.') and number($highText) &lt;= 1"/>
+      <xsl:variable name="low" select="number($lowText) * (1 + 99 * $fractions)"/>
+      <xsl:variable name="high" select="number($highText) * (1 + 99 * $fractions)"/>
+      <xsl:if test="$lowText != '' and $highText != '' and $low = $low and $high = $high and $low &gt;= 0 and $low &lt;= $high and $high &gt; 0 and $high &lt;= 100">
+        <extradata key="GF Low" value="{round($low)}"/>
+        <extradata key="GF High" value="{round($high)}"/>
+      </xsl:if>
+    </xsl:if>
+  </xsl:template>
+
   <!-- The value of a "Set Point ... (1.30)" event in bar (context: an event): from the detail, else the name. -->
   <xsl:template name="bc-md-sp-value">
     <xsl:variable name="fromDetail" select="number(translate(normalize-space(substring-before(substring-after(detail, '('), ')')), ',', '.'))"/>
@@ -235,16 +261,17 @@
         </xsl:call-template>
       </xsl:attribute>
 
+      <!-- The tags, the entry type and the dive types, in the file's order; an empty one or one already written (any
+           case) is left out. -->
+      <xsl:variable name="bcTags" select="(tags/tag|entryType|types/type)[normalize-space(.) != '']"/>
       <xsl:attribute name="tags">
-        <xsl:for-each select="tags/tag|entryType">
-          <xsl:choose>
-            <xsl:when test="position() = 1">
-              <xsl:value-of select="."/>
-            </xsl:when>
-            <xsl:otherwise>
-              <xsl:value-of select="concat(',', .)"/>
-            </xsl:otherwise>
-          </xsl:choose>
+        <xsl:for-each select="$bcTags">
+          <xsl:variable name="pos" select="position()"/>
+          <xsl:variable name="key" select="translate(normalize-space(.), $bc-md-lower, $bc-md-upper)"/>
+          <xsl:if test="not($bcTags[position() &lt; $pos][translate(normalize-space(.), $bc-md-lower, $bc-md-upper) = $key])">
+            <xsl:if test="$bcTags[position() &lt; $pos]">,</xsl:if>
+            <xsl:value-of select="normalize-space(.)"/>
+          </xsl:if>
         </xsl:for-each>
       </xsl:attribute>
 
@@ -497,6 +524,15 @@
 
         <xsl:if test="entryType != ''">
           <extradata key="entryType" value="{entryType}"/>
+        </xsl:if>
+
+        <!-- The deco model as MacDive writes it, under libdivecomputer's key, and its gradient factors as
+             Subsurface's uddf.xslt writes them. -->
+        <xsl:if test="normalize-space(decoModel) != ''">
+          <extradata key="Deco model" value="{normalize-space(decoModel)}"/>
+          <xsl:call-template name="bc-md-gf">
+            <xsl:with-param name="text" select="normalize-space(decoModel)"/>
+          </xsl:call-template>
         </xsl:if>
 
         <xsl:for-each select="samples/sample">
