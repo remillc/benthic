@@ -12194,3 +12194,32 @@ The separate « Réglages » window (`bureau-reglages-macos`) is replaced; « Mo
 In task 632, « task 11170's « One bar at the top » » should read « task 594's « One bar at the top » » (2026-12-14-594, macOS window buttons in the menu bar). Nothing else changes.
 
 **Done (19 December 2026):** read as task 594 in the work of 632.
+
+## [ ] 2026-12-20-634 Dive sheet: the computer's deco model and its own data
+
+Christian decided this on 20 December 2026. First part of the work on showing the read-only data Benthic keeps from the dive computer or an import (MacDive, UDDF, Shearwater…). Read-only: the diver does not edit them. All apps: phone (Android, iOS), tablet (Android, iPad, landscape and portrait), desktop (Windows, Linux, macOS).
+
+1. **« Déco de l'ordinateur » in the figures grid.** Under Mode / CNS / OTU, a row across the whole width: label « Déco de l'ordinateur », value the model and gradient factors as the computer or the source software wrote them, e.g. « ZHL-16C · GF 50/75 », « GF 30/70 », « VPM-B +2 ».
+   - Model only or GF only: show what is known.
+   - Nothing known (a dive entered by hand, most imports): no row, no empty cell.
+   - These are the computer's GF during the dive, not Benthic's GF from Réglages (used for the computed ceiling and the planner); the label « de l'ordinateur » says so. Keep it distinct in the code too.
+2. **« Données de l'ordinateur » in the « Ordinateurs de plongée » card.** Under each computer of the dive, a collapsed row « Données de l'ordinateur » with the number of entries and a chevron. Expanded, it lists the name : value pairs the computer stored (firmware, battery at start and end, battery type, log version, serial…), 0 to about 15.
+   - Names as the computer wrote them, in English, not translated (`lang="en"`); values aligned right.
+   - No pairs: no row.
+   - The row is a button with `aria-expanded`; the list is a `dl`.
+   - On a dive with two computers, each computer has its own row, in the sheet « Ordinateurs de la plongée » (phone) and wherever the computers are listed.
+3. **Docs.** Add both fields to the dive sheet section of `docs/ui-specification.md`.
+
+**Mock-ups** (`docs/mockups`):
+- Android phone: `detail3-android` (grid row), `detail3-android-suite` (collapsed), `detail3-android-suite-donnees-depliees` (expanded, new), `detail-ordinateurs-feuille-android` (two computers), and the other `detail*`, `validation-*`, `edition-*` boards; `partage-pdf-fiche` (the PDF sheet gets the row too).
+- iOS: `detail3-ios`, `detail3-ios-sombre`, `ios-detail-onglets`, `ios-detail-onglets-lest`, `detail2-ios-menu`, `detail-ordinateurs-feuille-ios`.
+- Tablet: every `android-tablette-*`, `ipad-*` and `tablette-*` board with the dive sheet (grid row), `android-tablette-detail-onglet-equipement*-paysage`, `tablette-plongee-equipement*` (computer row), `android-tablette-edition-paysage`.
+- Desktop: every `bureau-*` board with the dive sheet, `bureau-carnet-onglet-equipement*`.
+The expanded list is drawn on Android only; the other platforms follow it.
+
+**Check:**
+- [ ] A MacDive or Shearwater dive with a deco model shows the row; a hand-entered dive does not.
+- [ ] A dive with computer data shows the collapsed row with the right count; it expands and collapses with keyboard and screen reader.
+- [ ] Two computers: each has its own data.
+- [ ] `docs/ui-specification.md` updated.
+- [ ] Screenshots beside the mock-ups (phone, tablet, desktop).
