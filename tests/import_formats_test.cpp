@@ -380,23 +380,24 @@ int main(int argc, char **argv)
 		}
 	}
 	// A rebreather dive (xslt/MacDive.xslt): the mode from MacDive's types, the setpoints from its "Set Point ... (x.xx)"
-	// events and from the samples' ppo2 when it is made of fixed plateaus, for a CCR dive only; a CCR dive's one cylinder is
-	// its diluent.
+	// events, else (no such event) from the samples' ppo2 when it is made of fixed plateaus, for a CCR dive only; a CCR dive's
+	// one cylinder is its diluent.
 	{
 		struct Spec {
 			const char *types;
-			bool events;   // "Set Point High (1.30)" at 60 s, "Set Point Low (0.70)" at 300 s
+			int events;    // 1: "Set Point High (1.30)" at 60 s, "Set Point Low (0,70)" at 300 s; 2: the High one alone; 0: none
 			bool plateaus; // ppo2 0.70 until 60 s, 1.30 until 300 s, 0.70 after; else a cell reading changing every sample
 			const char *gases;
 		};
 		const char *oneGas = "<gases><gas><oxygen>10</oxygen><helium>50</helium></gas></gases>";
 		const char *twoGases = "<gases><gas><oxygen>10</oxygen><helium>50</helium></gas><gas><oxygen>21</oxygen><helium>0</helium></gas></gases>";
 		const Spec specs[] = {
-			{ "<type>trimix</type><type>CCR</type>", true, true, oneGas },
-			{ "<type>ccr</type>", false, true, twoGases },
-			{ "<type>CCR</type>", true, false, "<o2percent>21</o2percent>" },
-			{ "<type>trimix</type>", true, true, oneGas },
-			{ "<type>pSCR</type>", true, true, oneGas },
+			{ "<type>trimix</type><type>CCR</type>", 1, true, oneGas },
+			{ "<type>ccr</type>", 0, true, twoGases },
+			{ "<type>CCR</type>", 1, false, "<o2percent>21</o2percent>" },
+			{ "<type>trimix</type>", 1, true, oneGas },
+			{ "<type>pSCR</type>", 1, true, oneGas },
+			{ "<type>CCR</type>", 2, true, oneGas },
 		};
 		std::string body;
 		int day = 1;
@@ -410,10 +411,12 @@ int main(int argc, char **argv)
 				body += buf;
 			}
 			body += "</samples>";
-			if (sp.events)
+			if (sp.events == 1)
 				body += "<events><event><type>26</type><time>60.00</time><detail>Set Point High (1.30)</detail><name>Set Point (High)</name></event>"
 					"<event><type>12</type><time>120.00</time><detail>Low battery</detail><name>Battery</name></event>"
-					"<event><type>25</type><time>300.00</time><detail></detail><name>Set Point (0,70)</name></event></events>";
+					"<event><type>25</type><time>300.00</time><detail></detail><name>Set Point Low (0,70)</name></event></events>";
+			else if (sp.events == 2)
+				body += "<events><event><type>26</type><time>60.00</time><detail>Set Point High (1.30)</detail><name>Set Point (High)</name></event></events>";
 			body += "</dive>\n";
 			day++;
 		}
@@ -436,7 +439,7 @@ int main(int argc, char **argv)
 				if (std::find(known.begin(), known.end(), x.get()) == known.end())
 					added.push_back(x.get());
 			std::sort(added.begin(), added.end(), [](const dive *a, const dive *b) { return a->when < b->when; });
-			check(added.size() == 5, "MacDive rebreather dives: 5 dives added (got " + std::to_string(added.size()) + ")");
+			check(added.size() == 6, "MacDive rebreather dives: 6 dives added (got " + std::to_string(added.size()) + ")");
 			// "mode diluent=<diluent cylinders>/<cylinders> setpoints-at-0,30,60,120,300,340 | SP changes time=value ..."
 			auto describe = [](const dive *d) {
 				const divecomputer &dc = d->dcs[0];
@@ -456,20 +459,23 @@ int main(int argc, char **argv)
 				return out;
 			};
 			const char *expected[] = {
-				// CCR, events and plateaus: the plateaus in the samples, the events, and the first plateau at 0:00; its one gas is
-				// the diluent.
+				// CCR, events and plateaus: the events are the source; the first is High and a Low one exists, so the Low value
+				// holds from 0:00. Its one gas is the diluent.
 				"CCR diluent=1/1 700 700 1300 1300 700 700 | 0=700 60=1300 300=700",
 				// CCR, plateaus only (type in lower case); two gases: no guess.
 				"CCR diluent=0/2 700 700 1300 1300 700 700 |",
-				// CCR, a ppo2 that is a cell reading: the samples take the events' values, nothing before the first; the one
+				// CCR, a ppo2 that is a cell reading: the samples take the events' values, the Low one from 0:00; the one
 				// cylinder of o2percent is the diluent.
-				"CCR diluent=1/1 0 0 1300 1300 700 700 | 60=1300 300=700",
+				"CCR diluent=1/1 700 700 1300 1300 700 700 | 0=700 60=1300 300=700",
 				// Open circuit: the ppo2 and the setpoint events are not setpoints, the gas is not a diluent.
 				"OC diluent=0/1 0 0 0 0 0 0 |",
 				// Semi-closed: the mode only.
 				"PSCR diluent=0/1 0 0 0 0 0 0 |",
+				// CCR, plateaus and one High event: the events win over the plateaus, and with no Low one nothing is set
+				// before the first.
+				"CCR diluent=1/1 0 0 1300 1300 1300 1300 | 60=1300",
 			};
-			for (size_t i = 0; i < added.size() && i < 5; i++) {
+			for (size_t i = 0; i < added.size() && i < 6; i++) {
 				std::string got = describe(added[i]);
 				check(got == expected[i], "MacDive rebreather dive " + std::to_string(i + 1) + ": " + expected[i] + " (got " + got + ")");
 			}
