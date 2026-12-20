@@ -53,6 +53,31 @@ export function applyKeyboard(height, root = document.documentElement) {
 }
 
 /**
+ * The window size the layout follows (lib/layout.svelte.js). The keyboard shrinks the page from below (Android: the
+ * WebView ends at its top edge; iOS: resize native), and the layout must not read that as a shorter window: on an
+ * Android tablet in landscape the two panes need 680 dp of height, and a portrait window could pass for a landscape one.
+ * While the keyboard is up (open, or a text field has the focus before its height arrives), a height that drops at the
+ * same width keeps the size before it; a wider or narrower window (a rotation) and a taller one are taken as they are.
+ * @param {{ width: number, height: number }} before the size the layout follows now
+ * @param {{ width: number, height: number }} now the window's size
+ * @param {boolean} up whether the keyboard is up (`keyboardUp`)
+ * @returns {{ width: number, height: number }}
+ */
+export function layoutSize(before, now, up) {
+  if (up && now.width === before.width && now.height < before.height) return before;
+  return { width: now.width, height: now.height };
+}
+
+/**
+ * Whether the on-screen keyboard is open or about to open: the class bc-keyboard-open, or a text field with the focus.
+ * @param {any} [doc]
+ * @returns {boolean}
+ */
+export function keyboardUp(doc = document) {
+  return doc.documentElement.classList.contains('bc-keyboard-open') || isTextField(doc.activeElement);
+}
+
+/**
  * A field the keyboard types into.
  * @param {any} el
  * @returns {boolean}

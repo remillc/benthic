@@ -742,28 +742,23 @@
     :global(html.bc-ipad .views.bc-tablet #view-logbook) {
       --f7-page-master-width: 340px;
     }
-    @media (orientation: portrait) {
-      :global(html.bc-ipad .views.bc-tablet #view-logbook) {
-        --f7-page-master-width: 320px;
-      }
+    /* Portrait and landscape from html.bc-portrait, not the orientation query: the keyboard shortens the window (lib/layout.svelte.js). */
+    :global(html.bc-ipad.bc-portrait .views.bc-tablet #view-logbook) {
+      --f7-page-master-width: 320px;
     }
 
-    @media (orientation: landscape) {
-      :global(:where(html:not(.bc-desktop-app) .views.bc-tablet #view-logbook)) {
-        --f7-page-master-width: 360px;
-      }
+    :global(:where(html:not(.bc-desktop-app, .bc-portrait) .views.bc-tablet #view-logbook)) {
+      --f7-page-master-width: 360px;
     }
     /* Tablets in landscape: the Carnet's list 30 % wider, 468 dp on Android (360 + 30 %) and 442 pt on iPad (340 + 30 %).
        Christian's decision of 15 December 2026, which wins over the mock-ups on this point (android-tablette-* and
        tablette-carnet draw the old 360 and 340). Portrait, phones held sideways (html without .bc-tablet-screen), the desktop
        app and the other sections keep their widths. */
-    @media (orientation: landscape) {
-      :global(html.bc-tablet-screen:not(.bc-ipad) .views.bc-tablet #view-logbook) {
-        --f7-page-master-width: 468px;
-      }
-      :global(html.bc-tablet-screen.bc-ipad .views.bc-tablet #view-logbook) {
-        --f7-page-master-width: 442px;
-      }
+    :global(html.bc-tablet-screen:not(.bc-ipad, .bc-portrait) .views.bc-tablet #view-logbook) {
+      --f7-page-master-width: 468px;
+    }
+    :global(html.bc-tablet-screen.bc-ipad:not(.bc-portrait) .views.bc-tablet #view-logbook) {
+      --f7-page-master-width: 442px;
     }
     /* Réglages: the list as wide as its longest name and summary on one line, measured in French and English (« Voyages ·
        champs affichés et masqués » needs 43 px more than the 340 of android-tablette-reglages-*: Christian, 30 November 2026). */
