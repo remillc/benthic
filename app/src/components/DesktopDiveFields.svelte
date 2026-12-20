@@ -692,7 +692,7 @@
   const cylinderIndex = $derived(activeTile && activeTile.kind === 'cylinder' ? activeTile.indexes[0] : -1);
   const chosen = $derived(cylinderIndex >= 0 ? dive.cylinders[cylinderIndex] : undefined);
   const used = $derived(consumption(dive, Math.max(cylinderIndex, 0), prefs, reserveMbar));
-  const setpoints = $derived(setpointsOf(dive.samples));
+  const setpoints = $derived(setpointsOf(dive.samples, dive.events));
   const setpointText = (/** @type {number|undefined} */ bar) => (bar ? `${formatNumber(bar, 1)} ${t('units.bar')}` : '—');
   /** « de 0 à 78 min », the span a cylinder was breathed, as the header's second part. @param {number} index */
   const spanText = (index) => {

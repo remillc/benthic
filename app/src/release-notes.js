@@ -192,6 +192,18 @@ export const RELEASE_NOTES = {
           ko: 'Mac: Windows와 Linux처럼 설정이 기본 창에서 열려요.',
           zh: 'Mac：设置与 Windows 和 Linux 一样，在主窗口中打开。',
         },
+        {
+          label: 'fixed',
+          only: 'desktop',
+          fr: 'Recycleur : les consignes basse et haute ne viennent plus que des données de la plongée. Une plongée sans consigne affiche « — ».',
+          en: 'Rebreather: the low and high setpoints now come only from the dive’s data. A dive with no setpoint shows « — ».',
+          de: 'Kreislaufgerät: Der untere und der obere Setpoint kommen nur noch aus den Daten des Tauchgangs. Ein Tauchgang ohne Setpoint zeigt « — ».',
+          es: 'Recirculador: los setpoints bajo y alto ya solo vienen de los datos de la inmersión. Una inmersión sin setpoint muestra « — ».',
+          ja: 'リブリーザー：低・高セットポイントはダイブのデータからのみ表示されます。セットポイントのないダイブには「—」と表示されます。',
+          it: 'Rebreather: i setpoint basso e alto ora vengono solo dai dati dell’immersione. Un’immersione senza setpoint mostra « — ».',
+          ko: '리브리더: 낮은 설정값과 높은 설정값은 이제 다이브 데이터에서만 가져와요. 설정값이 없는 다이브에는 « — »가 표시돼요.',
+          zh: '循环呼吸器：低、高设定点现在只来自潜水数据。没有设定点的潜水显示“—”。',
+        },
       ],
     },
     {

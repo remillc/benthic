@@ -195,6 +195,8 @@ export function withWaterType(result) {
  * @property {number[]|null} calcCeilingMm the ceiling the core computes with the app's gradient factors, beside the computer's,
  *   when the calcCeiling setting is on; null otherwise
  * @property {number[]} ppo2Mbar
+ * @property {number[]|null} setpointMbar the rebreather setpoint the computer logged in each sample (0 where none); null when
+ *   no sample has one, as on any open-circuit dive
  * @property {number[]|null} temperatureMk water temperature in mK (0 where unknown); null when the dive has none
  * @property {number[]|null} tissues loading of the 16 compartments in percent (100 = M-value limit with the gradient factors), flat: compartment c at sample i is tissues[16 * i + c]; null without profile
  */
@@ -238,7 +240,8 @@ export function withWaterType(result) {
  * @property {string} notes
  * @property {DiveTrip|null} trip
  * @property {Cylinder[]} cylinders
- * @property {{type: 'gaschange', timeSeconds: number, cylinder: number}[]} events
+ * @property {({type: 'gaschange', timeSeconds: number, cylinder: number}|{type: 'setpoint', timeSeconds: number, mbar: number})[]} events
+ *   gas changes and setpoint changes; the setpoint change at 0:00 is also what changing the dive mode writes, with the default setpoint
  * @property {DiveSamples} samples
  */
 

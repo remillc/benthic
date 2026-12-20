@@ -50,13 +50,26 @@ test('pSCR: one tile with the mix (the diluent, else the first cylinder), the ot
   assert.equal(gasTiles([], 'PSCR', metric).length, 0);
 });
 
-test('the setpoints are the values the ppO2 trace stays at, the lowest and the highest', () => {
-  const ppo2Mbar = [210, ...Array(40).fill(700), ...Array(40).fill(1300), 1000, 1100];
-  const depthMm = ppo2Mbar.map(() => 10000);
-  assert.deepEqual(setpointsOf({ ppo2Mbar, depthMm }), { low: 0.7, high: 1.3 });
-  assert.equal(setpointsOf({ ppo2Mbar: [], depthMm: [] }), null);
-  assert.equal(setpointsOf(null), null);
-  assert.deepEqual(setpointsOf({ ppo2Mbar: Array(30).fill(1200), depthMm: Array(30).fill(9000) }), { low: 1.2, high: 1.2 });
+test('the setpoints come from the logged setpoints and the setpoint changes, never from the ppO2 trace', () => {
+  // A rebreather computer that logged its setpoints in the samples.
+  const setpointMbar = [0, ...Array(40).fill(700), ...Array(40).fill(1300), 0];
+  assert.deepEqual(setpointsOf({ setpointMbar }, []), { low: 0.7, high: 1.3 });
+  // A computer that logs the setpoint as it ramps (Divesoft): the values held only a moment do not count.
+  const ramping = [400, 420, 450, 480, ...Array(60).fill(500), ...Array(40).fill(700), 1180, 1220, 1250, ...Array(60).fill(1290)];
+  assert.deepEqual(setpointsOf({ setpointMbar: ramping }, []), { low: 0.5, high: 1.3 });
+  // Setpoint changes during the dive, with the one at 0:00.
+  const changes = [{ type: 'setpoint', timeSeconds: 0, mbar: 700 }, { type: 'gaschange', timeSeconds: 0, cylinder: 0 }, { type: 'setpoint', timeSeconds: 300, mbar: 1300 }];
+  assert.deepEqual(setpointsOf({ setpointMbar: null }, changes), { low: 0.7, high: 1.3 });
+  // One value alone is both.
+  assert.deepEqual(setpointsOf({ setpointMbar: Array(30).fill(1200) }, []), { low: 1.2, high: 1.2 });
+  // An open-circuit dive changed to a rebreather: only the 0:00 change the mode change writes, with the default setpoint.
+  const ppo2Mbar = [210, ...Array(40).fill(400), ...Array(40).fill(1100)];
+  assert.equal(setpointsOf({ ppo2Mbar, setpointMbar: null }, [{ type: 'setpoint', timeSeconds: 0, mbar: 1100 }]), null);
+  // No setpoint data at all.
+  assert.equal(setpointsOf({ ppo2Mbar, setpointMbar: null }, []), null);
+  assert.equal(setpointsOf(null, null), null);
+  // A change to 0 (open circuit) is no setpoint.
+  assert.equal(setpointsOf({ setpointMbar: null }, [{ type: 'setpoint', timeSeconds: 0, mbar: 0 }]), null);
 });
 
 test('the kit menu: the previous dive, the kits with their pieces, a divider, « Gérer les kits »', () => {
