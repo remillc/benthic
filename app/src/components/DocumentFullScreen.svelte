@@ -1,16 +1,14 @@
 <script>
   // @ts-check
   // A card or a page full screen (task 2026-11-19-309, docs/mockups/doc-plein-ecran-android.dc.html): the image large on the
-  // viewer's dark ground, its title and line on top, the brightness at maximum while it is open (the plugin's
-  // `keepScreenAwake`, the same as the QR sending screen), and a touch on the card shows the next side (the back of a
-  // card, the next page).
-  // The image fills the space under the title, with a small margin; in portrait a card wider than tall is turned a
-  // quarter, as on the board, so its long side runs along the screen. The viewer is moved to the end of <body>: inside
+  // viewer's dark ground, its title and line on top, and a touch on the card shows the next side (the back of a card, the
+  // next page). The screen's brightness is left as it is (Christian, 20 December 2026).
+  // The image fills the space under the title, with a small margin, in its own orientation: it is never turned
+  // (Christian, 20 December 2026). The viewer is moved to the end of <body>: inside
   // the page it stayed under the app's bars (the phone turned to landscape showed the navigation over it).
   // A swipe left or right shows the next or the previous side, as a tap does: the card turns with the finger and
   // turns over towards where the finger went (lib/swipe.js, lib/card-flip.js; the arrow keys do the same).
-  import { onDestroy, onMount, tick } from 'svelte';
-  import { BenthicCore } from 'benthic-core';
+  import { onMount, tick } from 'svelte';
   import Icon from './Icon.svelte';
   import { horizontalSwipe, settle, swipeGoesThrough } from '../lib/swipe.js';
   import { flipCard, cardTurn } from '../lib/card-flip.js';
@@ -34,13 +32,10 @@
   let boxWidth = $state(0);
   let boxHeight = $state(0);
   let natural = $state({ width: 0, height: 0 });
-  /** Turned a quarter: a landscape image in a portrait space. */
-  const turned = $derived(natural.width > natural.height && boxHeight > boxWidth);
-  /** The drawn size, before the turn: as large as the space allows, its ratio kept. */
+  /** The drawn size: as large as the space allows, its ratio kept. */
   const size = $derived.by(() => {
     if (!natural.width || !natural.height || !boxWidth || !boxHeight) return null;
-    const [w, h] = turned ? [boxHeight, boxWidth] : [boxWidth, boxHeight];
-    const scale = Math.min(w / natural.width, h / natural.height);
+    const scale = Math.min(boxWidth / natural.width, boxHeight / natural.height);
     return { width: Math.floor(natural.width * scale), height: Math.floor(natural.height * scale) };
   });
 
@@ -58,10 +53,6 @@
 
   onMount(() => {
     index = start;
-    BenthicCore.keepScreenAwake({ on: true }).catch(() => {});
-  });
-  onDestroy(() => {
-    BenthicCore.keepScreenAwake({ on: false }).catch(() => {});
   });
 
   /** The space that turns over, the angle it follows the finger at, and the transition that settles it. @type {HTMLElement|undefined} */
@@ -153,7 +144,6 @@
           src={current.url}
           alt={current.label}
           onload={loaded}
-          class:bc-doc-full--turned={turned}
           class:bc-doc-full--sizing={!size}
           style:width={size ? `${size.width}px` : null}
           style:height={size ? `${size.height}px` : null}
@@ -161,7 +151,7 @@
       {/if}
     </span>
   </button>
-  <p class="bc-doc-full--hint">{images.length > 1 ? t('docs.full.hint') : t('docs.full.hintOne')}</p>
+  {#if images.length > 1}<p class="bc-doc-full--hint">{t('docs.full.hint')}</p>{/if}
 </div>
 
 <style>
@@ -226,7 +216,7 @@
       background: none;
     }
 
-    /* The image's space: centred in it, rotated about its centre when turned. */
+    /* The image's space: centred in it. */
     .bc-doc-full--space {
       position: relative;
       width: 100%;
@@ -243,9 +233,6 @@
     }
     .bc-doc-full--space img.bc-doc-full--sizing {
       visibility: hidden;
-    }
-    .bc-doc-full--space img.bc-doc-full--turned {
-      rotate: 90deg;
     }
 
     .bc-doc-full--hint {

@@ -330,8 +330,7 @@
       "menu": "Condividi"
     },
     "full": {
-      "hint": "Luminosità al massimo · Tocca la tessera per vedere il retro",
-      "hintOne": "Luminosità al massimo",
+      "hint": "Tocca la tessera per vedere il retro",
       "close": "Chiudi"
     },
     "delete": {

@@ -330,8 +330,7 @@
       "menu": "Partager"
     },
     "full": {
-      "hint": "Luminosité au maximum · Touchez la carte pour voir le verso",
-      "hintOne": "Luminosité au maximum",
+      "hint": "Touchez la carte pour voir le verso",
       "close": "Fermer"
     },
     "delete": {

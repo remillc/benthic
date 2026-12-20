@@ -330,8 +330,7 @@
       "menu": "Teilen"
     },
     "full": {
-      "hint": "Helligkeit maximal · Karte antippen für die Rückseite",
-      "hintOne": "Helligkeit maximal",
+      "hint": "Karte antippen für die Rückseite",
       "close": "Schließen"
     },
     "delete": {

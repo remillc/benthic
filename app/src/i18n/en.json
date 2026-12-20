@@ -330,8 +330,7 @@
       "menu": "Share"
     },
     "full": {
-      "hint": "Brightness at maximum · Tap the card to see the back",
-      "hintOne": "Brightness at maximum",
+      "hint": "Tap the card to see the back",
       "close": "Close"
     },
     "delete": {

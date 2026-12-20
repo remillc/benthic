@@ -42,6 +42,18 @@ export const RELEASE_NOTES = {
       title: MOBILE,
       lines: [
         {
+          label: 'improved',
+          only: 'mobile',
+          fr: 'Photo d’une carte en plein écran : la luminosité de l’écran ne change plus, et la photo garde son orientation.',
+          en: 'Card photo full screen: the screen brightness no longer changes, and the photo keeps its orientation.',
+          de: 'Kartenfoto im Vollbild: Die Bildschirmhelligkeit ändert sich nicht mehr, und das Foto behält seine Ausrichtung.',
+          es: 'Foto de una tarjeta a pantalla completa: el brillo de la pantalla ya no cambia y la foto mantiene su orientación.',
+          ja: 'カード写真の全画面表示：画面の明るさが変わらなくなり、写真は元の向きのまま表示されます。',
+          it: 'Foto di una tessera a schermo intero: la luminosità dello schermo non cambia più e la foto mantiene il suo orientamento.',
+          ko: '카드 사진 전체 화면: 화면 밝기가 더 이상 바뀌지 않고, 사진이 원래 방향을 유지해요.',
+          zh: '卡片照片全屏显示：屏幕亮度不再改变，照片保持原来的方向。',
+        },
+        {
           label: 'fixed',
           only: 'mobile',
           fr: 'Formulaires : le clavier ne cache plus les derniers champs. Le champ touché reste visible au-dessus du clavier.',

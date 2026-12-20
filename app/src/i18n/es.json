@@ -345,8 +345,7 @@
       "menu": "Compartir"
     },
     "full": {
-      "hint": "Brillo al máximo · Toca la tarjeta para ver el reverso",
-      "hintOne": "Brillo al máximo",
+      "hint": "Toca la tarjeta para ver el reverso",
       "close": "Cerrar"
     },
     "delete": {
