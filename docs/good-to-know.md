@@ -94,3 +94,14 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **For whom:** Benthic+ (the profile).
 - **Where it could appear:** a tip on the certification's page, the release notes.
 - **Source:** `app/src/pages/ProfileCert.svelte`, `app/src/lib/page-swipe.js`.
+
+## The gear of an imported file fills the inventory
+
+- **What it does:** importing a MacDive XML export or a UDDF file brings the gear the file lists (lamps, suits,
+  undergarments, heated pieces, computers…) into the inventory: each piece once, however many dives list it, and a piece
+  already there (same type, brand and model, or same serial number) is reused. Each imported dive gets the pieces it used.
+  A type the app does not have becomes « Autre » with the file's type as its name. Nothing tells it on screen.
+- **For whom:** Benthic+ only; without Benthic+ the gear of a file is not kept.
+- **Where it could appear:** the help of « Importer », a tip in the inventory, the site's Benthic+ page, the release notes.
+- **Source:** Christian's decision of 20 December 2026; `app/src/lib/gear-import.js`, `importGear` in
+  `app/src/lib/inventory.svelte.js`.

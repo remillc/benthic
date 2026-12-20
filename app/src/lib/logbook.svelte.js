@@ -25,6 +25,7 @@ import { fitFilesInZip, isZipName, MAX_ZIP_BYTES, toBase64 } from './zip-fit.js'
 import { chronologicalRenumber } from './time-shift.js';
 import { stageFile } from './staged-file.js';
 import { canadianToImperial, isCanadianMacDive, MACDIVE_HEAD_BYTES } from './macdive-units.js';
+import { readGear, mayHoldGear, MAX_GEAR_FILE_BYTES } from './gear-import.js';
 import { importProgress } from './import-progress.svelte.js';
 import { CANCELLED, isCancelled } from './import-progress.js';
 import { importPayload } from './import-files.js';
@@ -639,12 +640,41 @@ export async function stageForImport(file) {
     const fits = await fitFilesInZip(new Uint8Array(await file.arrayBuffer()));
     if (fits.length) return () => importFits(fits);
   }
+  const gearRead = await gearOf(file);
   file = await macDiveInImperial(file);
   // The file goes to the app's cache in pieces and the core reads it there: a logbook is never one string
   // (the plugin's bridge and the Android Java heap cannot hold 100 MB).
   importProgress.phase('copy', file.size);
   const staged = await stageFile(BenthicCore, file, undefined, importProgress.reporter('copy'));
-  return () => importData(file.name, { path: staged.path });
+  return async () => {
+    const added = await importData(file.name, { path: staged.path });
+    await gearArrived([gearRead]);
+    return added;
+  };
+}
+
+/**
+ * The gear a dive file lists (lib/gear-import.js), read from the file as the diver chose it, before the core reads it: the core
+ * keeps none. Read only for a Benthic+ account, the only one whose inventory takes it.
+ * @param {File} file
+ * @returns {Promise<import('./gear-import.js').GearRead|null>}
+ */
+async function gearOf(file) {
+  if (!mayHoldGear(file.name) || file.size > MAX_GEAR_FILE_BYTES || !isSubscriber()) return null;
+  try {
+    return readGear(file.name, await file.text());
+  } catch (e) {
+    console.error('Reading the gear of an imported file', e);
+    return null;
+  }
+}
+
+/** The gear of the files just imported into the Benthic+ inventory (lib/inventory.svelte.js `importGear`). @param {(import('./gear-import.js').GearRead|null)[]} reads */
+async function gearArrived(reads) {
+  const dives = reads.flatMap((r) => r?.dives ?? []);
+  if (!dives.length || !isSubscriber()) return;
+  const { importGear } = await import('./inventory.svelte.js');
+  await importGear({ dives });
 }
 
 /** A MacDive export in « Canadian » units, rewritten so that Subsurface reads its feet and psi (lib/macdive-units.js). */
@@ -673,12 +703,14 @@ export async function importFiles(files) {
     return added;
   }
   const before = logbook.dives.length;
+  const gearReads = await Promise.all(files.map(gearOf));
   const result = await BenthicCore.importDivesFiles({ files: await importPayload(await Promise.all(files.map(macDiveInImperial))) });
   logbook.undoText = result.undo;
   logbook.redoText = result.redo ?? '';
   await readArrivals();
   logbook.sitesVersion++;
   await persistChanges();
+  await gearArrived(gearReads);
   return Math.max(0, logbook.dives.length - before);
 }
 
