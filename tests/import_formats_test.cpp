@@ -30,6 +30,7 @@
 #include "core/divecomputer.h"
 #include "core/divelog.h"
 #include "core/divesite.h"
+#include "core/event.h"
 #include "core/taxonomy.h"
 #include "core/file.h"
 #include "core/sample.h"
@@ -376,6 +377,122 @@ int main(int argc, char **argv)
 			check(countries["Blue Hole|Egypt"] == "Red Sea", what + ": Blue Hole, Egypt, region Red Sea");
 			check(countries.count("Blue Hole|Belize") == 1, what + ": Blue Hole, Belize");
 			check(countries["Palancar|Mexico"] == "Cozumel", what + ": Palancar, Mexico (from \"Mexique\"), region Cozumel");
+		}
+	}
+	// A rebreather dive (xslt/MacDive.xslt): the mode from MacDive's types, the setpoints from its "Set Point ... (x.xx)"
+	// events and from the samples' ppo2 when it is made of fixed plateaus, for a CCR dive only.
+	{
+		struct Spec {
+			const char *types;
+			bool events;   // "Set Point High (1.30)" at 60 s, "Set Point Low (0.70)" at 300 s
+			bool plateaus; // ppo2 0.70 until 60 s, 1.30 until 300 s, 0.70 after; else a cell reading changing every sample
+		};
+		const Spec specs[] = {
+			{ "<type>trimix</type><type>CCR</type>", true, true },
+			{ "<type>ccr</type>", false, true },
+			{ "<type>CCR</type>", true, false },
+			{ "<type>trimix</type>", true, true },
+			{ "<type>pSCR</type>", true, true },
+		};
+		std::string body;
+		int day = 1;
+		for (const Spec &sp: specs) {
+			body += "<dive><identifier>ccr" + std::to_string(day) + "</identifier><date>2021-05-0" + std::to_string(day) +
+				" 10:00:00</date><duration>360</duration><maxDepth>30</maxDepth><types>" + sp.types + "</types><samples>";
+			for (int t = 0; t <= 360; t += 20) {
+				double ppo2 = sp.plateaus ? (t >= 60 && t < 300 ? 1.30 : 0.70) : 1.0 + (t % 40 ? 0.05 : 0.0) + t / 1000.0;
+				char buf[160];
+				snprintf(buf, sizeof buf, "<sample><time>%d.00</time><depth>%d</depth><ppo2>%.2f</ppo2></sample>", t, t ? 20 : 0, ppo2);
+				body += buf;
+			}
+			body += "</samples>";
+			if (sp.events)
+				body += "<events><event><type>26</type><time>60.00</time><detail>Set Point High (1.30)</detail><name>Set Point (High)</name></event>"
+					"<event><type>12</type><time>120.00</time><detail>Low battery</detail><name>Battery</name></event>"
+					"<event><type>25</type><time>300.00</time><detail></detail><name>Set Point (0,70)</name></event></events>";
+			body += "</dive>\n";
+			day++;
+		}
+		std::string file = folder + "/ccr.xml";
+		std::ofstream(file) << "<?xml version=\"1.0\"?>\n<dives><units>Metric</units><schema>2.2.0</schema>\n" << body << "</dives>\n";
+		std::string log = folder + "/log-ccr[main]";
+		error.clear();
+		if (import_file(dives + "/test1.xml", log, error) <= 0) {
+			check(false, "the logbook to import into (" + error + ")");
+			return 1;
+		}
+		std::vector<const dive *> known;
+		for (const auto &x: divelog.dives)
+			known.push_back(x.get());
+		if (import_dives(file, "Import", result, error)) {
+			check(false, "MacDive rebreather dives: refused (" + error + ")");
+		} else {
+			std::vector<const dive *> added;
+			for (const auto &x: divelog.dives)
+				if (std::find(known.begin(), known.end(), x.get()) == known.end())
+					added.push_back(x.get());
+			std::sort(added.begin(), added.end(), [](const dive *a, const dive *b) { return a->when < b->when; });
+			check(added.size() == 5, "MacDive rebreather dives: 5 dives added (got " + std::to_string(added.size()) + ")");
+			// "mode setpoints-at-0,30,60,120,300,340 | SP changes time=value ..."
+			auto describe = [](const dive *d) {
+				const divecomputer &dc = d->dcs[0];
+				std::string out = divemode_text[dc.divemode];
+				for (int t: { 0, 40, 60, 120, 300, 340 })
+					for (const auto &smp: dc.samples)
+						if (smp.time.seconds == t)
+							out += " " + std::to_string(smp.setpoint.mbar);
+				out += " |";
+				for (const auto &ev: dc.events)
+					if (ev.name == "SP change")
+						out += " " + std::to_string(ev.time.seconds) + "=" + std::to_string(ev.value);
+				return out;
+			};
+			const char *expected[] = {
+				// CCR, events and plateaus: the plateaus in the samples, the events, and the first plateau at 0:00.
+				"CCR 700 700 1300 1300 700 700 | 0=700 60=1300 300=700",
+				// CCR, plateaus only (type in lower case).
+				"CCR 700 700 1300 1300 700 700 |",
+				// CCR, a ppo2 that is a cell reading: the samples take the events' values, nothing before the first.
+				"CCR 0 0 1300 1300 700 700 | 60=1300 300=700",
+				// Open circuit: the ppo2 and the setpoint events are not setpoints.
+				"OC 0 0 0 0 0 0 |",
+				// Semi-closed: the mode only.
+				"PSCR 0 0 0 0 0 0 |",
+			};
+			for (size_t i = 0; i < added.size() && i < 5; i++) {
+				std::string got = describe(added[i]);
+				check(got == expected[i], "MacDive rebreather dive " + std::to_string(i + 1) + ": " + expected[i] + " (got " + got + ")");
+			}
+		}
+		// The real export of a CCR dive (Shearwater Perdix, MacDive « Canadian » units), when the repository is at hand.
+		std::string real = std::string(__FILE__);
+		real = real.substr(0, real.find_last_of('/') + 1) + "data/real-logs/macdive-imperial-gear.xml";
+		if (!std::ifstream(real)) {
+			printf("skipped: %s not found\n", real.c_str());
+		} else {
+			known.clear();
+			for (const auto &x: divelog.dives)
+				known.push_back(x.get());
+			if (import_dives(real, "Import", result, error)) {
+				check(false, "macdive-imperial-gear.xml: refused (" + error + ")");
+			} else {
+				const dive *d = nullptr;
+				for (const auto &x: divelog.dives)
+					if (std::find(known.begin(), known.end(), x.get()) == known.end())
+						d = x.get();
+				std::set<int> held;
+				std::string changes;
+				if (d) {
+					for (const auto &smp: d->dcs[0].samples)
+						held.insert(smp.setpoint.mbar);
+					for (const auto &ev: d->dcs[0].events)
+						if (ev.name == "SP change")
+							changes += " " + std::to_string(ev.time.seconds) + "=" + std::to_string(ev.value);
+				}
+				check(d && d->dcs[0].divemode == CCR, "macdive-imperial-gear.xml: CCR");
+				check(held == std::set<int>{ 700, 1300 }, "macdive-imperial-gear.xml: sample setpoints 0.7 and 1.3 bar");
+				check(changes == " 0=700 190=1300 5730=700", "macdive-imperial-gear.xml: SP changes 0:00 0.7, 3:10 1.3, 95:30 0.7 (got" + changes + ")");
+			}
 		}
 	}
 	// Nothing readable in any file: a refusal, as for one file.

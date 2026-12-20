@@ -10,6 +10,20 @@
     location, else the country; the country goes to the site's taxonomy as the country, the location as the free-text
     place of benthic-geo.xsl.
   - GPS (lat, lon; not 0) goes on the site.
+  - A rebreather dive (decided 20 December 2026). Subsurface's stylesheet ignores MacDive's dive types, the samples'
+    ppo2 and the events block, so a CCR dive came in as open circuit with no setpoint. Now:
+    - the dive mode: CCR when a type of the dive is CCR, eCCR, mCCR or Closed Circuit (any case); PSCR when one is SCR,
+      pSCR or Semi-Closed; otherwise open circuit, as before (dctype on the dive computer);
+    - for a CCR dive only, every event named "Set Point ..." whose detail (else name) ends with a value in brackets,
+      "Set Point High (1.30)", becomes a setpoint change ("SP change", type 20 = SAMPLE_EVENT_PO2, value in mbar), as
+      Subsurface writes them;
+    - for a CCR dive only, the samples' ppo2 is the setpoint the computer held (po2 on the sample, Subsurface's
+      sample setpoint) when it is made of fixed plateaus: at most 10 changes of value over the dive. A trace that
+      changes more often is a cell reading or a computed ppO2 and is not kept. Without such plateaus, a sample takes
+      the value of the last setpoint event at or before its time (none before the first);
+    - when the plateaus give the setpoint at the start and the first setpoint event comes later, a setpoint change at
+      0:00 with the first plateau's value is added, so that Subsurface's profile does not show no setpoint until the
+      first event.
   The country list and the taxonomy rules are in benthic-geo.xsl. The sites of a file are given an uuid each (the
   dive's position in the file) and a dive points to its site with divesiteid; read_import_file renumbers the sites
   of a file once it is read, so that those of another file do not meet them, and joins the sites that are the same.
@@ -117,8 +131,55 @@
     </xsl:choose>
   </xsl:template>
 
+  <xsl:variable name="bc-md-lower" select="'abcdefghijklmnopqrstuvwxyz'"/>
+  <xsl:variable name="bc-md-upper" select="'ABCDEFGHIJKLMNOPQRSTUVWXYZ'"/>
+
+  <!-- The dive mode from MacDive's types (context: a dive): CCR, PSCR, or empty for open circuit. -->
+  <xsl:template name="bc-md-mode">
+    <xsl:variable name="types" select="types/type"/>
+    <xsl:choose>
+      <xsl:when test="$types[contains('|CCR|ECCR|MCCR|CLOSED CIRCUIT|', concat('|', translate(normalize-space(.), $bc-md-lower, $bc-md-upper), '|'))]">CCR</xsl:when>
+      <xsl:when test="$types[contains('|SCR|PSCR|SEMI-CLOSED|SEMI CLOSED|', concat('|', translate(normalize-space(.), $bc-md-lower, $bc-md-upper), '|'))]">PSCR</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- The value of a "Set Point ... (1.30)" event in bar (context: an event): from the detail, else the name. -->
+  <xsl:template name="bc-md-sp-value">
+    <xsl:variable name="fromDetail" select="number(translate(normalize-space(substring-before(substring-after(detail, '('), ')')), ',', '.'))"/>
+    <xsl:choose>
+      <xsl:when test="$fromDetail &gt; 0"><xsl:value-of select="$fromDetail"/></xsl:when>
+      <xsl:otherwise><xsl:value-of select="number(translate(normalize-space(substring-before(substring-after(name, '('), ')')), ',', '.'))"/></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- A setpoint change in Subsurface's form: value in bar, time in seconds. -->
+  <xsl:template name="bc-md-sp-event">
+    <xsl:param name="bar"/>
+    <xsl:param name="timeSec"/>
+    <event type="20" name="SP change">
+      <xsl:attribute name="time">
+        <xsl:call-template name="timeConvert">
+          <xsl:with-param name="timeSec" select="$timeSec"/>
+        </xsl:call-template>
+      </xsl:attribute>
+      <xsl:attribute name="value"><xsl:value-of select="round($bar * 1000)"/></xsl:attribute>
+    </event>
+  </xsl:template>
+
   <xsl:template match="dive">
     <xsl:variable name="units" select="/dives/units"/>
+    <xsl:variable name="bcMode"><xsl:call-template name="bc-md-mode"/></xsl:variable>
+    <!-- The setpoint events of a CCR dive: "Set Point ..." with a value in brackets, in the detail or the name. -->
+    <xsl:variable name="bcSpEvents" select="events/event[$bcMode = 'CCR'
+        and (starts-with(normalize-space(name), 'Set Point') or starts-with(normalize-space(detail), 'Set Point'))
+        and (number(translate(normalize-space(substring-before(substring-after(detail, '('), ')')), ',', '.')) &gt; 0
+          or number(translate(normalize-space(substring-before(substring-after(name, '('), ')')), ',', '.')) &gt; 0)]"/>
+    <!-- The samples' ppo2 of a CCR dive, and whether it is made of fixed plateaus: at most 10 changes of value (the
+         first sample counts as one). -->
+    <xsl:variable name="bcPpo2" select="samples/sample[$bcMode = 'CCR' and number(ppo2) &gt; 0]"/>
+    <xsl:variable name="bcPpo2Changes"
+        select="count($bcPpo2[number(ppo2) != number(preceding-sibling::sample[number(ppo2) &gt; 0][1]/ppo2)])"/>
+    <xsl:variable name="bcPlateaus" select="count($bcPpo2) &gt; 0 and $bcPpo2Changes &lt;= 11"/>
 
     <!-- Count the amount of temeprature samples during the dive -->
     <xsl:variable name="temperatureSamples">
@@ -303,6 +364,9 @@
         <xsl:attribute name="model">
           <xsl:value-of select="computer"/>
         </xsl:attribute>
+        <xsl:if test="$bcMode != ''">
+          <xsl:attribute name="dctype"><xsl:value-of select="$bcMode"/></xsl:attribute>
+        </xsl:if>
 
         <xsl:choose>
           <xsl:when test="maxdepth != ''">
@@ -454,6 +518,24 @@
                 </xsl:call-template>
               </xsl:attribute>
             </xsl:if>
+            <!-- The setpoint: the ppo2 plateaus, else the last setpoint event so far (Subsurface carries a sample's
+                 setpoint to the next ones). -->
+            <xsl:choose>
+              <xsl:when test="$bcPlateaus">
+                <xsl:if test="number(ppo2) &gt; 0">
+                  <xsl:attribute name="po2"><xsl:value-of select="number(ppo2)"/></xsl:attribute>
+                </xsl:if>
+              </xsl:when>
+              <xsl:otherwise>
+                <xsl:variable name="time" select="number(time)"/>
+                <xsl:variable name="lastSp" select="$bcSpEvents[number(time) &lt;= $time][last()]"/>
+                <xsl:if test="$lastSp">
+                  <xsl:attribute name="po2">
+                    <xsl:for-each select="$lastSp"><xsl:call-template name="bc-md-sp-value"/></xsl:for-each>
+                  </xsl:attribute>
+                </xsl:if>
+              </xsl:otherwise>
+            </xsl:choose>
           </sample>
 
           <xsl:if test="alarm != '' and alarm != gas_change">
@@ -496,6 +578,19 @@
               </xsl:attribute>
             </event>
           </xsl:if>
+        </xsl:for-each>
+
+        <xsl:if test="$bcSpEvents and $bcPlateaus and number($bcSpEvents[1]/time) &gt; number($bcPpo2[1]/time)">
+          <xsl:call-template name="bc-md-sp-event">
+            <xsl:with-param name="bar" select="number($bcPpo2[1]/ppo2)"/>
+            <xsl:with-param name="timeSec" select="0"/>
+          </xsl:call-template>
+        </xsl:if>
+        <xsl:for-each select="$bcSpEvents">
+          <xsl:call-template name="bc-md-sp-event">
+            <xsl:with-param name="bar"><xsl:call-template name="bc-md-sp-value"/></xsl:with-param>
+            <xsl:with-param name="timeSec" select="time"/>
+          </xsl:call-template>
         </xsl:for-each>
       </divecomputer>
 

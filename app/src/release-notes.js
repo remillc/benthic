@@ -174,6 +174,17 @@ export const RELEASE_NOTES = {
           ko: '파일 가져오기: MacDive, Suunto Dive Manager 등 다른 로그북에서 내보낸 파일이 더 이상 Subsurface 파일로 표시되지 않아요. 표시되는 형식은 파일 내용에서 읽어요.',
           zh: '导入文件：从 MacDive、Suunto Dive Manager 或其他潜水日志导出的文件不再显示为 Subsurface 文件。显示的格式根据文件内容判断。',
         },
+        {
+          label: 'fixed',
+          fr: 'Import d’un fichier MacDive : une plongée en recycleur CCR ou SCR garde son mode, et une plongée CCR garde ses setpoints.',
+          en: 'Importing a MacDive file: a CCR or SCR rebreather dive keeps its mode, and a CCR dive keeps its setpoints.',
+          de: 'Import einer MacDive-Datei: Ein Tauchgang mit CCR- oder SCR-Kreislaufgerät behält seinen Modus, und ein CCR-Tauchgang behält seine Setpoints.',
+          es: 'Importación de un archivo de MacDive: una inmersión con recirculador CCR o SCR conserva su modo, y una inmersión CCR conserva sus setpoints.',
+          ja: 'MacDive ファイルのインポート：CCR または SCR のリブリーザーダイブはそのモードのまま、CCR ダイブはセットポイントも保たれます。',
+          it: 'Importazione di un file MacDive: un’immersione con rebreather CCR o SCR mantiene la sua modalità, e un’immersione CCR mantiene i suoi setpoint.',
+          ko: 'MacDive 파일 가져오기: CCR 또는 SCR 리브리더 다이브는 모드를 유지하고, CCR 다이브는 셋포인트도 유지해요.',
+          zh: '导入 MacDive 文件：CCR 或 SCR 循环呼吸器潜水会保留其模式，CCR 潜水还会保留其设定点。',
+        },
       ],
     },
     {
