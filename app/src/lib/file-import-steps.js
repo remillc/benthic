@@ -23,7 +23,8 @@ const extension = (name) => {
 
 /**
  * The format's name on the file card (« Subsurface », « UDDF »), from the extension; empty when the extension is shared by
- * several formats (.db) or unknown. Product names, never translated.
+ * several formats (.db) or unknown. Product names, never translated. The progress screen names it from the content when it
+ * could read it (`fileKind`, lib/file-sniff.js): an extension alone can be wrong (a MacDive export is a .xml too).
  * @param {string} name the file's name
  */
 export function fileFormat(name) {
@@ -34,6 +35,12 @@ export function fileFormat(name) {
   if (all.every((f) => f.name.startsWith(all[0].name))) return all[0].name;
   return '';
 }
+
+/**
+ * The format's name of an imported file: read from its content (lib/file-sniff.js) when it was, else from its extension.
+ * @param {import('./import-progress.js').ImportFile|null|undefined} file
+ */
+export const fileKind = (file) => (file ? (file.format ?? fileFormat(file.name)) : '');
 
 /** Whether the file's format carries dive sites (the second step says « Plongées et sites »). @param {string} name */
 export const fileHasSites = (name) => WITH_SITES.has(extension(name));
@@ -81,7 +88,7 @@ export function stepFraction(state) {
 export function fileStepViews(state, t, format, size) {
   const file = state.file;
   const name = file?.name ?? '';
-  const kind = fileFormat(name);
+  const kind = fileKind(file);
   const dives = file?.dives ?? 0;
   const { known, fraction } = stepFraction(state);
   return fileImportSteps(state.phase).map(({ key, state: at }) => {
@@ -115,7 +122,7 @@ export function fileStepViews(state, t, format, size) {
  */
 export function fileCardDetail(file, t, size) {
   if (!file) return '';
-  const kind = fileFormat(file.name);
+  const kind = fileKind(file);
   if (kind && file.size > 0) return t('fileImport.card', { format: kind, size: size(file.size) });
   return kind || (file.size > 0 ? size(file.size) : '');
 }
