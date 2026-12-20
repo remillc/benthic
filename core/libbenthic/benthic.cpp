@@ -589,6 +589,17 @@ int get_dive(int id, std::string &json, std::string &error)
 	bool first = true;
 	if (dc) {
 		for (const auto &ev: dc->events) {
+			// A setpoint change ("SP change", as profile.cpp's check_setpoint_events() reads
+			// it). The one at 0:00 is also Subsurface's marker of a rebreather dive: changing
+			// the dive mode writes it with the default setpoint (update_setpoint_events()).
+			if (ev.name == "SP change") {
+				if (!first)
+					json += ',';
+				first = false;
+				json += "{\"type\":\"setpoint\",\"timeSeconds\":" + std::to_string(ev.time.seconds);
+				json += ",\"mbar\":" + std::to_string(ev.value) + '}';
+				continue;
+			}
 			if (!ev.is_gaschange())
 				continue;
 			if (!first)
@@ -603,8 +614,8 @@ int get_dive(int id, std::string &json, std::string &error)
 	json += ']';
 
 	// Profile computed by the core (profile.cpp), as Subsurface draws it.
-	std::vector<int> t, depth, ceiling, dc_ceiling, ppo2, cylinder, temperature;
-	bool has_ceiling = false, has_temperature = false;
+	std::vector<int> t, depth, ceiling, dc_ceiling, ppo2, setpoint, cylinder, temperature;
+	bool has_ceiling = false, has_temperature = false, has_setpoint = false;
 	// The ceiling the dive computer reported (its deco stop while in deco), as Subsurface for
 	// desktop draws it with « dcceiling » (DiveReportedCeiling): what the diver followed. The
 	// ceiling the core computes with the app's gradient factors stands in for it only when the
@@ -626,6 +637,10 @@ int get_dive(int id, std::string &json, std::string &error)
 			has_dc_ceiling = has_dc_ceiling || reported > 0;
 			dc_deco_data = dc_deco_data || e.ndl > 0 || e.in_deco || e.stopdepth.mm > 0;
 			ppo2.push_back(static_cast<int>(e.pressures.o2 * 1000.0 + 0.5));
+			// The setpoint the computer logged in the sample (rebreather dives only, as
+			// populate_plot_entries() reads it); 0 where none.
+			setpoint.push_back(e.o2setpoint.mbar);
+			has_setpoint = has_setpoint || e.o2setpoint.mbar > 0;
 			cylinder.push_back(e.ruler_cylinder);
 			// Water temperature as the profile carries it (populate_plot_entries
 			// fills the gaps with the last value), in mK; 0 when unknown.
@@ -658,6 +673,11 @@ int get_dive(int id, std::string &json, std::string &error)
 		json += "null";
 	json += ",\"ppo2Mbar\":";
 	append_json_array(json, ppo2);
+	json += ",\"setpointMbar\":";
+	if (has_setpoint)
+		append_json_array(json, setpoint);
+	else
+		json += "null";
 	json += ",\"temperatureMk\":";
 	if (has_temperature)
 		append_json_array(json, temperature);

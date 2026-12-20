@@ -237,26 +237,27 @@ export function gasTiles(cylinders, mode, prefs) {
 }
 
 /**
- * The dive's low and high setpoints (bar) read from the ppO₂ trace of a closed-circuit dive: the controller holds the
- * ppO₂ at a setpoint, so the values the trace stays at (rounded to 0.1 bar, at least 5 % of the samples once below the
- * surface, between 0.4 and 1.7 bar) are the setpoints: the lowest is the low one, the highest the high one. Null when
- * the dive has no trace; one value alone is both.
- * @param {{ ppo2Mbar?: number[]|null, depthMm?: number[] }|null|undefined} samples
+ * The dive's low and high setpoints (bar), from the setpoint data the dive holds: the setpoints its computer logged in
+ * the samples and its setpoint changes. The measured or computed ppO₂ is not a setpoint and is never read. Some
+ * computers log the setpoint as it ramps from one value to the next: of the logged values (rounded to 0.1 bar), only
+ * those held by at least 5 % of the samples count. Each setpoint change counts; the one at 0:00 only beside other
+ * setpoint data: alone, it is what changing the dive mode to a rebreather writes, with the default setpoint, on a dive
+ * that recorded none. The lowest value is the low one, the highest the high one, one value alone is both. Null when
+ * the dive has no setpoint data.
+ * @param {{ setpointMbar?: number[]|null }|null|undefined} samples
+ * @param {{ type: string, timeSeconds: number, mbar?: number }[]|null|undefined} events
  * @returns {{ low: number, high: number }|null}
  */
-export function setpointsOf(samples) {
-  const trace = samples?.ppo2Mbar;
-  if (!trace?.length) return null;
+export function setpointsOf(samples, events) {
+  const bar = (/** @type {number} */ mbar) => Math.round(mbar / 100) / 10;
+  const logged = (samples?.setpointMbar ?? []).filter((v) => v > 0);
   /** @type {Map<number, number>} */
   const counts = new Map();
-  let total = 0;
-  trace.forEach((v, i) => {
-    if (!(v >= 400 && v <= 1700) || (samples?.depthMm?.[i] ?? 1e9) < 3000) return;
-    const bar = Math.round(v / 100) / 10;
-    counts.set(bar, (counts.get(bar) ?? 0) + 1);
-    total++;
-  });
-  const plateaus = [...counts].filter(([, n]) => n >= Math.max(3, total * 0.05)).map(([bar]) => bar);
-  if (!plateaus.length) return null;
-  return { low: Math.min(...plateaus), high: Math.max(...plateaus) };
+  for (const v of logged) counts.set(bar(v), (counts.get(bar(v)) ?? 0) + 1);
+  const held = [...counts].filter(([, n]) => n >= logged.length * 0.05).map(([value]) => value);
+  const changes = (events ?? []).filter((e) => e.type === 'setpoint' && (e.mbar ?? 0) > 0);
+  const counted = logged.length || changes.some((e) => e.timeSeconds > 0) ? changes : [];
+  const values = [...held, ...counted.map((e) => bar(/** @type {number} */ (e.mbar)))];
+  if (!values.length) return null;
+  return { low: Math.min(...values), high: Math.max(...values) };
 }

@@ -55,6 +55,7 @@ export function trimDetail(detail) {
     ceilingMm: thin(s.ceilingMm),
     calcCeilingMm: thin(s.calcCeilingMm),
     ppo2Mbar: thin(s.ppo2Mbar),
+    setpointMbar: thin(s.setpointMbar),
     temperatureMk: thin(s.temperatureMk),
     tissues: null,
   };
