@@ -42,6 +42,18 @@ export const RELEASE_NOTES = {
       title: MOBILE,
       lines: [
         {
+          label: 'new',
+          only: 'mobile',
+          fr: 'Brevets, téléphone : glissez à gauche ou à droite sur un brevet pour passer au suivant ou au précédent, dans l’ordre de la liste.',
+          en: 'Certifications, phone: swipe left or right on a certification to go to the next or previous one, in the list’s order.',
+          de: 'Brevets, Telefon: Auf einem Brevet nach links oder rechts wischen, um zum nächsten oder vorherigen zu wechseln, in der Reihenfolge der Liste.',
+          es: 'Certificaciones, teléfono: desliza a la izquierda o a la derecha en una certificación para pasar a la siguiente o a la anterior, en el orden de la lista.',
+          ja: '認定（スマートフォン）：認定の画面で左右にスワイプすると、一覧の順に次または前の認定に移ります。',
+          it: 'Brevetti, telefono: scorri a sinistra o a destra su un brevetto per passare al successivo o al precedente, nell’ordine dell’elenco.',
+          ko: '자격증, 휴대폰: 자격증 화면에서 왼쪽이나 오른쪽으로 밀면 목록 순서대로 다음 또는 이전 자격증으로 넘어가요.',
+          zh: '潜水证书（手机）：在证书页面左右滑动，可按列表顺序切换到下一个或上一个证书。',
+        },
+        {
           label: 'improved',
           only: 'mobile',
           fr: 'Photo d’une carte en plein écran : la luminosité de l’écran ne change plus, et la photo garde son orientation.',

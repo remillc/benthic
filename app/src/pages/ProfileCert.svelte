@@ -7,6 +7,9 @@
   // profile, the pane's bar has the Back arrow to the list and the level over the agency; the card and its Recto / Verso
   // on the left, the details on the right.
   // Recto / Verso turns the card over (lib/card-flip.js); a tap on the photo opens it full screen.
+  // On a phone (one column), a swipe left or right shows the next or previous card of « Brevets et documents », in the
+  // list's order, as the dive page does (lib/page-swipe.js); a swipe that starts on the photo does it too (a tap still
+  // opens it). Beside the profile (wide), no swipe: the page sits in the profile's frame.
   import { onDestroy, onMount, tick } from 'svelte';
   import { flipCard } from '../lib/card-flip.js';
   import { Page, Navbar, Link } from 'framework7-svelte';
@@ -14,7 +17,10 @@
   import ButtonGroup from '../components/ButtonGroup.svelte';
   import ReadOnlyNotice from '../components/ReadOnlyNotice.svelte';
   import DocumentFullScreen from '../components/DocumentFullScreen.svelte';
-  import { services, loadProfile } from '../lib/profile.svelte.js';
+  import { services, loadProfile, diver } from '../lib/profile.svelte.js';
+  import { groupDocuments } from '../lib/documents.js';
+  import { todayIso } from '../lib/maintenance.js';
+  import { swipeBetweenPages } from '../lib/page-swipe.js';
   import { changeProfile } from '../lib/profile.svelte.js';
   import { gear, loadInventory } from '../lib/inventory.svelte.js';
   import { photoUrl } from '../lib/card-canvas.js';
@@ -39,7 +45,7 @@
   let full = $state(false);
 
   onMount(async () => {
-    await loadInventory();
+    await Promise.all([loadInventory(), loadProfile()]);
     const c = await services().profile.getCertification(id);
     if (!c) {
       missing = true;
@@ -86,6 +92,26 @@
     { value: 'front', label: t('diverProfile.cert.recto') },
     { value: 'back', label: t('diverProfile.cert.verso') },
   ]);
+
+  /**
+   * The certification on the side of a swipe of `dx` (negative: the next one), in the order of the list's « Brevets ».
+   * @param {number} dx
+   */
+  function neighbour(dx) {
+    const ids = groupDocuments(diver.certs, todayIso()).certs.map((c) => c.id);
+    const at = ids.indexOf(id);
+    const other = at < 0 ? undefined : ids[at + (dx < 0 ? 1 : -1)];
+    return other === undefined ? undefined : `/profile/certs/${other}`;
+  }
+
+  /** @param {any} page Framework7's page */
+  function watchSwipes(page) {
+    swipeBetweenPages(page.el, f7router, {
+      neighbour,
+      why: 'cert-swipe',
+      accept: () => !wide && !full && !flipping && !document.querySelector('.modal-in:not(.toast)'),
+    });
+  }
 
   /** @param {MouseEvent} e */
   function more(e) {
@@ -153,7 +179,7 @@
   {/if}
 {/snippet}
 
-<Page class="bc-cert">
+<Page class="bc-cert {wide ? '' : 'no-swipeback'}" onPageInit={watchSwipes}>
   <Navbar>
     {#snippet left()}
       <Link back iconOnly class="bc-cert--back">
