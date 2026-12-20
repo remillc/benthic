@@ -11,6 +11,7 @@
   import DialogHandle from './DialogHandle.svelte';
   import Icon from './Icon.svelte';
   import DcTile from './DcTile.svelte';
+  import DcDataRow from './DcDataRow.svelte';
   import { ownComputerPhoto } from '../lib/gear-photos.svelte.js';
   import { ios } from '../lib/layout.svelte.js';
   import { formatDate } from '../lib/format.js';
@@ -21,7 +22,7 @@
    *   opened: boolean,
    *   title: string,
    *   date: string,
-   *   computers: { model: string, nickname: string, serial: string }[],
+   *   computers: { model: string, nickname: string, serial: string, extraData?: [string, string][] }[],
    *   onclose: () => void,
    *   onmain: (index: number) => void,
    *   onrename: (computer: { model: string, serial: string }) => void,
@@ -91,6 +92,8 @@
               <Icon name="edit" size={20} />
             </button>
           {/if}
+          <!-- What this computer stored, under it (task 2026-12-20-634): each computer its own. -->
+          <DcDataRow computer={c} />
           {#if !ios && !main}
             <button type="button" class="bc-outlined-button bc-computers-sheet--make-main" disabled={busy} onclick={() => onmain(c.index)}>{t('detail.makeMain')}</button>
           {/if}
@@ -275,6 +278,25 @@
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    /* « Données de l'ordinateur » lined up with the computer's name (detail-ordinateurs-feuille-android: 15 px;
+       detail-ordinateurs-feuille-ios: 17 pt, the count 15 pt). */
+    .bc-computers-sheet--item :global(.bc-dc-data--toggle) {
+      padding: 0 8px 0 60px;
+
+      :global(.ios) & {
+        font-size: 17px;
+      }
+    }
+
+    :global(.ios) .bc-computers-sheet--item :global(.bc-dc-data--count) {
+      font-size: 15px;
+    }
+
+    .bc-computers-sheet--item :global(.bc-dc-data--list) {
+      margin: 0 0 0 60px;
+      padding: 0 8px 0 0;
     }
 
     .bc-computers-sheet--make-main {

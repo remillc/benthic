@@ -132,6 +132,17 @@ export const RELEASE_NOTES = {
       lines: [
         {
           label: 'new',
+          fr: 'Fiche de plongée : « Déco de l’ordinateur » montre le modèle de déco et les facteurs de gradient de votre ordinateur pendant la plongée, quand il les a notés. Sous chaque ordinateur, « Données de l’ordinateur » montre ce qu’il a noté : version du logiciel, batterie, numéro de série.',
+          en: 'Dive sheet: « Computer deco » shows the deco model and gradient factors your computer used during the dive, when it recorded them. Under each computer, « Computer data » shows what it recorded: firmware version, battery, serial number.',
+          de: 'Tauchgangsblatt: « Deko des Computers » zeigt das Dekomodell und die Gradientenfaktoren, die Ihr Computer beim Tauchgang verwendet hat, wenn er sie gespeichert hat. Unter jedem Computer zeigt « Daten des Computers », was er gespeichert hat: Firmware-Version, Batterie, Seriennummer.',
+          es: 'Ficha de la inmersión: « Deco del ordenador » muestra el modelo de descompresión y los factores de gradiente que usó tu ordenador durante la inmersión, cuando los guardó. Debajo de cada ordenador, « Datos del ordenador » muestra lo que guardó: versión del firmware, batería, número de serie.',
+          ja: 'ダイブの詳細：「コンピューターの減圧設定」に、ダイブ中にコンピューターが使った減圧モデルとグラディエントファクターが表示されます（記録されている場合）。各コンピューターの下の「コンピューターのデータ」に、記録された内容（ファームウェアのバージョン、バッテリー、シリアル番号など）が表示されます。',
+          it: 'Scheda dell’immersione: « Deco del computer » mostra il modello deco e i fattori di gradiente usati dal computer durante l’immersione, quando li ha registrati. Sotto ogni computer, « Dati del computer » mostra ciò che ha registrato: versione del firmware, batteria, numero di serie.',
+          ko: '다이브 상세: 컴퓨터가 기록한 경우, 「컴퓨터 감압 설정」에 다이브 중 컴퓨터가 사용한 감압 모델과 그래디언트 팩터가 표시돼요. 각 컴퓨터 아래 「컴퓨터 데이터」에는 컴퓨터가 기록한 내용(펌웨어 버전, 배터리, 일련번호 등)이 표시돼요.',
+          zh: '潜水详情：「潜水电脑表减压设置」显示潜水电脑表在这次潜水中使用的减压模型和梯度因子（如有记录）。每个潜水电脑表下方的「潜水电脑表数据」显示它记录的内容：固件版本、电池、序列号等。',
+        },
+        {
+          label: 'new',
           only: 'plus',
           fr: 'Import d’un fichier MacDive ou UDDF : l’équipement qu’il liste entre dans votre inventaire, chaque pièce une seule fois, et chaque plongée importée garde l’équipement utilisé.',
           en: 'Importing a MacDive or UDDF file: the gear it lists goes into your inventory, each piece once, and each imported dive keeps the gear it used.',

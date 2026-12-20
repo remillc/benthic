@@ -914,6 +914,8 @@
     "deletedElsewhere": "This dive was deleted on another device.",
     "deleteFailed": "The dive could not be deleted. No dive was changed.",
     "computersRow": "Computers",
+    "computerDeco": "Computer deco",
+    "computerData": "Computer data",
     "computersLabel": "Computers: {list}. Show the computers of this dive",
     "computerMain": "{name}, main",
     "computersTitle": "Computers of this dive",

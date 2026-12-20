@@ -22,6 +22,7 @@
   import GearIcon from './GearIcon.svelte';
   import AddEquipmentSheet from './AddEquipmentSheet.svelte';
   import ComputersSheet from './ComputersSheet.svelte';
+  import DcDataRow from './DcDataRow.svelte';
   import RenameComputerDialog from './RenameComputerDialog.svelte';
   import DesktopGasCards from './DesktopGasCards.svelte';
   import DesktopSegments from './DesktopSegments.svelte';
@@ -1108,6 +1109,8 @@
             </span>
             <span class="bc-desktop-dive-fields--computer-chevron" aria-hidden="true"><Icon name="chevron" size={22} /></span>
           </button>
+          <!-- What this computer stored, read-only (task 2026-12-20-634): a collapsed row under it, none without pairs. -->
+          <DcDataRow computer={dc} />
         {/each}
         <!-- Computers join a dive when it is downloaded: nothing to type here. -->
         <button type="button" class="bc-desktop-dive-fields--text-button bc-desktop-dive-fields--add-computer" data-field="computer-add" disabled title={t('desktopDetail.addComputer')}>{t(computers.length ? 'desktopDetail.addSecondComputer' : 'desktopDetail.addFirstComputer')}</button>
@@ -1592,6 +1595,11 @@
       &:disabled {
         cursor: default;
       }
+    }
+
+    /* « Données de l'ordinateur » 8 px under its computer (detail3-android-suite), not the card's 12 px. */
+    .bc-desktop-dive-fields--computer + :global(.bc-dc-data) {
+      margin-top: -4px;
     }
 
     .bc-desktop-dive-fields--computer-chevron {

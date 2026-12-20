@@ -59,6 +59,7 @@
     formatTemperature,
   } from '../lib/format.js';
   import DesktopDiveFields from '../components/DesktopDiveFields.svelte';
+  import { diveComputerDeco } from '../lib/dc-data.js';
   import ValidationDialog from '../components/ValidationDialog.svelte';
   import DiveDetailSkeleton from '../components/DiveDetailSkeleton.svelte';
   import { deviceStore } from '../lib/device-store.js';
@@ -675,7 +676,12 @@
       [t('detail.cns'), dive.cns > 0 && `${formatNumber(dive.cns, 0)}\u00A0%`],
       [t('detail.otu'), dive.otu > 0 && formatNumber(dive.otu, 0)],
     ];
-    return list.filter(([, value]) => value).map(([label, value]) => ({ label, value: String(value) }));
+    const shown = list.filter(([, value]) => value).map(([label, value]) => ({ label, value: String(value), wide: false }));
+    // The computer's own deco model and GF, as it wrote them, across the whole width (task 2026-12-20-634, detail3-android):
+    // not Benthic's GF of Réglages. No row when no computer of the dive recorded one.
+    const deco = diveComputerDeco(dive);
+    if (deco) shown.push({ label: t('detail.computerDeco'), value: deco, wide: true });
+    return shown;
   });
 
   const rebreather = $derived(dive ? dive.divemode === 'CCR' || dive.divemode === 'PSCR' : false);
@@ -1056,7 +1062,7 @@
     {#if facts.length}
       <dl class="bc-dive-detail--facts">
         {#each facts as fact (fact.label)}
-          <div class="bc-dive-detail--fact"><dt>{fact.label}</dt><dd class="bc-value">{fact.value}</dd></div>
+          <div class="bc-dive-detail--fact" class:bc-dive-detail--fact-wide={fact.wide}><dt>{fact.label}</dt><dd class="bc-value">{fact.value}</dd></div>
         {/each}
       </dl>
     {/if}
@@ -1363,6 +1369,10 @@
       flex-direction: column;
       gap: 2px;
       min-width: 0;
+
+      &.bc-dive-detail--fact-wide {
+        grid-column: 1 / -1;
+      }
 
       dt {
         font-size: 13px;

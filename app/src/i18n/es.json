@@ -971,6 +971,8 @@
     "deletedElsewhere": "Esta inmersión se eliminó en otro dispositivo.",
     "deleteFailed": "No se pudo eliminar la inmersión. No se modificó ninguna inmersión.",
     "computersRow": "Ordenadores",
+    "computerDeco": "Deco del ordenador",
+    "computerData": "Datos del ordenador",
     "computersLabel": "Ordenadores: {list}. Mostrar los ordenadores de esta inmersión",
     "computerMain": "{name}, principal",
     "computersTitle": "Ordenadores de esta inmersión",

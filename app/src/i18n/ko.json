@@ -917,6 +917,8 @@
     "deletedElsewhere": "이 다이빙은 다른 기기에서 삭제됐어요.",
     "deleteFailed": "다이빙을 삭제하지 못했어요. 변경된 다이빙이 없어요.",
     "computersRow": "컴퓨터",
+    "computerDeco": "컴퓨터 감압 설정",
+    "computerData": "컴퓨터 데이터",
     "computersLabel": "컴퓨터: {list}. 이 다이빙의 컴퓨터 보기",
     "computerMain": "{name}, 주 컴퓨터",
     "computersTitle": "이 다이빙의 컴퓨터",
