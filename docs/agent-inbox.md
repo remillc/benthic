@@ -12304,7 +12304,7 @@ The other rows stay as they are, in the same order (« Profondeur moyenne », th
 - [ ] The profile's « Plafond calculé » and « Déco » layer buttons still work as in task 635.
 - [ ] `docs/ui-specification.md` updated (Réglages › Affichage).
 
-## [ ] 2026-12-21-638 Dive profile: « Cellules O₂ » and « Consigne » layers, full-screen header (× on the right, Partager)
+## [x] 2026-12-21-638 Dive profile: « Cellules O₂ » and « Consigne » layers, full-screen header (× on the right, Partager)
 
 Christian decided this on 21 December 2026. All apps: phone (Android, iOS), tablet (Android, iPad), desktop (Windows, Linux, macOS).
 
@@ -12328,14 +12328,14 @@ Christian decided this on 21 December 2026. All apps: phone (Android, iOS), tabl
 - Every board with layer buttons now shows « Cellules O₂ » and « Consigne » after « ppO₂ ».
 
 **Check:**
-- [ ] A CCR dive with 3 cells (Shearwater): Cellules O₂ and Consigne buttons shown; curves and values match the samples.
-- [ ] Open-circuit or hand-entered dive: neither button shown.
-- [ ] pSCR dive: ppO₂ shows the computed value; no settings switch left.
-- [ ] Cursor: cell labels beside the line, no cell or setpoint bubble, nothing overlaps.
-- [ ] Full screen: × on the far right, Partager opens PDF / Image (WebP); both exports work.
-- [ ] Réglages › Affichage matches the corrected boards on every platform.
-- [ ] `docs/ui-specification.md` updated (profile and Réglages sections).
-- [ ] Screenshots beside the mock-ups.
+- [x] A CCR dive with 3 cells (Shearwater): Cellules O₂ and Consigne buttons shown; curves and values match the samples.
+- [x] Open-circuit or hand-entered dive: neither button shown.
+- [x] pSCR dive: ppO₂ shows the computed value; no settings switch left.
+- [x] Cursor: cell labels beside the line, no cell or setpoint bubble, nothing overlaps.
+- [x] Full screen: × on the far right, Partager opens PDF / Image (WebP); both exports work.
+- [x] Réglages › Affichage matches the corrected boards on every platform.
+- [x] `docs/ui-specification.md` updated (profile and Réglages sections).
+- [x] Screenshots beside the mock-ups.
 
 ## [ ] 2026-12-21-639 Dive profile: computer events on the curve; phone and tablet full screen (back arrow, portrait)
 

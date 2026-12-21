@@ -70,6 +70,7 @@
     {#if profileFull}
       <ProfileFullscreen
         name={formatDateTime(dive.date)}
+        number={dive.number}
         samples={dive.samples}
         cylinders={dive.cylinders}
         divemode={dive.divemode}

@@ -61,6 +61,16 @@ test('a long profile is thinned, every series alike, the last sample kept; a sho
   assert.equal(s.decoStopMm, null);
 });
 
+test('the O₂ cells are thinned cell by cell, a cell without readings stays null', () => {
+  const d = detail(5000);
+  d.samples.o2SensorMbar = [Array.from({ length: 5000 }, () => 1300), null, Array.from({ length: 5000 }, () => 1200)];
+  const s = snap.trimDetail(d).samples;
+  assert.equal(s.o2SensorMbar[0].length, s.timeSeconds.length);
+  assert.equal(s.o2SensorMbar[1], null);
+  assert.equal(s.o2SensorMbar[2].length, s.timeSeconds.length);
+  assert.equal(snap.trimDetail(detail(5000)).samples.o2SensorMbar, undefined);
+});
+
 test('the stored detail of a 1000-sample dive stays small', () => {
   const text = JSON.stringify(snap.buildDetailSnapshot(detail(1000), 'list'));
   assert.ok(text.length < 100_000, `${text.length} bytes`);
