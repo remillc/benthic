@@ -40,7 +40,7 @@
       "one": "{n} Tauchplatz",
       "other": "{n} Tauchplätze"
     },
-    "mapLabel": "Karte der Tauchplätze der Reise, in Tauchgang-Reihenfolge verbunden",
+    "mapLabel": "Karte der Tauchplätze der Reise",
     "photos": "Fotos",
     "photo": "Reisefoto",
     "morePhotos": {
@@ -56,6 +56,8 @@
       "other": "{n} Sterne von 5"
     },
     "wouldReturn": "Ich würde wieder hinfahren",
+    "returnOn": "„Ich würde wieder hinfahren“ an",
+    "returnOff": "„Ich würde wieder hinfahren“ aus",
     "companions": "Mitreisende",
     "organisation": "Organisation",
     "centre": "Tauchcenter",

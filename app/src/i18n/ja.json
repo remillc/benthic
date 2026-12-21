@@ -40,7 +40,7 @@
       "one": "{n}か所のダイブサイト",
       "other": "{n}か所のダイブサイト"
     },
-    "mapLabel": "トリップのダイブサイトをダイブ順に結んだ地図",
+    "mapLabel": "トリップのダイブサイトの地図",
     "photos": "写真",
     "photo": "トリップの写真",
     "morePhotos": {
@@ -56,6 +56,8 @@
       "other": "5段階中{n}"
     },
     "wouldReturn": "また行きたい",
+    "returnOn": "「また行きたい」をオンにしました",
+    "returnOff": "「また行きたい」をオフにしました",
     "companions": "旅の同行者",
     "organisation": "手配",
     "centre": "ダイブセンター",

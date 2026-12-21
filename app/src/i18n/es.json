@@ -46,7 +46,7 @@
       "many": "{n} sitios",
       "other": "{n} sitios"
     },
-    "mapLabel": "Mapa de los sitios del viaje, unidos en el orden de las inmersiones",
+    "mapLabel": "Mapa de los sitios del viaje",
     "photos": "Fotos",
     "photo": "Foto del viaje",
     "morePhotos": {
@@ -64,6 +64,8 @@
       "other": "{n} estrellas de 5"
     },
     "wouldReturn": "Volvería",
+    "returnOn": "«Volvería» activado",
+    "returnOff": "«Volvería» desactivado",
     "companions": "Compañeros de viaje",
     "organisation": "Organización",
     "centre": "Centro de buceo",

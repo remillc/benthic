@@ -40,7 +40,7 @@
       "one": "{n}个潜点",
       "other": "{n}个潜点"
     },
-    "mapLabel": "旅行潜点地图，按潜水顺序连线",
+    "mapLabel": "旅行潜点地图",
     "photos": "照片",
     "photo": "旅行照片",
     "morePhotos": {
@@ -56,6 +56,8 @@
       "other": "5星中的{n}星"
     },
     "wouldReturn": "我还想再去",
+    "returnOn": "已开启“我还想再去”",
+    "returnOff": "已关闭“我还想再去”",
     "companions": "同行者",
     "organisation": "组织方",
     "centre": "潜水中心",

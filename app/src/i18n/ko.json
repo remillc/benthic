@@ -40,7 +40,7 @@
       "one": "{n}곳",
       "other": "{n}곳"
     },
-    "mapLabel": "다이빙 순서대로 이은 여행 다이브 사이트 지도",
+    "mapLabel": "여행 다이브 사이트 지도",
     "photos": "사진",
     "photo": "여행 사진",
     "morePhotos": {
@@ -56,6 +56,8 @@
       "other": "5점 만점에 {n}점"
     },
     "wouldReturn": "다시 가고 싶어요",
+    "returnOn": "‘다시 가고 싶어요’를 켰어요",
+    "returnOff": "‘다시 가고 싶어요’를 껐어요",
     "companions": "여행 동반자",
     "organisation": "운영 업체",
     "centre": "다이브 센터",

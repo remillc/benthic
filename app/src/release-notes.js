@@ -364,6 +364,18 @@ export const RELEASE_NOTES = {
           ko: '여행: 지도에 포인트 사이의 점선이 더 이상 표시되지 않아요.',
           zh: '旅行：地图上的潜点之间不再显示虚线。',
         },
+        {
+          label: 'improved',
+          only: 'plus',
+          fr: 'Voyage : touchez « J’y retournerais » sur la fiche du voyage pour l’activer ou le désactiver, sans ouvrir la modification. Le pouce est plein quand il est activé.',
+          en: 'Trip: tap “I would go back” on the trip screen to turn it on or off, without opening the edit form. The thumb is filled when it is on.',
+          de: 'Reise: Tippen Sie in der Reiseansicht auf „Ich würde wieder hinfahren“, um es ein- oder auszuschalten, ohne das Bearbeiten zu öffnen. Der Daumen ist gefüllt, wenn es eingeschaltet ist.',
+          es: 'Viaje: toca «Volvería» en la ficha del viaje para activarlo o desactivarlo, sin abrir la edición. El pulgar se rellena cuando está activado.',
+          ja: 'トリップ：トリップの画面で「また行きたい」をタップすると、編集画面を開かずにオン・オフを切り替えられます。オンのときは親指が塗りつぶされます。',
+          it: 'Viaggio: tocca «Ci tornerei» nella scheda del viaggio per attivarlo o disattivarlo, senza aprire la modifica. Il pollice è pieno quando è attivo.',
+          ko: '여행: 여행 화면에서 ‘다시 가고 싶어요’를 누르면 편집 화면을 열지 않고 켜거나 끌 수 있어요. 켜져 있으면 엄지가 채워져요.',
+          zh: '旅行：在旅行页面轻点“我还想再去”即可开启或关闭，无需打开编辑。开启时拇指图标为实心。',
+        },
       ],
     },
     {

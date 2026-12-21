@@ -1033,10 +1033,15 @@
       font-size: 14px;
       font-weight: 600;
 
+      /* On: the thumb filled (task 2026-12-21-643). */
       &[aria-pressed='true'] {
         border-color: transparent;
         background: var(--bc-trip-return-container);
         color: var(--bc-trip-return);
+
+        :global(svg) {
+          fill: currentColor;
+        }
       }
     }
 
@@ -1054,10 +1059,15 @@
       background: none;
       color: var(--bc-trip-return-off-text);
 
+      /* On: the thumb filled (task 2026-12-21-643). */
       &[aria-pressed='true'] {
         border-color: transparent;
         background: var(--bc-trip-return-container);
         color: var(--bc-trip-return);
+
+        :global(svg) {
+          fill: currentColor;
+        }
       }
 
       :global(svg) {
@@ -1411,6 +1421,11 @@
     .bc-trip-edit--ios-row :global(svg) {
       flex: none;
       color: var(--bc-text-2);
+    }
+
+    /* The « J’y retournerais » round button's thumb keeps the button's colour (ios-profil-voyage-modifier). */
+    .bc-trip-edit--ios-row .bc-trip-edit--return-round :global(svg) {
+      color: inherit;
     }
 
     .bc-trip-edit--ios-notes {
