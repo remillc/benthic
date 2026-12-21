@@ -17,7 +17,6 @@
   import { navigation, sections, chooseSection, closeMenu, restoreFocus, openSettings, openAbout } from '../lib/navigation.svelte.js';
   import { t } from '../lib/i18n.js';
   import { BAND_PROFILE } from '../lib/band-profile.js';
-  import { tolerantTaps } from '../lib/tap.js';
 
   /** @type {Record<string, 'logbook'|'sites'|'profile'|'statistics'|'tools'>} */
   const icons = { logbook: 'logbook', sites: 'sites', profile: 'profile', statistics: 'statistics', tools: 'tools' };
@@ -80,7 +79,7 @@
   onPanelClose={onClose}
   onPanelClosed={restoreFocus}
 >
-  <nav class="bc-nav-menu--menu" aria-label={t('menu.sections')} bind:this={menu} use:tolerantTaps>
+  <nav class="bc-nav-menu--menu" aria-label={t('menu.sections')} bind:this={menu}>
     <div class="bc-nav-menu--band">
       <svg class="bc-nav-menu--profile" width="300" height="34" viewBox="0 0 300 140" preserveAspectRatio="none" aria-hidden="true">
         <path d="{PROFILE} V140 H0 Z" class="bc-nav-menu--area" />

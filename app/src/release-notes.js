@@ -42,6 +42,18 @@ export const RELEASE_NOTES = {
       title: OTHER,
       lines: [
         {
+          label: 'fixed',
+          only: 'mobile',
+          fr: 'Un bouton réagit au premier toucher, même quand le doigt glisse un peu ou juste après la fermeture d’un dialogue.',
+          en: 'A button responds to the first tap, even when the finger slides a little or right after a dialog closes.',
+          de: 'Eine Schaltfläche reagiert auf das erste Antippen, auch wenn der Finger etwas verrutscht oder direkt nach dem Schließen eines Dialogs.',
+          es: 'Un botón responde al primer toque, incluso cuando el dedo se desliza un poco o justo después de cerrar un diálogo.',
+          ja: 'ボタンは最初のタップで反応します。指が少し滑ったときや、ダイアログを閉じた直後でも反応します。',
+          it: 'Un pulsante risponde al primo tocco, anche quando il dito scivola un po’ o subito dopo la chiusura di una finestra di dialogo.',
+          ko: '손가락이 조금 미끄러지거나 대화 상자를 닫은 직후에도 버튼이 첫 번째 탭에 반응해요.',
+          zh: '按钮在第一次轻点时就会响应，即使手指稍有滑动或刚关闭对话框。',
+        },
+        {
           label: 'improved',
           fr: 'Voyage : le bouton « J’y retournerais » s’affiche toujours dans Souvenirs, même sur un voyage sans souvenir.',
           en: 'Trip: the « I would go back » button always shows in Memories, even on a trip with no memories yet.',

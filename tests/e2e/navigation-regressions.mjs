@@ -51,7 +51,9 @@ export async function regressionFlows(h) {
   await hardwareBack(sheetTab);
   await sleep(200);
   const fading = await sheetTab.run(readHealth);
-  expect('sheet backdrop: a fading scrim is still moving', { moving: true, layerOk: false }, fading);
+  // Until 21 December 2026 the fading scrim also took the touches of the whole screen (layerOk: false): that was the fault
+  // (« parfois le premier clic ne fait rien »); it now fades without taking them.
+  expect('sheet backdrop: a fading scrim is still moving, and takes no touch', { moving: true, layerOk: true }, fading);
   const rested = await settleHealth(() => sheetTab.run(readHealth), sleep);
   expect('sheet backdrop: settles without obstructing the page', { moving: false, layerOk: true }, rested || {});
   await sheetTab.run(() => {

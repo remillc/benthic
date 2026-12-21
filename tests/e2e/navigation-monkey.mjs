@@ -86,13 +86,20 @@ export async function readHealth() {
   // The middle of the screen belongs to the top layer: an open modal or its scrim, a full screen (map, dive profile), else the active section's current page.
   const hit = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
   const current = view ? [...view.querySelectorAll(':scope > .page-current')] : [];
-  const layerOk = !hit || !!hit.closest('.modal-in, .modal-out, .backdrop-in, .panel, .panel-backdrop, .bc-fab-menu, [popover], .bc-map-fullscreen, .bc-profile-fullscreen, [class*="bc-select-field--"], .bc-row-menu') || current.some((p) => p.contains(hit)) || !!hit.closest('.bc-navigation-bar, .bc-nav-rail') || (!!view && view.classList.contains('view-master-detail') && view.contains(hit));
+  const hitOk = !hit || !!hit.closest('.modal-in, .modal-out, .backdrop-in, .panel, .panel-backdrop, .bc-fab-menu, [popover], .bc-map-fullscreen, .bc-profile-fullscreen, [class*="bc-select-field--"], .bc-row-menu') || current.some((p) => p.contains(hit)) || !!hit.closest('.bc-navigation-bar, .bc-nav-rail') || (!!view && view.classList.contains('view-master-detail') && view.contains(hit));
   // Framework7 can finish the modal's transition before the independent backdrop fade. Only a running
   // opacity/visibility transition delays the check: a scrim left visible without one is still a failure.
   const fadingBackdrop = [...document.querySelectorAll('.sheet-backdrop, .popup-backdrop, .dialog-backdrop, .actions-backdrop, .popover-backdrop')].some((el) =>
     !el.classList.contains('backdrop-in') && getComputedStyle(el).visibility === 'visible' &&
     el.getAnimations().some((a) => a instanceof CSSTransition && ['opacity', 'visibility'].includes(a.transitionProperty) && (a.playState === 'running' || a.pending)),
   );
+  // A closed scrim takes no touch (theme.css, 21 December 2026): one left on the screen is seen, not hit. It is a fault
+  // once it no longer fades.
+  const stuckBackdrop = [...document.querySelectorAll('.sheet-backdrop, .popup-backdrop, .dialog-backdrop, .actions-backdrop, .popover-backdrop')].some((el) =>
+    !el.classList.contains('backdrop-in') && getComputedStyle(el).visibility === 'visible' && Number(getComputedStyle(el).opacity) > 0 &&
+    !el.getAnimations().some((a) => a instanceof CSSTransition && ['opacity', 'visibility'].includes(a.transitionProperty) && (a.playState === 'running' || a.pending)),
+  );
+  const layerOk = hitOk && !stuckBackdrop;
   let trace = null;
   try {
     trace = await import('/src/lib/nav-trace.js');

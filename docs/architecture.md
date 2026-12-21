@@ -707,6 +707,15 @@ Where to read it: every error report carries it after the log (lines that start 
 - A new `async` route uses `lazyRoute` or `safeAsync`.
 - Nothing is written to the browser's history.
 
+### 13.8 Taps (21 December 2026)
+
+A tap has one definition, in `app/src/lib/tap.js`, for every control of the app; a component never adds its own.
+
+- **A finger that slides a little still taps.** An Android WebView gives no click once the finger has moved past its slop (measured on a tablet, WebView 159: a click at 6 px, none at 9 px, which is 1.4 mm), even where nothing scrolls; a native button clicks as long as the finger is lifted on it. `installTolerantTaps` (started in `start.js`) follows every touch of the window: a touch on a control (`TAPPABLE`: links, buttons, labels, the pressable roles, `bc-press`) lifted within `TAP_SLOP` (12 px, also Framework7's threshold and where the swipe back starts) waits 120 ms for the browser's click (300 ms on iPhone and iPad, not measured there), then clicks the element first touched itself. Never when the touch scrolled something, stopped a scroll still gliding, lasted 400 ms (a long press), had a second finger, was taken by the system, or was refused by the code (`preventDefault` on its `touchstart` or `touchend`). That click is given by the code: what needs the browser's own gesture (a file picker, the share sheet) does not open from it.
+- **Framework7's click filter.** Framework7 remembers the element a touch began on and drops the next click on any other element. The memory outlived its touch: after a touch that gave no click (a scroll), the next click of a mouse or of the code was dropped; a control drawn again under the finger lost its click. `guardFrameworkClicks` (App.svelte) asks the filter only for the click of the touch it remembers when it lands on another control (something opened under the finger: that click stays dropped), and for Framework7's own clicks.
+- **A closing backdrop takes no touch.** The backdrop of a Framework7 dialog, sheet, popup, action sheet or menu fades for 400 ms after it closes, over the whole screen; `theme.css` gives it `pointer-events: none` as soon as it is no longer `backdrop-in`. The closing dialog itself still takes the touches on it while it fades, so a second tap on its button does not reach what is under it.
+- Tests: `tests/app/tap.test.mjs` (the rules), `tests/e2e/first-tap.mjs` (`node tests/e2e/navigation.mjs --first-tap-only`: real touches, with the browser's click held back as the WebView does).
+
 ## 14. The push channel (to-do #185, task 2026-11-23-356)
 
 The Benthic server tells an open app that something is new; the app then syncs at once instead of waiting for its own triggers. Transport: **Server-Sent Events** (`GET <server>/v1/events`, `Authorization: Bearer <session token>`; the server half is `benthic-server/docs/push-events.md`: `hello` with the heads of `main` and `benthic`, `changed` on every push, `: ping` every 25 s, `retry: 5000`).

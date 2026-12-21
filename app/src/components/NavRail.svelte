@@ -16,7 +16,6 @@
   import { ios } from '../lib/layout.svelte.js';
   import { navigation, sections, chooseSection, openSettings, openAbout, closeSidebar, restoreFocus } from '../lib/navigation.svelte.js';
   import { t } from '../lib/i18n.js';
-  import { tolerantTaps } from '../lib/tap.js';
 
   // iPad: Réglages or À propos lit while it shows over a section (the row the iPhone's side menu lights too).
   const current = $derived(navigation.page || navigation.section);
@@ -41,7 +40,7 @@
 </script>
 
 {#snippet rail()}
-<nav class="bc-nav-rail bc-nav-rail--rail" class:ios aria-label={t('menu.sections')} use:tolerantTaps>
+<nav class="bc-nav-rail bc-nav-rail--rail" class:ios aria-label={t('menu.sections')}>
   {#if ios}
     <p class="bc-nav-rail--title">{t('menu.title')}</p>
   {/if}

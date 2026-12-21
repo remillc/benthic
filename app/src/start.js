@@ -12,7 +12,8 @@ import { noteFirstOpen } from './lib/review-prompt.js';
 import { releaseLaunchScreen } from './lib/launch.js';
 import { deviceStore } from './lib/device-store.js';
 import { installRippleFix } from './lib/ripple-fix.js';
-import { sideWindow } from './lib/layout.svelte.js';
+import { installTolerantTaps, CLICK_WAIT_MS, CLICK_WAIT_IOS_MS } from './lib/tap.js';
+import { ios, sideWindow } from './lib/layout.svelte.js';
 import { startErrorReports } from './lib/error-reports.svelte.js';
 
 observePaints();
@@ -28,6 +29,8 @@ if (!sideWindow) boot();
 // « Abonnements ouverts » (lib/subscriptions-open.js): read at launch on a phone or a tablet, asked again before each purchase.
 if (!sideWindow) void import('./lib/benthic-plus-purchase.js').then((m) => m.readSubscriptionsOpenAtLaunch()).catch(() => {});
 installRippleFix();
+// A tap whose finger slid a little still clicks, on every control (lib/tap.js).
+installTolerantTaps(window, ios ? CLICK_WAIT_IOS_MS : CLICK_WAIT_MS);
 // Error reports (task #102): the catchers start with the app; a report is sent on its own, only with the diver's consent
 // (task 2026-12-06-528). The plan and the number of dives are all it says of the account and the logbook.
 startErrorReports({
