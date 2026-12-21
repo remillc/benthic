@@ -33,9 +33,10 @@ export const DEVICE_APP_KEYS = Object.freeze(['mediaPhotos', 'mediaVideos']);
 
 /**
  * The core's preferences that are not settings of the diver: the remembered dive computers (pairing state, kept apart in
- * `bc.diveComputers`), values the app derives or forces at each start, and the actions.
+ * `bc.diveComputers`), values the app derives or forces at each start, the actions, and the preferences the app no longer
+ * sets (the depth grid; the three ceiling switches, replaced by the profile's layer buttons, task 2026-12-21-637).
  */
-export const DEVICE_CORE_KEYS = Object.freeze(['diveComputerList', 'forgetDiveComputer', 'sacFactor', 'displayDefaultTankInfos', 'threeMGrid']);
+export const DEVICE_CORE_KEYS = Object.freeze(['diveComputerList', 'forgetDiveComputer', 'sacFactor', 'displayDefaultTankInfos', 'threeMGrid', 'dcCeiling', 'redCeiling', 'calcCeiling']);
 
 /** @param {string} key a key of the file: `app.<name>` or `core.<name>` */
 export function isSyncedSetting(key) {
