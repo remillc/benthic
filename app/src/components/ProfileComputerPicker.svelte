@@ -165,10 +165,9 @@
       font-size: 13px;
       color: var(--bc-text-2);
     }
-    /* In a full-screen header, right after the title; the chips after it. */
+    /* In a full-screen header, right after the title; the chips right after it (the header keeps the zoom buttons right). */
     .bc-profile-computer--in-header {
       flex: none;
-      margin-right: auto;
     }
 
     /* The button: 30 px in a header and in the desktop's card, 32 px on a phone held upright; outlined, tonal while open. */

@@ -673,6 +673,12 @@
       min-width: 0;
     }
 
+    /* Several computers (tablet and desktop, android-tablette-profil-plein-ecran-ordinateurs-paysage): the chips follow the
+       computer selector, scrolling sideways when they do not fit; the zoom buttons stay at the right. */
+    .bc-profile-fullscreen--title-fit ~ .bc-profile-fullscreen--chips {
+      margin-inline-end: auto;
+    }
+
     .bc-profile-fullscreen--gap {
       flex: none;
       width: 0;

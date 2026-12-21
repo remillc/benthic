@@ -751,17 +751,6 @@
       "oxygen": "O₂",
       "bailout": "逃生"
     },
-    "gasChange": {
-      "line": "切换{list}。",
-      "item": "在{depth}切换到{to}",
-      "then": "，然后",
-      "to": {
-        "air": "空气",
-        "oxygen": "氧气",
-        "nitrox": "EAN{o2}",
-        "trimix": "三混气{o2}/{he}"
-      }
-    },
     "equipmentBoth": "装备：{suit}，配重{weight}",
     "equipmentWeight": "装备：配重{weight}",
     "equipmentSuit": "装备：{suit}",
@@ -1333,7 +1322,7 @@
       "setpointDialog": "单位：{unit}。",
       "ocDiluent": "以开路气体作稀释气",
       "o2consumption": "代谢耗氧量（pSCR）",
-      "o2consumptionText": "单位为l/min或ft³/min，与“体积”单位一致",
+      "o2consumptionText": "单位为L/min或ft³/min，与“体积”单位一致",
       "o2consumptionDialog": "单位：升/分钟。",
       "o2consumptionDialogCuft": "单位：立方英尺/分钟。",
       "dilution": "稀释比（pSCR）",
@@ -5122,7 +5111,6 @@
       "use": "用途",
       "startPressure": "起始压力",
       "endPressure": "结束压力",
-      "gasChanges": "气体切换",
       "weights": "配重",
       "mix": "混合气",
       "pressure": "压力",

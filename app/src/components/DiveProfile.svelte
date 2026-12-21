@@ -24,7 +24,7 @@
   import { readLayers, saveLayers, sessionLayers, setLayer } from '../lib/profile-layers.js';
   import { decoStopPath, readoutItems, spreadBubbles } from '../lib/profile-readout.js';
   import { runningMeanDepth } from '../lib/mean-depth.js';
-  import { depthAt } from '../lib/profile-computers.js';
+  import { depthAt, namePlace } from '../lib/profile-computers.js';
   import { eventBadgeIndex, eventText, eventsAt, groupEvents, profileEvents, redStretches, stretchPath } from '../lib/profile-events.js';
   import { cellReadout, cellSeries, hasSetpoint, heldSetpoints, ppo2Ticks, ppo2Top, setpointLabelAt, setpointText, setpointValues } from '../lib/profile-o2.js';
   import { depthRange, keptDepthRange, depthTicks, fullWindow, isWhole, nearestIndex, panBy, pinchWindow, timeTicks as zoomTimeTicks, zoomAt, STEP_FACTOR } from '../lib/profile-zoom.js';
@@ -484,17 +484,33 @@
   const otherPaths = $derived.by(() => {
     if (!showOthers) return [];
     const right = MARGIN_LEFT + plotWidth;
+    const plot = { left: MARGIN_LEFT, top: MARGIN_TOP, right, bottom: MARGIN_TOP + scaleHeight };
+    /** The displayed curve inside the plot, in px: a name never lies over it. @type {[number, number][]} */
+    const shown = [];
+    for (let i = 0; i < times.length; i++) {
+      const px = x(times[i]);
+      if (px >= MARGIN_LEFT - 1 && px <= right + 1) shown.push([px, y(depths[i])]);
+    }
     return others.map((o) => {
       const ts = o.timeSeconds;
       const list = decimate(ts, o.depthMm, { width: plotWidth, tMin: big ? win.start : 0, tMax: big ? win.end : tMax }) ?? ts.map((_, i) => i);
       let d = '';
       let end = -1;
+      /** @type {[number, number][]} */
+      const points = [];
       for (const i of list) {
-        d += `${d ? 'L' : 'M'}${x(ts[i]).toFixed(1)},${y(o.depthMm[i]).toFixed(1)}`;
-        if (x(ts[i]) <= right + 0.5 && x(ts[i]) >= MARGIN_LEFT - 0.5) end = i;
+        const px = x(ts[i]);
+        const py = y(o.depthMm[i]);
+        d += `${d ? 'L' : 'M'}${px.toFixed(1)},${py.toFixed(1)}`;
+        points.push([px, py]);
+        if (px <= right + 0.5 && px >= MARGIN_LEFT - 0.5) end = i;
       }
-      // Its name under the curve's last point inside the plot, ending 4 px before it.
-      const label = end >= 0 ? { x: Math.min(right, x(ts[end])) - 4, y: Math.min(MARGIN_TOP + scaleHeight - 2, y(o.depthMm[end]) + OTHER_LABEL_SIZE + 4) } : null;
+      // Its name at the curve's last point inside the plot, under it and ending 4 px before it, moved where it clears both
+      // curves (lib/profile-computers.js namePlace).
+      const label =
+        end >= 0
+          ? namePlace({ x: x(ts[end]), y: y(o.depthMm[end]) }, o.name.length * OTHER_LABEL_SIZE * 0.6, OTHER_LABEL_SIZE, [points, shown], plot)
+          : null;
       return { index: o.index, name: o.name, d, label };
     });
   });
@@ -833,7 +849,7 @@
   const BADGE_LIFT = 22;
   const eventGroups = $derived(
     groupEvents(
-      big ? eventMarks.filter((m) => m.timeSeconds >= win.start && m.timeSeconds <= win.end) : eventMarks,
+      big ? eventMarks.filter((m) => m.drawSeconds >= win.start && m.drawSeconds <= win.end) : eventMarks,
       x,
       EVENT_ICON + 4,
     ),
@@ -2456,6 +2472,18 @@
 
     .bc-dive-profile--chip-others {
       --bc-curve: var(--bc-other-computer);
+    }
+
+    /* « Autres ordinateurs » on: tonal grey with a thin outline, not filled (the boards draw it so; Christian, 21 December
+       2026): its curve is a dashed grey line, not a colour of its own. */
+    .bc-dive-profile--chip.bc-dive-profile--chip-others:not(.bc-dive-profile--chip-outline) {
+      background: var(--bc-chip-fill);
+      color: var(--bc-text-2);
+      box-shadow: inset 0 0 0 1px var(--bc-text-2);
+
+      :global(.chip-label) {
+        color: var(--bc-text-2);
+      }
     }
 
     .bc-dive-profile--filter {

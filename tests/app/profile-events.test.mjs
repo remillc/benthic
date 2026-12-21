@@ -53,6 +53,27 @@ test('a mark sits at its time on the depth curve; a begin and its end make one e
   assert.deepEqual(redStretches(marks), [{ key: marks[1].key, start: 300, end: 420 }]);
 });
 
+test('the mark of an alert that lasts sits in the middle of its red stretch; the others at their event', () => {
+  const marks = profileEvents([ev(8, 'bookmark', 90), ev(3, 'ascent', 300, 1), ev(3, 'ascent', 420, 2)], samples);
+  assert.deepEqual(
+    marks.map((m) => [m.kind, m.drawSeconds, Math.round(m.drawDepthMm)]),
+    [
+      ['bookmark', 90, 15000],
+      // From 300 s (24 m) to 420 s (12 m): drawn at 360 s, 18 m; the event keeps its own time for its words.
+      ['ascent', 360, 18000],
+    ],
+  );
+  assert.equal(marks[1].timeSeconds, 300);
+  const groups = groupEvents(marks, (s) => s, 20);
+  assert.deepEqual(
+    groups.map((g) => [g.timeSeconds, Math.round(g.depthMm)]),
+    [
+      [90, 15000],
+      [360, 18000],
+    ],
+  );
+});
+
 test('what Subsurface leaves out is left out', () => {
   const marks = profileEvents(
     [

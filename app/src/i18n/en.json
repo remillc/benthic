@@ -748,17 +748,6 @@
       "oxygen": "O₂",
       "bailout": "BAILOUT"
     },
-    "gasChange": {
-      "line": "Switch {list}.",
-      "item": "{to} at {depth}",
-      "then": ", then ",
-      "to": {
-        "air": "to air",
-        "oxygen": "to oxygen",
-        "nitrox": "to EAN{o2}",
-        "trimix": "to trimix {o2}/{he}"
-      }
-    },
     "equipmentBoth": "Equipment: {suit}, weights {weight}",
     "equipmentWeight": "Equipment: weights {weight}",
     "equipmentSuit": "Equipment: {suit}",
@@ -1330,7 +1319,7 @@
       "setpointDialog": "In {unit}.",
       "ocDiluent": "Open-circuit gas as diluent",
       "o2consumption": "Metabolic O₂ consumption (pSCR)",
-      "o2consumptionText": "In l/min or ft³/min, following the Volume unit",
+      "o2consumptionText": "In L/min or ft³/min, following the Volume unit",
       "o2consumptionDialog": "In litres per minute.",
       "o2consumptionDialogCuft": "In cubic feet per minute.",
       "dilution": "Dilution ratio (pSCR)",
@@ -5074,7 +5063,6 @@
       "use": "Use",
       "startPressure": "Start pressure",
       "endPressure": "End pressure",
-      "gasChanges": "Gas changes",
       "weights": "Weights",
       "mix": "Mix",
       "pressure": "Pressure",

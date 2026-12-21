@@ -158,7 +158,6 @@
   const favorite = $derived(file?.favoriteDiveId ? (trip?.dives.find((d) => d.benthicId === file.favoriteDiveId) ?? null) : null);
   const certs = $derived((file?.certificationIds ?? []).map((id) => diver.certs.find((c) => c.id === id)).filter((c) => !!c));
   const stay = $derived(file?.arrivesOn ? dayRange(file.arrivesOn, file.leavesOn || file.arrivesOn, { year: true }) : '');
-  const memories = $derived(!!(file?.wildlife?.length || favorite || file?.rating || file?.wouldReturn || file?.companions?.length));
   const organisation = $derived(!!(file?.centre || file?.accommodation || stay || file?.timeZone));
   const onSite = $derived(!!(certs.length || file?.rentedGear || file?.documents?.length));
   const safety = $derived(!!(file?.emergencyNumber || file?.chamber || file?.insuranceLine));
@@ -416,9 +415,9 @@
    */
   async function setReturn(to, undo = false) {
     const owner = trip ?? (empty ? { dives: [] } : null);
-    if (!owner || !file) return;
+    if (!owner) return;
     try {
-      await saveTrip({ id: file.id ?? null, trip: /** @type {any} */ (owner), fields: { ...file, wouldReturn: to } });
+      await saveTrip({ id: file?.id ?? null, trip: /** @type {any} */ (owner), fields: { ...(file ?? {}), wouldReturn: to } });
     } catch {
       return showSnackbar(t('trips.edit.saveFailed'));
     }
@@ -568,12 +567,14 @@
 {/snippet}
 
 {#snippet memoriesCard()}
-  {#if file && memories}
+  <!-- Always shown (Christian, 21 December 2026), even before the trip has a Benthic file: with no souvenir, the « J’y
+       retournerais » toggle sits alone on its row. -->
+  {#if trip || file}
     <section class="bc-trip--section bc-trip--o4">
       <h2 class="bc-trip--title">{t('trips.memories')}</h2>
       <div class="bc-trip--card">
-        {#if file.wildlife?.length}
-          <div class="bc-trip--row"><span class="bc-trip--label">{t('trips.wildlife')}</span>{@render chips(file.wildlife)}</div>
+        {#if file?.wildlife?.length}
+          <div class="bc-trip--row"><span class="bc-trip--label">{t('trips.wildlife')}</span>{@render chips(file?.wildlife)}</div>
         {/if}
         {#if favorite}
           {@const fav = favorite}
@@ -582,19 +583,19 @@
         <!-- The rating's row ends with the « J’y retournerais » toggle (task 2026-12-21-643): it stays when off, alone without a rating. -->
         <div class="bc-trip--row bc-trip--row-note">
           <span class="bc-trip--texts">
-            {#if file.rating}
+            {#if file?.rating}
               <span class="bc-trip--label">{t('trips.rating')}</span>
-              <span class="bc-trip--stars" role="img" aria-label={t('trips.ratingLabel', { n: file.rating })}>
-                {#each [1, 2, 3, 4, 5] as n (n)}<span class="bc-trip--star" class:bc-trip--star-on={n <= (file.rating ?? 0)}>★</span>{/each}
+              <span class="bc-trip--stars" role="img" aria-label={t('trips.ratingLabel', { n: file?.rating })}>
+                {#each [1, 2, 3, 4, 5] as n (n)}<span class="bc-trip--star" class:bc-trip--star-on={n <= (file?.rating ?? 0)}>★</span>{/each}
               </span>
             {/if}
           </span>
-          <button type="button" class="bc-trip--return" aria-pressed={!!file.wouldReturn} onclick={() => setReturn(!file?.wouldReturn)}>
+          <button type="button" class="bc-trip--return" aria-pressed={!!file?.wouldReturn} onclick={() => setReturn(!file?.wouldReturn)}>
             <Icon name="thumbUp" size={20} />{t('trips.wouldReturn')}
           </button>
         </div>
-        {#if file.companions?.length}
-          <div class="bc-trip--row"><span class="bc-trip--label">{t('trips.companions')}</span>{@render chips(file.companions)}</div>
+        {#if file?.companions?.length}
+          <div class="bc-trip--row"><span class="bc-trip--label">{t('trips.companions')}</span>{@render chips(file?.companions)}</div>
         {/if}
       </div>
     </section>

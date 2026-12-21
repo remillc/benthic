@@ -751,17 +751,6 @@
       "oxygen": "O₂",
       "bailout": "BAILOUT"
     },
-    "gasChange": {
-      "line": "Wechsel {list}.",
-      "item": "{to} bei {depth}",
-      "then": ", dann ",
-      "to": {
-        "air": "auf Luft",
-        "oxygen": "auf Sauerstoff",
-        "nitrox": "auf EAN{o2}",
-        "trimix": "auf Trimix {o2}/{he}"
-      }
-    },
     "equipmentBoth": "Ausrüstung: {suit}, Blei {weight}",
     "equipmentWeight": "Ausrüstung: Blei {weight}",
     "equipmentSuit": "Ausrüstung: {suit}",
@@ -5122,7 +5111,6 @@
       "use": "Verwendung",
       "startPressure": "Startdruck",
       "endPressure": "Enddruck",
-      "gasChanges": "Gaswechsel",
       "weights": "Blei",
       "mix": "Gemisch",
       "pressure": "Druck",

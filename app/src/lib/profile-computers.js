@@ -153,3 +153,72 @@ export function profileView(dive, wanted, vendors) {
     others: computers.length > 1 ? otherCurves(dive, computers, computer) : [],
   };
 }
+
+/**
+ * Where an other computer's name goes at the end of its curve, so that it never lies over a curve (Christian, 21 December
+ * 2026): under the end point and ending 4 px before it, else above it, else slid left, step by step, until the box clears
+ * every line given (the dashed curve and the displayed one), within the plot. Returns the text's anchor: its right end (x)
+ * and its baseline (y).
+ * @param {{ x: number, y: number }} end the curve's last point inside the plot (px)
+ * @param {number} width the name's width (px)
+ * @param {number} size the font size (px)
+ * @param {[number, number][][]} lines polylines in px
+ * @param {{ left: number, top: number, right: number, bottom: number }} plot
+ * @returns {{ x: number, y: number }}
+ */
+export function namePlace(end, width, size, lines, plot) {
+  const ascent = size * 0.8;
+  const pad = 2;
+  const below = Math.min(plot.bottom - size * 0.2, end.y + 4 + ascent);
+  const above = Math.max(plot.top + ascent, end.y - 4 - size * 0.2);
+  const bandTop = Math.min(below, above) - ascent - pad;
+  const bandBottom = Math.max(below, above) + size * 0.2 + pad;
+  /** The segments near the label's band only. @type {number[][]} */
+  const segments = [];
+  for (const line of lines) {
+    for (let i = 1; i < line.length; i++) {
+      const [x1, y1] = line[i - 1];
+      const [x2, y2] = line[i];
+      if (Math.max(y1, y2) < bandTop || Math.min(y1, y2) > bandBottom) continue;
+      segments.push([x1, y1, x2, y2]);
+    }
+  }
+  /** @param {number} right @param {number} base */
+  const clear = (right, base) => {
+    const box = { l: right - width - pad, r: right + pad, t: base - ascent - pad, b: base + size * 0.2 + pad };
+    return !segments.some((s) => segmentHitsBox(s, box));
+  };
+  const start = Math.min(plot.right, end.x) - 4;
+  for (let dx = 0; start - dx - width >= plot.left; dx += 4) {
+    for (const base of [below, above]) if (clear(start - dx, base)) return { x: start - dx, y: base };
+  }
+  return { x: start, y: below };
+}
+
+/**
+ * Whether a segment crosses or lies in a box (Liang–Barsky clipping).
+ * @param {number[]} s x1, y1, x2, y2
+ * @param {{ l: number, r: number, t: number, b: number }} box
+ */
+function segmentHitsBox([x1, y1, x2, y2], box) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  let t0 = 0;
+  let t1 = 1;
+  for (const [p, q] of [
+    [-dx, x1 - box.l],
+    [dx, box.r - x1],
+    [-dy, y1 - box.t],
+    [dy, box.b - y1],
+  ]) {
+    if (p === 0) {
+      if (q < 0) return false;
+    } else {
+      const r = q / p;
+      if (p < 0) t0 = Math.max(t0, r);
+      else t1 = Math.min(t1, r);
+      if (t0 > t1) return false;
+    }
+  }
+  return true;
+}

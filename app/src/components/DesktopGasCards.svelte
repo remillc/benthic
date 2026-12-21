@@ -301,16 +301,23 @@
       width: 120px;
     }
 
-    /* A narrower pane: the tiles give up to 16 px each (a line is laid out from 152 px) and the legend's words wrap, so that it
-       stays beside them. */
+    /* The detail pane is about 30 px narrower than the board's: as the board draws it (its tiles shrink to about 146 px, the
+       add tile to 104 px, the legend's words wrap), two cylinders, the add tile and the legend stay on one line from a 496 px
+       row; wider, the tiles grow back to 168 px (Christian, 21 December 2026). */
     .bc-desktop-gas-cards--litres .bc-desktop-gas-cards--card:not(.bc-desktop-gas-cards--wide) {
-      flex: 1 1 152px;
+      flex: 1 1 142px;
+      min-width: 0;
       max-width: 168px;
     }
 
+    .bc-desktop-gas-cards--litres .bc-desktop-gas-cards--add {
+      flex: 0 1 104px;
+      max-width: 120px;
+    }
+
     .bc-desktop-gas-cards--litres .bc-desktop-gas-cards--legend {
-      flex: 1 0 56px;
-      min-width: 56px;
+      flex: 1 0 64px;
+      min-width: 64px;
     }
 
     /* The rebreather's two sides with their used line. */

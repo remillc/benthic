@@ -751,17 +751,6 @@
       "oxygen": "O₂",
       "bailout": "BAILOUT"
     },
-    "gasChange": {
-      "line": "Cambio {list}.",
-      "item": "{to} a {depth}",
-      "then": ", poi ",
-      "to": {
-        "air": "ad aria",
-        "oxygen": "a ossigeno",
-        "nitrox": "a EAN{o2}",
-        "trimix": "a trimix {o2}/{he}"
-      }
-    },
     "equipmentBoth": "Attrezzatura: {suit}, zavorra {weight}",
     "equipmentWeight": "Attrezzatura: zavorra {weight}",
     "equipmentSuit": "Attrezzatura: {suit}",
@@ -5122,7 +5111,6 @@
       "use": "Uso",
       "startPressure": "Pressione iniziale",
       "endPressure": "Pressione finale",
-      "gasChanges": "Cambi di gas",
       "weights": "Zavorra",
       "mix": "Miscela",
       "pressure": "Pressione",

@@ -751,17 +751,6 @@
       "oxygen": "O₂",
       "bailout": "BAILOUT"
     },
-    "gasChange": {
-      "line": "{list}に切り替え。",
-      "item": "{depth}で{to}",
-      "then": "、その後",
-      "to": {
-        "air": "エアーに",
-        "oxygen": "酸素に",
-        "nitrox": "EAN{o2}に",
-        "trimix": "トライミックス {o2}/{he}に"
-      }
-    },
     "equipmentBoth": "器材：{suit}、ウェイト {weight}",
     "equipmentWeight": "器材：ウェイト {weight}",
     "equipmentSuit": "器材：{suit}",
@@ -5122,7 +5111,6 @@
       "use": "用途",
       "startPressure": "開始圧力",
       "endPressure": "終了圧力",
-      "gasChanges": "ガスの切り替え",
       "weights": "ウェイト",
       "mix": "混合ガス",
       "pressure": "圧力",

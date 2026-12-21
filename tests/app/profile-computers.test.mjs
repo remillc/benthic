@@ -2,7 +2,7 @@
 // curves on its clock, and their depth at the cursor.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computerProfile, depthAt, otherCurves, profileComputers, profileView, shortComputerName } from '../../app/src/lib/profile-computers.js';
+import { computerProfile, depthAt, namePlace, otherCurves, profileComputers, profileView, shortComputerName } from '../../app/src/lib/profile-computers.js';
 import { readoutItems } from '../../app/src/lib/profile-readout.js';
 import { LAYERS } from '../../app/src/lib/profile-layers.js';
 
@@ -110,4 +110,19 @@ test('« Autres ordinateurs » comes after « Déco », and its depths come afte
       ['other1', 'Petrel 3', '19 m'],
     ],
   );
+});
+
+test('the other computer\'s name never lies over a curve', () => {
+  const plot = { left: 40, top: 8, right: 400, bottom: 300 };
+  // A curve ending flat at the surface: the name sits under its end, ending 4 px before it.
+  const flat = [[300, 100], [350, 20], [400, 20]];
+  assert.deepEqual(namePlace({ x: 400, y: 20 }, 40, 12, [flat], plot), { x: 396, y: 20 + 4 + 12 * 0.8 });
+  // A curve ending in a steep ascent: under and above the end the ascent crosses the box; the name slides left of it.
+  const steep = [[100, 250], [360, 250], [400, 10]];
+  const at = namePlace({ x: 400, y: 10 }, 40, 12, [steep], plot);
+  assert.ok(at.x < 396, `moved left: ${at.x}`);
+  // Its box clears the ascent: at the box's bottom the ascent is right of the box.
+  const bottom = at.y + 12 * 0.2;
+  const ascentX = 360 + ((250 - bottom) / 240) * 40;
+  assert.ok(at.x + 2 <= ascentX, `${at.x} left of ${ascentX}`);
 });
