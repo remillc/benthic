@@ -937,7 +937,6 @@
     "rebreather": "循环呼吸器",
     "description": "潜水剖面：最大深度{depth}，{duration}",
     "temperature": "温度",
-    "temperatureShort": "温度",
     "water": "水温",
     "ppo2": "ppO₂",
     "pressure": "压力",

@@ -1,0 +1,434 @@
+[
+ {
+  "name": "chips-sheet-phone",
+  "mockup": "docs/mockups/detail3-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const want={\"Température\":true,\"Temp.\":true};for(const b of [...document.querySelectorAll('body .bc-dive-profile--filter')].filter(e=>e.getClientRects().length)){const l=b.querySelector('.chip-label')?.textContent.trim();if(!(l in want))continue;if((b.getAttribute('aria-pressed')==='true')!==want[l])b.click();await new Promise(r=>setTimeout(r,150));}})()"
+   },
+   {
+    "wait": 600
+   }
+  ],
+  "note": "layer buttons in the dive sheet"
+ },
+ {
+  "name": "chips-sheet-iphone",
+  "mockup": "docs/mockups/detail3-ios.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const want={\"Température\":true,\"Temp.\":true};for(const b of [...document.querySelectorAll('body .bc-dive-profile--filter')].filter(e=>e.getClientRects().length)){const l=b.querySelector('.chip-label')?.textContent.trim();if(!(l in want))continue;if((b.getAttribute('aria-pressed')==='true')!==want[l])b.click();await new Promise(r=>setTimeout(r,150));}})()"
+   },
+   {
+    "wait": 600
+   }
+  ],
+  "note": "layer buttons in the dive sheet"
+ },
+ {
+  "name": "chips-sheet-tablet",
+  "mockup": "docs/mockups/android-tablette-accueil-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const want={\"Température\":true,\"Temp.\":true};for(const b of [...document.querySelectorAll('body .bc-dive-profile--filter')].filter(e=>e.getClientRects().length)){const l=b.querySelector('.chip-label')?.textContent.trim();if(!(l in want))continue;if((b.getAttribute('aria-pressed')==='true')!==want[l])b.click();await new Promise(r=>setTimeout(r,150));}})()"
+   },
+   {
+    "wait": 600
+   }
+  ],
+  "note": "layer buttons in the dive sheet"
+ },
+ {
+  "name": "chips-sheet-ipad",
+  "mockup": "docs/mockups/tablette-plongee-lecture.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const want={\"Température\":true,\"Temp.\":true};for(const b of [...document.querySelectorAll('body .bc-dive-profile--filter')].filter(e=>e.getClientRects().length)){const l=b.querySelector('.chip-label')?.textContent.trim();if(!(l in want))continue;if((b.getAttribute('aria-pressed')==='true')!==want[l])b.click();await new Promise(r=>setTimeout(r,150));}})()"
+   },
+   {
+    "wait": 600
+   }
+  ],
+  "note": "layer buttons in the dive sheet"
+ },
+ {
+  "name": "chips-sheet-desktop",
+  "mockup": "docs/mockups/bureau-carnet-profil-droite.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('.bc-desktop-logbook--row')];(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const want={\"Température\":true,\"Temp.\":true};for(const b of [...document.querySelectorAll('body .bc-dive-profile--filter')].filter(e=>e.getClientRects().length)){const l=b.querySelector('.chip-label')?.textContent.trim();if(!(l in want))continue;if((b.getAttribute('aria-pressed')==='true')!==want[l])b.click();await new Promise(r=>setTimeout(r,150));}})()"
+   },
+   {
+    "wait": 600
+   }
+  ],
+  "note": "layer buttons in the dive sheet"
+ },
+ {
+  "name": "chips-full-android",
+  "mockup": "docs/mockups/detail-zoom-plein-ecran-android.dc.html",
+  "device": "phone-landscape",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.removeItem?.('bc.profileZoomHintSeen');m.deviceStore.setItem('bc.profileZoomHintSeen','0');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length).pop().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "freshly opened: whole dive, hint"
+ },
+ {
+  "name": "chips-full-ios",
+  "mockup": "docs/mockups/ios-profil-plein-ecran.dc.html",
+  "device": "iphone-landscape",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.removeItem?.('bc.profileZoomHintSeen');m.deviceStore.setItem('bc.profileZoomHintSeen','0');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length).pop().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "freshly opened: whole dive, hint"
+ },
+ {
+  "name": "chips-full-atab",
+  "mockup": "docs/mockups/android-tablette-profil-plein-ecran-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.removeItem?.('bc.profileZoomHintSeen');m.deviceStore.setItem('bc.profileZoomHintSeen','0');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length).pop().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "freshly opened: whole dive, hint"
+ },
+ {
+  "name": "chips-full-ipad",
+  "mockup": "docs/mockups/ipad-profil-plein-ecran.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.removeItem?.('bc.profileZoomHintSeen');m.deviceStore.setItem('bc.profileZoomHintSeen','0');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length).pop().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "freshly opened: whole dive, hint"
+ },
+ {
+  "name": "chips-full-desk",
+  "mockup": "docs/mockups/bureau-profil-plein-ecran.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.removeItem?.('bc.profileZoomHintSeen');m.deviceStore.setItem('bc.profileZoomHintSeen','0');})()"
+   },
+   {
+    "eval": "(async()=>{await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('.bc-desktop-logbook--row')];(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length).pop().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "freshly opened: whole dive, hint"
+ },
+ {
+  "name": "chips-bubbles-android",
+  "mockup": "docs/mockups/detail-zoom-plein-ecran-android.dc.html",
+  "device": "phone-landscape",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length).pop().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "eval": "(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const fs=document.querySelector('.bc-profile-fullscreen');fs.querySelectorAll('.bc-profile-fullscreen--zoom')[1].click();await w(200);const [a,b]=fs.querySelectorAll('[role=slider]');const k=(el,key,n)=>{for(let i=0;i<n;i++)el.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));};k(a,'ArrowLeft',7);await w(50);k(b,'ArrowLeft',19);await w(300);const svg=fs.querySelector('.bc-dive-profile--frame svg');const r=svg.getBoundingClientRect();const start=+a.getAttribute('aria-valuenow'),end=+b.getAttribute('aria-valuenow');const plotL=r.left+40,plotW=r.width-74;const x=plotL+(1770-start)/(end-start)*plotW;const o={bubbles:true,clientX:x,clientY:r.top+100,pointerId:7,isPrimary:true,pointerType:'touch',button:0};svg.dispatchEvent(new PointerEvent('pointerdown',o));await w(60);svg.dispatchEvent(new PointerEvent('pointerup',o));await w(500);})()"
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "zoomed about 14-44 min, value read at 29:30"
+ },
+ {
+  "name": "chips-bubbles-desk",
+  "mockup": "docs/mockups/bureau-profil-plein-ecran.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('.bc-desktop-logbook--row')];(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length).pop().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "eval": "(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const fs=document.querySelector('.bc-profile-fullscreen');fs.querySelectorAll('.bc-profile-fullscreen--zoom')[1].click();await w(200);const [a,b]=fs.querySelectorAll('[role=slider]');const k=(el,key,n)=>{for(let i=0;i<n;i++)el.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));};k(a,'ArrowLeft',7);await w(50);k(b,'ArrowLeft',19);await w(300);const svg=fs.querySelector('.bc-dive-profile--frame svg');const r=svg.getBoundingClientRect();const start=+a.getAttribute('aria-valuenow'),end=+b.getAttribute('aria-valuenow');const plotL=r.left+40,plotW=r.width-74;const x=plotL+(1770-start)/(end-start)*plotW;const o={bubbles:true,clientX:x,clientY:r.top+100,pointerId:7,isPrimary:true,pointerType:'touch',button:0};svg.dispatchEvent(new PointerEvent('pointerdown',o));await w(60);svg.dispatchEvent(new PointerEvent('pointerup',o));await w(500);})()"
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "zoomed about 14-44 min, value read at 29:30"
+ },
+ {
+  "name": "chips-bubbles-atab",
+  "mockup": "docs/mockups/android-tablette-profil-plein-ecran-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length).pop().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "eval": "(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const fs=document.querySelector('.bc-profile-fullscreen');fs.querySelectorAll('.bc-profile-fullscreen--zoom')[1].click();await w(200);const [a,b]=fs.querySelectorAll('[role=slider]');const k=(el,key,n)=>{for(let i=0;i<n;i++)el.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));};k(a,'ArrowLeft',7);await w(50);k(b,'ArrowLeft',19);await w(300);const svg=fs.querySelector('.bc-dive-profile--frame svg');const r=svg.getBoundingClientRect();const start=+a.getAttribute('aria-valuenow'),end=+b.getAttribute('aria-valuenow');const plotL=r.left+40,plotW=r.width-74;const x=plotL+(1770-start)/(end-start)*plotW;const o={bubbles:true,clientX:x,clientY:r.top+100,pointerId:7,isPrimary:true,pointerType:'touch',button:0};svg.dispatchEvent(new PointerEvent('pointerdown',o));await w(60);svg.dispatchEvent(new PointerEvent('pointerup',o));await w(500);})()"
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "zoomed about 14-44 min, value read at 29:30"
+ },
+ {
+  "name": "chips-bubbles-sheet-phone",
+  "mockup": "docs/mockups/detail3-android-curseur.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const want={\"Température\":true};for(const b of [...document.querySelectorAll('body .bc-dive-profile--filter')].filter(e=>e.getClientRects().length)){const l=b.querySelector('.chip-label')?.textContent.trim();if(!(l in want))continue;if((b.getAttribute('aria-pressed')==='true')!==want[l])b.click();await new Promise(r=>setTimeout(r,150));}})()"
+   },
+   {
+    "eval": "(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const svg=[...document.querySelectorAll('.bc-dive-profile--frame svg')].filter(e=>e.getClientRects().length)[0];const r=svg.getBoundingClientRect();const o={bubbles:true,clientX:r.left+r.width*0.45,clientY:r.top+r.height/2,pointerId:7,isPrimary:true,pointerType:'touch',button:0};svg.dispatchEvent(new PointerEvent('pointerdown',o));await w(60);svg.dispatchEvent(new PointerEvent('pointerup',o));await w(400);})()"
+   },
+   {
+    "wait": 600
+   }
+  ],
+  "note": "the ⤢ button in the profile card"
+ },
+ {
+  "name": "chips-portrait-android",
+  "mockup": "docs/mockups/detail-plein-ecran-portrait-ordinateurs-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.setItem('bc.profileZoomHintSeen','1');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const {logbook}=await import('/src/lib/logbook.svelte.js');const {diveUrl}=await import('/src/lib/dive-id.js');const d=logbook.dives.find(x=>x.number===26);[...document.querySelectorAll('.view')].map(v=>v.f7View).filter(v=>v&&v.el.getClientRects().length&&v.el.querySelector('.bc-dive-row--link')).pop().router.navigate(diveUrl(d));await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{(()=>{const l=[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length);return l.find(e=>e.closest('.page-current'))||l.pop();})().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Autres/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "eval": "(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const fs=document.querySelector('.bc-profile-fullscreen');const [a,b]=fs.querySelectorAll('[role=slider]');const svg=fs.querySelector('.bc-dive-profile--frame svg');const r=svg.getBoundingClientRect();const start=+a.getAttribute('aria-valuenow'),end=+b.getAttribute('aria-valuenow');const plotL=r.left+40,plotW=r.width-74;const x=plotL+(1800-start)/(end-start)*plotW;const o={bubbles:true,clientX:x,clientY:r.top+100,pointerId:7,isPrimary:true,pointerType:'touch',button:0};svg.dispatchEvent(new PointerEvent('pointerdown',o));await w(60);svg.dispatchEvent(new PointerEvent('pointerup',o));await w(500);})()"
+   },
+   {
+    "eval": "(async()=>{const l=document.querySelector('.bc-profile-fullscreen--chips-upright .bc-dive-profile--layers');if(l)l.scrollLeft=l.scrollWidth;await new Promise(r=>setTimeout(r,200));})()"
+   },
+   {
+    "wait": 300
+   }
+  ],
+  "note": "phone upright, layer on, cursor at 30:00"
+ },
+ {
+  "name": "chips-portrait-ios",
+  "mockup": "docs/mockups/ios-profil-plein-ecran-portrait-ordinateurs.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.setItem('bc.profileZoomHintSeen','1');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const {logbook}=await import('/src/lib/logbook.svelte.js');const {diveUrl}=await import('/src/lib/dive-id.js');const d=logbook.dives.find(x=>x.number===26);[...document.querySelectorAll('.view')].map(v=>v.f7View).filter(v=>v&&v.el.getClientRects().length&&v.el.querySelector('.bc-dive-row--link')).pop().router.navigate(diveUrl(d));await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{(()=>{const l=[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length);return l.find(e=>e.closest('.page-current'))||l.pop();})().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Autres/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "eval": "(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const fs=document.querySelector('.bc-profile-fullscreen');const [a,b]=fs.querySelectorAll('[role=slider]');const svg=fs.querySelector('.bc-dive-profile--frame svg');const r=svg.getBoundingClientRect();const start=+a.getAttribute('aria-valuenow'),end=+b.getAttribute('aria-valuenow');const plotL=r.left+40,plotW=r.width-74;const x=plotL+(1800-start)/(end-start)*plotW;const o={bubbles:true,clientX:x,clientY:r.top+100,pointerId:7,isPrimary:true,pointerType:'touch',button:0};svg.dispatchEvent(new PointerEvent('pointerdown',o));await w(60);svg.dispatchEvent(new PointerEvent('pointerup',o));await w(500);})()"
+   },
+   {
+    "eval": "(async()=>{const l=document.querySelector('.bc-profile-fullscreen--chips-upright .bc-dive-profile--layers');if(l)l.scrollLeft=l.scrollWidth;await new Promise(r=>setTimeout(r,200));})()"
+   },
+   {
+    "wait": 300
+   }
+  ],
+  "note": "iPhone upright, layer on, cursor at 30:00"
+ },
+ {
+  "name": "chips-ccr-sheet-tablet",
+  "mockup": "docs/mockups/android-tablette-couche-o2-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const n=await import('/src/lib/navigation.svelte.js');n.showSection?.('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Memphr/.test(e.textContent)&&/09:47/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const want={\"Température\":false,\"ppO₂\":true,\"Cellules O₂\":true,\"Consigne\":true};for(const b of [...document.querySelectorAll('.page-current .bc-dive-profile--filter')].filter(e=>e.getClientRects().length)){const l=b.querySelector('.chip-label')?.textContent.trim();if(!(l in want))continue;if((b.getAttribute('aria-pressed')==='true')!==want[l])b.click();await new Promise(r=>setTimeout(r,150));}})()"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "CCR dive 43: ppO₂, cells, setpoint on"
+ },
+ {
+  "name": "chips-ccr-full-desk",
+  "mockup": "docs/mockups/bureau-profil-couche-cellules.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.removeItem?.('bc.profileZoomHintSeen');m.deviceStore.setItem('bc.profileZoomHintSeen','0');})()"
+   },
+   {
+    "eval": "(async()=>{await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('.bc-desktop-logbook--row')];(rows.find(e=>/Memphr/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length).pop().click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].find(e=>/Temp/.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));})()"
+   },
+   {
+    "eval": "(async()=>{const want={\"Température\":false,\"ppO₂\":true,\"Cellules O₂\":true,\"Consigne\":true};for(const b of [...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].filter(e=>e.getClientRects().length)){const l=b.querySelector('.chip-label')?.textContent.trim();if(!(l in want))continue;if((b.getAttribute('aria-pressed')==='true')!==want[l])b.click();await new Promise(r=>setTimeout(r,150));}})()"
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "freshly opened: whole dive, hint"
+ }
+]

@@ -991,7 +991,6 @@
     "rebreather": "Rebreather",
     "description": "Perfil de inmersión: {depth} de profundidad máx., {duration}",
     "temperature": "Temperatura",
-    "temperatureShort": "Temp.",
     "water": "Agua",
     "ppo2": "ppO₂",
     "pressure": "Presión",

@@ -937,7 +937,6 @@
     "rebreather": "리브리더",
     "description": "다이빙 프로파일: 최대 수심 {depth}, {duration}",
     "temperature": "수온",
-    "temperatureShort": "수온",
     "water": "물",
     "ppo2": "ppO₂",
     "pressure": "압력",

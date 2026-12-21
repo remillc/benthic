@@ -861,15 +861,31 @@
         font-size: 14px;
         font-weight: 500;
       }
+      :global(.bc-dive-profile--chip.bc-dive-profile--chip-outline) {
+        box-shadow: inset 0 0 0 1px var(--bc-chip-outline);
+      }
       :global(.bc-dive-profile--chip:not(.bc-dive-profile--chip-outline)) {
         padding-left: 8px;
+        font-weight: 600;
+      }
+      :global(.bc-dive-profile--face > span) {
+        gap: 6px;
+      }
+      :global(.bc-dive-profile--face .bc-icon) {
+        width: 18px;
+        height: 18px;
       }
       :global(.bc-dive-profile--filter) {
         min-height: 32px;
       }
     }
+    /* iOS (ios-profil-plein-ecran-portrait): rounder, an unchosen chip white with the system's light grey outline. */
     .bc-profile-fullscreen--chips-ios :global(.bc-dive-profile--chip) {
       border-radius: 16px;
+    }
+    .bc-profile-fullscreen--chips-ios :global(.bc-dive-profile--chip.bc-dive-profile--chip-outline) {
+      background: var(--bc-surface);
+      box-shadow: inset 0 0 0 1px var(--bc-ios-alert-line);
     }
     .bc-profile-fullscreen--zoom-row {
       flex: none;

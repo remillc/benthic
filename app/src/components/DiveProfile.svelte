@@ -22,7 +22,7 @@
   import { deviceStore } from '../lib/device-store.js';
   import { decimate, changesAt } from '../lib/profile-decimate.js';
   import { readLayers, saveLayers, sessionLayers, setLayer } from '../lib/profile-layers.js';
-  import { decoStopPath, readoutItems, spreadBubbles } from '../lib/profile-readout.js';
+  import { bubbleAnchor, decoStopPath, readoutItems, spreadBubbles } from '../lib/profile-readout.js';
   import { runningMeanDepth } from '../lib/mean-depth.js';
   import { depthAt, namePlace } from '../lib/profile-computers.js';
   import { eventBadgeIndex, eventText, eventsAt, groupEvents, profileEvents, redStretches, stretchPath } from '../lib/profile-events.js';
@@ -787,6 +787,9 @@
   /** A bubble's line height and padding (px, as in the CSS below). */
   const BUBBLE_LINE = 14;
   const BUBBLE_PAD = 3;
+  /** A bubble's side padding, and its distance from its dot, right and down (px). */
+  const BUBBLE_SIDE = 6;
+  const BUBBLE_OFFSET = 8;
   /** The bubbles: their place in the frame, their side, their lines. */
   const bubbles = $derived.by(() => {
     if (cursor === null || !times.length) return [];
@@ -802,22 +805,20 @@
       const value = formatNumber(samples.ppo2Mbar[i] / 1000, 2);
       list.push({ key: 'ppo2', dot: yPpo2(samples.ppo2Mbar[i] / 1000), lines: [showCells || showSetpoint ? `${t('profile.ppo2')} ${value}` : value] });
     }
-    // The other computers' depths (task 2026-12-21-641): « Petrel 3 · 97 ft », on the other side of the line from the depth's.
+    // The other computers' depths (task 2026-12-21-641): « Petrel 3 · 97 ft ».
     for (const o of otherDepths) list.push({ key: `other${o.index}`, dot: y(/** @type {number} */ (o.mm)), lines: [`${o.name} · ${formatDepth(/** @type {number} */ (o.mm), prefs)}`] });
     const heights = list.map((b) => b.lines.length * BUBBLE_LINE + 2 * BUBBLE_PAD);
-    // Beside its dot, centred on it; on a phone the depth bubble sits above its dot, clear of the finger.
-    const wanted = list.map((b, k) => ({
-      y: top + b.dot * drawScale - (layout.phone && b.key === 'depth' ? heights[k] + 8 : heights[k] / 2),
-      height: heights[k],
-    }));
-    const tops = spreadBubbles(wanted, 4, top, top + (MARGIN_TOP + plotHeight) * drawScale);
-    const left = px > width * 0.62;
-    // On a phone (detail3-android-curseur) the depth bubble goes on the other side of the line from the others.
-    const depthSide = layout.phone && !big && px > width * 0.25 ? !left : left;
-    // The other computers' bubbles go on the other side of the line from the depth's, unless that runs past the chart's edge.
-    const otherSide = !depthSide ? px > 120 : px > width - 120;
-    const side = (/** @type {string} */ key) => (key === 'depth' ? depthSide : key.startsWith('other') ? otherSide : left);
-    return list.map((b, k) => ({ ...b, top: tops[k], x: px * drawScale + (side(b.key) ? -8 : 8), left: side(b.key) }));
+    // South-east of its dot (Christian, 21 December 2026): below it and to its right, to its left near the chart's right
+    // edge, above it near the bottom; then moved apart so that none overlaps another.
+    const bottom = top + (MARGIN_TOP + plotHeight) * drawScale;
+    const anchors = list.map((b, k) =>
+      bubbleAnchor(
+        { dot: top + b.dot * drawScale, px: px * drawScale, height: heights[k], width: Math.max(...b.lines.map((l) => labelWidth(l))) + 2 * BUBBLE_SIDE },
+        { right: frameWidth, bottom, offset: BUBBLE_OFFSET },
+      ),
+    );
+    const tops = spreadBubbles(anchors.map((a, k) => ({ y: a.y, height: heights[k] })), 4, top, bottom);
+    return list.map((b, k) => ({ ...b, top: tops[k], x: px * drawScale + (anchors[k].left ? -BUBBLE_OFFSET : BUBBLE_OFFSET), left: anchors[k].left }));
   });
 
   /**
@@ -1455,7 +1456,7 @@
           onclick={() => remember('temperature', !temperatureLayer)}
         >
           <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!temperatureLayer} class:bc-dive-profile--chip-temperature={temperatureLayer}>
-            {@render face(temperatureLayer, t(layout.phone && !big ? 'profile.temperatureShort' : 'profile.temperature'))}
+            {@render face(temperatureLayer, t('profile.temperature'))}
           </span>
         </button>
       {/if}
@@ -2154,7 +2155,9 @@
         }
       }
 
-      /* The chips in the header: 30 px, 13 px text, outlined; a chosen one filled with its curve's colour (below), with its ✓. */
+      /* The chips in the header (bureau-profil-plein-ecran, detail-zoom-plein-ecran-android, ipad-profil-plein-ecran): 30 px,
+         13 px text, 6 px before the label; an unchosen one outlined in grey, a chosen one with its ✓ (16 px), its outline
+         and text in its curve's colour on a light tint of it, semibold. */
       .bc-dive-profile--layers {
         padding: 0;
         flex: 0 1 auto;
@@ -2169,10 +2172,19 @@
         background: transparent;
 
         &.bc-dive-profile--chip-outline {
-          box-shadow: inset 0 0 0 1px var(--bc-chip-outline);
+          box-shadow: inset 0 0 0 1px var(--bc-profile-computer-outline);
         }
         &:not(.bc-dive-profile--chip-outline) {
           padding-left: 8px;
+          font-weight: 600;
+          background-color: var(--bc-curve-tint);
+        }
+        .bc-dive-profile--face > span {
+          gap: 6px;
+        }
+        .bc-dive-profile--face :global(.bc-icon) {
+          width: 16px;
+          height: 16px;
         }
       }
       /* A chosen chip keeps its ✓, as in the dive's detail (Christian, 19 December 2026). */
@@ -2380,24 +2392,27 @@
        outlined filter chips, 32 dp high, 8 dp corners, 12 dp inside (8 dp before the ✓ of a chosen one), the ✓ taking
        room only on a chosen chip, so that the five fit on one row from 600 dp with « Température » in full. The iPad's reading
        style draws the same chips (task 2026-12-01-470, tablette-plongee-lecture), the desktop too (task 2026-12-10-571). */
-    :global(:is(.bc-dive-detail--one-column, .bc-dive-detail--reading, .bc-dive-detail--desk)) {
+    /* Every dive sheet, phones included (detail3-android, detail3-ios, 21 December 2026). */
+    .bc-dive-profile:not(.bc-dive-profile--big) {
       .bc-dive-profile--chip {
         height: 32px;
         padding: 0 12px;
         border-radius: 8px;
         font-size: 14px;
         font-weight: 500;
-
-        &:not(.bc-dive-profile--chip-outline) {
-          padding-left: 8px;
-        }
       }
 
       .bc-dive-profile--chip-outline {
         background: transparent;
         box-shadow: inset 0 0 0 1px var(--bc-chip-outline);
       }
-
+    }
+    /* Only there does an unchosen chip drop the room of its ✓ (and a chosen one sit 8 px from its ✓); a phone keeps it,
+       so choosing a curve shifts nothing (Christian, 28 November 2026). */
+    :global(:is(.bc-dive-detail--one-column, .bc-dive-detail--reading, .bc-dive-detail--desk)) {
+      .bc-dive-profile:not(.bc-dive-profile--big) .bc-dive-profile--chip:not(.bc-dive-profile--chip-outline) {
+        padding-left: 8px;
+      }
       .bc-dive-profile--face > span:not(.bc-dive-profile--face-shown) {
         display: none;
       }
@@ -2405,16 +2420,19 @@
 
     .bc-dive-profile--chip {
       --bc-curve: var(--bc-trace);
+      /* The full screen's light fill of a chosen chip (bureau-profil-plein-ecran: #FBEDE3 for the orange, #E4F2E5 for
+         the green). */
+      --bc-curve-tint: color-mix(in srgb, var(--bc-curve) 11%, var(--bc-surface));
 
-      /* Selected curve button: filled with the colour of its curve, its text and check on it (Christian, 19 December
-         2026, as in the full screen). */
+      /* Selected curve button (tasks 2026-12-20-635 to 641, every board with the layer buttons): not filled; its
+         outline, ✓ and text in the colour of its curve, on the card. The full screen adds a light tint (below). */
       &:not(.bc-dive-profile--chip-outline) {
-        background: var(--bc-curve);
-        color: var(--bc-on-action);
-        box-shadow: none;
+        background: transparent;
+        color: var(--bc-curve);
+        box-shadow: inset 0 0 0 1px var(--bc-curve);
 
         .chip-label {
-          color: var(--bc-on-action);
+          color: var(--bc-curve);
         }
       }
     }
@@ -2460,6 +2478,8 @@
 
     .bc-dive-profile--chip-setpoint {
       --bc-curve: var(--bc-setpoint);
+      /* bureau-profil-couche-cellules: the full screen's grey chip (#ECEAE4). */
+      --bc-curve-tint: var(--bc-chip-fill);
     }
 
     .bc-dive-profile--chip-ceiling {
@@ -2490,7 +2510,7 @@
       flex: none;
       width: auto;
       min-height: 48px;
-      min-width: 48px;
+      position: relative;
       display: flex;
       align-items: center;
       padding: 0;
@@ -2498,6 +2518,13 @@
       background: none;
       cursor: pointer;
       font: inherit;
+
+      /* A short chip (« Gaz ») keeps the row's 8 px gaps of the boards; its 48 px target reaches past its sides. */
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0 calc(min(0px, (100% - 48px) / 2));
+      }
       /* The 48 dp target is not what the finger sees: no grey square under it, neither the system's highlight nor
          Framework7's ripple (the no-ripple class; to-do #210); the press shows on the chip itself (below). */
       -webkit-tap-highlight-color: transparent;
