@@ -1206,7 +1206,7 @@
         return group
           ? { title: group.title, rows: group.rows.map((row) => (row.id === 'appLanguage' && row.text ? { ...row, text: t('desktopSettings.languageText', { language: languageNames[deviceLanguage] }) } : row)) }
           : null;
-      // Profil de plongée (bureau-reglages-affichage): the desktop's shorter helper lines, none under « Plafond donné par l’ordinateur ».
+      // Profil de plongée (bureau-reglages-affichage): the desktop's shorter helper line under « Profondeur moyenne ».
       case 'profileDisplay':
         return group
           ? {

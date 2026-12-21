@@ -290,6 +290,9 @@ export function applyDeviceSettings() {
   // 2026-11-12-56), off in Subsurface: every cylinder entered or imported shows.
   storedCore.includeUnusedTanks ??= true;
   delete storedCore.threeMGrid;
+  // The three ceiling switches are gone (task 2026-12-21-637): the profile's « Plafond calculé » and « Déco » layer
+  // buttons decide what is drawn. The values an older version stored are dropped; the core keeps its defaults.
+  for (const key of ['dcCeiling', 'redCeiling', 'calcCeiling']) delete (/** @type {any} */ (storedCore))[key];
   // A value refused by this core (an older version kept something else): the others are kept.
   /** What the core is given now, in order: kept for the next start (bc.startCorePrefs, below). */
   const startChanges = [{ ...storedCore, displayDefaultTankInfos: false }];

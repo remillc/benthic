@@ -12280,7 +12280,7 @@ Data: per-sample cylinder pressures are already stored from libdivecomputer / UD
 - [x] `docs/ui-specification.md` updated (profile section).
 - [x] Screenshots beside the mock-ups.
 
-## [ ] 2026-12-21-637 Réglages › Affichage: remove the three ceiling switches (follow-up to 635)
+## [x] 2026-12-21-637 Réglages › Affichage: remove the three ceiling switches (follow-up to 635)
 
 Christian decided this on 21 December 2026. Since task 635 the profile's layer buttons « Déco » (the computer's stops, red) and « Plafond calculé » (Benthic's ceiling with the GF from Réglages, violet) alone decide what is drawn. The three switches that set the ceiling are removed from the app, on every platform.
 
@@ -12298,11 +12298,11 @@ The other rows stay as they are, in the same order (« Profondeur moyenne », th
 - Desktop: `bureau-reglages-affichage`, `bureau-reglages-recherche`.
 
 **Check** — compare the Réglages › Affichage screen with the corrected boards:
-- [ ] Phone (Android, iOS)
-- [ ] Tablet (Android, iPad)
-- [ ] Desktop (Windows, Linux, macOS), including settings search for « plafond »
-- [ ] The profile's « Plafond calculé » and « Déco » layer buttons still work as in task 635.
-- [ ] `docs/ui-specification.md` updated (Réglages › Affichage).
+- [x] Phone (Android, iOS)
+- [x] Tablet (Android, iPad)
+- [x] Desktop (Windows, Linux, macOS), including settings search for « plafond »
+- [x] The profile's « Plafond calculé » and « Déco » layer buttons still work as in task 635.
+- [x] `docs/ui-specification.md` updated (Réglages › Affichage).
 
 ## [ ] 2026-12-21-638 Dive profile: « Cellules O₂ » and « Consigne » layers, full-screen header (× on the right, Partager)
 
