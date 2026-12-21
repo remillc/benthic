@@ -12279,3 +12279,27 @@ Data: per-sample cylinder pressures are already stored from libdivecomputer / UD
 - [ ] Cursor: dots, bubbles and bar values right; nothing overlaps.
 - [ ] `docs/ui-specification.md` updated (profile section).
 - [ ] Screenshots beside the mock-ups.
+
+## [ ] 2026-12-21-637 Réglages › Affichage: remove the three ceiling switches (follow-up to 635)
+
+Christian decided this on 21 December 2026. Since task 635 the profile's layer buttons « Déco » (the computer's stops, red) and « Plafond calculé » (Benthic's ceiling with the GF from Réglages, violet) alone decide what is drawn. The three switches that set the ceiling are removed from the app, on every platform.
+
+Remove from the « Profil de plongée » group of Réglages › Affichage:
+- « Plafond donné par l'ordinateur »
+- « Plafond en rouge »
+- « Plafond calculé » (and its help line « Calculé par le modèle de Réglages › … »)
+
+The other rows stay as they are, in the same order (« Profondeur moyenne », the depth grid, the pO₂ chart rows for rebreathers). The group closes with no gap or stray separator. Drop the stored preferences behind the three switches (and their translations). Settings search no longer finds them (desktop « plafond » now returns « Arrondir le plafond aux paliers de 3 m » only). Leave the note on « Profil et décompression » (« Utilisés par le plafond calculé du profil… ») as it is.
+
+**Mock-ups** (`docs/mockups`), corrected:
+- Android phone: `reglages-affichage-android`, `android-reglages`, `reglages-bouteille-choix-android`, `reglages-choix-android`, `reglages-coordonnees-android`, `reglages-duree-android`, `reglages-menu-android`, `reglages-nombre-android`, `reglages-reinitialiser-android`, `reglages-type-eau-android`, `reglages-vitesse-android`.
+- iPhone: `ios-reglages-affichage`.
+- Tablets: `android-tablette-reglages-paysage`, `tablette-reglages`.
+- Desktop: `bureau-reglages-affichage`, `bureau-reglages-recherche`.
+
+**Check** — compare the Réglages › Affichage screen with the corrected boards:
+- [ ] Phone (Android, iOS)
+- [ ] Tablet (Android, iPad)
+- [ ] Desktop (Windows, Linux, macOS), including settings search for « plafond »
+- [ ] The profile's « Plafond calculé » and « Déco » layer buttons still work as in task 635.
+- [ ] `docs/ui-specification.md` updated (Réglages › Affichage).
