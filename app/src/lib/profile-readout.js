@@ -1,13 +1,13 @@
 // @ts-check
 // The values at the profile's cursor (task 2026-12-20-635): what the bar above the chart shows, in its order (time apart):
-// Profondeur, Température, each cylinder's pressure when the « Pression » layer is on (task 2026-12-21-636), ppO₂ when its layer is on,
+// Profondeur, the running average depth (« Moy. 21,4 m », task 2026-12-21-640), Température, each cylinder's pressure when the « Pression » layer is on (task 2026-12-21-636), ppO₂ when its layer is on,
 // the O₂ cells (« Cellules C1 1,30 · C2 1,33 ») and the setpoint (« Consigne 1,3 ») when theirs are (task 2026-12-21-638), then what the dive computer recorded at that point: in deco an
 // « En déco » badge, its stop (« Palier 20 ft · 3 min ») and the time to surface (« TTS 14 min »), otherwise its no-deco
 // limit (« NDL 12 min »); then the CNS. A value the dive does not have is left out. Only the computer's logged values
 // (get_dive's samples: ndlSeconds, ttsSeconds, stopDepthMm, stopSeconds, inDeco, cnsPercent), never ones Benthic computes.
 
 /**
- * @typedef {{ key: 'depth'|'temperature'|'ppo2'|'cells'|'setpoint'|'deco'|'stop'|'tts'|'ndl'|'cns'|`pressure${number}`, label: string, value: string,
+ * @typedef {{ key: 'depth'|'mean'|'temperature'|'ppo2'|'cells'|'setpoint'|'deco'|'stop'|'tts'|'ndl'|'cns'|`pressure${number}`, label: string, value: string,
  *   parts?: { name: string, colour: number, value: string }[] }} ReadoutItem `parts`: the cells, each name in its colour
  */
 
@@ -27,9 +27,11 @@ export const upMinutes = (seconds) => Math.ceil(seconds / 60);
  *   pressures?: ReadoutItem[],
  *   cells?: { name: string, colour: number, value: string }[],
  *   setpoint?: string,
+ *   mean?: string,
  * }} o the app's texts and formats; `temperatureLabel` empty: the temperature left out (its layer is off); `ppo2`: the ppO₂ layer is on;
  *   `pressures`: the cylinders' items when the « Pression » layer is on (profile-pressure.js, pressureReadout); `cells`: the
- *   cells' values when « Cellules O₂ » is on (profile-o2.js, cellReadout); `setpoint`: the setpoint when « Consigne » is on
+ *   cells' values when « Cellules O₂ » is on (profile-o2.js, cellReadout); `setpoint`: the setpoint when « Consigne » is on;
+ *   `mean`: the average depth from the start to the cursor (mean-depth.js), left out when empty
  * @returns {ReadoutItem[]}
  */
 export function readoutItems(samples, i, o) {
@@ -37,6 +39,7 @@ export function readoutItems(samples, i, o) {
   const items = [];
   const minutes = (/** @type {number} */ s) => o.t('profile.minutesValue', { m: String(upMinutes(s)) });
   items.push({ key: 'depth', label: o.t('profile.depth'), value: o.depth(samples.depthMm[i]) });
+  if (o.mean) items.push({ key: 'mean', label: o.t('profile.meanShort'), value: o.mean });
   const mk = samples.temperatureMk?.[i] ?? 0;
   if (mk > 0 && o.temperatureLabel) items.push({ key: 'temperature', label: o.temperatureLabel, value: o.temperature(mk) });
   if (o.pressures) items.push(...o.pressures);

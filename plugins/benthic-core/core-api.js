@@ -177,6 +177,7 @@ export function withWaterType(result) {
  * @property {string} use OC-gas, diluent, oxygen, not used
  * @property {boolean} used the cylinder is breathed during the dive
  * @property {number} gasUsedMl gas used, computed by the core (compressibility included); 0 when unknown
+ * @property {number} [sacMlMin] SAC breathing this cylinder (Subsurface's per-cylinder mean depth and time); 0 when unknown, missing from an older core
  * @property {number} switchDepthMm depth of the first switch to this cylinder after the start (core's get_depth_at_time); 0 when none
  * @property {number} depthMm gas switch depth as stored (editor's "Changement de gaz à"); 0 when not set
  * @property {boolean} protected used by the profile: cannot be removed

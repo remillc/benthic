@@ -21,6 +21,7 @@
   import { decimate, changesAt } from '../lib/profile-decimate.js';
   import { readLayers, saveLayers, sessionLayers, setLayer } from '../lib/profile-layers.js';
   import { decoStopPath, readoutItems, spreadBubbles } from '../lib/profile-readout.js';
+  import { runningMeanDepth } from '../lib/mean-depth.js';
   import { cellReadout, cellSeries, hasSetpoint, heldSetpoints, ppo2Ticks, ppo2Top, setpointLabelAt, setpointText, setpointValues } from '../lib/profile-o2.js';
   import { depthRange, keptDepthRange, depthTicks, fullWindow, isWhole, nearestIndex, panBy, pinchWindow, timeTicks as zoomTimeTicks, zoomAt, STEP_FACTOR } from '../lib/profile-zoom.js';
 
@@ -33,9 +34,11 @@
    *   durationSeconds: number,
    *   startIso?: string,
    *   meanDepthMm?: number,
+   *   cursorMean?: boolean,
    *   prefs: import('benthic-core').Prefs,
    * }}
    */
+  // `cursorMean` false (a dive logged by hand, task 2026-12-21-640): no « Moy. » in the values bar.
   // `hover` (desktop, task 2026-11-15-169): the mouse pointer reads the values without a press:
   // a dashed line, a dot on each curve with its bubble, and the values in the bar above the chart (task 2026-12-20-635). Otherwise the chart is the Android tablet's
   // (task 2026-12-10-571): its hint line, axes, mean line and chips.
@@ -54,6 +57,7 @@
     durationSeconds,
     startIso,
     meanDepthMm = 0,
+    cursorMean = true,
     prefs,
     hover = false,
     onenlarge = undefined,
@@ -687,6 +691,8 @@
     const whole = Math.max(0, Math.round(times[cursor]));
     return t('profile.minSec', { m: String(Math.floor(whole / 60)), s: String(whole % 60) });
   });
+  /** The average depth from the start to each sample (task 2026-12-21-640); none for a dive without a mean depth, as one logged by hand. */
+  const runningMean = $derived(cursorMean && meanDepthMm > 0 ? runningMeanDepth(samples.timeSeconds, samples.depthMm) : []);
   const readout = $derived(
     cursor === null
       ? []
@@ -700,6 +706,7 @@
           pressures: showPressure ? pressureReadout(pressureCurves, cursor, (mbar) => formatPressure(mbar, prefs)) : undefined,
           cells: showCells ? cellReadout(cells, cursor, (bar) => formatNumber(bar, 2)) : undefined,
           setpoint: showSetpoint && setpointHeld[cursor] > 0 ? setpointText(setpointHeld[cursor], formatNumber) : undefined,
+          mean: runningMean[cursor] > 0 ? formatDepth(runningMean[cursor], prefs) : undefined,
         }),
   );
   /** A bubble's line height and padding (px, as in the CSS below). */

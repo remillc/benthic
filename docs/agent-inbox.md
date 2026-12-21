@@ -12367,7 +12367,7 @@ Christian decided this on 21 December 2026.
 - [ ] `docs/ui-specification.md` updated (profile section).
 - [ ] Screenshots beside the mock-ups.
 
-## [ ] 2026-12-21-640 Dive sheet: average depth, gas used per cylinder, gas-switch depth
+## [x] 2026-12-21-640 Dive sheet: average depth, gas used per cylinder, gas-switch depth
 
 Christian decided this on 21 December 2026. All apps (phone, tablet, desktop).
 
@@ -12390,12 +12390,12 @@ Christian decided this on 21 December 2026. All apps (phone, tablet, desktop).
 - Full-screen boards (all platforms): « Moy. » in the details bar.
 
 **Check:**
-- [ ] Average depth in the grid matches Subsurface's mean depth; running average at the cursor is correct at a few points.
-- [ ] Two-cylinder OC dive: used pressure and litres per cylinder add up to the total; switch depth and time match the gas-change event.
-- [ ] CCR dive: O₂ and diluent used shown separately; unused bailout shows « non utilisée ».
-- [ ] Hand-entered dive with start/end pressures only: per-cylinder used values shown, no switch line.
-- [ ] `docs/ui-specification.md` updated (dive sheet, Gaz tab).
-- [ ] Screenshots beside the mock-ups.
+- [x] Average depth in the grid matches Subsurface's mean depth; running average at the cursor is correct at a few points.
+- [x] Two-cylinder OC dive: used pressure and litres per cylinder add up to the total; switch depth and time match the gas-change event.
+- [x] CCR dive: O₂ and diluent used shown separately; unused bailout shows « non utilisée ».
+- [x] Hand-entered dive with start/end pressures only: per-cylinder used values shown, no switch line.
+- [x] `docs/ui-specification.md` updated (dive sheet, Gaz tab).
+- [x] Screenshots beside the mock-ups.
 
 ## [ ] 2026-12-21-641 Dive profile: several computers on one dive (selector and « Autres ordinateurs » layer)
 
