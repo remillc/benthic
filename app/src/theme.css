@@ -139,6 +139,9 @@
     --bc-on-dev: #FFFFFF;
     /* Pale tint behind an alarm icon; the icon in --bc-alarm on it: 4.8:1 (AA non-text 3:1). */
     --bc-alarm-tint: #FBE9E7;
+    /* « En déco » in the profile's values bar (task 2026-12-20-635, bureau-profil-plein-ecran-deco): 6.0:1. */
+    --bc-deco-badge: #FBE3E0;
+    --bc-on-deco-badge: #A8231A;
     /* MD3 colour roles (spec, section 1, "Colour roles"), light. */
     /* Pickers: the ink fills the selected day, the dial handle and the selected box's outline. */
     --bc-primary: #1F2124;
@@ -417,6 +420,8 @@
     --bc-profile-mean: #114477;
     --bc-tonal: var(--bc-secondary-container);
     --bc-oxygen: #2E7D32;
+    /* Benthic's computed ceiling on the profile (« Plafond calculé », task 2026-12-20-635, bureau-profil-couche-deco): violet, apart from the computer's red « Déco ». */
+    --bc-calc-ceiling: #6A3FB5;
     /* A safe outcome (the planner: no deco stop), in the oxygen green. */
     --bc-status-ok: var(--bc-oxygen);
     --bc-pending: #8A4B00;
@@ -1052,6 +1057,8 @@
     --bc-on-dev: #3A0A14;
     /* Dark counterpart: alarm colour at about 18 % over the dark surface; the icon on it: 6.2:1. */
     --bc-alarm-tint: #3F2423;
+    --bc-deco-badge: #4A2422;
+    --bc-on-deco-badge: #FFB4AB;
     --bc-language-divider: #4A4C50;
     --bc-code-active: #7FB0E6;
     --bc-code-border: #8E9196;
@@ -1402,6 +1409,8 @@
     --bc-tint: var(--bc-surface-2);
     --bc-on-tint: var(--bc-text);
     --bc-oxygen: #7FD283;
+    /* Benthic's computed ceiling on the profile (« Plafond calculé », task 2026-12-20-635, bureau-profil-couche-deco): violet, apart from the computer's red « Déco ». */
+    --bc-calc-ceiling: #B9A0E8;
     --bc-status-ok: var(--bc-oxygen);
     --bc-piece-thumb-background: var(--bc-surface);
     --bc-piece-thumb-border: #4B4D52;
@@ -1473,6 +1482,8 @@
     --bc-on-tertiary-container: #2E1900;
     --bc-alarm: #8E1010;
     --bc-oxygen: #1B5E20;
+    /* Benthic's computed ceiling on the profile (« Plafond calculé », task 2026-12-20-635, bureau-profil-couche-deco): violet, apart from the computer's red « Déco ». */
+    --bc-calc-ceiling: #4A2390;
     --bc-pending: #5C3100;
     --bc-shared-site: #08504E;
     --bc-band-pending: #5C3100;
@@ -1503,6 +1514,8 @@
     --bc-on-tertiary-container: #FFFFFF;
     --bc-alarm: #FFC0B8;
     --bc-oxygen: #B2EBB4;
+    /* Benthic's computed ceiling on the profile (« Plafond calculé », task 2026-12-20-635, bureau-profil-couche-deco): violet, apart from the computer's red « Déco ». */
+    --bc-calc-ceiling: #D7C8F4;
     --bc-pending: #FFD98A;
     --bc-shared-site: #8FE3DD;
     --bc-background: #000000;

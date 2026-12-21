@@ -947,7 +947,6 @@
     "temperatureShort": "수온",
     "water": "물",
     "ppo2": "ppO₂",
-    "ceiling": "감압 한계",
     "tissues": "조직",
     "tissuesLabel": "조직 부하, 빠른 구획에서 느린 구획까지",
     "layers": "표시할 곡선",
@@ -962,7 +961,15 @@
     "zoomHintDesktop": "휠 또는 Ctrl + 휠로 확대 · 드래그하여 이동 · Esc로 종료",
     "windowStart": "표시 구간 시작",
     "windowEnd": "표시 구간 끝",
-    "minSec": "{m}분 {s}초"
+    "minSec": "{m}분 {s}초",
+    "values": "커서 위치의 값",
+    "deco": "감압",
+    "inDeco": "감압 중",
+    "stop": "정지",
+    "tts": "TTS",
+    "ndl": "NDL",
+    "cns": "CNS",
+    "minutesValue": "{m}분"
   },
   "weightFeedback": {
     "title": "이 웨이트는",
@@ -1245,12 +1252,6 @@
       "text": "추가, 이름 변경, 삭제"
     },
     "averageDepth": "평균 수심",
-    "dcCeiling": "다이브 컴퓨터의 천장",
-    "redCeiling": "빨간색 천장",
-    "calcCeiling": {
-      "label": "계산된 천장",
-      "text": "설정 › 프로파일 및 감압의 모델로 계산하며, 다이브 컴퓨터의 천장과 함께 표시해요"
-    },
     "deco": {
       "warning": "이 설정은 앱이 계산하는 정지 시간과 한계를 바꿔요. 잘못된 값은 감압병 위험이 있어요.",
       "model": "모델",
@@ -1472,8 +1473,6 @@
       "add": "베일아웃 탱크 추가",
       "note": "탱크가 없으면 리브리더 다이빙에는 희석 가스와 산소만 있어요."
     },
-    "dcCeilingText": "다이브 컴퓨터가 제공한 천장을 표시해요",
-    "redCeilingText": "컴퓨터의 천장을 잘라낸 모양 대신 빨간색으로 표시해요",
     "downloadWater": {
       "label": "내려받은 다이빙의 물 종류",
       "text": "다이브 컴퓨터가 값을 주지 않을 때",
@@ -5254,8 +5253,7 @@
     "computersNote": "중복일 수 있음: 다른 컴퓨터와 일련번호가 같거나, 다이빙 프로파일이 같거나, 일련번호 없이 모델이 같아요. 눌러서 남길 컴퓨터에 병합하거나 목록에서 제거하세요.",
     "display": {
       "themeText": "컴퓨터와 같게 밝게 또는 어둡게",
-      "averageDepthText": "프로파일의 점선",
-      "redCeilingText": "잘라내지 않고 표시"
+      "averageDepthText": "프로파일의 점선"
     },
     "languageText": "{language}, 시스템 설정에 따름"
   },

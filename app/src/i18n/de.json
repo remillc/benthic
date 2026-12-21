@@ -947,7 +947,6 @@
     "temperatureShort": "Temp.",
     "water": "Wasser",
     "ppo2": "ppO₂",
-    "ceiling": "Deckelung",
     "tissues": "Gewebe",
     "tissuesLabel": "Gewebesättigung, von schnellen zu langsamen Kompartimenten",
     "layers": "Angezeigte Kurven",
@@ -962,7 +961,15 @@
     "zoomHintDesktop": "Mausrad oder Strg + Mausrad zum Zoomen · ziehen zum Verschieben · Esc zum Beenden",
     "windowStart": "Beginn des Ausschnitts",
     "windowEnd": "Ende des Ausschnitts",
-    "minSec": "{m} min {s} s"
+    "minSec": "{m} min {s} s",
+    "values": "Werte am Cursor",
+    "deco": "Deko",
+    "inDeco": "In Deko",
+    "stop": "Stopp",
+    "tts": "TTS",
+    "ndl": "NDL",
+    "cns": "CNS",
+    "minutesValue": "{m} min"
   },
   "weightFeedback": {
     "title": "Dieses Blei war",
@@ -1245,12 +1252,6 @@
       "text": "Hinzufügen, umbenennen, entfernen"
     },
     "averageDepth": "Mittlere Tiefe",
-    "dcCeiling": "Deckelung vom Tauchcomputer",
-    "redCeiling": "Deckelung in Rot",
-    "calcCeiling": {
-      "label": "Berechnete Deckelung",
-      "text": "Berechnet mit dem Modell aus Einstellungen › Profil und Dekompression, zusätzlich zu der des Tauchcomputers angezeigt"
-    },
     "deco": {
       "warning": "Diese Einstellungen ändern die Stopps und Grenzen, die die App berechnet. Ein falscher Wert birgt das Risiko einer Dekompressionskrankheit.",
       "model": "Modell",
@@ -1472,8 +1473,6 @@
       "add": "Bailout-Flasche hinzufügen",
       "note": "Keine Flasche: Rebreather-Tauchgänge haben nur Diluent und Sauerstoff."
     },
-    "dcCeilingText": "Zeigt das Deko-Ceiling des Tauchcomputers an",
-    "redCeilingText": "Ceiling des Computers in Rot statt als Aussparung",
     "downloadWater": {
       "label": "Wasserart heruntergeladener Tauchgänge",
       "text": "Wenn der Tauchcomputer sie nicht liefert",
@@ -5254,8 +5253,7 @@
     "computersNote": "Mögliches Duplikat: gleiche Seriennummer wie ein anderer Computer, gleiche Tauchprofile oder gleiches Modell ohne Seriennummer. Anklicken, um es mit dem zu behaltenden Computer zusammenzuführen oder aus der Liste zu entfernen.",
     "display": {
       "themeText": "Hell oder dunkel, wie der Computer",
-      "averageDepthText": "Gepunktete Linie im Profil",
-      "redCeilingText": "Statt ausgeschnitten"
+      "averageDepthText": "Gepunktete Linie im Profil"
     },
     "languageText": "{language}, wie das System"
   },

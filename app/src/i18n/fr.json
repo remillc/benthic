@@ -944,7 +944,14 @@
     "temperatureShort": "Temp.",
     "water": "Eau",
     "ppo2": "ppO₂",
-    "ceiling": "Plafond",
+    "values": "Valeurs au curseur",
+    "deco": "Déco",
+    "inDeco": "En déco",
+    "stop": "Palier",
+    "tts": "TTS",
+    "ndl": "NDL",
+    "cns": "CNS",
+    "minutesValue": "{m} min",
     "tissues": "Tissus",
     "tissuesLabel": "Saturation des tissus, des compartiments rapides aux lents",
     "layers": "Courbes affichées",
@@ -1242,12 +1249,6 @@
       "text": "Ajouter, renommer, retirer"
     },
     "averageDepth": "Profondeur moyenne",
-    "dcCeiling": "Plafond donné par l’ordinateur",
-    "redCeiling": "Plafond en rouge",
-    "calcCeiling": {
-      "label": "Plafond calculé",
-      "text": "Calculé par le modèle de Réglages › Profil et décompression, affiché en plus de celui de l’ordinateur"
-    },
     "deco": {
       "warning": "Ces réglages changent les paliers et les limites calculés par l’app. Une mauvaise valeur expose à un accident de décompression.",
       "model": "Modèle",
@@ -1454,8 +1455,6 @@
       "add": "Ajouter une bouteille de secours (bailout)",
       "note": "Aucune bouteille : les plongées en recycleur n’ont que le diluant et l’oxygène."
     },
-    "dcCeilingText": "Affiche le plafond donné par l’ordinateur de plongée",
-    "redCeilingText": "Le plafond de l’ordinateur en rouge plutôt qu’en découpe",
     "downloadWater": {
       "label": "Type d’eau des plongées téléchargées",
       "text": "Quand l’ordinateur de plongée ne l’indique pas",
@@ -5204,8 +5203,7 @@
     "computersNote": "Doublon possible : même numéro de série qu’un autre ordinateur, mêmes profils de plongée, ou même modèle sans numéro de série. Cliquez dessus pour le fusionner dans l’ordinateur à garder, ou le retirer de la liste.",
     "display": {
       "themeText": "Clair ou sombre, comme l’ordinateur",
-      "averageDepthText": "Ligne pointillée sur le profil",
-      "redCeilingText": "Plutôt qu’en découpe"
+      "averageDepthText": "Ligne pointillée sur le profil"
     },
     "languageText": "{language}, comme le système"
   },

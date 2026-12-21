@@ -188,12 +188,16 @@ export function withWaterType(result) {
  * @property {number[]} timeSeconds
  * @property {number[]} depthMm
  * @property {number[]} cylinder open-circuit cylinder being breathed; -1 when unknown or rebreather
- * @property {number[]|null} ceilingMm the ceiling the dive computer reported (its deco stop while in deco, never below the diver),
- *   as Subsurface for desktop draws it; computed with the app's gradient factors only when the computer recorded no deco
- *   data (see ceilingSource); null when zero for the whole dive
- * @property {'computer'|'calculated'} ceilingSource where ceilingMm comes from; with the computer's, it follows the dcCeiling setting
- * @property {number[]|null} calcCeilingMm the ceiling the core computes with the app's gradient factors, beside the computer's,
- *   when the calcCeiling setting is on; null otherwise
+ * @property {number[]|null} decoStopMm the stop the dive computer required (its deco stop while in deco, never below the
+ *   diver), the « Déco » layer (task 2026-12-20-635); null when the computer recorded no deco stop
+ * @property {number[]|null} calcCeilingMm the ceiling the core computes with the app's gradient factors, the « Plafond calculé »
+ *   layer; null when zero for the whole dive
+ * @property {number[]|null} ndlSeconds the no-deco limit the computer logged (-1 where unknown); null when it logged none
+ * @property {number[]|null} ttsSeconds the time to surface the computer logged (-1 where unknown); null when it logged none
+ * @property {number[]|null} stopDepthMm the computer's next stop depth (0 where none); null when it logged none
+ * @property {number[]|null} stopSeconds the computer's time at that stop (0 where unknown); null with stopDepthMm
+ * @property {number[]|null} inDeco 1 where the computer was in deco, else 0; null when it never was
+ * @property {number[]|null} cnsPercent the CNS the computer logged (-1 where unknown); null when it logged none
  * @property {number[]} ppo2Mbar
  * @property {number[]|null} setpointMbar the rebreather setpoint the computer logged in each sample (0 where none); null when
  *   no sample has one, as on any open-circuit dive

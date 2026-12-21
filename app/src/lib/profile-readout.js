@@ -1,0 +1,112 @@
+// @ts-check
+// The values at the profile's cursor (task 2026-12-20-635): what the bar above the chart shows, in its order (time apart):
+// Profondeur, Température, ppO₂ when its layer is on, then what the dive computer recorded at that point: in deco an
+// « En déco » badge, its stop (« Palier 20 ft · 3 min ») and the time to surface (« TTS 14 min »), otherwise its no-deco
+// limit (« NDL 12 min »); then the CNS. A value the dive does not have is left out. Only the computer's logged values
+// (get_dive's samples: ndlSeconds, ttsSeconds, stopDepthMm, stopSeconds, inDeco, cnsPercent), never ones Benthic computes.
+
+/** @typedef {{ key: 'depth'|'temperature'|'ppo2'|'deco'|'stop'|'tts'|'ndl'|'cns', label: string, value: string }} ReadoutItem */
+
+/** Whole minutes, rounded up as Subsurface shows them (« NDL: %umin », div_up). @param {number} seconds */
+export const upMinutes = (seconds) => Math.ceil(seconds / 60);
+
+/**
+ * @param {import('benthic-core').DiveSamples} samples
+ * @param {number} i the sample at the cursor
+ * @param {{
+ *   t: (key: string, params?: Record<string, string>) => string,
+ *   depth: (mm: number) => string,
+ *   temperature: (mk: number) => string,
+ *   pressure: (bar: number) => string,
+ *   temperatureLabel: string,
+ *   ppo2: boolean,
+ * }} o the app's texts and formats; `temperatureLabel` empty: the temperature left out (its layer is off); `ppo2`: the ppO₂ layer is on
+ * @returns {ReadoutItem[]}
+ */
+export function readoutItems(samples, i, o) {
+  /** @type {ReadoutItem[]} */
+  const items = [];
+  const minutes = (/** @type {number} */ s) => o.t('profile.minutesValue', { m: String(upMinutes(s)) });
+  items.push({ key: 'depth', label: o.t('profile.depth'), value: o.depth(samples.depthMm[i]) });
+  const mk = samples.temperatureMk?.[i] ?? 0;
+  if (mk > 0 && o.temperatureLabel) items.push({ key: 'temperature', label: o.temperatureLabel, value: o.temperature(mk) });
+  if (o.ppo2 && samples.ppo2Mbar?.[i] > 0) items.push({ key: 'ppo2', label: o.t('profile.ppo2'), value: o.pressure(samples.ppo2Mbar[i] / 1000) });
+  const inDeco = samples.inDeco?.[i] === 1;
+  if (inDeco) {
+    items.push({ key: 'deco', label: '', value: o.t('profile.inDeco') });
+    const stop = samples.stopDepthMm?.[i] ?? 0;
+    if (stop > 0) {
+      const time = samples.stopSeconds?.[i] ?? 0;
+      items.push({ key: 'stop', label: o.t('profile.stop'), value: time > 0 ? `${o.depth(stop)} · ${minutes(time)}` : o.depth(stop) });
+    }
+    const tts = samples.ttsSeconds?.[i] ?? -1;
+    if (tts > 0) items.push({ key: 'tts', label: o.t('profile.tts'), value: minutes(tts) });
+  } else {
+    const ndl = samples.ndlSeconds?.[i] ?? -1;
+    if (ndl >= 0) items.push({ key: 'ndl', label: o.t('profile.ndl'), value: minutes(ndl) });
+  }
+  const cns = samples.cnsPercent?.[i] ?? -1;
+  if (cns >= 0) items.push({ key: 'cns', label: o.t('profile.cns'), value: `${cns}\u00A0%` });
+  return items;
+}
+
+/**
+ * The computer's stops as a path (the « Déco » layer): a stepped line, flat at each stop and vertical where the stop changes,
+ * that starts and closes at the surface; a plain line when the computer stores a continuous ceiling (it changes at most
+ * samples) rather than rounded stops. `area` closes it along the surface, for the light fill above it.
+ * @param {number[]} times seconds
+ * @param {number[]} stops mm, 0 where none
+ * @param {(s: number) => number} x
+ * @param {(mm: number) => number} y
+ * @param {number[]} [indices] the samples to draw (decimated); all by default
+ * @returns {{ edge: string, area: string }|null}
+ */
+export function decoStopPath(times, stops, x, y, indices) {
+  const list = indices ?? times.map((_, i) => i);
+  if (!list.length || !stops.some((v) => v > 0)) return null;
+  let changes = 0;
+  for (let k = 1; k < list.length; k++) if (stops[list[k]] !== stops[list[k - 1]]) changes++;
+  const stepped = changes <= list.length / 4;
+  const f = (/** @type {number} */ v) => v.toFixed(1);
+  let edge = `M${f(x(times[list[0]]))},${f(y(0))}`;
+  let previous = 0;
+  for (const i of list) {
+    const px = f(x(times[i]));
+    if (stepped && stops[i] !== previous) edge += `L${px},${f(y(previous))}`;
+    edge += `L${px},${f(y(stops[i]))}`;
+    previous = stops[i];
+  }
+  const end = f(x(times[list[list.length - 1]]));
+  if (previous !== 0) edge += `L${end},${f(y(0))}`;
+  return { edge, area: `${edge}Z` };
+}
+
+/**
+ * The bubbles of the curves at the cursor, moved apart vertically so that none overlaps another (task 635): sorted by
+ * their wanted top, each pushed down under the one above, then the whole column pulled back up if it runs past `bottom`.
+ * @param {{ y: number, height: number }[]} wanted each bubble's wanted top and its height, in px
+ * @param {number} gap px between two bubbles
+ * @param {number} top the highest top allowed
+ * @param {number} bottom the lowest bottom allowed
+ * @returns {number[]} each bubble's top, in the input's order
+ */
+export function spreadBubbles(wanted, gap, top, bottom) {
+  const order = wanted.map((b, i) => ({ ...b, i })).sort((a, b) => a.y - b.y);
+  /** @type {number[]} */
+  const tops = new Array(wanted.length);
+  let floor = top;
+  for (const b of order) {
+    const y = Math.max(b.y, floor);
+    tops[b.i] = y;
+    floor = y + b.height + gap;
+  }
+  // Too low: lift the column from its last bubble up, keeping the gaps.
+  let ceiling = bottom;
+  for (let k = order.length - 1; k >= 0; k--) {
+    const b = order[k];
+    const y = Math.min(tops[b.i], ceiling - b.height);
+    tops[b.i] = y;
+    ceiling = y - gap;
+  }
+  return tops;
+}

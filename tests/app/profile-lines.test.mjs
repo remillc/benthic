@@ -18,9 +18,11 @@ test('the line widths of the theme', () => {
 });
 
 test('every curve of the profile uses the line width', () => {
-  for (const cls of ['.bc-dive-profile--ppo2', '.bc-dive-profile--ceiling-line']) {
-    assert.match(rule(cls), /stroke-width: var\(--bc-profile-line-width\);/, cls);
-  }
+  assert.match(rule('.bc-dive-profile--ppo2'), /stroke-width: var\(--bc-profile-line-width\);/);
+  // Task 2026-12-20-635 (bureau-profil-couche-deco): the computer's deco steps 1.5 px, Benthic's calculated ceiling 2 px,
+  // as the mock-up draws them; they replace the ceiling line that took the line width.
+  assert.match(rule('.bc-dive-profile--deco-line'), /stroke-width: 1.5;/);
+  assert.match(rule('.bc-dive-profile--ceiling-calc'), /stroke-width: 2;/);
   // Task 2026-11-16-238: the depth line and the temperature curve take a tablet width when there is one.
   for (const cls of ['.bc-dive-profile--trace', '.bc-dive-profile--temperature']) {
     assert.match(rule(cls), /stroke-width: var\(--bc-profile-main-width, var\(--bc-profile-line-width\)\);/, cls);

@@ -3808,7 +3808,7 @@ async function profileLayersFlows(expect) {
       const { t } = await import('/src/lib/i18n.js');
       const full = {
         timeSeconds: [0, 60], depthMm: [0, 10000], temperatureMk: [293150, 291150],
-        ppo2Mbar: [400, 800], cylinder: [0, 0], ceilingMm: [0, 1000], tissues: Array(32).fill(50),
+        ppo2Mbar: [400, 800], cylinder: [0, 0], calcCeilingMm: [0, 1000], tissues: Array(32).fill(50),
       };
       const props = { samples: full, cylinders: [{ gas: 'Air', o2Permille: 210 }], divemode: 'OC', maxDepthMm: 10000, durationSeconds: 60, prefs: { length: 'm', temperature: 'C', pressure: 'bar' } };
       const instances = [];
@@ -3830,29 +3830,29 @@ async function profileLayersFlows(expect) {
           const target = instances[index].target;
           const names = ['temperature', 'gas', 'ppo2', 'ceiling', 'tissues'];
           return Object.fromEntries(names.map((name) => {
-            const labels = name === 'temperature' ? [t('profile.temperature'), t('profile.temperatureShort')] : [t(`profile.${name}`)];
+            const labels = name === 'temperature' ? [t('profile.temperature'), t('profile.temperatureShort')] : [t(`profile.${name === 'ceiling' ? 'ceilingCalc' : name}`)];
             const button = [...target.querySelectorAll('.bc-dive-profile--filter')].find((b) => labels.includes(b.querySelector('.chip-label')?.textContent));
             return [name, button ? button.getAttribute('aria-pressed') === 'true' : null];
           }));
         },
         async toggle(index, name) {
-          const labels = name === 'temperature' ? [t('profile.temperature'), t('profile.temperatureShort')] : [t(`profile.${name}`)];
+          const labels = name === 'temperature' ? [t('profile.temperature'), t('profile.temperatureShort')] : [t(`profile.${name === 'ceiling' ? 'ceilingCalc' : name}`)];
           const button = [...instances[index].target.querySelectorAll('.bc-dive-profile--filter')].find((b) => labels.includes(b.querySelector('.chip-label')?.textContent));
           if (!button) throw new Error(`Missing ${name} chip`);
           button.click();
           await tick();
         },
-        /** The Plafond chip: shown, disabled, pressed; and how many other chips are disabled. */
+        /** The Plafond calculé chip: shown, disabled, pressed; and how many other chips are disabled. */
         ceilingChip(index) {
           const buttons = [...instances[index].target.querySelectorAll('.bc-dive-profile--filter')];
-          const button = buttons.find((b) => b.querySelector('.chip-label')?.textContent === t('profile.ceiling'));
+          const button = buttons.find((b) => b.querySelector('.chip-label')?.textContent === t('profile.ceilingCalc'));
           return { shown: !!button, disabled: !!button?.disabled, pressed: button?.getAttribute('aria-pressed') ?? null, otherDisabled: buttons.filter((b) => b !== button && b.disabled).length };
         },
         /** The chips' widths, in their order: a chip keeps its size when a curve is chosen (no shift of the row). */
         widths(index) {
           return [...instances[index].target.querySelectorAll('.bc-dive-profile--chip')].map((c) => Math.round(c.getBoundingClientRect().width * 10) / 10).join(',');
         },
-        sparse: { ...full, temperatureMk: [], ppo2Mbar: [], tissues: [], cylinder: [-1, -1], ceilingMm: [] },
+        sparse: { ...full, temperatureMk: [], ppo2Mbar: [], tissues: [], cylinder: [-1, -1], calcCeilingMm: [] },
         scale(index) {
           const target = instances[index].target;
           return target.querySelector('.bc-dive-profile--ppo2-label') ? 'ppo2' : target.querySelector('.bc-dive-profile--temperature-label') ? 'temperature' : 'none';

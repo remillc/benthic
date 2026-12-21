@@ -614,9 +614,6 @@
       title: t('settings.groups.profile'),
       rows: [
         { kind: 'switch', id: 'showAverageDepth', label: t('settings.averageDepth'), checked: p.showAverageDepth, set: (v) => setCore({ showAverageDepth: v }) },
-        { kind: 'switch', id: 'dcCeiling', label: t('settings.dcCeiling'), text: t('settings.dcCeilingText'), checked: p.dcCeiling, set: (v) => setCore({ dcCeiling: v }) },
-        { kind: 'switch', id: 'redCeiling', label: t('settings.redCeiling'), text: t('settings.redCeilingText'), checked: p.redCeiling, dimmed: !p.dcCeiling, set: (v) => setCore({ redCeiling: v }) },
-        { kind: 'switch', id: 'calcCeiling', label: t('settings.calcCeiling.label'), text: t('settings.calcCeiling.text'), checked: p.calcCeiling, set: (v) => setCore({ calcCeiling: v }) },
       ],
     },
     {
@@ -1215,7 +1212,7 @@
           ? {
               title: group.title,
               rows: group.rows.map((row) =>
-                row.id === 'showAverageDepth' ? { ...row, text: t('desktopSettings.display.averageDepthText') } : row.id === 'redCeiling' ? { ...row, text: t('desktopSettings.display.redCeilingText') } : row.id === 'dcCeiling' ? { ...row, text: undefined } : row,
+                row.id === 'showAverageDepth' ? { ...row, text: t('desktopSettings.display.averageDepthText') } : row,
               ),
             }
           : null;

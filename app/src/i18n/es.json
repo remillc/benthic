@@ -1001,7 +1001,6 @@
     "temperatureShort": "Temp.",
     "water": "Agua",
     "ppo2": "ppO₂",
-    "ceiling": "Techo",
     "tissues": "Tejidos",
     "tissuesLabel": "Saturación de los tejidos, de compartimentos rápidos a lentos",
     "layers": "Curvas mostradas",
@@ -1016,7 +1015,15 @@
     "zoomHintDesktop": "Rueda o Ctrl + rueda para acercar · arrastrar para moverse · Esc para salir",
     "windowStart": "Inicio de la ventana",
     "windowEnd": "Fin de la ventana",
-    "minSec": "{m} min {s} s"
+    "minSec": "{m} min {s} s",
+    "values": "Valores en el cursor",
+    "deco": "Deco",
+    "inDeco": "En deco",
+    "stop": "Parada",
+    "tts": "TTS",
+    "ndl": "NDL",
+    "cns": "CNS",
+    "minutesValue": "{m} min"
   },
   "weightFeedback": {
     "title": "Este lastre era",
@@ -1304,12 +1311,6 @@
       "text": "Añadir, renombrar, quitar"
     },
     "averageDepth": "Profundidad media",
-    "dcCeiling": "Techo del ordenador de buceo",
-    "redCeiling": "Techo en rojo",
-    "calcCeiling": {
-      "label": "Techo calculado",
-      "text": "Calculado por el modelo de Ajustes › Perfil y descompresión, se muestra además del del ordenador"
-    },
     "deco": {
       "warning": "Estos ajustes cambian las paradas y los límites que calcula la app. Un valor incorrecto expone a la enfermedad descompresiva.",
       "model": "Modelo",
@@ -1542,8 +1543,6 @@
       "add": "Añadir una botella de rescate (bailout)",
       "note": "Sin botella: las inmersiones con rebreather solo tienen diluyente y oxígeno."
     },
-    "dcCeilingText": "Muestra el techo que indica el ordenador de buceo",
-    "redCeilingText": "El techo del ordenador en rojo en lugar de un recorte",
     "downloadWater": {
       "label": "Tipo de agua de las inmersiones descargadas",
       "text": "Cuando el ordenador de buceo no lo indica",
@@ -5459,8 +5458,7 @@
     "computersNote": "Posible duplicado: mismo número de serie que otro ordenador, mismos perfiles de inmersión o mismo modelo sin número de serie. Haz clic para fusionarlo con el ordenador que se conserva o quitarlo de la lista.",
     "display": {
       "themeText": "Claro u oscuro, como el ordenador",
-      "averageDepthText": "Línea de puntos en el perfil",
-      "redCeilingText": "En lugar de recortado"
+      "averageDepthText": "Línea de puntos en el perfil"
     },
     "languageText": "{language}, como el sistema"
   },
