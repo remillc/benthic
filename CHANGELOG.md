@@ -8,6 +8,58 @@ in fewer words.
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-21
+
+### Added
+
+- Dive profile, values at the cursor: touching or hovering over the profile shows a bar above it with the time, depth and
+  temperature, then what the dive computer recorded at that moment (NDL, or in deco the stop and TTS, and CNS), with a dot
+  and a value bubble on each curve shown. The façade exports the computer's per-sample NDL, TTS, stop, deco flag and CNS.
+- Dive profile, « Déco » layer: the stops the computer required. The ceiling is split into the computer's stop and the
+  calculated ceiling, now « Plafond calculé », in violet.
+- Dive profile, « Pression » layer: one curve per cylinder with at least three logged pressure readings (transmitter),
+  on its own right-hand axis, with dots, bubbles and one item per cylinder in the values bar.
+- Dive profile, rebreather: « Cellules O₂ » (one curve per O₂ cell the computer recorded) and « Consigne » (the setpoint
+  as a step line) layers, with a ppO₂ scale.
+- Dive profile, computer events: bookmarks, gas changes, ascent too fast, missed stop, ppO₂, battery… are marked on the
+  curve (alerts in amber, a red stretch for an alert that lasts, count badges for close marks); touching a mark reads it,
+  and the event at the cursor appears in the values bar.
+- Dive profile, several computers on one dive: a selector above the profile chooses which computer's curve and layers
+  are drawn (the dive's values stay the main computer's, the choice is not kept), and an « Autres ordinateurs » layer
+  draws the other computers' depth as a grey dashed line, shown at the cursor.
+- Full-screen profile: a Share button, as a PDF (profile and values) or a WebP image.
+- Dive sheet: « Déco de l'ordinateur », the deco model and gradient factors the computer used, when it recorded them;
+  under each computer, a collapsed « Données de l'ordinateur » row with what it recorded (firmware, battery, serial…).
+- Dive sheet: « Profondeur moyenne » after OTU, and « Moy. » in the values bar, the running average from the start to the
+  cursor.
+- Gas tab: each cylinder shows what it gave (pressure, and litres on the desktop) or « non utilisée », and the depth and
+  time of each switch to its gas; « Consommation » has one row per cylinder breathed (pressure used, litres, SAC).
+- Benthic+: importing a MacDive or UDDF file puts the gear it lists into the inventory, each piece once (an existing piece
+  with the same type and brand and model, or serial, is reused), and ties each imported dive to the gear it used; the
+  closing message says how many pieces were added. Without Benthic+ nothing of the gear is read or kept.
+- Certifications on a phone: swipe left or right to the previous or next certification, in the list's order.
+- Certifications: the National Association for Cave Diving (NACD) and its levels in the list of agencies.
+- Mac App Store: Benthic Bureau can be bought and restored with StoreKit, with the « Merci ! » sequence after a purchase.
+
+### Changed
+
+- Full-screen profile on phones and tablets: a back arrow (Android) or chevron (iOS) left of the title replaces the ✕;
+  a phone held upright gets a portrait layout with the zoom buttons at the bottom. The desktop keeps its close button, on
+  the right.
+- Réglages › Affichage: the three ceiling switches and the « Rebreather pO₂ graph » group are removed (the profile's layer
+  buttons decide); the values an older version stored are dropped and no longer synced with the account.
+- MacDive import: the deco model is read as gradient factors (« GF Low », « GF High ») and the dive types (trimix, deco,
+  CCR…) become tags, each once.
+- Accepted import formats: MacDive (XML export) is in the list, now 21 formats; a file opened from another app is imported
+  in every XML format the import reads (MacDive, Suunto Dive Manager, Diving Log, JDiveLog, divelogs.de…).
+- Certifications: a tap on the card's photo shows it full screen, larger, and a swipe shows the other side; the card turns
+  over between front and back. The full screen no longer changes the screen's brightness and keeps the photo's
+  orientation.
+- Desktop: a certification's page shows the card beside the details, with its back arrow.
+- macOS: Settings open in the main window, as on Windows and Linux.
+- Trip: the map shows the sites with no dashed line between them; « J'y retournerais » is toggled from the trip screen
+  itself (saved at once, undoable), and its thumb is filled when on.
+
 ### Fixed
 
 - Settings that follow the account: a device that received Impérial (or Métrique) chosen on another device after units set
@@ -17,6 +69,20 @@ in fewer words.
   `.xml` export: Suunto Dive Manager, Diving Log, JDiveLog, Mares…) was shown as « Subsurface », and a `.db` had no name.
   The format is now read from the file's content the way Subsurface's core picks its reader (the XML root element; the
   tables of a SQLite database; a UDDF file's generator): `app/src/lib/file-sniff.js`.
+- Import of a logbook (`.benthic`): the progress stood still while the core read the dives (it now says « Lecture des
+  plongées… » over an indeterminate bar), and the first launch showed an empty logbook before the import ended.
+- MacDive import: a CCR or SCR rebreather dive kept no mode (it came in as open circuit); a CCR dive now keeps its
+  setpoints (from its Set Point events first), and the one cylinder of a CCR dive becomes its diluent.
+- Rebreather (desktop): the low and high setpoints were taken from the ppO₂ trace, which the core computes for any dive;
+  they now come only from the setpoints the dive logged, and a dive with none shows « — ».
+- Full-screen profile, Android: grabbing a zoom-bar handle near the screen edge closed the profile (the system Back
+  gesture); the strip is now excluded from it.
+- Forms on Android: the on-screen keyboard hid the last fields (edge to edge since Android 15); the focused field now
+  stays above the keyboard, and an Android tablet in landscape keeps its two panes while the keyboard is up.
+- Certifications, tablet: a certification's page has its back arrow again and shows the card beside the details; the
+  full-screen card stays full screen when the phone is turned, with no navigation bar over it.
+- Certifications: the instructor and their number share one « Instructeur » line, without « (facultatif) ».
+- Development builds: the route badge's long press no longer fires during pinches, drags or in dialogs.
 
 ## [0.15.0] - 2026-12-19
 
