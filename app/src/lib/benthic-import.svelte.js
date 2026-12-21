@@ -76,6 +76,8 @@ export const benthicRun = $state({
   verifyFiles: 0,
   verifyTotal: 0,
   verified: false,
+  /** `logbook`: the core is reading the dives, no share to show (an indeterminate bar). */
+  reading: false,
   /** The share of the current phase, 0..1. */
   fraction: 0,
   done: 0,
@@ -180,6 +182,7 @@ export async function runBenthicImport(inspection, { fileName, overlay = false, 
     verifyFiles: 0,
     verifyTotal: inspection.files.length,
     verified: false,
+    reading: false,
     fraction: 0,
     done: 0,
     total: 0,
@@ -203,6 +206,7 @@ export async function runBenthicImport(inspection, { fileName, overlay = false, 
             if (benthicRun.phase === 'verify') benthicRun.verified = true;
             benthicRun.phase = p.phase;
           }
+          benthicRun.reading = !!p.reading;
           benthicRun.done = p.done;
           benthicRun.total = p.total;
           benthicRun.fraction = p.total > 0 ? Math.min(1, p.done / p.total) : 0;

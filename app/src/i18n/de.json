@@ -7300,6 +7300,7 @@
       "media": "Fotos und Videos, {size}",
       "count": "{done} von {total}",
       "write": "Speichern…",
+      "reading": "Tauchgänge werden gelesen…",
       "help": "Die App bis zum Ende geöffnet lassen. Bricht der Import ab, wird nichts hinzugefügt.",
       "helpDesktop": "Benthic bis zum Ende geöffnet lassen. Bricht der Import ab, wird nichts hinzugefügt.",
       "cancel": "Abbrechen",

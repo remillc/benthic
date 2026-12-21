@@ -131,6 +131,17 @@ export const RELEASE_NOTES = {
       title: OTHER,
       lines: [
         {
+          label: 'fixed',
+          fr: 'Importer un carnet : la progression ne reste plus figée pendant la lecture des plongées, et l’écran d’import reste affiché jusqu’à ce que le carnet soit prêt, sans carnet vide entre les deux.',
+          en: 'Import a logbook: the progress no longer stands still while the dives are read, and the import screen stays until the logbook is ready, with no empty logbook in between.',
+          de: 'Logbuch importieren: Der Fortschritt bleibt beim Lesen der Tauchgänge nicht mehr stehen, und der Importbildschirm bleibt, bis das Logbuch bereit ist, ohne leeres Logbuch dazwischen.',
+          es: 'Importar un diario: el progreso ya no se queda parado mientras se leen las inmersiones, y la pantalla de importación sigue hasta que el diario está listo, sin un diario vacío entre medias.',
+          ja: 'ログブックの読み込み：ダイブを読み込む間も進行状況が止まったままにならず、ログブックの準備ができるまで読み込み画面が表示されます。途中で空のログブックは表示されません。',
+          it: 'Importa un logbook: l’avanzamento non resta più fermo durante la lettura delle immersioni, e la schermata di importazione resta finché il logbook è pronto, senza logbook vuoto nel mezzo.',
+          ko: '로그북 가져오기: 다이브를 읽는 동안 진행 표시가 더 이상 멈춰 있지 않고, 로그북이 준비될 때까지 가져오기 화면이 유지돼요. 중간에 빈 로그북이 보이지 않아요.',
+          zh: '导入日志：读取潜水记录时进度不再停滞，导入界面会一直显示到日志准备好，中间不再出现空日志。',
+        },
+        {
           label: 'new',
           fr: 'Profil de plongée : en touchant ou en survolant le profil, une barre au-dessus montre le temps, la profondeur, la température, puis ce que votre ordinateur a noté à ce moment : NDL, ou en déco le palier et le TTS, et la CNS. Un point et une bulle sur chaque courbe affichée.',
           en: 'Dive profile: when you touch or hover over the profile, a bar above it shows the time, depth and temperature, then what your computer recorded at that moment: NDL, or in deco the stop and TTS, and CNS. A dot and a bubble on each curve shown.',

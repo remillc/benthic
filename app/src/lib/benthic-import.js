@@ -499,6 +499,7 @@ export async function writeData(store, data, { mode = 'groups', media = true } =
  * @property {'verify'|'logbook'|'data'|'media'|'write'} phase
  * @property {number} done bytes (files for `verify`) done in the phase
  * @property {number} total bytes (files for `verify`) of the phase
+ * @property {boolean} [reading] `logbook`: the copy is done and the core reads the dives, a time it gives no count for
  * @property {number} files the files checked (verify)
  */
 
@@ -530,7 +531,7 @@ export async function importBenthic(inspection, deps, { onProgress, signal, skip
   const dataBytes = files.filter((f) => f.path.startsWith(DATA)).reduce((n, f) => n + f.size, 0);
   /** @type {ImportProgress['phase']} */
   let phase = 'verify';
-  const report = (/** @type {number} */ done, /** @type {number} */ total, /** @type {number} */ checked = 0) => onProgress?.({ phase, done, total, files: checked });
+  const report = (/** @type {number} */ done, /** @type {number} */ total, /** @type {number} */ checked = 0, reading = false) => onProgress?.({ phase, done, total, files: checked, reading });
 
   try {
     if (!skipVerify) {
@@ -549,6 +550,8 @@ export async function importBenthic(inspection, deps, { onProgress, signal, skip
       let done = 0;
       const file = await stageEntry(core, inspection.source, logbookEntry, 'logbook.ssrf', (n) => report((done += n), logbookSize), signal);
       staged.push(file.path);
+      // The core reads every dive to count them (several seconds for a thousand): said, not a full bar standing still.
+      report(logbookSize, logbookSize, 0, true);
       let dives = 0;
       try {
         dives = (await core.importCount({ path: file.path })).dives;

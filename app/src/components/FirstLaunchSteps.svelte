@@ -415,6 +415,9 @@
     // From the logbook's menu the open logbook is replaced; the Benthic+ account keeps its equipment, certifications and
     // profile: only the file's logbook is taken (task 2026-12-07-535).
     const replacing = flow.replace;
+    // Making the device's logbook closes the first launch (startWithoutAccount) and shows the sample, then an empty logbook,
+    // while the core still reads the file's dives: the progress screen stays until the logbook is filled (as runFileNew).
+    if (!replacing) logbook.welcomeHold = true;
     try {
       const result = await runBenthicImport(source.inspection, {
         fileName: source.file.name,
@@ -442,6 +445,7 @@
           );
         },
       });
+      logbook.welcomeHold = false;
       resetFlow();
       dropStaged(source);
       if (!replacing) await goToSection('logbook');
@@ -451,6 +455,9 @@
     } catch (e) {
       const code = e instanceof BenthicImportError ? e.code : 'FAILED';
       console.error('Import a .benthic file', code, /** @type {any} */ (e)?.cause?.message ?? '');
+      // The logbook made for the import stays closed: the first launch is shown again.
+      if (!replacing && !logbook.welcome) showFirstLaunchAgain();
+      logbook.welcomeHold = false;
       if (code === 'INCOMPLETE' || code === 'TOO_NEW') {
         goBackTo('import');
         dropStaged(source);
@@ -463,6 +470,7 @@
         f7.dialog.create({ title: t('benthicImport.failedTitle'), text: t(code === 'BAD_LOGBOOK' ? 'benthicImport.badLogbook' : 'benthicImport.failed'), buttons: [{ text: t('dialog.ok') }] }).open();
       }
     } finally {
+      logbook.welcomeHold = false;
       busy = false;
     }
   }
