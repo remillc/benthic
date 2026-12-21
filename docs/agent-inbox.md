@@ -12336,3 +12336,33 @@ Christian decided this on 21 December 2026. All apps: phone (Android, iOS), tabl
 - [ ] Réglages › Affichage matches the corrected boards on every platform.
 - [ ] `docs/ui-specification.md` updated (profile and Réglages sections).
 - [ ] Screenshots beside the mock-ups.
+
+## [ ] 2026-12-21-639 Dive profile: computer events on the curve; phone and tablet full screen (back arrow, portrait)
+
+Christian decided this on 21 December 2026.
+
+**A. Computer events on the profile** (all apps; computer data, read-only)
+1. Every event the computer recorded is drawn on the depth curve: bookmarks, gas change, ascent too fast, missed stop / deco violation, safety stop, ppO₂ too high or too low, low battery, and the other libdivecomputer event types. Always shown (no layer button for now; TODO #396).
+2. Each event: a **dot on the depth curve** at its time, and its **icon just above the dot**, without a circle (about 26 px on desktop/tablet, 22 px on phones), with a thin white halo so it reads on the blue fill. One icon per type (the icon carries the meaning, never colour alone): bookmark, gas cylinder, double up-arrow (ascent), « ! » (ppO₂), battery, etc. Alerts in amber (#9A5B00), the rest in near-black.
+3. **Events with a duration** (ascent too fast, ppO₂ out of range, missed stop): the affected stretch of the depth curve is drawn in red (#C62828, thicker line); the mark sits at its start.
+4. Events too close to fit become one filled amber badge with a count (« 2 ») over a dot; touching/clicking it lists them.
+5. Hover (desktop) or touch: a bubble above the mark with the event name and its value (« Remontée trop rapide · 18 m/min pendant 2 min »). With the cursor on an event, the details bar adds an amber badge with the icon and the text (« Remontée trop rapide · 18 m/min »).
+6. A hand-entered dive has no events: nothing is drawn.
+
+**B. Phone and tablet full-screen profile**
+7. Remove the × at the top right; add a **back arrow at the left** of the title (Android: Material ←; iOS / iPadOS: chevron in the usual glass button). Partager stays at the far right. Desktop keeps its × (task 638).
+8. **Portrait on phones** (Android and iPhone): back button, title, Partager; the layer buttons on one horizontally scrolling row; the details bar (wraps to two lines when needed); the chart taking most of the height (whole dive by default, depth bubble above its dot); the overview strip; Zoom arrière, Zoom avant and Tout voir at the bottom, within thumb reach.
+
+**Mock-ups** (`docs/mockups`):
+- Desktop: `bureau-profil-evenements` (cursor on the ascent too fast).
+- Android: `detail-zoom-plein-ecran-evenements-android`, `detail-plein-ecran-portrait-android`, back arrow on `detail-zoom-plein-ecran-android`, `-pression-`, `-o2-`.
+- iOS: `ios-profil-plein-ecran-portrait`, back chevron on `ios-profil-plein-ecran`.
+- Tablet: `android-tablette-profil-plein-ecran-evenements-paysage`, back arrow on `android-tablette-profil-plein-ecran-paysage` and `ipad-profil-plein-ecran`.
+
+**Check:**
+- [ ] A Shearwater dive with bookmarks, a gas switch and an ascent warning: marks at the right time and depth; red stretch matches the warning's duration.
+- [ ] Close events group into a count badge; touching it lists them.
+- [ ] Hand-entered dive: no marks.
+- [ ] Phone and tablet full screen: back arrow at left, no ×; portrait layout on phones.
+- [ ] `docs/ui-specification.md` updated (profile section).
+- [ ] Screenshots beside the mock-ups.
