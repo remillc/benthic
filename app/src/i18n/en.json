@@ -978,7 +978,30 @@
     "zoomHintDesktop": "Wheel or Ctrl + wheel to zoom · drag to move · Esc to exit",
     "windowStart": "Window start",
     "windowEnd": "Window end",
-    "minSec": "{m} min {s} s"
+    "minSec": "{m} min {s} s",
+    "event": {
+      "bookmark": "Bookmark",
+      "gas": "Gas change",
+      "mode": "Dive mode change",
+      "ascent": "Ascent too fast",
+      "violation": "Missed stop",
+      "ppo2": "ppO₂ out of range",
+      "deco": "Deco stop",
+      "safetyStop": "Safety stop",
+      "battery": "Low battery",
+      "transmitter": "Transmitter alert",
+      "time": "Time alert",
+      "depth": "Depth alert",
+      "tissue": "Tissue loading warning",
+      "heading": "Heading",
+      "surface": "Surface",
+      "other": "Event",
+      "rate": "{depth}/min",
+      "during": "for {duration}",
+      "seconds": "{s} s",
+      "group": "{n} events at {time}",
+      "list": "Dive computer events"
+    }
   },
   "weightFeedback": {
     "title": "This weight was",

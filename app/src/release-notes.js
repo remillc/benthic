@@ -42,6 +42,18 @@ export const RELEASE_NOTES = {
       title: MOBILE,
       lines: [
         {
+          label: 'improved',
+          only: 'mobile',
+          fr: 'Profil en plein écran : une flèche de retour à gauche du titre remplace le ✕. Sur un téléphone tenu droit, le profil s’affiche en hauteur, avec les boutons de zoom en bas.',
+          en: 'Full-screen profile: a back arrow left of the title replaces the ✕; on a phone held upright, the profile fills the height, with the zoom buttons at the bottom.',
+          de: 'Profil im Vollbild: Ein Zurück-Pfeil links vom Titel ersetzt das ✕; auf einem aufrecht gehaltenen Smartphone füllt das Profil die Höhe, mit den Zoomtasten unten.',
+          es: 'Perfil a pantalla completa: una flecha de volver a la izquierda del título sustituye la ✕; en un móvil en vertical, el perfil ocupa la altura, con los botones de zoom abajo.',
+          ja: '全画面のプロファイル：✕ の代わりにタイトルの左に戻る矢印を表示します。スマートフォンを縦に持つと、プロファイルが縦いっぱいに表示され、ズームボタンは下に並びます。',
+          it: 'Profilo a schermo intero: una freccia indietro a sinistra del titolo sostituisce la ✕; su un telefono tenuto in verticale, il profilo occupa l’altezza, con i pulsanti di zoom in basso.',
+          ko: '전체 화면 프로필: ✕ 대신 제목 왼쪽에 뒤로 화살표가 표시돼요. 휴대폰을 세로로 들면 프로필이 세로로 채워지고 확대 버튼은 아래에 있어요.',
+          zh: '全屏潜水曲线：标题左侧的返回箭头取代了 ✕；竖握手机时，曲线占满屏幕高度，缩放按钮位于底部。',
+        },
+        {
           label: 'fixed',
           only: 'mobile',
           fr: 'Profil en plein écran, Android : saisir une poignée de la barre de zoom près du bord de l’écran ne ferme plus le profil.',
@@ -196,6 +208,17 @@ export const RELEASE_NOTES = {
           it: 'Profilo dell’immersione, rebreather: nuovi pulsanti « Celle O₂ », una curva per ogni cella registrata dal computer, e « Setpoint ». Il gruppo « Grafico pO₂ del rebreather » è rimosso da Schermo.',
           ko: '다이브 프로필, 리브리더: 컴퓨터가 기록한 셀마다 곡선을 보여 주는 「O₂ 셀」 버튼과 「셋포인트」 버튼이 새로 생겼어요. 화면 설정의 「리브리더 pO₂ 그래프」 그룹은 없어졌어요.',
           zh: '潜水曲线（循环呼吸器）：新增「O₂ 传感器」按钮（潜水电脑表记录的每个传感器一条曲线）和「设定点」按钮。显示设置中的「循环呼吸器 pO₂ 图表」组已移除。',
+        },
+        {
+          label: 'new',
+          fr: 'Profil de plongée : les événements notés par votre ordinateur (signets, changements de gaz, remontée trop rapide, palier non respecté, ppO₂, batterie…) sont marqués sur la courbe. Touchez une marque pour la lire.',
+          en: 'Dive profile: the events your computer recorded (bookmarks, gas changes, ascent too fast, missed stop, ppO₂, battery…) are marked on the curve; touch a mark to read it.',
+          de: 'Tauchprofil: Die Ereignisse, die Ihr Computer gespeichert hat (Lesezeichen, Gaswechsel, Aufstieg zu schnell, verpasster Stopp, ppO₂, Batterie…), sind auf der Kurve markiert; tippen Sie auf eine Markierung, um sie zu lesen.',
+          es: 'Perfil de la inmersión: los eventos que registró tu ordenador (marcadores, cambios de gas, ascenso demasiado rápido, parada omitida, ppO₂, batería…) se marcan en la curva; toca una marca para leerla.',
+          ja: 'ダイブプロファイル：コンピューターが記録したイベント（ブックマーク、ガス切替、浮上速度超過、停止違反、ppO₂、バッテリーなど）を曲線上に表示します。マークをタップすると内容を確認できます。',
+          it: 'Profilo dell’immersione: gli eventi registrati dal computer (segnalibri, cambi gas, risalita troppo veloce, sosta saltata, ppO₂, batteria…) sono segnati sulla curva; tocca un segno per leggerlo.',
+          ko: '다이브 프로필: 컴퓨터가 기록한 이벤트(북마크, 기체 전환, 상승 속도 초과, 정지 누락, ppO₂, 배터리 등)가 곡선에 표시돼요. 표시를 누르면 내용을 볼 수 있어요.',
+          zh: '潜水曲线：潜水电脑表记录的事件（书签、换气、上升过快、未完成停留、ppO₂、电量等）会标在曲线上；轻触标记即可查看。',
         },
         {
           label: 'new',

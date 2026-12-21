@@ -58,6 +58,7 @@
     <DiveFigures {dive} prefs={logbook.prefs} />
     <DiveProfile
       samples={dive.samples}
+      events={dive.computerEvents}
       cylinders={dive.cylinders}
       divemode={dive.divemode}
       maxDepthMm={dive.maxDepthMm}
@@ -72,6 +73,7 @@
         name={formatDateTime(dive.date)}
         number={dive.number}
         samples={dive.samples}
+        events={dive.computerEvents}
         cylinders={dive.cylinders}
         divemode={dive.divemode}
         maxDepthMm={dive.maxDepthMm}

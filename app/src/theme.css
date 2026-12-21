@@ -433,6 +433,16 @@
     --bc-o2-cell-4: #3949AB;
     /* The setpoint on the profile (« Consigne », task 2026-12-21-638): dark grey, long dashes. */
     --bc-setpoint: #4B4A47;
+    /* The dive computer's events on the profile (task 2026-12-21-639): the icons (near-black, alerts amber) on a halo that
+       reads on the water, the red stretch of an alert that lasts, the count badge and the values bar's badge. */
+    --bc-event-ink: #1F2124;
+    --bc-event-halo: #FFFFFF;
+    --bc-event-alert: #9A5B00;
+    --bc-event-stretch: #C62828;
+    --bc-event-badge: #9A5B00;
+    --bc-on-event-badge: #FFFFFF;
+    --bc-event-chip: #FBEFD9;
+    --bc-on-event-chip: #7A4700;
     /* A safe outcome (the planner: no deco stop), in the oxygen green. */
     --bc-status-ok: var(--bc-oxygen);
     --bc-pending: #8A4B00;
@@ -1433,6 +1443,16 @@
     --bc-o2-cell-4: #9FA8DA;
     /* The setpoint on the profile (« Consigne », task 2026-12-21-638): dark grey, long dashes. */
     --bc-setpoint: #C9C7C1;
+    /* The dive computer's events on the profile (task 2026-12-21-639): the icons (near-black, alerts amber) on a halo that
+       reads on the water, the red stretch of an alert that lasts, the count badge and the values bar's badge. */
+    --bc-event-ink: #F4F4F2;
+    --bc-event-halo: #121314;
+    --bc-event-alert: #FFB960;
+    --bc-event-stretch: #FF8A80;
+    --bc-event-badge: #FFB960;
+    --bc-on-event-badge: #2B1A00;
+    --bc-event-chip: #4A3410;
+    --bc-on-event-chip: #FFD8A0;
     --bc-status-ok: var(--bc-oxygen);
     --bc-piece-thumb-background: var(--bc-surface);
     --bc-piece-thumb-border: #4B4D52;
@@ -1516,6 +1536,16 @@
     --bc-o2-cell-4: #283593;
     /* The setpoint on the profile (« Consigne », task 2026-12-21-638): dark grey, long dashes. */
     --bc-setpoint: #2E2D2A;
+    /* The dive computer's events on the profile (task 2026-12-21-639): the icons (near-black, alerts amber) on a halo that
+       reads on the water, the red stretch of an alert that lasts, the count badge and the values bar's badge. */
+    --bc-event-ink: #000000;
+    --bc-event-halo: #FFFFFF;
+    --bc-event-alert: #7A4700;
+    --bc-event-stretch: #A31515;
+    --bc-event-badge: #7A4700;
+    --bc-on-event-badge: #FFFFFF;
+    --bc-event-chip: #FBEFD9;
+    --bc-on-event-chip: #5C3100;
     --bc-pending: #5C3100;
     --bc-shared-site: #08504E;
     --bc-band-pending: #5C3100;
@@ -1558,6 +1588,16 @@
     --bc-o2-cell-4: #C5CAF5;
     /* The setpoint on the profile (« Consigne », task 2026-12-21-638): dark grey, long dashes. */
     --bc-setpoint: #E4E2DC;
+    /* The dive computer's events on the profile (task 2026-12-21-639): the icons (near-black, alerts amber) on a halo that
+       reads on the water, the red stretch of an alert that lasts, the count badge and the values bar's badge. */
+    --bc-event-ink: #FFFFFF;
+    --bc-event-halo: #000000;
+    --bc-event-alert: #FFD08A;
+    --bc-event-stretch: #FFB4AB;
+    --bc-event-badge: #FFD08A;
+    --bc-on-event-badge: #000000;
+    --bc-event-chip: #3A2600;
+    --bc-on-event-chip: #FFE0B0;
     --bc-pending: #FFD98A;
     --bc-shared-site: #8FE3DD;
     --bc-background: #000000;

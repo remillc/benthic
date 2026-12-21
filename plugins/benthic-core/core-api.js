@@ -258,7 +258,27 @@ export function withWaterType(result) {
  * @property {Cylinder[]} cylinders
  * @property {({type: 'gaschange', timeSeconds: number, cylinder: number}|{type: 'setpoint', timeSeconds: number, mbar: number})[]} events
  *   gas changes and setpoint changes; the setpoint change at 0:00 is also what changing the dive mode writes, with the default setpoint
+ * @property {ComputerEvent[]} [computerEvents] every event the principal dive computer recorded, in time order (task 2026-12-21-639);
+ *   the profile draws them (app/src/lib/profile-events.js); none on a dive entered by hand
  * @property {DiveSamples} samples
+ */
+
+/**
+ * An event as the dive computer recorded it (libdivecomputer's sample event, as Subsurface's core/event.h keeps it).
+ * Neither libdivecomputer nor Subsurface stores a duration: an event that lasts is a pair, one with SAMPLE_FLAGS_BEGIN (1)
+ * then one with SAMPLE_FLAGS_END (2), of the same type and name (app/src/lib/profile-events.js joins them).
+ * @typedef {Object} ComputerEvent
+ * @property {number} type libdivecomputer's parser_sample_event_t: 1 deco stop, 2 rbt, 3 ascent, 4 ceiling, 5 workload,
+ *   6 transmitter, 7 violation, 8 bookmark, 9 surface, 10 safety stop, 11 gas change, 12 safety stop (voluntary), 13 safety stop
+ *   (mandatory), 14 deep stop, 15 ceiling (safety stop), 16 below floor, 17 dive time, 18 max depth, 19 OLF, 20 pO₂, 21 air time,
+ *   22 RGBM, 23 heading, 24 tissue level, 25 gas change, 26 the computer's own text (`name`); 0 for Subsurface's own events
+ *   (« modechange », « SP change » with type 20)
+ * @property {string} name Subsurface's English name (« ascent », « bookmark », « gaschange »…), or the computer's text for type 26
+ * @property {number} flags SAMPLE_FLAGS_*: 1 begin, 2 end, bits 2-4 the severity (1 state, 2 info, 3 warning, 4 alarm); for a gas
+ *   change of type 25, the cylinder's index + 1 instead
+ * @property {number} timeSeconds from the start of the dive
+ * @property {number} value the computer's raw value (a gas change: O₂ % and He % << 16; « modechange »: 0 OC, 1 CCR, 2 PSCR, 3 freedive)
+ * @property {number} [cylinder] a gas change: the cylinder switched to (index in `cylinders`; -1 when unknown)
  */
 
 /**

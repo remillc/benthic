@@ -12337,7 +12337,7 @@ Christian decided this on 21 December 2026. All apps: phone (Android, iOS), tabl
 - [x] `docs/ui-specification.md` updated (profile and Réglages sections).
 - [x] Screenshots beside the mock-ups.
 
-## [ ] 2026-12-21-639 Dive profile: computer events on the curve; phone and tablet full screen (back arrow, portrait)
+## [x] 2026-12-21-639 Dive profile: computer events on the curve; phone and tablet full screen (back arrow, portrait)
 
 Christian decided this on 21 December 2026.
 
@@ -12360,12 +12360,12 @@ Christian decided this on 21 December 2026.
 - Tablet: `android-tablette-profil-plein-ecran-evenements-paysage`, back arrow on `android-tablette-profil-plein-ecran-paysage` and `ipad-profil-plein-ecran`.
 
 **Check:**
-- [ ] A Shearwater dive with bookmarks, a gas switch and an ascent warning: marks at the right time and depth; red stretch matches the warning's duration.
-- [ ] Close events group into a count badge; touching it lists them.
-- [ ] Hand-entered dive: no marks.
-- [ ] Phone and tablet full screen: back arrow at left, no ×; portrait layout on phones.
-- [ ] `docs/ui-specification.md` updated (profile section).
-- [ ] Screenshots beside the mock-ups.
+- [x] A Shearwater dive with bookmarks, a gas switch and an ascent warning: marks at the right time and depth; red stretch matches the warning's duration.
+- [x] Close events group into a count badge; touching it lists them.
+- [x] Hand-entered dive: no marks.
+- [x] Phone and tablet full screen: back arrow at left, no ×; portrait layout on phones.
+- [x] `docs/ui-specification.md` updated (profile section).
+- [x] Screenshots beside the mock-ups.
 
 ## [x] 2026-12-21-640 Dive sheet: average depth, gas used per cylinder, gas-switch depth
 

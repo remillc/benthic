@@ -5,6 +5,7 @@
   // time axes; finger cursor; filter chips for the layers: water temperature
   // (off by default like the others, todo 124), cylinder pressures (task 2026-12-21-636), gas, ppO2, the rebreather's O₂ cells
   // and setpoint (task 2026-12-21-638), calculated ceiling, the computer's deco and tissues, each offered only when the dive has the data.
+  import { tick } from 'svelte';
   import Icon from './Icon.svelte';
   import { waterBottomColor } from '../lib/water-column.js';
   import { depthUnit, depthValue, formatDepth, formatDuration, formatMinSec, formatNumber, formatPressure, formatTemperature, formatTimeOfDay } from '../lib/format.js';
@@ -22,6 +23,7 @@
   import { readLayers, saveLayers, sessionLayers, setLayer } from '../lib/profile-layers.js';
   import { decoStopPath, readoutItems, spreadBubbles } from '../lib/profile-readout.js';
   import { runningMeanDepth } from '../lib/mean-depth.js';
+  import { eventBadgeIndex, eventText, eventsAt, groupEvents, profileEvents, redStretches, stretchPath } from '../lib/profile-events.js';
   import { cellReadout, cellSeries, hasSetpoint, heldSetpoints, ppo2Ticks, ppo2Top, setpointLabelAt, setpointText, setpointValues } from '../lib/profile-o2.js';
   import { depthRange, keptDepthRange, depthTicks, fullWindow, isWhole, nearestIndex, panBy, pinchWindow, timeTicks as zoomTimeTicks, zoomAt, STEP_FACTOR } from '../lib/profile-zoom.js';
 
@@ -36,9 +38,12 @@
    *   meanDepthMm?: number,
    *   cursorMean?: boolean,
    *   prefs: import('benthic-core').Prefs,
+   *   events?: import('benthic-core').ComputerEvent[],
    * }}
    */
   // `cursorMean` false (a dive logged by hand, task 2026-12-21-640): no « Moy. » in the values bar.
+  // `events` (task 2026-12-21-639): the dive computer's events (get_dive's computerEvents), drawn on the depth curve.
+  // `portrait`: the full-screen view on a phone held upright (its temperature scale, its values bar on two lines).
   // `hover` (desktop, task 2026-11-15-169): the mouse pointer reads the values without a press:
   // a dashed line, a dot on each curve with its bubble, and the values in the bar above the chart (task 2026-12-20-635). Otherwise the chart is the Android tablet's
   // (task 2026-12-10-571): its hint line, axes, mean line and chips.
@@ -68,6 +73,8 @@
     oninteract = undefined,
     header = undefined,
     overlay = undefined,
+    events = undefined,
+    portrait = false,
   } = $props();
   /** The desktop's detail draws the tablet's chart scaled down; its full-screen view does not. */
   const scaled = $derived(hover && !big);
@@ -546,6 +553,7 @@
 
   /** Desktop: the mouse leaving the profile hides the reading. */
   function leave(/** @type {PointerEvent} */ e) {
+    if (/** @type {Element|null} */ (e.relatedTarget)?.closest?.('.bc-dive-profile--event-hit')) return;
     if (hover && e.pointerType === 'mouse' && !big) cursor = null;
   }
 
@@ -758,6 +766,99 @@
     return list.map((c, k) => ({ ...c, baseline: tops[k] + CURSOR_CELL_SIZE * 0.8 }));
   });
 
+  // The dive computer's events (task 2026-12-21-639, lib/profile-events.js; bureau-profil-evenements): a dot on the depth
+  // curve at each event, its icon just above it (26 px, 22 on a phone) on a halo, alerts in amber; an alert that lasts colours
+  // its stretch of the curve red; marks too close to fit become one amber badge with their count, which lists them. Always
+  // shown (no layer button for now, to-do #396); a dive entered by hand has none.
+  const eventMarks = $derived(profileEvents(events, samples));
+  const EVENT_ICON = $derived(layout.phone ? 22 : 26);
+  /** The icon's centre above its dot, and the count badge's. */
+  const EVENT_LIFT = $derived(EVENT_ICON / 2 + 11);
+  const BADGE_LIFT = 22;
+  const eventGroups = $derived(
+    groupEvents(
+      big ? eventMarks.filter((m) => m.timeSeconds >= win.start && m.timeSeconds <= win.end) : eventMarks,
+      x,
+      EVENT_ICON + 4,
+    ),
+  );
+  const eventStretches = $derived(
+    times.length ? redStretches(eventMarks).map((s) => ({ key: s.key, d: stretchPath(times, depths, s.start, s.end, x, y) })) : [],
+  );
+  /** @param {number} s */
+  const eventDuration = (s) => (s < 60 ? t('profile.event.seconds', { s: String(Math.round(s)) }) : formatDuration(s, 'minutes'));
+  /** @param {import('../lib/profile-events.js').ProfileEvent} m */
+  const eventWords = (m) =>
+    eventText(m, {
+      t,
+      depth: (mm) => formatDepth(mm, prefs),
+      ppo2: (bar) => formatNumber(bar, 2),
+      minutes: eventDuration,
+      times,
+      depths,
+      ppo2Mbar: samples.ppo2Mbar,
+      cylinders,
+    });
+  /** « 48 min 30 s ». @param {number} seconds */
+  const minSec = (seconds) => {
+    const whole = Math.max(0, Math.round(seconds));
+    return t('profile.minSec', { m: String(Math.floor(whole / 60)), s: String(whole % 60) });
+  };
+  /** A mark's accessible name: « Remontée trop rapide, 18 m/min pendant 2 min, 48 min 30 s ». @param {import('../lib/profile-events.js').ProfileEvent} m */
+  const eventLabel = (m) => {
+    const w = eventWords(m);
+    return [w.title, [w.value, w.during].filter(Boolean).join(' '), minSec(m.timeSeconds)].filter(Boolean).join(', ');
+  };
+  /** The event at the cursor, for the values bar (alerts first): within the icon's half-width of its time, or in its stretch. */
+  const cursorEvent = $derived.by(() => {
+    if (cursor === null || !eventMarks.length) return null;
+    const tolerance = (EVENT_ICON / 2 / Math.max(1, plotWidth)) * tSpan;
+    return eventsAt(eventMarks, times[cursor], tolerance)[0] ?? null;
+  });
+  const eventBadgeAt = $derived(eventBadgeIndex(readout));
+
+  // The bubble of a mark: shown while the mouse is over it or it has the focus, kept by a tap or a click until the next one.
+  /** @type {{ key: string, pinned: boolean }|null} */
+  let eventTip = $state(null);
+  const tipMark = $derived(eventTip ? (eventMarks.find((m) => m.key === eventTip?.key) ?? null) : null);
+  /** The list of a count badge (its group's key), opened by a touch or a click; a tap outside, Escape or Back closes it. */
+  let eventListKey = $state(/** @type {string|null} */ (null));
+  const listGroup = $derived(eventListKey ? (eventGroups.find((g) => g.key === eventListKey) ?? null) : null);
+  /** @type {HTMLElement|undefined} */
+  let eventListEl = $state();
+  /** @type {HTMLElement|null} */
+  let eventListOpener = null;
+  /** @param {import('../lib/profile-events.js').EventGroup} g @param {MouseEvent} e */
+  function openEventList(g, e) {
+    eventTip = null;
+    if (eventListKey === g.key) return closeEventList();
+    eventListOpener = /** @type {HTMLElement} */ (e.currentTarget);
+    eventListKey = g.key;
+    tick().then(() => eventListEl?.focus({ preventScroll: true }));
+  }
+  function closeEventList() {
+    if (!eventListKey) return;
+    eventListKey = null;
+    eventListOpener?.focus({ preventScroll: true });
+  }
+  $effect(() => {
+    if (!eventListKey) return;
+    /** @param {PointerEvent} e */
+    const outside = (e) => {
+      const target = /** @type {Node} */ (e.target);
+      if (!eventListEl?.contains(target) && !eventListOpener?.contains(target)) eventListKey = null;
+    };
+    document.addEventListener('pointerdown', outside, true);
+    return () => document.removeEventListener('pointerdown', outside, true);
+  });
+  /** A mark's place in the frame (px): its x, and the centre of its icon or badge. @param {import('../lib/profile-events.js').EventGroup} g */
+  const markPlace = (g) => ({
+    left: x(g.timeSeconds) * drawScale,
+    top: (big ? 4 : 0) + (y(g.depthMm) - (g.marks.length > 1 ? BADGE_LIFT : EVENT_LIFT)) * drawScale,
+  });
+  /** The frame's width on the screen, to keep a bubble or a list inside it. */
+  const frameScreenWidth = $derived(width * drawScale);
+
   // Entry and exit times (the exit is the last sample) and the average depth.
   const ends = $derived(entryExitTimes(startIso, tMax, formatTimeOfDay));
 
@@ -828,7 +929,7 @@
   });
 </script>
 
-<div class="bc-dive-profile bc-dive-profile--profile bc-block no-swipeback" class:bc-dive-profile--big={big} bind:this={rootEl}>
+<div class="bc-dive-profile bc-dive-profile--profile bc-block no-swipeback" class:bc-dive-profile--big={big} class:bc-dive-profile--portrait={big && portrait} bind:this={rootEl}>
   {#if big}
     {@render header?.(chipRow)}
   {/if}
@@ -855,7 +956,8 @@
       {:else}
         <strong>{cursorMinSec}</strong>
       {/if}
-      {#each readout as item (item.key)}
+      {#each readout as item, k (item.key)}
+        {#if cursorEvent && k === eventBadgeAt}{@render eventChip(cursorEvent)}{/if}
         {#if item.key === 'deco'}
           <span class="bc-dive-profile--deco-badge">
             <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6" /><path d="M5 20h14" /></svg>{item.value}
@@ -871,8 +973,16 @@
           <span>{item.label} <strong class:bc-dive-profile--water={touchBar && item.key === 'temperature'}>{item.value}</strong></span>
         {/if}
       {/each}
+      {#if cursorEvent && eventBadgeAt === readout.length}{@render eventChip(cursorEvent)}{/if}
     {/if}
   </div>
+  <!-- The event at the cursor in the values bar (task 2026-12-21-639): its icon and its words, amber for an alert. -->
+  {#snippet eventChip(/** @type {import('../lib/profile-events.js').ProfileEvent} */ m)}
+    {@const w = eventWords(m)}
+    <span class="bc-dive-profile--event-chip" class:bc-dive-profile--event-chip-alert={m.alert}
+      ><Icon name={/** @type {any} */ (m.icon)} size={14} weight={2.4} />{w.value ? `${w.title} · ${w.value}` : w.title}</span
+    >
+  {/snippet}
 
   <div class="bc-dive-profile--frame" use:widthOf>
     <!-- Desktop: the drawing is scaled by DESK_SCALE; geometricPrecision scales its text with it (no hinting), so « Sortie »
@@ -887,7 +997,12 @@
       viewBox={scaled ? `0 0 ${width} ${HEIGHT + (gasLayer ? BAND + 4 : 0)}` : undefined}
       role="img"
       aria-label={description}
-      onpointerdown={big ? gestureDown : placeCursor}
+      onpointerdown={(e) => {
+        // A tap on the chart puts away a mark's bubble kept open by a tap.
+        if (eventTip?.pinned) eventTip = null;
+        if (big) gestureDown(e);
+        else placeCursor(e);
+      }}
       onpointermove={move}
       onpointerup={big ? gestureUp : undefined}
       onpointercancel={big ? gestureUp : undefined}
@@ -943,6 +1058,9 @@
         {/if}
         <path d={paths.line} class="bc-dive-profile--trace-outline" />
         <path d={paths.line} class="bc-dive-profile--trace" />
+        {#each eventStretches as stretch (stretch.key)}
+          <path d={stretch.d} class="bc-dive-profile--event-stretch" />
+        {/each}
       {/if}
       </g>
 
@@ -1014,7 +1132,7 @@
       </g>
       <!-- Full screen: no temperature scale (detail-zoom-plein-ecran-android), the bubbles and the bar carry the values; the
            ppO₂ scale stays, beside the cells' names (detail-zoom-plein-ecran-o2-android, task 2026-12-21-638). -->
-      {#if !big && rightScale === 'temperature'}
+      {#if (!big || portrait) && rightScale === 'temperature'}
         {#each temperatureLabels as label (label.y)}
           <text class="bc-dive-profile--temperature-label bc-value" x={MARGIN_LEFT + plotWidth + 2} y={label.y}>{label.text}</text>
         {/each}
@@ -1040,6 +1158,34 @@
           </g>
           {/if}
         {/each}
+      {/if}
+
+      {#if eventGroups.length}
+        <!-- The events' marks: a dot on the curve, the icon (on its halo) or the count badge above it. The buttons over the
+             frame carry their names. -->
+        <g class="bc-dive-profile--events" aria-hidden="true">
+          {#each eventGroups as g (g.key)}
+            {@const gx = x(g.timeSeconds)}
+            {@const gy = y(g.depthMm)}
+            {@const grouped = g.marks.length > 1}
+            <circle class="bc-dive-profile--event-dot" class:bc-dive-profile--event-alert={g.alert || grouped} cx={gx} cy={gy} r="4.5" />
+            {#if grouped}
+              <g class="bc-dive-profile--event-badge" transform="translate({gx.toFixed(1)} {(gy - BADGE_LIFT).toFixed(1)})">
+                <circle r="13" />
+                <text y="5" text-anchor="middle">{g.marks.length}</text>
+              </g>
+            {:else}
+              <g
+                class="bc-dive-profile--event-icon"
+                class:bc-dive-profile--event-alert={g.alert}
+                transform="translate({(gx - EVENT_ICON / 2).toFixed(1)} {(gy - EVENT_LIFT - EVENT_ICON / 2).toFixed(1)})"
+              >
+                <g class="bc-dive-profile--event-halo"><Icon name={/** @type {any} */ (g.marks[0].icon)} size={EVENT_ICON} weight={6} /></g>
+                <Icon name={/** @type {any} */ (g.marks[0].icon)} size={EVENT_ICON} weight={2.2} />
+              </g>
+            {/if}
+          {/each}
+        </g>
       {/if}
 
       {#if cursor !== null}
@@ -1068,6 +1214,88 @@
       {/if}
     </svg>
     {@render overlay?.()}
+    {#each eventGroups as g (g.key)}
+      {@const place = markPlace(g)}
+      {@const grouped = g.marks.length > 1}
+      {@const first = g.marks[0]}
+      <!-- A mark's target (task 2026-12-21-639): its bubble on hover, focus or a tap; a count badge opens its list. -->
+      <button
+        type="button"
+        class="bc-dive-profile--event-hit"
+        style:left="{place.left}px"
+        style:top="{place.top}px"
+        aria-label={grouped ? t('profile.event.group', { n: String(g.marks.length), time: minSec(g.timeSeconds) }) : eventLabel(first)}
+        aria-haspopup={grouped ? 'dialog' : undefined}
+        aria-expanded={grouped ? eventListKey === g.key : undefined}
+        onclick={(e) => {
+          if (grouped) openEventList(g, e);
+          else eventTip = eventTip?.key === first.key && eventTip.pinned ? null : { key: first.key, pinned: true };
+        }}
+        onpointerenter={(e) => {
+          if (e.pointerType === 'mouse' && !grouped && !eventTip?.pinned) eventTip = { key: first.key, pinned: false };
+        }}
+        onpointerleave={(e) => {
+          if (e.pointerType === 'mouse' && eventTip && !eventTip.pinned) eventTip = null;
+        }}
+        onpointermove={(e) => {
+          // The mouse keeps reading the values over a mark.
+          if (e.pointerType === 'mouse' && !e.buttons && (hover || big)) placeCursor(e);
+        }}
+        onfocus={() => {
+          if (!grouped && !eventTip?.pinned) eventTip = { key: first.key, pinned: false };
+        }}
+        onblur={() => {
+          if (eventTip && !eventTip.pinned) eventTip = null;
+        }}
+      ></button>
+    {/each}
+    {#if tipMark}
+      {@const w = eventWords(tipMark)}
+      {@const g = eventGroups.find((group) => group.marks.length === 1 && group.marks[0].key === tipMark.key)}
+      {#if g}
+        {@const place = markPlace(g)}
+        <div
+          class="bc-dive-profile--event-tip"
+          class:bc-dive-profile--event-tip-start={place.left < 100}
+          class:bc-dive-profile--event-tip-end={place.left > frameScreenWidth - 100}
+          style:left="{place.left}px"
+          style:top="{place.top - EVENT_ICON / 2 - 6}px"
+          aria-hidden="true"
+        >
+          <strong>{w.title}</strong>
+          {#if w.value || w.during}<span>{[w.value, w.during].filter(Boolean).join(' ')}</span>{/if}
+        </div>
+      {/if}
+    {/if}
+    {#if listGroup}
+      {@const place = markPlace(listGroup)}
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <div
+        class="bc-dive-profile--event-list"
+        class:bc-dive-profile--event-list-end={place.left > frameScreenWidth / 2}
+        style:left="{place.left}px"
+        style:top="{place.top + 16}px"
+        role="dialog"
+        aria-label={t('profile.event.list')}
+        tabindex="-1"
+        bind:this={eventListEl}
+        onbc-cancel={closeEventList}
+      >
+        <ul>
+          {#each listGroup.marks as m (m.key)}
+            {@const w = eventWords(m)}
+            <li class:bc-dive-profile--event-list-alert={m.alert}>
+              <Icon name={/** @type {any} */ (m.icon)} size={20} weight={2.2} />
+              <span class="bc-dive-profile--event-list-text">
+                <strong>{w.title}</strong>
+                {#if w.value || w.during}<span>{[w.value, w.during].filter(Boolean).join(' ')}</span>{/if}
+              </span>
+              <span class="bc-dive-profile--event-list-time bc-value">{minSec(m.timeSeconds)}</span>
+            </li>
+          {/each}
+        </ul>
+      </div>
+    {/if}
     {#each bubbles as b (b.key)}
       <div
         class="bc-dive-profile--bubble bc-value bc-dive-profile--bubble-{b.key}"
@@ -1714,6 +1942,21 @@
         background: var(--bc-surface);
       }
 
+      /* A phone held upright (detail-plein-ecran-portrait-android, ios-profil-plein-ecran-portrait): the values wrap to a
+         second line when needed. */
+      &.bc-dive-profile--portrait .bc-dive-profile--readout {
+        flex-wrap: wrap;
+        white-space: normal;
+        gap: 4px 16px;
+        min-height: 0;
+        padding: 8px 16px;
+
+        > span,
+        > strong {
+          white-space: nowrap;
+        }
+      }
+
       /* The chips in the header: 30 px, 13 px text, outlined; a chosen one filled with its curve's colour (below), with its ✓. */
       .bc-dive-profile--layers {
         padding: 0;
@@ -1739,6 +1982,171 @@
       .bc-dive-profile--face > span:not(.bc-dive-profile--face-shown) {
         display: none;
       }
+    }
+
+    /* The dive computer's events (task 2026-12-21-639, bureau-profil-evenements): a dot on the curve with a halo, the icon above
+       it on a halo that reads on the water (near-black, alerts amber: the icon carries the meaning), the count badge, the red
+       stretch of an alert that lasts. */
+    .bc-dive-profile--event-stretch {
+      fill: none;
+      stroke: var(--bc-event-stretch);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .bc-dive-profile--event-dot {
+      fill: var(--bc-event-ink);
+      stroke: var(--bc-event-halo);
+      stroke-width: 2;
+
+      &.bc-dive-profile--event-alert {
+        fill: var(--bc-event-alert);
+      }
+    }
+    .bc-dive-profile--event-icon {
+      color: var(--bc-event-ink);
+
+      &.bc-dive-profile--event-alert {
+        color: var(--bc-event-alert);
+      }
+    }
+    .bc-dive-profile--event-halo {
+      color: var(--bc-event-halo);
+    }
+    .bc-dive-profile--event-badge {
+      circle {
+        fill: var(--bc-event-badge);
+      }
+      text {
+        font-size: 13px;
+        font-weight: 700;
+        fill: var(--bc-on-event-badge);
+      }
+    }
+    /* A mark's target: 32 px around its icon or badge (44 with its margin), nothing drawn. */
+    .bc-dive-profile--event-hit {
+      position: absolute;
+      z-index: 1;
+      width: 32px;
+      height: 32px;
+      margin: -16px 0 0 -16px;
+      padding: 0;
+      border: 0;
+      border-radius: 16px;
+      background: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+
+      &:focus-visible {
+        outline: 2px solid var(--bc-text);
+        outline-offset: 0;
+      }
+    }
+    /* A mark's bubble, above its icon (« Remontée trop rapide » / « 18 m/min pendant 2 min »). */
+    .bc-dive-profile--event-tip {
+      position: absolute;
+      z-index: 3;
+      transform: translate(-50%, -100%);
+      display: flex;
+      flex-direction: column;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--bc-inverse-surface);
+      color: var(--bc-inverse-on-surface);
+      font-size: 12px;
+      line-height: 18px;
+      white-space: nowrap;
+      pointer-events: none;
+
+      strong {
+        font-weight: 700;
+      }
+
+      .bc-dive-profile--big & {
+        background: var(--bc-profile-zoom-tip);
+        color: var(--bc-profile-zoom-on-tip);
+      }
+    }
+    .bc-dive-profile--event-tip-start {
+      transform: translate(-16px, -100%);
+    }
+    .bc-dive-profile--event-tip-end {
+      transform: translate(calc(-100% + 16px), -100%);
+    }
+    /* The list of a count badge: under it, Material's menu surface (iOS: its own corners). */
+    .bc-dive-profile--event-list {
+      position: absolute;
+      z-index: 4;
+      min-width: 220px;
+      max-width: min(320px, calc(100vw - 32px));
+      padding: 8px 0;
+      box-sizing: border-box;
+      border-radius: 16px;
+      background: var(--bc-background);
+      color: var(--bc-text);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.24);
+      transform: translateX(-24px);
+      outline: none;
+
+      :global(html.dark) & {
+        background: var(--bc-surface-container-highest);
+      }
+      :global(html.ios) & {
+        border-radius: 13px;
+      }
+
+      ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 48px;
+        padding: 4px 16px;
+        box-sizing: border-box;
+        color: var(--bc-event-ink);
+        font-size: 14px;
+      }
+    }
+    .bc-dive-profile--event-list-end {
+      transform: translateX(calc(-100% + 24px));
+    }
+    li.bc-dive-profile--event-list-alert {
+      color: var(--bc-event-alert);
+    }
+    .bc-dive-profile--event-list-text {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      color: var(--bc-text);
+
+      span {
+        font-size: 12px;
+        color: var(--bc-text-2);
+      }
+    }
+    .bc-dive-profile--event-list-time {
+      font-size: 12px;
+      color: var(--bc-text-2);
+    }
+    /* The values bar's badge for the event at the cursor: the icon and its words; amber for an alert. */
+    .bc-dive-profile--event-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bc-surface-container-highest);
+      color: var(--bc-text);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .bc-dive-profile--event-chip-alert {
+      background: var(--bc-event-chip);
+      color: var(--bc-on-event-chip);
     }
 
     .bc-dive-profile--temperature-dot {

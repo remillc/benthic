@@ -6,7 +6,7 @@
 
   /**
    * @type {{
-   *   name: 'cloudOutline'|'person'|'logbook'|'sites'|'profile'|'pinOff'|'statistics'|'tools'|'plus'|'copy'|'check'|'checkCircle'|'offline'|'device'|'computer'|'desktop'|'expand'|'settings'|'edit'|'more'|'moreCircle'|'ellipsis'|'plan'|'menu'|'sync'|'close'|'download'|'file'|'account'|'personAdd'|'login'|'logout'|'wristComputer'|'cloud'|'warning'|'lock'|'blank'|'locate'|'fullscreen'|'exitFullscreen'|'place'|'search'|'git'|'openInNew'|'filter'|'info'|'error'|'visibility'|'visibilityOff'|'refresh'|'delete'|'chevron'|'bluetooth'|'bluetoothOff'|'merge'|'split'|'ungroup'|'remove'|'arrowRight'|'arrowBack'|'arrowUp'|'arrowDown'|'undo'|'redo'|'renumber'|'tripRemove'|'mail'|'desaturation'|'depthGauge'|'bestMix'|'blender'|'tune'|'simplifyProfile'|'share'|'image'|'document'|'map'|'calendar'|'clock'|'keyboard'|'camera'|'link'|'lightbulb'|'plane'|'qr'|'cloudUpload'|'tablet'|'folderDownload'|'server'|'upload'|'globe'|'trip'|'suitcase'|'export'|'columns'|'idCard'|'briefcase'|'phone'|'cloudDownload'|'plusMark'|'bell'|'history'|'trash'|'book'|'cloudCheck'|'archive'|'wrench'|'notebook'|'seal'|'key'|'folder'|'people'|'star'|'tag'|'waves'|'directions'|'flag'|'addLocation'|'shieldCheck'|'handset'|'keyLine'|'keyTilted'|'padlock'|'tick'|'chevronLine'|'cart'|'sampleBook'|'wifiOff'|'monitor'|'monitorPlus'|'renew'|'accountSwitch'|'signOutLine'|'syncArrows'|'backupShield'|'cylinderTag'|'certCard'|'offerBackup'|'offerGear'|'offerCert'|'offerBell'|'bluetoothLock'|'bluetoothCrossed'|'encryptedLock'|'kitLayers'|'undergarment'|'foldedMap'|'photo'|'gasCylinder'|'thumbUp'|'handsetPlus'|'fileDownload'|'benthicFile'|'swapArrows'|'fileCode'|'table'|'pictureSquare'|'picture'|'qrPhone'|'qrLine'|'qrRounded'|'qrCard'|'pinLine'|'globeLine'|'pageLine'|'branchLine'|'globeWide'|'chevronThin'|'eyeLine'|'eyeLineOff'|'codeMarks'|'eye'|'eyeSlash'|'cloudLine'|'phoneLine'|'warningLine'|'historyLine'|'exportLine'|'usb'|'usbOff'|'mergeDown'|'pencilLine'|'arrowDownLine'|'renumberFrom'|'planIos'|'shareIos',
+   *   name: 'cloudOutline'|'person'|'logbook'|'sites'|'profile'|'pinOff'|'statistics'|'tools'|'plus'|'copy'|'check'|'checkCircle'|'offline'|'device'|'computer'|'desktop'|'expand'|'settings'|'edit'|'more'|'moreCircle'|'ellipsis'|'plan'|'menu'|'sync'|'close'|'download'|'file'|'account'|'personAdd'|'login'|'logout'|'wristComputer'|'cloud'|'warning'|'lock'|'blank'|'locate'|'fullscreen'|'exitFullscreen'|'place'|'search'|'git'|'openInNew'|'filter'|'info'|'error'|'visibility'|'visibilityOff'|'refresh'|'delete'|'chevron'|'bluetooth'|'bluetoothOff'|'merge'|'split'|'ungroup'|'remove'|'arrowRight'|'arrowBack'|'arrowUp'|'arrowDown'|'undo'|'redo'|'renumber'|'tripRemove'|'mail'|'desaturation'|'depthGauge'|'bestMix'|'blender'|'tune'|'simplifyProfile'|'share'|'image'|'document'|'map'|'calendar'|'clock'|'keyboard'|'camera'|'link'|'lightbulb'|'plane'|'qr'|'cloudUpload'|'tablet'|'folderDownload'|'server'|'upload'|'globe'|'trip'|'suitcase'|'export'|'columns'|'idCard'|'briefcase'|'phone'|'cloudDownload'|'plusMark'|'bell'|'history'|'trash'|'book'|'cloudCheck'|'archive'|'wrench'|'notebook'|'seal'|'key'|'folder'|'people'|'star'|'tag'|'waves'|'directions'|'flag'|'addLocation'|'shieldCheck'|'handset'|'keyLine'|'keyTilted'|'padlock'|'tick'|'chevronLine'|'cart'|'sampleBook'|'wifiOff'|'monitor'|'monitorPlus'|'renew'|'accountSwitch'|'signOutLine'|'syncArrows'|'backupShield'|'cylinderTag'|'certCard'|'offerBackup'|'offerGear'|'offerCert'|'offerBell'|'bluetoothLock'|'bluetoothCrossed'|'encryptedLock'|'kitLayers'|'undergarment'|'foldedMap'|'photo'|'gasCylinder'|'thumbUp'|'handsetPlus'|'fileDownload'|'benthicFile'|'swapArrows'|'fileCode'|'table'|'pictureSquare'|'picture'|'qrPhone'|'qrLine'|'qrRounded'|'qrCard'|'pinLine'|'globeLine'|'pageLine'|'branchLine'|'globeWide'|'chevronThin'|'eyeLine'|'eyeLineOff'|'codeMarks'|'eye'|'eyeSlash'|'cloudLine'|'phoneLine'|'warningLine'|'historyLine'|'exportLine'|'usb'|'usbOff'|'mergeDown'|'pencilLine'|'arrowDownLine'|'renumberFrom'|'planIos'|'shareIos'|'eventBookmark'|'eventCylinder'|'eventAscent'|'eventMissedStop'|'eventExclaim'|'eventDeco'|'eventSafetyStop'|'eventBattery'|'eventSignal'|'eventClock'|'eventDepth'|'eventHeading'|'eventSurface'|'eventInfo'|'arrowBackLine'|'chevronBack',
    *   size?: number,
    *   weight?: number,
    * }}
@@ -33,6 +33,28 @@
     arrowDownLine: 'M12 4v16M7 15l5 5 5-5',
     // Task 2026-12-18-622 (validation-menu-android, detail2-ios-menu): « Renuméroter à partir d’ici », a # and an arrow down.
     renumberFrom: 'M4 9h11M4 15h11M8 4L6 20M13 4l-2 16M19 8v11M16 16l3 3 3-3',
+    // Task 2026-12-21-639 (bureau-profil-evenements, detail-zoom-plein-ecran-evenements-android): the dive computer's events on
+    // the profile, one icon per kind: a bookmark, a cylinder (gas change), a double arrow up (ascent too fast), an arrow up
+    // through a stop line (missed stop), « ! » (ppO₂ and other alarms), an arrow down onto a stop line (deco stop), an
+    // hourglass (safety stop), a battery, a signal (transmitter), a clock (time alerts), an arrow down from the surface (depth
+    // alerts), a compass (heading), waves (surface) and « i » (the computer's other notes).
+    eventBookmark: 'M8 5h8v14l-4-3-4 3z',
+    eventCylinder: 'M9 7h6v12H9z M10 7V5h4v2',
+    eventAscent: 'M12 18V6 M7 11l5-5 5 5 M7 17l5-5 5 5',
+    eventMissedStop: 'M5 14h14 M12 20V5 M8 9l4-4 4 4',
+    eventExclaim: 'M12 6v7 M12 17v.5',
+    eventDeco: 'M12 4v10 M7 9l5 5 5-5 M5 19h14',
+    eventSafetyStop: 'M7 4h10 M7 20h10 M8 4c0 4 8 5 8 8s-8 4-8 8 M16 4c0 4-8 5-8 8s8 4 8 8',
+    eventBattery: 'M5 9h12v6H5z M17 11h2v2h-2 M7 11v2',
+    eventSignal: 'M12 20v-7 M8.5 10a5 5 0 0 1 7 0 M5.5 7a9 9 0 0 1 13 0',
+    eventClock: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16 M12 8v4l3 2',
+    eventDepth: 'M4 5h16 M12 8v11 M8 15l4 4 4-4',
+    eventHeading: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16 M14.5 9.5l-1.5 4-3.5 1 1.5-4z',
+    eventSurface: 'M3 10c2-2 4-2 6 0s4 2 6 0 4-2 6 0 M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0',
+    eventInfo: 'M12 11v6 M12 7.5v.5',
+    // The full-screen profile's back button on phones and tablets (task 2026-12-21-639): Android's arrow, iOS's chevron.
+    arrowBackLine: 'M19 12H5 M11 6l-6 6 6 6',
+    chevronBack: 'M15 5l-7 7 7 7',
     // The iPhone's and iPad's « Planifier depuis cette plongée » and « Partager » (detail2-ios-menu): lines with an arrow down, and
     // the iOS share square with its arrow up.
     planIos: 'M4 6h10M4 12h7M4 18h5M15 13l3 3 3-3M18 8v8',

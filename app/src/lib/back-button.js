@@ -77,7 +77,10 @@ function dispatch(layersOnly) {
   if (siteCard && siteCard.getClientRects().length && !document.querySelector('.modal-in:not(.toast)')) return cancel(siteCard, 'map-card');
   const fullMap = document.querySelector('.bc-map-fullscreen');
   if (fullMap) return cancel(fullMap, 'map-fullscreen');
-  // 0'. The dive profile shown full screen (components/ProfileFullscreen.svelte) returns to the dive (task 2026-12-18-626).
+  // 0'. The list of a profile's event badge (components/DiveProfile.svelte, task 2026-12-21-639) closes first, then the dive
+  // profile shown full screen (components/ProfileFullscreen.svelte) returns to the dive (task 2026-12-18-626).
+  const eventList = document.querySelector('.bc-dive-profile--event-list');
+  if (eventList) return cancel(eventList, 'profile-events');
   const fullProfile = document.querySelector('.bc-profile-fullscreen');
   if (fullProfile) return cancel(fullProfile, 'profile-fullscreen');
   // 0a. An open Settings row menu (components/RowMenu.svelte) closes first.
