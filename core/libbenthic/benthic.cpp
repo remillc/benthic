@@ -632,6 +632,32 @@ int get_dive(int id, std::string &json, std::string &error)
 	}
 	json += ']';
 
+	// Every event the dive computer recorded (task 2026-12-21-639, drawn on the depth curve), as
+	// libdivecomputer gave it and Subsurface keeps it (core/event.h): its libdivecomputer type, its
+	// name (Subsurface's English name, or the computer's own text for SAMPLE_EVENT_STRING), its flags
+	// (SAMPLE_FLAGS_BEGIN / _END, the severity bits; a gas change keeps its cylinder there), its time
+	// and its raw value. A gas change also gives its cylinder (get_cylinder_index(), as above). The
+	// app chooses what to draw (app/src/lib/profile-events.js), as the desktop's DiveEventItem does.
+	json += ",\"computerEvents\":[";
+	if (dc) {
+		bool first_event = true;
+		for (const auto &ev: dc->events) {
+			if (!first_event)
+				json += ',';
+			first_event = false;
+			json += "{\"type\":" + std::to_string(ev.type);
+			json += ",\"name\":";
+			append_json_string(json, ev.name);
+			json += ",\"flags\":" + std::to_string(ev.flags);
+			json += ",\"timeSeconds\":" + std::to_string(ev.time.seconds);
+			json += ",\"value\":" + std::to_string(ev.value);
+			if (ev.is_gaschange())
+				json += ",\"cylinder\":" + std::to_string(d->get_cylinder_index(ev, *dc));
+			json += '}';
+		}
+	}
+	json += ']';
+
 	// Profile computed by the core (profile.cpp), as Subsurface draws it.
 	std::vector<int> t, depth, ceiling, dc_ceiling, ppo2, setpoint, cylinder, temperature;
 	bool has_ceiling = false, has_temperature = false, has_setpoint = false;

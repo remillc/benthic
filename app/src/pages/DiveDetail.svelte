@@ -1034,6 +1034,7 @@
       onenlarge={desk ? () => (profileFull = true) : undefined}
       onfullscreen={() => (profileFull = true)}
       samples={dive.samples}
+      events={dive.computerEvents}
       cylinders={dive.cylinders}
       divemode={dive.divemode}
       maxDepthMm={dive.maxDepthMm}
@@ -1049,6 +1050,7 @@
         name={[diveNumber ? t('detail.number', { number: String(diveNumber) }) : '', dive.site || t('dive.siteNotSet')].filter(Boolean).join(' · ')}
         number={diveNumber}
         samples={dive.samples}
+        events={dive.computerEvents}
         cylinders={dive.cylinders}
         divemode={dive.divemode}
         maxDepthMm={dive.maxDepthMm}

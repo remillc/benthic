@@ -3,9 +3,14 @@
   // The dive profile in full screen, with zoom (task 2026-12-18-626; detail-zoom-plein-ecran-android, ios-profil-plein-ecran,
   // android-tablette-profil-plein-ecran-paysage, ipad-profil-plein-ecran, bureau-profil-plein-ecran). A layer over the whole
   // app, moved to <body> as the Sites map's full screen is: the header (« Nº x · site · profil », the curve chips, − / + /
-  // « Tout voir », « Partager » with its menu « PDF » / « Image » (task 2026-12-21-638), ✕ at the far right), the profile of the time window (DiveProfile.svelte with `big`), and an overview strip of the whole dive
-  // with the window and its two handles (two sliders). ✕, Back and Escape (lib/back-button.js sends « bc-cancel ») and,
-  // on a phone, turning back to portrait close it; the zoom is not kept.
+  // « Tout voir », « Partager » with its menu « PDF » / « Image » (task 2026-12-21-638); the desktop's ✕ at the far right, the
+  // phone's and the tablet's back button left of the title (task 2026-12-21-639: Android's arrow, iOS's chevron)), the profile
+  // of the time window (DiveProfile.svelte with `big`, the computer's events on it), and an overview strip of the whole dive
+  // with the window and its two handles (two sliders). A phone held upright (detail-plein-ecran-portrait-android,
+  // ios-profil-plein-ecran-portrait) stacks it: back, title and Partager; the chips on a row that scrolls sideways; the values
+  // (two lines when needed); the chart; the strip; − / + / « Tout voir » at the bottom, within the thumb's reach.
+  // ✕, the back button, Back and Escape (lib/back-button.js sends « bc-cancel ») close it; so does turning a phone back to
+  // portrait when it was opened by turning it to landscape. The zoom is not kept.
   import { onMount, tick } from 'svelte';
   import { theme } from 'framework7-svelte';
   import { BenthicCore } from 'benthic-core';
@@ -33,10 +38,11 @@
    *   name: string,
    *   number?: number|null,
    *   hover?: boolean,
+   *   events?: import('benthic-core').ComputerEvent[],
    *   onclose: () => void,
    * }}
    */
-  let { samples, cylinders, divemode, maxDepthMm, durationSeconds, startIso, meanDepthMm = 0, prefs, name, number = null, hover = false, onclose } = $props();
+  let { samples, cylinders, divemode, maxDepthMm, durationSeconds, startIso, meanDepthMm = 0, prefs, name, number = null, hover = false, events = undefined, onclose } = $props();
 
   const times = $derived(samples.timeSeconds);
   const depths = $derived(samples.depthMm);
@@ -77,16 +83,34 @@
     };
   }
 
+  /** A narrow window, a phone held upright: the stacked layout (not the desktop, which keeps its header). */
+  const narrowQuery = !desktopApp && typeof matchMedia !== 'undefined' ? matchMedia('(max-width: 599px)') : null;
+  let upright = $state(!!narrowQuery?.matches);
+
   onMount(() => {
-    // The view itself takes the focus (a screen reader reads its name; Tab reaches ✕ first), without a ring on a button.
+    // The view itself takes the focus (a screen reader reads its name; Tab reaches the back button or ✕ first), without a
+    // ring on a button.
     tick().then(() => root?.focus({ preventScroll: true }));
-    // A phone turned back to portrait returns to the detail.
-    if (!phoneDevice || typeof matchMedia === 'undefined') return;
-    const portrait = matchMedia('(orientation: portrait)');
-    const turned = () => portrait.matches && onclose();
-    portrait.addEventListener('change', turned);
-    return () => portrait.removeEventListener('change', turned);
+    const narrow = () => (upright = !!narrowQuery?.matches);
+    narrowQuery?.addEventListener('change', narrow);
+    // A phone turned to landscape opened the view (DiveProfile.svelte): turned back to portrait, it returns to the detail.
+    // Opened upright (⤢), it stays, in the portrait layout.
+    /** @type {MediaQueryList|null} */
+    let portrait = null;
+    const turned = () => portrait?.matches && onclose();
+    if (phoneDevice && typeof matchMedia !== 'undefined' && matchMedia('(orientation: landscape)').matches) {
+      portrait = matchMedia('(orientation: portrait)');
+      portrait.addEventListener('change', turned);
+    }
+    return () => {
+      narrowQuery?.removeEventListener('change', narrow);
+      portrait?.removeEventListener('change', turned);
+    };
   });
+  /** The back button closes the view as Back and Escape do: through « bc-cancel » (lib/back-button.js). */
+  function back() {
+    root?.dispatchEvent(new CustomEvent('bc-cancel'));
+  }
 
   /** + − 0 and the arrows, from anywhere in the view but the strip's sliders (they take their own keys). @param {KeyboardEvent} e */
   function key(e) {
@@ -293,24 +317,38 @@
   onbc-cancel={cancel}
   onkeydown={key}
 >
+  {#snippet zoomButtons(/** @type {number} */ size)}
+    <button type="button" class="bc-profile-fullscreen--zoom" aria-label={t('profile.zoomOut')} disabled={whole} onclick={() => (dismissHint(), show(zoomBy(win, 1 / STEP_FACTOR, total)))}>
+      <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+    </button>
+    <button type="button" class="bc-profile-fullscreen--zoom" aria-label={t('profile.zoomIn')} disabled={closest} onclick={() => (dismissHint(), show(zoomBy(win, STEP_FACTOR, total)))}>
+      <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14" /></svg>
+    </button>
+    <button type="button" class="bc-profile-fullscreen--zoom" aria-label={t('profile.zoomReset')} disabled={whole} onclick={() => (dismissHint(), show(fullWindow(total)))}>
+      <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6 M4 4v4h4" /></svg>
+    </button>
+  {/snippet}
   {#snippet head(/** @type {import('svelte').Snippet} */ chips)}
-    <div class="bc-profile-fullscreen--bar">
-      <h1 class="bc-profile-fullscreen--title">{t('profile.fullscreenTitle', { dive: name })}</h1>
-      <div class="bc-profile-fullscreen--chips">{@render chips()}</div>
-      <span class="bc-profile-fullscreen--gap"></span>
-      <button type="button" class="bc-profile-fullscreen--zoom" aria-label={t('profile.zoomOut')} disabled={whole} onclick={() => (dismissHint(), show(zoomBy(win, 1 / STEP_FACTOR, total)))}>
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
-      </button>
-      <button type="button" class="bc-profile-fullscreen--zoom" aria-label={t('profile.zoomIn')} disabled={closest} onclick={() => (dismissHint(), show(zoomBy(win, STEP_FACTOR, total)))}>
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14" /></svg>
-      </button>
-      <button type="button" class="bc-profile-fullscreen--zoom" aria-label={t('profile.zoomReset')} disabled={whole} onclick={() => (dismissHint(), show(fullWindow(total)))}>
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6 M4 4v4h4" /></svg>
-      </button>
-      <!-- « Partager » left of ✕ (task 2026-12-21-638): the platform's share icon. -->
+    <div class="bc-profile-fullscreen--bar" class:bc-profile-fullscreen--bar-upright={upright}>
+      {#if !desktopApp}
+        <!-- Phones and tablets (task 2026-12-21-639): the back button left of the title; iOS's chevron, in a glass circle when
+             the phone is upright (ios-profil-plein-ecran-portrait). -->
+        <button type="button" class="bc-profile-fullscreen--back" class:bc-profile-fullscreen--glass={ios && upright} aria-label={t('common.back')} onclick={back}>
+          <Icon name={ios ? 'chevronBack' : 'arrowBackLine'} size={ios && upright ? 22 : 24} weight={ios ? 2.6 : 2.2} />
+        </button>
+      {/if}
+      <h1 class="bc-profile-fullscreen--title">{upright ? name : t('profile.fullscreenTitle', { dive: name })}</h1>
+      {#if !upright}
+        <div class="bc-profile-fullscreen--chips">{@render chips()}</div>
+        <span class="bc-profile-fullscreen--gap"></span>
+        {@render zoomButtons(20)}
+      {/if}
+      <!-- « Partager » (task 2026-12-21-638): the platform's share icon, at the far right on phones and tablets, left of the
+           desktop's ✕. -->
       <button
         type="button"
         class="bc-profile-fullscreen--share"
+        class:bc-profile-fullscreen--glass={ios && upright}
         class:bc-profile-fullscreen--share-open={shareOpen}
         aria-label={t('share.title')}
         title={pointerFine ? t('share.title') : undefined}
@@ -339,11 +377,16 @@
           </button>
         </div>
       {/if}
-      <!-- ✕ last, at the far right on every platform (task 2026-12-21-638). -->
-      <button type="button" class="bc-profile-fullscreen--close" aria-label={t('dialog.close')} onclick={onclose}>
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18" /></svg>
-      </button>
+      {#if desktopApp}
+        <!-- ✕ last, at the far right on the desktop (task 2026-12-21-638). -->
+        <button type="button" class="bc-profile-fullscreen--close" aria-label={t('dialog.close')} onclick={onclose}>
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18" /></svg>
+        </button>
+      {/if}
     </div>
+    {#if upright}
+      <div class="bc-profile-fullscreen--chips bc-profile-fullscreen--chips-upright" class:bc-profile-fullscreen--chips-ios={ios}>{@render chips()}</div>
+    {/if}
   {/snippet}
   {#snippet hintOverlay()}
     {#if hint}
@@ -372,6 +415,8 @@
     {startIso}
     {meanDepthMm}
     {prefs}
+    {events}
+    portrait={upright}
   />
 
   <div class="bc-profile-fullscreen--strip" bind:this={stripEl} use:measure use:keepEdges>
@@ -421,6 +466,10 @@
       ></div>
     {/each}
   </div>
+  {#if upright}
+    <!-- Upright, − / + / « Tout voir » at the bottom, within the thumb's reach. -->
+    <div class="bc-profile-fullscreen--zoom-row">{@render zoomButtons(22)}</div>
+  {/if}
 </div>
 
 <style>
@@ -473,6 +522,25 @@
         stroke-width: 2;
         stroke-linecap: round;
       }
+    }
+
+    /* The back button of phones and tablets (task 2026-12-21-639, detail-zoom-plein-ecran-evenements-android,
+       ios-profil-plein-ecran): the icon alone, 44 px, at the bar's left edge. */
+    .bc-profile-fullscreen--back {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      margin-left: -8px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 22px;
+      background: none;
+      color: var(--bc-text);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
     }
 
     /* « Partager »: the icon alone, as ✕; a circle while its menu is open (bureau-profil-plein-ecran). */
@@ -612,7 +680,7 @@
       }
     }
 
-    :is(.bc-profile-fullscreen--close, .bc-profile-fullscreen--share, .bc-profile-fullscreen--zoom, .bc-profile-fullscreen--strip-thumb):focus-visible {
+    :is(.bc-profile-fullscreen--back, .bc-profile-fullscreen--close, .bc-profile-fullscreen--share, .bc-profile-fullscreen--zoom, .bc-profile-fullscreen--strip-thumb):focus-visible {
       outline: 2px solid var(--bc-text);
       outline-offset: 2px;
     }
@@ -705,25 +773,100 @@
       cursor: ew-resize;
     }
 
-    /* A narrow window (a phone held upright): the chips and the zoom buttons go to a second row. */
+    /* A phone held upright (detail-plein-ecran-portrait-android, ios-profil-plein-ecran-portrait): a 56 px bar with the back
+       button, the title (20 px; iOS 17 px bold) and Partager in 48 px targets (iOS: 44 px glass circles); the chips under it on
+       a row that scrolls sideways; − / + / « Tout voir » in 48 px circles under the strip. */
+    .bc-profile-fullscreen--bar-upright {
+      gap: 0;
+      min-height: calc(56px + var(--f7-safe-area-top, 0px));
+      padding: var(--f7-safe-area-top, 0px) 4px 0;
+
+      .bc-profile-fullscreen--back,
+      .bc-profile-fullscreen--share {
+        width: 48px;
+        height: 48px;
+        margin: 0;
+        border-radius: 24px;
+      }
+      .bc-profile-fullscreen--title {
+        flex: 1;
+        width: auto;
+        font-size: 20px;
+        line-height: 26px;
+      }
+      :global(html.ios) & .bc-profile-fullscreen--title {
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 22px;
+      }
+      .bc-profile-fullscreen--glass {
+        width: 44px;
+        height: 44px;
+        margin: 0 8px;
+        border-radius: 22px;
+        background: color-mix(in srgb, var(--bc-surface) 92%, transparent);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+    }
+    .bc-profile-fullscreen--chips-upright {
+      flex: none;
+      padding: 4px 0 10px;
+
+      :global(.bc-dive-profile--layers) {
+        padding: 0 16px;
+        flex: 1 1 auto;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      /* The phone's chips: 32 px, 14 px text (iOS: rounder). */
+      :global(.bc-dive-profile--chip) {
+        height: 32px;
+        padding: 0 12px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      :global(.bc-dive-profile--chip:not(.bc-dive-profile--chip-outline)) {
+        padding-left: 8px;
+      }
+      :global(.bc-dive-profile--filter) {
+        min-height: 32px;
+      }
+    }
+    .bc-profile-fullscreen--chips-ios :global(.bc-dive-profile--chip) {
+      border-radius: 16px;
+    }
+    .bc-profile-fullscreen--zoom-row {
+      flex: none;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      padding: 12px 0 0;
+
+      .bc-profile-fullscreen--zoom {
+        width: 48px;
+        height: 48px;
+        border-radius: 24px;
+      }
+    }
+
+    /* A narrow desktop window: the chips and the zoom buttons go to a second row. */
     @media (max-width: 599px) {
-      .bc-profile-fullscreen--bar {
+      .bc-profile-fullscreen--desk .bc-profile-fullscreen--bar {
         flex-wrap: wrap;
         padding-bottom: 4px;
       }
-      .bc-profile-fullscreen--title {
+      .bc-profile-fullscreen--desk .bc-profile-fullscreen--title {
         flex-basis: calc(100% - 112px);
         order: -2;
       }
-      /* « Partager » and ✕ stay on the first row, right of the title. */
-      .bc-profile-fullscreen--share,
-      .bc-profile-fullscreen--close {
+      /* « Partager » and ✕ stay on the first row, right of the title (the desktop; a phone has its own layout, above). */
+      .bc-profile-fullscreen--desk :is(.bc-profile-fullscreen--share, .bc-profile-fullscreen--close) {
         order: -1;
       }
-      .bc-profile-fullscreen--chips {
+      .bc-profile-fullscreen--desk .bc-profile-fullscreen--chips {
         flex: 1;
       }
-      .bc-profile-fullscreen--gap {
+      .bc-profile-fullscreen--desk .bc-profile-fullscreen--gap {
         display: none;
       }
     }

@@ -115,3 +115,12 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **For whom:** everyone.
 - **Where it could appear:** the help of « Importer », the release notes.
 - **Source:** Christian's decision of 20 December 2026; `core/compat/xslt/MacDive.xslt` (header comment).
+
+## The profile's event marks open a list or a bubble
+
+- **What it does:** on the dive profile, a touch (or a click) on an amber badge with a number lists the dive computer's
+  events grouped under it (name, value, time); a touch on a single event's icon shows its name and value in a bubble, which
+  the next touch on the chart puts away. On the desktop, hovering an icon shows the bubble.
+- **For whom:** everyone.
+- **Where it could appear:** a tip on the profile, the help of the dive sheet, the release notes.
+- **Source:** Christian's decision of 21 December 2026, task 2026-12-21-639; `app/src/components/DiveProfile.svelte`.

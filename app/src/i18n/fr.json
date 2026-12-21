@@ -974,7 +974,30 @@
     "zoomHintDesktop": "Molette ou Ctrl + molette pour agrandir · glisser pour se déplacer · Échap pour quitter",
     "windowStart": "Début de la fenêtre",
     "windowEnd": "Fin de la fenêtre",
-    "minSec": "{m} min {s} s"
+    "minSec": "{m} min {s} s",
+    "event": {
+      "bookmark": "Signet",
+      "gas": "Changement de gaz",
+      "mode": "Changement de mode",
+      "ascent": "Remontée trop rapide",
+      "violation": "Palier non respecté",
+      "ppo2": "ppO₂ hors limites",
+      "deco": "Palier de déco",
+      "safetyStop": "Palier de sécurité",
+      "battery": "Batterie faible",
+      "transmitter": "Alerte d’émetteur",
+      "time": "Alerte de temps",
+      "depth": "Alerte de profondeur",
+      "tissue": "Saturation des tissus",
+      "heading": "Cap",
+      "surface": "Surface",
+      "other": "Événement",
+      "rate": "{depth}/min",
+      "during": "pendant {duration}",
+      "seconds": "{s} s",
+      "group": "{n} événements à {time}",
+      "list": "Événements de l’ordinateur"
+    }
   },
   "weightFeedback": {
     "title": "Ce lest était",
