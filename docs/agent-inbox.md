@@ -12224,7 +12224,7 @@ The expanded list is drawn on Android only; the other platforms follow it.
 - [ ] `docs/ui-specification.md` updated.
 - [ ] Screenshots beside the mock-ups (phone, tablet, desktop).
 
-## [ ] 2026-12-20-635 Dive profile: values at the cursor, a dot on each curve, a « Déco » layer, a minimum height
+## [x] 2026-12-20-635 Dive profile: values at the cursor, a dot on each curve, a « Déco » layer, a minimum height
 
 Christian decided this on 20 December 2026. All apps: phone (Android, iOS), tablet (Android, iPad), desktop (Windows, Linux, macOS); the profile in the dive sheet and the full-screen profile (task 626).
 
@@ -12245,10 +12245,10 @@ Data: per-sample NDL, TTS, stop depth and time, in-deco flag and CNS are already
 - Every board with the layer buttons now shows « Plafond calculé » and « Déco ».
 
 **Check:**
-- [ ] Hover / touch shows the bar and the dots; values match the samples; nothing overlaps.
-- [ ] A hand-entered dive: no Déco button, no NDL/TTS/CNS in the bar.
-- [ ] Full screen: active layers show ✓.
-- [ ] Desktop at 1280, 1920 and 2560 px wide: profile between 240 and 420 px high.
-- [ ] Déco layer matches the computer's stops on a Shearwater dive; Plafond calculé is violet.
-- [ ] `docs/ui-specification.md` updated (profile section).
-- [ ] Screenshots beside the mock-ups.
+- [x] Hover / touch shows the bar and the dots; values match the samples; nothing overlaps.
+- [x] A hand-entered dive: no Déco button, no NDL/TTS/CNS in the bar.
+- [x] Full screen: active layers show ✓.
+- [x] Desktop at 1280, 1920 and 2560 px wide: profile between 240 and 420 px high.
+- [x] Déco layer matches the computer's stops on a Shearwater dive; Plafond calculé is violet.
+- [x] `docs/ui-specification.md` updated (profile section).
+- [x] Screenshots beside the mock-ups.

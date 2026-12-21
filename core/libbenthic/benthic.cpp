@@ -635,12 +635,17 @@ int get_dive(int id, std::string &json, std::string &error)
 	// Profile computed by the core (profile.cpp), as Subsurface draws it.
 	std::vector<int> t, depth, ceiling, dc_ceiling, ppo2, setpoint, cylinder, temperature;
 	bool has_ceiling = false, has_temperature = false, has_setpoint = false;
-	// The ceiling the dive computer reported (its deco stop while in deco), as Subsurface for
-	// desktop draws it with « dcceiling » (DiveReportedCeiling): what the diver followed. The
-	// ceiling the core computes with the app's gradient factors stands in for it only when the
-	// computer recorded no deco data at all (no-deco limit, deco flag or stop depth), and is
-	// given on its own as well with « calcceiling » (Christian's choice, 15 November 2026).
+	// Two separate layers (task 2026-12-20-635, replacing the dcceiling / calcceiling preferences of
+	// 15 November 2026): « Déco », the stop the dive computer required (its deco stop while in deco,
+	// as Subsurface for desktop draws it with DiveReportedCeiling), and « Plafond calculé », the
+	// ceiling the core computes with the app's gradient factors, always given when it is not zero.
 	bool dc_deco_data = false, has_dc_ceiling = false;
+	// What the computer recorded at each point (task 635): no-deco limit, time to surface, its stop
+	// depth and time, the in-deco flag and the CNS. Only the logged values: the ones the core may
+	// compute go to the *_calc fields of plot_data, never read here. -1 where unknown.
+	std::vector<int> ndl, tts, stop_depth, stop_time, in_deco, cns;
+	bool has_ndl = false, has_tts = false, has_stop = false, has_cns = false;
+	constexpr int max_profile_deco = 7200;
 	// Tissue loading, 16 compartments per entry, flattened (see "tissues" below).
 	std::vector<int> tissues;
 	if (dc) {
@@ -655,6 +660,19 @@ int get_dive(int id, std::string &json, std::string &error)
 			dc_ceiling.push_back(reported);
 			has_dc_ceiling = has_dc_ceiling || reported > 0;
 			dc_deco_data = dc_deco_data || e.ndl > 0 || e.in_deco || e.stopdepth.mm > 0;
+			// 7200 s (profile.cpp's MAX_PROFILE_DECO, private to it) is the core's « plenty of time »,
+			// not a value the computer logged.
+			bool ndl_logged = e.ndl >= 0 && e.ndl < max_profile_deco;
+			ndl.push_back(ndl_logged ? e.ndl : -1);
+			has_ndl = has_ndl || ndl_logged;
+			tts.push_back(e.tts > 0 ? e.tts : -1);
+			has_tts = has_tts || e.tts > 0;
+			stop_depth.push_back(e.stopdepth.mm > 0 ? e.stopdepth.mm : 0);
+			stop_time.push_back(e.stoptime > 0 ? e.stoptime : 0);
+			has_stop = has_stop || e.stopdepth.mm > 0;
+			in_deco.push_back(e.in_deco ? 1 : 0);
+			cns.push_back(e.cns > 0 ? e.cns : -1);
+			has_cns = has_cns || e.cns > 0;
 			ppo2.push_back(static_cast<int>(e.pressures.o2 * 1000.0 + 0.5));
 			// The setpoint the computer logged in the sample (rebreather dives only, as
 			// populate_plot_entries() reads it); 0 where none.
@@ -676,20 +694,31 @@ int get_dive(int id, std::string &json, std::string &error)
 	append_json_array(json, depth);
 	json += ",\"cylinder\":";
 	append_json_array(json, cylinder);
-	json += ",\"ceilingMm\":";
-	if (dc_deco_data && prefs.dcceiling && has_dc_ceiling)
+	json += ",\"decoStopMm\":";
+	if (has_dc_ceiling)
 		append_json_array(json, dc_ceiling);
-	else if (!dc_deco_data && has_ceiling)
-		append_json_array(json, ceiling);
 	else
 		json += "null";
-	json += ",\"ceilingSource\":";
-	append_json_string(json, dc_deco_data ? "computer" : "calculated");
 	json += ",\"calcCeilingMm\":";
-	if (dc_deco_data && prefs.calcceiling && has_ceiling)
+	if (has_ceiling)
 		append_json_array(json, ceiling);
 	else
 		json += "null";
+	auto optional = [&json](const char *name, bool has, const std::vector<int> &values) {
+		json += ",\"";
+		json += name;
+		json += "\":";
+		if (has)
+			append_json_array(json, values);
+		else
+			json += "null";
+	};
+	optional("ndlSeconds", has_ndl, ndl);
+	optional("ttsSeconds", has_tts, tts);
+	optional("stopDepthMm", has_stop, stop_depth);
+	optional("stopSeconds", has_stop, stop_time);
+	optional("inDeco", dc_deco_data && std::find(in_deco.begin(), in_deco.end(), 1) != in_deco.end(), in_deco);
+	optional("cnsPercent", has_cns, cns);
 	json += ",\"ppo2Mbar\":";
 	append_json_array(json, ppo2);
 	json += ",\"setpointMbar\":";

@@ -944,7 +944,14 @@
     "temperatureShort": "Temp.",
     "water": "Water",
     "ppo2": "ppO₂",
-    "ceiling": "Ceiling",
+    "values": "Values at the cursor",
+    "deco": "Deco",
+    "inDeco": "In deco",
+    "stop": "Stop",
+    "tts": "TTS",
+    "ndl": "NDL",
+    "cns": "CNS",
+    "minutesValue": "{m} min",
     "tissues": "Tissues",
     "tissuesLabel": "Tissue loading, from fast to slow compartments",
     "layers": "Curves shown",
@@ -1242,12 +1249,6 @@
       "text": "Add, rename, remove"
     },
     "averageDepth": "Mean depth",
-    "dcCeiling": "Ceiling from the dive computer",
-    "redCeiling": "Ceiling in red",
-    "calcCeiling": {
-      "label": "Calculated ceiling",
-      "text": "Computed by the model in Settings › Profile and decompression, shown in addition to the dive computer’s"
-    },
     "deco": {
       "warning": "These settings change the stops and limits the app calculates. A wrong value exposes you to decompression sickness.",
       "model": "Model",
@@ -1454,8 +1455,6 @@
       "add": "Add a bailout cylinder",
       "note": "No cylinder: rebreather dives only have the diluent and the oxygen."
     },
-    "dcCeilingText": "Shows the ceiling given by the dive computer",
-    "redCeilingText": "The computer’s ceiling in red rather than as a cut-out",
     "downloadWater": {
       "label": "Water type of downloaded dives",
       "text": "When the dive computer does not give it",
@@ -5204,8 +5203,7 @@
     "computersNote": "Possible duplicate: same serial number as another computer, same dive profiles, or same model without a serial number. Click it to merge it into the computer to keep, or to remove it from the list.",
     "display": {
       "themeText": "Light or dark, as the computer",
-      "averageDepthText": "Dotted line on the profile",
-      "redCeilingText": "Rather than cut out"
+      "averageDepthText": "Dotted line on the profile"
     },
     "languageText": "{language}, as the system"
   },

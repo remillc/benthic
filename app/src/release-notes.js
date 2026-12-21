@@ -132,6 +132,28 @@ export const RELEASE_NOTES = {
       lines: [
         {
           label: 'new',
+          fr: 'Profil de plongée : en touchant ou en survolant le profil, une barre au-dessus montre le temps, la profondeur, la température, puis ce que votre ordinateur a noté à ce moment : NDL, ou en déco le palier et le TTS, et la CNS. Un point et une bulle sur chaque courbe affichée.',
+          en: 'Dive profile: when you touch or hover over the profile, a bar above it shows the time, depth and temperature, then what your computer recorded at that moment: NDL, or in deco the stop and TTS, and CNS. A dot and a bubble on each curve shown.',
+          de: 'Tauchprofil: Beim Berühren oder Überfahren des Profils zeigt eine Leiste darüber Zeit, Tiefe und Temperatur, dann was Ihr Computer in diesem Moment aufgezeichnet hat: NDL, oder in Deko den Stopp und die TTS, und die CNS. Ein Punkt und eine Blase auf jeder angezeigten Kurve.',
+          es: 'Perfil de la inmersión: al tocar o pasar el ratón sobre el perfil, una barra encima muestra el tiempo, la profundidad y la temperatura, y luego lo que tu ordenador registró en ese momento: NDL, o en deco la parada y el TTS, y el CNS. Un punto y una burbuja en cada curva mostrada.',
+          ja: 'ダイブプロファイル：プロファイルに触れるかカーソルを合わせると、上のバーに時間、水深、水温と、その時点でコンピューターが記録した NDL（減圧中は停止と TTS）、CNS が表示されます。表示中の各曲線に点と吹き出しが付きます。',
+          it: 'Profilo dell’immersione: toccando o passando sopra il profilo, una barra in alto mostra tempo, profondità e temperatura, poi ciò che il computer ha registrato in quel momento: NDL, oppure in deco la tappa e il TTS, e il CNS. Un punto e un fumetto su ogni curva mostrata.',
+          ko: '다이브 프로필: 프로필을 누르거나 마우스를 올리면 위쪽 막대에 시간, 수심, 수온과 그 순간 컴퓨터가 기록한 NDL(감압 중에는 정지와 TTS), CNS가 보여요. 표시된 각 곡선에 점과 말풍선이 생겨요.',
+          zh: '潜水曲线：触摸或悬停在曲线上时，上方的栏显示时间、深度和水温，以及潜水电脑表在那一刻记录的 NDL（减压中为停留和 TTS）和 CNS。每条显示的曲线上有一个点和一个气泡。',
+        },
+        {
+          label: 'new',
+          fr: 'Profil de plongée : nouveau bouton « Déco », qui montre les paliers demandés par votre ordinateur. « Plafond » devient « Plafond calculé », en violet. Les trois réglages du plafond dans Affichage sont retirés.',
+          en: 'Dive profile: new « Deco » button, showing the stops your computer required. « Ceiling » becomes « Computed ceiling », in violet. The three ceiling settings in Display are removed.',
+          de: 'Tauchprofil: neue Schaltfläche « Deko », die die von Ihrem Computer verlangten Stopps zeigt. « Deckelung » heißt jetzt « Berechnete Deckelung », in Violett. Die drei Deckelungs-Einstellungen in Anzeige wurden entfernt.',
+          es: 'Perfil de la inmersión: nuevo botón « Deco », que muestra las paradas que pidió tu ordenador. « Techo » pasa a ser « Techo calculado », en violeta. Se quitan los tres ajustes del techo en Pantalla.',
+          ja: 'ダイブプロファイル：コンピューターが求めた停止を示す「減圧」ボタンを追加しました。「減圧天井」は紫色の「計算した減圧天井」になりました。表示設定の減圧天井に関する 3 つの設定は削除しました。',
+          it: 'Profilo dell’immersione: nuovo pulsante « Deco », che mostra le tappe richieste dal computer. « Ceiling » diventa « Ceiling calcolato », in viola. Le tre impostazioni del ceiling in Schermo sono rimosse.',
+          ko: '다이브 프로필: 컴퓨터가 요구한 정지를 보여 주는 「감압」 버튼이 새로 생겼어요. 「감압 한계」는 보라색 「계산된 감압 한계」가 되었어요. 화면 설정의 감압 한계 관련 설정 3개는 없어졌어요.',
+          zh: '潜水曲线：新增「减压」按钮，显示潜水电脑表要求的停留。「减压上限」改为紫色的「计算的减压上限」。显示设置中的三个上限设置已移除。',
+        },
+        {
+          label: 'new',
           fr: 'Fiche de plongée : « Déco de l’ordinateur » montre le modèle de déco et les facteurs de gradient de votre ordinateur pendant la plongée, quand il les a notés. Sous chaque ordinateur, « Données de l’ordinateur » montre ce qu’il a noté : version du logiciel, batterie, numéro de série.',
           en: 'Dive sheet: « Computer deco » shows the deco model and gradient factors your computer used during the dive, when it recorded them. Under each computer, « Computer data » shows what it recorded: firmware version, battery, serial number.',
           de: 'Tauchgangsblatt: « Deko des Computers » zeigt das Dekomodell und die Gradientenfaktoren, die Ihr Computer beim Tauchgang verwendet hat, wenn er sie gespeichert hat. Unter jedem Computer zeigt « Daten des Computers », was er gespeichert hat: Firmware-Version, Batterie, Seriennummer.',

@@ -947,7 +947,6 @@
     "temperatureShort": "温度",
     "water": "水",
     "ppo2": "ppO₂",
-    "ceiling": "減圧天井",
     "tissues": "組織",
     "tissuesLabel": "組織の窒素負荷（速い組織から遅い組織の順）",
     "layers": "表示する曲線",
@@ -962,7 +961,15 @@
     "zoomHintDesktop": "ホイールまたは Ctrl + ホイールで拡大 · ドラッグで移動 · Esc で終了",
     "windowStart": "表示範囲の開始",
     "windowEnd": "表示範囲の終了",
-    "minSec": "{m} 分 {s} 秒"
+    "minSec": "{m} 分 {s} 秒",
+    "values": "カーソル位置の値",
+    "deco": "減圧",
+    "inDeco": "減圧中",
+    "stop": "停止",
+    "tts": "TTS",
+    "ndl": "NDL",
+    "cns": "CNS",
+    "minutesValue": "{m}分"
   },
   "weightFeedback": {
     "title": "このウェイトは",
@@ -1245,12 +1252,6 @@
       "text": "追加、名前の変更、削除"
     },
     "averageDepth": "平均深度",
-    "dcCeiling": "ダイブコンピューターの減圧天井",
-    "redCeiling": "減圧天井を赤で表示",
-    "calcCeiling": {
-      "label": "計算した減圧天井",
-      "text": "「設定 › プロファイルと減圧」のモデルで計算し、ダイブコンピューターの値に加えて表示します"
-    },
     "deco": {
       "warning": "これらの設定は、アプリが計算する減圧停止と限界を変更します。誤った値は減圧症のリスクにつながります。",
       "model": "モデル",
@@ -1472,8 +1473,6 @@
       "add": "ベイルアウトのタンクを追加",
       "note": "タンクなし：リブリーザーのダイブには、ディリュエントと酸素だけが入ります。"
     },
-    "dcCeilingText": "ダイブコンピューターが示す減圧天井を表示します",
-    "redCeilingText": "コンピューターの減圧天井を、切り欠きではなく赤で表示します",
     "downloadWater": {
       "label": "ダウンロードしたダイブの水の種類",
       "text": "ダイブコンピューターが値を返さない場合",
@@ -5254,8 +5253,7 @@
     "computersNote": "重複の可能性：他のコンピューターとシリアル番号が同じ、ダイブプロファイルが同じ、またはシリアル番号なしで機種が同じです。クリックすると、残すコンピューターに統合するか、一覧から削除できます。",
     "display": {
       "themeText": "ライトまたはダーク（コンピューターに合わせます）",
-      "averageDepthText": "プロファイル上の点線",
-      "redCeilingText": "切り取らずに表示"
+      "averageDepthText": "プロファイル上の点線"
     },
     "languageText": "{language}（システムに合わせます）"
   },

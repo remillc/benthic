@@ -947,7 +947,6 @@
     "temperatureShort": "温度",
     "water": "水温",
     "ppo2": "ppO₂",
-    "ceiling": "减压上限",
     "tissues": "组织",
     "tissuesLabel": "组织负荷，从快速到慢速组织",
     "layers": "显示的曲线",
@@ -962,7 +961,15 @@
     "zoomHintDesktop": "滚轮或 Ctrl + 滚轮缩放 · 拖动以移动 · 按 Esc 退出",
     "windowStart": "显示范围起点",
     "windowEnd": "显示范围终点",
-    "minSec": "{m} 分 {s} 秒"
+    "minSec": "{m} 分 {s} 秒",
+    "values": "光标处的数值",
+    "deco": "减压",
+    "inDeco": "减压中",
+    "stop": "停留",
+    "tts": "TTS",
+    "ndl": "NDL",
+    "cns": "CNS",
+    "minutesValue": "{m} 分钟"
   },
   "weightFeedback": {
     "title": "这个配重",
@@ -1245,12 +1252,6 @@
       "text": "添加、重命名、移除"
     },
     "averageDepth": "平均深度",
-    "dcCeiling": "潜水电脑表的减压上限",
-    "redCeiling": "红色显示减压上限",
-    "calcCeiling": {
-      "label": "计算的减压上限",
-      "text": "由“设置 › 剖面与减压”中的模型计算，与潜水电脑表的减压上限一同显示"
-    },
     "deco": {
       "warning": "这些设置会改变应用计算的停留和限制。错误的值会让你面临减压病风险。",
       "model": "模型",
@@ -1472,8 +1473,6 @@
       "add": "添加逃生气瓶",
       "note": "没有气瓶：循环呼吸器潜水只有稀释气和氧气。"
     },
-    "dcCeilingText": "显示潜水电脑表给出的减压上限",
-    "redCeilingText": "潜水电脑表的减压上限用红色显示，而不是镂空",
     "downloadWater": {
       "label": "下载的潜水的水体类型",
       "text": "潜水电脑表未提供时使用",
@@ -5254,8 +5253,7 @@
     "computersNote": "可能重复：序列号与另一块表相同，潜水剖面相同，或型号相同但没有序列号。点击它，可合并到要保留的表，或从列表中移除。",
     "display": {
       "themeText": "浅色或深色，与电脑一致",
-      "averageDepthText": "剖面上的虚线",
-      "redCeilingText": "而不是镂空"
+      "averageDepthText": "剖面上的虚线"
     },
     "languageText": "{language}，与系统一致"
   },

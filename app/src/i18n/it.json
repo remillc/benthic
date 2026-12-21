@@ -947,7 +947,6 @@
     "temperatureShort": "Temp.",
     "water": "Acqua",
     "ppo2": "ppO₂",
-    "ceiling": "Ceiling",
     "tissues": "Tessuti",
     "tissuesLabel": "Saturazione dei tessuti, dai compartimenti veloci a quelli lenti",
     "layers": "Curve mostrate",
@@ -962,7 +961,15 @@
     "zoomHintDesktop": "Rotellina o Ctrl + rotellina per ingrandire · trascina per spostarti · Esc per uscire",
     "windowStart": "Inizio della finestra",
     "windowEnd": "Fine della finestra",
-    "minSec": "{m} min {s} s"
+    "minSec": "{m} min {s} s",
+    "values": "Valori al cursore",
+    "deco": "Deco",
+    "inDeco": "In deco",
+    "stop": "Tappa",
+    "tts": "TTS",
+    "ndl": "NDL",
+    "cns": "CNS",
+    "minutesValue": "{m} min"
   },
   "weightFeedback": {
     "title": "Questa zavorra era",
@@ -1245,12 +1252,6 @@
       "text": "Aggiungi, rinomina, rimuovi"
     },
     "averageDepth": "Profondità media",
-    "dcCeiling": "Ceiling del computer subacqueo",
-    "redCeiling": "Ceiling in rosso",
-    "calcCeiling": {
-      "label": "Ceiling calcolato",
-      "text": "Calcolato dal modello in Impostazioni › Profilo e decompressione, mostrato in aggiunta a quello del computer subacqueo"
-    },
     "deco": {
       "warning": "Queste impostazioni cambiano le soste e i limiti calcolati dall’app. Un valore sbagliato ti espone alla malattia da decompressione.",
       "model": "Modello",
@@ -1472,8 +1473,6 @@
       "add": "Aggiungi una bombola di bailout",
       "note": "Nessuna bombola: le immersioni con rebreather hanno solo il diluente e l’ossigeno."
     },
-    "dcCeilingText": "Mostra il ceiling fornito dal computer subacqueo",
-    "redCeilingText": "Il ceiling del computer in rosso invece che a gradino",
     "downloadWater": {
       "label": "Tipo di acqua delle immersioni scaricate",
       "text": "Quando il computer subacqueo non lo fornisce",
@@ -5254,8 +5253,7 @@
     "computersNote": "Possibile duplicato: stesso numero di serie di un altro computer, stessi profili di immersione, o stesso modello senza numero di serie. Fai clic per unirlo al computer da tenere, oppure per rimuoverlo dall’elenco.",
     "display": {
       "themeText": "Chiaro o scuro, come il computer",
-      "averageDepthText": "Linea tratteggiata sul profilo",
-      "redCeilingText": "Invece che a gradino"
+      "averageDepthText": "Linea tratteggiata sul profilo"
     },
     "languageText": "{language}, come il sistema"
   },

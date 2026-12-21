@@ -27,11 +27,12 @@ function detail(n, extra = {}) {
       timeSeconds: series((i) => i * 10),
       depthMm: series((i) => 1000 + i),
       cylinder: series(() => 0),
-      ceilingMm: null,
-      ceilingSource: 'computer',
+      decoStopMm: null,
       calcCeilingMm: null,
       ppo2Mbar: series(() => 210),
       temperatureMk: series(() => 283000),
+      ndlSeconds: series(() => 600),
+      cnsPercent: series(() => 12),
       tissues: series(() => 1).flatMap((v) => new Array(16).fill(v)),
     },
     ...extra,
@@ -54,10 +55,10 @@ test('a long profile is thinned, every series alike, the last sample kept; a sho
   const long = snap.trimDetail(detail(5000));
   const s = long.samples;
   assert.ok(s.timeSeconds.length <= 2500 && s.timeSeconds.length >= 1000);
-  for (const key of ['depthMm', 'cylinder', 'ppo2Mbar', 'temperatureMk']) assert.equal(s[key].length, s.timeSeconds.length, key);
+  for (const key of ['depthMm', 'cylinder', 'ppo2Mbar', 'temperatureMk', 'ndlSeconds', 'cnsPercent']) assert.equal(s[key].length, s.timeSeconds.length, key);
   assert.equal(s.timeSeconds.at(-1), 4999 * 10);
   assert.equal(s.depthMm.at(-1), 1000 + 4999);
-  assert.equal(s.ceilingMm, null);
+  assert.equal(s.decoStopMm, null);
 });
 
 test('the stored detail of a 1000-sample dive stays small', () => {

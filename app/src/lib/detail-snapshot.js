@@ -52,11 +52,17 @@ export function trimDetail(detail) {
     timeSeconds: thin(s.timeSeconds),
     depthMm: thin(s.depthMm),
     cylinder: thin(s.cylinder),
-    ceilingMm: thin(s.ceilingMm),
+    decoStopMm: thin(s.decoStopMm),
     calcCeilingMm: thin(s.calcCeilingMm),
     ppo2Mbar: thin(s.ppo2Mbar),
     setpointMbar: thin(s.setpointMbar),
     temperatureMk: thin(s.temperatureMk),
+    ndlSeconds: thin(s.ndlSeconds),
+    ttsSeconds: thin(s.ttsSeconds),
+    stopDepthMm: thin(s.stopDepthMm),
+    stopSeconds: thin(s.stopSeconds),
+    inDeco: thin(s.inDeco),
+    cnsPercent: thin(s.cnsPercent),
     tissues: null,
   };
   return { ...detail, samples };

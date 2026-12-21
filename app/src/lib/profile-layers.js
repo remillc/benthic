@@ -7,7 +7,7 @@ import { writable } from 'svelte/store';
 
 export const LAYER_KEY = 'bc.profileLayers';
 /** The chips, in their order. */
-export const LAYERS = /** @type {const} */ (['temperature', 'gas', 'ppo2', 'ceiling', 'tissues']);
+export const LAYERS = /** @type {const} */ (['temperature', 'gas', 'ppo2', 'ceiling', 'deco', 'tissues']);
 /** @typedef {typeof LAYERS[number]} Layer */
 export const DEFAULT_LAYERS = /** @type {Layer[]} */ ([]);
 

@@ -3,11 +3,11 @@
   // <DiveProfile> (spec, section 4, "Profil", "Axes" and "Temperature curve"):
   // depth over time, surface at the top; water column; graduated depth and
   // time axes; finger cursor; filter chips for the layers: water temperature
-  // (off by default like the others, todo 124), gas, ppO2, ceiling
+  // (off by default like the others, todo 124), gas, ppO2, calculated ceiling, the computer's deco
   // and tissues, each offered only when the dive has the data.
   import Icon from './Icon.svelte';
   import { waterBottomColor } from '../lib/water-column.js';
-  import { depthUnit, depthValue, formatDepth, formatDuration, formatMinSec, formatNumber, formatPartialPressure, formatTemperature, formatTimeOfDay } from '../lib/format.js';
+  import { depthUnit, depthValue, formatDepth, formatDuration, formatMinSec, formatNumber, formatTemperature, formatTimeOfDay } from '../lib/format.js';
   import { entryExitTimes, meanLabelY } from '../lib/profile-times.js';
   import { profileTimeAxis } from '../lib/profile-time-axis.js';
   import { tissueColor } from '../lib/tissues.js';
@@ -18,6 +18,7 @@
   import { deviceStore } from '../lib/device-store.js';
   import { decimate, changesAt } from '../lib/profile-decimate.js';
   import { readLayers, saveLayers, sessionLayers, setLayer } from '../lib/profile-layers.js';
+  import { decoStopPath, readoutItems, spreadBubbles } from '../lib/profile-readout.js';
   import { depthRange, keptDepthRange, depthTicks, fullWindow, isWhole, nearestIndex, panBy, pinchWindow, timeTicks as zoomTimeTicks, zoomAt, STEP_FACTOR } from '../lib/profile-zoom.js';
 
   /**
@@ -33,7 +34,7 @@
    * }}
    */
   // `hover` (desktop, task 2026-11-15-169): the mouse pointer reads the values without a press:
-  // a dashed line, a dot on the curve and a dark tooltip next to it. Otherwise the chart is the Android tablet's
+  // a dashed line, a dot on each curve with its bubble, and the values in the bar above the chart (task 2026-12-20-635). Otherwise the chart is the Android tablet's
   // (task 2026-12-10-571): its hint line, axes, mean line and chips.
   // `onenlarge` (desktop, task 2026-11-15-194): « Agrandir le profil », a double click on the profile (Ctrl+P in the
   // detail pane). Desktop choices are kept between sessions; phone and tablet choices are shared between profiles
@@ -41,7 +42,7 @@
   // `onfullscreen` (task 2026-12-18-626): the ⤢ button in the card's top right corner, and on a phone turning it to landscape,
   // open the full-screen view (components/ProfileFullscreen.svelte). That view draws this component with `big`: the chart fills
   // its frame (`overlay` drawn over it), shows the time window `view` (seconds) with the depth axis fitted to it, reports pinches, drags, double taps
-  // and the wheel through `onview`, reads values in a tooltip, and hands its chips to `header`.
+  // and the wheel through `onview`, shows the values bar under its header, and hands its chips to `header`.
   let {
     samples,
     cylinders,
@@ -109,8 +110,11 @@
     observer.observe(node);
     return { destroy: () => observer.disconnect() };
   }
-  /** The chart's height without the gas band: fixed in a card, the frame's in full screen. */
-  const HEIGHT = $derived(big ? Math.max(120, frameHeight - (gasLayer ? BAND + 4 : 0)) : 184);
+  /**
+   * The chart's height without the gas band: fixed in a card, the frame's in full screen. Desktop (task 2026-12-20-635):
+   * about a 3.5 : 1 shape, never under 240 px nor over 420 px on the screen, so that a wide window does not flatten it.
+   */
+  const HEIGHT = $derived(big ? Math.max(120, frameHeight - (gasLayer ? BAND + 4 : 0)) : scaled ? Math.min(420, Math.max(240, frameWidth / 3.5)) / DESK_SCALE : 184);
   /**
    * The desktop's scale: the mock-up draws the Android tablet's 811-wide chart (task 2026-12-10-571) in a 558 px pane
    * (bureau-carnet-profil-droite at 1440 px).
@@ -246,7 +250,7 @@
     decimate(times, values, { width: plotWidth, tMin: big ? win.start : 0, tMax: big ? win.end : tMax, valid, must }) ?? times.map((_, i) => i);
   const switches = $derived(changesAt(samples.cylinder));
   const depthIndices = $derived.by(() => {
-    const ceiling = samples.ceilingMm;
+    const ceiling = samples.decoStopMm;
     const violation = (/** @type {number} */ i) => !!ceiling && ceiling[i] > depths[i];
     return drawn(depths, undefined, (i) => switches(i) || (i > 0 && violation(i) !== violation(i - 1)));
   });
@@ -296,11 +300,9 @@
     { y: MARGIN_TOP + scaleHeight + 4, text: '0' },
   ]);
 
-  // Ceiling: the core's calculated ceiling (gradient factors of the settings),
-  // an area from the surface down to it, as on the planner.
-  const ceilingMm = $derived(samples.ceilingMm);
-  // The computer's ceiling (or the computed one for a dive without deco data); with « Plafond
-  // calculé » in Settings, the computed one is drawn beside it as a dashed line.
+  // Two layers (task 2026-12-20-635), so that the computer's data never looks like Benthic's: « Plafond calculé », the
+  // core's ceiling from the gradient factors of Réglages, a violet line without fill; « Déco », the stop the dive
+  // computer required, a red stepped line filled up to the surface, offered only when the computer recorded stops.
   const calcCeilingMm = $derived(samples.calcCeilingMm ?? null);
   const calcCeilingEdge = $derived.by(() => {
     if (!calcCeilingMm || !calcCeilingMm.some((v) => v > 0) || !times.length) return null;
@@ -308,15 +310,12 @@
     for (const i of drawn(calcCeilingMm)) edge += `${edge ? 'L' : 'M'}${x(times[i]).toFixed(1)},${y(calcCeilingMm[i]).toFixed(1)}`;
     return edge;
   });
-  const ceilingAvailable = $derived((!!ceilingMm && ceilingMm.some((v) => v > 0)) || !!calcCeilingEdge);
+  const ceilingAvailable = $derived(!!calcCeilingEdge);
   const ceilingLayer = $derived(layersOn.includes('ceiling'));
-  const ceilingShape = $derived.by(() => {
-    if (!ceilingAvailable || !ceilingMm || !times.length) return null;
-    let edge = '';
-    for (const i of drawn(ceilingMm)) edge += `${edge ? 'L' : 'M'}${x(times[i]).toFixed(1)},${y(ceilingMm[i]).toFixed(1)}`;
-    const last = times.length - 1;
-    return { edge, area: `${edge}L${x(times[last]).toFixed(1)},${y(0).toFixed(1)}L${x(times[0]).toFixed(1)},${y(0).toFixed(1)}Z` };
-  });
+  const decoStopMm = $derived(samples.decoStopMm ?? null);
+  const decoShape = $derived(decoStopMm && times.length ? decoStopPath(times, decoStopMm, x, y, drawn(decoStopMm, undefined, changesAt(decoStopMm))) : null);
+  const decoAvailable = $derived(!!decoShape);
+  const decoLayer = $derived(layersOn.includes('deco'));
 
   // Tissues: 16 compartments, flat in the samples; bars at the cursor, or at
   // the end of the dive.
@@ -554,32 +553,51 @@
     return { destroy: () => node.removeEventListener('wheel', on) };
   }
 
-  /** The tooltip under the mouse (desktop): its place in the frame and its two lines. */
-  const tip = $derived.by(() => {
-    if ((!hover && !big) || cursor === null) return null;
-
-    const px = x(times[cursor]);
-    const py = y(depths[cursor]);
-    const water = showTemperature && temperature && temperature.mk[cursor] > 0 ? formatTemperature(temperature.mk[cursor], prefs) : '';
+  // The values at the cursor (task 2026-12-20-635): the bar above the chart (lib/profile-readout.js), and on the chart a dot
+  // on each curve turned on with its bubble: « time / depth » for the depth, the value alone for the others.
+  /** The phone's and the tablet's card: « Temps 32:50 »; the desktop and full screen: « 30 min 00 s », no label. */
+  const touchBar = $derived(!hover && !big);
+  const cursorMinSec = $derived.by(() => {
+    if (cursor === null) return '';
     const whole = Math.max(0, Math.round(times[cursor]));
-    return {
-      left: px * drawScale,
-      top: py * drawScale,
-      flip: px > width * 0.62,
-      // Full screen (detail-zoom-plein-ecran-android): under the dot, above it near the bottom.
-      up: big && py > HEIGHT * 0.6,
-      first: big ? t('profile.minSec', { m: String(Math.floor(whole / 60)), s: String(whole % 60) }) : `${formatMinSec(times[cursor])} · ${formatDepth(depths[cursor], prefs)}`,
-      // The values of the curves turned on, as the phone's readout: on one line under the mouse, one value per line in
-      // full screen (Christian, 19 December 2026).
-      lines: [
-        big ? formatDepth(depths[cursor], prefs) : '',
-        water,
-        showPpo2 ? `${t('profile.ppo2')} ${formatPartialPressure(samples.ppo2Mbar[cursor] / 1000, 2)}` : '',
-        ceilingLayer && ceilingMm ? `${t('profile.ceiling')} ${formatDepth(ceilingMm[cursor], prefs)}` : '',
-        ceilingLayer && calcCeilingMm ? `${t('profile.ceilingCalc')} ${formatDepth(calcCeilingMm[cursor], prefs)}` : '',
-        gasLayer ? (gasSegments.find((g) => times[cursor] >= g.start && times[cursor] <= g.end)?.name ?? '') : '',
-      ].filter(Boolean),
-    };
+    return t('profile.minSec', { m: String(Math.floor(whole / 60)), s: String(whole % 60) });
+  });
+  const readout = $derived(
+    cursor === null
+      ? []
+      : readoutItems(samples, cursor, {
+          t,
+          depth: (mm) => formatDepth(mm, prefs),
+          temperature: (mk) => formatTemperature(mk, prefs),
+          pressure: (bar) => formatNumber(bar, 2),
+          temperatureLabel: showTemperature ? t(layout.phone && !big ? 'profile.water' : 'profile.temperature') : '',
+          ppo2: showPpo2,
+        }),
+  );
+  /** A bubble's line height and padding (px, as in the CSS below). */
+  const BUBBLE_LINE = 14;
+  const BUBBLE_PAD = 3;
+  /** The bubbles: their place in the frame, their side, their lines. */
+  const bubbles = $derived.by(() => {
+    if (cursor === null || !times.length) return [];
+    const i = cursor;
+    const px = x(times[i]);
+    const top = big ? 4 : 0;
+    /** @type {{ key: string, dot: number, lines: string[] }[]} */
+    const list = [{ key: 'depth', dot: y(depths[i]), lines: [cursorMinSec, formatDepth(depths[i], prefs)] }];
+    if (showTemperature && temperature && temperature.mk[i] > 0) list.push({ key: 'temperature', dot: yTemperature(temperature.mk[i]), lines: [formatTemperature(temperature.mk[i], prefs)] });
+    if (showPpo2 && samples.ppo2Mbar[i] > 0) list.push({ key: 'ppo2', dot: yPpo2(samples.ppo2Mbar[i] / 1000), lines: [formatNumber(samples.ppo2Mbar[i] / 1000, 2)] });
+    const heights = list.map((b) => b.lines.length * BUBBLE_LINE + 2 * BUBBLE_PAD);
+    // Beside its dot, centred on it; on a phone the depth bubble sits above its dot, clear of the finger.
+    const wanted = list.map((b, k) => ({
+      y: top + b.dot * drawScale - (layout.phone && b.key === 'depth' ? heights[k] + 8 : heights[k] / 2),
+      height: heights[k],
+    }));
+    const tops = spreadBubbles(wanted, 4, top, top + (MARGIN_TOP + plotHeight) * drawScale);
+    const left = px > width * 0.62;
+    // On a phone (detail3-android-curseur) the depth bubble goes on the other side of the line from the others.
+    const side = (/** @type {string} */ key) => (layout.phone && !big && key === 'depth' && px > width * 0.25 ? !left : left);
+    return list.map((b, k) => ({ ...b, top: tops[k], x: px * drawScale + (side(b.key) ? -8 : 8), left: side(b.key) }));
   });
 
   // Entry and exit times (the exit is the last sample) and the average depth.
@@ -662,31 +680,34 @@
       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5" /></svg>
     </button>
   {/if}
-  <!-- Desktop: the tooltip under the mouse carries the values; the line above keeps the hint. -->
-  {#if !big}
-  <div class="bc-dive-profile--readout bc-value" aria-hidden="true">
-    {#if hover}
-      <span class="bc-dive-profile--hint">{t('profile.hintHover')}</span>
-    {:else if cursor !== null}
-      <span>{t('profile.time')} <strong>{formatMinSec(times[cursor])}</strong></span>
-      <span>{t('profile.depth')} <strong>{formatDepth(depths[cursor], prefs)}</strong></span>
-      {#if showTemperature && temperature && temperature.mk[cursor] > 0}
-        <span>{t('profile.water')} <strong class="bc-dive-profile--water">{formatTemperature(temperature.mk[cursor], prefs)}</strong></span>
-      {/if}
-      {#if showPpo2}
-        <span>{t('profile.ppo2')} <strong>{formatPartialPressure(samples.ppo2Mbar[cursor] / 1000, 2)}</strong></span>
-      {/if}
-      {#if ceilingLayer && ceilingMm}
-        <span>{t('profile.ceiling')} <strong>{formatDepth(ceilingMm[cursor], prefs)}</strong></span>
-      {/if}
-      {#if ceilingLayer && calcCeilingMm}
-        <span>{t('profile.ceilingCalc')} <strong>{formatDepth(calcCeilingMm[cursor], prefs)}</strong></span>
-      {/if}
+  <!-- The values at the cursor (task 2026-12-20-635), the only thing above the chart; the hint at rest. -->
+  <div
+    class="bc-dive-profile--readout bc-value"
+    class:bc-dive-profile--readout-desk={hover && !big}
+    class:bc-dive-profile--readout-expand={!!onfullscreen && !big}
+    role="status"
+    aria-live="polite"
+    aria-label={t('profile.values')}
+  >
+    {#if cursor === null}
+      <span class="bc-dive-profile--hint">{t(hover ? 'profile.hintHover' : 'profile.hint')}</span>
     {:else}
-      <span class="bc-dive-profile--hint">{t('profile.hint')}</span>
+      {#if touchBar}
+        <span>{t('profile.time')} <strong>{formatMinSec(times[cursor])}</strong></span>
+      {:else}
+        <strong>{cursorMinSec}</strong>
+      {/if}
+      {#each readout as item (item.key)}
+        {#if item.key === 'deco'}
+          <span class="bc-dive-profile--deco-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6" /><path d="M5 20h14" /></svg>{item.value}
+          </span>
+        {:else}
+          <span>{item.label} <strong class:bc-dive-profile--water={touchBar && item.key === 'temperature'}>{item.value}</strong></span>
+        {/if}
+      {/each}
     {/if}
   </div>
-  {/if}
 
   <div class="bc-dive-profile--frame" use:widthOf>
     <!-- Desktop: the drawing is scaled by DESK_SCALE; geometricPrecision scales its text with it (no hinting), so « Sortie »
@@ -748,12 +769,12 @@
 
       {#if paths}
         <path d={paths.water} fill="url(#water-{uid})" />
-        {#if ceilingLayer && ceilingShape}
-          <path d={ceilingShape.area} class="bc-dive-profile--ceiling-area" />
-          <path d={ceilingShape.edge} class="bc-dive-profile--ceiling-line" />
+        {#if decoLayer && decoShape}
+          <path d={decoShape.area} class="bc-dive-profile--deco-area" />
+          <path d={decoShape.edge} class="bc-dive-profile--deco-line" />
         {/if}
         {#if ceilingLayer && calcCeilingEdge}
-          <path d={calcCeilingEdge} class="bc-dive-profile--ceiling-line bc-dive-profile--ceiling-calc" />
+          <path d={calcCeilingEdge} class="bc-dive-profile--ceiling-calc" />
         {/if}
         <path d={paths.line} class="bc-dive-profile--trace-outline" />
         <path d={paths.line} class="bc-dive-profile--trace" />
@@ -806,7 +827,7 @@
         <path d={temperaturePath} class="bc-dive-profile--temperature" />
       {/if}
       </g>
-      <!-- Full screen: no right-hand scale (detail-zoom-plein-ecran-android); the tooltip carries the values. -->
+      <!-- Full screen: no right-hand scale (detail-zoom-plein-ecran-android); the bubbles and the bar carry the values. -->
       {#if !big && rightScale === 'temperature'}
         {#each temperatureLabels as label (label.y)}
           <text class="bc-dive-profile--temperature-label bc-value" x={MARGIN_LEFT + plotWidth + 2} y={label.y}>{label.text}</text>
@@ -832,23 +853,29 @@
         {/each}
       {/if}
 
-      {#if cursor !== null && (!big || tip)}
+      {#if cursor !== null}
         <line class="bc-dive-profile--cursor" class:bc-dive-profile--cursor-hover={hover || big} x1={x(times[cursor])} x2={x(times[cursor])} y1={MARGIN_TOP} y2={MARGIN_TOP + (big ? plotHeight : scaleHeight)} />
-        {#if hover || big}<circle class="bc-dive-profile--depth-dot" cx={x(times[cursor])} cy={y(depths[cursor])} r={big ? 5 : 4} />{/if}
         {#if showTemperature && temperature && temperature.mk[cursor] > 0}
           <circle class="bc-dive-profile--temperature-dot" cx={x(times[cursor])} cy={yTemperature(temperature.mk[cursor])} r="4" />
         {/if}
+        {#if showPpo2 && samples.ppo2Mbar[cursor] > 0}
+          <circle class="bc-dive-profile--ppo2-dot" cx={x(times[cursor])} cy={yPpo2(samples.ppo2Mbar[cursor] / 1000)} r="4" />
+        {/if}
+        <circle class="bc-dive-profile--depth-dot" cx={x(times[cursor])} cy={y(depths[cursor])} r={big ? 5 : 4} />
       {/if}
     </svg>
     {@render overlay?.()}
-    {#if tip}
-      <div class="bc-dive-profile--tip bc-value" class:bc-dive-profile--tip-left={tip.flip} class:bc-dive-profile--tip-up={tip.up} style:left="{tip.left}px" style:top="{tip.top}px" aria-hidden="true">
-        <span>{tip.first}</span>
-        {#if big}
-          {#each tip.lines as line, i (i)}<span>{line}</span>{/each}
-        {:else if tip.lines.length}<span>{tip.lines.join(' · ')}</span>{/if}
+    {#each bubbles as b (b.key)}
+      <div
+        class="bc-dive-profile--bubble bc-value bc-dive-profile--bubble-{b.key}"
+        class:bc-dive-profile--bubble-left={b.left}
+        style:left="{b.x}px"
+        style:top="{b.top}px"
+        aria-hidden="true"
+      >
+        {#each b.lines as line, k (k)}<span>{line}</span>{/each}
       </div>
-    {/if}
+    {/each}
   </div>
 
   {#if tissuesLayer && tissuesAvailable}
@@ -882,10 +909,11 @@
       <span class="bc-dive-profile--face-off" class:bc-dive-profile--face-shown={!on} aria-hidden={on}><span class="chip-label">{label}</span></span>
     </span>
   {/snippet}
-  <!-- Plafond is always offered on a profile, greyed out when the dive has no ceiling (Christian, 16 December 2026). -->
+  <!-- Plafond calculé is always offered on a profile, greyed out when the dive has no ceiling (Christian, 16 December 2026);
+       Déco only when the computer recorded stops (task 2026-12-20-635). -->
   <!-- In full screen the chips sit in the view's header (ProfileFullscreen.svelte), handed over as this snippet. -->
   {#snippet chipRow()}
-  {#if times.length || temperatureAvailable || gasAvailable || ppo2Available || ceilingAvailable || tissuesAvailable}
+  {#if times.length || temperatureAvailable || gasAvailable || ppo2Available || ceilingAvailable || decoAvailable || tissuesAvailable}
     <div class="bc-dive-profile--layers" role="group" aria-label={t('profile.layers')}>
       <!-- MD3 filter chips, 48 px targets around 32 px chips (spec, section 3); the row scrolls sideways. -->
       {#if temperatureAvailable}
@@ -927,9 +955,16 @@
         onclick={() => remember('ceiling', !ceilingLayer)}
       >
         <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!(ceilingAvailable && ceilingLayer)} class:bc-dive-profile--chip-ceiling={ceilingAvailable && ceilingLayer}>
-          {@render face(ceilingAvailable && ceilingLayer, t('profile.ceiling'))}
+          {@render face(ceilingAvailable && ceilingLayer, t('profile.ceilingCalc'))}
         </span>
       </button>
+      {#if decoAvailable}
+        <button type="button" class="bc-dive-profile--filter no-ripple" aria-pressed={decoLayer} onclick={() => remember('deco', !decoLayer)}>
+          <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!decoLayer} class:bc-dive-profile--chip-deco={decoLayer}>
+            {@render face(decoLayer, t('profile.deco'))}
+          </span>
+        </button>
+      {/if}
       {#if tissuesAvailable}
         <button type="button" class="bc-dive-profile--filter no-ripple" aria-pressed={tissuesLayer} onclick={() => remember('tissues', !tissuesLayer)}>
           <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!tissuesLayer} class:bc-dive-profile--chip-ink={tissuesLayer}>
@@ -984,6 +1019,45 @@
 
     :global(.views.bc-tablet) .bc-dive-profile--readout {
       padding: 8px 12px 0;
+    }
+
+    /* Clear of the ⤢ button in the card's top right corner. */
+    .bc-dive-profile--readout-expand,
+    :global(.views.bc-tablet) .bc-dive-profile--readout-expand {
+      padding-right: 48px;
+    }
+
+    /* Desktop (bureau-carnet-profil-droite): 12 px, the values in semibold; one line, a second one only when a narrow pane
+       cannot hold the values in deco (never under the ⤢ button). */
+    .bc-dive-profile--readout-desk {
+      white-space: nowrap;
+      padding: 8px 48px 0 12px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+
+      strong {
+        font-weight: 600;
+      }
+    }
+
+    /* « En déco » (task 2026-12-20-635): an icon and its word, never the colour alone. */
+    .bc-dive-profile--deco-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bc-deco-badge);
+      color: var(--bc-on-deco-badge);
+      font-weight: 700;
+
+      svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
     }
 
     /* The hint line is centred on a phone, at the start on a tablet and the desktop (android-tablette-accueil-paysage,
@@ -1046,21 +1120,25 @@
       fill: var(--bc-oxygen);
     }
 
-    /* The ceiling (as on the planner): an exception to the rule that keeps
-       --bc-alarm for violations (spec, section 4). */
+    /* « Plafond calculé » (task 2026-12-20-635, bureau-profil-couche-deco): Benthic's ceiling, violet, no fill. */
     .bc-dive-profile--ceiling-calc {
-      stroke-dasharray: 4 3;
+      fill: none;
+      stroke: var(--bc-calc-ceiling);
+      stroke-width: 2;
+      stroke-linejoin: round;
     }
 
-    .bc-dive-profile--ceiling-area {
+    /* « Déco »: the stops the computer required, red steps filled up to the surface; an exception to the rule that keeps
+       --bc-alarm for violations (spec, section 4), as on the planner. */
+    .bc-dive-profile--deco-area {
       fill: var(--bc-alarm);
-      fill-opacity: 0.35;
+      fill-opacity: 0.14;
     }
 
-    .bc-dive-profile--ceiling-line {
+    .bc-dive-profile--deco-line {
       fill: none;
       stroke: var(--bc-alarm);
-      stroke-width: var(--bc-profile-line-width);
+      stroke-width: 1.5;
     }
 
     .bc-dive-profile--tissue-limit {
@@ -1143,7 +1221,7 @@
       stroke-linecap: round;
     }
 
-    /* Desktop hover (task 2026-11-15-169): a thin dashed line, a dot on the curve, a dark tooltip. */
+    /* Desktop hover (task 2026-11-15-169): a thin dashed line, a dot on each curve. */
     .bc-dive-profile--cursor-hover {
       stroke-width: 1;
       stroke-dasharray: 3 3;
@@ -1153,23 +1231,27 @@
       stroke: var(--bc-surface);
       stroke-width: 2;
     }
-    .bc-dive-profile--tip {
+    /* A curve's bubble at the cursor (task 2026-12-20-635): its line height and padding are BUBBLE_LINE and BUBBLE_PAD. */
+    .bc-dive-profile--bubble {
       position: absolute;
-      transform: translate(12px, -50%);
       display: flex;
       flex-direction: column;
-      gap: 2px;
-      padding: 6px 10px;
-      border-radius: 8px;
+      padding: 3px 6px;
+      border-radius: 5px;
       background: var(--bc-inverse-surface);
       color: var(--bc-inverse-on-surface);
-      font-size: 12px;
-      line-height: 1.3;
+      font-size: 11px;
+      line-height: 14px;
       white-space: nowrap;
       pointer-events: none;
     }
-    .bc-dive-profile--tip-left {
-      transform: translate(calc(-100% - 12px), -50%);
+    .bc-dive-profile--bubble-left {
+      transform: translateX(-100%);
+    }
+    .bc-dive-profile--ppo2-dot {
+      fill: var(--bc-oxygen);
+      stroke: var(--bc-block);
+      stroke-width: 2;
     }
 
     /* ⤢ (task 2026-12-18-626, detail3-android): in the card's top right corner, the icon alone (no circle under it, Christian,
@@ -1251,23 +1333,29 @@
         fill: var(--bc-profile-zoom-accent);
       }
 
-      /* The reading: under and right of the dot (above it near the bottom, left of it near the right edge). */
-      .bc-dive-profile--tip {
-        transform: translate(8px, 12px);
-        gap: 0;
-        padding: 4px 8px;
-        line-height: 16px;
+      .bc-dive-profile--bubble {
         background: var(--bc-profile-zoom-tip);
         color: var(--bc-profile-zoom-on-tip);
       }
-      .bc-dive-profile--tip-left {
-        transform: translate(calc(-100% - 8px), 12px);
-      }
-      .bc-dive-profile--tip-up {
-        transform: translate(8px, calc(-100% - 4px));
-      }
-      .bc-dive-profile--tip-left.bc-dive-profile--tip-up {
-        transform: translate(calc(-100% - 8px), calc(-100% - 4px));
+
+      /* The values bar under the header (bureau-profil-plein-ecran-deco): 40 px, 13 px text, one line. */
+      .bc-dive-profile--readout {
+        flex: none;
+        flex-wrap: nowrap;
+        overflow: hidden;
+        white-space: nowrap;
+        align-items: center;
+        gap: 0 24px;
+        min-height: 40px;
+        padding: 0 40px;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        background: var(--bc-surface);
+        border-bottom: 1px solid var(--bc-separator);
+
+        strong {
+          font-weight: 600;
+        }
       }
       .bc-dive-profile--tissues-box {
         background: var(--bc-surface);
@@ -1409,6 +1497,10 @@
     }
 
     .bc-dive-profile--chip-ceiling {
+      --bc-curve: var(--bc-calc-ceiling);
+    }
+
+    .bc-dive-profile--chip-deco {
       --bc-curve: var(--bc-alarm);
     }
 
