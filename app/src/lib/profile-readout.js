@@ -1,11 +1,11 @@
 // @ts-check
 // The values at the profile's cursor (task 2026-12-20-635): what the bar above the chart shows, in its order (time apart):
-// Profondeur, Température, ppO₂ when its layer is on, then what the dive computer recorded at that point: in deco an
+// Profondeur, Température, each cylinder's pressure when the « Pression » layer is on (task 2026-12-21-636), ppO₂ when its layer is on, then what the dive computer recorded at that point: in deco an
 // « En déco » badge, its stop (« Palier 20 ft · 3 min ») and the time to surface (« TTS 14 min »), otherwise its no-deco
 // limit (« NDL 12 min »); then the CNS. A value the dive does not have is left out. Only the computer's logged values
 // (get_dive's samples: ndlSeconds, ttsSeconds, stopDepthMm, stopSeconds, inDeco, cnsPercent), never ones Benthic computes.
 
-/** @typedef {{ key: 'depth'|'temperature'|'ppo2'|'deco'|'stop'|'tts'|'ndl'|'cns', label: string, value: string }} ReadoutItem */
+/** @typedef {{ key: 'depth'|'temperature'|'ppo2'|'deco'|'stop'|'tts'|'ndl'|'cns'|`pressure${number}`, label: string, value: string }} ReadoutItem */
 
 /** Whole minutes, rounded up as Subsurface shows them (« NDL: %umin », div_up). @param {number} seconds */
 export const upMinutes = (seconds) => Math.ceil(seconds / 60);
@@ -20,7 +20,9 @@ export const upMinutes = (seconds) => Math.ceil(seconds / 60);
  *   pressure: (bar: number) => string,
  *   temperatureLabel: string,
  *   ppo2: boolean,
- * }} o the app's texts and formats; `temperatureLabel` empty: the temperature left out (its layer is off); `ppo2`: the ppO₂ layer is on
+ *   pressures?: ReadoutItem[],
+ * }} o the app's texts and formats; `temperatureLabel` empty: the temperature left out (its layer is off); `ppo2`: the ppO₂ layer is on;
+ *   `pressures`: the cylinders' items when the « Pression » layer is on (profile-pressure.js, pressureReadout)
  * @returns {ReadoutItem[]}
  */
 export function readoutItems(samples, i, o) {
@@ -30,6 +32,7 @@ export function readoutItems(samples, i, o) {
   items.push({ key: 'depth', label: o.t('profile.depth'), value: o.depth(samples.depthMm[i]) });
   const mk = samples.temperatureMk?.[i] ?? 0;
   if (mk > 0 && o.temperatureLabel) items.push({ key: 'temperature', label: o.temperatureLabel, value: o.temperature(mk) });
+  if (o.pressures) items.push(...o.pressures);
   if (o.ppo2 && samples.ppo2Mbar?.[i] > 0) items.push({ key: 'ppo2', label: o.t('profile.ppo2'), value: o.pressure(samples.ppo2Mbar[i] / 1000) });
   const inDeco = samples.inDeco?.[i] === 1;
   if (inDeco) {

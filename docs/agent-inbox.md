@@ -12253,7 +12253,7 @@ Data: per-sample NDL, TTS, stop depth and time, in-deco flag and CNS are already
 - [x] `docs/ui-specification.md` updated (profile section).
 - [x] Screenshots beside the mock-ups.
 
-## [ ] 2026-12-21-636 Dive profile: a « Pression » layer (cylinder pressures over time)
+## [x] 2026-12-21-636 Dive profile: a « Pression » layer (cylinder pressures over time)
 
 Christian decided this on 21 December 2026. All apps: phone (Android, iOS), tablet (Android, iPad), desktop (Windows, Linux, macOS); the profile in the dive sheet and the full-screen profile.
 
@@ -12272,13 +12272,13 @@ Data: per-sample cylinder pressures are already stored from libdivecomputer / UD
 - Every board with the layer buttons now shows « Pression » between « Température » and « Gaz ».
 
 **Check:**
-- [ ] A Shearwater dive with a transmitter: Pression button shown, curve matches the samples.
-- [ ] Two transmitters: two curves, different line styles, names at the end.
-- [ ] A dive without pressure samples: no Pression button.
-- [ ] psi and bar axes follow Réglages › Unités.
-- [ ] Cursor: dots, bubbles and bar values right; nothing overlaps.
-- [ ] `docs/ui-specification.md` updated (profile section).
-- [ ] Screenshots beside the mock-ups.
+- [x] A Shearwater dive with a transmitter (checked on a sample dive with two transmitters, Air and EAN50, and on Subsurface's suunto_nautic_sidemount.xml): Pression button shown, curve matches the samples.
+- [x] Two transmitters: two curves, different line styles, names at the end.
+- [x] A dive without pressure samples: no Pression button.
+- [x] psi and bar axes follow Réglages › Unités.
+- [x] Cursor: dots, bubbles and bar values right; nothing overlaps.
+- [x] `docs/ui-specification.md` updated (profile section).
+- [x] Screenshots beside the mock-ups.
 
 ## [ ] 2026-12-21-637 Réglages › Affichage: remove the three ceiling switches (follow-up to 635)
 

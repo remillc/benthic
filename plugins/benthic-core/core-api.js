@@ -201,6 +201,11 @@ export function withWaterType(result) {
  * @property {number[]} ppo2Mbar
  * @property {number[]|null} setpointMbar the rebreather setpoint the computer logged in each sample (0 where none); null when
  *   no sample has one, as on any open-circuit dive
+ * @property {(number[]|null)[]|null} cylinderPressureMbar cylinder pressures over time, the « Pression » layer (task
+ *   2026-12-21-636): one entry per cylinder of the dive, in its order: the pressure at each sample in mbar (the sensor's
+ *   reading, else the core's interpolation; while the cylinder is not breathed, its readings joined by straight lines, the
+ *   last one held to the end; 0 before the first reading), or null for a cylinder whose pressure was not
+ *   logged in the samples (fewer than 3 readings); null when no cylinder has one
  * @property {number[]|null} temperatureMk water temperature in mK (0 where unknown); null when the dive has none
  * @property {number[]|null} tissues loading of the 16 compartments in percent (100 = M-value limit with the gradient factors), flat: compartment c at sample i is tissues[16 * i + c]; null without profile
  */

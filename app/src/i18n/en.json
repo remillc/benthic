@@ -944,6 +944,7 @@
     "temperatureShort": "Temp.",
     "water": "Water",
     "ppo2": "ppO₂",
+    "pressure": "Pressure",
     "values": "Values at the cursor",
     "deco": "Deco",
     "inDeco": "In deco",

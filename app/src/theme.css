@@ -422,6 +422,8 @@
     --bc-oxygen: #2E7D32;
     /* Benthic's computed ceiling on the profile (« Plafond calculé », task 2026-12-20-635, bureau-profil-couche-deco): violet, apart from the computer's red « Déco ». */
     --bc-calc-ceiling: #6A3FB5;
+    /* Cylinder pressures on the profile (« Pression », task 2026-12-21-636): teal. */
+    --bc-pressure: #00796B;
     /* A safe outcome (the planner: no deco stop), in the oxygen green. */
     --bc-status-ok: var(--bc-oxygen);
     --bc-pending: #8A4B00;
@@ -1411,6 +1413,8 @@
     --bc-oxygen: #7FD283;
     /* Benthic's computed ceiling on the profile (« Plafond calculé », task 2026-12-20-635, bureau-profil-couche-deco): violet, apart from the computer's red « Déco ». */
     --bc-calc-ceiling: #B9A0E8;
+    /* Cylinder pressures on the profile (« Pression », task 2026-12-21-636): teal. */
+    --bc-pressure: #4DB6AC;
     --bc-status-ok: var(--bc-oxygen);
     --bc-piece-thumb-background: var(--bc-surface);
     --bc-piece-thumb-border: #4B4D52;
@@ -1484,6 +1488,8 @@
     --bc-oxygen: #1B5E20;
     /* Benthic's computed ceiling on the profile (« Plafond calculé », task 2026-12-20-635, bureau-profil-couche-deco): violet, apart from the computer's red « Déco ». */
     --bc-calc-ceiling: #4A2390;
+    /* Cylinder pressures on the profile (« Pression », task 2026-12-21-636): teal. */
+    --bc-pressure: #00564D;
     --bc-pending: #5C3100;
     --bc-shared-site: #08504E;
     --bc-band-pending: #5C3100;
@@ -1516,6 +1522,8 @@
     --bc-oxygen: #B2EBB4;
     /* Benthic's computed ceiling on the profile (« Plafond calculé », task 2026-12-20-635, bureau-profil-couche-deco): violet, apart from the computer's red « Déco ». */
     --bc-calc-ceiling: #D7C8F4;
+    /* Cylinder pressures on the profile (« Pression », task 2026-12-21-636): teal. */
+    --bc-pressure: #A7E3DC;
     --bc-pending: #FFD98A;
     --bc-shared-site: #8FE3DD;
     --bc-background: #000000;

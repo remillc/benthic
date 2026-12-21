@@ -3,11 +3,13 @@
   // <DiveProfile> (spec, section 4, "Profil", "Axes" and "Temperature curve"):
   // depth over time, surface at the top; water column; graduated depth and
   // time axes; finger cursor; filter chips for the layers: water temperature
-  // (off by default like the others, todo 124), gas, ppO2, calculated ceiling, the computer's deco
-  // and tissues, each offered only when the dive has the data.
+  // (off by default like the others, todo 124), cylinder pressures (task 2026-12-21-636), gas, ppO2,
+  // calculated ceiling, the computer's deco and tissues, each offered only when the dive has the data.
   import Icon from './Icon.svelte';
   import { waterBottomColor } from '../lib/water-column.js';
-  import { depthUnit, depthValue, formatDepth, formatDuration, formatMinSec, formatNumber, formatTemperature, formatTimeOfDay } from '../lib/format.js';
+  import { depthUnit, depthValue, formatDepth, formatDuration, formatMinSec, formatNumber, formatPressure, formatTemperature, formatTimeOfDay } from '../lib/format.js';
+  import { gasTiles } from '../lib/desktop-detail.js';
+  import { cylinderNames, pressureAxis, pressureLabelPlaces, pressureReadout, pressureSeries } from '../lib/profile-pressure.js';
   import { entryExitTimes, meanLabelY } from '../lib/profile-times.js';
   import { profileTimeAxis } from '../lib/profile-time-axis.js';
   import { tissueColor } from '../lib/tissues.js';
@@ -209,12 +211,23 @@
   const ppo2Layer = $derived(layersOn.includes('ppo2'));
   const showPpo2 = $derived(ppo2Available && ppo2Layer);
 
-  // Only one right-hand scale is drawn: the last one turned on.
+  // Cylinder pressures (task 2026-12-21-636, lib/profile-pressure.js): a teal curve per cylinder the computer logged, named
+  // as the dive sheet names it, on an axis of its own drawn after the temperature or ppO₂ labels.
+  const pressureCurves = $derived(
+    pressureSeries(samples, cylinderNames(cylinders.length, gasTiles(cylinders, divemode, prefs), (n) => t('edit.cylinderTitle', { n: String(n) }))),
+  );
+  const pressureAvailable = $derived(pressureCurves.length > 0);
+  const pressureLayer = $derived(layersOn.includes('pressure'));
+  const showPressure = $derived(pressureAvailable && pressureLayer);
+
+  // Only one right-hand scale of temperature or ppO₂ is drawn: the last one turned on. The pressure's comes after it.
   const rightScale = $derived(
     [...layersOn].reverse().find((l) => (l === 'temperature' && showTemperature) || (l === 'ppo2' && showPpo2)) ?? null,
   );
+  /** The width of a column of right-hand labels, in drawing units. */
+  const RIGHT_COLUMN = 28;
 
-  const MARGIN_RIGHT = $derived(big ? 34 : rightScale ? 28 : 18);
+  const MARGIN_RIGHT = $derived(big ? 34 : (rightScale ? RIGHT_COLUMN : 0) + (showPressure ? RIGHT_COLUMN : 0) || 18);
   const plotWidth = $derived(Math.max(10, width - MARGIN_LEFT - MARGIN_RIGHT));
   const plotHeight = $derived(HEIGHT - MARGIN_TOP - MARGIN_BOTTOM);
   // The deepest point sits just above the time axis.
@@ -294,6 +307,43 @@
     for (const i of drawn(samples.ppo2Mbar, undefined, switches)) d += `${d ? 'L' : 'M'}${x(times[i]).toFixed(1)},${yPpo2(samples.ppo2Mbar[i] / 1000).toFixed(1)}`;
     return d;
   });
+  const pressureScale = $derived(showPressure ? pressureAxis(pressureCurves, prefs.pressure, scaleHeight, t(prefs.pressure === 'psi' ? 'units.psi' : 'units.bar')) : null);
+  /** @param {number} mbar */
+  const yPressure = (mbar) => MARGIN_TOP + (1 - mbar / (pressureScale?.topMbar || 1)) * scaleHeight;
+  /** Each curve's path, and its name at its end (the last point drawn inside the window). */
+  const PRESSURE_LABEL_SIZE = $derived(big ? 11 : 10);
+  const pressurePaths = $derived.by(() => {
+    if (!showPressure || !pressureScale || !times.length) return [];
+    const right = MARGIN_LEFT + plotWidth;
+    const curves = pressureCurves.map((s) => {
+      let d = '';
+      let pen = false;
+      let end = -1;
+      for (const i of drawn(s.mbar, (k) => s.mbar[k] > 0, switches)) {
+        if (!(s.mbar[i] > 0)) {
+          pen = false;
+          continue;
+        }
+        d += `${pen ? 'L' : 'M'}${x(times[i]).toFixed(1)},${yPressure(s.mbar[i]).toFixed(1)}`;
+        pen = true;
+        if (x(times[i]) <= right + 0.5 && x(times[i]) >= MARGIN_LEFT - 0.5) end = i;
+      }
+      return { ...s, d, end };
+    });
+    const ends = curves.map((c) => (c.end >= 0 ? yPressure(c.mbar[c.end]) : MARGIN_TOP));
+    const baselines = pressureLabelPlaces(ends, MARGIN_TOP, MARGIN_TOP + scaleHeight, PRESSURE_LABEL_SIZE);
+    return curves.map((c, k) => {
+      const ex = c.end >= 0 ? Math.min(right, x(times[c.end])) : right;
+      // Its name ends 4 px before the curve's end; one that would run past the plot's left edge starts there instead.
+      const start = ex - 4 - c.name.length * PRESSURE_LABEL_SIZE * 0.6 < MARGIN_LEFT;
+      return { ...c, label: { x: start ? MARGIN_LEFT + 4 : ex - 4, y: baselines[k], anchor: start ? 'start' : 'end', shown: c.end >= 0 } };
+    });
+  });
+  /** The pressure axis's labels: after the temperature or ppO₂ labels in a card, at the frame's right edge in full screen. */
+  const pressureLabels = $derived(
+    (pressureScale?.ticks ?? []).map((tick) => ({ text: tick.label, y: Math.max(MARGIN_TOP + 4, yPressure(tick.mbar) + 4) })),
+  );
+  const pressureLabelX = $derived(big ? width - 2 : MARGIN_LEFT + plotWidth + 2 + (rightScale ? RIGHT_COLUMN : 0));
   const ppo2Labels = $derived([
     { y: MARGIN_TOP + 4, text: formatNumber(1.6, 1) },
     { y: yPpo2(1.4) + 4, text: formatNumber(1.4, 1) },
@@ -572,6 +622,7 @@
           pressure: (bar) => formatNumber(bar, 2),
           temperatureLabel: showTemperature ? t(layout.phone && !big ? 'profile.water' : 'profile.temperature') : '',
           ppo2: showPpo2,
+          pressures: showPressure ? pressureReadout(pressureCurves, cursor, (mbar) => formatPressure(mbar, prefs)) : undefined,
         }),
   );
   /** A bubble's line height and padding (px, as in the CSS below). */
@@ -586,6 +637,7 @@
     /** @type {{ key: string, dot: number, lines: string[] }[]} */
     const list = [{ key: 'depth', dot: y(depths[i]), lines: [cursorMinSec, formatDepth(depths[i], prefs)] }];
     if (showTemperature && temperature && temperature.mk[i] > 0) list.push({ key: 'temperature', dot: yTemperature(temperature.mk[i]), lines: [formatTemperature(temperature.mk[i], prefs)] });
+    if (showPressure) for (const s of pressureCurves) if (s.mbar[i] > 0) list.push({ key: `pressure${s.cylinder}`, dot: yPressure(s.mbar[i]), lines: [formatPressure(s.mbar[i], prefs)] });
     if (showPpo2 && samples.ppo2Mbar[i] > 0) list.push({ key: 'ppo2', dot: yPpo2(samples.ppo2Mbar[i] / 1000), lines: [formatNumber(samples.ppo2Mbar[i] / 1000, 2)] });
     const heights = list.map((b) => b.lines.length * BUBBLE_LINE + 2 * BUBBLE_PAD);
     // Beside its dot, centred on it; on a phone the depth bubble sits above its dot, clear of the finger.
@@ -823,6 +875,12 @@
         {/each}
         <path d={ppo2Path} class="bc-dive-profile--ppo2" />
       {/if}
+      {#each pressurePaths as c (c.cylinder)}
+        <path d={c.d} class="bc-dive-profile--pressure bc-dive-profile--pressure-{c.style}" />
+        {#if c.label.shown}
+          <text class="bc-dive-profile--pressure-name" x={c.label.x} y={c.label.y} text-anchor={c.label.anchor} style:font-size="{PRESSURE_LABEL_SIZE}px">{c.name}</text>
+        {/if}
+      {/each}
       {#if showTemperature}
         <path d={temperaturePath} class="bc-dive-profile--temperature" />
       {/if}
@@ -837,6 +895,9 @@
           <text class="bc-dive-profile--ppo2-label bc-value" x={MARGIN_LEFT + plotWidth + 2} y={label.y}>{label.text}</text>
         {/each}
       {/if}
+      {#each pressureLabels as label (label.text)}
+        <text class="bc-dive-profile--pressure-label bc-value" x={pressureLabelX} y={label.y} text-anchor={big ? 'end' : 'start'}>{label.text}</text>
+      {/each}
 
       {#if gasLayer}
         {#each gasSegments as s, i (i)}
@@ -857,6 +918,13 @@
         <line class="bc-dive-profile--cursor" class:bc-dive-profile--cursor-hover={hover || big} x1={x(times[cursor])} x2={x(times[cursor])} y1={MARGIN_TOP} y2={MARGIN_TOP + (big ? plotHeight : scaleHeight)} />
         {#if showTemperature && temperature && temperature.mk[cursor] > 0}
           <circle class="bc-dive-profile--temperature-dot" cx={x(times[cursor])} cy={yTemperature(temperature.mk[cursor])} r="4" />
+        {/if}
+        {#if showPressure}
+          {#each pressureCurves as s (s.cylinder)}
+            {#if s.mbar[cursor] > 0}
+              <circle class="bc-dive-profile--pressure-dot" cx={x(times[cursor])} cy={yPressure(s.mbar[cursor])} r={big ? 5 : 4} />
+            {/if}
+          {/each}
         {/if}
         {#if showPpo2 && samples.ppo2Mbar[cursor] > 0}
           <circle class="bc-dive-profile--ppo2-dot" cx={x(times[cursor])} cy={yPpo2(samples.ppo2Mbar[cursor] / 1000)} r="4" />
@@ -913,7 +981,7 @@
        Déco only when the computer recorded stops (task 2026-12-20-635). -->
   <!-- In full screen the chips sit in the view's header (ProfileFullscreen.svelte), handed over as this snippet. -->
   {#snippet chipRow()}
-  {#if times.length || temperatureAvailable || gasAvailable || ppo2Available || ceilingAvailable || decoAvailable || tissuesAvailable}
+  {#if times.length || temperatureAvailable || pressureAvailable || gasAvailable || ppo2Available || ceilingAvailable || decoAvailable || tissuesAvailable}
     <div class="bc-dive-profile--layers" role="group" aria-label={t('profile.layers')}>
       <!-- MD3 filter chips, 48 px targets around 32 px chips (spec, section 3); the row scrolls sideways. -->
       {#if temperatureAvailable}
@@ -925,6 +993,13 @@
         >
           <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!temperatureLayer} class:bc-dive-profile--chip-temperature={temperatureLayer}>
             {@render face(temperatureLayer, t(layout.phone && !big ? 'profile.temperatureShort' : 'profile.temperature'))}
+          </span>
+        </button>
+      {/if}
+      {#if pressureAvailable}
+        <button type="button" class="bc-dive-profile--filter no-ripple" aria-pressed={pressureLayer} onclick={() => remember('pressure', !pressureLayer)}>
+          <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!pressureLayer} class:bc-dive-profile--chip-pressure={pressureLayer}>
+            {@render face(pressureLayer, t('profile.pressure'))}
           </span>
         </button>
       {/if}
@@ -1106,6 +1181,43 @@
       stroke: var(--bc-oxygen);
       stroke-width: var(--bc-profile-line-width);
       stroke-linejoin: round;
+    }
+
+    /* « Pression » (task 2026-12-21-636): teal curves told apart by their line style and their name, never by colour alone. */
+    .bc-dive-profile--pressure {
+      fill: none;
+      stroke: var(--bc-pressure);
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+
+      .bc-dive-profile--big & {
+        stroke-width: 2;
+      }
+    }
+
+    .bc-dive-profile--pressure-dashed {
+      stroke-dasharray: 6 4;
+    }
+
+    .bc-dive-profile--pressure-dotted {
+      stroke-dasharray: 1.5 3;
+      stroke-linecap: round;
+    }
+
+    .bc-dive-profile--pressure-name {
+      font-weight: 600;
+      fill: var(--bc-pressure);
+    }
+
+    .bc-dive-profile--pressure-label {
+      font-size: 10px;
+      fill: var(--bc-pressure);
+    }
+
+    .bc-dive-profile--pressure-dot {
+      fill: var(--bc-pressure);
+      stroke: var(--bc-block);
+      stroke-width: 2;
     }
 
     .bc-dive-profile--ppo2-limit {
@@ -1494,6 +1606,10 @@
 
     .bc-dive-profile--chip-ppo2 {
       --bc-curve: var(--bc-oxygen);
+    }
+
+    .bc-dive-profile--chip-pressure {
+      --bc-curve: var(--bc-pressure);
     }
 
     .bc-dive-profile--chip-ceiling {

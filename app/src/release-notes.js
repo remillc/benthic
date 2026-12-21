@@ -177,6 +177,17 @@ export const RELEASE_NOTES = {
         },
         {
           label: 'new',
+          fr: 'Profil de plongée : nouveau bouton « Pression », qui montre la pression de chaque bouteille pendant la plongée, quand votre ordinateur l’a notée (émetteur).',
+          en: 'Dive profile: new « Pressure » button, showing each cylinder’s pressure during the dive, when your computer recorded it (transmitter).',
+          de: 'Tauchprofil: neue Schaltfläche « Druck », die den Druck jeder Flasche während des Tauchgangs zeigt, wenn Ihr Computer ihn gespeichert hat (Sender).',
+          es: 'Perfil de la inmersión: nuevo botón « Presión », que muestra la presión de cada botella durante la inmersión, cuando tu ordenador la registró (transmisor).',
+          ja: 'ダイブプロファイル：コンピューターが記録した場合（トランスミッター）、ダイブ中の各タンクの圧力を示す「圧力」ボタンを追加しました。',
+          it: 'Profilo dell’immersione: nuovo pulsante « Pressione », che mostra la pressione di ogni bombola durante l’immersione, quando il computer l’ha registrata (trasmettitore).',
+          ko: '다이브 프로필: 컴퓨터가 기록한 경우(송신기) 다이브 중 각 실린더의 압력을 보여 주는 「압력」 버튼이 새로 생겼어요.',
+          zh: '潜水曲线：新增「压力」按钮，在潜水电脑表记录了压力时（发射器），显示潜水过程中每个气瓶的压力。',
+        },
+        {
+          label: 'new',
           fr: 'Fiche de plongée : « Déco de l’ordinateur » montre le modèle de déco et les facteurs de gradient de votre ordinateur pendant la plongée, quand il les a notés. Sous chaque ordinateur, « Données de l’ordinateur » montre ce qu’il a noté : version du logiciel, batterie, numéro de série.',
           en: 'Dive sheet: « Computer deco » shows the deco model and gradient factors your computer used during the dive, when it recorded them. Under each computer, « Computer data » shows what it recorded: firmware version, battery, serial number.',
           de: 'Tauchgangsblatt: « Deko des Computers » zeigt das Dekomodell und die Gradientenfaktoren, die Ihr Computer beim Tauchgang verwendet hat, wenn er sie gespeichert hat. Unter jedem Computer zeigt « Daten des Computers », was er gespeichert hat: Firmware-Version, Batterie, Seriennummer.',

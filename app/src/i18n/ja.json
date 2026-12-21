@@ -947,6 +947,7 @@
     "temperatureShort": "温度",
     "water": "水",
     "ppo2": "ppO₂",
+    "pressure": "圧力",
     "tissues": "組織",
     "tissuesLabel": "組織の窒素負荷（速い組織から遅い組織の順）",
     "layers": "表示する曲線",
