@@ -684,15 +684,11 @@
     const result = added.length ? cylinderChanges(dive, [...cylinderRows, ...added]) : null;
     return write({ divemode: value, ...(result?.ok && result.changes ? result.changes : {}) });
   }
-  const tiles = $derived(gasTiles(dive.cylinders, mode, prefs));
+  const tiles = $derived(gasTiles(dive.cylinders, mode, prefs, dive));
   const cards = $derived(gasCards(dive.cylinders, prefs));
   let selectedKey = $state('');
   const activeKey = $derived(tiles.some((x) => x.key === selectedKey) ? selectedKey : (tiles[0]?.key ?? ''));
-  const activeTile = $derived(tiles.find((x) => x.key === activeKey));
-  /** The cylinder of an open-circuit or bailout tile. */
-  const cylinderIndex = $derived(activeTile && activeTile.kind === 'cylinder' ? activeTile.indexes[0] : -1);
-  const chosen = $derived(cylinderIndex >= 0 ? dive.cylinders[cylinderIndex] : undefined);
-  const used = $derived(consumption(dive, Math.max(cylinderIndex, 0), prefs, reserveMbar));
+  const used = $derived(consumption(dive, prefs, reserveMbar));
   const setpoints = $derived(setpointsOf(dive.samples, dive.events));
   const setpointText = (/** @type {number|undefined} */ bar) => (bar ? `${formatNumber(bar, 1)} ${t('units.bar')}` : '—');
   /** « de 0 à 78 min », the span a cylinder was breathed, as the header's second part. @param {number} index */
@@ -1210,7 +1206,7 @@
       {:else}
         {#if reading}<h3 class="bc-desktop-dive-fields--card-title bc-desktop-dive-fields--reading-title"><GearIcon type="cylinder" size={14} />{t('desktopDetail.reading.cylinders')}</h3>{/if}
         <div class="bc-desktop-dive-fields--card">
-          <DesktopGasCards {tiles} selected={activeKey} onselect={(key) => (selectedKey = key)} onadd={addCylinderAndSelect} editable={dialogs} chevron onedit={editTile} />
+          <DesktopGasCards {tiles} selected={activeKey} onselect={(key) => (selectedKey = key)} onadd={addCylinderAndSelect} editable={dialogs} chevron onedit={editTile} litres={layout.desktop} />
         </div>
         <!-- The cylinders are edited in their dialogs only (task 2026-11-27-411): no fields under the tiles. -->
       {/if}

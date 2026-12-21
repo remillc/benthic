@@ -415,6 +415,7 @@
     --bc-gas-card-selected: #F5F4F0;
     --bc-gas-card-selected-outline: #1F2124;
     --bc-gas-card-add-outline: #B9B6AE;
+    --bc-gas-card-outline: #D5D2CA;
     --bc-gas-reserve: #B3261E;
     --bc-gas-track: #F1EFEA;
     --bc-profile-mean: #114477;
@@ -1282,6 +1283,7 @@
     --bc-gas-card-selected: #26282B;
     --bc-gas-card-selected-outline: #F4F4F2;
     --bc-gas-card-add-outline: #5A5D62;
+    --bc-gas-card-outline: #44474C;
     --bc-gas-reserve: #FF8A80;
     --bc-gas-track: #2A2D31;
     --bc-profile-mean: #9DC1EA;

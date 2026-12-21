@@ -29,6 +29,7 @@
    *   durationSeconds: number,
    *   startIso?: string,
    *   meanDepthMm?: number,
+   *   cursorMean?: boolean,
    *   prefs: import('benthic-core').Prefs,
    *   name: string,
    *   number?: number|null,
@@ -36,7 +37,7 @@
    *   onclose: () => void,
    * }}
    */
-  let { samples, cylinders, divemode, maxDepthMm, durationSeconds, startIso, meanDepthMm = 0, prefs, name, number = null, hover = false, onclose } = $props();
+  let { samples, cylinders, divemode, maxDepthMm, durationSeconds, startIso, meanDepthMm = 0, cursorMean = true, prefs, name, number = null, hover = false, onclose } = $props();
 
   const times = $derived(samples.timeSeconds);
   const depths = $derived(samples.depthMm);
@@ -371,6 +372,7 @@
     {durationSeconds}
     {startIso}
     {meanDepthMm}
+    {cursorMean}
     {prefs}
   />
 

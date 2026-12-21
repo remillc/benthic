@@ -4,9 +4,9 @@
 // gas cards and the consumption figures, the typed gas mix and pressures.
 // What is written to the core is decided in desktop-edit.js; this file only prepares what is shown.
 
-import { fillLevels } from './gas-summary.js';
+import { cylinderSwitches, fillLevels } from './gas-summary.js';
 import { gasKind, gasName, pressureUsed, typeHelper } from './cylinder-card.js';
-import { formatCylinderSize, formatNumber, formatPressure, formatSac, formatWeight } from './format.js';
+import { depthUnit, formatCylinderSize, formatNumber, formatPressure, formatSac, formatWeight } from './format.js';
 import { t, tIfExists } from './i18n.js';
 import { cylinderTypeLabel } from './cylinder-types.js';
 import { rebreatherLayout } from './rebreather-gas.js';
@@ -51,13 +51,36 @@ export function cylinderSpan(samples, index) {
   return { fromMin: Math.round(samples.timeSeconds[first] / 60), toMin: Math.round(samples.timeSeconds[last] / 60) };
 }
 
+/** A volume of gas at the surface in the diver's unit: « 1 798 L », « 63,5 cuft ». @param {number} ml @param {{ volume: string }} prefs */
+export const volumeText = (ml, prefs) => (prefs.volume === 'cuft' ? `${formatNumber(ml / 28316.8466, 1)} ${t('units.cubicFeet')}` : `${formatNumber(ml / 1000, 0)} ${t('units.liters')}`);
+
+/**
+ * The switches to a cylinder during the dive, as the Gaz tab writes them (task 2026-12-21-640): the depth and the minute.
+ * @param {{ events?: import('benthic-core').DiveDetail['events'], samples?: { timeSeconds: number[], depthMm: number[] } }|undefined} dive
+ * @param {number} index
+ * @param {{ length: string }} prefs
+ * @returns {{ depth: string, time: string }[]}
+ */
+export function switchesOf(dive, index, prefs) {
+  if (!dive?.events?.length || !dive.samples) return [];
+  return cylinderSwitches(/** @type {any} */ (dive.events), dive.samples, index).map((s) => ({
+    // In whole metres or feet, as a switch depth is planned (« 21 m »).
+    depth: `${formatNumber(s.depthMm / (prefs.length === 'ft' ? 304.8 : 1000), 0)} ${depthUnit(prefs)}`,
+    time: t('profile.minutesValue', { m: String(Math.round(s.timeSeconds / 60)) }),
+  }));
+}
+
 /**
  * One card per cylinder of the Gaz tab: the gas, the type and size, the pressure from start to end, and the
- * levels drawn in the cylinder (the pale start band, the water gradient up to the end level).
+ * levels drawn in the cylinder (the pale start band, the water gradient up to the end level). Under them (task
+ * 2026-12-21-640) what the cylinder gave: the pressure used and the litres breathed (the core's `gasUsedMl`), « non
+ * utilisée » for a cylinder carried but not breathed, and each switch to it during the dive (« Passage : 21 m, 44 min »).
  * @param {import('benthic-core').Cylinder[]} cylinders
- * @param {{ pressure: string, volume: string }} prefs
+ * @param {{ pressure: string, volume: string, length?: string }} prefs
+ * @param {{ events?: import('benthic-core').DiveDetail['events'], samples?: { timeSeconds: number[], depthMm: number[] } }} [dive] the gas changes
+ *   and the profile, for the switches
  */
-export function gasCards(cylinders, prefs) {
+export function gasCards(cylinders, prefs, dive) {
   const words = { air: t('edit.gasName.air'), oxygen: t('edit.gasName.oxygen'), nitrox: t('edit.gasName.nitrox'), trimix: t('edit.gasName.trimix') };
   return cylinders.map((c, index) => {
     const levels = fillLevels(c.startMbar, c.endMbar, c.workingPressureMbar);
@@ -65,6 +88,8 @@ export function gasCards(cylinders, prefs) {
     const gas = gasName(c.o2Permille || 210, c.hePermille, words);
     const type = [cylinderTypeLabel(c.description), size].filter(Boolean).join(' · ');
     const range = c.startMbar > 0 && c.endMbar > 0 ? t('detail.pressureRange', { start: pressureNumber(c.startMbar, prefs), end: formatPressure(c.endMbar, prefs) }) : c.startMbar > 0 ? formatPressure(c.startMbar, prefs) : c.endMbar > 0 ? formatPressure(c.endMbar, prefs) : '';
+    const usedMbar = pressureUsed(c.startMbar, c.endMbar);
+    const unused = c.used === false;
     return {
       index,
       gas,
@@ -74,6 +99,14 @@ export function gasCards(cylinders, prefs) {
       startRatio: levels.start,
       hatched: levels.hatched,
       label: t('desktopDetail.gasCardLabel', { n: index + 1, gas, type: type || '—', range: range || '—' }),
+      /** Carried but not breathed: « non utilisée ». */
+      unused,
+      /** The pressure used, « 162 bar »; empty when not known or not breathed. */
+      usedPressure: !unused && usedMbar > 0 ? formatPressure(usedMbar, prefs) : '',
+      /** The gas breathed at the surface, « 1 798 L »; empty when not known or not breathed. */
+      usedVolume: !unused && c.gasUsedMl > 0 ? volumeText(c.gasUsedMl, prefs) : '',
+      /** Each switch to this cylinder during the dive. */
+      switches: unused ? [] : switchesOf(dive, index, /** @type {{ length: string }} */ (prefs)),
     };
   });
 }
@@ -82,42 +115,60 @@ export function gasCards(cylinders, prefs) {
 export const pressureNumber = (mbar, prefs) => formatNumber(mbar / (prefs.pressure === 'psi' ? 68.947572932 : 1000), 0);
 
 /**
- * The Consommation card: the SAC, what was breathed (litres or cubic feet, the core's `gasUsedMl` summed over
- * the cylinders), and for the selected cylinder the pressure used and the bar with the reserve mark.
- * A figure that is not known is empty. The bar runs from 0 to the start pressure; the coloured part is what
- * was used (from the end pressure to the start), the red mark is the reserve.
+ * The Consommation card (task 2026-12-21-640, mock-up bureau-carnet-onglet-gaz): the SAC of the dive and what was
+ * breathed in all (litres or cubic feet, the core's `gasUsedMl` summed over the cylinders, « respirés, deux bouteilles »),
+ * then one row per cylinder breathed: the pressure used of the start pressure, the litres breathed, the SAC on that
+ * cylinder (the core's per-cylinder `sacMlMin`, as Subsurface's Information tab), a bar from 0 to the start pressure with
+ * the used part (from the end pressure) and the reserve mark, and each switch to it. A figure that is not known is empty.
  * @param {import('benthic-core').DiveDetail} dive
- * @param {number} index the selected cylinder
- * @param {{ pressure: string, volume: string }} prefs
+ * @param {{ pressure: string, volume: string, length?: string }} prefs
  * @param {number} reserveMbar the reserve of the planner's settings (0: none)
  */
-export function consumption(dive, index, prefs, reserveMbar) {
-  const c = dive.cylinders[index];
+export function consumption(dive, prefs, reserveMbar) {
+  const rebreather = dive.divemode === 'CCR' || dive.divemode === 'PSCR';
   const gasMl = dive.cylinders.reduce((sum, x) => sum + (x.gasUsedMl > 0 ? x.gasUsedMl : 0), 0);
-  const sac = dive.sacMlMin > 0 && dive.divemode !== 'CCR' && dive.divemode !== 'PSCR' ? formatSac(dive.sacMlMin, prefs) : '';
-  const breathed = gasMl > 0 ? (prefs.volume === 'cuft' ? `${formatNumber(gasMl / 28316.8466, 1)} ${t('units.cubicFeet')}` : `${formatNumber(gasMl / 1000, 0)} ${t('units.liters')}`) : '';
-  const used = c ? pressureUsed(c.startMbar, c.endMbar) : 0;
-  const barKnown = !!c && c.startMbar > 0 && c.endMbar > 0 && c.startMbar >= c.endMbar;
-  const start = c?.startMbar ?? 0;
-  const end = c?.endMbar ?? 0;
-  const reserve = barKnown && reserveMbar > 0 && reserveMbar <= start ? reserveMbar : 0;
-  const marginMbar = reserve ? end - reserve : 0;
+  const breathedCount = dive.cylinders.filter((x) => x.gasUsedMl > 0).length;
+  const sac = dive.sacMlMin > 0 && !rebreather ? formatSac(dive.sacMlMin, prefs) : '';
+  const breathed = gasMl > 0 ? volumeText(gasMl, prefs) : '';
+  const breathedCaption = breathedCount === 1 ? t('desktopDetail.breathedOne') : breathedCount === 2 ? t('desktopDetail.breathedTwo') : breathedCount > 2 ? t('desktopDetail.breathedMany', { n: breathedCount }) : t('desktopDetail.breathed');
+  const cards = gasCards(dive.cylinders, prefs, dive);
+  let reserveShown = false;
+  const rows = dive.cylinders
+    .map((c, index) => ({ c, index }))
+    .filter(({ c }) => c.used !== false && (pressureUsed(c.startMbar, c.endMbar) > 0 || c.gasUsedMl > 0))
+    .map(({ c, index }) => {
+      const used = pressureUsed(c.startMbar, c.endMbar);
+      const barKnown = c.startMbar > 0 && c.endMbar > 0 && c.startMbar >= c.endMbar;
+      const start = c.startMbar;
+      const end = c.endMbar;
+      const reserve = barKnown && reserveMbar > 0 && reserveMbar <= start ? reserveMbar : 0;
+      if (reserve) reserveShown = true;
+      return {
+        index,
+        /** « Air · AL80 ». */
+        title: [cards[index].gas, cylinderTypeLabel(c.description)].filter(Boolean).join(' · '),
+        used: used > 0 ? formatPressure(used, prefs) : '',
+        usedOf: used > 0 ? pressureNumber(start, prefs) : '',
+        litres: c.gasUsedMl > 0 ? volumeText(c.gasUsedMl, prefs) : '',
+        sac: !rebreather && (c.sacMlMin ?? 0) > 0 ? formatSac(/** @type {number} */ (c.sacMlMin), prefs) : '',
+        barKnown,
+        /** The used part starts at this share of the bar, 0..1 (end over start). */
+        usedFrom: barKnown ? end / start : 0,
+        /** The reserve mark, 0..1; null without a reserve. */
+        reserveAt: reserve ? reserve / start : null,
+        startText: barKnown ? formatPressure(start, prefs) : '',
+        endText: barKnown ? formatPressure(end, prefs) : '',
+        switches: cards[index].switches,
+      };
+    });
   return {
     sac,
     breathed,
-    used: used > 0 ? formatPressure(used, prefs) : '',
-    usedOf: used > 0 ? pressureNumber(start, prefs) : '',
-    barKnown,
-    /** The used part starts at this share of the bar, 0..1 (end over start). */
-    usedFrom: barKnown ? end / start : 0,
-    /** The reserve mark, 0..1; null without a reserve. */
-    reserveAt: reserve ? reserve / start : null,
-    reserveText: reserve ? formatPressure(reserve, prefs) : '',
-    startText: barKnown ? formatPressure(start, prefs) : '',
-    endText: barKnown ? formatPressure(end, prefs) : '',
-    marginMbar,
-    margin: reserve ? formatPressure(Math.abs(marginMbar), prefs) : '',
-    any: !!(sac || breathed || used),
+    breathedCaption,
+    rows,
+    /** The reserve under the rows, « Réserve en rouge (50 bar). »; empty when no bar shows it. */
+    reserveText: reserveShown ? formatPressure(reserveMbar, prefs) : '',
+    any: !!(sac || breathed || rows.length),
   };
 }
 
@@ -188,11 +239,12 @@ export const knownMode = (mode) => (/** @type {readonly string[]} */ (DIVE_MODES
  * `key` is `unit` for the rebreather tile and `c<index>` for a cylinder; `indexes` are the cylinders a tile stands for.
  * @param {import('benthic-core').Cylinder[]} cylinders
  * @param {string} mode
- * @param {{ pressure: string, volume: string }} prefs
+ * @param {{ pressure: string, volume: string, length?: string }} prefs
+ * @param {Parameters<typeof gasCards>[2]} [dive] the gas changes and the profile, for the switches
  * @returns {{ key: string, kind: 'cylinder'|'ccr'|'pscr', indexes: number[], title: string, lines: string[], label: string, card: ReturnType<typeof gasCards>[number]|null, parts: { role: 'diluent'|'oxygen'|'mix', title: string, lines: string[], card: ReturnType<typeof gasCards>[number] }[] }[]}
  */
-export function gasTiles(cylinders, mode, prefs) {
-  const cards = gasCards(cylinders, prefs);
+export function gasTiles(cylinders, mode, prefs, dive) {
+  const cards = gasCards(cylinders, prefs, dive);
   /**
    * The gas and the cylinder type, « Air · ALU 3L »; the size when the cylinder has no type name. Pure oxygen is « O₂ », short
    * enough under a rebreather (« O₂ · Faber FX15 (2 L) », 26 November 2026). @param {number} i

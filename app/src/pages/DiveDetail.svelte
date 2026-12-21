@@ -675,6 +675,9 @@
       [t('detail.mode'), tIfExists(`detail.modes.${dive.divemode}`) ?? dive.divemode],
       [t('detail.cns'), dive.cns > 0 && `${formatNumber(dive.cns, 0)}\u00A0%`],
       [t('detail.otu'), dive.otu > 0 && formatNumber(dive.otu, 0)],
+      // The whole dive's mean depth, the core's (task 2026-12-21-640). Not for a dive logged by hand: the core works one out
+      // from the profile it draws for it, and Benthic has no field to enter one.
+      [t('detail.meanDepthFact'), !dive.manual && dive.meanDepthMm > 0 && formatDepth(dive.meanDepthMm, prefs)],
     ];
     const shown = list.filter(([, value]) => value).map(([label, value]) => ({ label, value: String(value), wide: false }));
     // The computer's own deco model and GF, as it wrote them, across the whole width (task 2026-12-20-634, detail3-android):
@@ -1040,6 +1043,7 @@
       durationSeconds={dive.durationSeconds}
       startIso={dive.date}
       meanDepthMm={dive.meanDepthMm}
+      cursorMean={!dive.manual}
       {prefs}
     />
     </div>
@@ -1055,6 +1059,7 @@
         durationSeconds={dive.durationSeconds}
         startIso={dive.date}
         meanDepthMm={dive.meanDepthMm}
+        cursorMean={!dive.manual}
         {prefs}
         onclose={() => (profileFull = false)}
       />

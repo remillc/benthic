@@ -23,19 +23,51 @@
    *   editable?: boolean,
    *   chevron?: boolean,
    *   onedit?: (key: string) => void,
+   *   litres?: boolean,
    * }}
    * editable (a phone, tasks 2026-11-26-401 and 403): a touch on a tile opens its edit dialog (onedit). chevron: every tile shows the
    * chevron at its right, vertically centred (every device since task 2026-11-26-410, the desktop opening a dialog too). The rebreather tile names the
    * oxygen first: the drawing is mirrored and « Oxygène » is the left block, « Diluant » the right one.
+   * Under the pressures, what the cylinder gave (task 2026-12-21-640): litres (the desktop app, bureau-carnet-onglet-gaz) a
+   * block under a rule, « 162 bar · 1 798 L » over « consommés », 168 px tiles; otherwise one bold line, « 800 psi consommés »
+   * (detail-onglets-gaz-android, ios-detail-onglets-gaz). « non utilisée » for a cylinder not breathed; each switch to it,
+   * « Passage : 21 m, 44 min ». The rebreather's two sides always take the one line, without the switches (a return to the loop).
    */
-  let { tiles, selected, onselect, onadd, editable = false, chevron = false, onedit = () => {} } = $props();
+  let { tiles, selected, onselect, onadd, editable = false, chevron = false, onedit = () => {}, litres = false } = $props();
 
   const marks = $derived({ diluent: t('detail.rebreatherMarks.diluent'), oxygen: t('detail.rebreatherMarks.oxygen'), bailout: t('detail.rebreatherMarks.bailout') });
   /** The drawing's fill of a card. @param {{ ratio: number, startRatio: number|null, hatched: boolean }|undefined} card */
   const fill = (card) => (card ? { ratio: card.ratio, startRatio: card.startRatio, hatched: card.hatched } : null);
 </script>
 
-<div class="bc-desktop-gas-cards" role="group" aria-label={t('desktopDetail.gasCards')}>
+{#snippet switchLines(/** @type {{ depth: string, time: string }[]} */ switches)}
+  {#each switches as s, i (i)}
+    <span class="bc-desktop-gas-cards--switch"
+      ><svg class="bc-desktop-gas-cards--switch-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7h6v12H9z M10 7V5h4v2" /></svg
+      >{t('desktopDetail.switchCard', s)}</span
+    >
+  {/each}
+{/snippet}
+{#snippet usage(/** @type {ReturnType<typeof import('../lib/desktop-detail.js').gasCards>[number]} */ card, /** @type {boolean} */ block, /** @type {boolean} */ switches = true)}
+  {#if card.unused}
+    <span class="bc-desktop-gas-cards--line bc-desktop-gas-cards--unused">{t('desktopDetail.notUsed')}</span>
+  {:else if block}
+    {#if card.usedPressure || card.usedVolume || card.switches.length}
+      <span class="bc-desktop-gas-cards--used-block">
+        {#if card.usedPressure || card.usedVolume}
+          <span class="bc-desktop-gas-cards--used bc-value">{[card.usedPressure, card.usedVolume].filter(Boolean).join(' · ')}</span>
+          <span class="bc-desktop-gas-cards--line">{t('desktopDetail.usedCaption')}</span>
+        {/if}
+        {@render switchLines(card.switches)}
+      </span>
+    {/if}
+  {:else}
+    {#if card.usedPressure}<span class="bc-desktop-gas-cards--line bc-desktop-gas-cards--used bc-value">{t('desktopDetail.usedCard', { value: card.usedPressure })}</span>{/if}
+    {#if switches}{@render switchLines(card.switches)}{/if}
+  {/if}
+{/snippet}
+
+<div class="bc-desktop-gas-cards" class:bc-desktop-gas-cards--litres={litres} role="group" aria-label={t('desktopDetail.gasCards')}>
   {#each tiles as tile (tile.key)}
     <button
       type="button"
@@ -56,22 +88,25 @@
         <CylinderDrawing ratio={tile.card.ratio} startRatio={tile.card.startRatio} hatched={tile.card.hatched} width={64} />
         <span class="bc-desktop-gas-cards--gas">{tile.title}</span>
         {#each tile.lines as line, i (i)}<span class="bc-desktop-gas-cards--line" class:bc-value={i === tile.lines.length - 1 && tile.lines.length > 1}>{line}</span>{/each}
+        {@render usage(tile.card, litres)}
       {:else if tile.kind === 'ccr'}
         {@const dil = tile.parts.find((p) => p.role === 'diluent')}
         {@const oxy = tile.parts.find((p) => p.role === 'oxygen')}
         <RebreatherDrawing compact mirrored diluent={fill(dil?.card)} oxygen={fill(oxy?.card)} {marks} />
         <!-- Oxygène (left) ends at the oxygen cylinder, Diluant (right) starts at the diluent cylinder (the cylinders are 108 and 96 px from the text box's right and left edges). -->
-        <span class="bc-desktop-gas-cards--unit-text">
+        <span class="bc-desktop-gas-cards--unit-text" class:bc-desktop-gas-cards--unit-text-used={tile.parts.some((p) => p.card.unused || p.card.usedPressure)}>
           {#if oxy}
             <span class="bc-desktop-gas-cards--part bc-desktop-gas-cards--part-oxy">
               <span class="bc-desktop-gas-cards--gas">{oxy.title}</span>
               {#each oxy.lines as line, i (i)}<span class="bc-desktop-gas-cards--line" class:bc-value={i > 0}>{line}</span>{/each}
+              {@render usage(oxy.card, false, false)}
             </span>
           {/if}
           {#if dil}
             <span class="bc-desktop-gas-cards--part bc-desktop-gas-cards--part-dil">
               <span class="bc-desktop-gas-cards--gas">{dil.title}</span>
               {#each dil.lines as line, i (i)}<span class="bc-desktop-gas-cards--line" class:bc-value={i > 0}>{line}</span>{/each}
+              {@render usage(dil.card, false, false)}
             </span>
           {/if}
         </span>
@@ -82,6 +117,7 @@
           <span class="bc-desktop-gas-cards--centred">
             <span class="bc-desktop-gas-cards--gas">{mix.title}</span>
             {#each mix.lines as line, i (i)}<span class="bc-desktop-gas-cards--line" class:bc-value={i > 0}>{line}</span>{/each}
+            {@render usage(mix.card, false, false)}
           </span>
         {/if}
       {/if}
@@ -136,6 +172,12 @@
       transform: translateY(-50%);
       display: flex;
       color: var(--bc-text-2);
+    }
+
+    /* A tile not selected: a 1 dp grey outline (task 2026-12-21-640, as every board draws it); the padding keeps its size. */
+    .bc-desktop-gas-cards--card:not(.bc-desktop-gas-cards--selected) {
+      border: 1px solid var(--bc-gas-card-outline);
+      padding: 13px 9px 11px;
     }
 
     .bc-desktop-gas-cards--card:hover {
@@ -205,6 +247,75 @@
       color: var(--bc-text-2);
       font-variant-numeric: tabular-nums;
       text-align: center;
+    }
+
+    /* What the cylinder gave (task 2026-12-21-640). */
+    .bc-desktop-gas-cards--used {
+      font-weight: 600;
+      color: var(--bc-text);
+    }
+
+    .bc-desktop-gas-cards--used-block {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--bc-surface-container-highest);
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bc-desktop-gas-cards--unused {
+      font-style: italic;
+    }
+
+    .bc-desktop-gas-cards--switch {
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--bc-text);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bc-desktop-gas-cards--switch-icon {
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* The desktop's tiles are wider for the litres and the switch (bureau-carnet-onglet-gaz): 168 px, the add tile 120 px. */
+    .bc-desktop-gas-cards--litres .bc-desktop-gas-cards--card:not(.bc-desktop-gas-cards--wide) {
+      width: 168px;
+    }
+
+    .bc-desktop-gas-cards--litres .bc-desktop-gas-cards--add {
+      width: 120px;
+    }
+
+    /* A narrower pane: the tiles give up to 16 px each (a line is laid out from 152 px) and the legend's words wrap, so that it
+       stays beside them. */
+    .bc-desktop-gas-cards--litres .bc-desktop-gas-cards--card:not(.bc-desktop-gas-cards--wide) {
+      flex: 1 1 152px;
+      max-width: 168px;
+    }
+
+    .bc-desktop-gas-cards--litres .bc-desktop-gas-cards--legend {
+      flex: 1 0 56px;
+      min-width: 56px;
+    }
+
+    /* The rebreather's two sides with their used line. */
+    .bc-desktop-gas-cards--unit-text.bc-desktop-gas-cards--unit-text-used {
+      height: 77px;
     }
 
     .bc-desktop-gas-cards--add {

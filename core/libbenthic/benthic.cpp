@@ -25,6 +25,7 @@
 
 #include <algorithm>
 #include <git2.h>
+#include <cmath>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -559,6 +560,9 @@ int get_dive(int id, std::string &json, std::string &error)
 	// Gas used per cylinder, computed by the core from the start and end
 	// pressures with gas compressibility (statistics.cpp).
 	std::vector<volume_t> gas_used = get_gas_used(d);
+	// Per cylinder, the mean depth and the time it was breathed (dive.cpp), for its SAC as
+	// Subsurface's Information tab works it out (TabDiveInformation::updateProfile).
+	const std::vector<dive::depth_duration> per_cylinder = dc ? d->per_cylinder_mean_depth_and_duration(0) : std::vector<dive::depth_duration>();
 	json += ",\"cylinders\":[";
 	for (size_t i = 0; i < d->cylinders.size(); i++) {
 		const cylinder_t &c = d->cylinders[i];
@@ -583,6 +587,12 @@ int get_dive(int id, std::string &json, std::string &error)
 		json += ",\"used\":";
 		json += d->is_cylinder_used(static_cast<int>(i)) ? "true" : "false";
 		json += ",\"gasUsedMl\":" + std::to_string(i < gas_used.size() ? gas_used[i].mliter : 0);
+		{
+			int sac_ml = 0;
+			if (i < gas_used.size() && gas_used[i].mliter && i < per_cylinder.size() && per_cylinder[i].duration.seconds > 0)
+				sac_ml = static_cast<int>(lrint(gas_used[i].mliter / (d->depth_to_atm(per_cylinder[i].depth) * per_cylinder[i].duration.seconds / 60)));
+			json += ",\"sacMlMin\":" + std::to_string(sac_ml);
+		}
 		// Depth of the first switch to this cylinder during the dive, from the
 		// core's get_depth_at_time(); 0 when there is none after the start.
 		int switch_mm = 0;

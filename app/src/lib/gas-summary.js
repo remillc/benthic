@@ -65,6 +65,21 @@ export function gasChanges(events, samples, cylinders) {
 }
 
 /**
+ * The switches to one cylinder during the dive (task 2026-12-21-640), in time order: when and at what depth, from the gas
+ * change events and the profile's depth at that moment. The start gas (time 0) is not a switch.
+ * @param {{ type: string, timeSeconds: number, cylinder?: number }[]} events
+ * @param {{ timeSeconds: number[], depthMm: number[] }} samples
+ * @param {number} index the cylinder
+ * @returns {{ timeSeconds: number, depthMm: number }[]}
+ */
+export function cylinderSwitches(events, samples, index) {
+  return events
+    .filter((e) => e.type === 'gaschange' && e.timeSeconds > 0 && e.cylinder === index)
+    .sort((a, b) => a.timeSeconds - b.timeSeconds)
+    .map((e) => ({ timeSeconds: e.timeSeconds, depthMm: depthAt(samples, e.timeSeconds) }));
+}
+
+/**
  * The line under the cylinders: "Switch to air at 222 ft." or, for several,
  * "Switch to air at 222 ft, then to EAN50 at 70 ft." Empty when there is none.
  * @param {{ kind: 'air'|'oxygen'|'nitrox'|'trimix', o2: number, he: number, depthMm: number }[]} changes

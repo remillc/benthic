@@ -155,20 +155,57 @@ test('Gaz: the card colours are the mobile ones, declared as tokens in light and
   }
 });
 
-test('Consommation: SAC, litres breathed, bar used, the bar and the reserve mark', () => {
-  const c = consumption(dive(), 0, metric, 50000);
+test('Consommation: SAC, litres breathed, and per cylinder the bar used, the litres, its SAC, the bar and the reserve mark', () => {
+  const c = consumption(dive(), metric, 50000);
   assert.ok(c.sac.includes('16'));
   assert.equal(digits(c.breathed).replace(/\D/g, ''), '1798');
-  assert.equal(digits(c.used).replace(/\D/g, ''), '162');
-  assert.equal(c.barKnown, true);
-  assert.ok(Math.abs(c.usedFrom - 70 / 232) < 1e-9);
-  assert.ok(Math.abs(c.reserveAt - 50 / 232) < 1e-9);
-  assert.equal(c.marginMbar, 20000);
-  assert.equal(consumption(dive(), 0, metric, 80000).marginMbar, -10000);
-  assert.equal(consumption(dive(), 0, metric, 0).reserveAt, null);
-  const none = consumption(dive({ sacMlMin: 0, cylinders: [cylinder({ startMbar: 0, endMbar: 0, gasUsedMl: 0 })] }), 0, metric, 40000);
+  assert.equal(c.rows.length, 1);
+  const row = c.rows[0];
+  assert.equal(digits(row.used).replace(/\D/g, ''), '162');
+  assert.equal(digits(row.litres).replace(/\D/g, ''), '1798');
+  assert.equal(row.sac, '', 'no per-cylinder SAC from an older core');
+  assert.equal(row.barKnown, true);
+  assert.ok(Math.abs(row.usedFrom - 70 / 232) < 1e-9);
+  assert.ok(Math.abs(row.reserveAt - 50 / 232) < 1e-9);
+  assert.equal(digits(c.reserveText), '50');
+  assert.equal(consumption(dive(), metric, 0).rows[0].reserveAt, null);
+  assert.equal(consumption(dive(), metric, 0).reserveText, '');
+  const none = consumption(dive({ sacMlMin: 0, cylinders: [cylinder({ startMbar: 0, endMbar: 0, gasUsedMl: 0 })] }), metric, 40000);
   assert.equal(none.any, false);
-  assert.equal(none.barKnown, false);
+  assert.equal(none.rows.length, 0);
+});
+
+test('Consommation, two cylinders (task 2026-12-21-640): the rows add up to the total, the switch is the gas change event', () => {
+  const relay = cylinder({ description: 'AL40', sizeMl: 5700, startMbar: 207000, endMbar: 100000, o2Permille: 500, gasUsedMl: 610000, sacMlMin: 15000 });
+  const d = dive({
+    cylinders: [cylinder({ sacMlMin: 16000 }), relay, cylinder({ description: 'AL40', startMbar: 200000, endMbar: 200000, gasUsedMl: 0, used: false })],
+    events: [{ type: 'gaschange', timeSeconds: 0, cylinder: 0 }, { type: 'gaschange', timeSeconds: 2640, cylinder: 1 }],
+    samples: { timeSeconds: [0, 1200, 2600, 2700, 4680], depthMm: [0, 39000, 21000, 20000, 0] },
+  });
+  const c = consumption(d, metric, 50000);
+  assert.equal(c.rows.length, 2, 'the cylinder not breathed has no row');
+  const ml = c.rows.reduce((sum, r) => sum + Number(digits(r.litres).replace(/\D/g, '')), 0);
+  assert.equal(String(ml), digits(c.breathed).replace(/\D/g, ''));
+  assert.match(c.breathedCaption, /deux|two/);
+  assert.equal(c.rows[0].switches.length, 0, 'the start gas is not a switch');
+  assert.equal(c.rows[1].switches.length, 1);
+  assert.equal(digits(c.rows[1].switches[0].depth), '21');
+  assert.equal(digits(c.rows[1].switches[0].time), '44');
+  assert.ok(c.rows[1].sac.includes('15'));
+  const cards = gasCards(d.cylinders, metric, d);
+  assert.equal(cards[2].unused, true);
+  assert.equal(cards[2].usedPressure, '');
+  assert.equal(digits(cards[1].usedPressure), '107');
+  assert.equal(digits(cards[1].usedVolume).replace(/\D/g, ''), '610');
+  assert.equal(cards[1].switches.length, 1);
+  // Two switches to the same cylinder: both, in time order.
+  const twice = gasCards(d.cylinders, metric, { ...d, events: [...d.events, { type: 'gaschange', timeSeconds: 2700, cylinder: 0 }, { type: 'gaschange', timeSeconds: 1200, cylinder: 1 }] });
+  assert.deepEqual(twice[1].switches.map((s) => digits(s.depth)), ['39', '21']);
+  // A dive logged by hand with pressures only: what was used, no switch.
+  const hand = gasCards([cylinder({ gasUsedMl: 0 })], metric, { events: [], samples: { timeSeconds: [], depthMm: [] } });
+  assert.equal(digits(hand[0].usedPressure), '162');
+  assert.equal(hand[0].usedVolume, '');
+  assert.deepEqual(hand[0].switches, []);
 });
 
 test('the typed mix and pressures', () => {
