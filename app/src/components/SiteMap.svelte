@@ -90,7 +90,7 @@
    * stackAt: where the touched pins are, marked by a blue disc.
    * points: numbered round markers (the dives without a site, task 2026-11-14-148); when
    *   given, the map is framed on them, and the sites are only the places around.
-   * linked: the numbered points joined by a dashed line in their order (the sites of a trip, task 2026-12-06-523).
+   * linked: the numbered points of a trip's sites, in its colour (task 2026-12-06-523; no line between them since task 2026-12-21-642).
    * muted: the sites as grey pins with their name, not buttons (the places around).
    * label: the map's accessible name, in place of the list of the sites.
    * onlocate: « Centrer sur ma position » in full screen (the screen has its own outside it).
@@ -460,20 +460,6 @@
       }
       return new maplibregl.Marker({ element: el }).setLngLat(lngLat(p)).addTo(/** @type {import('maplibre-gl').Map} */ (map));
     });
-    drawLink();
-  }
-
-  /** The dashed line from point to point, in their order (`linked`). */
-  function drawLink() {
-    const m = map;
-    if (!m) return;
-    const data = /** @type {any} */ ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: linked && points.length > 1 ? points.map(lngLat) : [] } });
-    const source = /** @type {any} */ (m.getSource('bc-trip-link'));
-    if (source) return source.setData(data);
-    if (!linked) return;
-    const color = getComputedStyle(container).getPropertyValue('--bc-trip-route').trim() || '#1F2124';
-    m.addSource('bc-trip-link', { type: 'geojson', data });
-    m.addLayer({ id: 'bc-trip-link', type: 'line', source: 'bc-trip-link', paint: { 'line-color': color, 'line-width': 2, 'line-dasharray': [2, 2] } });
   }
 
   /** @type {import('maplibre-gl').Marker[]} */

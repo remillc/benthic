@@ -12425,7 +12425,9 @@ Christian decided this on 21 December 2026. All apps (phone, tablet, desktop). A
 - [ ] `docs/ui-specification.md` updated (profile section).
 - [ ] Screenshots beside the mock-ups.
 
-## [ ] 2026-12-21-642 Trip: no dashed line between the sites on the map
+## [x] 2026-12-21-642 Trip: no dashed line between the sites on the map
+
+Done in Remove the dashed line between trip sites on the map
 
 Christian decided this on 21 December 2026. All apps (phone, tablet, desktop).
 
