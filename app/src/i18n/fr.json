@@ -40,7 +40,7 @@
       "one": "{n} site",
       "other": "{n} sites"
     },
-    "mapLabel": "Carte des sites du voyage, reliés dans l’ordre des plongées",
+    "mapLabel": "Carte des sites du voyage",
     "photos": "Photos",
     "photo": "Photo du voyage",
     "morePhotos": {
@@ -56,6 +56,8 @@
       "other": "{n} étoiles sur 5"
     },
     "wouldReturn": "J’y retournerais",
+    "returnOn": "« J’y retournerais » activé",
+    "returnOff": "« J’y retournerais » désactivé",
     "companions": "Compagnons de voyage",
     "organisation": "Organisation",
     "centre": "Centre de plongée",

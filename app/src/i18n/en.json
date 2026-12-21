@@ -40,7 +40,7 @@
       "one": "{n} site",
       "other": "{n} sites"
     },
-    "mapLabel": "Map of the trip’s sites, linked in dive order",
+    "mapLabel": "Map of the trip’s sites",
     "photos": "Photos",
     "photo": "Trip photo",
     "morePhotos": {
@@ -56,6 +56,8 @@
       "other": "{n} stars out of 5"
     },
     "wouldReturn": "I would go back",
+    "returnOn": "“I would go back” on",
+    "returnOff": "“I would go back” off",
     "companions": "Travel companions",
     "organisation": "Organisation",
     "centre": "Dive centre",

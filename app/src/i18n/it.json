@@ -40,7 +40,7 @@
       "one": "{n} sito",
       "other": "{n} siti"
     },
-    "mapLabel": "Mappa dei siti del viaggio, collegati nell’ordine delle immersioni",
+    "mapLabel": "Mappa dei siti del viaggio",
     "photos": "Foto",
     "photo": "Foto del viaggio",
     "morePhotos": {
@@ -56,6 +56,8 @@
       "other": "{n} stelle su 5"
     },
     "wouldReturn": "Ci tornerei",
+    "returnOn": "«Ci tornerei» attivato",
+    "returnOff": "«Ci tornerei» disattivato",
     "companions": "Compagni di viaggio",
     "organisation": "Organizzazione",
     "centre": "Diving center",

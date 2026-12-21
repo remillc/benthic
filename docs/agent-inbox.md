@@ -12440,7 +12440,9 @@ Christian decided this on 21 December 2026. All apps (phone, tablet, desktop).
 - [ ] A trip with several sites: pins only, no line, on every app.
 - [ ] `docs/ui-specification.md` updated.
 
-## [ ] 2026-12-21-643 Trip: « J’y retournerais » toggled from the trip screen, filled thumb when on
+## [x] 2026-12-21-643 Trip: « J’y retournerais » toggled from the trip screen, filled thumb when on
+
+Done in Toggle « J’y retournerais » from the trip screen, filled thumb when on
 
 Christian decided this on 21 December 2026. All apps (phone, tablet, desktop).
 

@@ -408,6 +408,24 @@
   let choosingCover = $state(false);
   /** @type {HTMLInputElement|undefined} */
   let coverInput = $state();
+  /**
+   * « J’y retournerais » switched from the trip screen (task 2026-12-21-643): saved at once, without the edit form; « Annuler »
+   * puts the former state back.
+   * @param {boolean} to the state to save
+   * @param {boolean} [undo] the former state put back: no new offer
+   */
+  async function setReturn(to, undo = false) {
+    const owner = trip ?? (empty ? { dives: [] } : null);
+    if (!owner || !file) return;
+    try {
+      await saveTrip({ id: file.id ?? null, trip: /** @type {any} */ (owner), fields: { ...file, wouldReturn: to } });
+    } catch {
+      return showSnackbar(t('trips.edit.saveFailed'));
+    }
+    if (undo) return;
+    showSnackbar(t(to ? 'trips.returnOn' : 'trips.returnOff'), { action: t('edit.undo'), timeout: 6000, onAction: () => setReturn(!to, true) });
+  }
+
   /** @param {string} hash */
   async function setCover(hash) {
     choosingCover = false;
@@ -561,19 +579,20 @@
           {@const fav = favorite}
           {@render linkRow(t('trips.favorite'), [fav.site || t('dive.siteNotSet'), fav.number ? t('detail.number', { number: fav.number }) : ''].filter(Boolean).join(' · '), () => f7router.navigate(`/trips/${tripId}/dives/${diveParamOf(fav.id)}`))}
         {/if}
-        {#if file.rating || file.wouldReturn}
-          <div class="bc-trip--row bc-trip--row-note">
-            <span class="bc-trip--texts">
-              {#if file.rating}
-                <span class="bc-trip--label">{t('trips.rating')}</span>
-                <span class="bc-trip--stars" role="img" aria-label={t('trips.ratingLabel', { n: file.rating })}>
-                  {#each [1, 2, 3, 4, 5] as n (n)}<span class="bc-trip--star" class:bc-trip--star-on={n <= (file.rating ?? 0)}>★</span>{/each}
-                </span>
-              {/if}
-            </span>
-            {#if file.wouldReturn}<span class="bc-trip--return"><Icon name="thumbUp" size={18} />{t('trips.wouldReturn')}</span>{/if}
-          </div>
-        {/if}
+        <!-- The rating's row ends with the « J’y retournerais » toggle (task 2026-12-21-643): it stays when off, alone without a rating. -->
+        <div class="bc-trip--row bc-trip--row-note">
+          <span class="bc-trip--texts">
+            {#if file.rating}
+              <span class="bc-trip--label">{t('trips.rating')}</span>
+              <span class="bc-trip--stars" role="img" aria-label={t('trips.ratingLabel', { n: file.rating })}>
+                {#each [1, 2, 3, 4, 5] as n (n)}<span class="bc-trip--star" class:bc-trip--star-on={n <= (file.rating ?? 0)}>★</span>{/each}
+              </span>
+            {/if}
+          </span>
+          <button type="button" class="bc-trip--return" aria-pressed={!!file.wouldReturn} onclick={() => setReturn(!file?.wouldReturn)}>
+            <Icon name="thumbUp" size={20} />{t('trips.wouldReturn')}
+          </button>
+        </div>
         {#if file.companions?.length}
           <div class="bc-trip--row"><span class="bc-trip--label">{t('trips.companions')}</span>{@render chips(file.companions)}</div>
         {/if}
@@ -1289,14 +1308,41 @@
       color: var(--bc-trip-star);
     }
 
+    /* « J’y retournerais » (task 2026-12-21-643): the edit form's toggle, a pill 40 px high (36 px on iPhone and iPad), tonal
+       with a filled thumb when on, outlined when off. */
     .bc-trip--return {
+      flex: none;
+      width: auto;
+      margin-inline-start: auto;
+      box-sizing: border-box;
+      height: 40px;
+      padding: 0 16px 0 12px;
+      border: 1px solid var(--bc-trip-return-off-line);
+      border-radius: 20px;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      background: none;
+      color: var(--bc-trip-return-off-text);
+      font: inherit;
       font-size: 14px;
-      line-height: 20px;
       font-weight: 600;
-      color: var(--bc-trip-return);
+      cursor: pointer;
+
+      &[aria-pressed='true'] {
+        border-color: transparent;
+        background: var(--bc-trip-return-container);
+        color: var(--bc-trip-return);
+
+        :global(svg) {
+          fill: currentColor;
+        }
+      }
+    }
+
+    :global(.bc-trip--ios) .bc-trip--return {
+      height: 36px;
+      border-radius: 18px;
     }
 
     .bc-trip--docs {

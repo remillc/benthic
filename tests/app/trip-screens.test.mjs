@@ -138,7 +138,6 @@ test('task 530: the wide editing screen takes the detail pane, in two columns, a
 });
 
 test('task 530: « J’y retournerais » shows a thumb up, and is a toggle button (aria-pressed) in editing', () => {
-  assert.match(src('pages/Trip.svelte'), /<span class="bc-trip--return"><Icon name="thumbUp" size=\{18\} \/>\{t\('trips\.wouldReturn'\)\}<\/span>/);
   const edit = src('pages/TripEdit.svelte');
   assert.doesNotMatch(edit, /SwitchField/);
   // Android and desktop: the pill with the words; iPhone and iPad: a round button named by the words.
@@ -152,6 +151,33 @@ test('task 530: « J’y retournerais » shows a thumb up, and is a toggle butto
   const theme = src('theme.css');
   assert.match(theme, /--bc-trip-return: #1D6B63;\n(.*\n)?\s*--bc-trip-return-container: #DDF0EE;\n\s*--bc-trip-return-off-line: #75787C;\n\s*--bc-trip-return-off-text: #4B4A47;/);
   assert.match(theme, /--bc-trip-return: #7FCFC4;\n\s*--bc-trip-return-container: #1C3A37;/);
+});
+
+test('task 643: the trip screen ends the rating row with the « J’y retournerais » toggle, saved at once and undoable; filled thumb when on', () => {
+  const trip = src('pages/Trip.svelte');
+  // The toggle itself, always on the row (no condition on wouldReturn), as in the edit form.
+  assert.match(trip, /<div class="bc-trip--row bc-trip--row-note">[^]*?<button type="button" class="bc-trip--return" aria-pressed=\{!!file\.wouldReturn\} onclick=\{\(\) => setReturn\(!file\?\.wouldReturn\)\}>\s*<Icon name="thumbUp" size=\{20\} \/>\{t\('trips\.wouldReturn'\)\}/);
+  assert.doesNotMatch(trip, /\{#if file\.rating \|\| file\.wouldReturn\}/);
+  // Saved through the trip's file, with « Annuler » putting the former state back.
+  assert.match(trip, /saveTrip\(\{ id: file\.id \?\? null, trip: [^]*?fields: \{ \.\.\.file, wouldReturn: to \} \}\)/);
+  assert.match(trip, /onAction: \(\) => setReturn\(!to, true\)/);
+  const pill = trip.match(/\.bc-trip--return \{[^]*?\n {4}\}/)?.[0] ?? '';
+  assert.match(pill, /height: 40px;/);
+  assert.match(pill, /border: 1px solid var\(--bc-trip-return-off-line\);/);
+  assert.match(pill, /color: var\(--bc-trip-return-off-text\);/);
+  assert.match(pill, /background: var\(--bc-trip-return-container\);/);
+  assert.match(pill, /fill: currentColor;/);
+  assert.match(trip, /:global\(\.bc-trip--ios\) \.bc-trip--return \{\s*height: 36px;/);
+  // The edit form: the thumb filled when on, in the pill and the round button.
+  const edit = src('pages/TripEdit.svelte');
+  for (const cls of ['bc-trip-edit--return', 'bc-trip-edit--return-round']) {
+    const rule = edit.match(new RegExp(`\\.${cls} \\{[^]*?\\n {4}\\}`))?.[0] ?? '';
+    assert.match(rule, /&\[aria-pressed='true'\] \{[^]*?fill: currentColor;/, cls);
+  }
+  for (const l of ['fr', 'en', 'de', 'es', 'it', 'ja', 'ko', 'zh']) {
+    const j = JSON.parse(src(`i18n/${l}.json`));
+    assert.ok(j.trips.returnOn && j.trips.returnOff, l);
+  }
 });
 
 // Christian's decisions of 7 December 2026 on the differences left by task 530: the editing screen follows its boards.
