@@ -8,6 +8,42 @@ in fewer words.
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-21
+
+### Changed
+
+- Dive profile, value bubbles at the cursor: each bubble sits below and to the right of its dot (south-east), flipped
+  near the right or bottom edge of the profile.
+- Trip: « Souvenirs » always shows, with the « J'y retournerais » toggle alone on its row when the trip has no souvenir,
+  even before the trip has a Benthic file.
+- Gas tab: the old « Changements de gaz » line is removed (each cylinder already shows the depth and time of its switch),
+  with its helpers and translation keys; litres per minute are written « L/min » everywhere.
+- Gas tab, desktop: the cylinder tiles shrink as the mock-up draws them, so that the « Au départ / À la sortie » legend
+  stays on the tiles' line in the detail pane.
+- Profile events: the mark of an alert that lasts (ascent too fast…) sits in the middle of its red stretch.
+- Several computers on one dive: the « Autres ordinateurs » layer button, when on, is tonal grey with an outline; the
+  other computer's name is placed where it clears both curves; in the full-screen profile (tablet and desktop) the layer
+  buttons follow the computer selector.
+
+### Fixed
+
+- Dive profile, layer buttons (Température, Gaz, Déco…): a chosen button was filled with its curve's colour; it is now
+  outlined, its check and text in that colour, on the card, with a light tint in full screen, as in the mock-ups of
+  tasks 635 to 641. The phone's sheet gets the same outlined 32 px chips and the full « Température » label, and its
+  chips keep the same width on and off; the 8 px before a chosen chip's check applies only where an unchosen chip drops
+  the room of its check (one column, iPad reading, desktop).
+- First tap ignored (« parfois le premier clic ne fait rien »), three causes:
+  - an Android WebView gives no click once the finger has slid past its slop, even where nothing scrolls (a click at
+    6 px, none at 9 px on the tablet). `lib/tap.js` now follows every touch of the window: a touch on a control lifted
+    within 12 px that gets no click from the browser is clicked by the app, unless it scrolled something, stopped a
+    scroll still gliding, lasted as long as a long press, had a second finger or was refused by the code;
+  - Framework7 dropped a click on another element than the one the last touch began on and remembered that element
+    after its touch, so a mouse click after a touch that scrolled was dropped and a control drawn again under the finger
+    lost its click. Its filter is now asked only for the click of the touch it remembers, on another control;
+  - the backdrop of a closing dialog, sheet, popup or action sheet kept taking the touches of the whole screen during
+    its 400 ms fade.
+  `tests/e2e/first-tap.mjs` replays each case on the phone and the tablet.
+
 ## [0.16.0] - 2026-12-21
 
 ### Added
