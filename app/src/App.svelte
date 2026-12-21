@@ -96,7 +96,7 @@
   import { startNavHealth, watchNavigation } from './lib/nav-health.js';
   import { reportError } from './lib/error-reports.svelte.js';
   import { applyMotionTokens } from './lib/motion.js';
-  import { TAP_SLOP } from './lib/tap.js';
+  import { TAP_SLOP, guardFrameworkClicks } from './lib/tap.js';
   import { enableBackButton } from './lib/back-button.js';
   import { followContrast } from './lib/contrast.js';
   import { BenthicCore } from 'benthic-core';
@@ -417,7 +417,7 @@
     // variables in theme.css then take precedence.
     colors: { primary: getComputedStyle(document.documentElement).getPropertyValue('--bc-action').trim() },
     // A fingertip tap moves a little: past 5 px (Framework7's default) the tap
-    // was dropped, so a button or a menu entry did nothing now and then.
+    // was dropped, so a button or a menu entry did nothing now and then (lib/tap.js).
     touch: { touchClicksDistanceThreshold: TAP_SLOP },
     // Framework7's own dialog buttons are in English; they follow the language (lib/language-follow.js).
     dialog: dialogTexts(),
@@ -560,6 +560,8 @@
     guardFramework7Html(f7);
     // The pressed state (to-do #342): Framework7's ripple on the app's own pressable elements too (menu options, tabs, role=button).
     extendRippleElements(f7);
+    // Framework7 drops a click on another element than the one last touched: only for the touch it remembers (lib/tap.js).
+    guardFrameworkClicks(f7);
     if (sideWindow) {
       enableDialogFit(f7);
       return;

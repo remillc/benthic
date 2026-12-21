@@ -2603,10 +2603,10 @@ html.bc-ipad .bc-band-search.searchbar {
     }
 
     /*
-     * A closing popover's backdrop fades out for 400 ms, still visible to touches: the next touch, on ⋮ or anything else,
-     * went to it and was lost. Only an open popover's backdrop takes touches.
+     * The backdrop of a closing dialog, sheet, popup or menu fades out for 400 ms, still there for touches over the whole
+     * screen: the next touch, on ⋮ or on any button, went to it and was lost. Only an open one's backdrop takes touches.
      */
-    .popover-backdrop:not(.backdrop-in) {
+    :is(.actions-backdrop, .custom-modal-backdrop, .dialog-backdrop, .fab-backdrop, .popover-backdrop, .popup-backdrop, .sheet-backdrop):not(.backdrop-in) {
       pointer-events: none;
     }
 
