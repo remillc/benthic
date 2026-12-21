@@ -12252,3 +12252,30 @@ Data: per-sample NDL, TTS, stop depth and time, in-deco flag and CNS are already
 - [x] Déco layer matches the computer's stops on a Shearwater dive; Plafond calculé is violet.
 - [x] `docs/ui-specification.md` updated (profile section).
 - [x] Screenshots beside the mock-ups.
+
+## [ ] 2026-12-21-636 Dive profile: a « Pression » layer (cylinder pressures over time)
+
+Christian decided this on 21 December 2026. All apps: phone (Android, iOS), tablet (Android, iPad), desktop (Windows, Linux, macOS); the profile in the dive sheet and the full-screen profile.
+
+1. **New « Pression » layer button**, between « Température » and « Gaz », shown only when the dive has pressure samples over time (transmitter, or a computer that logs tank pressure). Hidden for a dive with only start/end pressures.
+2. **Drawn inside the profile**, in teal (#00796B): one curve per cylinder that has samples. Cylinders are told apart by line style (solid, dashed, dotted, in cylinder order) and by their name at the end of the curve (« Principale », « Relais 50 % »), not by colour alone.
+3. **Own axis on the right**, in the cylinder's pressure unit (psi or bar, from Réglages › Unités), after the temperature/ppO₂ labels when those layers are on: 0 at the bottom of the chart, the highest start pressure near the top, round steps (1000 psi / 50 bar).
+4. **At the cursor** (task 635 rules): a teal dot on each pressure curve with a value-only bubble (« 1 690 psi »); bubbles never overlap. The details bar adds one item per cylinder after Température: « Principale 1 690 psi · Relais 50 % 3 000 psi ».
+5. **Active button**: ✓ and teal tint, like the other layers.
+
+Data: per-sample cylinder pressures are already stored from libdivecomputer / UDDF / Shearwater imports (Subsurface `pressure` per cylinder); this task draws them.
+
+**Mock-ups** (`docs/mockups`):
+- Desktop: `bureau-profil-couche-pression` (full screen, Température and Pression on, cursor at 30 min). `bureau-profil-couche-deco` was redrawn as a full-screen screen too (whole dive, in deco at 60 min, Plafond calculé and Déco on) — same rules as task 635.
+- Android: `detail-zoom-plein-ecran-pression-android` (full screen, zoomed, Pression on, Température off).
+- Tablet: `android-tablette-couche-pression-paysage` (Pression on, Température off).
+- Every board with the layer buttons now shows « Pression » between « Température » and « Gaz ».
+
+**Check:**
+- [ ] A Shearwater dive with a transmitter: Pression button shown, curve matches the samples.
+- [ ] Two transmitters: two curves, different line styles, names at the end.
+- [ ] A dive without pressure samples: no Pression button.
+- [ ] psi and bar axes follow Réglages › Unités.
+- [ ] Cursor: dots, bubbles and bar values right; nothing overlaps.
+- [ ] `docs/ui-specification.md` updated (profile section).
+- [ ] Screenshots beside the mock-ups.
