@@ -797,17 +797,6 @@
       "oxygen": "O₂",
       "bailout": "BAILOUT"
     },
-    "gasChange": {
-      "line": "Cambio {list}.",
-      "item": "{to} a {depth}",
-      "then": ", luego ",
-      "to": {
-        "air": "a aire",
-        "oxygen": "a oxígeno",
-        "nitrox": "a EAN{o2}",
-        "trimix": "a trimix {o2}/{he}"
-      }
-    },
     "equipmentBoth": "Equipo: {suit}, lastre {weight}",
     "equipmentWeight": "Equipo: lastre {weight}",
     "equipmentSuit": "Equipo: {suit}",
@@ -5325,7 +5314,6 @@
       "use": "Uso",
       "startPressure": "Presión inicial",
       "endPressure": "Presión final",
-      "gasChanges": "Cambios de gas",
       "weights": "Lastre",
       "mix": "Mezcla",
       "pressure": "Presión",

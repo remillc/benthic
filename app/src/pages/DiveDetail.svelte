@@ -27,7 +27,6 @@
   import { diveKeyOf } from '../lib/inventory.js';
   import { coreIdOfParam, diveParamOf, diveUrl } from '../lib/dive-id.js';
   import { isShortId } from '../lib/short-id.js';
-  import { gasChangeLine, gasChanges } from '../lib/gas-summary.js';
   import { reducedMotion } from '../lib/reduced-motion.js';
   import MenuItem from '../components/MenuItem.svelte';
   import DesktopContextMenu from '../components/DesktopContextMenu.svelte';
@@ -721,26 +720,6 @@
       : '',
   );
 
-  /**
-   * The gas changes, in one plain line: "Switch to air at 222 ft." (nothing when
-   * there is none). None on a rebreather dive (Christian, 13 November 2026).
-   */
-  const gasChangesLine = $derived(
-    dive && dive.divemode !== 'CCR'
-      ? gasChangeLine(gasChanges(dive.events ?? [], dive.samples, dive.cylinders), (mm) => formatDepth(mm, prefs), {
-          line: t('detail.gasChange.line'),
-          item: t('detail.gasChange.item'),
-          then: t('detail.gasChange.then'),
-          to: {
-            air: t('detail.gasChange.to.air'),
-            oxygen: t('detail.gasChange.to.oxygen'),
-            nitrox: t('detail.gasChange.to.nitrox'),
-            trimix: t('detail.gasChange.to.trimix'),
-          },
-        })
-      : '',
-  );
-
   /** SAC: only when the core computes one, never on a rebreather dive. */
   const sac = $derived(dive && !rebreather && dive.sacMlMin > 0 ? formatSac(dive.sacMlMin, prefs) : '');
 
@@ -1110,7 +1089,7 @@
     <!-- Tablet and phone (tasks 2026-11-24-382, 386 and 387): the tabs of the desktop detail, every field edited in place.
          A tablet shows the chosen tab; a phone is one page with the five groups one after the other, the tab row sticky. -->
     {#if !desk}
-      {@const fieldProps = { dive, prefs, preview: !!preview, trip: tripText, sac, gasChanges: gasChangesLine, onsign: startValidation }}
+      {@const fieldProps = { dive, prefs, preview: !!preview, trip: tripText, sac, onsign: startValidation }}
       <div class="bc-dive-detail--tabs-gap"></div>
       <div class="bc-dive-detail--tabs-wrap" use:watchTabs>
         <div class="bc-dive-detail--desk-tabs bc-dive-detail--tabs" class:bc-dive-detail--segmented={iosPhone} class:bc-dive-detail--tabs-wide={tabsWide} role="tablist" aria-label={t('detail.tabs')} tabindex="-1" onkeydown={tabKey}>
@@ -1134,7 +1113,7 @@
 
     <!-- The Photos et vidéos section is for Benthic+ subscribers (task 2026-11-23-370); the pictures stay in the logbook. -->
     {#if desk}
-      <DesktopDiveFields {dive} {prefs} {tab} preview={!!preview} trip={tripText} {sac} gasChanges={gasChangesLine} onsign={startValidation} />
+      <DesktopDiveFields {dive} {prefs} {tab} preview={!!preview} trip={tripText} {sac} onsign={startValidation} />
     {/if}
 
     <!-- Tablet and desktop: under the Notes tab only, after the notes (task 2026-11-27-413); the phone has it in its Notes group. -->

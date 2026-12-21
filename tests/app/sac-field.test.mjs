@@ -88,11 +88,11 @@ test('metabolic O2: the wheel lists core ml/min in both units, conversions in bo
 
 test('labels and the line under Volume, fr and en', () => {
   assert.equal(fr.units.cubicFeetPerMinute, 'pi³/min');
-  assert.equal(fr.units.litersPerMinute, 'l/min');
+  assert.equal(fr.units.litersPerMinute, 'L/min');
   assert.equal(en.units.cubicFeetPerMinute, 'cu ft/min');
   assert.equal(en.units.litersPerMinute, 'L/min');
   assert.equal(fr.settings.volumeNoteCuft, 'Aussi la consommation de gaz par minute (SAC, RMV) et la consommation métabolique d’O₂, en pi³/min');
-  assert.equal(fr.settings.volumeNoteLitres, 'Aussi la consommation de gaz par minute (SAC, RMV) et la consommation métabolique d’O₂, en l/min');
+  assert.equal(fr.settings.volumeNoteLitres, 'Aussi la consommation de gaz par minute (SAC, RMV) et la consommation métabolique d’O₂, en L/min');
   assert.match(en.settings.volumeNoteCuft, /cu ft\/min$/);
   assert.match(en.settings.volumeNoteLitres, /L\/min$/);
 });

@@ -751,17 +751,6 @@
       "oxygen": "O₂",
       "bailout": "BAILOUT"
     },
-    "gasChange": {
-      "line": "{list}(으)로 전환해요.",
-      "item": "{depth}에서 {to}",
-      "then": ", 그다음 ",
-      "to": {
-        "air": "공기로",
-        "oxygen": "산소로",
-        "nitrox": "EAN{o2}로",
-        "trimix": "트라이믹스 {o2}/{he}로"
-      }
-    },
     "equipmentBoth": "장비: {suit}, 웨이트 {weight}",
     "equipmentWeight": "장비: 웨이트 {weight}",
     "equipmentSuit": "장비: {suit}",
@@ -1333,7 +1322,7 @@
       "setpointDialog": "단위: {unit}.",
       "ocDiluent": "개방식 가스를 희석 가스로 사용",
       "o2consumption": "대사성 O₂ 소모량(pSCR)",
-      "o2consumptionText": "부피 단위에 따라 l/min 또는 ft³/min",
+      "o2consumptionText": "부피 단위에 따라 L/min 또는 ft³/min",
       "o2consumptionDialog": "분당 리터 단위예요.",
       "o2consumptionDialogCuft": "분당 세제곱피트 단위예요.",
       "dilution": "희석 비율(pSCR)",
@@ -5122,7 +5111,6 @@
       "use": "용도",
       "startPressure": "시작 압력",
       "endPressure": "종료 압력",
-      "gasChanges": "가스 전환",
       "weights": "웨이트",
       "mix": "혼합 가스",
       "pressure": "압력",

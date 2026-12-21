@@ -4,7 +4,7 @@
 // - every event the computer recorded (get_dive's computerEvents) is a dot on the depth curve at its time, its icon just
 //   above it; the icon carries the meaning (one per kind), alerts in amber, the rest in near-black, never colour alone;
 // - an event that lasts (a SAMPLE_FLAGS_BEGIN then a SAMPLE_FLAGS_END of the same type and name) colours the stretch of the
-//   depth curve it covers in red, its mark at its start;
+//   depth curve it covers in red, its mark in the middle of that stretch (as the boards draw it; Christian, 21 December 2026);
 // - marks too close to be told apart become one amber badge with their count, which lists them;
 // - what is skipped follows Subsurface for desktop (profile-widget/diveeventitem.cpp, isInteresting and setupPixmap): a gas
 //   change at the start or at the surface, a « surface » event within 30 s of either end, an event whose severity is
@@ -112,8 +112,12 @@ export function eventKind(ev) {
  *   timeSeconds: number,
  *   durationSeconds: number,
  *   depthMm: number,
+ *   drawSeconds: number,
+ *   drawDepthMm: number,
  *   event: import('benthic-core').ComputerEvent,
  * }} ProfileEvent
+ * `timeSeconds` and `depthMm` are the event's own (its start); `drawSeconds` and `drawDepthMm` where its mark sits: the middle
+ * of its red stretch for an alert that lasts, else the event itself.
  */
 
 /**
@@ -180,10 +184,15 @@ export function profileEvents(events, samples) {
     const look = EVENT_KINDS[kind];
     const alert = look.alert || severity === SEVERITY_ALARM || (kind === 'other' && severity === SEVERITY_WARN);
     /** @type {ProfileEvent} */
-    const mark = { key: `e${n}`, kind, icon: look.icon, alert, red: !!look.red, timeSeconds: at, durationSeconds: 0, depthMm: depth, event: ev };
+    const mark = { key: `e${n}`, kind, icon: look.icon, alert, red: !!look.red, timeSeconds: at, durationSeconds: 0, depthMm: depth, drawSeconds: at, drawDepthMm: depth, event: ev };
     list.push(mark);
     if (flags & FLAG_BEGIN && !(flags & FLAG_END)) open.set(pairKey, mark);
   });
+  for (const m of list) {
+    if (!m.red || m.durationSeconds <= 0) continue;
+    m.drawSeconds = m.timeSeconds + m.durationSeconds / 2;
+    m.drawDepthMm = depthAt(times, depths, m.drawSeconds);
+  }
   return list;
 }
 
@@ -218,8 +227,8 @@ export function stretchPath(times, depths, start, end, x, y) {
 
 /**
  * The marks as drawn: one per event, or one badge for events whose marks would overlap (closer than `gapPx` on the screen to
- * the first of their group). A group sits at its first event.
- * @param {ProfileEvent[]} marks in time order
+ * the first of their group). A group sits at its first mark (`drawSeconds`: the middle of a red stretch).
+ * @param {ProfileEvent[]} marks
  * @param {(s: number) => number} x the screen x of a time
  * @param {number} gapPx
  * @returns {EventGroup[]}
@@ -229,8 +238,8 @@ export function groupEvents(marks, x, gapPx) {
   const groups = [];
   /** @type {number} */
   let anchor = -Infinity;
-  for (const m of marks) {
-    const px = x(m.timeSeconds);
+  for (const m of [...marks].sort((a, b) => a.drawSeconds - b.drawSeconds)) {
+    const px = x(m.drawSeconds);
     const current = groups[groups.length - 1];
     if (current && px - anchor < gapPx) {
       current.marks.push(m);
@@ -238,7 +247,7 @@ export function groupEvents(marks, x, gapPx) {
       continue;
     }
     anchor = px;
-    groups.push({ key: m.key, marks: [m], timeSeconds: m.timeSeconds, depthMm: m.depthMm, alert: m.alert });
+    groups.push({ key: m.key, marks: [m], timeSeconds: m.drawSeconds, depthMm: m.drawDepthMm, alert: m.alert });
   }
   return groups;
 }

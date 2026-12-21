@@ -748,17 +748,6 @@
       "oxygen": "O₂",
       "bailout": "SECOURS"
     },
-    "gasChange": {
-      "line": "Passage {list}.",
-      "item": "{to} à {depth}",
-      "then": ", puis ",
-      "to": {
-        "air": "à l’air",
-        "oxygen": "à l’oxygène",
-        "nitrox": "au nitrox {o2}",
-        "trimix": "au trimix {o2}/{he}"
-      }
-    },
     "equipmentBoth": "Équipement : combinaison {suit}, lest {weight}",
     "equipmentWeight": "Équipement : lest {weight}",
     "equipmentSuit": "Équipement : combinaison {suit}",
@@ -1036,7 +1025,7 @@
       "other": "{v} minutes"
     },
     "liters": "L",
-    "litersPerMinute": "l/min",
+    "litersPerMinute": "L/min",
     "litersPerMinuteLong": {
       "one": "{v} litre par minute",
       "other": "{v} litres par minute"
@@ -1190,7 +1179,7 @@
     "pounds": "Livres",
     "volume": "Volume",
     "volumeNoteCuft": "Aussi la consommation de gaz par minute (SAC, RMV) et la consommation métabolique d’O₂, en pi³/min",
-    "volumeNoteLitres": "Aussi la consommation de gaz par minute (SAC, RMV) et la consommation métabolique d’O₂, en l/min",
+    "volumeNoteLitres": "Aussi la consommation de gaz par minute (SAC, RMV) et la consommation métabolique d’O₂, en L/min",
     "liters": "Litres",
     "cubicFeet": "Pieds cubes",
     "temperature": "Température",
@@ -1330,7 +1319,7 @@
       "setpointDialog": "En {unit}.",
       "ocDiluent": "Gaz en circuit ouvert comme diluant",
       "o2consumption": "Consommation métabolique d’O₂ (pSCR)",
-      "o2consumptionText": "En l/min ou en pi³/min, selon l’unité de Volume",
+      "o2consumptionText": "En L/min ou en pi³/min, selon l’unité de Volume",
       "o2consumptionDialog": "En litres par minute.",
       "o2consumptionDialogCuft": "En pieds cubes par minute.",
       "dilution": "Rapport de dilution (pSCR)",
@@ -5074,7 +5063,6 @@
       "use": "Utilisation",
       "startPressure": "Pression au début",
       "endPressure": "Pression à la fin",
-      "gasChanges": "Changements de gaz",
       "weights": "Lest",
       "mix": "Mélange",
       "pressure": "Pression",

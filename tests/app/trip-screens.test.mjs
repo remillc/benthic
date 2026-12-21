@@ -156,10 +156,12 @@ test('task 530: « J’y retournerais » shows a thumb up, and is a toggle butto
 test('task 643: the trip screen ends the rating row with the « J’y retournerais » toggle, saved at once and undoable; filled thumb when on', () => {
   const trip = src('pages/Trip.svelte');
   // The toggle itself, always on the row (no condition on wouldReturn), as in the edit form.
-  assert.match(trip, /<div class="bc-trip--row bc-trip--row-note">[^]*?<button type="button" class="bc-trip--return" aria-pressed=\{!!file\.wouldReturn\} onclick=\{\(\) => setReturn\(!file\?\.wouldReturn\)\}>\s*<Icon name="thumbUp" size=\{20\} \/>\{t\('trips\.wouldReturn'\)\}/);
+  assert.match(trip, /<div class="bc-trip--row bc-trip--row-note">[^]*?<button type="button" class="bc-trip--return" aria-pressed=\{!!file\?\.wouldReturn\} onclick=\{\(\) => setReturn\(!file\?\.wouldReturn\)\}>\s*<Icon name="thumbUp" size=\{20\} \/>\{t\('trips\.wouldReturn'\)\}/);
   assert.doesNotMatch(trip, /\{#if file\.rating \|\| file\.wouldReturn\}/);
   // Saved through the trip's file, with « Annuler » putting the former state back.
-  assert.match(trip, /saveTrip\(\{ id: file\.id \?\? null, trip: [^]*?fields: \{ \.\.\.file, wouldReturn: to \} \}\)/);
+  assert.match(trip, /saveTrip\(\{ id: file\?\.id \?\? null, trip: [^]*?fields: \{ \.\.\.\(file \?\? \{\}\), wouldReturn: to \} \}\)/);
+  // Souvenirs always shows, even on a trip with no souvenir and no Benthic file yet (Christian, 21 December 2026).
+  assert.match(trip, /\{#snippet memoriesCard\(\)\}[^]*?\{#if trip \|\| file\}\s*<section class="bc-trip--section bc-trip--o4">/);
   assert.match(trip, /onAction: \(\) => setReturn\(!to, true\)/);
   const pill = trip.match(/\.bc-trip--return \{[^]*?\n {4}\}/)?.[0] ?? '';
   assert.match(pill, /height: 40px;/);

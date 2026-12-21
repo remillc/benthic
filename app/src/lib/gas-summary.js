@@ -4,7 +4,6 @@
 // levels drawn in a cylinder, the sentence about the gas changes and the
 // accessible names of the Gas group and the Equipment card.
 
-import { gasKind } from './cylinder-card.js';
 
 /**
  * The levels drawn in a cylinder, both relative to the working pressure and
@@ -46,25 +45,6 @@ export function depthAt(samples, seconds) {
 }
 
 /**
- * The gas changes of a dive, in time order: the gas switched to and the depth at
- * which it happened, read from the profile samples at that moment. The start gas
- * (time 0) is not a change.
- * @param {{ type: string, timeSeconds: number, cylinder: number }[]} events
- * @param {{ timeSeconds: number[], depthMm: number[] }} samples
- * @param {{ o2Permille: number, hePermille: number }[]} cylinders the dive's cylinders, as the events number them
- * @returns {{ kind: 'air'|'oxygen'|'nitrox'|'trimix', o2: number, he: number, depthMm: number }[]}
- */
-export function gasChanges(events, samples, cylinders) {
-  return events
-    .filter((e) => e.type === 'gaschange' && e.timeSeconds > 0 && cylinders[e.cylinder])
-    .sort((a, b) => a.timeSeconds - b.timeSeconds)
-    .map((e) => {
-      const c = cylinders[e.cylinder];
-      return { ...gasKind(c.o2Permille, c.hePermille), depthMm: depthAt(samples, e.timeSeconds) };
-    });
-}
-
-/**
  * The switches to one cylinder during the dive (task 2026-12-21-640), in time order: when and at what depth, from the gas
  * change events and the profile's depth at that moment. The start gas (time 0) is not a switch.
  * @param {{ type: string, timeSeconds: number, cylinder?: number }[]} events
@@ -77,27 +57,6 @@ export function cylinderSwitches(events, samples, index) {
     .filter((e) => e.type === 'gaschange' && e.timeSeconds > 0 && e.cylinder === index)
     .sort((a, b) => a.timeSeconds - b.timeSeconds)
     .map((e) => ({ timeSeconds: e.timeSeconds, depthMm: depthAt(samples, e.timeSeconds) }));
-}
-
-/**
- * The line under the cylinders: "Switch to air at 222 ft." or, for several,
- * "Switch to air at 222 ft, then to EAN50 at 70 ft." Empty when there is none.
- * @param {{ kind: 'air'|'oxygen'|'nitrox'|'trimix', o2: number, he: number, depthMm: number }[]} changes
- * @param {(depthMm: number) => string} formatDepth in the diver's unit
- * @param {{ line: string, item: string, then: string, to: Record<string, string> }} words
- *   line: "Switch {list}." wrapper; item: "{to} at {depth}"; then: the separator;
- *   to: per kind ("to air", "to EAN{o2}", "to trimix {o2}/{he}")
- */
-export function gasChangeLine(changes, formatDepth, words) {
-  if (!changes.length) return '';
-  const list = changes
-    .map((c) =>
-      words.item
-        .replace('{to}', words.to[c.kind].replace('{o2}', String(c.o2)).replace('{he}', String(c.he)))
-        .replace('{depth}', formatDepth(c.depthMm)),
-    )
-    .join(words.then);
-  return words.line.replace('{list}', list);
 }
 
 /**

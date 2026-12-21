@@ -77,14 +77,13 @@
 
   /**
    * `tab`: 'info', 'equipment', 'gas', 'notes' or 'map'. `location` and `trip` are the read-only lines of
-   * the Informations tab; `sac` and `gasChanges` those of the Gaz tab.
+   * the Informations tab; `sac` that of the Gaz tab.
    * @type {{
    *   dive: import('benthic-core').DiveDetail,
    *   tab: 'info'|'equipment'|'gas'|'notes'|'map',
    *   prefs: import('benthic-core').Prefs,
    *   trip?: string,
    *   sac?: string,
-   *   gasChanges?: string,
    *   preview?: boolean,
    *   onsign?: () => void,
    *   hint?: boolean,
@@ -93,7 +92,7 @@
    * `onsign`: « Faire signer » of the Signatures card. `hint`: the line above the fields (the phone's page shows it once).
    * `readingWide` (bindable, read only): iPad's Équipement in two columns, so the page widens its tab row with it.
    */
-  let { dive, tab, prefs, trip = '', sac = '', gasChanges = '', preview = false, onsign = () => {}, hint = true, readingWide = $bindable(false) } = $props();
+  let { dive, tab, prefs, trip = '', sac = '', preview = false, onsign = () => {}, hint = true, readingWide = $bindable(false) } = $props();
 
   // « Autre équipement »: in the release edition the pieces of the device's inventory used by this dive
   // (the same record as the phone's editor); in the alpha the list stays inert.
@@ -1235,7 +1234,6 @@
           </DesktopEquipmentCard>
         {/if}
       {/if}
-      {#if gasChanges && mode === 'OC'}<DesktopEditField kind="text" readonly label={t('desktopDetail.label.gasChanges')} value={gasChanges} />{/if}
       </div>
     </div>
   {:else if tab === 'notes'}
