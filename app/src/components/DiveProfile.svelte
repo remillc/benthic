@@ -2400,10 +2400,6 @@
         border-radius: 8px;
         font-size: 14px;
         font-weight: 500;
-
-        &:not(.bc-dive-profile--chip-outline) {
-          padding-left: 8px;
-        }
       }
 
       .bc-dive-profile--chip-outline {
@@ -2411,9 +2407,12 @@
         box-shadow: inset 0 0 0 1px var(--bc-chip-outline);
       }
     }
-    /* Only there does an unchosen chip drop the room of its ✓; a phone keeps it, so choosing a curve shifts nothing
-       (Christian, 28 November 2026). */
+    /* Only there does an unchosen chip drop the room of its ✓ (and a chosen one sit 8 px from its ✓); a phone keeps it,
+       so choosing a curve shifts nothing (Christian, 28 November 2026). */
     :global(:is(.bc-dive-detail--one-column, .bc-dive-detail--reading, .bc-dive-detail--desk)) {
+      .bc-dive-profile:not(.bc-dive-profile--big) .bc-dive-profile--chip:not(.bc-dive-profile--chip-outline) {
+        padding-left: 8px;
+      }
       .bc-dive-profile--face > span:not(.bc-dive-profile--face-shown) {
         display: none;
       }
