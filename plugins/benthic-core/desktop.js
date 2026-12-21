@@ -1461,6 +1461,9 @@ export class BenthicCoreDesktop extends WebPlugin {
   /** No status bar to colour on the desktop. */
   async statusBarStyle() {}
 
+  /** No system edge gestures on the desktop. */
+  async gestureExclusion() {}
+
   /** Not from a store. */
   async installSource() {
     return { store: false, installer: '' };

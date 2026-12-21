@@ -2117,6 +2117,33 @@ class BenthicCorePlugin : Plugin() {
     }
 
     /**
+     * The areas where the system's edge gestures (Back) give way to the app (Android 10 and later): the page gives them in
+     * CSS px, turned into the web view's pixels; an empty list gives the edges back to the system. Android keeps at most
+     * 200 dp of height per edge.
+     */
+    @PluginMethod
+    fun gestureExclusion(call: PluginCall) {
+        val list = call.getArray("rects", JSArray()) ?: JSArray()
+        activity.runOnUiThread {
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                val view = bridge.webView
+                val d = view.resources.displayMetrics.density
+                val rects = mutableListOf<android.graphics.Rect>()
+                for (i in 0 until list.length()) {
+                    val o = list.getJSONObject(i)
+                    val x = o.optDouble("x", 0.0)
+                    val y = o.optDouble("y", 0.0)
+                    val w = o.optDouble("width", 0.0)
+                    val h = o.optDouble("height", 0.0)
+                    if (w > 0 && h > 0) rects.add(android.graphics.Rect((x * d).toInt(), (y * d).toInt(), ((x + w) * d).toInt(), ((y + h) * d).toInt()))
+                }
+                view.systemGestureExclusionRects = rects
+            }
+            call.resolve()
+        }
+    }
+
+    /**
      * The status bar's icons over the blue band: iPhone and iPad only (task 2026-12-05-516). Android keeps the icons of
      * its theme; the call is answered so that the contract is the same on every platform.
      */

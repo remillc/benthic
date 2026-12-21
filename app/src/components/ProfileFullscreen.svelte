@@ -8,6 +8,7 @@
   // on a phone, turning back to portrait close it; the zoom is not kept.
   import { onMount, tick } from 'svelte';
   import { theme } from 'framework7-svelte';
+  import { BenthicCore } from 'benthic-core';
   import DiveProfile from './DiveProfile.svelte';
   import { t } from '../lib/i18n.js';
   import { desktopApp, phoneDevice } from '../lib/layout.svelte.js';
@@ -114,6 +115,38 @@
     });
     observer.observe(node);
     return { destroy: () => observer.disconnect() };
+  }
+  /**
+   * The strip's handles sit by the screen's edges, where Android's Back gesture starts: a grab there left the view. The system
+   * gives way over the strip while the view is open (gestureExclusion; nothing on iOS and the desktop).
+   * @param {HTMLElement} node
+   */
+  function keepEdges(node) {
+    /** @param {{ x: number, y: number, width: number, height: number }[]} rects */
+    const send = (rects) => {
+      try {
+        void BenthicCore.gestureExclusion?.({ rects })?.catch(() => {});
+      } catch {
+        // A plain browser: no plugin.
+      }
+    };
+    const place = () => {
+      const r = node.getBoundingClientRect();
+      if (r.width && r.height) send([{ x: r.left, y: r.top, width: r.width, height: r.height }]);
+    };
+    const observer = new ResizeObserver(place);
+    observer.observe(node);
+    addEventListener('resize', place);
+    // Once the view has slid into place.
+    const settled = setTimeout(place, 500);
+    return {
+      destroy() {
+        observer.disconnect();
+        removeEventListener('resize', place);
+        clearTimeout(settled);
+        send([]);
+      },
+    };
   }
   const stripInner = $derived(Math.max(10, stripWidth - 2 * INSET));
   /** @param {number} s */
@@ -243,7 +276,7 @@
     {prefs}
   />
 
-  <div class="bc-profile-fullscreen--strip" bind:this={stripEl} use:measure>
+  <div class="bc-profile-fullscreen--strip" bind:this={stripEl} use:measure use:keepEdges>
     <svg width={stripWidth} height={STRIP_H} aria-hidden="true">
       <rect class="bc-profile-fullscreen--strip-ground" x={INSET} y="0" width={stripInner} height={STRIP_H} rx="6" />
       <path class="bc-profile-fullscreen--strip-water" d={overview.water} />
