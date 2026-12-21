@@ -331,6 +331,17 @@ export const RELEASE_NOTES = {
           ko: '지원 형식: MacDive(XML 내보내기)가 목록에 추가되어 이제 21가지 형식을 지원해요.',
           zh: '支持的格式：MacDive（XML 导出）已加入列表，现在共支持 21 种格式。',
         },
+        {
+          label: 'improved',
+          fr: 'Voyage : la carte montre les sites sans ligne pointillée entre eux.',
+          en: 'Trip: the map shows the sites with no dashed line between them.',
+          de: 'Reise: Die Karte zeigt die Tauchplätze ohne gestrichelte Linie dazwischen.',
+          es: 'Viaje: el mapa muestra los sitios sin línea discontinua entre ellos.',
+          ja: 'トリップ：地図には、ポイント同士を結ぶ点線を表示しなくなりました。',
+          it: 'Viaggio: la mappa mostra i siti senza linea tratteggiata tra loro.',
+          ko: '여행: 지도에 포인트 사이의 점선이 더 이상 표시되지 않아요.',
+          zh: '旅行：地图上的潜点之间不再显示虚线。',
+        },
       ],
     },
     {
