@@ -12396,3 +12396,31 @@ Christian decided this on 21 December 2026. All apps (phone, tablet, desktop).
 - [ ] Hand-entered dive with start/end pressures only: per-cylinder used values shown, no switch line.
 - [ ] `docs/ui-specification.md` updated (dive sheet, Gaz tab).
 - [ ] Screenshots beside the mock-ups.
+
+## [ ] 2026-12-21-641 Dive profile: several computers on one dive (selector and « Autres ordinateurs » layer)
+
+Christian decided this on 21 December 2026. All apps (phone, tablet, desktop). Applies only when a dive holds data from more than one dive computer (e.g. Perdix AI and Petrel 3 worn together).
+
+**A. Computer selector on the profile**
+1. Above the profile (and in the full-screen header), a row « Ordinateur [Perdix AI ▾] ». The list shows each computer of the dive, the principal one marked « principal » with a check, then « Ordinateurs de cette plongée… » (opens the existing Ordinateurs dialog).
+2. Choosing another computer **only changes the profile displayed**: depth curve, layers (temperature, ppO₂, déco, pression, events) and the details bar come from that computer. It does **not** change the dive's principal computer nor any value in the dive sheet (max depth, duration, average depth, gas use stay those of the principal). Changing the principal stays in the Ordinateurs dialog.
+3. While another computer is displayed, an amber banner above the chart: « Profil du Shearwater Petrel 3 · l'ordinateur principal de cette plongée est le Perdix AI » with a « Revenir au Perdix AI » button. The choice is not saved; reopening the dive shows the principal.
+
+**B. « Autres ordinateurs » layer**
+4. New layer button « Autres ordinateurs » after Déco on every layer row (detail profile and full screen, all apps). Shown **only** when the dive has more than one computer; hidden otherwise.
+5. On: each other computer's depth curve drawn over the displayed one, grey (#6E6D69), dashed, thin, no fill. Off by default.
+6. With the cursor on the chart, the bubble and the details bar add one item per other computer: « Petrel 3 97 ft » (its depth at that moment, in the user's units). Its time is aligned on the dive start of each computer (use the existing time offset if the user shifted it).
+
+**Mock-ups** (`docs/mockups`):
+- Desktop: `bureau-carnet-profil-ordinateurs` (selector open), `bureau-profil-autre-ordinateur` (banner), `bureau-profil-couche-ordinateurs` (layer on).
+- Android: `detail-plein-ecran-portrait-ordinateurs-android`.
+- iOS: `ios-profil-plein-ecran-portrait-ordinateurs`.
+- Tablet: `android-tablette-profil-plein-ecran-ordinateurs-paysage`.
+- The « Autres ordinateurs » button was added to all the other boards' layer rows; on the three tablet full-screen boards the header buttons now scroll horizontally.
+
+**Check:**
+- [ ] Dive merged from two computers: selector lists both, principal checked; switching redraws all layers from the chosen computer; dive sheet values unchanged; banner and « Revenir » work.
+- [ ] « Autres ordinateurs » layer: grey dashed curve aligned in time; bubble and bar show the other computer's depth.
+- [ ] Single-computer dive: no selector, no « Autres ordinateurs » button.
+- [ ] `docs/ui-specification.md` updated (profile section).
+- [ ] Screenshots beside the mock-ups.
