@@ -2123,7 +2123,7 @@ class BenthicCorePlugin : Plugin() {
      */
     @PluginMethod
     fun gestureExclusion(call: PluginCall) {
-        val list = call.getArray("rects", JSArray())
+        val list = call.getArray("rects", JSArray()) ?: JSArray()
         activity.runOnUiThread {
             if (android.os.Build.VERSION.SDK_INT >= 29) {
                 val view = bridge.webView
