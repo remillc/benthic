@@ -3,8 +3,8 @@
   // <DiveProfile> (spec, section 4, "Profil", "Axes" and "Temperature curve"):
   // depth over time, surface at the top; water column; graduated depth and
   // time axes; finger cursor; filter chips for the layers: water temperature
-  // (off by default like the others, todo 124), cylinder pressures (task 2026-12-21-636), gas, ppO2,
-  // calculated ceiling, the computer's deco and tissues, each offered only when the dive has the data.
+  // (off by default like the others, todo 124), cylinder pressures (task 2026-12-21-636), gas, ppO2, the rebreather's O₂ cells
+  // and setpoint (task 2026-12-21-638), calculated ceiling, the computer's deco and tissues, each offered only when the dive has the data.
   import Icon from './Icon.svelte';
   import { waterBottomColor } from '../lib/water-column.js';
   import { depthUnit, depthValue, formatDepth, formatDuration, formatMinSec, formatNumber, formatPressure, formatTemperature, formatTimeOfDay } from '../lib/format.js';
@@ -21,6 +21,7 @@
   import { decimate, changesAt } from '../lib/profile-decimate.js';
   import { readLayers, saveLayers, sessionLayers, setLayer } from '../lib/profile-layers.js';
   import { decoStopPath, readoutItems, spreadBubbles } from '../lib/profile-readout.js';
+  import { cellReadout, cellSeries, hasSetpoint, heldSetpoints, ppo2Ticks, ppo2Top, setpointLabelAt, setpointText, setpointValues } from '../lib/profile-o2.js';
   import { depthRange, keptDepthRange, depthTicks, fullWindow, isWhole, nearestIndex, panBy, pinchWindow, timeTicks as zoomTimeTicks, zoomAt, STEP_FACTOR } from '../lib/profile-zoom.js';
 
   /**
@@ -204,9 +205,8 @@
   const temperatureLayer = $derived(layersOn.includes('temperature'));
   const showTemperature = $derived(temperatureAvailable && temperatureLayer);
 
-  // ppO2: the samples in bar, on their own 0 to 1.6 bar scale on the right,
-  // with the 1.4 and 1.6 bar limits as light dashed lines.
-  const PPO2_MAX = 1.6;
+  // ppO2: the samples in bar, on their own scale on the right (0 to 1.6 bar, more when a value is higher; lib/profile-o2.js),
+  // with the 1.4 and 1.6 bar limits as light dashed lines. On a pSCR dive without cells, the core's computed equivalent.
   const ppo2Available = $derived(samples.ppo2Mbar.some((v) => v > 0));
   const ppo2Layer = $derived(layersOn.includes('ppo2'));
   const showPpo2 = $derived(ppo2Available && ppo2Layer);
@@ -220,14 +220,34 @@
   const pressureLayer = $derived(layersOn.includes('pressure'));
   const showPressure = $derived(pressureAvailable && pressureLayer);
 
-  // Only one right-hand scale of temperature or ppO₂ is drawn: the last one turned on. The pressure's comes after it.
-  const rightScale = $derived(
-    [...layersOn].reverse().find((l) => (l === 'temperature' && showTemperature) || (l === 'ppo2' && showPpo2)) ?? null,
-  );
+  // The rebreather's layers (task 2026-12-21-638, lib/profile-o2.js), on the ppO₂ scale: « Cellules O₂ », a thin curve per
+  // cell told apart by colour and line style and named at its end; « Consigne », the logged setpoint, a long-dashed step line
+  // (closed circuit only).
+  const cells = $derived(cellSeries(samples));
+  const cellsAvailable = $derived(cells.length > 0);
+  const cellsLayer = $derived(layersOn.includes('cells'));
+  const showCells = $derived(cellsAvailable && cellsLayer);
+  const setpointAvailable = $derived(hasSetpoint(samples, divemode));
+  const setpointLayer = $derived(layersOn.includes('setpoint'));
+  const showSetpoint = $derived(setpointAvailable && setpointLayer);
+  const setpointHeld = $derived(setpointAvailable && samples.setpointMbar ? heldSetpoints(samples.setpointMbar) : []);
+  /** The top of the ppO₂ scale, from every series it may draw (so that it does not move when a layer is turned on). */
+  const ppo2Max = $derived(ppo2Top([ppo2Available ? samples.ppo2Mbar : null, ...cells.map((c) => c.mbar), setpointHeld]));
+
+  // Only one right-hand scale of temperature or ppO₂ is drawn: the last one turned on (ppO₂, a cell or the setpoint for the
+  // ppO₂ scale). The pressure's comes after it.
+  const rightScale = $derived.by(() => {
+    for (const l of [...layersOn].reverse()) {
+      if (l === 'temperature' && showTemperature) return 'temperature';
+      if ((l === 'ppo2' && showPpo2) || (l === 'cells' && showCells) || (l === 'setpoint' && showSetpoint)) return 'ppo2';
+    }
+    return null;
+  });
   /** The width of a column of right-hand labels, in drawing units. */
   const RIGHT_COLUMN = 28;
 
-  const MARGIN_RIGHT = $derived(big ? 34 : (rightScale ? RIGHT_COLUMN : 0) + (showPressure ? RIGHT_COLUMN : 0) || 18);
+  // Full screen: room for one column of labels, the ppO₂ scale's (task 2026-12-21-638) or the pressure's, two when both show.
+  const MARGIN_RIGHT = $derived(big ? 34 + (rightScale === 'ppo2' && showPressure ? RIGHT_COLUMN : 0) : (rightScale ? RIGHT_COLUMN : 0) + (showPressure ? RIGHT_COLUMN : 0) || 18);
   const plotWidth = $derived(Math.max(10, width - MARGIN_LEFT - MARGIN_RIGHT));
   const plotHeight = $derived(HEIGHT - MARGIN_TOP - MARGIN_BOTTOM);
   // The deepest point sits just above the time axis.
@@ -300,7 +320,7 @@
     return d;
   });
   /** @param {number} bar */
-  const yPpo2 = (bar) => MARGIN_TOP + (1 - Math.min(bar, PPO2_MAX) / PPO2_MAX) * scaleHeight;
+  const yPpo2 = (bar) => MARGIN_TOP + (1 - Math.min(bar, ppo2Max) / ppo2Max) * scaleHeight;
   const ppo2Path = $derived.by(() => {
     if (!ppo2Available) return '';
     let d = '';
@@ -344,11 +364,66 @@
     (pressureScale?.ticks ?? []).map((tick) => ({ text: tick.label, y: Math.max(MARGIN_TOP + 4, yPressure(tick.mbar) + 4) })),
   );
   const pressureLabelX = $derived(big ? width - 2 : MARGIN_LEFT + plotWidth + 2 + (rightScale ? RIGHT_COLUMN : 0));
-  const ppo2Labels = $derived([
-    { y: MARGIN_TOP + 4, text: formatNumber(1.6, 1) },
-    { y: yPpo2(1.4) + 4, text: formatNumber(1.4, 1) },
-    { y: MARGIN_TOP + scaleHeight + 4, text: '0' },
-  ]);
+  // The ppO₂ scale's labels (task 2026-12-21-638): round steps kept away from the setpoints, where the cells' names sit.
+  const ppo2Labels = $derived(
+    ppo2Ticks(ppo2Max, setpointAvailable ? setpointValues(samples.setpointMbar) : []).map((v) => ({
+      y: Math.max(MARGIN_TOP + 4, yPpo2(v) + 4),
+      text: v === 0 ? '0' : formatNumber(v, 1),
+    })),
+  );
+
+  /** Each cell's curve and its name at its end (the last point drawn inside the window), as the pressure curves'. */
+  const CELL_LABEL_SIZE = $derived(big ? 11 : 10);
+  const cellPaths = $derived.by(() => {
+    if (!showCells || !times.length) return [];
+    const right = MARGIN_LEFT + plotWidth;
+    const curves = cells.map((c) => {
+      let d = '';
+      let pen = false;
+      let end = -1;
+      for (const i of drawn(c.mbar, (k) => c.mbar[k] > 0, switches)) {
+        if (!(c.mbar[i] > 0)) {
+          pen = false;
+          continue;
+        }
+        d += `${pen ? 'L' : 'M'}${x(times[i]).toFixed(1)},${yPpo2(c.mbar[i] / 1000).toFixed(1)}`;
+        pen = true;
+        if (x(times[i]) <= right + 0.5 && x(times[i]) >= MARGIN_LEFT - 0.5) end = i;
+      }
+      return { ...c, d, end };
+    });
+    const ends = curves.map((c) => (c.end >= 0 ? yPpo2(c.mbar[c.end] / 1000) : MARGIN_TOP));
+    const baselines = pressureLabelPlaces(ends, MARGIN_TOP, MARGIN_TOP + scaleHeight, CELL_LABEL_SIZE);
+    return curves.map((c, k) => ({ ...c, label: { x: (c.end >= 0 ? Math.min(right, x(times[c.end])) : right) - 4, y: baselines[k], shown: c.end >= 0 } }));
+  });
+
+  /** The setpoint's step line, and « Consigne 1,3 » once, at the start of its longest stretch. */
+  const setpointShape = $derived.by(() => {
+    if (!showSetpoint || !times.length) return null;
+    const held = setpointHeld;
+    let d = '';
+    let previous = 0;
+    for (const i of drawn(held, (k) => held[k] > 0, changesAt(held))) {
+      if (!(held[i] > 0)) {
+        previous = 0;
+        continue;
+      }
+      const px = x(times[i]).toFixed(1);
+      if (!previous) d += `M${px},${yPpo2(held[i] / 1000).toFixed(1)}`;
+      else {
+        if (held[i] !== previous) d += `L${px},${yPpo2(previous / 1000).toFixed(1)}`;
+        d += `L${px},${yPpo2(held[i] / 1000).toFixed(1)}`;
+      }
+      previous = held[i];
+    }
+    const at = setpointLabelAt(times, held);
+    const label = at && {
+      x: Math.max(MARGIN_LEFT + 4, x(times[at.index]) + 16),
+      y: yPpo2(at.mbar / 1000) - 6,
+      text: `${t('profile.setpoint')} ${setpointText(at.mbar, formatNumber)}`,
+    };
+    return { d, label };
+  });
 
   // Two layers (task 2026-12-20-635), so that the computer's data never looks like Benthic's: « Plafond calculé », the
   // core's ceiling from the gradient factors of Réglages, a violet line without fill; « Déco », the stop the dive
@@ -623,6 +698,8 @@
           temperatureLabel: showTemperature ? t(layout.phone && !big ? 'profile.water' : 'profile.temperature') : '',
           ppo2: showPpo2,
           pressures: showPressure ? pressureReadout(pressureCurves, cursor, (mbar) => formatPressure(mbar, prefs)) : undefined,
+          cells: showCells ? cellReadout(cells, cursor, (bar) => formatNumber(bar, 2)) : undefined,
+          setpoint: showSetpoint && setpointHeld[cursor] > 0 ? setpointText(setpointHeld[cursor], formatNumber) : undefined,
         }),
   );
   /** A bubble's line height and padding (px, as in the CSS below). */
@@ -638,7 +715,11 @@
     const list = [{ key: 'depth', dot: y(depths[i]), lines: [cursorMinSec, formatDepth(depths[i], prefs)] }];
     if (showTemperature && temperature && temperature.mk[i] > 0) list.push({ key: 'temperature', dot: yTemperature(temperature.mk[i]), lines: [formatTemperature(temperature.mk[i], prefs)] });
     if (showPressure) for (const s of pressureCurves) if (s.mbar[i] > 0) list.push({ key: `pressure${s.cylinder}`, dot: yPressure(s.mbar[i]), lines: [formatPressure(s.mbar[i], prefs)] });
-    if (showPpo2 && samples.ppo2Mbar[i] > 0) list.push({ key: 'ppo2', dot: yPpo2(samples.ppo2Mbar[i] / 1000), lines: [formatNumber(samples.ppo2Mbar[i] / 1000, 2)] });
+    // Beside the cells or the setpoint, whose dots have no bubble, the ppO₂'s says what it is (« ppO₂ 1,29 », task 2026-12-21-638).
+    if (showPpo2 && samples.ppo2Mbar[i] > 0) {
+      const value = formatNumber(samples.ppo2Mbar[i] / 1000, 2);
+      list.push({ key: 'ppo2', dot: yPpo2(samples.ppo2Mbar[i] / 1000), lines: [showCells || showSetpoint ? `${t('profile.ppo2')} ${value}` : value] });
+    }
     const heights = list.map((b) => b.lines.length * BUBBLE_LINE + 2 * BUBBLE_PAD);
     // Beside its dot, centred on it; on a phone the depth bubble sits above its dot, clear of the finger.
     const wanted = list.map((b, k) => ({
@@ -650,6 +731,24 @@
     // On a phone (detail3-android-curseur) the depth bubble goes on the other side of the line from the others.
     const side = (/** @type {string} */ key) => (layout.phone && !big && key === 'depth' && px > width * 0.25 ? !left : left);
     return list.map((b, k) => ({ ...b, top: tops[k], x: px * drawScale + (side(b.key) ? -8 : 8), left: side(b.key) }));
+  });
+
+  /**
+   * At the cursor, each cell's name beside the line on its left, in its colour (no bubble, task 2026-12-21-638), moved apart
+   * so that none overlaps another.
+   */
+  const CURSOR_CELL_SIZE = $derived(big ? 12 : 10);
+  const cursorCells = $derived.by(() => {
+    if (!showCells || cursor === null) return [];
+    const i = cursor;
+    const list = cells.filter((c) => c.mbar[i] > 0).map((c) => ({ ...c, dot: yPpo2(c.mbar[i] / 1000) }));
+    const tops = spreadBubbles(
+      list.map((c) => ({ y: c.dot - CURSOR_CELL_SIZE / 2, height: CURSOR_CELL_SIZE })),
+      2,
+      MARGIN_TOP,
+      MARGIN_TOP + scaleHeight,
+    );
+    return list.map((c, k) => ({ ...c, baseline: tops[k] + CURSOR_CELL_SIZE * 0.8 }));
   });
 
   // Entry and exit times (the exit is the last sample) and the average depth.
@@ -754,6 +853,13 @@
           <span class="bc-dive-profile--deco-badge">
             <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6" /><path d="M5 20h14" /></svg>{item.value}
           </span>
+        {:else if item.key === 'cells' && item.parts}
+          <!-- « Cellules C1 1,30 · C2 1,33 »: each cell's name in its colour (task 2026-12-21-638). -->
+          <span
+            >{item.label}
+            {#each item.parts as part, k (part.name)}{k ? ' · ' : ''}<span class="bc-dive-profile--cell-name-c{part.colour}">{part.name}</span>
+              <strong>{part.value}</strong>{/each}</span
+          >
         {:else}
           <span>{item.label} <strong class:bc-dive-profile--water={touchBar && item.key === 'temperature'}>{item.value}</strong></span>
         {/if}
@@ -873,6 +979,20 @@
         {#each [1.4, 1.6] as limit (limit)}
           <line class="bc-dive-profile--ppo2-limit" x1={MARGIN_LEFT} x2={MARGIN_LEFT + plotWidth} y1={yPpo2(limit)} y2={yPpo2(limit)} />
         {/each}
+      {/if}
+      {#if setpointShape}
+        <path d={setpointShape.d} class="bc-dive-profile--setpoint" />
+        {#if setpointShape.label}
+          <text class="bc-dive-profile--setpoint-label" x={setpointShape.label.x} y={setpointShape.label.y} style:font-size="{CELL_LABEL_SIZE}px">{setpointShape.label.text}</text>
+        {/if}
+      {/if}
+      {#each cellPaths as c (c.cell)}
+        <path d={c.d} class="bc-dive-profile--cell bc-dive-profile--cell-c{c.colour} bc-dive-profile--cell-{c.style}" />
+        {#if c.label.shown}
+          <text class="bc-dive-profile--cell-end bc-dive-profile--cell-name-c{c.colour}" x={c.label.x} y={c.label.y} text-anchor="end" style:font-size="{CELL_LABEL_SIZE}px">{c.name}</text>
+        {/if}
+      {/each}
+      {#if showPpo2}
         <path d={ppo2Path} class="bc-dive-profile--ppo2" />
       {/if}
       {#each pressurePaths as c (c.cylinder)}
@@ -885,14 +1005,15 @@
         <path d={temperaturePath} class="bc-dive-profile--temperature" />
       {/if}
       </g>
-      <!-- Full screen: no right-hand scale (detail-zoom-plein-ecran-android); the bubbles and the bar carry the values. -->
+      <!-- Full screen: no temperature scale (detail-zoom-plein-ecran-android), the bubbles and the bar carry the values; the
+           ppO₂ scale stays, beside the cells' names (detail-zoom-plein-ecran-o2-android, task 2026-12-21-638). -->
       {#if !big && rightScale === 'temperature'}
         {#each temperatureLabels as label (label.y)}
           <text class="bc-dive-profile--temperature-label bc-value" x={MARGIN_LEFT + plotWidth + 2} y={label.y}>{label.text}</text>
         {/each}
-      {:else if !big && rightScale === 'ppo2'}
+      {:else if rightScale === 'ppo2'}
         {#each ppo2Labels as label (label.y)}
-          <text class="bc-dive-profile--ppo2-label bc-value" x={MARGIN_LEFT + plotWidth + 2} y={label.y}>{label.text}</text>
+          <text class="bc-dive-profile--ppo2-label bc-value" x={MARGIN_LEFT + plotWidth + (big ? 4 : 2)} y={label.y}>{label.text}</text>
         {/each}
       {/if}
       {#each pressureLabels as label (label.text)}
@@ -926,8 +1047,15 @@
             {/if}
           {/each}
         {/if}
+        {#if showSetpoint && setpointHeld[cursor] > 0}
+          <circle class="bc-dive-profile--setpoint-dot" cx={x(times[cursor])} cy={yPpo2(setpointHeld[cursor] / 1000)} r={big ? 5 : 4} />
+        {/if}
+        {#each cursorCells as c (c.cell)}
+          <circle class="bc-dive-profile--cell-dot bc-dive-profile--cell-dot-c{c.colour}" cx={x(times[cursor])} cy={c.dot} r={big ? 5 : 4} />
+          <text class="bc-dive-profile--cell-cursor bc-dive-profile--cell-name-c{c.colour}" x={x(times[cursor]) - 10} y={c.baseline} text-anchor="end" style:font-size="{CURSOR_CELL_SIZE}px">{c.name}</text>
+        {/each}
         {#if showPpo2 && samples.ppo2Mbar[cursor] > 0}
-          <circle class="bc-dive-profile--ppo2-dot" cx={x(times[cursor])} cy={yPpo2(samples.ppo2Mbar[cursor] / 1000)} r="4" />
+          <circle class="bc-dive-profile--ppo2-dot" cx={x(times[cursor])} cy={yPpo2(samples.ppo2Mbar[cursor] / 1000)} r={big ? 5 : 4} />
         {/if}
         <circle class="bc-dive-profile--depth-dot" cx={x(times[cursor])} cy={y(depths[cursor])} r={big ? 5 : 4} />
       {/if}
@@ -981,7 +1109,7 @@
        Déco only when the computer recorded stops (task 2026-12-20-635). -->
   <!-- In full screen the chips sit in the view's header (ProfileFullscreen.svelte), handed over as this snippet. -->
   {#snippet chipRow()}
-  {#if times.length || temperatureAvailable || pressureAvailable || gasAvailable || ppo2Available || ceilingAvailable || decoAvailable || tissuesAvailable}
+  {#if times.length || temperatureAvailable || pressureAvailable || gasAvailable || ppo2Available || cellsAvailable || setpointAvailable || ceilingAvailable || decoAvailable || tissuesAvailable}
     <div class="bc-dive-profile--layers" role="group" aria-label={t('profile.layers')}>
       <!-- MD3 filter chips, 48 px targets around 32 px chips (spec, section 3); the row scrolls sideways. -->
       {#if temperatureAvailable}
@@ -1019,6 +1147,21 @@
         >
           <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!ppo2Layer} class:bc-dive-profile--chip-ppo2={ppo2Layer}>
             {@render face(ppo2Layer, t('profile.ppo2'))}
+          </span>
+        </button>
+      {/if}
+      <!-- « Cellules O₂ » and « Consigne » (task 2026-12-21-638): only when the computer logged them. -->
+      {#if cellsAvailable}
+        <button type="button" class="bc-dive-profile--filter no-ripple" aria-pressed={cellsLayer} onclick={() => remember('cells', !cellsLayer)}>
+          <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!cellsLayer} class:bc-dive-profile--chip-ppo2={cellsLayer}>
+            {@render face(cellsLayer, t('profile.cellsLayer'))}
+          </span>
+        </button>
+      {/if}
+      {#if setpointAvailable}
+        <button type="button" class="bc-dive-profile--filter no-ripple" aria-pressed={setpointLayer} onclick={() => remember('setpoint', !setpointLayer)}>
+          <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!setpointLayer} class:bc-dive-profile--chip-setpoint={setpointLayer}>
+            {@render face(setpointLayer, t('profile.setpoint'))}
           </span>
         </button>
       {/if}
@@ -1230,6 +1373,97 @@
     .bc-dive-profile--ppo2-label {
       font-size: 10px;
       fill: var(--bc-oxygen);
+
+      .bc-dive-profile--big & {
+        font-size: 11px;
+      }
+    }
+
+    /* « Cellules O₂ » (task 2026-12-21-638): a thin curve per cell, told apart by its colour AND its line style, and named. */
+    .bc-dive-profile--cell {
+      fill: none;
+      stroke-width: 1.2;
+      stroke-linejoin: round;
+    }
+    .bc-dive-profile--cell-dashed {
+      stroke-dasharray: 5 3;
+    }
+    .bc-dive-profile--cell-dotted {
+      stroke-dasharray: 1.5 2.5;
+      stroke-linecap: round;
+    }
+    .bc-dive-profile--cell-dashdot {
+      stroke-dasharray: 7 3 1.5 3;
+    }
+    .bc-dive-profile--cell-end,
+    .bc-dive-profile--cell-cursor {
+      font-weight: 700;
+    }
+    /* The name beside the cursor line, on a halo so that it reads over the curves. */
+    .bc-dive-profile--cell-cursor {
+      paint-order: stroke;
+      stroke: var(--bc-surface);
+      stroke-width: 3px;
+      stroke-linejoin: round;
+    }
+    .bc-dive-profile--cell-dot {
+      stroke: var(--bc-block);
+      stroke-width: 2;
+    }
+    .bc-dive-profile--cell-c1,
+    .bc-dive-profile--cell-dot-c1 {
+      --bc-cell: var(--bc-o2-cell-1);
+    }
+    .bc-dive-profile--cell-c2,
+    .bc-dive-profile--cell-dot-c2 {
+      --bc-cell: var(--bc-o2-cell-2);
+    }
+    .bc-dive-profile--cell-c3,
+    .bc-dive-profile--cell-dot-c3 {
+      --bc-cell: var(--bc-o2-cell-3);
+    }
+    .bc-dive-profile--cell-c4,
+    .bc-dive-profile--cell-dot-c4 {
+      --bc-cell: var(--bc-o2-cell-4);
+    }
+    .bc-dive-profile--cell {
+      stroke: var(--bc-cell);
+    }
+    .bc-dive-profile--cell-dot {
+      fill: var(--bc-cell);
+    }
+    .bc-dive-profile--cell-name-c1 {
+      fill: var(--bc-o2-cell-1);
+      color: var(--bc-o2-cell-1);
+    }
+    .bc-dive-profile--cell-name-c2 {
+      fill: var(--bc-o2-cell-2);
+      color: var(--bc-o2-cell-2);
+    }
+    .bc-dive-profile--cell-name-c3 {
+      fill: var(--bc-o2-cell-3);
+      color: var(--bc-o2-cell-3);
+    }
+    .bc-dive-profile--cell-name-c4 {
+      fill: var(--bc-o2-cell-4);
+      color: var(--bc-o2-cell-4);
+    }
+
+    /* « Consigne » (task 2026-12-21-638): the logged setpoint, a dark grey long-dashed step line. */
+    .bc-dive-profile--setpoint {
+      fill: none;
+      stroke: var(--bc-setpoint);
+      stroke-width: 1.6;
+      stroke-dasharray: 10 6;
+    }
+    .bc-dive-profile--setpoint-label {
+      font-weight: 600;
+      fill: var(--bc-setpoint);
+    }
+    .bc-dive-profile--setpoint-dot {
+      fill: var(--bc-setpoint);
+      stroke: var(--bc-block);
+      stroke-width: 2;
     }
 
     /* « Plafond calculé » (task 2026-12-20-635, bureau-profil-couche-deco): Benthic's ceiling, violet, no fill. */
@@ -1610,6 +1844,10 @@
 
     .bc-dive-profile--chip-pressure {
       --bc-curve: var(--bc-pressure);
+    }
+
+    .bc-dive-profile--chip-setpoint {
+      --bc-curve: var(--bc-setpoint);
     }
 
     .bc-dive-profile--chip-ceiling {

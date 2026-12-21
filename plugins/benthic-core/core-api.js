@@ -198,7 +198,9 @@ export function withWaterType(result) {
  * @property {number[]|null} stopSeconds the computer's time at that stop (0 where unknown); null with stopDepthMm
  * @property {number[]|null} inDeco 1 where the computer was in deco, else 0; null when it never was
  * @property {number[]|null} cnsPercent the CNS the computer logged (-1 where unknown); null when it logged none
- * @property {number[]} ppo2Mbar
+ * @property {number[]} ppo2Mbar the ppO₂ the core works out at each sample (profile.cpp): on a CCR dive, the cells' vote or
+ *   the setpoint; on a pSCR dive without cells, Benthic's computed equivalent (the steady state of the loop, from the
+ *   Réglages' O₂ consumption and dilution ratio); in open circuit, the gas's
  * @property {number[]|null} setpointMbar the rebreather setpoint the computer logged in each sample (0 where none); null when
  *   no sample has one, as on any open-circuit dive
  * @property {(number[]|null)[]|null} cylinderPressureMbar cylinder pressures over time, the « Pression » layer (task
@@ -206,6 +208,10 @@ export function withWaterType(result) {
  *   reading, else the core's interpolation; while the cylinder is not breathed, its readings joined by straight lines, the
  *   last one held to the end; 0 before the first reading), or null for a cylinder whose pressure was not
  *   logged in the samples (fewer than 3 readings); null when no cylinder has one
+ * @property {(number[]|null)[]|null} o2SensorMbar the rebreather's O₂ cells, the « Cellules O₂ » layer (task 2026-12-21-638):
+ *   one entry per cell the computer logged, in its order: the cell's ppO₂ at each sample in mbar as the samples store it
+ *   (a reading holds until the next one, as Subsurface draws it; 0 before the first), or null for a cell that never
+ *   reported; null on an open-circuit or hand-entered dive and on a rebreather dive without cell readings
  * @property {number[]|null} temperatureMk water temperature in mK (0 where unknown); null when the dive has none
  * @property {number[]|null} tissues loading of the 16 compartments in percent (100 = M-value limit with the gradient factors), flat: compartment c at sample i is tissues[16 * i + c]; null without profile
  */
@@ -280,8 +286,7 @@ export function withWaterType(result) {
  *   decoModel: 'buehlmann'|'vpmb', gfLow: number, gfHigh: number, vpmbConservatism: number,
  *   o2narcotic: boolean, bestMixEndMm: number,
  *   po2MinMbar: number, po2MaxMbar: number, pn2Mbar: number, pheMbar: number, modPo2Mbar: number,
- *   setpointMbar: number, showCcrSensors: boolean, showCcrSetpoint: boolean,
- *   allowOcGasAsDiluent: boolean, showScrOcPo2: boolean,
+ *   setpointMbar: number, allowOcGasAsDiluent: boolean,
  *   o2ConsumptionMlMin: number, pscrRatio: number,
  *   bottomPo2Mbar: number, decoPo2Mbar: number, bottomSacMlMin: number, decoSacMlMin: number,
  *   descentMmMin: number, ascent75MmMin: number, ascent50MmMin: number, ascentStopsMmMin: number,

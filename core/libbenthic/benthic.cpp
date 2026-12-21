@@ -656,6 +656,13 @@ int get_dive(int id, std::string &json, std::string &error)
 	// populate_secondary_sensor_data() tells a real sensor apart) has no series.
 	std::vector<std::vector<int>> cylinder_pressure;
 	std::vector<bool> has_cylinder_pressure;
+	// The rebreather's O₂ cells (task 2026-12-21-638, the « Cellules O₂ » layer): one series per cell the computer logged
+	// (divecomputer.no_o2sensors), in ppO₂ mbar as the samples store them (libdivecomputer converts the millivolts with
+	// the calibration), as Subsurface draws its per-sensor traces: a reading holds until the next one (fill_o2_values()
+	// carries it forward, ccr_po2_loop); 0 before a cell's first reading. Only CCR dives and pSCR dives with cells, as
+	// populate_plot_entries() copies them; a cell that never reported has no series.
+	std::vector<std::vector<int>> o2_sensor;
+	std::vector<bool> has_o2_sensor;
 	if (dc) {
 		// A plan is not a dive done: it does not load the tissues of this one.
 		internal::HiddenPlans hidden_plans;
@@ -693,7 +700,17 @@ int get_dive(int id, std::string &json, std::string &error)
 				cylinder_pressure[c].push_back(v);
 			}
 		}
+		int cells = (dc->divemode == CCR || dc->divemode == PSCR) ? std::min<int>(dc->no_o2sensors, MAX_O2_SENSORS) : 0;
+		o2_sensor.assign(cells, {});
+		has_o2_sensor.assign(cells, false);
+		for (int c = 0; c < cells; ++c)
+			o2_sensor[c].reserve(pi.nr);
 		for (const auto &e: pi.entry) {
+			for (int c = 0; c < cells; ++c) {
+				int v = std::max(0, e.o2sensor[c].mbar);
+				o2_sensor[c].push_back(v);
+				has_o2_sensor[c] = has_o2_sensor[c] || v > 0;
+			}
 			t.push_back(e.sec);
 			depth.push_back(e.depth.mm);
 			ceiling.push_back(e.ceiling.mm);
@@ -779,6 +796,23 @@ int get_dive(int id, std::string &json, std::string &error)
 				json += ',';
 			if (has_cylinder_pressure[c])
 				append_json_array(json, cylinder_pressure[c]);
+			else
+				json += "null";
+		}
+		json += ']';
+	}
+	// One entry per O₂ cell, in its order: the series, or null for a cell that never reported; null as a whole when no
+	// cell did (open circuit, a hand-entered dive, a rebreather without cell readings).
+	json += ",\"o2SensorMbar\":";
+	if (std::find(has_o2_sensor.begin(), has_o2_sensor.end(), true) == has_o2_sensor.end()) {
+		json += "null";
+	} else {
+		json += '[';
+		for (size_t c = 0; c < o2_sensor.size(); ++c) {
+			if (c)
+				json += ',';
+			if (has_o2_sensor[c])
+				append_json_array(json, o2_sensor[c]);
 			else
 				json += "null";
 		}

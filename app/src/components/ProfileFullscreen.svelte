@@ -2,8 +2,8 @@
   // @ts-check
   // The dive profile in full screen, with zoom (task 2026-12-18-626; detail-zoom-plein-ecran-android, ios-profil-plein-ecran,
   // android-tablette-profil-plein-ecran-paysage, ipad-profil-plein-ecran, bureau-profil-plein-ecran). A layer over the whole
-  // app, moved to <body> as the Sites map's full screen is: the header (✕, « Nº x · site · profil », the curve chips, − / + /
-  // « Tout voir »), the profile of the time window (DiveProfile.svelte with `big`), and an overview strip of the whole dive
+  // app, moved to <body> as the Sites map's full screen is: the header (« Nº x · site · profil », the curve chips, − / + /
+  // « Tout voir », « Partager » with its menu « PDF » / « Image » (task 2026-12-21-638), ✕ at the far right), the profile of the time window (DiveProfile.svelte with `big`), and an overview strip of the whole dive
   // with the window and its two handles (two sliders). ✕, Back and Escape (lib/back-button.js sends « bc-cancel ») and,
   // on a phone, turning back to portrait close it; the zoom is not kept.
   import { onMount, tick } from 'svelte';
@@ -15,6 +15,9 @@
   import { deviceStore } from '../lib/device-store.js';
   import { decimate } from '../lib/profile-decimate.js';
   import { formatDuration } from '../lib/format.js';
+  import { ios } from '../lib/layout.svelte.js';
+  import { showSnackbar } from '../lib/snackbar.js';
+  import Icon from './Icon.svelte';
   import { STEP_FACTOR, clampWindow, fullWindow, isWhole, minSpan, panBy, recentre, setEdge, sliderKey, zoomBy } from '../lib/profile-zoom.js';
 
   /**
@@ -28,11 +31,12 @@
    *   meanDepthMm?: number,
    *   prefs: import('benthic-core').Prefs,
    *   name: string,
+   *   number?: number|null,
    *   hover?: boolean,
    *   onclose: () => void,
    * }}
    */
-  let { samples, cylinders, divemode, maxDepthMm, durationSeconds, startIso, meanDepthMm = 0, prefs, name, hover = false, onclose } = $props();
+  let { samples, cylinders, divemode, maxDepthMm, durationSeconds, startIso, meanDepthMm = 0, prefs, name, number = null, hover = false, onclose } = $props();
 
   const times = $derived(samples.timeSeconds);
   const depths = $derived(samples.depthMm);
@@ -212,6 +216,68 @@
   }
   /** @param {number} s */
   const spoken = (s) => formatDuration(s, 'minutes');
+
+  // --- « Partager » (task 2026-12-21-638, bureau-profil-plein-ecran): a menu of two, « PDF » (the chart and the values at the
+  // cursor) and « Image » (the chart, WebP). A tap outside, Escape or Back closes it.
+  let shareOpen = $state(false);
+  /** Opened from the keyboard: its first item takes the focus (a click leaves it on the button, no focus ring). */
+  let shareByKey = false;
+  /** @type {HTMLButtonElement|undefined} */
+  let shareButton = $state();
+  /** @type {HTMLElement|undefined} */
+  let shareMenu = $state();
+  $effect(() => {
+    if (!shareOpen) return;
+    if (shareByKey) tick().then(() => /** @type {HTMLElement|null|undefined} */ (shareMenu?.querySelector('[role=menuitem]'))?.focus());
+    /** @param {PointerEvent} e */
+    const outside = (e) => {
+      const target = /** @type {Node} */ (e.target);
+      if (!shareMenu?.contains(target) && !shareButton?.contains(target)) shareOpen = false;
+    };
+    document.addEventListener('pointerdown', outside, true);
+    return () => document.removeEventListener('pointerdown', outside, true);
+  });
+  function closeShare() {
+    shareOpen = false;
+    shareButton?.focus();
+  }
+  /** @param {KeyboardEvent} e */
+  function shareKeys(e) {
+    const items = /** @type {HTMLElement[]} */ ([...(shareMenu?.querySelectorAll('[role=menuitem]') ?? [])]);
+    const at = items.indexOf(/** @type {HTMLElement} */ (document.activeElement));
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      closeShare();
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
+    } else if (e.key === 'Tab') shareOpen = false;
+  }
+  /** Back while the menu is open closes the menu only. */
+  function cancel() {
+    if (shareOpen) closeShare();
+    else onclose();
+  }
+  /** @param {'pdf'|'image'} kind */
+  async function share(kind) {
+    shareOpen = false;
+    const svg = /** @type {SVGSVGElement|null|undefined} */ (root?.querySelector('.bc-dive-profile--frame svg'));
+    if (!svg) return;
+    // The values bar above the chart, item by item (« 30 min 00 s », « Profondeur 101 ft »…).
+    const values = [...(root?.querySelector('.bc-dive-profile--readout')?.children ?? [])].map((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const o = { svg, title: t('profile.fullscreenTitle', { dive: name }), values, number, date: startIso ?? '' };
+    try {
+      const { shareProfileImage, shareProfilePdf } = await import('../lib/profile-share.js');
+      if (kind === 'pdf') await shareProfilePdf(o);
+      else await shareProfileImage(o);
+    } catch (e) {
+      // Closing the system's share sheet without choosing is not an error.
+      if (/cancel/i.test(String(/** @type {any} */ (e)?.message ?? ''))) return;
+      console.error('Share the profile', e);
+      showSnackbar(t('profile.shareFailed'));
+    }
+  }
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -224,7 +290,7 @@
   tabindex="-1"
   bind:this={root}
   use:lift
-  onbc-cancel={onclose}
+  onbc-cancel={cancel}
   onkeydown={key}
 >
   {#snippet head(/** @type {import('svelte').Snippet} */ chips)}
@@ -241,8 +307,40 @@
       <button type="button" class="bc-profile-fullscreen--zoom" aria-label={t('profile.zoomReset')} disabled={whole} onclick={() => (dismissHint(), show(fullWindow(total)))}>
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6 M4 4v4h4" /></svg>
       </button>
-      <!-- ✕ last, right of « Tout voir » (Christian, 19 December 2026). -->
-      <button type="button" class="bc-profile-fullscreen--close" aria-label={t('profile.fullscreenClose')} onclick={onclose}>
+      <!-- « Partager » left of ✕ (task 2026-12-21-638): the platform's share icon. -->
+      <button
+        type="button"
+        class="bc-profile-fullscreen--share"
+        class:bc-profile-fullscreen--share-open={shareOpen}
+        aria-label={t('share.title')}
+        title={pointerFine ? t('share.title') : undefined}
+        aria-haspopup="menu"
+        aria-expanded={shareOpen}
+        bind:this={shareButton}
+        onclick={(e) => {
+          shareByKey = e.detail === 0;
+          shareOpen = !shareOpen;
+        }}
+      >
+        <Icon name={ios ? 'shareIos' : 'share'} size={22} />
+      </button>
+      {#if shareOpen}
+        <!-- svelte-ignore a11y_interactive_supports_focus -->
+        <div class="bc-profile-fullscreen--menu" class:bc-profile-fullscreen--menu-ios={ios} role="menu" aria-label={t('share.title')} bind:this={shareMenu} onkeydown={shareKeys}>
+          <button type="button" role="menuitem" class="bc-profile-fullscreen--menu-item" onclick={() => share('pdf')}>
+            <Icon name="document" size={20} />
+            <span class="bc-profile-fullscreen--menu-label">{t('profile.sharePdf')}</span>
+            <span class="bc-profile-fullscreen--menu-hint">{t('profile.sharePdfText')}</span>
+          </button>
+          <button type="button" role="menuitem" class="bc-profile-fullscreen--menu-item" onclick={() => share('image')}>
+            <Icon name="image" size={20} />
+            <span class="bc-profile-fullscreen--menu-label">{t('profile.shareImage')}</span>
+            <span class="bc-profile-fullscreen--menu-hint">{t('profile.shareImageText')}</span>
+          </button>
+        </div>
+      {/if}
+      <!-- ✕ last, at the far right on every platform (task 2026-12-21-638). -->
+      <button type="button" class="bc-profile-fullscreen--close" aria-label={t('dialog.close')} onclick={onclose}>
         <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18" /></svg>
       </button>
     </div>
@@ -377,9 +475,92 @@
       }
     }
 
-    .bc-profile-fullscreen--title {
+    /* « Partager »: the icon alone, as ✕; a circle while its menu is open (bureau-profil-plein-ecran). */
+    .bc-profile-fullscreen--share {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 22px;
+      background: none;
+      color: var(--bc-text);
+      cursor: pointer;
+
+      &.bc-profile-fullscreen--share-open {
+        background: var(--bc-surface-container-highest);
+      }
+    }
+
+    /* The menu under « Partager », at the view's right edge: Material 3's menu (16 px corners, 48 px rows); iOS: a UIMenu. */
+    .bc-profile-fullscreen--menu {
+      position: absolute;
+      top: calc(var(--bc-profile-fullscreen-bar) + max(var(--f7-safe-area-top, 0px), var(--bc-window-buttons-height, 0px)) - 4px);
+      right: calc(30px + var(--f7-safe-area-right, 0px));
+      z-index: 5;
+      min-width: 240px;
+      padding: 8px 0;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      border-radius: 16px;
+      background: var(--bc-background);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.24);
+
+      :global(html.dark) & {
+        background: var(--bc-surface-container-highest);
+      }
+    }
+    .bc-profile-fullscreen--menu-ios {
+      padding: 0;
+      border-radius: 13px;
+      background: var(--bc-surface);
+
+      .bc-profile-fullscreen--menu-item + .bc-profile-fullscreen--menu-item {
+        border-top: 0.5px solid var(--bc-separator);
+      }
+    }
+    .bc-profile-fullscreen--menu-item {
+      min-height: 48px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: none;
+      background: none;
+      color: var(--bc-text);
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid var(--bc-text);
+        outline-offset: -2px;
+        border-radius: 8px;
+      }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .bc-profile-fullscreen--menu-item:hover {
+        background: color-mix(in srgb, currentColor 8%, transparent);
+      }
+    }
+    .bc-profile-fullscreen--menu-label {
       flex: 1;
+      font-size: 15px;
+    }
+    .bc-profile-fullscreen--menu-hint {
+      font-size: 12px;
+      color: var(--bc-text-2);
+    }
+
+    /* The title keeps room for « Nº 5 · Lake Col… » beside the chips, which scroll sideways (detail-zoom-plein-ecran-o2-android). */
+    .bc-profile-fullscreen--title {
+      flex: 1 0 auto;
       min-width: 0;
+      width: 150px;
       margin: 0;
       font-size: 16px;
       font-weight: 600;
@@ -431,7 +612,7 @@
       }
     }
 
-    :is(.bc-profile-fullscreen--close, .bc-profile-fullscreen--zoom, .bc-profile-fullscreen--strip-thumb):focus-visible {
+    :is(.bc-profile-fullscreen--close, .bc-profile-fullscreen--share, .bc-profile-fullscreen--zoom, .bc-profile-fullscreen--strip-thumb):focus-visible {
       outline: 2px solid var(--bc-text);
       outline-offset: 2px;
     }
@@ -531,10 +712,11 @@
         padding-bottom: 4px;
       }
       .bc-profile-fullscreen--title {
-        flex-basis: calc(100% - 60px);
+        flex-basis: calc(100% - 112px);
         order: -2;
       }
-      /* The ✕ stays on the first row, right of the title. */
+      /* « Partager » and ✕ stay on the first row, right of the title. */
+      .bc-profile-fullscreen--share,
       .bc-profile-fullscreen--close {
         order: -1;
       }

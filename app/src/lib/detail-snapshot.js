@@ -65,6 +65,8 @@ export function trimDetail(detail) {
     cnsPercent: thin(s.cnsPercent),
     // One series per cylinder (null for a cylinder without one): each thinned on its own.
     cylinderPressureMbar: Array.isArray(s.cylinderPressureMbar) ? s.cylinderPressureMbar.map((series) => thin(series)) : s.cylinderPressureMbar,
+    // One series per O₂ cell, the same way.
+    o2SensorMbar: Array.isArray(s.o2SensorMbar) ? s.o2SensorMbar.map((series) => thin(series)) : s.o2SensorMbar,
     tissues: null,
   };
   return { ...detail, samples };
