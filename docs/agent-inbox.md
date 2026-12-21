@@ -12303,3 +12303,36 @@ The other rows stay as they are, in the same order (« Profondeur moyenne », th
 - [ ] Desktop (Windows, Linux, macOS), including settings search for « plafond »
 - [ ] The profile's « Plafond calculé » and « Déco » layer buttons still work as in task 635.
 - [ ] `docs/ui-specification.md` updated (Réglages › Affichage).
+
+## [ ] 2026-12-21-638 Dive profile: « Cellules O₂ » and « Consigne » layers, full-screen header (× on the right, Partager)
+
+Christian decided this on 21 December 2026. All apps: phone (Android, iOS), tablet (Android, iPad), desktop (Windows, Linux, macOS).
+
+**A. Rebreather layers** (computer data, read-only)
+1. **« Cellules O₂ »**: new layer button right after « ppO₂ », shown only when the computer recorded per-cell readings (`o2sensor[]`). One thin curve per cell, each with its own colour and line style: C1 ochre solid, C2 cyan dashed, C3 magenta dotted (more cells: next colours/styles; never colour alone). Label « C1 », « C2 »… at the end of each curve. At the cursor: a dot per cell in its colour and its label « C1 »… right beside the vertical cursor line (left side, moved apart so they never overlap); **no value bubble** for cells. The details bar adds « Cellules C1 1,30 · C2 1,33 · C3 1,22 » (cell names in their colour). Values are ppO₂ in bar as stored (libdivecomputer converts millivolts with the calibration; mV display is TODO #395).
+2. **« Consigne »** (setpoint): new layer button after « Cellules O₂ », shown only for closed-circuit dives with setpoint samples. Drawn as a dark grey (#4B4A47) long-dashed stepped line, labelled « Consigne 1,3 » once. Dot at the cursor, no bubble; the details bar adds « Consigne 1,3 ».
+3. **« ppO₂ »** unchanged (green, thick), keeps its value bubble at the cursor. For a pSCR dive it draws Benthic's computed equivalent ppO₂.
+4. ppO₂ axis on the right in green (round steps away from the setpoint values so labels do not collide with C1–C3).
+5. **Réglages › Affichage**: remove the « Graphique de pO₂ en recycleur » group (« Afficher chaque capteur d'O₂ », « Afficher la consigne », « pO₂ équivalente en circuit ouvert (pSCR) ») and the stored preferences behind them; on the older one-page Android settings the same three rows leave the « Recycleur » group, which keeps its other rows.
+
+**B. Full-screen profile header**
+6. The close button × moves to the far right on every platform (Android included, Christian's choice), with `aria-label="Fermer"`.
+7. New **Partager** button right left of ×: platform share icon (Android / desktop: three linked nodes; iOS / iPadOS: square with up arrow). It opens a menu: « PDF » (profile and values) and « Image » (WebP). On phones the layer buttons scroll horizontally and the title is truncated with an ellipsis.
+
+**Mock-ups** (`docs/mockups`):
+- Desktop: `bureau-profil-couche-cellules` (ppO₂, Cellules O₂, Consigne on, cursor at 30 min), `bureau-profil-plein-ecran` (Partager menu open), `bureau-profil-plein-ecran-deco`, `bureau-profil-couche-deco`, `bureau-profil-couche-pression`.
+- Android: `detail-zoom-plein-ecran-o2-android`, `detail-zoom-plein-ecran-android`, `detail-zoom-plein-ecran-pression-android`.
+- iOS: `ios-profil-plein-ecran`, `ios-reglages-affichage`.
+- Tablet: `android-tablette-couche-o2-paysage`, `android-tablette-profil-plein-ecran-paysage`, `ipad-profil-plein-ecran`, `android-tablette-reglages-paysage`, `tablette-reglages`.
+- Android settings: `reglages-affichage-android`, `android-reglages` and the `reglages-*-android` boards.
+- Every board with layer buttons now shows « Cellules O₂ » and « Consigne » after « ppO₂ ».
+
+**Check:**
+- [ ] A CCR dive with 3 cells (Shearwater): Cellules O₂ and Consigne buttons shown; curves and values match the samples.
+- [ ] Open-circuit or hand-entered dive: neither button shown.
+- [ ] pSCR dive: ppO₂ shows the computed value; no settings switch left.
+- [ ] Cursor: cell labels beside the line, no cell or setpoint bubble, nothing overlaps.
+- [ ] Full screen: × on the far right, Partager opens PDF / Image (WebP); both exports work.
+- [ ] Réglages › Affichage matches the corrected boards on every platform.
+- [ ] `docs/ui-specification.md` updated (profile and Réglages sections).
+- [ ] Screenshots beside the mock-ups.
