@@ -1039,6 +1039,10 @@ export function withWaterType(result) {
  *   JPEG (no data: prefix), its long side at most `maxSide` px (1600 by default), `width` and `height` its size. Android:
  *   PixelCopy of the window (the WebGL maps included; drawing the view before Android 8); iOS: the web view's snapshot;
  *   desktop: Electron's capturePage of the window. Rejects when the platform cannot take it (a plain browser).
+ * @property {(options: {rects: {x: number, y: number, width: number, height: number}[]}) => Promise<void>} gestureExclusion
+ *   Android 10 and later: the areas of the screen (CSS px of the page) where the system's edge gestures (Back) give way to
+ *   the app, such as the full-screen profile's zoom strip whose handles sit by the edges; an empty list gives them back.
+ *   Android allows 200 dp of height per edge. iOS, older Android and the desktop do nothing.
  * @property {(options: {light: boolean}) => Promise<void>} statusBarStyle
  *   iPhone and iPad (task 2026-12-05-516): `light` gives the status bar white icons (over the blue band); otherwise
  *   the system's choice (dark on a light screen, white in dark mode). Android and the desktop do nothing.
@@ -1468,6 +1472,7 @@ export const BenthicCore = {
   keepScreenAwake: (options) => native.keepScreenAwake(options),
   captureScreen: (options = {}) => native.captureScreen(options),
   statusBarStyle: (options) => native.statusBarStyle(options),
+  gestureExclusion: (options) => native.gestureExclusion(options),
   healthDives: (options) => native.healthDives(options),
   installSource: () => native.installSource(),
   requestReview: () => native.requestReview(),

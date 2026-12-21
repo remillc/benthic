@@ -42,6 +42,18 @@ export const RELEASE_NOTES = {
       title: MOBILE,
       lines: [
         {
+          label: 'fixed',
+          only: 'mobile',
+          fr: 'Profil en plein écran, Android : saisir une poignée de la barre de zoom près du bord de l’écran ne ferme plus le profil.',
+          en: 'Full-screen profile, Android: grabbing a handle of the zoom bar near the screen edge no longer closes the profile.',
+          de: 'Profil im Vollbild, Android: Das Greifen eines Griffs der Zoomleiste am Bildschirmrand schließt das Profil nicht mehr.',
+          es: 'Perfil a pantalla completa, Android: agarrar un tirador de la barra de zoom cerca del borde de la pantalla ya no cierra el perfil.',
+          ja: '全画面のプロファイル（Android）：画面の端にあるズームバーのハンドルをつかんでも、プロファイルが閉じなくなりました。',
+          it: 'Profilo a schermo intero, Android: afferrare una maniglia della barra di zoom vicino al bordo dello schermo non chiude più il profilo.',
+          ko: '전체 화면 프로필(Android): 화면 가장자리 근처에서 확대 막대의 손잡이를 잡아도 더 이상 프로필이 닫히지 않아요.',
+          zh: '全屏潜水曲线（Android）：在屏幕边缘附近拖动缩放条的手柄时，不再关闭曲线。',
+        },
+        {
           label: 'new',
           only: 'mobile',
           fr: 'Brevets, téléphone : glissez à gauche ou à droite sur un brevet pour passer au suivant ou au précédent, dans l’ordre de la liste.',

@@ -135,6 +135,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "keepScreenAwake", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "captureScreen", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "statusBarStyle", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "gestureExclusion", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "installSource", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openStorePage", returnType: CAPPluginReturnPromise),
@@ -1979,6 +1980,12 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func statusBarStyle(_ call: CAPPluginCall) {
         let light = call.getBool("light", false)
         bridge?.statusBarStyle = light ? .lightContent : .default
+        call.resolve()
+    }
+
+    /// Android's edge gestures given way to the app in some areas: iOS has no system Back gesture in the web view, nothing
+    /// to do; answered so that the contract is the same on every platform.
+    @objc func gestureExclusion(_ call: CAPPluginCall) {
         call.resolve()
     }
 
