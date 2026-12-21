@@ -947,6 +947,7 @@
     "temperatureShort": "수온",
     "water": "물",
     "ppo2": "ppO₂",
+    "pressure": "압력",
     "tissues": "조직",
     "tissuesLabel": "조직 부하, 빠른 구획에서 느린 구획까지",
     "layers": "표시할 곡선",

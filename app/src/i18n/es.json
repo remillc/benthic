@@ -1001,6 +1001,7 @@
     "temperatureShort": "Temp.",
     "water": "Agua",
     "ppo2": "ppO₂",
+    "pressure": "Presión",
     "tissues": "Tejidos",
     "tissuesLabel": "Saturación de los tejidos, de compartimentos rápidos a lentos",
     "layers": "Curvas mostradas",

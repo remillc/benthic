@@ -648,10 +648,51 @@ int get_dive(int id, std::string &json, std::string &error)
 	constexpr int max_profile_deco = 7200;
 	// Tissue loading, 16 compartments per entry, flattened (see "tissues" below).
 	std::vector<int> tissues;
+	// Cylinder pressures over time (task 2026-12-21-636, the « Pression » layer): one series per cylinder
+	// whose pressure the computer logged in its samples (a transmitter, or a computer that logs it), as
+	// Subsurface draws it: the reading, else the core's interpolation between readings; outside the time the cylinder is
+	// breathed (where the core has no value), the readings joined by straight lines; 0 where none.
+	// A cylinder with only its start and end pressures (no samples, or fewer than three readings, as
+	// populate_secondary_sensor_data() tells a real sensor apart) has no series.
+	std::vector<std::vector<int>> cylinder_pressure;
+	std::vector<bool> has_cylinder_pressure;
 	if (dc) {
 		// A plan is not a dive done: it does not load the tissues of this one.
 		internal::HiddenPlans hidden_plans;
 		struct plot_info pi = create_plot_info_new(d, dc, nullptr);
+		// Each cylinder's readings (time, mbar), in sample order.
+		std::vector<std::vector<std::pair<int, int>>> readings(pi.nr_cylinders);
+		for (const auto &sample: dc->samples)
+			for (int k = 0; k < MAX_SENSORS; ++k) {
+				int c = sample.sensor[k];
+				if (sample.pressure[k].mbar > 0 && c >= 0 && c < pi.nr_cylinders)
+					readings[c].emplace_back(sample.time.seconds, sample.pressure[k].mbar);
+			}
+		cylinder_pressure.assign(pi.nr_cylinders, {});
+		has_cylinder_pressure.assign(pi.nr_cylinders, false);
+		for (int c = 0; c < pi.nr_cylinders; ++c) {
+			const auto &r = readings[c];
+			if (r.size() < 3)
+				continue;
+			has_cylinder_pressure[c] = true;
+			cylinder_pressure[c].reserve(pi.nr);
+			size_t k = 0;
+			for (int idx = 0; idx < pi.nr; ++idx) {
+				int v = get_plot_pressure(pi, idx, c);
+				// The core's plot data holds a cylinder's pressure only while it is breathed; a transmitter also reads
+				// it before and after (a stage carried full): there, the readings, joined by straight lines. The core
+				// drops a reading equal to the one before (simplify_dc_pressures), so the last one holds to the end.
+				int sec = pi.entry[idx].sec;
+				if (!v && sec >= r.front().first) {
+					while (k + 1 < r.size() && r[k + 1].first < sec)
+						++k;
+					const auto &a = r[k];
+					const auto &b = k + 1 < r.size() ? r[k + 1] : r[k];
+					v = b.first > a.first && sec <= b.first ? a.second + (int)((long long)(b.second - a.second) * (sec - a.first) / (b.first - a.first)) : a.second;
+				}
+				cylinder_pressure[c].push_back(v);
+			}
+		}
 		for (const auto &e: pi.entry) {
 			t.push_back(e.sec);
 			depth.push_back(e.depth.mm);
@@ -726,6 +767,23 @@ int get_dive(int id, std::string &json, std::string &error)
 		append_json_array(json, setpoint);
 	else
 		json += "null";
+	// One entry per cylinder of the dive, in its order: the series, or null for a cylinder without one;
+	// null as a whole when no cylinder has one.
+	json += ",\"cylinderPressureMbar\":";
+	if (std::find(has_cylinder_pressure.begin(), has_cylinder_pressure.end(), true) == has_cylinder_pressure.end()) {
+		json += "null";
+	} else {
+		json += '[';
+		for (size_t c = 0; c < cylinder_pressure.size(); ++c) {
+			if (c)
+				json += ',';
+			if (has_cylinder_pressure[c])
+				append_json_array(json, cylinder_pressure[c]);
+			else
+				json += "null";
+		}
+		json += ']';
+	}
 	json += ",\"temperatureMk\":";
 	if (has_temperature)
 		append_json_array(json, temperature);
