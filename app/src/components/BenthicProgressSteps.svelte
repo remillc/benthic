@@ -3,7 +3,7 @@
   // The step list of the `.benthic` import (task 2026-11-23-360; docs/system-design.md, « Progress »): « Vérification du
   // fichier » (« 1 248 fichiers, tous intacts » once done), « Plongées et sites », « Équipement, profil et brevets » and, when
   // the file has them, « Photos et vidéos ». A step is done (a check), current (a dot, its count, the time left and the wavy bar)
-  // or waiting. It reads the run's state (lib/benthic-import.svelte.js); the first launch and the replace overlay both draw it.
+  // or waiting; while the core reads the dives after their copy, « Plongées et sites » says so over an indeterminate bar. It reads the run's state (lib/benthic-import.svelte.js); the first launch and the replace overlay both draw it.
   import Icon from './Icon.svelte';
   import LinearWavyProgress from './LinearWavyProgress.svelte';
   import ProgressLine from './ProgressLine.svelte';
@@ -72,6 +72,8 @@
           <span class="bc-benthic-steps--detail bc-benthic-steps--intact">{t('benthicImport.progress.verifyDone', { n: benthicRun.verifyTotal })}</span>
         {:else if step.key === 'verify' && step.state === 'current'}
           <span class="bc-benthic-steps--detail"><ProgressLine done={benthicRun.verifyFiles} total={benthicRun.verifyTotal} count={t('benthicImport.progress.verifyCount', { done: format(benthicRun.verifyFiles), total: format(benthicRun.verifyTotal) })} /></span>
+        {:else if step.key === 'logbook' && step.state === 'current' && benthicRun.reading}
+          <span class="bc-benthic-steps--detail">{t('benthicImport.progress.reading')}</span>
         {:else if step.key === 'logbook' && step.state === 'current' && counts}
           {@const done = Math.round(benthicRun.fraction * counts.dives)}
           <span class="bc-benthic-steps--detail"><ProgressLine {done} total={counts.dives} count={t('benthicImport.progress.count', { done: format(done), total: format(counts.dives) })} /></span>
@@ -82,7 +84,7 @@
     </div>
     {#if step.state === 'current'}
       <div class="bc-benthic-steps--bar">
-        <LinearWavyProgress value={benthicRun.fraction} indeterminate={benthicRun.phase === 'write'} label={title(step.key)} />
+        <LinearWavyProgress value={benthicRun.fraction} indeterminate={benthicRun.phase === 'write' || benthicRun.reading} label={title(step.key)} />
       </div>
     {/if}
   {/each}

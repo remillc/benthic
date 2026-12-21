@@ -7209,6 +7209,7 @@
       "media": "Photos and videos, {size}",
       "count": "{done} of {total}",
       "write": "Saving…",
+      "reading": "Reading the dives…",
       "help": "Keep the app open until the end. If the import stops, nothing is added.",
       "helpDesktop": "Keep Benthic open until the end. If the import stops, nothing is added.",
       "cancel": "Cancel",

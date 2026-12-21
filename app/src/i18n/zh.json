@@ -7300,6 +7300,7 @@
       "media": "照片和视频，{size}",
       "count": "{done}/{total}",
       "write": "正在保存……",
+      "reading": "正在读取潜水记录…",
       "help": "请保持应用打开直到结束。若导入中止，不会添加任何内容。",
       "helpDesktop": "请保持Benthic打开直到结束。若导入中止，不会添加任何内容。",
       "cancel": "取消",

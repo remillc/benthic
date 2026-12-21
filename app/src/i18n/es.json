@@ -7577,6 +7577,7 @@
       "media": "Fotos y vídeos, {size}",
       "count": "{done} de {total}",
       "write": "Guardando…",
+      "reading": "Leyendo las inmersiones…",
       "help": "Mantener la app abierta hasta el final. Si la importación se interrumpe, no se añade nada.",
       "helpDesktop": "Mantener Benthic abierto hasta el final. Si la importación se interrumpe, no se añade nada.",
       "cancel": "Cancelar",

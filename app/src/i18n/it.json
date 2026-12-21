@@ -7300,6 +7300,7 @@
       "media": "Foto e video, {size}",
       "count": "{done} su {total}",
       "write": "Salvataggio…",
+      "reading": "Lettura delle immersioni…",
       "help": "Tieni aperta l’app fino alla fine. Se l’importazione si interrompe, nulla viene aggiunto.",
       "helpDesktop": "Tieni aperto Benthic fino alla fine. Se l’importazione si interrompe, nulla viene aggiunto.",
       "cancel": "Annulla",

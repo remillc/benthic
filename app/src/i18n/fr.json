@@ -7212,6 +7212,7 @@
       "media": "Photos et vidéos, {size}",
       "count": "{done} sur {total}",
       "write": "Enregistrement…",
+      "reading": "Lecture des plongées…",
       "help": "Gardez l’app ouverte jusqu’à la fin. Si l’import s’arrête, rien n’est ajouté.",
       "helpDesktop": "Gardez Benthic ouvert jusqu’à la fin. Si l’import s’arrête, rien n’est ajouté.",
       "cancel": "Annuler",

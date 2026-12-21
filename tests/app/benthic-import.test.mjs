@@ -158,8 +158,16 @@ test('round trip: export then import on a fresh device gives the same logbook, e
     const fresh = device('dst');
     const t = target(fresh);
     const steps = [];
-    const result = await importBenthic(insp, t.deps, { onProgress: (p) => steps.push(p.phase) });
+    /** @type {any[]} */
+    const reports = [];
+    const result = await importBenthic(insp, t.deps, { onProgress: (p) => (steps.push(p.phase), reports.push(p)) });
     assert.deepEqual([...new Set(steps)], ['verify', 'logbook', 'data', 'media', 'write']);
+    // The core's reading of the dives, once the logbook is copied, is said (an indeterminate bar), and only in that phase.
+    const reading = reports.filter((p) => p.reading);
+    assert.equal(reading.length, 1);
+    assert.equal(reading[0].phase, 'logbook');
+    assert.equal(reading[0].done, reading[0].total);
+    assert.equal(reports.at(-1).reading, false);
     assert.equal(result.dives, 3);
     assert.equal(result.files, insp.files.length);
 
