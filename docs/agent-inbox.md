@@ -12366,3 +12366,33 @@ Christian decided this on 21 December 2026.
 - [ ] Phone and tablet full screen: back arrow at left, no ×; portrait layout on phones.
 - [ ] `docs/ui-specification.md` updated (profile section).
 - [ ] Screenshots beside the mock-ups.
+
+## [ ] 2026-12-21-640 Dive sheet: average depth, gas used per cylinder, gas-switch depth
+
+Christian decided this on 21 December 2026. All apps (phone, tablet, desktop).
+
+1. **Average depth.**
+   - Data grid under the profile: new cell « Profondeur moyenne » after OTU, average of the whole dive, in the user's depth unit (« 17,7 m », « 58 ft »).
+   - Details bar at the cursor: « Moy. » right after Profondeur, the running average from the start of the dive to the cursor (« Moy. 21,4 m »).
+   - The dashed horizontal average line on the profile stays as it is.
+   - A dive without samples (hand-entered) shows the average only if one was entered; nothing at the cursor.
+2. **Gas used per cylinder** (Gaz tab).
+   - Each cylinder card adds, under its start → end pressure, what it used: « 162 bar · 1 798 L consommés » (desktop) / « 800 psi consommés » (phone, tablet). A cylinder carried but not breathed shows « non utilisée ».
+   - Rebreather pair (O₂ / diluent): each side shows its own line.
+   - The « Consommation » block keeps the overall SAC and total litres (« 2 408 L respirés, deux bouteilles »), then one row per cylinder: bar used of start, litres breathed, SAC for that cylinder, and its gauge bar (reserve in red, pressure at the end).
+3. **Gas-switch depth**: on the card of a cylinder switched to during the dive, « Passage : 21 m, 44 min » (cylinder icon); in the consumption row, « Passage à ce gaz à 21 m, à 44 min. ». Several switches to the same cylinder: list each. Values come from the gas-change events and the depth sample at that time.
+
+**Mock-ups** (`docs/mockups`):
+- Desktop: `bureau-carnet-onglet-gaz` (Air + Nitrox 50 % relay, per-cylinder consumption, switch depth), `bureau-carnet-profil-droite` (grid cell, « Moy. » in the bar), every desktop dive-sheet board (grid cell).
+- Android: `detail-onglets-gaz-android`, `detail3-android` and the other sheet boards.
+- iOS: `ios-detail-onglets-gaz`, `detail3-ios`.
+- Tablet: `android-tablette-detail-onglet-gaz-paysage`, `tablette-plongee-lecture` and the other sheet boards.
+- Full-screen boards (all platforms): « Moy. » in the details bar.
+
+**Check:**
+- [ ] Average depth in the grid matches Subsurface's mean depth; running average at the cursor is correct at a few points.
+- [ ] Two-cylinder OC dive: used pressure and litres per cylinder add up to the total; switch depth and time match the gas-change event.
+- [ ] CCR dive: O₂ and diluent used shown separately; unused bailout shows « non utilisée ».
+- [ ] Hand-entered dive with start/end pressures only: per-cylinder used values shown, no switch line.
+- [ ] `docs/ui-specification.md` updated (dive sheet, Gaz tab).
+- [ ] Screenshots beside the mock-ups.
