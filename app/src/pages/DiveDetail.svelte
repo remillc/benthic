@@ -15,6 +15,9 @@
   import { showSnackbar } from '../lib/snackbar.js';
   import DiveProfile from '../components/DiveProfile.svelte';
   import ProfileFullscreen from '../components/ProfileFullscreen.svelte';
+  import { profileView } from '../lib/profile-computers.js';
+  import { requestComputersSheet } from '../lib/computers-sheet.svelte.js';
+  import { DC_BRANDS } from '../lib/dc-images.js';
   import DiveFigures from '../components/DiveFigures.svelte';
   import Icon from '../components/Icon.svelte';
   import { isRelease } from '../lib/edition.js';
@@ -771,6 +774,16 @@
    * a double click on the profile or Ctrl+P (« Agrandir le profil » until then). It closes itself (✕, Back, Échap, portrait).
    */
   let profileFull = $state(false);
+  /** The computer whose profile is drawn (task 2026-12-21-641): not kept, the main one when the dive opens. */
+  let profileComputer = $state({ diveId: 0, index: 0 });
+  const profile = $derived(dive ? profileView(dive, profileComputer.diveId === dive.id ? profileComputer.index : 0, DC_BRANDS.vendors) : null);
+  /** @param {number} index */
+  const pickComputer = (index) => dive && (profileComputer = { diveId: dive.id, index });
+  /** « Ordinateurs de cette plongée… »: the dive's computers sheet, over the detail (the full screen closes first). */
+  const openComputers = () => {
+    profileFull = false;
+    if (dive) requestComputersSheet(dive.id);
+  };
   /**
    * The icons right of the title (task 2026-11-15-194). Export, share and delete act through the
    * Carnet's selection, which is this dive: the table handles them (DesktopLogbook.svelte).
@@ -1036,14 +1049,19 @@
       hover={desk}
       onenlarge={desk ? () => (profileFull = true) : undefined}
       onfullscreen={() => (profileFull = true)}
-      samples={dive.samples}
-      events={dive.computerEvents}
+      samples={profile?.samples ?? dive.samples}
+      events={profile ? profile.computerEvents : dive.computerEvents}
       cylinders={dive.cylinders}
-      divemode={dive.divemode}
-      maxDepthMm={dive.maxDepthMm}
-      durationSeconds={dive.durationSeconds}
+      divemode={profile?.divemode ?? dive.divemode}
+      maxDepthMm={profile?.maxDepthMm ?? dive.maxDepthMm}
+      durationSeconds={profile?.durationSeconds ?? dive.durationSeconds}
       startIso={dive.date}
-      meanDepthMm={dive.meanDepthMm}
+      meanDepthMm={profile?.meanDepthMm ?? dive.meanDepthMm}
+      computers={profile?.computers}
+      computer={profile?.computer}
+      onpickcomputer={pickComputer}
+      oncomputers={openComputers}
+      others={profile?.others}
       cursorMean={!dive.manual}
       {prefs}
     />
@@ -1053,14 +1071,19 @@
         hover={desk}
         name={[diveNumber ? t('detail.number', { number: String(diveNumber) }) : '', dive.site || t('dive.siteNotSet')].filter(Boolean).join(' · ')}
         number={diveNumber}
-        samples={dive.samples}
-        events={dive.computerEvents}
+        samples={profile?.samples ?? dive.samples}
+        events={profile ? profile.computerEvents : dive.computerEvents}
         cylinders={dive.cylinders}
-        divemode={dive.divemode}
-        maxDepthMm={dive.maxDepthMm}
-        durationSeconds={dive.durationSeconds}
+        divemode={profile?.divemode ?? dive.divemode}
+        maxDepthMm={profile?.maxDepthMm ?? dive.maxDepthMm}
+        durationSeconds={profile?.durationSeconds ?? dive.durationSeconds}
         startIso={dive.date}
-        meanDepthMm={dive.meanDepthMm}
+        meanDepthMm={profile?.meanDepthMm ?? dive.meanDepthMm}
+        computers={profile?.computers}
+        computer={profile?.computer}
+        onpickcomputer={pickComputer}
+        oncomputers={openComputers}
+        others={profile?.others}
         cursorMean={!dive.manual}
         {prefs}
         onclose={() => (profileFull = false)}

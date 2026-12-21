@@ -12397,7 +12397,9 @@ Christian decided this on 21 December 2026. All apps (phone, tablet, desktop).
 - [x] `docs/ui-specification.md` updated (dive sheet, Gaz tab).
 - [x] Screenshots beside the mock-ups.
 
-## [ ] 2026-12-21-641 Dive profile: several computers on one dive (selector and « Autres ordinateurs » layer)
+## [x] 2026-12-21-641 Dive profile: several computers on one dive (selector and « Autres ordinateurs » layer)
+
+Done in Task 641: several computers on one dive, the profile's computer selector and « Autres ordinateurs » layer
 
 Christian decided this on 21 December 2026. All apps (phone, tablet, desktop). Applies only when a dive holds data from more than one dive computer (e.g. Perdix AI and Petrel 3 worn together).
 

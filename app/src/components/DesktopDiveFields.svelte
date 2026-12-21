@@ -22,6 +22,7 @@
   import GearIcon from './GearIcon.svelte';
   import AddEquipmentSheet from './AddEquipmentSheet.svelte';
   import ComputersSheet from './ComputersSheet.svelte';
+  import { computersSheetRequest } from '../lib/computers-sheet.svelte.js';
   import DcDataRow from './DcDataRow.svelte';
   import RenameComputerDialog from './RenameComputerDialog.svelte';
   import DesktopGasCards from './DesktopGasCards.svelte';
@@ -872,6 +873,15 @@
   let computerBusy = $state(false);
   /** @type {{ model: string, serial: string, nickname: string }|null} */
   let renamingComputer = $state(null);
+  // The profile's computer selector asks for the sheet (task 2026-12-21-641): the first fields of that dive open it.
+  $effect(() => {
+    const { count, diveId, taken } = computersSheetRequest;
+    if (!count || taken === count || diveId !== dive.id) return;
+    untrack(() => {
+      computersSheetRequest.taken = count;
+      computersSheet = true;
+    });
+  });
 
   /** Subsurface's « Move dive computer to front »: its own undoable step. @param {number} index */
   async function makeMainComputer(index) {

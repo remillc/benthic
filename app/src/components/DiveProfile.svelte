@@ -7,6 +7,7 @@
   // and setpoint (task 2026-12-21-638), calculated ceiling, the computer's deco and tissues, each offered only when the dive has the data.
   import { tick } from 'svelte';
   import Icon from './Icon.svelte';
+  import ProfileComputerPicker from './ProfileComputerPicker.svelte';
   import { waterBottomColor } from '../lib/water-column.js';
   import { depthUnit, depthValue, formatDepth, formatDuration, formatMinSec, formatNumber, formatPressure, formatTemperature, formatTimeOfDay } from '../lib/format.js';
   import { gasTiles } from '../lib/desktop-detail.js';
@@ -23,6 +24,7 @@
   import { readLayers, saveLayers, sessionLayers, setLayer } from '../lib/profile-layers.js';
   import { decoStopPath, readoutItems, spreadBubbles } from '../lib/profile-readout.js';
   import { runningMeanDepth } from '../lib/mean-depth.js';
+  import { depthAt } from '../lib/profile-computers.js';
   import { eventBadgeIndex, eventText, eventsAt, groupEvents, profileEvents, redStretches, stretchPath } from '../lib/profile-events.js';
   import { cellReadout, cellSeries, hasSetpoint, heldSetpoints, ppo2Ticks, ppo2Top, setpointLabelAt, setpointText, setpointValues } from '../lib/profile-o2.js';
   import { depthRange, keptDepthRange, depthTicks, fullWindow, isWhole, nearestIndex, panBy, pinchWindow, timeTicks as zoomTimeTicks, zoomAt, STEP_FACTOR } from '../lib/profile-zoom.js';
@@ -39,10 +41,19 @@
    *   cursorMean?: boolean,
    *   prefs: import('benthic-core').Prefs,
    *   events?: import('benthic-core').ComputerEvent[],
+   *   computers?: import('../lib/profile-computers.js').ProfileComputer[],
+   *   computer?: number,
+   *   onpickcomputer?: (index: number) => void,
+   *   oncomputers?: () => void,
+   *   others?: import('../lib/profile-computers.js').OtherCurve[],
    * }}
    */
   // `cursorMean` false (a dive logged by hand, task 2026-12-21-640): no « Moy. » in the values bar.
   // `events` (task 2026-12-21-639): the dive computer's events (get_dive's computerEvents), drawn on the depth curve.
+  // Several computers on one dive (task 2026-12-21-641, lib/profile-computers.js): `computers` lists them and `computer` is the one
+  // drawn; with two or more and `onpickcomputer`, the selector shows above the chart (in the header in full screen) and, while
+  // another than the main one is drawn, a note says so with a button back to the main one. `oncomputers` opens the dive's
+  // computers sheet. `others`: the other computers' depths for the « Autres ordinateurs » layer, on this profile's clock.
   // `portrait`: the full-screen view on a phone held upright (its temperature scale, its values bar on two lines).
   // `hover` (desktop, task 2026-11-15-169): the mouse pointer reads the values without a press:
   // a dashed line, a dot on each curve with its bubble, and the values in the bar above the chart (task 2026-12-20-635). Otherwise the chart is the Android tablet's
@@ -75,6 +86,11 @@
     overlay = undefined,
     events = undefined,
     portrait = false,
+    computers = [],
+    computer = 0,
+    onpickcomputer = undefined,
+    oncomputers = undefined,
+    others = [],
   } = $props();
   /** The desktop's detail draws the tablet's chart scaled down; its full-screen view does not. */
   const scaled = $derived(hover && !big);
@@ -150,6 +166,8 @@
     // A loop, not Math.max(...depths): a spread of a very long dive overflows the call stack.
     let deepest = Math.max(1, maxDepthMm);
     for (let i = 0; i < depths.length; i++) if (depths[i] > deepest) deepest = depths[i];
+    // The other computers' curves fit in a card too when they are drawn.
+    if (showOthers) for (const o of others) for (let i = 0; i < o.depthMm.length; i++) if (o.depthMm[i] > deepest) deepest = o.depthMm[i];
     return deepest;
   });
 
@@ -453,6 +471,38 @@
   const decoAvailable = $derived(!!decoShape);
   const decoLayer = $derived(layersOn.includes('deco'));
 
+  // Several computers on one dive (task 2026-12-21-641; bureau-profil-couche-ordinateurs): the selector and its note, and
+  // « Autres ordinateurs », each other computer's depth curve over this one, grey, dashed, thin, no fill, named at its end.
+  const multiComputer = $derived(computers.length > 1 && !!onpickcomputer);
+  const shownComputer = $derived(computers.find((c) => c.index === computer) ?? null);
+  const mainComputer = $derived(computers.find((c) => c.main) ?? null);
+  const otherShown = $derived(multiComputer && !!shownComputer && !!mainComputer && !shownComputer.main);
+  const othersAvailable = $derived(others.length > 0);
+  const othersLayer = $derived(layersOn.includes('computers'));
+  const showOthers = $derived(othersAvailable && othersLayer);
+  const OTHER_LABEL_SIZE = $derived(big || hover ? 12 : 11);
+  const otherPaths = $derived.by(() => {
+    if (!showOthers) return [];
+    const right = MARGIN_LEFT + plotWidth;
+    return others.map((o) => {
+      const ts = o.timeSeconds;
+      const list = decimate(ts, o.depthMm, { width: plotWidth, tMin: big ? win.start : 0, tMax: big ? win.end : tMax }) ?? ts.map((_, i) => i);
+      let d = '';
+      let end = -1;
+      for (const i of list) {
+        d += `${d ? 'L' : 'M'}${x(ts[i]).toFixed(1)},${y(o.depthMm[i]).toFixed(1)}`;
+        if (x(ts[i]) <= right + 0.5 && x(ts[i]) >= MARGIN_LEFT - 0.5) end = i;
+      }
+      // Its name under the curve's last point inside the plot, ending 4 px before it.
+      const label = end >= 0 ? { x: Math.min(right, x(ts[end])) - 4, y: Math.min(MARGIN_TOP + scaleHeight - 2, y(o.depthMm[end]) + OTHER_LABEL_SIZE + 4) } : null;
+      return { index: o.index, name: o.name, d, label };
+    });
+  });
+  /** Each other computer's depth at the cursor's time; null where it has none. */
+  const otherDepths = $derived(
+    !showOthers || cursor === null || !times.length ? [] : others.map((o) => ({ index: o.index, name: o.name, mm: depthAt(o, times[cursor]) })).filter((o) => o.mm !== null),
+  );
+
   // Tissues: 16 compartments, flat in the samples; bars at the cursor, or at
   // the end of the dive.
   const tissueData = $derived(samples.tissues);
@@ -715,6 +765,7 @@
           cells: showCells ? cellReadout(cells, cursor, (bar) => formatNumber(bar, 2)) : undefined,
           setpoint: showSetpoint && setpointHeld[cursor] > 0 ? setpointText(setpointHeld[cursor], formatNumber) : undefined,
           mean: runningMean[cursor] > 0 ? formatDepth(runningMean[cursor], prefs) : undefined,
+          others: otherDepths.map((o) => ({ index: o.index, name: o.name, value: formatDepth(/** @type {number} */ (o.mm), prefs) })),
         }),
   );
   /** A bubble's line height and padding (px, as in the CSS below). */
@@ -735,6 +786,8 @@
       const value = formatNumber(samples.ppo2Mbar[i] / 1000, 2);
       list.push({ key: 'ppo2', dot: yPpo2(samples.ppo2Mbar[i] / 1000), lines: [showCells || showSetpoint ? `${t('profile.ppo2')} ${value}` : value] });
     }
+    // The other computers' depths (task 2026-12-21-641): « Petrel 3 · 97 ft », on the other side of the line from the depth's.
+    for (const o of otherDepths) list.push({ key: `other${o.index}`, dot: y(/** @type {number} */ (o.mm)), lines: [`${o.name} · ${formatDepth(/** @type {number} */ (o.mm), prefs)}`] });
     const heights = list.map((b) => b.lines.length * BUBBLE_LINE + 2 * BUBBLE_PAD);
     // Beside its dot, centred on it; on a phone the depth bubble sits above its dot, clear of the finger.
     const wanted = list.map((b, k) => ({
@@ -744,7 +797,10 @@
     const tops = spreadBubbles(wanted, 4, top, top + (MARGIN_TOP + plotHeight) * drawScale);
     const left = px > width * 0.62;
     // On a phone (detail3-android-curseur) the depth bubble goes on the other side of the line from the others.
-    const side = (/** @type {string} */ key) => (layout.phone && !big && key === 'depth' && px > width * 0.25 ? !left : left);
+    const depthSide = layout.phone && !big && px > width * 0.25 ? !left : left;
+    // The other computers' bubbles go on the other side of the line from the depth's, unless that runs past the chart's edge.
+    const otherSide = !depthSide ? px > 120 : px > width - 120;
+    const side = (/** @type {string} */ key) => (key === 'depth' ? depthSide : key.startsWith('other') ? otherSide : left);
     return list.map((b, k) => ({ ...b, top: tops[k], x: px * drawScale + (side(b.key) ? -8 : 8), left: side(b.key) }));
   });
 
@@ -930,14 +986,33 @@
 </script>
 
 <div class="bc-dive-profile bc-dive-profile--profile bc-block no-swipeback" class:bc-dive-profile--big={big} class:bc-dive-profile--portrait={big && portrait} bind:this={rootEl}>
+  <!-- The computer selector (task 2026-12-21-641): handed to the full-screen header, or a row at the top of the card. -->
+  {#snippet computerPicker(/** @type {boolean} */ label, /** @type {boolean} */ large)}
+    {#if multiComputer && onpickcomputer}
+      <ProfileComputerPicker {computers} shown={computer} {prefs} onpick={onpickcomputer} {oncomputers} {label} {large} header={big} />
+    {/if}
+  {/snippet}
   {#if big}
-    {@render header?.(chipRow)}
+    {@render header?.(chipRow, computerPicker)}
   {/if}
   {#if onfullscreen && !big}
     <!-- ⤢ (task 2026-12-18-626, detail3-android): the full-screen view, in the card's top right corner. -->
     <button type="button" class="bc-dive-profile--expand" aria-label={t('profile.fullscreen')} title={hover ? t('profile.fullscreen') : undefined} onclick={() => onfullscreen()}>
       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5" /></svg>
     </button>
+  {/if}
+  {#if multiComputer && !big}
+    <div class="bc-dive-profile--computer-row" class:bc-dive-profile--computer-row-expand={!!onfullscreen}>{@render computerPicker(true, false)}</div>
+  {/if}
+  {#if otherShown && shownComputer && mainComputer}
+    <!-- Another computer's profile is drawn (bureau-profil-autre-ordinateur): the note, and the way back to the main one. -->
+    <div class="bc-dive-profile--computer-note" role="note">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8v5 M12 16v.5" /></svg>
+      <span class="bc-dive-profile--computer-note-text">{t('profile.otherComputerNote', { name: shownComputer.name, main: mainComputer.short })}</span>
+      <button type="button" class="bc-dive-profile--computer-back" onclick={() => mainComputer && onpickcomputer?.(mainComputer.index)}
+        >{t('profile.backToComputer', { name: mainComputer.short })}</button
+      >
+    </div>
   {/if}
   <!-- The values at the cursor (task 2026-12-20-635), the only thing above the chart; the hint at rest. -->
   <div
@@ -1060,6 +1135,12 @@
         <path d={paths.line} class="bc-dive-profile--trace" />
         {#each eventStretches as stretch (stretch.key)}
           <path d={stretch.d} class="bc-dive-profile--event-stretch" />
+        {/each}
+        {#each otherPaths as o (o.index)}
+          <path d={o.d} class="bc-dive-profile--other-computer" />
+          {#if o.label}
+            <text class="bc-dive-profile--other-computer-name" x={o.label.x} y={o.label.y} text-anchor="end" style:font-size="{OTHER_LABEL_SIZE}px">{o.name}</text>
+          {/if}
         {/each}
       {/if}
       </g>
@@ -1210,6 +1291,9 @@
         {#if showPpo2 && samples.ppo2Mbar[cursor] > 0}
           <circle class="bc-dive-profile--ppo2-dot" cx={x(times[cursor])} cy={yPpo2(samples.ppo2Mbar[cursor] / 1000)} r={big ? 5 : 4} />
         {/if}
+        {#each otherDepths as o (o.index)}
+          <circle class="bc-dive-profile--other-dot" cx={x(times[cursor])} cy={y(/** @type {number} */ (o.mm))} r={big ? 5 : 4} />
+        {/each}
         <circle class="bc-dive-profile--depth-dot" cx={x(times[cursor])} cy={y(depths[cursor])} r={big ? 5 : 4} />
       {/if}
     </svg>
@@ -1344,7 +1428,7 @@
        Déco only when the computer recorded stops (task 2026-12-20-635). -->
   <!-- In full screen the chips sit in the view's header (ProfileFullscreen.svelte), handed over as this snippet. -->
   {#snippet chipRow()}
-  {#if times.length || temperatureAvailable || pressureAvailable || gasAvailable || ppo2Available || cellsAvailable || setpointAvailable || ceilingAvailable || decoAvailable || tissuesAvailable}
+  {#if times.length || othersAvailable || temperatureAvailable || pressureAvailable || gasAvailable || ppo2Available || cellsAvailable || setpointAvailable || ceilingAvailable || decoAvailable || tissuesAvailable}
     <div class="bc-dive-profile--layers" role="group" aria-label={t('profile.layers')}>
       <!-- MD3 filter chips, 48 px targets around 32 px chips (spec, section 3); the row scrolls sideways. -->
       {#if temperatureAvailable}
@@ -1415,6 +1499,14 @@
         <button type="button" class="bc-dive-profile--filter no-ripple" aria-pressed={decoLayer} onclick={() => remember('deco', !decoLayer)}>
           <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!decoLayer} class:bc-dive-profile--chip-deco={decoLayer}>
             {@render face(decoLayer, t('profile.deco'))}
+          </span>
+        </button>
+      {/if}
+      <!-- « Autres ordinateurs » (task 2026-12-21-641): only when the dive has more than one computer. -->
+      {#if othersAvailable}
+        <button type="button" class="bc-dive-profile--filter no-ripple" aria-pressed={othersLayer} onclick={() => remember('computers', !othersLayer)}>
+          <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!othersLayer} class:bc-dive-profile--chip-others={othersLayer}>
+            {@render face(othersLayer, t('profile.otherComputers'))}
           </span>
         </button>
       {/if}
@@ -1684,6 +1776,83 @@
       color: var(--bc-o2-cell-4);
     }
 
+    /* Several computers on one dive (task 2026-12-21-641). The selector's row at the top of a card (bureau-carnet-profil-ordinateurs):
+       40 px, clear of the ⤢ button. */
+    .bc-dive-profile--computer-row {
+      display: flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 4px 20px 0;
+      box-sizing: border-box;
+    }
+    :global(.views.bc-tablet) .bc-dive-profile--computer-row {
+      padding: 4px 12px 0;
+    }
+    .bc-dive-profile--computer-row-expand,
+    :global(.views.bc-tablet) .bc-dive-profile--computer-row-expand {
+      padding-right: 48px;
+    }
+    /* The note while another computer's profile is drawn (bureau-profil-autre-ordinateur): amber, the way back on its right. */
+    .bc-dive-profile--computer-note {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+      margin: 8px 0 0;
+      padding: 4px 20px;
+      box-sizing: border-box;
+      background: var(--bc-profile-note);
+      border-block: 1px solid var(--bc-profile-note-edge);
+      font-size: 12px;
+      color: var(--bc-on-profile-note);
+
+      svg {
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    }
+    .bc-dive-profile--computer-note-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .bc-dive-profile--computer-back {
+      flex: none;
+      width: auto;
+      min-height: 32px;
+      padding: 0 4px;
+      border: none;
+      background: none;
+      color: var(--bc-secondary);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+
+      :global(html.dark) & {
+        color: var(--bc-on-profile-note);
+        text-decoration: underline;
+      }
+    }
+    /* « Autres ordinateurs » (bureau-profil-couche-ordinateurs): grey, dashed, thin, no fill; the name at its end. */
+    .bc-dive-profile--other-computer {
+      fill: none;
+      stroke: var(--bc-other-computer);
+      stroke-width: 1.6;
+      stroke-dasharray: 5 4;
+    }
+    .bc-dive-profile--other-computer-name {
+      font-weight: 600;
+      fill: var(--bc-text-2);
+    }
+    .bc-dive-profile--other-dot {
+      fill: var(--bc-other-computer);
+      stroke: var(--bc-surface);
+      stroke-width: 2;
+    }
+
     /* « Consigne » (task 2026-12-21-638): the logged setpoint, a dark grey long-dashed step line. */
     .bc-dive-profile--setpoint {
       fill: none;
@@ -1917,6 +2086,18 @@
       .bc-dive-profile--bubble {
         background: var(--bc-profile-zoom-tip);
         color: var(--bc-profile-zoom-on-tip);
+      }
+
+      /* The note under the header (bureau-profil-autre-ordinateur): 32 px, 13 px text, the bar's margins. */
+      .bc-dive-profile--computer-note {
+        flex: none;
+        margin: 0;
+        padding: 0 40px;
+        border-top: none;
+        font-size: 13px;
+      }
+      &.bc-dive-profile--portrait .bc-dive-profile--computer-note {
+        padding: 4px 16px;
       }
 
       /* The values bar under the header (bureau-profil-plein-ecran-deco): 40 px, 13 px text, one line. */
@@ -2271,6 +2452,10 @@
 
     .bc-dive-profile--chip-deco {
       --bc-curve: var(--bc-alarm);
+    }
+
+    .bc-dive-profile--chip-others {
+      --bc-curve: var(--bc-other-computer);
     }
 
     .bc-dive-profile--filter {
