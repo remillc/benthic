@@ -12424,3 +12424,16 @@ Christian decided this on 21 December 2026. All apps (phone, tablet, desktop). A
 - [ ] Single-computer dive: no selector, no « Autres ordinateurs » button.
 - [ ] `docs/ui-specification.md` updated (profile section).
 - [ ] Screenshots beside the mock-ups.
+
+## [ ] 2026-12-21-642 Trip: no dashed line between the sites on the map
+
+Christian decided this on 21 December 2026. All apps (phone, tablet, desktop).
+
+1. On a trip's map (the trip screen, its « Plongées » list and the map opened full screen from it), remove the dashed line that joins the sites in dive order. The site pins stay as they are, with « N sites » and the list of names.
+2. `docs/ui-specification.md`, Trip: « the map of the sites joined by a dashed line in dive order » becomes « the map of the trip's sites ».
+
+**Mock-ups** (`docs/mockups`), line removed: `profil-voyage-android`, `profil-voyage-menu-android`, `voyage-android-plongees`, `ios-profil-voyage`, `ios-voyage-plongees`, `tablette-profil-voyage`, `android-tablette-profil-voyage-paysage`, `android-tablette-voyage-plongees-paysage`, `bureau-profil-voyage`, `bureau-profil-voyage-large`, `bureau-voyage-plongees`.
+
+**Check:**
+- [ ] A trip with several sites: pins only, no line, on every app.
+- [ ] `docs/ui-specification.md` updated.
