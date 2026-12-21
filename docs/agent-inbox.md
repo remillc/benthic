@@ -12437,3 +12437,20 @@ Christian decided this on 21 December 2026. All apps (phone, tablet, desktop).
 **Check:**
 - [ ] A trip with several sites: pins only, no line, on every app.
 - [ ] `docs/ui-specification.md` updated.
+
+## [ ] 2026-12-21-643 Trip: « J’y retournerais » toggled from the trip screen, filled thumb when on
+
+Christian decided this on 21 December 2026. All apps (phone, tablet, desktop).
+
+1. **Filled thumb.** When « J’y retournerais » is on, the thumb-up icon is filled (`--bc-trip-return`), on the trip screen and in the edit form. Off: outlined thumb, as today.
+2. **Toggle on the trip screen.** In Souvenirs, the row with the rating now ends with the « J’y retournerais » toggle button itself (not a label): one tap switches it and saves at once, without opening the edit form (undoable like other quick changes). Same button as in the edit form: a pill with the thumb and the words, `aria-pressed`, tonal when on (`--bc-trip-return-container`), outlined when off (`--bc-trip-return-off-line`, words `--bc-trip-return-off-text`). Height 40 px on Android and desktop, 36 px on iPhone and iPad (the edit form on iPhone and iPad keeps its round button).
+3. Because it can now be changed there, the row stays visible when the toggle is off (an exception to « a row without a value is not shown »); with no rating, the toggle sits alone on the row.
+4. `docs/ui-specification.md`, Trip: update the Souvenirs description and the « J’y retournerais » paragraph.
+
+**Mock-ups** (`docs/mockups`): trip screen `profil-voyage-android`, `profil-voyage-menu-android`, `ios-profil-voyage`, `tablette-profil-voyage`, `android-tablette-profil-voyage-paysage`, `bureau-profil-voyage`, `bureau-profil-voyage-large`; edit form (filled thumb) `profil-voyage-modifier-android`, `ios-profil-voyage-modifier`, `tablette-profil-voyage-modifier`, `android-tablette-profil-voyage-modifier-paysage`, `bureau-profil-voyage-modifier`, `bureau-profil-voyage-modifier-large`.
+
+**Check:**
+- [ ] Tapping the toggle on the trip screen switches it, saves, and the thumb fills or empties; the edit form shows the same state.
+- [ ] Toggle off: the row stays, outlined button.
+- [ ] Screen readers announce it as a toggle button with its state.
+- [ ] `docs/ui-specification.md` updated.
