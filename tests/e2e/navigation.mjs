@@ -3830,13 +3830,13 @@ async function profileLayersFlows(expect) {
           const target = instances[index].target;
           const names = ['temperature', 'gas', 'ppo2', 'ceiling', 'tissues'];
           return Object.fromEntries(names.map((name) => {
-            const labels = name === 'temperature' ? [t('profile.temperature'), t('profile.temperatureShort')] : [t(`profile.${name === 'ceiling' ? 'ceilingCalc' : name}`)];
+            const labels = name === 'temperature' ? [t('profile.temperature')] : [t(`profile.${name === 'ceiling' ? 'ceilingCalc' : name}`)];
             const button = [...target.querySelectorAll('.bc-dive-profile--filter')].find((b) => labels.includes(b.querySelector('.chip-label')?.textContent));
             return [name, button ? button.getAttribute('aria-pressed') === 'true' : null];
           }));
         },
         async toggle(index, name) {
-          const labels = name === 'temperature' ? [t('profile.temperature'), t('profile.temperatureShort')] : [t(`profile.${name === 'ceiling' ? 'ceilingCalc' : name}`)];
+          const labels = name === 'temperature' ? [t('profile.temperature')] : [t(`profile.${name === 'ceiling' ? 'ceilingCalc' : name}`)];
           const button = [...instances[index].target.querySelectorAll('.bc-dive-profile--filter')].find((b) => labels.includes(b.querySelector('.chip-label')?.textContent));
           if (!button) throw new Error(`Missing ${name} chip`);
           button.click();

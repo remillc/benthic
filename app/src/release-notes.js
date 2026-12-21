@@ -42,6 +42,28 @@ export const RELEASE_NOTES = {
       title: OTHER,
       lines: [
         {
+          label: 'fixed',
+          fr: 'Profil de plongée : un bouton de courbe choisi (Température, Gaz…) est cerné de la couleur de sa courbe, et non plus rempli.',
+          en: 'Dive profile: a chosen curve button (Temperature, Gas…) is outlined in its curve’s colour instead of filled.',
+          de: 'Tauchprofil: Eine gewählte Kurvenschaltfläche (Temperatur, Gas…) hat einen Rahmen in der Farbe ihrer Kurve und ist nicht mehr gefüllt.',
+          es: 'Perfil de inmersión: un botón de curva elegido (Temperatura, Gas…) lleva un borde del color de su curva en lugar de ir relleno.',
+          ja: 'ダイブプロファイル：選んだ曲線ボタン（水温、ガスなど）は塗りつぶさず、曲線の色の枠で表示します。',
+          it: 'Profilo d’immersione: un pulsante di curva scelto (Temperatura, Gas…) ha il bordo del colore della sua curva invece di essere pieno.',
+          ko: '다이브 프로필: 선택한 곡선 버튼(수온, 기체 등)은 채우지 않고 곡선 색 테두리로 표시돼요.',
+          zh: '潜水剖面：选中的曲线按钮（水温、气体等）改为以曲线颜色描边，不再填充。',
+        },
+        {
+          label: 'improved',
+          fr: 'Profil de plongée : la bulle de valeur s’affiche en bas à droite de son point.',
+          en: 'Dive profile: a value bubble shows below and to the right of its dot.',
+          de: 'Tauchprofil: Die Wertblase erscheint rechts unterhalb ihres Punkts.',
+          es: 'Perfil de inmersión: la burbuja de valor aparece abajo a la derecha de su punto.',
+          ja: 'ダイブプロファイル：値の吹き出しは点の右下に表示されます。',
+          it: 'Profilo d’immersione: la bolla del valore compare in basso a destra del suo punto.',
+          ko: '다이브 프로필: 값 말풍선이 점의 오른쪽 아래에 표시돼요.',
+          zh: '潜水剖面：数值气泡显示在其圆点的右下方。',
+        },
+        {
           label: 'improved',
           fr: 'Voyage : le bouton « J’y retournerais » s’affiche toujours dans Souvenirs, même sur un voyage sans souvenir.',
           en: 'Trip: the « I would go back » button always shows in Memories, even on a trip with no memories yet.',

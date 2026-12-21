@@ -934,7 +934,6 @@
     "rebreather": "Rebreather",
     "description": "Dive profile: {depth} max. depth, {duration}",
     "temperature": "Temperature",
-    "temperatureShort": "Temp.",
     "water": "Water",
     "ppo2": "ppO₂",
     "pressure": "Pressure",

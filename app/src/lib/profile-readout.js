@@ -101,6 +101,21 @@ export function decoStopPath(times, stops, x, y, indices) {
 }
 
 /**
+ * Where a curve's bubble wants to sit at the cursor (Christian, 21 December 2026): south-east of its dot, `offset` px
+ * below it and to its right; to its left when it would run past the chart's right edge, above it when it would run past
+ * the bottom. spreadBubbles() then moves the bubbles apart.
+ * @param {{ dot: number, px: number, height: number, width: number }} bubble the dot's place (px), the bubble's size
+ * @param {{ right: number, bottom: number, offset: number }} chart the chart's right and bottom edges (px), the offset
+ * @returns {{ y: number, left: boolean }} the wanted top, and whether the bubble goes left of the dot
+ */
+export function bubbleAnchor(bubble, chart) {
+  const below = bubble.dot + chart.offset;
+  const y = below + bubble.height > chart.bottom ? bubble.dot - chart.offset - bubble.height : below;
+  const left = bubble.px + chart.offset + bubble.width > chart.right;
+  return { y, left };
+}
+
+/**
  * The bubbles of the curves at the cursor, moved apart vertically so that none overlaps another (task 635): sorted by
  * their wanted top, each pushed down under the one above, then the whole column pulled back up if it runs past `bottom`.
  * @param {{ y: number, height: number }[]} wanted each bubble's wanted top and its height, in px

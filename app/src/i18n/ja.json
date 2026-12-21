@@ -937,7 +937,6 @@
     "rebreather": "リブリーザー",
     "description": "ダイブプロファイル：最大深度 {depth}、{duration}",
     "temperature": "水温",
-    "temperatureShort": "温度",
     "water": "水",
     "ppo2": "ppO₂",
     "pressure": "圧力",

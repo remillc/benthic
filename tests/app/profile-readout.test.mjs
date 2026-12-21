@@ -1,7 +1,7 @@
 // The values at the profile's cursor and the « Déco » layer (task 2026-12-20-635, app/src/lib/profile-readout.js).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { decoStopPath, readoutItems, spreadBubbles, upMinutes } from '../../app/src/lib/profile-readout.js';
+import { bubbleAnchor, decoStopPath, readoutItems, spreadBubbles, upMinutes } from '../../app/src/lib/profile-readout.js';
 
 const texts = {
   'profile.depth': 'Profondeur',
@@ -82,4 +82,16 @@ test('bubbles never overlap and stay inside', () => {
   const low = spreadBubbles([{ y: 390, height: 32 }, { y: 395, height: 19 }], 4, 0, 400);
   assert.ok(Math.max(low[0] + 32, low[1] + 19) <= 400);
   assert.ok(Math.abs(low[0] - low[1]) >= 23);
+});
+
+test('a bubble sits south-east of its dot, flipped near the right and bottom edges', () => {
+  const chart = { right: 400, bottom: 200, offset: 8 };
+  // Below and to the right of the dot.
+  assert.deepEqual(bubbleAnchor({ dot: 50, px: 100, height: 20, width: 60 }, chart), { y: 58, left: false });
+  // Near the right edge: to its left, still below.
+  assert.deepEqual(bubbleAnchor({ dot: 50, px: 350, height: 20, width: 60 }, chart), { y: 58, left: true });
+  // Near the bottom: above its dot.
+  assert.deepEqual(bubbleAnchor({ dot: 190, px: 100, height: 20, width: 60 }, chart), { y: 162, left: false });
+  // Exactly fitting stays south-east.
+  assert.deepEqual(bubbleAnchor({ dot: 172, px: 332, height: 20, width: 60 }, chart), { y: 180, left: false });
 });
