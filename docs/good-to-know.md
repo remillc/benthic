@@ -124,3 +124,13 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **For whom:** everyone.
 - **Where it could appear:** a tip on the profile, the help of the dive sheet, the release notes.
 - **Source:** Christian's decision of 21 December 2026, task 2026-12-21-639; `app/src/components/DiveProfile.svelte`.
+
+## A dive on two computers shows either one's profile
+
+- **What it does:** when a dive holds the data of two dive computers (worn together, or two dives merged), the button above
+  the profile chooses which computer's curve and values are drawn; the dive's figures stay the main computer's, and the
+  dive opens on the main one again. The « Autres ordinateurs » layer draws the others' depth as a grey dashed line, and
+  their depth at the cursor.
+- **For whom:** everyone.
+- **Where it could appear:** a tip on the profile, the help of the dive sheet, the release notes.
+- **Source:** Christian's decision of 21 December 2026, task 2026-12-21-641; `app/src/lib/profile-computers.js`.

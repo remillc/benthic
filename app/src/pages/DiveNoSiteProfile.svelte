@@ -10,6 +10,8 @@
   import DiveFigures from '../components/DiveFigures.svelte';
   import DiveProfile from '../components/DiveProfile.svelte';
   import ProfileFullscreen from '../components/ProfileFullscreen.svelte';
+  import { profileView } from '../lib/profile-computers.js';
+  import { DC_BRANDS } from '../lib/dc-images.js';
   import { logbook } from '../lib/logbook.svelte.js';
   import { setDiveSite } from '../lib/dive-site.js';
   import { chooseSite } from '../lib/site-choice.js';
@@ -24,6 +26,11 @@
   let dive = $state(/** @type {import('benthic-core').DiveDetail|null} */ (null));
   /** The profile in full screen (task 2026-12-18-626). */
   let profileFull = $state(false);
+  /** The computer whose profile is drawn (task 2026-12-21-641): the main one when the page opens. */
+  let profileComputer = $state(0);
+  const profile = $derived(dive ? profileView(dive, profileComputer, DC_BRANDS.vendors) : null);
+  /** @param {number} index */
+  const pickComputer = (index) => (profileComputer = index);
   /** @type {import('benthic-core').SiteSummary[]} */
   let sites = $state([]);
 
@@ -57,14 +64,18 @@
   {#if dive}
     <DiveFigures {dive} prefs={logbook.prefs} />
     <DiveProfile
-      samples={dive.samples}
-      events={dive.computerEvents}
+      samples={profile?.samples ?? dive.samples}
+      events={profile ? profile.computerEvents : dive.computerEvents}
       cylinders={dive.cylinders}
-      divemode={dive.divemode}
-      maxDepthMm={dive.maxDepthMm}
-      durationSeconds={dive.durationSeconds}
+      divemode={profile?.divemode ?? dive.divemode}
+      maxDepthMm={profile?.maxDepthMm ?? dive.maxDepthMm}
+      durationSeconds={profile?.durationSeconds ?? dive.durationSeconds}
       startIso={dive.date}
-      meanDepthMm={dive.meanDepthMm}
+      meanDepthMm={profile?.meanDepthMm ?? dive.meanDepthMm}
+      computers={profile?.computers}
+      computer={profile?.computer}
+      onpickcomputer={pickComputer}
+      others={profile?.others}
       prefs={logbook.prefs}
       onfullscreen={() => (profileFull = true)}
     />
@@ -72,14 +83,18 @@
       <ProfileFullscreen
         name={formatDateTime(dive.date)}
         number={dive.number}
-        samples={dive.samples}
-        events={dive.computerEvents}
+        samples={profile?.samples ?? dive.samples}
+        events={profile ? profile.computerEvents : dive.computerEvents}
         cylinders={dive.cylinders}
-        divemode={dive.divemode}
-        maxDepthMm={dive.maxDepthMm}
-        durationSeconds={dive.durationSeconds}
+        divemode={profile?.divemode ?? dive.divemode}
+        maxDepthMm={profile?.maxDepthMm ?? dive.maxDepthMm}
+        durationSeconds={profile?.durationSeconds ?? dive.durationSeconds}
         startIso={dive.date}
-        meanDepthMm={dive.meanDepthMm}
+        meanDepthMm={profile?.meanDepthMm ?? dive.meanDepthMm}
+        computers={profile?.computers}
+        computer={profile?.computer}
+        onpickcomputer={pickComputer}
+        others={profile?.others}
         prefs={logbook.prefs}
         onclose={() => (profileFull = false)}
       />

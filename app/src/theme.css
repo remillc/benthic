@@ -433,6 +433,13 @@
     --bc-o2-cell-4: #3949AB;
     /* The setpoint on the profile (« Consigne », task 2026-12-21-638): dark grey, long dashes. */
     --bc-setpoint: #4B4A47;
+    /* Several dive computers on one dive (task 2026-12-21-641): the other computers' depth curves (« Autres ordinateurs »,
+       grey, dashed), the computer selector's outline, and the note shown while another computer's profile is drawn. */
+    --bc-other-computer: #6E6D69;
+    --bc-profile-computer-outline: #8A8985;
+    --bc-profile-note: #FFF4DC;
+    --bc-profile-note-edge: #ECD9A8;
+    --bc-on-profile-note: #5C4300;
     /* The dive computer's events on the profile (task 2026-12-21-639): the icons (near-black, alerts amber) on a halo that
        reads on the water, the red stretch of an alert that lasts, the count badge and the values bar's badge. */
     --bc-event-ink: #1F2124;
@@ -1443,6 +1450,13 @@
     --bc-o2-cell-4: #9FA8DA;
     /* The setpoint on the profile (« Consigne », task 2026-12-21-638): dark grey, long dashes. */
     --bc-setpoint: #C9C7C1;
+    /* Several dive computers on one dive (task 2026-12-21-641): the other computers' depth curves (« Autres ordinateurs »,
+       grey, dashed), the computer selector's outline, and the note shown while another computer's profile is drawn. */
+    --bc-other-computer: #A3A19B;
+    --bc-profile-computer-outline: #8E9196;
+    --bc-profile-note: #3A2E10;
+    --bc-profile-note-edge: #5C4A1E;
+    --bc-on-profile-note: #FFDFA0;
     /* The dive computer's events on the profile (task 2026-12-21-639): the icons (near-black, alerts amber) on a halo that
        reads on the water, the red stretch of an alert that lasts, the count badge and the values bar's badge. */
     --bc-event-ink: #F4F4F2;
@@ -1536,6 +1550,13 @@
     --bc-o2-cell-4: #283593;
     /* The setpoint on the profile (« Consigne », task 2026-12-21-638): dark grey, long dashes. */
     --bc-setpoint: #2E2D2A;
+    /* Several dive computers on one dive (task 2026-12-21-641): the other computers' depth curves (« Autres ordinateurs »,
+       grey, dashed), the computer selector's outline, and the note shown while another computer's profile is drawn. */
+    --bc-other-computer: #3E3D3A;
+    --bc-profile-computer-outline: #3E4145;
+    --bc-profile-note: #FFF4DC;
+    --bc-profile-note-edge: #8A6A00;
+    --bc-on-profile-note: #3D2C00;
     /* The dive computer's events on the profile (task 2026-12-21-639): the icons (near-black, alerts amber) on a halo that
        reads on the water, the red stretch of an alert that lasts, the count badge and the values bar's badge. */
     --bc-event-ink: #000000;
@@ -1588,6 +1609,13 @@
     --bc-o2-cell-4: #C5CAF5;
     /* The setpoint on the profile (« Consigne », task 2026-12-21-638): dark grey, long dashes. */
     --bc-setpoint: #E4E2DC;
+    /* Several dive computers on one dive (task 2026-12-21-641): the other computers' depth curves (« Autres ordinateurs »,
+       grey, dashed), the computer selector's outline, and the note shown while another computer's profile is drawn. */
+    --bc-other-computer: #D0CEC8;
+    --bc-profile-computer-outline: #C9C7C1;
+    --bc-profile-note: #2A2008;
+    --bc-profile-note-edge: #A88A40;
+    --bc-on-profile-note: #FFE7B8;
     /* The dive computer's events on the profile (task 2026-12-21-639): the icons (near-black, alerts amber) on a halo that
        reads on the water, the red stretch of an alert that lasts, the count badge and the values bar's badge. */
     --bc-event-ink: #FFFFFF;

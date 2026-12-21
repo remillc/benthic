@@ -155,6 +155,28 @@ export const RELEASE_NOTES = {
       title: OTHER,
       lines: [
         {
+          label: 'new',
+          fr: 'Profil de plongée avec plusieurs ordinateurs : choisissez au-dessus du profil l’ordinateur dont la courbe s’affiche. Les valeurs de la plongée restent celles de l’ordinateur principal.',
+          en: 'Dive profile with several computers: choose above the profile which computer’s curve is shown. The dive’s values stay those of the main computer.',
+          de: 'Tauchprofil mit mehreren Computern: Wählen Sie über dem Profil, welcher Computer die Kurve liefert. Die Werte des Tauchgangs bleiben die des Hauptcomputers.',
+          es: 'Perfil de la inmersión con varios ordenadores: elige encima del perfil qué ordenador muestra la curva. Los valores de la inmersión siguen siendo los del ordenador principal.',
+          ja: '複数のダイブコンピュータを使ったダイブ：プロファイルの上で、曲線を表示するコンピュータを選べます。ダイブの値はメインのコンピュータのままです。',
+          it: 'Profilo dell’immersione con più computer: scegli sopra il profilo il computer di cui vedere la curva. I valori dell’immersione restano quelli del computer principale.',
+          ko: '여러 컴퓨터로 기록한 다이빙 프로필: 프로필 위에서 곡선을 보여 줄 컴퓨터를 고를 수 있어요. 다이빙 값은 기본 컴퓨터의 값으로 유지돼요.',
+          zh: '使用多台潜水电脑的潜水曲线：可在曲线上方选择显示哪台电脑的曲线。潜水数值仍以主电脑为准。',
+        },
+        {
+          label: 'new',
+          fr: 'Profil de plongée : la couche « Autres ordinateurs » trace en pointillé gris la profondeur des autres ordinateurs de la plongée, et la montre au curseur.',
+          en: 'Dive profile: the « Other computers » layer draws the depth of the dive’s other computers as a grey dashed line, and shows it at the cursor.',
+          de: 'Tauchprofil: Die Ebene « Andere Computer » zeichnet die Tiefe der anderen Computer des Tauchgangs als graue gestrichelte Linie und zeigt sie am Cursor.',
+          es: 'Perfil de la inmersión: la capa « Otros ordenadores » dibuja en gris discontinuo la profundidad de los otros ordenadores de la inmersión y la muestra en el cursor.',
+          ja: 'ダイブプロファイル：「他のダイブコンピュータ」レイヤーで、ダイブの他のコンピュータの水深を灰色の破線で表示し、カーソル位置の値も示します。',
+          it: 'Profilo dell’immersione: il livello « Altri computer » traccia in grigio tratteggiato la profondità degli altri computer dell’immersione e la mostra al cursore.',
+          ko: '다이빙 프로필: « 다른 컴퓨터 » 레이어가 이 다이빙의 다른 컴퓨터 수심을 회색 점선으로 그리고 커서 위치의 값을 보여 줘요.',
+          zh: '潜水曲线：« 其他潜水电脑 » 图层以灰色虚线绘制本次潜水其他电脑的深度，并在光标处显示数值。',
+        },
+        {
           label: 'fixed',
           fr: 'Importer un carnet : la progression ne reste plus figée pendant la lecture des plongées, et l’écran d’import reste affiché jusqu’à ce que le carnet soit prêt, sans carnet vide entre les deux.',
           en: 'Import a logbook: the progress no longer stands still while the dives are read, and the import screen stays until the logbook is ready, with no empty logbook in between.',

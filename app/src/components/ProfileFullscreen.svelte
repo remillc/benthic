@@ -41,9 +41,16 @@
    *   hover?: boolean,
    *   events?: import('benthic-core').ComputerEvent[],
    *   onclose: () => void,
+   *   computers?: import('../lib/profile-computers.js').ProfileComputer[],
+   *   computer?: number,
+   *   onpickcomputer?: (index: number) => void,
+   *   oncomputers?: () => void,
+   *   others?: import('../lib/profile-computers.js').OtherCurve[],
    * }}
+   * `computers` … `others` (task 2026-12-21-641): the computer selector, after the title (on its own row under it on a phone held
+   * upright), and the « Autres ordinateurs » layer, as DiveProfile.svelte takes them.
    */
-  let { samples, cylinders, divemode, maxDepthMm, durationSeconds, startIso, meanDepthMm = 0, cursorMean = true, prefs, name, number = null, hover = false, events = undefined, onclose } = $props();
+  let { samples, cylinders, divemode, maxDepthMm, durationSeconds, startIso, meanDepthMm = 0, cursorMean = true, prefs, name, number = null, hover = false, events = undefined, onclose, computers = [], computer = 0, onpickcomputer = undefined, oncomputers = undefined, others = [] } = $props();
 
   const times = $derived(samples.timeSeconds);
   const depths = $derived(samples.depthMm);
@@ -329,7 +336,7 @@
       <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6 M4 4v4h4" /></svg>
     </button>
   {/snippet}
-  {#snippet head(/** @type {import('svelte').Snippet} */ chips)}
+  {#snippet head(/** @type {import('svelte').Snippet} */ chips, /** @type {import('svelte').Snippet<[boolean, boolean]>} */ picker)}
     <div class="bc-profile-fullscreen--bar" class:bc-profile-fullscreen--bar-upright={upright}>
       {#if !desktopApp}
         <!-- Phones and tablets (task 2026-12-21-639): the back button left of the title; iOS's chevron, in a glass circle when
@@ -338,8 +345,9 @@
           <Icon name={ios ? 'chevronBack' : 'arrowBackLine'} size={ios && upright ? 22 : 24} weight={ios ? 2.6 : 2.2} />
         </button>
       {/if}
-      <h1 class="bc-profile-fullscreen--title">{upright ? name : t('profile.fullscreenTitle', { dive: name })}</h1>
+      <h1 class="bc-profile-fullscreen--title" class:bc-profile-fullscreen--title-fit={!upright && computers.length > 1 && !!onpickcomputer}>{upright ? name : t('profile.fullscreenTitle', { dive: name })}</h1>
       {#if !upright}
+        {@render picker(false, false)}
         <div class="bc-profile-fullscreen--chips">{@render chips()}</div>
         <span class="bc-profile-fullscreen--gap"></span>
         {@render zoomButtons(20)}
@@ -385,6 +393,10 @@
         </button>
       {/if}
     </div>
+    {#if upright && computers.length > 1 && onpickcomputer}
+      <!-- « Ordinateur [Perdix AI ▾] » on its own row (detail-plein-ecran-portrait-ordinateurs-android). -->
+      <div class="bc-profile-fullscreen--computer-row">{@render picker(true, true)}</div>
+    {/if}
     {#if upright}
       <div class="bc-profile-fullscreen--chips bc-profile-fullscreen--chips-upright" class:bc-profile-fullscreen--chips-ios={ios}>{@render chips()}</div>
     {/if}
@@ -419,6 +431,11 @@
     {prefs}
     {events}
     portrait={upright}
+    {computers}
+    {computer}
+    {onpickcomputer}
+    {oncomputers}
+    {others}
   />
 
   <div class="bc-profile-fullscreen--strip" bind:this={stripEl} use:measure use:keepEdges>
@@ -638,6 +655,17 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    /* With the computer selector after it (task 2026-12-21-641, bureau-profil-autre-ordinateur): the title as wide as its text. */
+    .bc-profile-fullscreen--title-fit {
+      flex: 0 1 auto;
+      width: auto;
+    }
+    /* A phone held upright: « Ordinateur [Perdix AI ▾] » on its own row under the title. */
+    .bc-profile-fullscreen--computer-row {
+      flex: none;
+      padding: 0 16px 8px;
     }
 
     .bc-profile-fullscreen--chips {

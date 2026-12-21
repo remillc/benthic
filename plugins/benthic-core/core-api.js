@@ -244,7 +244,8 @@ export function withWaterType(result) {
  * @property {boolean} invalid marked invalid
  * @property {boolean} manual entered by hand: duration and depth can be edited
  * @property {number} pictures number of pictures and videos referenced
- * @property {{model: string, nickname: string, divemode: string, serial: string, extraData?: [string, string][]}[]} diveComputers the first is the main one; `serial` as « Ordinateurs du carnet » names it; `extraData` the pairs the computer stored, without Benthic's own keys
+ * @property {{model: string, nickname: string, divemode: string, serial: string, maxDepthMm?: number, durationSeconds?: number, startSeconds?: number, extraData?: [string, string][]}[]} diveComputers the first is the main one; `serial` as « Ordinateurs du carnet » names it; `extraData` the pairs the computer stored, without Benthic's own keys;
+ *   `maxDepthMm` and `durationSeconds` as that computer recorded them, `startSeconds` when it started after the main one (task 2026-12-21-641)
  * @property {string} divemode OC, CCR, PSCR, Freedive
  * @property {string} computer model of the first dive computer
  * @property {number} computers number of dive computers
@@ -261,6 +262,16 @@ export function withWaterType(result) {
  * @property {ComputerEvent[]} [computerEvents] every event the principal dive computer recorded, in time order (task 2026-12-21-639);
  *   the profile draws them (app/src/lib/profile-events.js); none on a dive entered by hand
  * @property {DiveSamples} samples
+ * @property {(ComputerProfile|null)[]} [computerProfiles] the profile of each other computer (task 2026-12-21-641), in
+ *   `diveComputers`' order, null for the main one (its profile is `events`, `computerEvents` and `samples` above)
+ */
+
+/**
+ * One dive computer's profile, as the core works it out from that computer's samples: what get_dive gives for the main one.
+ * @typedef {Object} ComputerProfile
+ * @property {DiveDetail['events']} events
+ * @property {ComputerEvent[]} computerEvents
+ * @property {DiveSamples} samples its times count from that computer's own start
  */
 
 /**

@@ -415,205 +415,11 @@ static void append_names(std::string &json, const std::string &list)
 	json += ']';
 }
 
-int get_dive(int id, std::string &json, std::string &error)
+// The profile of one dive computer of the dive, as get_dive gives it: its gas and setpoint changes (events), every event it
+// recorded (computerEvents) and the samples the core works out from it (profile.cpp). Written for the principal computer at
+// the top level of get_dive, and for each other computer in computerProfiles (task 2026-12-21-641).
+static void append_profile(std::string &json, struct dive *d, const struct divecomputer *dc)
 {
-	// Not const: the core's get_gas_used() takes a mutable dive (it does not change it).
-	struct dive *d = divelog.dives.get_by_uniq_id(id);
-	if (!d) {
-		error = "Dive not found";
-		return -1;
-	}
-	const struct divecomputer *dc = d->get_dc(0);
-
-	json = "{\"id\":" + std::to_string(d->id);
-	json += ",\"number\":" + std::to_string(d->number);
-	json += ",\"benthicId\":";
-	append_json_string(json, internal::benthic_id_of(*d));
-	json += ",\"date\":";
-	append_json_string(json, iso_date(d->when));
-	json += ",\"site\":";
-	append_json_string(json, site_name(*d));
-	json += ",\"siteCoordinates\":";
-	if (d->dive_site && has_location(&d->dive_site->location))
-		json += "{\"latUdeg\":" + std::to_string(d->dive_site->location.lat.udeg) +
-			",\"lonUdeg\":" + std::to_string(d->dive_site->location.lon.udeg) + '}';
-	else
-		json += "null";
-	// Location of the site from its taxonomy (GeoNames), as stored; empty when unknown.
-	json += ",\"siteLocation\":{\"city\":";
-	std::string city;
-	if (d->dive_site) {
-		city = taxonomy_get_value(d->dive_site->taxonomy, TC_LOCALNAME);
-		if (city.empty())
-			city = taxonomy_get_value(d->dive_site->taxonomy, TC_ADMIN_L3);
-	}
-	append_json_string(json, city);
-	json += ",\"region\":";
-	append_json_string(json, d->dive_site ? taxonomy_get_value(d->dive_site->taxonomy, TC_ADMIN_L1) : std::string());
-	json += ",\"country\":";
-	append_json_string(json, d->dive_site ? taxonomy_get_country(d->dive_site->taxonomy) : std::string());
-	json += '}';
-	json += ",\"maxDepthMm\":" + std::to_string(d->maxdepth.mm);
-	json += ",\"meanDepthMm\":" + std::to_string(d->meandepth.mm);
-	json += ",\"durationSeconds\":" + std::to_string(d->duration.seconds);
-	json += ",\"waterTempMk\":" + std::to_string(d->watertemp.mkelvin);
-	json += ",\"airTempMk\":" + std::to_string(d->airtemp.mkelvin);
-	json += ",\"sacMlMin\":" + std::to_string(d->sac);
-	json += ",\"cns\":" + std::to_string(d->maxcns);
-	json += ",\"otu\":" + std::to_string(d->otu);
-	json += ",\"rating\":" + std::to_string(d->rating);
-	json += ",\"visibility\":" + std::to_string(d->visibility);
-	// The other conditions, 0 to 5 stars as in Subsurface (0: not filled in).
-	json += ",\"conditions\":{\"wavesize\":" + std::to_string(d->wavesize);
-	json += ",\"current\":" + std::to_string(d->current);
-	json += ",\"surge\":" + std::to_string(d->surge);
-	json += ",\"chill\":" + std::to_string(d->chill) + '}';
-	// The dive's salinity as the core works it out (the diver's choice, else the computer's);
-	// the water type is named from it in JavaScript (waterTypeOf, plugins/benthic-core/core-api.js).
-	json += ",\"salinity\":" + std::to_string(d->get_salinity());
-	// Surface pressure as stored, as dive::get_surface_pressure() picks it,
-	// but 0 instead of its default of one atmosphere when nothing is stored.
-	{
-		int mbar = d->dcs.empty() || is_dc_manually_added_dive(&d->dcs[0]) ? d->surface_pressure.mbar
-									      : d->dcs[0].surface_pressure.mbar;
-		if (!mbar)
-			mbar = d->surface_pressure.mbar;
-		json += ",\"surfacePressureMbar\":" + std::to_string(mbar > 0 ? mbar : 0);
-	}
-	// For the editor: the water type chosen by the diver (EditWaterTypeUser,
-	// 0: none), the "invalid" mark (read only: Benthic ignores it), and whether the dive was entered by hand
-	// (duration and depth editable, as TabDiveNotes).
-	json += ",\"userSalinity\":" + std::to_string(d->user_salinity);
-	json += ",\"invalid\":";
-	json += d->invalid ? "true" : "false";
-	json += ",\"manual\":";
-	json += !d->dcs.empty() && is_dc_manually_added_dive(&d->dcs[0]) ? "true" : "false";
-	json += ",\"pictures\":" + std::to_string(d->pictures.size());
-	json += ",\"diveComputers\":[";
-	for (size_t i = 0; i < d->dcs.size(); i++) {
-		if (i)
-			json += ',';
-		json += "{\"model\":";
-		append_json_string(json, d->dcs[i].model);
-		json += ",\"nickname\":";
-		append_json_string(json, get_dc_nickname(&d->dcs[i]));
-		json += ",\"divemode\":";
-		append_json_string(json, divemode_text[d->dcs[i].divemode]);
-		// The serial number names the computer in « Ordinateurs du carnet » (its nickname is kept
-		// per model and serial number): the dive's computers sheet opens it (task 2026-11-14-144).
-		json += ",\"serial\":";
-		append_json_string(json, d->dcs[i].serial);
-		// The name : value pairs the computer or the source software stored (firmware, battery, deco model…),
-		// in their order, for « Données de l'ordinateur » and « Déco de l'ordinateur » (task 2026-12-20-634).
-		// Benthic's own keys (plan, title, id) are left out: they are not the computer's.
-		json += ",\"extraData\":[";
-		bool first_pair = true;
-		for (const extra_data &e: d->dcs[i].extra_data) {
-			if (e.key == internal::PLAN_KEY || e.key == internal::TITLE_KEY || e.key == internal::ID_KEY ||
-			    e.key == internal::LEGACY_PLAN_KEY || e.key == internal::LEGACY_TITLE_KEY)
-				continue;
-			if (!first_pair)
-				json += ',';
-			first_pair = false;
-			json += '[';
-			append_json_string(json, e.key);
-			json += ',';
-			append_json_string(json, e.value);
-			json += ']';
-		}
-		json += ']';
-		json += '}';
-	}
-	json += ']';
-	json += ",\"divemode\":";
-	append_json_string(json, dc ? divemode_text[dc->divemode] : "OC");
-	json += ",\"computer\":";
-	append_json_string(json, dc ? dc->model : std::string());
-	json += ",\"computers\":" + std::to_string(d->dcs.size());
-	json += ",\"buddies\":";
-	append_names(json, d->buddy);
-	json += ",\"guides\":";
-	append_names(json, d->diveguide);
-	json += ",\"suit\":";
-	append_json_string(json, d->suit);
-	json += ",\"tags\":[";
-	for (size_t i = 0; i < d->tags.size(); i++) {
-		if (i)
-			json += ',';
-		append_json_string(json, d->tags[i]->name);
-	}
-	json += "],\"notes\":";
-	append_json_string(json, d->notes);
-	append_trip(json, *d);
-
-	json += ",\"weights\":[";
-	for (size_t i = 0; i < d->weightsystems.size(); i++) {
-		const weightsystem_t &w = d->weightsystems[i];
-		if (i)
-			json += ',';
-		json += "{\"grams\":" + std::to_string(w.weight.grams) + ",\"description\":";
-		append_json_string(json, w.description);
-		json += '}';
-	}
-	json += ']';
-
-	// Gas used per cylinder, computed by the core from the start and end
-	// pressures with gas compressibility (statistics.cpp).
-	std::vector<volume_t> gas_used = get_gas_used(d);
-	// Per cylinder, the mean depth and the time it was breathed (dive.cpp), for its SAC as
-	// Subsurface's Information tab works it out (TabDiveInformation::updateProfile).
-	const std::vector<dive::depth_duration> per_cylinder = dc ? d->per_cylinder_mean_depth_and_duration(0) : std::vector<dive::depth_duration>();
-	json += ",\"cylinders\":[";
-	for (size_t i = 0; i < d->cylinders.size(); i++) {
-		const cylinder_t &c = d->cylinders[i];
-		if (i)
-			json += ',';
-		json += "{\"description\":";
-		append_json_string(json, c.type.description);
-		json += ",\"sizeMl\":" + std::to_string(c.type.size.mliter);
-		json += ",\"workingPressureMbar\":" + std::to_string(c.type.workingpressure.mbar);
-		json += ",\"startMbar\":" + std::to_string(c.start.mbar ? c.start.mbar : c.sample_start.mbar);
-		json += ",\"endMbar\":" + std::to_string(c.end.mbar ? c.end.mbar : c.sample_end.mbar);
-		json += ",\"o2Permille\":" + std::to_string(c.gasmix.o2.permille);
-		json += ",\"hePermille\":" + std::to_string(c.gasmix.he.permille);
-		json += ",\"gas\":";
-		append_json_string(json, c.gasmix.name());
-		json += ",\"use\":";
-		// A use the core could not read (cylinderuse_from_text gives -1 for an unknown word) is named as its default.
-		{
-			const int use = static_cast<int>(c.cylinder_use);
-			append_json_string(json, use >= 0 && use < static_cast<int>(NUM_GAS_USE) ? cylinderuse_text[use] : cylinderuse_text[OC_GAS]);
-		}
-		json += ",\"used\":";
-		json += d->is_cylinder_used(static_cast<int>(i)) ? "true" : "false";
-		json += ",\"gasUsedMl\":" + std::to_string(i < gas_used.size() ? gas_used[i].mliter : 0);
-		{
-			int sac_ml = 0;
-			if (i < gas_used.size() && gas_used[i].mliter && i < per_cylinder.size() && per_cylinder[i].duration.seconds > 0)
-				sac_ml = static_cast<int>(lrint(gas_used[i].mliter / (d->depth_to_atm(per_cylinder[i].depth) * per_cylinder[i].duration.seconds / 60)));
-			json += ",\"sacMlMin\":" + std::to_string(sac_ml);
-		}
-		// Depth of the first switch to this cylinder during the dive, from the
-		// core's get_depth_at_time(); 0 when there is none after the start.
-		int switch_mm = 0;
-		if (dc) {
-			for (const auto &ev: dc->events) {
-				if (ev.is_gaschange() && ev.time.seconds > 0 && d->get_cylinder_index(ev, *dc) == static_cast<int>(i)) {
-					switch_mm = get_depth_at_time(dc, ev.time.seconds);
-					break;
-				}
-			}
-		}
-		json += ",\"switchDepthMm\":" + std::to_string(switch_mm);
-		// The gas switch depth as stored (cylinder_t::depth), and whether the
-		// profile uses the cylinder (cannot be removed, as RemoveCylinder).
-		json += ",\"depthMm\":" + std::to_string(c.depth.mm);
-		json += ",\"protected\":";
-		json += d->is_cylinder_prot(static_cast<int>(i)) ? "true" : "false";
-		json += '}';
-	}
-	json += ']';
-
 	json += ",\"events\":[";
 	bool first = true;
 	if (dc) {
@@ -869,7 +675,234 @@ int get_dive(int id, std::string &json, std::string &error)
 		json += "null";
 	else
 		append_json_array(json, tissues);
-	json += "}}";
+	json += '}';
+}
+
+int get_dive(int id, std::string &json, std::string &error)
+{
+	// Not const: the core's get_gas_used() takes a mutable dive (it does not change it).
+	struct dive *d = divelog.dives.get_by_uniq_id(id);
+	if (!d) {
+		error = "Dive not found";
+		return -1;
+	}
+	const struct divecomputer *dc = d->get_dc(0);
+
+	json = "{\"id\":" + std::to_string(d->id);
+	json += ",\"number\":" + std::to_string(d->number);
+	json += ",\"benthicId\":";
+	append_json_string(json, internal::benthic_id_of(*d));
+	json += ",\"date\":";
+	append_json_string(json, iso_date(d->when));
+	json += ",\"site\":";
+	append_json_string(json, site_name(*d));
+	json += ",\"siteCoordinates\":";
+	if (d->dive_site && has_location(&d->dive_site->location))
+		json += "{\"latUdeg\":" + std::to_string(d->dive_site->location.lat.udeg) +
+			",\"lonUdeg\":" + std::to_string(d->dive_site->location.lon.udeg) + '}';
+	else
+		json += "null";
+	// Location of the site from its taxonomy (GeoNames), as stored; empty when unknown.
+	json += ",\"siteLocation\":{\"city\":";
+	std::string city;
+	if (d->dive_site) {
+		city = taxonomy_get_value(d->dive_site->taxonomy, TC_LOCALNAME);
+		if (city.empty())
+			city = taxonomy_get_value(d->dive_site->taxonomy, TC_ADMIN_L3);
+	}
+	append_json_string(json, city);
+	json += ",\"region\":";
+	append_json_string(json, d->dive_site ? taxonomy_get_value(d->dive_site->taxonomy, TC_ADMIN_L1) : std::string());
+	json += ",\"country\":";
+	append_json_string(json, d->dive_site ? taxonomy_get_country(d->dive_site->taxonomy) : std::string());
+	json += '}';
+	json += ",\"maxDepthMm\":" + std::to_string(d->maxdepth.mm);
+	json += ",\"meanDepthMm\":" + std::to_string(d->meandepth.mm);
+	json += ",\"durationSeconds\":" + std::to_string(d->duration.seconds);
+	json += ",\"waterTempMk\":" + std::to_string(d->watertemp.mkelvin);
+	json += ",\"airTempMk\":" + std::to_string(d->airtemp.mkelvin);
+	json += ",\"sacMlMin\":" + std::to_string(d->sac);
+	json += ",\"cns\":" + std::to_string(d->maxcns);
+	json += ",\"otu\":" + std::to_string(d->otu);
+	json += ",\"rating\":" + std::to_string(d->rating);
+	json += ",\"visibility\":" + std::to_string(d->visibility);
+	// The other conditions, 0 to 5 stars as in Subsurface (0: not filled in).
+	json += ",\"conditions\":{\"wavesize\":" + std::to_string(d->wavesize);
+	json += ",\"current\":" + std::to_string(d->current);
+	json += ",\"surge\":" + std::to_string(d->surge);
+	json += ",\"chill\":" + std::to_string(d->chill) + '}';
+	// The dive's salinity as the core works it out (the diver's choice, else the computer's);
+	// the water type is named from it in JavaScript (waterTypeOf, plugins/benthic-core/core-api.js).
+	json += ",\"salinity\":" + std::to_string(d->get_salinity());
+	// Surface pressure as stored, as dive::get_surface_pressure() picks it,
+	// but 0 instead of its default of one atmosphere when nothing is stored.
+	{
+		int mbar = d->dcs.empty() || is_dc_manually_added_dive(&d->dcs[0]) ? d->surface_pressure.mbar
+									      : d->dcs[0].surface_pressure.mbar;
+		if (!mbar)
+			mbar = d->surface_pressure.mbar;
+		json += ",\"surfacePressureMbar\":" + std::to_string(mbar > 0 ? mbar : 0);
+	}
+	// For the editor: the water type chosen by the diver (EditWaterTypeUser,
+	// 0: none), the "invalid" mark (read only: Benthic ignores it), and whether the dive was entered by hand
+	// (duration and depth editable, as TabDiveNotes).
+	json += ",\"userSalinity\":" + std::to_string(d->user_salinity);
+	json += ",\"invalid\":";
+	json += d->invalid ? "true" : "false";
+	json += ",\"manual\":";
+	json += !d->dcs.empty() && is_dc_manually_added_dive(&d->dcs[0]) ? "true" : "false";
+	json += ",\"pictures\":" + std::to_string(d->pictures.size());
+	json += ",\"diveComputers\":[";
+	for (size_t i = 0; i < d->dcs.size(); i++) {
+		if (i)
+			json += ',';
+		json += "{\"model\":";
+		append_json_string(json, d->dcs[i].model);
+		json += ",\"nickname\":";
+		append_json_string(json, get_dc_nickname(&d->dcs[i]));
+		json += ",\"divemode\":";
+		append_json_string(json, divemode_text[d->dcs[i].divemode]);
+		// The serial number names the computer in « Ordinateurs du carnet » (its nickname is kept
+		// per model and serial number): the dive's computers sheet opens it (task 2026-11-14-144).
+		json += ",\"serial\":";
+		append_json_string(json, d->dcs[i].serial);
+		// What the computer itself recorded, for the profile's computer selector (task 2026-12-21-641): its deepest point,
+		// its duration, and when it started after the principal one (each computer's samples count from its own start,
+		// dc.when, as Subsurface keeps them when it merges two dives; negative when it started first).
+		json += ",\"maxDepthMm\":" + std::to_string(d->dcs[i].maxdepth.mm);
+		json += ",\"durationSeconds\":" + std::to_string(d->dcs[i].duration.seconds);
+		json += ",\"startSeconds\":" + std::to_string(static_cast<long long>(d->dcs[i].when - d->dcs[0].when));
+		// The name : value pairs the computer or the source software stored (firmware, battery, deco model…),
+		// in their order, for « Données de l'ordinateur » and « Déco de l'ordinateur » (task 2026-12-20-634).
+		// Benthic's own keys (plan, title, id) are left out: they are not the computer's.
+		json += ",\"extraData\":[";
+		bool first_pair = true;
+		for (const extra_data &e: d->dcs[i].extra_data) {
+			if (e.key == internal::PLAN_KEY || e.key == internal::TITLE_KEY || e.key == internal::ID_KEY ||
+			    e.key == internal::LEGACY_PLAN_KEY || e.key == internal::LEGACY_TITLE_KEY)
+				continue;
+			if (!first_pair)
+				json += ',';
+			first_pair = false;
+			json += '[';
+			append_json_string(json, e.key);
+			json += ',';
+			append_json_string(json, e.value);
+			json += ']';
+		}
+		json += ']';
+		json += '}';
+	}
+	json += ']';
+	json += ",\"divemode\":";
+	append_json_string(json, dc ? divemode_text[dc->divemode] : "OC");
+	json += ",\"computer\":";
+	append_json_string(json, dc ? dc->model : std::string());
+	json += ",\"computers\":" + std::to_string(d->dcs.size());
+	json += ",\"buddies\":";
+	append_names(json, d->buddy);
+	json += ",\"guides\":";
+	append_names(json, d->diveguide);
+	json += ",\"suit\":";
+	append_json_string(json, d->suit);
+	json += ",\"tags\":[";
+	for (size_t i = 0; i < d->tags.size(); i++) {
+		if (i)
+			json += ',';
+		append_json_string(json, d->tags[i]->name);
+	}
+	json += "],\"notes\":";
+	append_json_string(json, d->notes);
+	append_trip(json, *d);
+
+	json += ",\"weights\":[";
+	for (size_t i = 0; i < d->weightsystems.size(); i++) {
+		const weightsystem_t &w = d->weightsystems[i];
+		if (i)
+			json += ',';
+		json += "{\"grams\":" + std::to_string(w.weight.grams) + ",\"description\":";
+		append_json_string(json, w.description);
+		json += '}';
+	}
+	json += ']';
+
+	// Gas used per cylinder, computed by the core from the start and end
+	// pressures with gas compressibility (statistics.cpp).
+	std::vector<volume_t> gas_used = get_gas_used(d);
+	// Per cylinder, the mean depth and the time it was breathed (dive.cpp), for its SAC as
+	// Subsurface's Information tab works it out (TabDiveInformation::updateProfile).
+	const std::vector<dive::depth_duration> per_cylinder = dc ? d->per_cylinder_mean_depth_and_duration(0) : std::vector<dive::depth_duration>();
+	json += ",\"cylinders\":[";
+	for (size_t i = 0; i < d->cylinders.size(); i++) {
+		const cylinder_t &c = d->cylinders[i];
+		if (i)
+			json += ',';
+		json += "{\"description\":";
+		append_json_string(json, c.type.description);
+		json += ",\"sizeMl\":" + std::to_string(c.type.size.mliter);
+		json += ",\"workingPressureMbar\":" + std::to_string(c.type.workingpressure.mbar);
+		json += ",\"startMbar\":" + std::to_string(c.start.mbar ? c.start.mbar : c.sample_start.mbar);
+		json += ",\"endMbar\":" + std::to_string(c.end.mbar ? c.end.mbar : c.sample_end.mbar);
+		json += ",\"o2Permille\":" + std::to_string(c.gasmix.o2.permille);
+		json += ",\"hePermille\":" + std::to_string(c.gasmix.he.permille);
+		json += ",\"gas\":";
+		append_json_string(json, c.gasmix.name());
+		json += ",\"use\":";
+		// A use the core could not read (cylinderuse_from_text gives -1 for an unknown word) is named as its default.
+		{
+			const int use = static_cast<int>(c.cylinder_use);
+			append_json_string(json, use >= 0 && use < static_cast<int>(NUM_GAS_USE) ? cylinderuse_text[use] : cylinderuse_text[OC_GAS]);
+		}
+		json += ",\"used\":";
+		json += d->is_cylinder_used(static_cast<int>(i)) ? "true" : "false";
+		json += ",\"gasUsedMl\":" + std::to_string(i < gas_used.size() ? gas_used[i].mliter : 0);
+		{
+			int sac_ml = 0;
+			if (i < gas_used.size() && gas_used[i].mliter && i < per_cylinder.size() && per_cylinder[i].duration.seconds > 0)
+				sac_ml = static_cast<int>(lrint(gas_used[i].mliter / (d->depth_to_atm(per_cylinder[i].depth) * per_cylinder[i].duration.seconds / 60)));
+			json += ",\"sacMlMin\":" + std::to_string(sac_ml);
+		}
+		// Depth of the first switch to this cylinder during the dive, from the
+		// core's get_depth_at_time(); 0 when there is none after the start.
+		int switch_mm = 0;
+		if (dc) {
+			for (const auto &ev: dc->events) {
+				if (ev.is_gaschange() && ev.time.seconds > 0 && d->get_cylinder_index(ev, *dc) == static_cast<int>(i)) {
+					switch_mm = get_depth_at_time(dc, ev.time.seconds);
+					break;
+				}
+			}
+		}
+		json += ",\"switchDepthMm\":" + std::to_string(switch_mm);
+		// The gas switch depth as stored (cylinder_t::depth), and whether the
+		// profile uses the cylinder (cannot be removed, as RemoveCylinder).
+		json += ",\"depthMm\":" + std::to_string(c.depth.mm);
+		json += ",\"protected\":";
+		json += d->is_cylinder_prot(static_cast<int>(i)) ? "true" : "false";
+		json += '}';
+	}
+	json += ']';
+
+	append_profile(json, d, dc);
+	// The other computers of the dive (task 2026-12-21-641, the profile's computer selector and its « Autres ordinateurs » layer):
+	// one entry per computer, in diveComputers' order, null for the principal (its profile is the one above).
+	json += ",\"computerProfiles\":[";
+	for (size_t i = 0; i < d->dcs.size(); i++) {
+		if (i)
+			json += ',';
+		if (!i) {
+			json += "null";
+			continue;
+		}
+		json += '{';
+		std::string profile;
+		append_profile(profile, d, &d->dcs[i]);
+		// append_profile() starts with a comma.
+		json.append(profile, 1, std::string::npos);
+		json += '}';
+	}
+	json += ']';
+	json += '}';
 	return 0;
 }
 

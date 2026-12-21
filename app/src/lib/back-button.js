@@ -79,6 +79,9 @@ function dispatch(layersOnly) {
   if (fullMap) return cancel(fullMap, 'map-fullscreen');
   // 0'. The list of a profile's event badge (components/DiveProfile.svelte, task 2026-12-21-639) closes first, then the dive
   // profile shown full screen (components/ProfileFullscreen.svelte) returns to the dive (task 2026-12-18-626).
+  // The profile's computer list (components/ProfileComputerPicker.svelte, task 2026-12-21-641) closes the same way.
+  const computerMenu = document.querySelector('.bc-profile-computer--menu');
+  if (computerMenu) return cancel(computerMenu, 'profile-computers');
   const eventList = document.querySelector('.bc-dive-profile--event-list');
   if (eventList) return cancel(eventList, 'profile-events');
   const fullProfile = document.querySelector('.bc-profile-fullscreen');
