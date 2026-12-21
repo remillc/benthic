@@ -77,6 +77,18 @@ export function standaloneSvg(svg) {
  * @param {number} [scale]
  */
 export async function profilePng(svg, scale = 3) {
+  return (await profilePicture(svg, scale, 'image/png')).split(',')[1];
+}
+
+/**
+ * The profile chart as a picture on a white or dark block: its data URL, in `mime` when the web view can write it (a web
+ * view that cannot write WebP gives a PNG: read the URL's type).
+ * @param {SVGSVGElement} svg
+ * @param {number} scale
+ * @param {string} mime
+ * @returns {Promise<string>}
+ */
+export async function profilePicture(svg, scale, mime) {
   const copy = standaloneSvg(svg);
   const w = Number(copy.getAttribute('width'));
   const h = Number(copy.getAttribute('height'));
@@ -96,7 +108,7 @@ export async function profilePng(svg, scale = 3) {
     ctx.fillStyle = getComputedStyle(svg).getPropertyValue('--bc-block').trim() || '#FFFFFF';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(image, pad * scale, pad * scale, w * scale, h * scale);
-    return canvas.toDataURL('image/png').split(',')[1];
+    return canvas.toDataURL(mime, 0.9);
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -126,7 +138,7 @@ function fileName(dive, ext) {
 }
 
 /** The desktop's bridge (desktop/preload.cjs), on the desktop only. @returns {any} */
-const desktopBridge = () => /** @type {any} */ (globalThis).window?.benthicDesktop ?? null;
+export const desktopBridge = () => /** @type {any} */ (globalThis).window?.benthicDesktop ?? null;
 
 /**
  * "Résumé et image": the system's share sheet; on the desktop (bureau-partage.dc.html), the text and the profile image
@@ -184,7 +196,7 @@ export function letterPaper() {
 }
 
 /** @param {string} s */
-const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
+export const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
 
 /** @param {number} n */
 const stars = (n) => '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n));

@@ -1047,6 +1047,7 @@
       <ProfileFullscreen
         hover={desk}
         name={[diveNumber ? t('detail.number', { number: String(diveNumber) }) : '', dive.site || t('dive.siteNotSet')].filter(Boolean).join(' · ')}
+        number={diveNumber}
         samples={dive.samples}
         cylinders={dive.cylinders}
         divemode={dive.divemode}

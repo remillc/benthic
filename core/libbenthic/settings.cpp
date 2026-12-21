@@ -71,10 +71,7 @@ static const BoolPref bool_prefs[] = {
 	{ "calcCeiling", &preferences::calcceiling },
 	{ "tankbar", &preferences::tankbar },
 	{ "o2narcotic", &preferences::o2narcotic },
-	{ "showCcrSensors", &preferences::show_ccr_sensors },
-	{ "showCcrSetpoint", &preferences::show_ccr_setpoint },
 	{ "allowOcGasAsDiluent", &preferences::allowOcGasAsDiluent },
-	{ "showScrOcPo2", &preferences::show_scr_ocpo2 },
 	{ "dateFormatOverride", &preferences::date_format_override },
 	{ "timeFormatOverride", &preferences::time_format_override },
 	// The planner's own switches (Subsurface-mobile's "Dive planner setup").
@@ -283,6 +280,12 @@ static bool in_range(const JsonValue &v, long min, long max)
 
 static int apply_change(preferences &p, const std::string &key, const JsonValue &v, bool &unit_changed)
 {
+	// The rebreather's pO₂ graph switches, gone with task 2026-12-21-638 (the profile's « Cellules O₂ » and « Consigne »
+	// layers replace them): accepted and ignored, since the settings stored on devices and accounts may still carry them.
+	// The values Subsurface keeps in the logbook's settings stay as they are (load_git_prefs, save-git).
+	for (const char *retired: { "showCcrSensors", "showCcrSetpoint", "showScrOcPo2" })
+		if (key == retired)
+			return v.kind == JsonValue::NUMBER ? 0 : -1;
 	for (const BoolPref &b: bool_prefs) {
 		if (key == b.key) {
 			if (v.kind != JsonValue::NUMBER)

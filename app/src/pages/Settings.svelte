@@ -617,16 +617,6 @@
       ],
     },
     {
-      // The rebreather's pO₂ graph, also on Affichage (task 2026-11-14-121).
-      id: 'po2Graph',
-      title: t('settings.groups.po2Graph'),
-      rows: [
-        { kind: 'switch', id: 'showCcrSensors', label: t('settings.rebreather.sensors'), text: t('settings.rebreather.sensorsText'), checked: p.showCcrSensors, set: (v) => setCore({ showCcrSensors: v }) },
-        { kind: 'switch', id: 'showCcrSetpoint', label: t('settings.rebreather.setpoints'), text: t('settings.rebreather.setpointsText'), checked: p.showCcrSetpoint, set: (v) => setCore({ showCcrSetpoint: v }) },
-        { kind: 'switch', id: 'showScrOcPo2', label: t('settings.rebreather.ocPo2'), checked: p.showScrOcPo2, set: (v) => setCore({ showScrOcPo2: v }) },
-      ],
-    },
-    {
       id: 'deco',
       title: t('settings.groups.deco'),
       rows: [
@@ -1693,7 +1683,7 @@
 
   <!-- Affichage first (task 2026-11-13-110), then Langue et formats and Unités. On a subpage
        of one group, the app bar names it: no second title. -->
-  <!-- Affichage: the theme, then what the dive profile and the rebreather's pO₂ graph show (task 2026-11-14-121). -->
+  <!-- Affichage: the theme, then what the dive profile shows (task 2026-11-14-121; the rebreather's pO₂ graph group left with task 2026-12-21-638). -->
   {#if inPage('display')}
     {#if ios && section && !query && group('display')?.rows.length}
       <!-- iPhone: the theme under its own title, « Apparence » (ios-reglages-affichage). -->
@@ -1703,7 +1693,6 @@
       {@render groupView('display', !section)}
     {/if}
     {@render groupView('profileDisplay')}
-    {@render groupView('po2Graph')}
   {/if}
   {#if inPage('language')}{@render groupView('language', !section)}{/if}
 

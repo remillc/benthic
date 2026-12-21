@@ -424,6 +424,14 @@
     --bc-calc-ceiling: #6A3FB5;
     /* Cylinder pressures on the profile (« Pression », task 2026-12-21-636): teal. */
     --bc-pressure: #00796B;
+    /* The rebreather's O₂ cells on the profile (« Cellules O₂ », task 2026-12-21-638): C1 ochre, C2 cyan, C3 magenta, C4 indigo,
+       each with its own line style too. */
+    --bc-o2-cell-1: #9C6B00;
+    --bc-o2-cell-2: #0097A7;
+    --bc-o2-cell-3: #AD1457;
+    --bc-o2-cell-4: #3949AB;
+    /* The setpoint on the profile (« Consigne », task 2026-12-21-638): dark grey, long dashes. */
+    --bc-setpoint: #4B4A47;
     /* A safe outcome (the planner: no deco stop), in the oxygen green. */
     --bc-status-ok: var(--bc-oxygen);
     --bc-pending: #8A4B00;
@@ -1415,6 +1423,14 @@
     --bc-calc-ceiling: #B9A0E8;
     /* Cylinder pressures on the profile (« Pression », task 2026-12-21-636): teal. */
     --bc-pressure: #4DB6AC;
+    /* The rebreather's O₂ cells on the profile (« Cellules O₂ », task 2026-12-21-638): C1 ochre, C2 cyan, C3 magenta, C4 indigo,
+       each with its own line style too. */
+    --bc-o2-cell-1: #E0B34D;
+    --bc-o2-cell-2: #4DD0E1;
+    --bc-o2-cell-3: #F48FB1;
+    --bc-o2-cell-4: #9FA8DA;
+    /* The setpoint on the profile (« Consigne », task 2026-12-21-638): dark grey, long dashes. */
+    --bc-setpoint: #C9C7C1;
     --bc-status-ok: var(--bc-oxygen);
     --bc-piece-thumb-background: var(--bc-surface);
     --bc-piece-thumb-border: #4B4D52;
@@ -1490,6 +1506,14 @@
     --bc-calc-ceiling: #4A2390;
     /* Cylinder pressures on the profile (« Pression », task 2026-12-21-636): teal. */
     --bc-pressure: #00564D;
+    /* The rebreather's O₂ cells on the profile (« Cellules O₂ », task 2026-12-21-638): C1 ochre, C2 cyan, C3 magenta, C4 indigo,
+       each with its own line style too. */
+    --bc-o2-cell-1: #6E4B00;
+    --bc-o2-cell-2: #006064;
+    --bc-o2-cell-3: #880E4F;
+    --bc-o2-cell-4: #283593;
+    /* The setpoint on the profile (« Consigne », task 2026-12-21-638): dark grey, long dashes. */
+    --bc-setpoint: #2E2D2A;
     --bc-pending: #5C3100;
     --bc-shared-site: #08504E;
     --bc-band-pending: #5C3100;
@@ -1524,6 +1548,14 @@
     --bc-calc-ceiling: #D7C8F4;
     /* Cylinder pressures on the profile (« Pression », task 2026-12-21-636): teal. */
     --bc-pressure: #A7E3DC;
+    /* The rebreather's O₂ cells on the profile (« Cellules O₂ », task 2026-12-21-638): C1 ochre, C2 cyan, C3 magenta, C4 indigo,
+       each with its own line style too. */
+    --bc-o2-cell-1: #FFE08A;
+    --bc-o2-cell-2: #A5F0F8;
+    --bc-o2-cell-3: #FFC1DA;
+    --bc-o2-cell-4: #C5CAF5;
+    /* The setpoint on the profile (« Consigne », task 2026-12-21-638): dark grey, long dashes. */
+    --bc-setpoint: #E4E2DC;
     --bc-pending: #FFD98A;
     --bc-shared-site: #8FE3DD;
     --bc-background: #000000;
