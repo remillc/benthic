@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 407
+Next number: 408
 
 ## List
 
@@ -103,3 +103,4 @@ Next number: 407
 - #404 [design] Tenir les plongeurs au courant des nouveautés et des mises à jour : messages dans l’app (au-delà de « Nouveautés ») ou infolettre par courriel. Noté le 22 déc. 2026. Source : rapport de Testers Community (app.benthicdivelog_feedback.pdf, reçu le 22 déc. 2026).
 - #405 [site] Articles ou guides sur la plongée (sur le site ou dans l’app) pour apporter de la valeur au-delà des fonctions de l’app. Noté le 22 déc. 2026. Source : rapport de Testers Community (app.benthicdivelog_feedback.pdf, reçu le 22 déc. 2026).
 - #406 [code] Tester régulièrement la compatibilité avec différents ordinateurs de plongée et formats de fichiers, pour que l’app reste utilisable quelle que soit l’installation du plongeur. Noté le 22 déc. 2026. Source : rapport de Testers Community (app.benthicdivelog_feedback.pdf, reçu le 22 déc. 2026).
+- #407 [design] Outil de feedback permanent : l’onglet « Feedback » a été créé pour la phase de bêta-tests seulement. Le bonifier pour en faire un outil permanent offert à tous les utilisateurs, avec des fonctions de suivi dans la console d’administration. Notes du rapport : une section dans l’app où les utilisateurs proposent des fonctions et donnent leur avis sur l’ergonomie, pour orienter les prochaines versions. Noté le 22 déc. 2026. Source : rapport de Testers Community (app.benthicdivelog_feedback.pdf, reçu le 22 déc. 2026).
