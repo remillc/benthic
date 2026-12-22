@@ -12498,3 +12498,17 @@ Christian decided this on 22 December 2026. Corrects item 3 of task 2026-12-22-6
 - [ ] Deleting a photo removes its file from the logbook; the original is still in the gallery or folder.
 - [ ] « Annuler » brings it back in the same place.
 - [ ] Screen readers say « Supprimer la photo ».
+
+## [ ] 2026-12-22-646 Dive profile: fill the « Plafond calculé » area like the « Déco » one
+
+Christian decided this on 22 December 2026. All apps (phone, tablet, desktop).
+
+1. When the « Plafond calculé » layer is on, the area between the top of the chart (0) and the computed-ceiling line is filled with the line's violet at low opacity (`--bc-ceiling-calc`, about 14 %), the same way the « Déco » layer fills the area above the computer's ceiling in red. The line itself is unchanged.
+2. Where both layers are on and overlap, both translucent fills show (they mix); neither hides the other.
+3. Contrast: the depth curve, the cursor and the bubbles stay readable over the fill (check in light and dark themes).
+
+**Mock-up** (`docs/mockups`): `bureau-profil-couche-deco`.
+
+**Check:**
+- [ ] A dive with deco: violet fill under 0 down to the computed ceiling; red fill for the computer's ceiling; both visible where they overlap.
+- [ ] Layer off: no fill.
