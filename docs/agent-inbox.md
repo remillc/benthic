@@ -12594,3 +12594,23 @@ Christian decided this on 22 December 2026. Follows 648 (Benthic+ à vie) and to
 - [ ] Both purchases give the same « Benthic+ à vie » entitlement and restore on a new device.
 
 **Done (22 December 2026):** store check first (item 2). **Google Play:** one-time product offers (purchase options and discount offers) have tags, regions and a purchase limit, but no eligibility the developer chooses per account (support.google.com/googleplay/android-developer/answer/16430488); the purchase's `obfuscatedExternalAccountId` (set with `setObfuscatedAccountId`, « Only present if specified … when the purchase was made », developers.google.com/android-publisher/api-ref/rest/v3/purchases.productsv2) ties it to the account, and `orders.refund` with `revoke=true` refunds and revokes « a user's subscription or in-app purchase order » (developers.google.com/android-publisher/api-ref/rest/v3/orders/refund; not after 3 years). **App Store:** offer codes now apply to non-consumables (iOS 16.3+), but they are codes to hand out, not an eligibility the server controls (developer.apple.com/documentation/storekit/supporting-offer-codes-in-your-app); `appAccountToken` is « the UUID that you generate to associate a customer's In-App Purchase with its resulting App Store transaction » (developer.apple.com/documentation/appstoreserverapi/appaccounttoken); a developer cannot refund (refunds are the customer's request, developer.apple.com/documentation/storekit/handling-refund-notifications). Christian chose the simplest: **a second product `app.benthicdivelog.plus.lifetime.desktop` at 34.99 USD in both stores.** Server (benthic-server, branch feature/lifetime-desktop-discount-651): `GET /v1/account` `lifetimeDesktopDiscount` (owns Benthic Desktop: a purchase, not a hand grant); the purchase routes and notifications grant the same `plus_lifetime` only to such an account (a grant already made stays, so restores work); otherwise `403 NOT_ELIGIBLE`, nothing granted, Google Play refunded and revoked once, the App Store case logged (« Rabais refusé » in the console's rights log) and settled by hand (docs/app-store.md); « Statistiques » counts it as « Benthic+ à vie ». Apps: `lib/lifetime-discount.svelte.js` asks the server when the offer opens; the « À vie » card shows « 49,99 $ » struck through, « 34,99 $ US », « une seule fois » and « Rabais de 30 % pour les acheteurs de Benthic Desktop », and the button buys the discounted product (`lifetimeProductFor`); the Kotlin side treats both lifetime ids as INAPP, the Swift side takes any id; Benthic Desktop's « Découvrir Benthic+ » reads « …ou 34,99 $ US une fois, à vie, avec votre rabais Benthic Desktop ». Eight languages. No mock-up covers the discount: the 648 « À vie » card is followed as drawn, with these lines added (side by side: tests/visual/pricing-651.json).
+
+## [ ] 2026-12-22-652 Five new equipment types (boots, slate, snorkel, speargun, transmitter); Synchro slide on the site
+
+Christian decided this on 22 December 2026 (to-do #397). Hood (cagoule) and camera (caméra) already exist and stay as they are.
+
+1. **New `GearType` values**, each with its `GearIcon.svelte` path from the mock-up « Icônes de GearIcon.svelte · Android » (`docs/mockups/icones-gearicon-svelte.dc.html`, 33 icons, stroke 1.35 on a 24 grid; copy the paths exactly):
+   - `boots` — FR « Bottes », EN « Boots » (ankle-high dive boots);
+   - `slate` — « Ardoise », « Slate »;
+   - `snorkel` — « Tuba », « Snorkel »;
+   - `speargun` — « Arbalète », « Speargun »;
+   - `transmitter` — « Émetteur », « Transmitter » (tank-pressure transmitter).
+2. Add them to every equipment-type list and picker on phone, tablet and desktop, in alphabetical order of the displayed label like the existing types, in every language the app has.
+3. `boots` is clothing (add it to the clothing set next to `hood` and the gloves). Teach `gear-import.js` to recognise them (e.g. boots/bottes/chaussons, slate/ardoise, snorkel/tuba, speargun/arbalète/fusil, transmitter/émetteur/transmetteur).
+4. `docs/ui-specification.md`: list the new types.
+
+**Website.** The « Synchro » carousel slide shows the three device frames with real app screenshots (the same images as `site-comparer`, task 648) in `site-m-comparer`, `site-btplus-carrousel-1` and `site-m-btplus-carrousel`; on mobile the frames are scaled down to fit. They replace the « iPhone de Julie · À jour » list.
+
+**Check:**
+- [ ] The five types appear with their icons in the type picker and the inventory on every device, in French and English.
+- [ ] Importing equipment named « Bottes », « Ardoise », « Tuba », « Arbalète » or « Émetteur » picks the right type.
