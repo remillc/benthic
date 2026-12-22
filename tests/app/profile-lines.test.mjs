@@ -41,3 +41,9 @@ test('the « Plafond calculé » and « Déco » areas are translucent, so they 
   const order = ['deco-area', 'ceiling-calc-area', 'ceiling-calc', 'deco-line'].map((name) => profile.indexOf(`class="bc-dive-profile--${name}"`));
   assert.ok(order.every((at, k) => at > 0 && (k === 0 || at > order[k - 1])), `drawing order: ${order}`);
 });
+
+test('the ppO2 curve leaves out samples with no ppO2 instead of drawing them at 0', () => {
+  const body = profile.slice(profile.indexOf('const ppo2Path'), profile.indexOf('const CELL_LABEL_SIZE'));
+  assert.match(body, /drawn\(v, \(k\) => v\[k\] > 0, switches\)/);
+  assert.match(body, /if \(!\(v\[i\] > 0\)\) \{\s*pen = false;/);
+});
