@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 395
+Next number: 403
 
 ## List
 
@@ -96,3 +96,6 @@ Next number: 395
 - #397 [design] Équipement : ajouter les types cagoule, caméra, ardoise, tuba et arbalète de chasse sous-marine (spear), avec leur icône, dans les listes de types d’équipement de toutes les apps. Noté le 21 déc. 2026.
 - #398 [design] Plongée : permettre d’ajouter la faune et la flore observées pendant la plongée (comme « Faune observée » dans un voyage). Noté le 22 déc. 2026.
 - #399 [question] Photos d’un voyage et de ses plongées : on peut ajouter des photos à deux objets, un voyage et une plongée. Quand une plongée avec photos fait partie d’un voyage, la fiche du voyage doit-elle afficher les photos des plongées ? La spécification actuelle (docs/ui-specification.md, Trip) dit oui : les photos du voyage, puis celles de ses plongées, « +N ». À trancher : les mêler ou les séparer (ex. « Photos du voyage » et « Photos des plongées »), l’ordre, les doublons (même photo ajoutée aux deux), et ce que fait « Retirer la photo » sur une photo de plongée. Noté le 22 déc. 2026.
+- #400 [design] Fiche Google Play et App Store optimisée pour la recherche (ASO) : titre, description courte et longue, mots-clés, dans chaque langue de lancement. Tiré du questionnaire d’accès à la production de Google Play (benthic-server, docs/google-play-production-access.md). Noté le 22 déc. 2026.
+- #401 [design] Guide de prise en main pour les nouveaux utilisateurs, au premier lancement. Tiré du questionnaire d’accès à la production de Google Play. Noté le 22 déc. 2026.
+- #402 [design] Captures des stores qui montrent les fonctions (une fonction par capture, avec une légende). Tiré du questionnaire d’accès à la production de Google Play. Noté le 22 déc. 2026.
