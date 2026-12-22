@@ -159,3 +159,18 @@ test('the screens: activation, no plan, plan line, account sheet, no account ava
   assert.doesNotMatch(read('components/DesktopPlanSheet.svelte'), /bc-desktop-plan-sheet--mac/);
   for (const lang of ['fr', 'en']) assert.equal(langs[lang].welcomeRelease.durationLabelDesktop, "Nitrox 32 %", lang);
 });
+
+// Task 2026-12-22-648: Benthic+ for life on the desktop: the plus plan with no end date, kept on the device.
+test('Benthic+ for life: no end date, its own store, remembered on the device', () => {
+  const overview = overviewOf({
+    subscription: { subscribed: true, store: 'google', renewsOn: '2027-11-18' },
+    benthicPlus: { active: true, storeName: 'google', lifetime: { store: 'apple', purchasedOn: '2026-12-22' } },
+    desktopAccess: { granted: true, source: 'benthic_plus' },
+  });
+  assert.deepEqual(planFromOverview(overview), { plan: 'plus', endsOn: '', store: 'apple', dataDeletedOn: '', lifetime: true });
+  const stored = checkResult({ granted: true, ...planFromOverview(overview) }, 1000);
+  assert.equal(stored[KEYS.planLifetime], '1');
+  assert.equal(remembered({ getItem: (k) => stored[k] ?? null }).planLifetime, true);
+  // A yearly plan stores no lifetime mark.
+  assert.equal(checkResult({ granted: true, plan: 'plus', endsOn: '2027-11-18' }, 1000)[KEYS.planLifetime], '');
+});

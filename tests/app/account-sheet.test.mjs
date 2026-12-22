@@ -632,3 +632,21 @@ test('tablet and desktop: the free account menu has the header, three white boxe
   assert.equal(langs.fr.welcomeSteps.bandNoDives, 'Aucune plongée');
   for (const source of [sheet, menu]) assert.match(source, /logbook\.dives\.length \? t\('logbook\.count', \{ n: logbook\.dives\.length \}\) : t\('welcomeSteps\.bandNoDives'\)/);
 });
+
+// Task 2026-12-22-648: Benthic+ for life in the account overview and in « Gérer le compte ».
+test('Benthic+ for life: the overview keeps it, « Forfait » shows it, and the yearly reminder lasts while the subscription renews', () => {
+  const answer = {
+    subscription: { subscribed: true, store: 'google', renewsOn: '2027-11-18', willRenew: true },
+    benthicPlus: { active: true, endsOn: null, store: true, storeName: 'google', lifetime: { store: 'apple', purchasedOn: '2026-12-22T10:00:00Z' } },
+  };
+  const overview = overviewOf(answer);
+  assert.deepEqual(overview.benthicPlus?.lifetime, { store: 'apple', purchasedOn: '2026-12-22' });
+  assert.equal(overview.subscription?.willRenew, true);
+  assert.deepEqual(subscriptionDisplay(overview, false), { kind: 'lifetime', store: 'apple', purchasedOn: '2026-12-22', yearly: { store: 'google', endsOn: '2027-11-18' } });
+  // Cancelled in the store: no reminder. Not known (an older server): reminded while subscribed.
+  assert.equal(subscriptionDisplay(overviewOf({ ...answer, subscription: { ...answer.subscription, willRenew: false } }), false).yearly, null);
+  assert.ok(subscriptionDisplay(overviewOf({ ...answer, subscription: { subscribed: true, store: 'google' } }), false).yearly);
+  assert.equal(subscriptionDisplay(overviewOf({ ...answer, subscription: { subscribed: false } }), false).yearly, null);
+  // A lifetime answer with an unknown store is dropped.
+  assert.equal(overviewOf({ benthicPlus: { active: true, lifetime: { store: 'paddle' } } }).benthicPlus?.lifetime, undefined);
+});
