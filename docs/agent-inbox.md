@@ -12499,7 +12499,9 @@ Christian decided this on 22 December 2026. Corrects item 3 of task 2026-12-22-6
 - [ ] « Annuler » brings it back in the same place.
 - [ ] Screen readers say « Supprimer la photo ».
 
-## [ ] 2026-12-22-646 Dive profile: fill the « Plafond calculé » area like the « Déco » one
+## [x] 2026-12-22-646 Dive profile: fill the « Plafond calculé » area like the « Déco » one
+
+Done in DiveProfile.svelte: the « Plafond calculé » area is filled from 0 to the line in --bc-calc-ceiling at 14 %, drawn over the red Déco fill and under both lines (the red one on top), on every profile (phone, tablet, desktop, full screen); side by side: tests/visual/ceiling-646.json.
 
 Christian decided this on 22 December 2026. All apps (phone, tablet, desktop).
 

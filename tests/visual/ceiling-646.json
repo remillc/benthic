@@ -1,0 +1,202 @@
+[
+ {
+  "name": "646-full-desk",
+  "mockup": "docs/mockups/bureau-profil-couche-deco.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.setItem('bc.profileZoomHintSeen','1');})()"
+   },
+   {
+    "eval": "(async()=>{await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('.bc-desktop-logbook--row')];(rows.find(e=>/Coleridge/.test(e.textContent)&&/39[,.]0/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const l=[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length);(l.find(e=>e.closest('.page-current'))||l.pop()).click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{for(const re of [/Plafond/,/Déco/]){const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].filter(e=>e.getClientRects().length).find(e=>re.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));}})()"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "full-screen profile, Plafond calculé and Déco on"
+ },
+ {
+  "name": "646-card-desk",
+  "mockup": "docs/mockups/bureau-profil-couche-deco.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.setItem('bc.profileZoomHintSeen','1');})()"
+   },
+   {
+    "eval": "(async()=>{await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('.bc-desktop-logbook--row')];(rows.find(e=>/Coleridge/.test(e.textContent)&&/39[,.]0/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{for(const re of [/Plafond/,/Déco/]){const b=[...document.querySelectorAll(' .bc-dive-profile--filter')].filter(e=>e.getClientRects().length).find(e=>re.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));}})()"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "detail card, both layers on"
+ },
+ {
+  "name": "646-detail-phone",
+  "mockup": "docs/mockups/bureau-profil-couche-deco.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.setItem('bc.profileZoomHintSeen','1');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{for(const re of [/Plafond/,/Déco/]){const b=[...document.querySelectorAll('.page-current .bc-dive-profile--filter')].filter(e=>e.getClientRects().length).find(e=>re.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));}})()"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "phone detail, both layers on (no phone mock-up: the desktop one is the reference)"
+ },
+ {
+  "name": "646-full-tablet",
+  "mockup": "docs/mockups/bureau-profil-couche-deco.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.setItem('bc.profileZoomHintSeen','1');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const l=[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length);(l.find(e=>e.closest('.page-current'))||l.pop()).click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{for(const re of [/Plafond/,/Déco/]){const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].filter(e=>e.getClientRects().length).find(e=>re.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));}})()"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "tablet full screen, both layers on"
+ },
+ {
+  "name": "646-full-desk-dark",
+  "mockup": "docs/mockups/bureau-profil-couche-deco.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.setItem('bc.profileZoomHintSeen','1');})()"
+   },
+   {
+    "eval": "(async()=>{await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('.bc-desktop-logbook--row')];(rows.find(e=>/Coleridge/.test(e.textContent)&&/39[,.]0/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const l=[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length);(l.find(e=>e.closest('.page-current'))||l.pop()).click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{for(const re of [/Plafond/,/Déco/]){const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].filter(e=>e.getClientRects().length).find(e=>re.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));}})()"
+   },
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "full-screen profile, Plafond calculé and Déco on"
+ },
+ {
+  "name": "646-card-desk-dark",
+  "mockup": "docs/mockups/bureau-profil-couche-deco.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.setItem('bc.profileZoomHintSeen','1');})()"
+   },
+   {
+    "eval": "(async()=>{await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('.bc-desktop-logbook--row')];(rows.find(e=>/Coleridge/.test(e.textContent)&&/39[,.]0/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{for(const re of [/Plafond/,/Déco/]){const b=[...document.querySelectorAll(' .bc-dive-profile--filter')].filter(e=>e.getClientRects().length).find(e=>re.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));}})()"
+   },
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "detail card, both layers on"
+ },
+ {
+  "name": "646-detail-phone-dark",
+  "mockup": "docs/mockups/bureau-profil-couche-deco.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.setItem('bc.profileZoomHintSeen','1');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{for(const re of [/Plafond/,/Déco/]){const b=[...document.querySelectorAll('.page-current .bc-dive-profile--filter')].filter(e=>e.getClientRects().length).find(e=>re.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));}})()"
+   },
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "phone detail, both layers on (no phone mock-up: the desktop one is the reference)"
+ },
+ {
+  "name": "646-full-tablet-dark",
+  "mockup": "docs/mockups/bureau-profil-couche-deco.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.setItem('bc.profileZoomHintSeen','1');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const l=[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length);(l.find(e=>e.closest('.page-current'))||l.pop()).click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{for(const re of [/Plafond/,/Déco/]){const b=[...document.querySelectorAll('.bc-profile-fullscreen .bc-dive-profile--filter')].filter(e=>e.getClientRects().length).find(e=>re.test(e.textContent));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();await new Promise(r=>setTimeout(r,300));}})()"
+   },
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "tablet full screen, both layers on"
+ }
+]

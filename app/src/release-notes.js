@@ -71,6 +71,17 @@ export const RELEASE_NOTES = {
       title: OTHER,
       lines: [
         {
+          label: 'improved',
+          fr: 'Profil de plongée : la couche « Plafond calculé » colore en violet la zone au-dessus du plafond, comme « Déco » en rouge.',
+          en: 'Dive profile: the « Computed ceiling » layer shades the area above the ceiling in violet, as « Deco » does in red.',
+          de: 'Tauchprofil: Die Ebene « Berechnete Deckelung » färbt den Bereich über der Deckelung violett, wie « Deko » in Rot.',
+          es: 'Perfil de inmersión: la capa « Techo calculado » colorea de violeta la zona por encima del techo, como « Deco » en rojo.',
+          ja: 'ダイブプロファイル：「計算した減圧天井」レイヤーは、「減圧」の赤と同じように、天井より上の範囲を紫で塗ります。',
+          it: 'Profilo d’immersione: il livello « Ceiling calcolato » colora di viola la zona sopra il ceiling, come « Deco » in rosso.',
+          ko: '다이브 프로필: « 계산된 감압 한계 » 레이어가 « 감압 »의 빨간색처럼 한계 위 영역을 보라색으로 칠해요.',
+          zh: '潜水剖面：「计算的减压上限」图层会像「减压」的红色一样，把上限以上的区域涂成紫色。',
+        },
+        {
           label: 'fixed',
           fr: 'Plongées téléchargées : le temps jusqu’à la surface et le temps de fond restant ne retombent plus à zéro aux événements de l’ordinateur.',
           en: 'Downloaded dives: the time to surface and the remaining bottom time no longer drop to zero at dive computer events.',
