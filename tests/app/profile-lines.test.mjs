@@ -32,3 +32,12 @@ test('every curve of the profile uses the line width', () => {
   assert.match(rule('.bc-dive-profile--trace-outline'), /stroke-width: var\(--bc-profile-halo-width\);/);
   assert.match(rule('.bc-dive-profile--mean'), /stroke-width: 1;/);
 });
+
+test('the « Plafond calculé » and « Déco » areas are translucent, so they mix', () => {
+  // Task 2026-12-22-646 (bureau-profil-couche-deco): the computed ceiling is filled up to the surface in its violet at the
+  // Déco fill's 14 %, drawn over the red fill and under both lines.
+  assert.match(rule('.bc-dive-profile--ceiling-calc-area'), /fill: var\(--bc-calc-ceiling\);\s*fill-opacity: 0.14;/);
+  assert.match(rule('.bc-dive-profile--deco-area'), /fill: var\(--bc-alarm\);\s*fill-opacity: 0.14;/);
+  const order = ['deco-area', 'ceiling-calc-area', 'ceiling-calc', 'deco-line'].map((name) => profile.indexOf(`class="bc-dive-profile--${name}"`));
+  assert.ok(order.every((at, k) => at > 0 && (k === 0 || at > order[k - 1])), `drawing order: ${order}`);
+});

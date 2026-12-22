@@ -455,15 +455,22 @@
   });
 
   // Two layers (task 2026-12-20-635), so that the computer's data never looks like Benthic's: « Plafond calculé », the
-  // core's ceiling from the gradient factors of Réglages, a violet line without fill; « Déco », the stop the dive
-  // computer required, a red stepped line filled up to the surface, offered only when the computer recorded stops.
+  // core's ceiling from the gradient factors of Réglages, a violet line filled up to the surface (task 2026-12-22-646);
+  // « Déco », the stop the dive computer required, a red stepped line filled up to the surface, offered only when the
+  // computer recorded stops. Both fills are translucent, so they mix where they overlap.
   const calcCeilingMm = $derived(samples.calcCeilingMm ?? null);
-  const calcCeilingEdge = $derived.by(() => {
+  const calcCeiling = $derived.by(() => {
     if (!calcCeilingMm || !calcCeilingMm.some((v) => v > 0) || !times.length) return null;
+    const list = drawn(calcCeilingMm);
+    if (!list.length) return null;
     let edge = '';
-    for (const i of drawn(calcCeilingMm)) edge += `${edge ? 'L' : 'M'}${x(times[i]).toFixed(1)},${y(calcCeilingMm[i]).toFixed(1)}`;
-    return edge;
+    for (const i of list) edge += `${edge ? 'L' : 'M'}${x(times[i]).toFixed(1)},${y(calcCeilingMm[i]).toFixed(1)}`;
+    const surface = y(0).toFixed(1);
+    const first = x(times[list[0]]).toFixed(1);
+    const last = x(times[list[list.length - 1]]).toFixed(1);
+    return { edge, area: `M${first},${surface}L${edge.slice(1)}L${last},${surface}Z` };
   });
+  const calcCeilingEdge = $derived(calcCeiling?.edge ?? null);
   const ceilingAvailable = $derived(!!calcCeilingEdge);
   const ceilingLayer = $derived(layersOn.includes('ceiling'));
   const decoStopMm = $derived(samples.decoStopMm ?? null);
@@ -1141,12 +1148,16 @@
 
       {#if paths}
         <path d={paths.water} fill="url(#water-{uid})" />
+        <!-- bureau-profil-couche-deco's order: the red fill, the violet fill, the violet line, the red line on top. -->
         {#if decoLayer && decoShape}
           <path d={decoShape.area} class="bc-dive-profile--deco-area" />
-          <path d={decoShape.edge} class="bc-dive-profile--deco-line" />
         {/if}
-        {#if ceilingLayer && calcCeilingEdge}
-          <path d={calcCeilingEdge} class="bc-dive-profile--ceiling-calc" />
+        {#if ceilingLayer && calcCeiling}
+          <path d={calcCeiling.area} class="bc-dive-profile--ceiling-calc-area" />
+          <path d={calcCeiling.edge} class="bc-dive-profile--ceiling-calc" />
+        {/if}
+        {#if decoLayer && decoShape}
+          <path d={decoShape.edge} class="bc-dive-profile--deco-line" />
         {/if}
         <path d={paths.line} class="bc-dive-profile--trace-outline" />
         <path d={paths.line} class="bc-dive-profile--trace" />
@@ -1887,7 +1898,13 @@
       stroke-width: 2;
     }
 
-    /* « Plafond calculé » (task 2026-12-20-635, bureau-profil-couche-deco): Benthic's ceiling, violet, no fill. */
+    /* « Plafond calculé » (task 2026-12-20-635, bureau-profil-couche-deco): Benthic's ceiling, violet, filled up to the
+       surface at the Déco fill's opacity (task 2026-12-22-646), so that the two fills mix where they overlap. */
+    .bc-dive-profile--ceiling-calc-area {
+      fill: var(--bc-calc-ceiling);
+      fill-opacity: 0.14;
+    }
+
     .bc-dive-profile--ceiling-calc {
       fill: none;
       stroke: var(--bc-calc-ceiling);
