@@ -174,10 +174,45 @@ export async function addTripPhotos(id, files) {
   return addDiveMedia(tripMediaId(id), files);
 }
 
-/** Takes photos off a trip's own photos. @param {string} id @param {string[]} hashes */
-export async function removeTripPhotos(id, hashes) {
+/**
+ * « Supprimer la photo » in the trip's form (tasks 2026-12-22-644 and 645): the photo leaves the trip's own photos at once,
+ * and the trip's cover when it was that photo. Its copy in Benthic is deleted by `forgetTripPhoto` once « Annuler » is no
+ * longer offered; `restoreTripPhoto` puts both back before that.
+ * @param {string} id the trip's file @param {string} hash
+ * @returns {Promise<{ id: string, items: import('./dive-media.js').MediaItem[], cover: boolean }>}
+ */
+export async function deleteTripPhoto(id, hash) {
   const { removeDiveMedia } = await import('./dive-media.svelte.js');
-  return removeDiveMedia(tripMediaId(id), hashes);
+  const items = await removeDiveMedia(tripMediaId(id), [hash]);
+  const cover = await setCoverOf(id, hash, '');
+  return { id, items, cover };
+}
+
+/** « Annuler »: the photo back in its place among the trip's photos, and as the cover if it was. @param {Awaited<ReturnType<typeof deleteTripPhoto>>} deleted */
+export async function restoreTripPhoto(deleted) {
+  const { restoreDiveMedia } = await import('./dive-media.svelte.js');
+  await restoreDiveMedia(tripMediaId(deleted.id), deleted.items);
+  if (deleted.cover && deleted.items[0]) await setCoverOf(deleted.id, '', deleted.items[0].hash);
+}
+
+/** The deletion made final: Benthic's copy of the photo is deleted (never the original in the gallery or folder). @param {Awaited<ReturnType<typeof deleteTripPhoto>>} deleted */
+export async function forgetTripPhoto(deleted) {
+  const { deleteMediaCopies } = await import('./dive-media.svelte.js');
+  await deleteMediaCopies(deleted.items);
+}
+
+/**
+ * The cover of a trip's file changed from `from` to `to` when it is `from` now; whether it was.
+ * @param {string} id @param {string} from @param {string} to
+ */
+async function setCoverOf(id, from, to) {
+  const file = tripsState.files.find((f) => f.id === id);
+  if (!file || (file.coverHash ?? '') !== from) return false;
+  // The file's own list of dives, unchanged (only the cover moves).
+  /** @type {any} */
+  const dives = { dives: (file.dives ?? []).map((benthicId) => ({ benthicId })) };
+  await saveTrip({ id, trip: dives, fields: { ...file, coverHash: to } });
+  return true;
 }
 
 /**

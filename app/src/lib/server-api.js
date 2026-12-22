@@ -432,6 +432,20 @@ export function createServerApi({ baseUrl, transport }) {
     },
 
     /**
+     * Moves an object of the account to the server's trash (a photo deleted from the logbook, task 2026-12-22-645): kept 90
+     * days there, then purged (benthic-server/docs/media-retention.md). NOT_FOUND when the server does not hold it.
+     * @param {string} sessionToken @param {string} hash @returns {Promise<void>}
+     */
+    async mediaTrash(sessionToken, hash) {
+      try {
+        await call('POST', '/v1/media/trash', { hash }, { Authorization: `Bearer ${sessionToken}` });
+      } catch (e) {
+        if (/** @type {any} */ (e)?.serverCode === 'NOT_FOUND') throw new ServerError('NOT_FOUND');
+        throw e;
+      }
+    },
+
+    /**
      * Registers or refreshes this device's push token (inbox task 2026-11-23-356, part 3): only an access request wakes a
      * closed app. `deviceId` is the id of the device's `keys/devices/<id>.json` record.
      * @param {string} sessionToken @param {{ deviceId: string, platform: 'android'|'ios', token: string }} f

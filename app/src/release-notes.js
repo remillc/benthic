@@ -39,6 +39,35 @@ export const PLUS_FIRST = new Map([
 export const RELEASE_NOTES = {
   next: [
     {
+      title: { fr: 'Voyages', en: 'Trips', de: 'Reisen', es: 'Viajes', ja: '旅行', it: 'Viaggi', ko: '여행', zh: '旅行' },
+      lines: [
+        {
+          label: 'new',
+          only: 'plus',
+          fr: 'Modifier le voyage : le « × » d’une photo la supprime du carnet, avec « Annuler ». L’original reste dans la galerie ou le dossier.',
+          en: 'Edit trip: a photo’s « × » deletes it from the logbook, with « Undo ». The original stays in the gallery or folder.',
+          de: 'Reise bearbeiten: Das « × » eines Fotos löscht es aus dem Logbuch, mit « Rückgängig ». Das Original bleibt in der Galerie oder im Ordner.',
+          es: 'Editar viaje: la « × » de una foto la elimina del diario, con « Deshacer ». El original se queda en la galería o la carpeta.',
+          ja: 'トリップを編集：写真の「×」でログブックから削除し、「元に戻す」もできます。元の写真はギャラリーやフォルダーに残ります。',
+          it: 'Modifica viaggio: la « × » di una foto la elimina dal logbook, con « Annulla ». L’originale resta nella galleria o nella cartella.',
+          ko: '여행 편집: 사진의 « × »를 누르면 로그북에서 삭제되고 « 실행 취소 »도 할 수 있어요. 원본은 갤러리나 폴더에 남아요.',
+          zh: '编辑旅行：点照片上的「×」即可从日志中删除，并可「撤销」；原图仍留在图库或文件夹中。',
+        },
+        {
+          label: 'improved',
+          only: 'plus',
+          fr: 'Voyage : les photos sont plus grandes, sur trois colonnes, dans la fiche et dans « Modifier le voyage ».',
+          en: 'Trip: photos are larger, in three columns, on the trip and in « Edit trip ».',
+          de: 'Reise: Die Fotos sind größer, in drei Spalten, in der Reise und in « Reise bearbeiten ».',
+          es: 'Viaje: las fotos son más grandes, en tres columnas, en el viaje y en « Editar viaje ».',
+          ja: '旅行：写真が大きくなり、旅行画面と「トリップを編集」で3列に並びます。',
+          it: 'Viaggio: le foto sono più grandi, su tre colonne, nel viaggio e in « Modifica viaggio ».',
+          ko: '여행: 사진이 더 커지고, 여행 화면과 « 여행 편집 »에서 세 열로 표시돼요.',
+          zh: '旅行：照片更大，在旅行页面和「编辑旅行」中分三列显示。',
+        },
+      ],
+    },
+    {
       title: OTHER,
       lines: [
         {

@@ -63,6 +63,7 @@ function serverCalls() {
   return {
     uploadUrl: async (hash, size) => server.mediaUploadUrl(await token(), hash, size),
     downloadUrl: async (hash) => server.mediaDownloadUrl(await token(), hash),
+    trash: async (hash) => server.mediaTrash(await token(), hash),
   };
 }
 
@@ -195,15 +196,45 @@ export async function openOriginal(item) {
  * Takes items off a dive (« Retirer de la plongée »): each leaves the dive's reference file and keeps a tombstone, which the
  * account sync carries to every device (lib/dive-media.js, `withoutItems`). The files stay in the media folder and on the
  * server, and the storage count does not change; the pictures the diver took stay in the device's own gallery.
- * @param {string} diveId @param {string[]} hashes @returns {Promise<void>}
+ * @param {string} diveId @param {string[]} hashes
+ * @returns {Promise<import('./dive-media.js').MediaItem[]>} the items taken off, as they were (for « Annuler »)
  */
 export async function removeDiveMedia(diveId, hashes) {
-  if (!hashes.length) return;
+  if (!hashes.length) return [];
   const { store } = accountDataDeps();
   const path = mediaPathOf(diveId);
-  await store.trackedBatch({ writes: [[path, withoutItems(await store.read(path), diveId, hashes, new Date().toISOString())]] });
+  const file = await store.read(path);
+  const taken = itemsOf(file).filter((i) => hashes.includes(i.hash));
+  await store.trackedBatch({ writes: [[path, withoutItems(file, diveId, hashes, new Date().toISOString())]] });
   bump();
   signalAccountData('edit');
+  return taken;
+}
+
+/**
+ * « Annuler » after a removal: the items come back as they were (an `addedAt` later than their tombstone, so that every
+ * device shows them again). @param {string} diveId @param {import('./dive-media.js').MediaItem[]} items
+ */
+export async function restoreDiveMedia(diveId, items) {
+  if (!items.length) return;
+  const { store } = accountDataDeps();
+  const path = mediaPathOf(diveId);
+  await store.trackedBatch({ writes: [[path, withItems(await store.read(path), diveId, items, new Date().toISOString())]] });
+  bump();
+  signalAccountData('edit');
+}
+
+/**
+ * Deletes Benthic's own copies of items removed for good (« Supprimer la photo », task 2026-12-22-645), once « Annuler » is
+ * no longer offered: the originals and thumbnails that nothing else names leave the device's media folder and go to the
+ * server's trash (lib/media-sync.js, `forget`). The diver's gallery or folder is never touched.
+ * @param {import('./dive-media.js').MediaItem[]} items
+ */
+export async function deleteMediaCopies(items) {
+  if (!items.length) return;
+  await sync().forget(items);
+  bump();
+  runMediaSync();
 }
 
 /**
