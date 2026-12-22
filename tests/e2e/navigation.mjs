@@ -4506,6 +4506,8 @@ if (isMain) {
     }
     const wipeStorage = async (again = true) => {
       const tab = await openTab(390, 844, true);
+      // The pages the earlier block left open are closed first: they could write their settings again after the wipe.
+      await closeOtherTabs(tab.targetId);
       const wiped = await tab.run(async () => {
         localStorage.clear();
         sessionStorage.clear();
@@ -4545,6 +4547,10 @@ if (isMain) {
       // from an empty one, so what an earlier block left behind (a named logbook, imperial units, a Benthic+ account) is not read
       // by the next as the app's own state.
       await wipeStorage();
+      // The units are saved with the logbook (its « units » line), not in the storage: a block that left feet (noted merge) would be
+      // read by the next as the starting state. Metric again, and the sample logbook written again with them.
+      await core('setPrefs', { changes: JSON.stringify({ unitSystem: 'metric' }) });
+      await core('importFile', { source: seeded, repo: `${path.join(home, 'carnet')}[main]` });
       const checksBefore = checks;
       const started = Date.now();
       // A block that throws (an element it needs is missing) fails with its own message; the next blocks still run.
