@@ -169,7 +169,7 @@ All of them are open objects: write any field you need, read only what you know,
 |---|---|---|
 | `format` | integer | 1 |
 | `id` | string | The piece's id. |
-| `type` | string | One of: `computer`, `regulator`, `suit`, `undersuit`, `heatedUndersuit`, `hood`, `cylinder`, `rebreather`, `o2Cells`, `bcd`, `light`, `weights`, `ankleWeights`, `mask`, `fins`, `wetGloves`, `dryGloves`, `heatedGloves`, `heatedSocks`, `scooter`, `camera`, `dsmb`, `floatBuoy`, `knife`, `diveKnife`, `compass`, `other`. (`bcd` is the buoyancy compensator; `knife` was the line cutter; `diveKnife` is the knife.) |
+| `type` | string | One of: `computer`, `regulator`, `suit`, `undersuit`, `heatedUndersuit`, `hood`, `cylinder`, `rebreather`, `o2Cells`, `bcd`, `light`, `weights`, `ankleWeights`, `mask`, `fins`, `wetGloves`, `dryGloves`, `heatedGloves`, `heatedSocks`, `scooter`, `camera`, `dsmb`, `floatBuoy`, `knife`, `diveKnife`, `compass`, `boots`, `slate`, `snorkel`, `speargun`, `transmitter`, `other`. (`bcd` is the buoyancy compensator; `knife` was the line cutter; `diveKnife` is the knife.) |
 | `name` | string | The name shown. |
 | `brand`, `model`, `serial`, `note` | string, optional | Absent when empty. |
 | `purchasedOn` | day, optional | |

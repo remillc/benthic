@@ -1,0 +1,45 @@
+[
+ {
+  "name": "tablette-piece-nouvelle-type",
+  "mockup": "docs/mockups/android-tablette-profil-piece-nouvelle-type-paysage.dc.html",
+  "device": "tablet",
+  "route": "/profile/gear/new",
+  "plus": true,
+  "note": "Task 652: the type board shows Ardoise, Arbalète, Bottes, Émetteur and Tuba in the alphabetical order, with their icons (the mock-up predates them)."
+ },
+ {
+  "name": "bureau-piece-nouvelle-type",
+  "mockup": "docs/mockups/bureau-profil-piece-nouvelle-type.dc.html",
+  "device": "desktop",
+  "route": "/profile/gear/",
+  "query": "profile-window",
+  "direct": true,
+  "plus": true,
+  "note": "Task 652: the type board of the desktop, opened by « Ajouter une pièce ».",
+  "setup": [{"click": "a, button", "text": "Ajouter une pièce"}, {"wait": 800}]
+ },
+ {
+  "name": "android-profil-equipement",
+  "mockup": "docs/mockups-release/profil-equipement-android.dc.html",
+  "device": "phone",
+  "route": "/profile/gear/",
+  "plus": true,
+  "note": "Task 652: one piece of each new type in the inventory, with its icon.",
+  "setup": [
+   {"eval": "(async () => { const inv = await import('/src/lib/inventory.svelte.js'); for (const [type, name] of [['boots', 'Bottes Beuchat'], ['slate', 'Ardoise Mares'], ['snorkel', 'Tuba Cressi'], ['speargun', 'Arbalète Omer'], ['transmitter', 'Émetteur Shearwater Swift']]) await inv.change((i) => i.saveGear({ type, name })); })()"},
+   {"wait": 800}
+  ]
+ },
+ {
+  "name": "tablette-profil-equipement",
+  "mockup": "docs/mockups-release/android-tablette-profil-equipement-paysage.dc.html",
+  "device": "tablet",
+  "route": "/profile/gear/",
+  "plus": true,
+  "note": "Task 652: one piece of each new type in the inventory, with its icon.",
+  "setup": [
+   {"eval": "(async () => { const inv = await import('/src/lib/inventory.svelte.js'); for (const [type, name] of [['boots', 'Bottes Beuchat'], ['slate', 'Ardoise Mares'], ['snorkel', 'Tuba Cressi'], ['speargun', 'Arbalète Omer'], ['transmitter', 'Émetteur Shearwater Swift']]) await inv.change((i) => i.saveGear({ type, name })); })()"},
+   {"wait": 800}
+  ]
+ }
+]

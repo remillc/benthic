@@ -71,7 +71,7 @@
         "createdAt": { "$ref": "#/definitions/isoInstant" },
         "updatedAt": { "$ref": "#/definitions/isoInstant" },
         "type": {
-          "enum": ["computer", "regulator", "suit", "undersuit", "heatedUndersuit", "hood", "cylinder", "rebreather", "o2Cells", "bcd", "light", "weights", "ankleWeights", "mask", "fins", "wetGloves", "dryGloves", "heatedGloves", "heatedSocks", "scooter", "camera", "dsmb", "floatBuoy", "knife", "diveKnife", "compass", "other"]
+          "enum": ["computer", "regulator", "suit", "undersuit", "heatedUndersuit", "hood", "cylinder", "rebreather", "o2Cells", "bcd", "light", "weights", "ankleWeights", "mask", "fins", "wetGloves", "dryGloves", "heatedGloves", "heatedSocks", "scooter", "camera", "dsmb", "floatBuoy", "knife", "diveKnife", "compass", "boots", "slate", "snorkel", "speargun", "transmitter", "other"]
         },
         "name": { "type": "string" },
         "brand": { "type": "string" },

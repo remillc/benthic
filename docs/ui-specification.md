@@ -48,6 +48,7 @@ Moved to System design, section 7.
 - **Certificate number:** optional on new and edited certificates. A missing number is omitted from the document list and details; an instructor certificate without one does not supply an instructor number for dive validation.
 - **Issuing instructor:** a certificate can also record the instructor's optional number separately from the diver's own certificate number.
 - **Profile equipment list:** on tablets and desktop, the Add equipment button fits its content and sits at the bottom right of the list pane.
+- **Equipment types (task 2026-12-22-652):** besides the earlier types (docs/equipment-fields.md), a piece can be Bottes (`boots`, ankle-high dive boots, clothing like the hood and the gloves), Ardoise (`slate`), Tuba (`snorkel`), Arbalète (`speargun`) or Émetteur (`transmitter`, the tank-pressure transmitter), each with its icon from GearIcon.svelte. Every type list and picker shows them in the alphabetical order of the displayed label, « Autre » last. An import recognises them by name (boots, bottes, chaussons; slate, ardoise; snorkel, tuba; speargun, arbalète, fusil; transmitter, émetteur, transmetteur).
 - **Profile navigation:** on landscape tablets, the profile column is 320 px wide, or 350 px from a viewport width of 1200 px; the page bar stays aligned with its content pane. Desktop widths are unchanged.
 
 The shared components are in System design, section 8.

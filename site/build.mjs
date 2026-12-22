@@ -36,7 +36,7 @@ import { fileURLToPath } from 'node:url';
 import { FORMAT_COLUMNS, IMPORT_FORMAT_COUNT, formatsOf } from '../app/src/lib/import-formats.js';
 import { highlights, releaseNotes, shortVersion } from '../app/src/lib/release-notes.js';
 import { DIVE_FORMATS, exportExtension, isUpload } from '../app/src/lib/desktop-export.js';
-import { CAROUSEL_SCRIPT, DIVE_SHOT, FEATURE_TEXTS, carousel } from './features.mjs';
+import { CAROUSEL_SCRIPT, DIVE_SHOT, FEATURE_TEXTS, SYNC_SHOTS, carousel } from './features.mjs';
 import { garminModel, supportedModels } from './dive-computers.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -4312,6 +4312,9 @@ await copyFile(join(root, 'site', 'site.css'), join(out, 'assets', 'site.css'));
 await mkdir(join(out, 'assets', 'images'), { recursive: true });
 for (const lang of codes) for (const w of [700, 1400]) await copyFile(join(root, 'site', 'images', `tablet-${lang}-${w}.webp`), join(out, 'assets', 'images', `tablet-${lang}-${w}.webp`));
 for (const lang of codes) for (const w of [600, 1200]) await copyFile(join(root, 'site', 'images', `desktop-${lang}-${w}.webp`), join(out, 'assets', 'images', `desktop-${lang}-${w}.webp`));
+for (const lang of codes)
+  for (const [kind, widths] of Object.entries(SYNC_SHOTS))
+    for (const w of widths) await copyFile(join(root, 'site', 'images', `${kind}-${lang}-${w}.webp`), join(out, 'assets', 'images', `${kind}-${lang}-${w}.webp`));
 for (const lang of codes) for (const w of DIVE_SHOT.widths) await copyFile(join(root, 'site', 'images', `dive-${lang}-${w}.webp`), join(out, 'assets', 'images', `dive-${lang}-${w}.webp`));
 // The pictures of a shared page (og:image), made by site/screenshots/og-images.mjs.
 for (const lang of codes) await copyFile(join(root, 'site', 'images', `og-${lang}.png`), join(out, 'assets', 'images', `og-${lang}.png`));

@@ -113,6 +113,23 @@ export const RELEASE_NOTES = {
       ],
     },
     {
+      title: { fr: 'Équipement', en: 'Equipment', de: 'Ausrüstung', es: 'Equipo', ja: '器材', it: 'Attrezzatura', ko: '장비', zh: '装备' },
+      lines: [
+        {
+          label: 'new',
+          only: 'plus',
+          fr: 'Cinq nouveaux types de pièce, chacun avec son icône : Bottes, Ardoise, Tuba, Arbalète et Émetteur. L’import d’équipement les reconnaît aussi.',
+          en: 'Five new piece types, each with its icon: Boots, Slate, Snorkel, Speargun and Transmitter. Equipment import recognises them too.',
+          de: 'Fünf neue Teiletypen, jeder mit eigenem Symbol: Füßlinge, Schreibtafel, Schnorchel, Harpune und Sender. Der Ausrüstungsimport erkennt sie auch.',
+          es: 'Cinco tipos de pieza nuevos, cada uno con su icono: Escarpines, Pizarra, Tubo, Arpón y Transmisor. La importación de equipo también los reconoce.',
+          ja: '新しい器材の種類を5つ追加し、それぞれにアイコンを付けました：ブーツ、スレート、スノーケル、水中銃、トランスミッター。器材のインポートでも認識されます。',
+          it: 'Cinque nuovi tipi di pezzo, ognuno con la sua icona: Calzari, Lavagnetta, Aeratore, Fucile subacqueo e Trasmettitore. Anche l’importazione dell’attrezzatura li riconosce.',
+          ko: '새 장비 종류 5가지가 아이콘과 함께 추가됐어요: 부츠, 슬레이트, 스노클, 작살총, 트랜스미터. 장비 가져오기에서도 알아봐요.',
+          zh: '新增五种装备类型，各有图标：潜水靴、写字板、呼吸管、鱼枪和发射器。导入装备时也能识别它们。',
+        },
+      ],
+    },
+    {
       title: { fr: 'Voyages', en: 'Trips', de: 'Reisen', es: 'Viajes', ja: '旅行', it: 'Viaggi', ko: '여행', zh: '旅行' },
       lines: [
         {

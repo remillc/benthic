@@ -2,7 +2,7 @@
 // The site's pictures of the app, made from the app itself, one per site language: the home page's tablet picture
 // (task 492), Benthic Desktop's desktop picture (task 505) and the dive picture of its « Full size » slide.
 //
-//   node site/screenshots/capture.mjs [--lang fr,en] [--only tablet|desktop|dive] [--keep-png]
+//   node site/screenshots/capture.mjs [--lang fr,en] [--only tablet|desktop|dive|sync] [--keep-png]
 //
 // The desktop picture: the app's desktop layout (the core's sample logbook, Windows), a 1440 × 900 window, the logbook
 // list with a dive's details and profile on the right. It writes site/images/desktop-<language>-<width>.webp at 1200
@@ -15,6 +15,11 @@
 // on the right (its header, figures, profile, tissues and the first details) in a 1600 × 1000 window: DIVE_SHOT.width ×
 // DIVE_SHOT.height CSS pixels, DIVE_SHOT.top under the pane's top left corner. Units are the app's defaults for the
 // language. It writes site/images/dive-<language>-<width>.webp at DIVE_SHOT.widths, each under 150 KB.
+//
+// The « Synchro » slide's pictures (task 2026-12-22-652, docs/mockups/site-btplus-carrousel-1.dc.html): the logbook
+// list on an Android phone (SYNC.phone: 390 × 802 CSS pixels below the status bar) and on a tablet held upright
+// (SYNC.tablet), each shown small in its device frame beside Benthic Desktop's picture. They write
+// site/images/phone-<language>-<width>.webp and site/images/portrait-<language>-<width>.webp at their widths.
 //
 // The MacDive import needs a core (BENTHIC_HOST) and its XSLT files (BENTHIC_STAGE/xslt) as recent as the repository's.
 //
@@ -35,7 +40,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, statSync, writeFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DIVE_SHOT } from '../features.mjs';
+import { DIVE_SHOT, SYNC_SHOTS } from '../features.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
@@ -61,6 +66,8 @@ const WIDTHS = [1400, 700];
 const DESKTOP = { width: 1440, height: 900, scale: 2, widths: [1200, 600] };
 /** The dive picture's window: wide enough for the profile's layer buttons on one line beside the 856 px list. */
 const DIVE_WINDOW = { width: 1600, height: 1000, scale: 2 };
+/** The « Synchro » slide's phone and upright tablet: the app's window (CSS pixels) and the widths written. */
+const SYNC = { phone: { width: 390, height: 802, scale: 3, widths: SYNC_SHOTS.phone }, tablet: { width: 900, height: 1236, scale: 2, widths: SYNC_SHOTS.portrait } };
 /** The dive picture's logbook file: the real MacDive export, anonymised (tests/data/real-logs/README.md). */
 const MACDIVE = path.join(root, 'tests', 'data', 'real-logs', 'macdive-imperial-gear.xml');
 
@@ -97,6 +104,22 @@ try {
       writePictures(`desktop-${lang}`, data, DESKTOP.widths);
     } finally {
       tab.ws.close();
+    }
+  }
+  for (const lang of only && only !== 'sync' ? [] : langs) {
+    for (const [name, w] of /** @type {const} */ ([['phone', SYNC.phone], ['portrait', SYNC.tablet]])) {
+      const tab = await openTab(w.width, w.height, true, false, false, { theme: 'md', scale: w.scale });
+      try {
+        await tab.run(async (v) => (await import('/src/lib/settings.svelte.js')).setAppSetting('language', v), lang);
+        await tab.run(hideFeedbackTab);
+        await sleep(800);
+        await waitFor(tab, () => [...document.querySelectorAll('.bc-dive-row--link')].some((n) => n.getClientRects().length), 'the logbook list');
+        await sleep(1500);
+        const { data } = await tab.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: w.width, height: w.height, scale: 1 } });
+        writePictures(`${name}-${lang}`, data, w.widths);
+      } finally {
+        tab.ws.close();
+      }
     }
   }
   for (const lang of only && only !== 'dive' ? [] : langs) {

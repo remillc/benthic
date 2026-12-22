@@ -59,6 +59,11 @@ export const PIECE_ELEMENT = /** @type {Record<string, string>} */ ({
   knife: 'knife',
   diveKnife: 'knife',
   compass: 'compass',
+  boots: 'boots',
+  slate: 'variouspieces',
+  snorkel: 'variouspieces',
+  speargun: 'variouspieces',
+  transmitter: 'variouspieces',
   other: 'variouspieces',
 });
 

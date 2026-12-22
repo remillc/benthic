@@ -120,12 +120,18 @@ export const TYPE_RULES = [
   [/\bo2 ?(cells?|sensors?)\b|oxygen (cells?|sensors?)|cellules?/i, 'o2Cells'],
   [/rebreather|\b(ccr|scr)\b|recycleur/i, 'rebreather'],
   [/\bhood\b|cagoule/i, 'hood'],
+  [/\bslate\b|ardoise|wet ?notes?/i, 'slate'],
+  [/snorkel|\btuba\b/i, 'snorkel'],
+  [/spear ?gun|arbal[èe]te|\bfusil\b/i, 'speargun'],
   [/dry ?gloves?|gants? [ée]tanches?/i, 'dryGloves'],
   [/\bgloves?\b|\bgants?\b/i, 'wetGloves'],
   [/dry ?suit|\bdry\b|[ée]tanche/i, 'suit', { suitType: 'dry' }],
   [/semi[- ]?dry|semi[- ]?[ée]tanche/i, 'suit', { suitType: 'semi' }],
   [/wet ?suit|shorty|\bskin\b|humide/i, 'suit', { suitType: 'wet' }],
   [/\bsuit\b|combinaison/i, 'suit'],
+  // Task 2026-12-22-652: after the suits (« Drysuit with boots »), before the fins (« fin boots ») and the computer (« transmitter for the computer »).
+  [/\bboots?\b|\bbottes?\b|bottillons?|chaussons?/i, 'boots'],
+  [/transmitter|transmetteur|[ée]metteur/i, 'transmitter'],
   [/computer|ordinateur/i, 'computer'],
   [/regulator|\breg\b|first stage|second stage|\bocto(pus)?\b|d[ée]tendeur/i, 'regulator'],
   [/\bbcd?\b|\bwing\b|buoyancy|\bstab\b|gilet|veste/i, 'bcd'],
@@ -149,7 +155,7 @@ const DRYSUIT_NAMES = /\b(cf ?200|tls ?350|flx|cls ?280|trilam)\b/i;
 const DRYSUIT_BRANDS = /^(dui|diving unlimited( international)?|santi|otter|ursuit)$/i;
 
 /** Types whose pieces the name can make more precise. */
-const CLOTHING = new Set(['suit', 'undersuit', 'heatedUndersuit', 'hood', 'wetGloves', 'dryGloves', 'heatedGloves', 'heatedSocks']);
+const CLOTHING = new Set(['suit', 'undersuit', 'heatedUndersuit', 'hood', 'boots', 'wetGloves', 'dryGloves', 'heatedGloves', 'heatedSocks']);
 
 /** @param {string} text @returns {{ type: GearType, details?: Record<string, string> }|null} */
 function ruleFor(text) {
@@ -236,7 +242,7 @@ export function readMacDiveGear(xml) {
  * @type {Record<string, { type: GearType, sourceType: string }>}
  */
 export const UDDF_TYPES = {
-  boots: { type: 'other', sourceType: 'Boots' },
+  boots: { type: 'boots', sourceType: '' },
   buoyancycontroldevice: { type: 'bcd', sourceType: '' },
   camera: { type: 'camera', sourceType: '' },
   videocamera: { type: 'camera', sourceType: '' },
