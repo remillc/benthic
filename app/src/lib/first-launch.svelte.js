@@ -51,6 +51,11 @@ export const flow = $state({
   lookupFailed: false,
   /** The screen to show again when the first launch is left from its first step: the account sheet that opened it. */
   returnTo: /** @type {''|'account'} */ (''),
+  /**
+   * Who opened the Benthic+ screens from « Gérer le compte » (task 2026-12-22-648): `subscriber`, a yearly subscriber's « Voir les
+   * offres » (the offer in subscriber mode); `owner`, an owner's « Ce qui est inclus » (the list, with nothing to buy).
+   */
+  plusMode: /** @type {''|'subscriber'|'owner'} */ (''),
   /** « Découvrir Benthic+ » was opened from « Votre forfait » (desktop app): « Retour » and Escape show that sheet again. */
   fromPlanSheet: false,
   /** Set by « Retour » of « Découvrir Benthic+ » when it came from « Votre forfait »: the plan line opens the sheet when it is shown again. */
@@ -316,6 +321,7 @@ export function resetFlow() {
   flow.intoOpen = false;
   flow.menuFile = null;
   flow.returnTo = '';
+  flow.plusMode = '';
   flow.subscribe = false;
   flow.reconnect = false;
   flow.lookupFailed = false;

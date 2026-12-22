@@ -12535,7 +12535,7 @@ Christian decided this on 22 December 2026, following the business plan revised 
 
 Done in « Task 647: Benthic+ at 12.99 USD, Benthic Desktop, no Mac App Store » (branch `feature/pricing-647`, with benthic-server's branch of the same name). Tasks 584, 586 and 587 (Mac App Store) are left open for Christian to close.
 
-## [ ] 2026-12-22-648 Pricing, lots 2 and 3: Benthic+ for life (49.99 USD once), apps and website
+## [x] 2026-12-22-648 Pricing, lots 2 and 3: Benthic+ for life (49.99 USD once), apps and website
 
 Christian decided this on 22 December 2026, following the revised business plan. Follows 647.
 
@@ -12567,6 +12567,6 @@ Christian decided this on 22 December 2026, following the revised business plan.
 - [ ] Restoring purchases on a new device restores lifetime.
 - [ ] The lifetime line is readable on the dark Comparer card.
 
-## [ ] 2026-12-22-649 Correction to 648: the 90-day notice in the Conditions is confirmed
+## [x] 2026-12-22-649 Correction to 648: the 90-day notice in the Conditions is confirmed
 
 Christian confirmed it on 22 December 2026. In 648, item 9, the section `#benthic-plus-a-vie` of the Conditions is no longer a draft: publish it on the live site as is, including « Si le service devait un jour s'arrêter, nous vous préviendrons au moins 90 jours à l'avance, pour que vous puissiez exporter votre carnet et vos données. » Add the same commitment to the lifetime part of `docs/ui-specification.md` and to the Aide item « Que veut dire « Benthic+ à vie » ? » if it describes the end of service.

@@ -64,7 +64,7 @@ test('nothing kept on the device yet: closed', () => {
 
 test('every start of a store purchase asks first; « Restaurer les achats » does not', () => {
   const offer = read('app/src/components/FirstLaunchBenthicPlus.svelte');
-  const subscribe = offer.slice(offer.indexOf('async function subscribe()'), offer.indexOf('async function restore()'));
+  const subscribe = offer.slice(offer.indexOf('async function subscribe('), offer.indexOf('async function restore()'));
   const restore = offer.slice(offer.indexOf('async function restore()'), offer.indexOf('async function afterPurchase('));
   assert.ok(subscribe.indexOf('subscriptionsOpenHere()') > 0 && subscribe.indexOf('subscriptionsOpenHere()') < subscribe.indexOf('purchaseSubscription('),
     'the offer\'s « S’abonner » asks before the store\'s sheet (and before the simulated purchase)');

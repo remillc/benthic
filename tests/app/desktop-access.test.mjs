@@ -131,7 +131,7 @@ test('a check that says the right ended keeps the day it ended', () => {
 test('nothing remembered gives no right; garbage in the store is not trusted', () => {
   const empty = remembered({ getItem: () => null });
   // Task 483 adds the plan, its end day, its store and the day an ended Benthic+'s data goes: all empty.
-  assert.deepEqual(empty, { granted: null, endedOn: '', checkedAt: null, seenAt: null, plan: '', planEndsOn: '', store: '', dataDeletedOn: '' });
+  assert.deepEqual(empty, { granted: null, endedOn: '', checkedAt: null, seenAt: null, plan: '', planEndsOn: '', planLifetime: false, store: '', dataDeletedOn: '' });
   const junk = remembered({ getItem: (k) => (k === KEYS.checkedAt ? 'soon' : k === KEYS.granted ? 'yes' : null) });
   assert.deepEqual([junk.granted, junk.checkedAt], [null, null]);
   // Granted with no check time: the grace is over, never an open door.

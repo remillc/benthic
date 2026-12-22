@@ -33,6 +33,8 @@ export const KEYS = Object.freeze({
   planEndsOn: 'bc.desktopPlanEndsOn',
   /** Where Benthic+ was bought (`apple`, `google`): kept after the subscription ends, when the server no longer says it. */
   planStore: 'bc.desktopPlanStore',
+  /** Task 2026-12-22-648: `'1'` when the Benthic+ plan is Benthic+ for life (bought once, no end date). */
+  planLifetime: 'bc.desktopPlanLifetime',
   /** The day the Benthic+ data of an ended subscription is deleted. */
   dataDeletedOn: 'bc.desktopDataDeletedOn',
 });
@@ -112,6 +114,7 @@ export function checkResult(right, now) {
     [KEYS.seenAt]: String(now),
     [KEYS.plan]: right.granted ? right.plan || 'plus' : '',
     [KEYS.planEndsOn]: right.granted ? right.endsOn ?? '' : '',
+    [KEYS.planLifetime]: right.granted && right.lifetime ? '1' : '',
     [KEYS.dataDeletedOn]: right.granted ? '' : right.dataDeletedOn ?? '',
     ...(right.store ? { [KEYS.planStore]: right.store } : {}),
   };
@@ -120,7 +123,7 @@ export function checkResult(right, now) {
 /**
  * What the device remembers, read from a store with `getItem`.
  * @param {{ getItem: (key: string) => string|null }} store
- * @returns {{ granted: boolean|null, endedOn: string, checkedAt: number|null, seenAt: number|null, plan: import('./desktop-plan.js').Plan, planEndsOn: string, store: import('./desktop-plan.js').Store, dataDeletedOn: string }}
+ * @returns {{ granted: boolean|null, endedOn: string, checkedAt: number|null, seenAt: number|null, plan: import('./desktop-plan.js').Plan, planEndsOn: string, planLifetime: boolean, store: import('./desktop-plan.js').Store, dataDeletedOn: string }}
  */
 export function remembered(store) {
   const granted = store.getItem(KEYS.granted);
@@ -134,6 +137,7 @@ export function remembered(store) {
     seenAt: num(store.getItem(KEYS.seenAt)),
     plan: plan === 'bureau' || plan === 'plus' ? plan : '',
     planEndsOn: store.getItem(KEYS.planEndsOn) ?? '',
+    planLifetime: store.getItem(KEYS.planLifetime) === '1',
     store: planStore === 'apple' || planStore === 'google' ? planStore : '',
     dataDeletedOn: store.getItem(KEYS.dataDeletedOn) ?? '',
   };

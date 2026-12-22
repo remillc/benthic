@@ -168,9 +168,10 @@ test('the offer’s « Déjà abonné ? Se connecter » opens « Se connecter ou
   assert.match(offer, /bc-plus--link" onclick=\{\(\) => go\('signIn'\)\}/);
   assert.equal(langs.fr.benthicPlus.offer.already, 'Déjà abonné ?');
   assert.equal(langs.fr.benthicPlus.offer.signIn, 'Se connecter');
-  // The phone offer's order: « Continuer sans abonnement » then the line; no « Aucun compte n’est créé. » (Christian, 9 December 2026).
-  const markup = offer.slice(offer.indexOf("{:else if step === 'benthicPlusOffer'}"));
-  assert.ok(markup.indexOf("benthicPlus.offer.without") < markup.indexOf('{#if offerShowsSignIn(flow.stack)}'));
+  // The phone offer's order (task 2026-12-22-648, android-btplus-offre and ios-btplus-offre redrawn): « Déjà abonné ? » right under the
+  // button, then « Continuer sans abonnement »; no « Aucun compte n’est créé. » (Christian, 9 December 2026).
+  const markup = offer.slice(offer.indexOf("{:else if phoneOffer}"));
+  assert.ok(markup.indexOf('{#if offerShowsSignIn(flow.stack)}') < markup.indexOf("benthicPlus.offer.without"));
   assert.ok(!offer.includes('benthicPlus.offer.noAccount') && !offer.includes('bc-plus--no-account'));
   // A tablet and an iPad (task 2026-12-07-533): the shared subscription block, the line right under « S’abonner », hidden the same way.
   assert.match(offer, /const signInLink = \$derived\(offerShowsSignIn\(flow\.stack\) \? \(\) => go\('signIn'\) : null\);/);
@@ -178,7 +179,7 @@ test('the offer’s « Déjà abonné ? Se connecter » opens « Se connecter ou
   assert.ok(block.indexOf("benthicPlus.offer.subscribe") < block.indexOf("benthicPlus.offer.already"));
   assert.ok(block.indexOf("benthicPlus.offer.already") < block.indexOf("benthicPlus.offer.without"));
   assert.ok(!block.includes('benthicPlus.offer.noAccount') && !block.includes('bc-plus-subscribe--no-account'));
-  assert.match(block, /\{#if onsignin\}/);
+  assert.match(block, /\{#if onsignin && !current\}/, "a subscriber's « Voir les offres » has no sign-in line (task 2026-12-22-648)");
 });
 
 test('tablet and desktop: « Continuer sans compte » is centred across the 440 px of the three buttons', () => {

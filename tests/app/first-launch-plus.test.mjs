@@ -104,8 +104,11 @@ test('the offer has full-width « Service reminders » and « Trips » tiles und
   assert.match(offer, /<div class="bc-plus--wide-cards">\s*\{#each WIDE_BENEFITS as b/);
   // A phone: the price, then « S’abonner ». A tablet and an iPad (task 2026-12-07-533, android-tablette-btplus-offre-paysage): the
   // subscription block shared with « Tout ce qui est inclus », the cards 12 × 16 dp with the icon beside their lines.
-  assert.match(offer, /\{:else\}\s*\{@render priceBlock\(\)\}\s*<button type="button" class="bc-plus--primary" onclick=\{subscribe\}>/);
-  assert.match(offer, /\{#if tablet\}[\s\S]*?<BenthicPlusSubscribe price=\{offerPrice\} onsubscribe=\{subscribe\} onsignin=\{signInLink\} onwithout=\{withoutSubscribing\} onrestore=\{ios \? restore : null\} \/>/);
+  // Task 2026-12-22-648 (android-btplus-offre, tablette-btplus-offre): a phone and a tablet show the two offers, « Par an » and « À vie »,
+  // then one button whose label follows the card; the desktop keeps the price, then « S’abonner ».
+  assert.match(offer, /\{:else\}\s*\{@render priceBlock\(\)\}\s*<button type="button" class="bc-plus--primary" onclick=\{\(\) => subscribe\(\)\}>/);
+  assert.match(offer, /\{:else if phoneOffer\}[\s\S]*?<BenthicPlusPlans bind:plan current=\{subscriberMode\} \/>\s*<button type="button" class="bc-plus--primary bc-plus--primary-plans" disabled=\{isCurrentPlan\} onclick=\{\(\) => subscribe\(plan\)\}>\{buyLabel\}<\/button>/);
+  assert.match(offer, /\{#if tablet\}[\s\S]*?<BenthicPlusSubscribe price=\{offerPrice\} onsubscribe=\{subscribe\} onsignin=\{signInLink\} onwithout=\{withoutSubscribing\} onrestore=\{ios \? restore : null\} plans current=\{subscriberMode\} \/>/);
   assert.match(plus, /\.bc-plus--screen\.bc-plus--screen-tablet \{\s*gap: 0;\s*padding-bottom: 0;/);
   assert.match(plus, /\.bc-plus--card \{\s*flex-direction: row;\s*align-items: center;\s*gap: 16px;\s*padding: 12px 16px;/);
   // The phone and the tablet draw a bell (tasks 498, 533), the desktop keeps the wrench.
@@ -232,7 +235,7 @@ test('« Tout ce qui est inclus »: « Continuer sans abonnement » under « S�
   const plus = read('components/FirstLaunchBenthicPlus.svelte');
   const all = plus.slice(plus.indexOf("{:else if step === 'benthicPlusAll'}"), plus.indexOf("{:else if step === 'benthicPlusReady'}"));
   // A phone: the sticky footer, without the note in it.
-  const phone = all.slice(all.indexOf('{#if !tablet}\n      <div class="bc-plus-all--footer">'));
+  const phone = all.slice(all.indexOf('{#if !tablet && !ownerMode}\n      <div class="bc-plus-all--footer">'));
   assert.doesNotMatch(phone, /alwaysFree|bc-plus-all--free/);
   // « Toujours gratuit » closes the list on the tablets, the iPad and the iPhone (Christian's decision of 7 December 2026, task
   // 2026-12-07-533: ios-btplus-complet draws it), not on the Android phone, whose board android-btplus-complet does not.
@@ -244,7 +247,8 @@ test('« Tout ce qui est inclus »: « Continuer sans abonnement » under « S�
   assert.equal(langs.en.benthicPlus.all.free, undefined);
   // A tablet and an iPad (task 2026-12-07-533, android-tablette-btplus-complet-paysage): the whole column scrolls to « Toujours
   // gratuit » and the offer's subscription block, the same component; no sticky footer.
-  assert.match(all, /\{#if tablet\}\s*<!--[^>]*-->\s*<div class="bc-plus-all--subscribe">\s*<BenthicPlusSubscribe /);
+  // A lifetime owner's « Ce qui est inclus » (task 2026-12-22-648) has nothing to buy: no subscription block, no footer.
+  assert.match(all, /\{#if tablet && !ownerMode\}\s*<!--[^>]*-->\s*<div class="bc-plus-all--subscribe">\s*<BenthicPlusSubscribe /);
   assert.equal(langs.fr.benthicPlus.all.alwaysFree, 'Toujours gratuit, sans abonnement : le téléchargement des ordinateurs de plongée, le planificateur, les outils de gaz, les statistiques et l’exportation du carnet.');
   assert.ok(langs.en.benthicPlus.all.alwaysFree);
   assert.match(plus, /\.bc-plus-all--subscribe \{\s*box-sizing: border-box;\s*width: 100%;\s*max-width: 520px;\s*margin: 0 auto;\s*padding: 16px 0 40px;/);

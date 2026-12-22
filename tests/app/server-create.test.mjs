@@ -129,9 +129,10 @@ test('Google, Apple and the purchase answer « unavailable » without their brid
   const screen = read('components/FirstLaunchBenthicPlus.svelte');
   assert.match(screen, /signInWithGoogle\(googleBridge\(BenthicCore, platform, providerConfig\(\)\), issueNonce\)/);
   // The purchase gets a store only in the iPhone, iPad and Android apps (tests/app/benthic-plus-billing.test.mjs).
-  assert.match(screen, /purchaseSubscription\(await billing\(\)\)/);
+  // Task 2026-12-22-648: with the product chosen on the offer's cards (the yearly subscription or Benthic+ for life).
+  assert.match(screen, /purchaseSubscription\(await billing\(\), chosen === 'lifetime' \? PLUS_LIFETIME_PRODUCT_ID : APPLE_PLUS_PRODUCT_ID\)/);
   // The store and the session of a purchase: lib/benthic-plus-purchase.js, shared with « S’abonner » of the account sheet.
-  assert.match(screen, /import \{ billing, settlePurchase, subscriptionsOpenHere \} from '..\/lib\/benthic-plus-purchase.js'/);
+  assert.match(screen, /import \{ billing, settlePurchase, storeNameHere, subscriptionsOpenHere \} from '..\/lib\/benthic-plus-purchase.js'/);
   assert.match(read('lib/benthic-plus-purchase.js'), /const store = storeName \? BenthicCore : undefined;/);
   const pkg = JSON.parse(readFileSync(new URL('../../app/package.json', import.meta.url), 'utf8'));
   assert.ok(!Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).some((d) => /billing|purchase|google-auth|apple|iap/i.test(d)));
@@ -144,8 +145,9 @@ test('« Continuer sans compte » and « Continuer sans abonnement » create not
   assert.match(fn.slice(0, 300), /goBackTo\('start'\)/);
   const screen = read('components/FirstLaunchBenthicPlus.svelte');
   // The connection screen, the offer and « Tout ce qui est inclus » each have one, and the header's back arrow (task 498) also leaves without creating anything.
-  // The offer's one also forgets the session a sign-in left for the purchase.
-  assert.equal([...screen.matchAll(/onclick=\{(?:onwithout|\(\) => \{ rememberOfferSession\(null\); onwithout\(\); \})\}/g)].length, 4);
+  // The offer's one also forgets the session a sign-in left for the purchase. Task 2026-12-22-648: the phone's offer has its own
+  // block (the two cards), so the offer's « Continuer sans abonnement » is written twice (phone, desktop): five in all.
+  assert.equal([...screen.matchAll(/onclick=\{(?:onwithout|\(\) => \{ rememberOfferSession\(null\); onwithout\(\); \})\}/g)].length, 5);
 });
 
 test('the development switch to « Bienvenue dans Benthic+ » exists in development builds only', () => {

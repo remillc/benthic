@@ -145,7 +145,7 @@
       <span class="bc-desktop-account--plan-label">{t('desktopPlan.account.row')}</span>
       <span class="bc-desktop-account--plan-line">
         <DesktopPlanPill plan={access.plan === 'bureau' ? 'bureau' : 'plus'} small />
-        <span>{access.plan === 'bureau' ? t('desktopPlan.plan.oneTime') : access.planEndsOn ? t('desktopPlan.plan.until', { date: planDay(access.planEndsOn) }) : t('desktopPlan.plan.annual')}</span>
+        <span>{access.plan === 'bureau' || access.planLifetime ? t('desktopPlan.plan.oneTime') : access.planEndsOn ? t('desktopPlan.plan.until', { date: planDay(access.planEndsOn) }) : t('desktopPlan.plan.annual')}</span>
       </span>
     </span>
     <Icon name="chevron" size={18} />

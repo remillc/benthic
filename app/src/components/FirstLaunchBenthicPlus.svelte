@@ -11,6 +11,7 @@
   import Icon from './Icon.svelte';
   import BenthicPlusChip from './BenthicPlusChip.svelte';
   import BenthicPlusSubscribe from './BenthicPlusSubscribe.svelte';
+  import BenthicPlusPlans from './BenthicPlusPlans.svelte';
   import FirstLaunchRays from './FirstLaunchRays.svelte';
   import BrandLockup from './BrandLockup.svelte';
   import { BAND_PROFILE as BAND_CURVE } from '../lib/band-profile.js';
@@ -24,8 +25,10 @@
   import { offerShowsSignIn } from '../lib/first-launch-steps.js';
   import { devAccounts } from '../lib/dev-switch.js';
   import { ACTIVATED, BENEFITS, WIDE_BENEFITS, afterSignIn, includedGroups, includedTitleKey, keepsFreeSession, providerOrder, summaryRows } from '../lib/benthic-plus.js';
-  import { offerSessionOf, purchaseSubscription, rememberOfferSession, restorePurchases, signInWithApple, signInWithGoogle } from '../lib/benthic-plus-billing.js';
-  import { billing, settlePurchase, subscriptionsOpenHere } from '../lib/benthic-plus-purchase.js';
+  import { APPLE_PLUS_PRODUCT_ID, PLUS_LIFETIME_PRODUCT_ID, offerSessionOf, purchaseSubscription, rememberOfferSession, restorePurchases, signInWithApple, signInWithGoogle } from '../lib/benthic-plus-billing.js';
+  import { billing, settlePurchase, storeNameHere, subscriptionsOpenHere } from '../lib/benthic-plus-purchase.js';
+  import { showLifetimeActive } from '../lib/lifetime-upgrade.js';
+  import { refreshAccountName } from '../lib/diver-name.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { appleBridge, googleBridge, providerConfig, signInPlatform } from '../lib/provider-config.js';
   import { openSample } from '../lib/desktop-sample.js';
@@ -205,7 +208,7 @@
    * « S’abonner ». While « Abonnements ouverts » is off (lib/subscriptions-open.js, the beta tests): « Option non disponible pendant
    * les tests bêta. » and nothing else. The desktop app sells nothing in the app and does not ask.
    */
-  async function subscribe() {
+  async function subscribe(/** @type {'yearly'|'lifetime'} */ chosen = 'yearly') {
     if (!desktopApp) {
       if (buying) return;
       buying = true;
@@ -234,7 +237,7 @@
     if (buying) return;
     buying = true;
     try {
-      await afterPurchase(await purchaseSubscription(await billing()));
+      await afterPurchase(await purchaseSubscription(await billing(), chosen === 'lifetime' ? PLUS_LIFETIME_PRODUCT_ID : APPLE_PLUS_PRODUCT_ID));
     } finally {
       buying = false;
     }
@@ -256,8 +259,25 @@
   async function afterPurchase(answer) {
     const outcome = await settlePurchase(answer);
     if (outcome === 'needsAccount') go('signIn');
-    else if (outcome === 'purchased') go('welcome');
+    else if (outcome === 'purchased' && subscriberMode) {
+      // A yearly subscriber who bought Benthic+ for life (task 2026-12-22-648): back to « Gérer le compte », which now shows
+      // « Forfait », and « Benthic+ à vie est actif » says the yearly subscription is cancelled in its store, not here.
+      const store = storeNameHere() ?? (ios ? 'apple' : 'google');
+      onwithout();
+      void refreshAccountName();
+      showLifetimeActive(store, ios);
+    } else if (outcome === 'purchased') go('welcome');
   }
+
+  /** The offer chosen on the phone's cards: « Par an » by default (the yearly offer is the one we want). @type {'yearly'|'lifetime'} */
+  let plan = $state('yearly');
+  /** A yearly subscriber's « Voir les offres »: only Benthic+ for life can be bought (lib/open-offer.svelte.js, openPlans). */
+  const subscriberMode = $derived(flow.plusMode === 'subscriber');
+  /** A lifetime owner's « Ce qui est inclus »: the list alone, nothing to buy. */
+  const ownerMode = $derived(flow.plusMode === 'owner');
+  /** The phone's button: « S’abonner », « Acheter Benthic+ à vie », or a subscriber's « C’est votre offre actuelle », disabled. */
+  const isCurrentPlan = $derived(subscriberMode && plan === 'yearly');
+  const buyLabel = $derived(t(isCurrentPlan ? 'benthicPlus.plans.currentPlan' : plan === 'lifetime' ? 'benthicPlus.plans.buyLifetime' : 'benthicPlus.offer.subscribe'));
 
   /** « Continuer sans abonnement »: nothing kept for the account a sign-in sent to the offer, then back to the first step. */
   function withoutSubscribing() {
@@ -409,10 +429,26 @@
     <button type="button" class="bc-plus--see-all" onclick={() => go('all')}>{t('benthicPlus.offer.seeAll')}<Icon name="chevron" size={22} weight={2.2} /></button>
     {#if tablet}
       <!-- A tablet and an iPad (task 2026-12-07-533): the subscription block shared with the end of « Tout ce qui est inclus ». -->
-      <BenthicPlusSubscribe price={offerPrice} onsubscribe={subscribe} onsignin={signInLink} onwithout={withoutSubscribing} onrestore={ios ? restore : null} />
+      <BenthicPlusSubscribe price={offerPrice} onsubscribe={subscribe} onsignin={signInLink} onwithout={withoutSubscribing} onrestore={ios ? restore : null} plans current={subscriberMode} />
+    {:else if phoneOffer}
+      <!-- The phones (task 2026-12-22-648; android-btplus-offre, ios-btplus-offre, *-btplus-offres-abonne): the two offers, then one
+           button whose label follows the card. -->
+      <BenthicPlusPlans bind:plan current={subscriberMode} />
+      <button type="button" class="bc-plus--primary bc-plus--primary-plans" disabled={isCurrentPlan} onclick={() => subscribe(plan)}>{buyLabel}</button>
+      {#if !subscriberMode}
+        {#if offerShowsSignIn(flow.stack)}
+          <!-- « Déjà abonné ? Se connecter » (task 2026-11-18-281): hidden right after a sign-in, where the diver is already in. -->
+          <p class="bc-plus--already bc-plus--already-plans">{t('benthicPlus.offer.already')} <button type="button" class="bc-plus--link" onclick={() => go('signIn')}>{t('benthicPlus.offer.signIn')}</button></p>
+        {/if}
+        <button type="button" class="bc-plus--text bc-plus--text-centre" onclick={() => { rememberOfferSession(null); onwithout(); }}>{t('benthicPlus.offer.without')}</button>
+      {/if}
+      {#if ios}
+        <!-- iPhone (ios-btplus-offre, ios-btplus-offre-a-vie): the terms of the offer chosen, « Restaurer les achats » at their end. -->
+        <p class="bc-plus--terms bc-plus--terms-phone">{t(plan === 'lifetime' ? 'benthicPlus.plans.termsLifetime' : 'benthicPlus.offer.termsPhone')} <button type="button" class="bc-plus--terms-link" onclick={restore}>{t('benthicPlus.offer.restore')}</button></p>
+      {/if}
     {:else}
       {@render priceBlock()}
-      <button type="button" class="bc-plus--primary" onclick={subscribe}>{t('benthicPlus.offer.subscribe')}</button>
+      <button type="button" class="bc-plus--primary" onclick={() => subscribe()}>{t('benthicPlus.offer.subscribe')}</button>
       {#if ios && !phoneOffer}
         <!-- App Store requirements (task 289): restoring purchases, and the terms of the automatic renewal. -->
         <button type="button" class="bc-plus--text bc-plus--text-centre" onclick={restore}>{t('benthicPlus.offer.restore')}</button>
@@ -434,7 +470,7 @@
        android-tablette-odplus-complet-paysage): the rows of each group, then the price footer that stays at the bottom. -->
   <div class="bc-plus-all" class:bc-plus-all--ios={kind === 'iphone'} class:bc-plus-all--tablet={tablet}>
     <div class="bc-plus-all--bar">
-      <button type="button" class="bc-plus-all--back" aria-label={t('welcomeSteps.back')} onclick={goBack}>
+      <button type="button" class="bc-plus-all--back" aria-label={t('welcomeSteps.back')} onclick={ownerMode ? onwithout : goBack}>
         {#if kind === 'iphone'}
           <span class="bc-plus-all--back-chevron"><Icon name="chevron" size={22} weight={2.4} /></span>{t('benthicPlus.chip')}
         {:else}
@@ -465,17 +501,17 @@
         <!-- « Toujours gratuit »: the tablets, the iPad and the iPhone draw it (task 2026-12-07-533, ios-btplus-complet); the Android phone's board does not. -->
         <p class="bc-plus-all--free">{t('benthicPlus.all.alwaysFree')}</p>
       {/if}
-      {#if tablet}
+      {#if tablet && !ownerMode}
         <!-- A tablet and an iPad (task 2026-12-07-533): the whole column scrolls to the offer's subscription block. -->
         <div class="bc-plus-all--subscribe">
           <BenthicPlusSubscribe price={offerPrice} onsubscribe={subscribe} onsignin={signInLink} onwithout={withoutSubscribing} onrestore={ios ? restore : null} />
         </div>
       {/if}
     </div>
-    {#if !tablet}
+    {#if !tablet && !ownerMode}
       <div class="bc-plus-all--footer">
         {@render priceBlock()}
-        <button type="button" class="bc-plus--primary" onclick={subscribe}>{t('benthicPlus.offer.subscribe')}</button>
+        <button type="button" class="bc-plus--primary" onclick={() => subscribe()}>{t('benthicPlus.offer.subscribe')}</button>
         <button type="button" class="bc-plus-all--without" onclick={onwithout}>{t('benthicPlus.offer.without')}</button>
       </div>
     {/if}
@@ -783,6 +819,26 @@
       &:disabled {
         opacity: 0.6;
       }
+    }
+
+    /* Under the two offers: 24 dp, then the button (android-btplus-offre). Disabled, it is « C’est votre offre actuelle »:
+       grey, no shadow (android-btplus-offres-abonne). */
+    .bc-plus--primary-plans {
+      margin-top: 24px;
+
+      &:disabled {
+        opacity: 1;
+        background: var(--bc-plan-choice-off-bg);
+        box-shadow: none;
+        color: var(--bc-plan-choice-off-text);
+        cursor: default;
+      }
+    }
+
+    .bc-plus--already-plans {
+      margin-top: 4px;
+      min-height: 44px;
+      font-size: 15px;
     }
 
     /* « Déjà abonné ? Se connecter »: grey text, the link underlined in the main blue (task 2026-11-18-281). */

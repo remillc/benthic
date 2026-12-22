@@ -34,6 +34,8 @@
   import { accountSync, readAccountKeys } from '../lib/account-sync.svelte.js';
   import { askNewRecoveryKey, holdsAccountKey } from '../lib/account-sync-flows.svelte.js';
   import { recoveryRow } from '../lib/recovery-key-renew.js';
+  import { openIncluded, openPlans } from '../lib/open-offer.svelte.js';
+  import DesktopPlanSheet from './DesktopPlanSheet.svelte';
 
   /**
    * `columns`: the dialog's two columns. `grouped`: iOS grouped lists (iPhone and iPad). `onclose`: leaves the page or the dialog
@@ -55,7 +57,13 @@
   // A store subscription, or a Benthic+ given by hand in the console (lib/account-sheet.js): a grant has no price and no store.
   const plan = $derived(subscriptionDisplay(overview, ios));
   const granted = $derived(plan.kind === 'grant');
-  const store = $derived(plan.kind === 'store' ? plan.store : subscriptionStore(undefined, ios));
+  const store = $derived(plan.kind === 'store' || plan.kind === 'lifetime' ? plan.store : subscriptionStore(undefined, ios));
+  // Benthic+ for life (task 2026-12-22-648): « Forfait » instead of « Abonnement », nothing to manage, and while a yearly subscription
+  // still renews, the reminder to cancel it in its own store.
+  const lifetime = $derived(plan.kind === 'lifetime' ? plan : null);
+  const yearlyStore = $derived(lifetime?.yearly?.store ?? store);
+  // « Voir les offres » (a yearly subscriber, on a phone or a tablet: the desktop app sells nothing): the offer in subscriber mode.
+  const seeOffers = $derived(plan.kind === 'store' && !desktopApp);
   const storeName = $derived(t(store === 'apple' ? 'account.manage.appStore' : 'account.manage.googlePlay'));
   // Who manages the subscription, said first (task 2026-11-29-432): Google Play (on the desktop: on the phone that bought it) or the
   // App Store; a grant says it costs nothing.
@@ -69,6 +77,9 @@
   const initial = $derived((fullName || email).trim().charAt(0).toLocaleUpperCase());
 
   let editingName = $state(false);
+  /** The desktop app's « Ce qui est inclus »: « Votre forfait » (bureau-compte-a-vie); a phone or a tablet opens the Benthic+ list. */
+  let planSheet = $state(false);
+  const showIncluded = () => (desktopApp ? (planSheet = true) : openIncluded());
 
   // « Clé de secours » (task 2026-12-06-521): only on a device that holds the account key, not while the data are locked.
   let keyHeld = $state(false);
@@ -175,6 +186,8 @@
   }
 </script>
 
+{#if planSheet}<DesktopPlanSheet onclose={() => (planSheet = false)} />{/if}
+
 {#if editingName}
   <AccountNameDialog name={fullName} oncancel={() => (editingName = false)} onsave={async (name) => { await saveName(name); editingName = false; }} />
 {/if}
@@ -204,6 +217,31 @@
       </button>
     </div>
 
+    {#if lifetime}
+    <!-- Benthic+ for life (compte-android-a-vie, compte-ios-a-vie, tablette-compte-a-vie, android-tablette-compte-a-vie-paysage): bought
+         once, for as long as the service runs; no « Gérer » button. Grouped lists (iPhone, iPad): « Ce qui est inclus » is a row, the
+         sentence is under the card. -->
+    <h2 class="bc-account-manage--heading">{t('account.manage.plan')}</h2>
+    <div class="bc-account-manage--card bc-account-manage--subscription bc-account-manage--lifetime">
+      <span class="bc-account-manage--plan">
+        <span class="bc-account-manage--chip"><BenthicPlusChip onSheet label={t('account.manage.lifetimeChip')} /></span>
+        <span class="bc-account-manage--price">{t('account.manage.lifetimeTitle')}</span>
+        {#if lifetime.purchasedOn}<span class="bc-account-manage--line">{t(lifetime.store === 'apple' ? 'account.manage.lifetimeBoughtApple' : 'account.manage.lifetimeBoughtGoogle', { date: formatDate(lifetime.purchasedOn) })}</span>{/if}
+      </span>
+      {#if !grouped}<span class="bc-account-manage--note bc-account-manage--lifetime-text">{t('account.manage.lifetimeText')}</span>{/if}
+      <button type="button" class="bc-account-manage--text-link bc-account-manage--included" onclick={showIncluded}>{t('account.manage.included')}</button>
+      {#if lifetime.yearly}
+        <!-- compte-*-a-vie-rappel: the yearly subscription still renews; only its store can stop it. -->
+        <div class="bc-account-manage--still" role="note">
+          <span class="bc-account-manage--still-title">{t('account.manage.yearlyStillTitle')}</span>
+          <span class="bc-account-manage--still-text">{lifetime.yearly.endsOn ? t('account.manage.yearlyStillText', { date: formatDate(lifetime.yearly.endsOn) }) : t('account.manage.yearlyStillTextNoDate')}</span>
+          {#if !grouped}<a class="bc-account-manage--text-link external" href={storeSubscriptionsUrl(yearlyStore, APP_ID)} target="_blank" rel="noopener noreferrer">{t(yearlyStore === 'apple' ? 'account.manage.manageAppStore' : 'account.manage.manageGooglePlay')}<span class="bc-sr-only">, {t('common.opensAnotherApp')}</span></a>{/if}
+        </div>
+        {#if grouped}<a class="bc-account-manage--text-link bc-account-manage--row-link external" href={storeSubscriptionsUrl(yearlyStore, APP_ID)} target="_blank" rel="noopener noreferrer">{t(yearlyStore === 'apple' ? 'account.manage.manageAppStore' : 'account.manage.manageGooglePlay')}<span class="bc-sr-only">, {t('common.opensAnotherApp')}</span></a>{/if}
+      {/if}
+    </div>
+    {#if grouped}<p class="bc-account-manage--note bc-account-manage--note-under">{t('account.manage.lifetimeText')}</p>{/if}
+    {:else}
     <h2 class="bc-account-manage--heading">{t('account.manage.subscription')}</h2>
     <div class="bc-account-manage--card bc-account-manage--subscription">
       <span class="bc-account-manage--plan">
@@ -227,9 +265,13 @@
           {t(store === 'apple' ? 'account.manage.manageAppStore' : 'account.manage.manageGooglePlay')}<svg class="bc-account-manage--line-icon" width={look === 'ipad' ? 16 : 18} height={look === 'ipad' ? 16 : 18} viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d={OPEN_IN_NEW} /></svg><span class="bc-sr-only">, {t('common.opensAnotherApp')}</span>
         </a>
       {/if}
+      {#if grouped && seeOffers}<button type="button" class="bc-account-manage--text-link bc-account-manage--row-link bc-account-manage--see-offers" onclick={openPlans}>{t('account.manage.seeOffers')}</button>{/if}
       {#if !grouped}<span class="bc-account-manage--note">{t(storeNoteKey)}</span>{/if}
+      <!-- « Voir les offres » (compte-android-connecte, task 2026-12-22-648): discreet, under the store's note. -->
+      {#if !grouped && seeOffers}<button type="button" class="bc-account-manage--text-link bc-account-manage--see-offers" onclick={openPlans}>{t('account.manage.seeOffers')}</button>{/if}
     </div>
     {#if grouped}<p class="bc-account-manage--note bc-account-manage--note-under">{t(storeNoteKey)}</p>{/if}
+    {/if}
   </div>
 
   <div class="bc-account-manage--column">
@@ -538,6 +580,58 @@
       margin-top: 8px;
     }
 
+    /* « Voir les offres », « Ce qui est inclus », the store link of the reminder: underlined text links, 40 dp high. */
+    .bc-account-manage--text-link {
+      align-self: flex-start;
+      width: auto;
+      margin-top: 4px;
+      min-height: 40px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      border: none;
+      background: none;
+      color: var(--bc-release-link);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid var(--bc-release-row-main);
+        outline-offset: 2px;
+      }
+    }
+
+    .bc-account-manage--still {
+      margin-top: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-radius: 12px;
+      background: var(--bc-yearly-still-bg);
+
+      & .bc-account-manage--text-link {
+        margin-top: 0;
+      }
+    }
+
+    .bc-account-manage--still-title {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--bc-yearly-still-title);
+    }
+
+    .bc-account-manage--still-text {
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--bc-text-2);
+    }
+
     .bc-account-manage--space-head {
       display: flex;
       justify-content: space-between;
@@ -833,6 +927,54 @@
 
       .bc-account-manage--note-under {
         margin: 6px 16px 0;
+      }
+
+      /* « Ce qui est inclus », « Voir les offres » and the reminder's store link: rows of the card, after a hairline
+         (compte-ios-a-vie, compte-ios-connecte). */
+      .bc-account-manage--text-link {
+        position: relative;
+        align-self: stretch;
+        margin: 0;
+        min-height: 44px;
+        padding: 0 16px;
+        color: var(--bc-secondary);
+        font-size: 17px;
+        font-weight: 400;
+        text-decoration: none;
+
+        &::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 16px;
+          right: 0;
+          height: 0.5px;
+          background: var(--bc-separator);
+        }
+      }
+
+      .bc-account-manage--still {
+        position: relative;
+        margin: 0;
+        padding: 10px 16px;
+        gap: 2px;
+        border-radius: 0;
+        background: none;
+
+        &::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 16px;
+          right: 0;
+          height: 0.5px;
+          background: var(--bc-separator);
+        }
+      }
+
+      .bc-account-manage--still-title {
+        font-size: 15px;
+        color: var(--bc-yearly-still-title-ios);
       }
 
       .bc-account-manage--chevron {

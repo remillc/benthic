@@ -109,7 +109,7 @@
   <div class="bc-desktop-activation--plan">
     <div class="bc-desktop-activation--plan-kind">
       <DesktopPlanPill {plan} />
-      <span>{plan === 'bureau' ? t('desktopPlan.plan.oneTime') : access.planEndsOn ? t('desktopPlan.plan.annualUntil', { date: day(access.planEndsOn) }) : t('desktopPlan.plan.annual')}</span>
+      <span>{plan === 'bureau' || access.planLifetime ? t('desktopPlan.plan.oneTime') : access.planEndsOn ? t('desktopPlan.plan.annualUntil', { date: day(access.planEndsOn) }) : t('desktopPlan.plan.annual')}</span>
     </div>
     <span class="bc-desktop-activation--plan-line">{t(plan === 'bureau' ? 'desktopPlan.plan.bureauLine' : 'desktopPlan.plan.plusLine')}</span>
     <button type="button" class="bc-desktop-activation--link" onclick={() => (sheet = true)}>{t('desktopPlan.plan.included')}</button>
@@ -126,7 +126,7 @@
 {:else if view === 'noPlan'}
   <h2 class="bc-first-launch--title bc-desktop-activation--no-plan-title">{t('desktopPlan.noPlan.title')}</h2>
   <nav class="bc-first-launch--rows bc-desktop-activation--rows" aria-label={t('desktopPlan.noPlan.title')}>
-    <ReleaseChoiceRow main prominent icon="renew" title={t('desktopPlan.noPlan.renew')} help={t(`desktopPlan.noPlan.renew${renewal.line === 'appStore' ? 'AppStore' : renewal.line === 'googlePlay' ? 'GooglePlay' : 'Device'}`)} href={renewal.url} trailing={renewal.url ? 'chevron' : 'none'} />
+    <ReleaseChoiceRow main prominent icon="renew" title={t('desktopPlan.noPlan.renew')} help={t(`desktopPlan.noPlan.renew${renewal.line === 'appStore' ? 'AppStore' : renewal.line === 'googlePlay' ? 'GooglePlay' : desktopMac ? 'DeviceMac' : 'Device'}`)} href={renewal.url} trailing={renewal.url ? 'chevron' : 'none'} />
     {@render buyRow(false)}
     <ReleaseChoiceRow icon="sampleBook" title={t('desktopPlan.activation.sample')} help={t('desktopPlan.noPlan.sampleHelp')} onclick={openSample} />
   </nav>

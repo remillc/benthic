@@ -75,14 +75,24 @@ export const GRANT_REASONS = Object.freeze(['beta', 'customer', 'partner', 'gest
  * A Benthic+ given by hand in the console (`benthicPlus.store` false with a grant end, benthic-server docs/desktop-access.md): the
  * grant's title by its reason and its end date, no price, no store. A store subscription keeps its display even when a grant also
  * runs; an answer without these fields (an older server) is a store subscription, as before.
+ * Benthic+ for life (task 2026-12-22-648): « Forfait », the store and the day it was bought, nothing to manage; it wins over a
+ * yearly subscription still running, which `yearly` describes while it still renews (the reminder to cancel it in its store).
  * @param {import('./server-api.js').AccountOverview|null|undefined} overview
  * @param {boolean} ios
  * @returns {{ kind: 'store', store: 'google'|'apple', price: string, renewsOn: string }
- *   | { kind: 'grant', reason: 'beta'|'customer'|'partner'|'gesture'|'other', endsOn: string }}
- *   `price`: '' when the server does not say (the screen shows the offer's price); `renewsOn`, `endsOn`: 'YYYY-MM-DD' or ''.
+ *   | { kind: 'grant', reason: 'beta'|'customer'|'partner'|'gesture'|'other', endsOn: string }
+ *   | { kind: 'lifetime', store: 'google'|'apple', purchasedOn: string, yearly: { store: 'google'|'apple', endsOn: string }|null }}
+ *   `price`: '' when the server does not say (the screen shows the offer's price); `renewsOn`, `endsOn`, `purchasedOn`:
+ *   'YYYY-MM-DD' or ''.
  */
 export function subscriptionDisplay(overview, ios) {
   const plus = overview?.benthicPlus;
+  if (plus?.lifetime) {
+    const sub = overview?.subscription;
+    // A yearly subscription still renewing: subscribed, and not said to stop (`willRenew` absent: not known, so reminded).
+    const renewing = sub?.subscribed === true && sub.willRenew !== false;
+    return { kind: 'lifetime', store: plus.lifetime.store, purchasedOn: plus.lifetime.purchasedOn ?? '', yearly: renewing ? { store: subscriptionStore(sub, ios), endsOn: sub?.renewsOn ?? '' } : null };
+  }
   if (plus?.active === true && plus.store === false && !plus.storeName && (plus.manualUntil || plus.manualReason)) {
     const reason = GRANT_REASONS.includes(plus.manualReason ?? '') ? /** @type {'beta'|'customer'|'partner'|'gesture'|'other'} */ (plus.manualReason) : 'other';
     return { kind: 'grant', reason, endsOn: plus.manualUntil ?? '' };
