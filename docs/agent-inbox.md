@@ -12460,3 +12460,20 @@ Christian decided this on 21 December 2026. All apps (phone, tablet, desktop).
 - [ ] Toggle off: the row stays, outlined button.
 - [ ] Screen readers announce it as a toggle button with its state.
 - [ ] `docs/ui-specification.md` updated.
+
+## [ ] 2026-12-22-644 Trip: larger photos (3-column grid), remove a photo in the edit form
+
+Christian decided this on 22 December 2026. All apps (phone, tablet, desktop).
+
+1. **Trip screen, Photos.** The single row of 80 px thumbnails becomes a grid of **3 equal columns, 2 rows**, filling the width of its column (square tiles, 8 px gap, same corner radius): 5 photos, then the « +N » tile (N = the photos not shown). About 115 px per tile on a phone; on tablets and desktop the tiles grow with the column. Fewer than 6 photos: only the photos, no « +N ».
+2. **Edit form, Photos du voyage.** Same grid: the trip's own photos, then the « Ajouter des photos » tile last (iPhone and iPad keep their grouped card around it).
+3. **Remove a photo.** In the edit form, each of the trip's own photos has a round « × » button at its top right (28 px, white × on a dark translucent circle, `aria-label` « Retirer la photo », 44 px touch target). A tap removes it from the trip at once and shows « Photo retirée » with « Annuler » (snackbar on Android and desktop, the usual banner on iOS). It removes the photo from the trip only, never from the device or the photo library. Photos that come from the trip's dives are not shown in this grid and cannot be removed here (TODO #399).
+4. `docs/ui-specification.md`, Trip: update the Photos description and the editing paragraph.
+
+**Mock-ups** (`docs/mockups`): trip screen `profil-voyage-android`, `profil-voyage-menu-android`, `ios-profil-voyage`, `tablette-profil-voyage`, `android-tablette-profil-voyage-paysage`, `bureau-profil-voyage`, `bureau-profil-voyage-large`; edit form `profil-voyage-modifier-android`, `ios-profil-voyage-modifier`, `tablette-profil-voyage-modifier`, `android-tablette-profil-voyage-modifier-paysage`, `bureau-profil-voyage-modifier`, `bureau-profil-voyage-modifier-large`.
+
+**Check:**
+- [ ] A trip with 20 photos: 5 tiles and « +15 »; with 4 photos: 4 tiles, no « +N ».
+- [ ] Edit form: × on each trip photo; removing then « Annuler » restores it; the photo is still on the device.
+- [ ] Tiles stay square on every width.
+- [ ] `docs/ui-specification.md` updated.
