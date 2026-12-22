@@ -7,7 +7,7 @@ Decided by Christian on 19 November 2026 (Benthic+, « Mon profil de plongeur �
 - **Storage:** the equipment inventory, maintenance and certifications are kept on the Benthic server, next to the logbook (decision of 19 November 2026; closes #42 and #61). Nothing is written into the Subsurface logbook.
 - **Wording:** fr-CA. The buoyancy compensator is « Veste » (fr-FR would say « Gilet stabilisateur »).
 
-Updated by Christian on 23 November 2026 (task 334) and 29 November 2026 (task 429: seven new types, regulator Type and Type de prise). Labels as the app shows them in French. Every type also has « Date d’achat » and « Notes ».
+Updated by Christian on 23 November 2026 (task 334) and 29 November 2026 (task 429: seven new types, regulator Type and Type de prise); task 652 (22 December 2026) adds Bottes, Ardoise, Tuba, Arbalète and Émetteur. Labels as the app shows them in French. Every type also has « Date d’achat » and « Notes ».
 
 | Type | Photo | Identification | Fields of the type | Maintenance and reminders |
 |---|---|---|---|---|
@@ -37,6 +37,11 @@ Updated by Christian on 23 November 2026 (task 334) and 29 November 2026 (task 4
 | Coupe-ligne | — | Marque, modèle | — | None |
 | Couteau | — | Marque, modèle | — | None |
 | Compas | — | Marque, modèle | — | None |
+| Bottes | — | Marque, modèle | Taille | None |
+| Ardoise | — | Marque, modèle | — | None |
+| Tuba | — | Marque, modèle | — | None |
+| Arbalète | — | Marque, modèle | — | None |
+| Émetteur | — | Marque, modèle, n° de série | — | None |
 | Autre | ✓ | Nom de la pièce | Type de pièce (free text, before the name) | None |
 
 Reminders exist only for Bouteille, Veste, Détendeur, Recycleur, Cellules O₂ and Combinaison étanche (to-do #148): no free reminder on the other types. A piece whose name is not typed is named « Marque Modèle », else the type's name; the name is typed by hand only for Bouteille, Lest and Autre (the cylinder's brand does not make its name).

@@ -173,6 +173,12 @@ export const SPECS = {
   knife: { brand: true },
   diveKnife: { brand: true },
   compass: { brand: true },
+  // Task 2026-12-22-652: boots have a size; a transmitter's serial number is the one its computer pairs with.
+  boots: { brand: true, extras: [{ key: 'size', kind: 'text' }] },
+  slate: { brand: true },
+  snorkel: { brand: true },
+  speargun: { brand: true },
+  transmitter: { brand: true, serial: true },
   other: { named: true, photo: true, before: [{ key: 'typeName', kind: 'text', hint: true }] },
 };
 

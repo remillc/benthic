@@ -45,8 +45,13 @@ test('type texts of other programs map to Benthic types; the unknown ones are «
     ['Knife', '', 'diveKnife'], ['Line cutter', '', 'knife'], ['Lamp', '', 'light'], ['Light', '', 'light'], ['Camera', '', 'camera'],
     ['Tank', '', 'cylinder'], ['Cylinder', '', 'cylinder'], ['Weights', '', 'weights'], ['Ankle weights', '', 'ankleWeights'],
     ['Scooter', '', 'scooter'], ['DPV', '', 'scooter'], ['SMB', '', 'dsmb'], ['Rebreather', '', 'rebreather'], ['O2 cells', '', 'o2Cells'],
-    ['Reel', '', 'other'], ['Boots', '', 'other'], ['Housing', '', 'other'], ['Strobe', '', 'other'], ['battery', 'LM battery pack', 'other'],
+    ['Reel', '', 'other'], ['Housing', '', 'other'], ['Strobe', '', 'other'], ['battery', 'LM battery pack', 'other'],
     ['', 'Mystery thing', 'other'], ['', 'Apeks XTX50', 'other'], ['underwear', 'Heated Socks', 'heatedSocks'],
+    // Task 2026-12-22-652: boots, slate, snorkel, speargun and transmitter, in English and French.
+    ['Boots', '', 'boots'], ['Bottes', '', 'boots'], ['Chaussons', '', 'boots'], ['Slate', '', 'slate'], ['Ardoise', '', 'slate'],
+    ['Snorkel', '', 'snorkel'], ['Tuba', '', 'snorkel'], ['Speargun', '', 'speargun'], ['Arbalète', '', 'speargun'], ['Fusil', '', 'speargun'],
+    ['Transmitter', '', 'transmitter'], ['Émetteur', '', 'transmitter'], ['Transmetteur', '', 'transmitter'], ['', 'Bottes Beuchat 5 mm', 'boots'],
+    ['Drysuit', 'Rock boots', 'boots'], ['', 'Fin boots', 'boots'],
   ];
   for (const [type, name, want] of cases) assert.equal(mapGearType(type, name, '').type, want, `${type} / ${name}`);
   assert.deepEqual(mapGearType('Drysuit', 'Trilam', ''), { type: 'suit', details: { suitType: 'dry' } });

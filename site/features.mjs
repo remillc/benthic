@@ -31,7 +31,7 @@ export const FEATURE_TEXTS = {
       computers: 'The number of supported models and the main brands',
       data: 'The logbook’s export files: .benthic, .ssrf, UDDF and CSV',
       offline: 'The logbook open without a connection, with three sites in Roatán',
-      sync: 'A phone, a tablet and Benthic Desktop, all up to date',
+      sync: 'The same logbook on a phone, a tablet and a computer, all up to date',
       backup: 'Three encrypted backups, one a day',
       gear: 'A gear list with the next services',
       map: 'A world map with dive sites, and the card of one site',
@@ -101,7 +101,7 @@ export const FEATURE_TEXTS = {
           eyebrow: 'Sync',
           title: 'The same logbook on all your devices',
           text: 'Log a dive on the boat, find it on your tablet and your computer. Benthic+ syncs everything, photos included.',
-          art: { devices: [['Julie’s iPhone', 'Up to date · 2 min ago'], ['Tablet', 'Up to date · 2 min ago'], ['Benthic Desktop', 'Up to date · 5 min ago']], total: '1,287 dives · 3,412 photos' },
+          art: { devices: [['Tablet', 'The logbook on a tablet'], ['Computer', 'The logbook in Benthic Desktop'], ['Phone', 'The logbook on a phone']], total: '1,287 dives · 3,412 photos' },
         },
         {
           id: 'backup',
@@ -192,7 +192,7 @@ export const FEATURE_TEXTS = {
       computers: 'Le nombre de modèles pris en charge et les principales marques',
       data: 'Les fichiers d’export du carnet : .benthic, .ssrf, UDDF et CSV',
       offline: 'Le carnet ouvert sans réseau, avec trois sites de Roatán',
-      sync: 'Un téléphone, une tablette et Benthic Desktop, tous à jour',
+      sync: 'Le même carnet sur un téléphone, une tablette et un ordinateur, tous à jour',
       backup: 'Trois sauvegardes chiffrées, une par jour',
       gear: 'Une liste d’équipement avec les prochains entretiens',
       map: 'Une carte du monde avec des sites de plongée, et la fiche d’un site',
@@ -262,7 +262,7 @@ export const FEATURE_TEXTS = {
           eyebrow: 'Synchro',
           title: 'Le même carnet sur tous vos appareils',
           text: 'Notez une plongée sur le bateau, retrouvez-la sur votre tablette et votre ordinateur. Benthic+ synchronise tout, photos comprises.',
-          art: { devices: [['iPhone de Julie', 'À jour · il y a 2 min'], ['Tablette', 'À jour · il y a 2 min'], ['Benthic Desktop', 'À jour · il y a 5 min']], total: '1 287 plongées · 3 412 photos' },
+          art: { devices: [['Tablette', 'Le carnet sur une tablette'], ['Ordinateur', 'Le carnet dans Benthic Desktop'], ['Téléphone', 'Le carnet sur un téléphone']], total: '1 287 plongées · 3 412 photos' },
         },
         {
           id: 'backup',
@@ -353,7 +353,7 @@ export const FEATURE_TEXTS = {
       computers: 'Die Zahl der unterstützten Modelle und die wichtigsten Marken',
       data: 'Die Exportdateien des Logbuchs: .benthic, .ssrf, UDDF und CSV',
       offline: 'Das Logbuch ohne Verbindung geöffnet, mit drei Tauchplätzen auf Roatán',
-      sync: 'Ein Telefon, ein Tablet und Benthic Desktop, alle aktuell',
+      sync: 'Dasselbe Logbuch auf einem Telefon, einem Tablet und einem Computer, alle aktuell',
       backup: 'Drei verschlüsselte Sicherungen, eine pro Tag',
       gear: 'Eine Ausrüstungsliste mit den nächsten Wartungen',
       map: 'Eine Weltkarte mit Tauchplätzen und der Karte eines Tauchplatzes',
@@ -423,7 +423,7 @@ export const FEATURE_TEXTS = {
           eyebrow: 'Synchronisierung',
           title: 'Dasselbe Logbuch auf allen Geräten',
           text: 'Notieren Sie einen Tauchgang auf dem Boot und finden Sie ihn auf Tablet und Computer wieder. Benthic+ synchronisiert alles, Fotos inklusive.',
-          art: { devices: [['Julies iPhone', 'Aktuell · vor 2 min'], ['Tablet', 'Aktuell · vor 2 min'], ['Benthic Desktop', 'Aktuell · vor 5 min']], total: '1.287 Tauchgänge · 3.412 Fotos' },
+          art: { devices: [['Tablet', 'Das Logbuch auf einem Tablet'], ['Computer', 'Das Logbuch in Benthic Desktop'], ['Telefon', 'Das Logbuch auf einem Telefon']], total: '1.287 Tauchgänge · 3.412 Fotos' },
         },
         {
           id: 'backup',
@@ -514,7 +514,7 @@ export const FEATURE_TEXTS = {
       computers: 'El número de modelos compatibles y las marcas principales',
       data: 'Los archivos de exportación del diario: .benthic, .ssrf, UDDF y CSV',
       offline: 'El diario abierto sin conexión, con tres sitios de Roatán',
-      sync: 'Un teléfono, una tableta y Benthic Desktop, todos al día',
+      sync: 'El mismo diario en un teléfono, una tableta y un ordenador, todos al día',
       backup: 'Tres copias cifradas, una por día',
       gear: 'Una lista de equipo con los próximos mantenimientos',
       map: 'Un mapa del mundo con sitios de buceo, y la ficha de un sitio',
@@ -584,7 +584,7 @@ export const FEATURE_TEXTS = {
           eyebrow: 'Sincronización',
           title: 'El mismo diario en todos tus dispositivos',
           text: 'Anota una inmersión en el barco y encuéntrala en tu tableta y tu ordenador. Benthic+ lo sincroniza todo, fotos incluidas.',
-          art: { devices: [['iPhone de Julie', 'Al día · hace 2 min'], ['Tableta', 'Al día · hace 2 min'], ['Benthic Desktop', 'Al día · hace 5 min']], total: '1287 inmersiones · 3412 fotos' },
+          art: { devices: [['Tableta', 'El diario en una tableta'], ['Ordenador', 'El diario en Benthic Desktop'], ['Teléfono', 'El diario en un teléfono']], total: '1287 inmersiones · 3412 fotos' },
         },
         {
           id: 'backup',
@@ -675,7 +675,7 @@ export const FEATURE_TEXTS = {
       computers: '対応機種の数と主なブランド',
       data: 'ログブックのエクスポートファイル：.benthic、.ssrf、UDDF、CSV',
       offline: '接続なしで開いたログブック。ロアタンの3つのダイブサイト',
-      sync: 'スマートフォン、タブレット、Benthic Desktop。すべて最新の状態',
+      sync: '同じログブックがスマートフォン、タブレット、パソコンで、すべて最新の状態',
       backup: '暗号化されたバックアップ3件。1日に1件',
       gear: '次のメンテナンスつきの器材リスト',
       map: 'ダイブサイトを示した世界地図と、1つのダイブサイトのカード',
@@ -745,7 +745,7 @@ export const FEATURE_TEXTS = {
           eyebrow: '同期',
           title: 'すべての端末で同じログブック',
           text: 'ボートの上でダイブを記録すれば、タブレットとコンピューターにも反映されます。Benthic+ は写真を含むすべてを同期します。',
-          art: { devices: [['Julie の iPhone', '最新 · 2分前'], ['タブレット', '最新 · 2分前'], ['Benthic Desktop', '最新 · 5分前']], total: '1,287本のダイブ · 写真3,412枚' },
+          art: { devices: [['タブレット', 'タブレットのログブック'], ['パソコン', 'Benthic Desktop のログブック'], ['スマートフォン', 'スマートフォンのログブック']], total: '1,287本のダイブ · 写真3,412枚' },
         },
         {
           id: 'backup',
@@ -836,7 +836,7 @@ export const FEATURE_TEXTS = {
       computers: 'Il numero di modelli compatibili e le marche principali',
       data: 'I file di esportazione del logbook: .benthic, .ssrf, UDDF e CSV',
       offline: 'Il logbook aperto offline, con tre siti di Roatán',
-      sync: 'Un telefono, un tablet e Benthic Desktop, tutti aggiornati',
+      sync: 'Lo stesso logbook su un telefono, un tablet e un computer, tutti aggiornati',
       backup: 'Tre copie cifrate, una al giorno',
       gear: 'Un elenco dell’attrezzatura con le prossime manutenzioni',
       map: 'Una mappa del mondo con siti di immersione e la scheda di un sito',
@@ -906,7 +906,7 @@ export const FEATURE_TEXTS = {
           eyebrow: 'Sincronizzazione',
           title: 'Lo stesso logbook su tutti i tuoi dispositivi',
           text: 'Annota un’immersione in barca e ritrovala sul tuo tablet e sul tuo computer. Benthic+ sincronizza tutto, foto incluse.',
-          art: { devices: [['iPhone di Julie', 'Aggiornato · 2 min fa'], ['Tablet', 'Aggiornato · 2 min fa'], ['Benthic Desktop', 'Aggiornato · 5 min fa']], total: '1287 immersioni · 3412 foto' },
+          art: { devices: [['Tablet', 'Il logbook su un tablet'], ['Computer', 'Il logbook in Benthic Desktop'], ['Telefono', 'Il logbook su un telefono']], total: '1287 immersioni · 3412 foto' },
         },
         {
           id: 'backup',
@@ -997,7 +997,7 @@ export const FEATURE_TEXTS = {
       computers: '지원하는 모델 수와 주요 브랜드',
       data: '로그북 내보내기 파일: .benthic, .ssrf, UDDF, CSV',
       offline: '연결 없이 열린 로그북, 로아탄의 다이브 사이트 세 곳',
-      sync: '휴대폰, 태블릿, Benthic Desktop가 모두 최신 상태',
+      sync: '휴대폰, 태블릿, 컴퓨터의 같은 로그북이 모두 최신 상태',
       backup: '하루에 하나씩 만든 암호화 백업 세 개',
       gear: '다음 정비 일정이 있는 장비 목록',
       map: '다이브 사이트가 있는 세계 지도와 한 사이트의 카드',
@@ -1067,7 +1067,7 @@ export const FEATURE_TEXTS = {
           eyebrow: '동기화',
           title: '모든 기기에서 같은 로그북',
           text: '배에서 다이빙을 기록하면 태블릿과 컴퓨터에서 바로 찾을 수 있어요. Benthic+가 사진을 포함해 모든 것을 동기화해요.',
-          art: { devices: [['Julie의 iPhone', '최신 상태 · 2분 전'], ['태블릿', '최신 상태 · 2분 전'], ['Benthic Desktop', '최신 상태 · 5분 전']], total: '다이빙 1,287회 · 사진 3,412장' },
+          art: { devices: [['태블릿', '태블릿의 로그북'], ['컴퓨터', 'Benthic Desktop의 로그북'], ['휴대폰', '휴대폰의 로그북']], total: '다이빙 1,287회 · 사진 3,412장' },
         },
         {
           id: 'backup',
@@ -1158,7 +1158,7 @@ export const FEATURE_TEXTS = {
       computers: '支持的机型数量和主要品牌',
       data: '日志的导出文件：.benthic、.ssrf、UDDF和CSV',
       offline: '离线打开的日志，含罗阿坦岛的三个潜点',
-      sync: '一部手机、一台平板和Benthic Desktop，全部已是最新',
+      sync: '同一本日志在手机、平板和电脑上，全部已是最新',
       backup: '三份加密备份，每天一份',
       gear: '带有下次保养时间的装备清单',
       map: '带有潜点的世界地图，以及一个潜点的信息卡',
@@ -1228,7 +1228,7 @@ export const FEATURE_TEXTS = {
           eyebrow: '同步',
           title: '所有设备上都是同一份日志',
           text: '在船上记下一次潜水，到平板和电脑上就能看到。Benthic+ 同步所有内容，包括照片。',
-          art: { devices: [['Julie的iPhone', '已是最新 · 2分钟前'], ['平板', '已是最新 · 2分钟前'], ['Benthic Desktop', '已是最新 · 5分钟前']], total: '1287次潜水 · 3412张照片' },
+          art: { devices: [['平板', '平板上的日志'], ['电脑', 'Benthic Desktop 中的日志'], ['手机', '手机上的日志']], total: '1287次潜水 · 3412张照片' },
         },
         {
           id: 'backup',
@@ -1315,9 +1315,6 @@ const PEN = '<svg class="bc-feature-art--pen" width="20" height="20" viewBox="0 
 const DOWN = '<div class="bc-feature-art--down" aria-hidden="true"><svg width="14" height="16" viewBox="0 0 24 24"><path d="M12 3v18M7 16l5 5 5-5"/></svg></div>';
 const SHIELD = 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z M9 12l2 2 4-4';
 const ICONS = {
-  phone: 'M7 3h10v18H7z M11 18h2',
-  tablet: 'M4 4h16v16H4z M11 17h2',
-  computer: 'M3 5h18v11H3z M8 20h8 M12 16v4',
   dropbox: 'M3 7l9-4 9 4-9 4z M3 12l9 4 9-4 M3 17l9 4 9-4',
   cloud: 'M4 15a4 4 0 0 1 1-8 6 6 0 0 1 11 1 3.5 3.5 0 0 1 1 7z',
   git: 'M6 3v12 M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M18 9c0 6-12 3-12 6',
@@ -1358,6 +1355,24 @@ const shot = (lang) => {
   return `<img class="bc-feature-art--shot" src="${src(large)}" srcset="${src(small)} ${small}w, ${src(large)} ${large}w" sizes="(max-width: 560px) calc(100vw - 80px), 480px" width="${large}" height="${Math.round((large * DIVE_SHOT.height) / DIVE_SHOT.width)}" loading="lazy" decoding="async" alt="">`;
 };
 
+/**
+ * The « Synchro » slide's pictures (task 2026-12-22-652): the logbook on a phone and on an upright tablet, made by
+ * site/screenshots/capture.mjs (site/images/phone-<language>-<width>.webp, portrait-<language>-<width>.webp), beside
+ * Benthic Desktop's picture of the hero (desktop-<language>-600.webp).
+ */
+export const SYNC_SHOTS = { phone: [160, 320], portrait: [260, 520] };
+
+/** One device of the « Synchro » slide: its frame with the app's picture, and its name with a check mark. */
+const device = (/** @type {string} */ kind, /** @type {string} */ name, /** @type {string} */ alt, /** @type {string} */ lang) => {
+  const [file, widths, size] = kind === 'phone' ? ['phone', SYNC_SHOTS.phone, 72] : kind === 'tablet' ? ['portrait', SYNC_SHOTS.portrait, 124] : ['desktop', [600], 216];
+  const src = (/** @type {number} */ w) => `/assets/images/${file}-${lang}-${w}.webp`;
+  const large = widths[widths.length - 1];
+  const img = `<img class="bc-feature-art--screen-shot" src="${src(large)}" srcset="${widths.map((w) => `${src(w)} ${w}w`).join(', ')}" sizes="${size}px" alt="${alt}" loading="lazy" decoding="async">`;
+  const screen = `<div class="bc-feature-art--screen bc-feature-art--screen-${kind}">${img}</div>`;
+  const frame = kind === 'desktop' ? `<div class="bc-feature-art--monitor">${screen}<div class="bc-feature-art--stand"></div><div class="bc-feature-art--base"></div></div>` : screen;
+  return `<div class="bc-feature-art--device">${frame}<span class="bc-feature-art--device-name">${CHECK}${name}</span></div>`;
+};
+
 /** The pins of the world map, as the mock-up places them. */
 const PINS = [[60, 70], [92, 96], [130, 60], [168, 120], [200, 84], [236, 140], [276, 66], [318, 110], [352, 150], [380, 80], [406, 124], [110, 150], [222, 40], [300, 170]];
 
@@ -1385,7 +1400,8 @@ ${a.pairs
       return `<div class="bc-feature-art--chip bc-feature-art--status"><svg class="bc-feature-art--offline" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0 M5 12a10 10 0 0 1 14 0 M8.5 15.5a5 5 0 0 1 7 0 M12 19v.01 M3 3l18 18"/></svg>${a.chip}</div>
 <svg class="bc-feature-art--plot" viewBox="0 0 440 200" aria-hidden="true"><rect class="bc-feature-art--sea" width="440" height="200" rx="12"/><path class="bc-feature-art--land" d="M0 140 C80 120 120 160 200 140 S330 110 440 130 L440 200 L0 200Z"/><path class="bc-feature-art--sand" d="M260 0 C250 60 300 90 280 200 L440 200 L440 0Z"/><circle class="bc-feature-art--spot" cx="150" cy="96" r="7"/><circle class="bc-feature-art--spot" cx="210" cy="74" r="7"/><circle class="bc-feature-art--spot" cx="118" cy="62" r="7"/><text class="bc-feature-art--small" x="16" y="186">${a.map}</text></svg>`;
     case 'sync':
-      return `${a.devices.map((/** @type {string[]} */ [name, line], /** @type {number} */ i) => row(name, line, iconBox([ICONS.phone, ICONS.tablet, ICONS.computer][i]), CHECK)).join('\n')}
+      // Task 2026-12-22-652: the three device frames with the app's pictures (tablet, computer, phone), no longer the rows.
+      return `<div class="bc-feature-art--devices">${a.devices.map((/** @type {string[]} */ [name, alt], /** @type {number} */ i) => device(['tablet', 'desktop', 'phone'][i], name, alt, n.lang)).join('')}</div>
 <div class="bc-feature-art--foot">${a.total}</div>`;
     case 'backup':
       return a.copies

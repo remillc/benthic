@@ -88,11 +88,11 @@ export const RETIRE_REASONS = ['sold', 'lost', 'worn', 'other'];
 /**
  * The types of « Nouvelle pièce »: `rebreather` is « Recycleur », `o2Cells` « Cellules O₂ » (a rebreather's cells, task 2026-11-24-397), `bcd` is « Veste », `dsmb` « Parachute de palier »,
  * `floatBuoy` « Bouée de surface ».
- * @typedef {'computer'|'regulator'|'suit'|'undersuit'|'heatedUndersuit'|'hood'|'cylinder'|'rebreather'|'o2Cells'|'bcd'|'light'|'weights'|'ankleWeights'|'mask'|'fins'|'wetGloves'|'dryGloves'|'heatedGloves'|'heatedSocks'|'scooter'|'camera'|'dsmb'|'floatBuoy'|'knife'|'diveKnife'|'compass'|'other'} GearType
+ * @typedef {'computer'|'regulator'|'suit'|'undersuit'|'heatedUndersuit'|'hood'|'cylinder'|'rebreather'|'o2Cells'|'bcd'|'light'|'weights'|'ankleWeights'|'mask'|'fins'|'wetGloves'|'dryGloves'|'heatedGloves'|'heatedSocks'|'scooter'|'camera'|'dsmb'|'floatBuoy'|'knife'|'diveKnife'|'compass'|'boots'|'slate'|'snorkel'|'speargun'|'transmitter'|'other'} GearType
  */
 
 /** The types, in the order of the type grid. @type {GearType[]} */
-export const GEAR_TYPES = ['computer', 'regulator', 'suit', 'undersuit', 'heatedUndersuit', 'hood', 'cylinder', 'rebreather', 'o2Cells', 'bcd', 'light', 'weights', 'ankleWeights', 'mask', 'fins', 'wetGloves', 'dryGloves', 'heatedGloves', 'heatedSocks', 'scooter', 'camera', 'dsmb', 'floatBuoy', 'knife', 'diveKnife', 'compass', 'other'];
+export const GEAR_TYPES = ['computer', 'regulator', 'suit', 'undersuit', 'heatedUndersuit', 'hood', 'cylinder', 'rebreather', 'o2Cells', 'bcd', 'light', 'weights', 'ankleWeights', 'mask', 'fins', 'wetGloves', 'dryGloves', 'heatedGloves', 'heatedSocks', 'scooter', 'camera', 'dsmb', 'floatBuoy', 'knife', 'diveKnife', 'compass', 'boots', 'slate', 'snorkel', 'speargun', 'transmitter', 'other'];
 
 /** The groups of the inventory page and of the kit editor. @type {('computer'|'regulator'|'suit'|'cylinder'|'other')[]} */
 export const GROUPS = ['computer', 'regulator', 'suit', 'cylinder', 'other'];
@@ -105,7 +105,7 @@ export const PICKER_GROUPS = GEAR_TYPES.filter((type) => type !== 'computer');
 export const isBuoyName = (name) => /saucisse|parachute|bou[eé]e|\b(?:d?smb|sausage)\b|marker buoy/i.test(name ?? '');
 
 /** The tint of a type's icon square, in the new piece dialog and in the inventory list: blue, green, beige, violet, else grey. @type {Record<string, 'blue'|'green'|'beige'|'violet'>} */
-export const GEAR_TONES = { computer: 'blue', bcd: 'blue', regulator: 'green', suit: 'beige', undersuit: 'beige', cylinder: 'violet', rebreather: 'violet', o2Cells: 'violet', mask: 'green', fins: 'green', wetGloves: 'beige', dryGloves: 'beige', heatedGloves: 'beige', heatedSocks: 'beige', heatedUndersuit: 'beige', hood: 'beige', scooter: 'blue', camera: 'blue', dsmb: 'beige', floatBuoy: 'beige', knife: 'violet', diveKnife: 'violet', compass: 'blue' };
+export const GEAR_TONES = { computer: 'blue', bcd: 'blue', regulator: 'green', suit: 'beige', undersuit: 'beige', cylinder: 'violet', rebreather: 'violet', o2Cells: 'violet', mask: 'green', fins: 'green', wetGloves: 'beige', dryGloves: 'beige', heatedGloves: 'beige', heatedSocks: 'beige', heatedUndersuit: 'beige', hood: 'beige', scooter: 'blue', camera: 'blue', dsmb: 'beige', floatBuoy: 'beige', knife: 'violet', diveKnife: 'violet', compass: 'blue', boots: 'beige', slate: 'blue', snorkel: 'green', speargun: 'violet', transmitter: 'blue' };
 
 /** The types a dive's undersuit slot takes: an undersuit and a heated undersuit (decided on 29 November 2026). @param {string} type */
 export const isUndersuitType = (type) => type === 'undersuit' || type === 'heatedUndersuit';

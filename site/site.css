@@ -74,6 +74,8 @@
   --bc-feature-hand: #FBE3B2;
   --bc-on-feature-hand: #8A4B0F;
   --bc-feature-ok: #1E7B4F;
+  /* The stand of the computer in the « Synchro » slide (task 2026-12-22-652). */
+  --bc-feature-stand: #4A4D52;
   --bc-feature-sea: #DCE9F2;
   --bc-feature-land: #C9DDB8;
   --bc-feature-sand: #E7E1D2;
@@ -3365,6 +3367,106 @@ body:has(> .bc-consent:not([hidden])) {
   font-size: 13px;
   line-height: 18px;
   color: var(--bc-feature-muted);
+}
+
+/* The « Synchro » slide (task 2026-12-22-652, docs/mockups/site-btplus-carrousel-1.dc.html): a tablet, a computer and a
+   phone in dark frames with the app's pictures. Every size is a multiple of --bc-sync-unit: 1px on a wide window, smaller
+   on a phone so the 520 px picture fits the slide (docs/mockups/site-m-btplus-carrousel.dc.html draws it at 0.673). */
+.bc-feature-carousel--slide {
+  container-type: inline-size;
+}
+
+.bc-feature-art:has(.bc-feature-art--devices) {
+  --bc-sync-unit: min(1px, calc(100cqw / 520));
+  padding: calc(28 * var(--bc-sync-unit)) calc(20 * var(--bc-sync-unit)) calc(20 * var(--bc-sync-unit));
+  border-radius: calc(24 * var(--bc-sync-unit));
+  gap: calc(16 * var(--bc-sync-unit));
+}
+
+.bc-feature-art--devices {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(12 * var(--bc-sync-unit));
+}
+
+.bc-feature-art--device,
+.bc-feature-art--monitor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bc-feature-art--device {
+  gap: calc(12 * var(--bc-sync-unit));
+}
+
+.bc-feature-art--screen {
+  box-sizing: border-box;
+  border: calc(8 * var(--bc-sync-unit)) solid var(--bc-text);
+  background: var(--bc-surface);
+  overflow: hidden;
+}
+
+.bc-feature-art--screen-tablet {
+  width: calc(140 * var(--bc-sync-unit));
+  height: calc(186 * var(--bc-sync-unit));
+  border-radius: calc(16 * var(--bc-sync-unit));
+}
+
+.bc-feature-art--screen-desktop {
+  width: calc(232 * var(--bc-sync-unit));
+  height: calc(150 * var(--bc-sync-unit));
+  border-radius: calc(10 * var(--bc-sync-unit));
+}
+
+.bc-feature-art--screen-phone {
+  width: calc(84 * var(--bc-sync-unit));
+  height: calc(160 * var(--bc-sync-unit));
+  border-width: calc(6 * var(--bc-sync-unit));
+  border-radius: calc(18 * var(--bc-sync-unit));
+}
+
+.bc-feature-art--screen-shot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.bc-feature-art--stand {
+  width: calc(16 * var(--bc-sync-unit));
+  height: calc(22 * var(--bc-sync-unit));
+  background: var(--bc-feature-stand);
+}
+
+.bc-feature-art--base {
+  width: calc(96 * var(--bc-sync-unit));
+  height: calc(6 * var(--bc-sync-unit));
+  border-radius: calc(3 * var(--bc-sync-unit));
+  background: var(--bc-text);
+}
+
+.bc-feature-art--device-name {
+  display: flex;
+  align-items: center;
+  gap: calc(5 * var(--bc-sync-unit));
+  font-size: calc(14 * var(--bc-sync-unit));
+  line-height: calc(18 * var(--bc-sync-unit));
+  color: var(--bc-text);
+}
+
+.bc-feature-art--device-name .bc-feature-art--check {
+  width: calc(15 * var(--bc-sync-unit));
+  height: calc(15 * var(--bc-sync-unit));
+  stroke-width: 2.8;
+}
+
+.bc-feature-art--devices + .bc-feature-art--foot {
+  font-size: calc(13 * var(--bc-sync-unit));
+  line-height: calc(18 * var(--bc-sync-unit));
+  padding: calc(4 * var(--bc-sync-unit)) calc(6 * var(--bc-sync-unit));
 }
 
 .bc-feature-art--action {
