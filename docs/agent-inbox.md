@@ -12579,3 +12579,16 @@ Christian decided this on 22 December 2026, following the revised business plan.
 ## [ ] 2026-12-22-649 Correction to 648: the 90-day notice in the Conditions is confirmed
 
 Christian confirmed it on 22 December 2026. In 648, item 9, the section `#benthic-plus-a-vie` of the Conditions is no longer a draft: publish it on the live site as is, including « Si le service devait un jour s'arrêter, nous vous préviendrons au moins 90 jours à l'avance, pour que vous puissiez exporter votre carnet et vos données. » Add the same commitment to the lifetime part of `docs/ui-specification.md` and to the Aide item « Que veut dire « Benthic+ à vie » ? » if it describes the end of service.
+
+## [ ] 2026-12-22-651 Benthic Desktop buyers: Benthic+ for life at 30 % off (34.99 USD)
+
+Christian decided this on 22 December 2026. Follows 648 (Benthic+ à vie) and to-dos #311 and #312.
+
+1. An account that owns **Benthic Desktop** can buy **Benthic+ à vie at 30 % off: 34.99 USD instead of 49.99 USD** (store price in local currency). Everyone else pays 49.99 USD. The yearly discount of #312 stays as it is.
+2. **Check first how each store allows it**, and report in the « Done » note before building: a lower price on a non-consumable for some accounts only. Options to weigh: a second non-consumable product at 34.99 USD that the app offers only to Benthic Desktop accounts (the server confirms the account before the app shows it, and validates the receipt against the account afterwards); Apple offer codes or Google Play one-time product offers, if they apply to one-time products and can be limited to these accounts. Pick the simplest one that a non-Desktop account cannot use; both products must grant the same lifetime entitlement and restore the same way.
+3. **Where it shows:** on the offer screen, for a Benthic Desktop account only, the « À vie » card reads « 34,99 $ US une fois » with « 49,99 $ » struck through and the line « Rabais de 30 % pour les acheteurs de Benthic Desktop ». Same line in « Découvrir Benthic+ » in Benthic Desktop (« ou 34,99 $ US une fois, à vie, avec votre rabais Benthic Desktop »). The website keeps 49.99 USD.
+4. `docs/ui-specification.md`: add the discounted price and who gets it.
+
+**Check:**
+- [ ] A Benthic Desktop account sees and can buy lifetime at 34.99 USD; any other account sees 49.99 USD and cannot buy the discounted product.
+- [ ] Both purchases give the same « Benthic+ à vie » entitlement and restore on a new device.
