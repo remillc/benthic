@@ -316,7 +316,7 @@ const languages = {
       consent: { title: 'Cookies', text: 'With your consent, this site uses Google Analytics cookies to see which pages are visited. The Benthic app itself measures nothing.', policy: 'Privacy policy', no: 'Decline', yes: 'Accept' },
       footer: { privacy: 'Privacy policy', terms: 'Benthic+ terms of use', freeTerms: 'Free version terms of use', saleTerms: 'Terms of sale', source: 'Source code', write: 'Write to us' },
       badges: { appStore: 'Download on the App Store', googlePlay: 'Get it on Google Play' },
-      price: { plus: '$12.99 US', plusPer: 'a year (about $1 a month)', bureau: '$29.99 US', once: 'once' },
+      price: { plus: '$12.99 US', plusPer: 'a year (about $1 a month)', plusLife: 'or $49.99 US once, for life', bureau: '$29.99 US', once: 'once' },
       home: {
         title: 'Benthic: your dive log, on all your devices',
         description: 'A dive log for phones, tablets and computers: downloads from your dive computer, profiles, statistics and a map of your sites.',
@@ -356,9 +356,9 @@ const languages = {
         shotAlt: 'Benthic Desktop on Windows: the logbook and the details of a dive',
         questions: 'Questions',
         faq: [
-          ['Benthic Desktop or Benthic+?', 'Benthic Desktop is a one-time purchase for the computer: you open and save your logbook yourself. Benthic+ is a subscription that syncs it on its own across all your devices, phone included.'],
+          ['Benthic Desktop or Benthic+?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Benthic Desktop is a one-time purchase for the computer: you open and save your logbook yourself. Benthic+ is a subscription that syncs it on its own across all your devices, phone included, and offers more features. ${compare('Compare the plans')}`],
           ['Where can I save my logbook?', 'Wherever you want: in a .benthic file on your computer, for example in your Dropbox or OneDrive folder, in a git repository or on a WebDAV server. Save with File › Save (Ctrl+S, or ⌘S on a Mac).'],
-          ['Can I install it on several computers?', 'Yes, on all your computers, with no limit: sign in with the email of your purchase. <strong>No automatic sync:</strong> save on one computer, open on the other. If the logbook has changed in the meantime, Benthic warns you. For one logbook on all your devices, choose Benthic+.'],
+          ['Can I install it on several computers?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Yes, on all your computers, with no limit: sign in with the email of your purchase. <strong>No automatic sync:</strong> save on one computer, open on the other. If the logbook has changed in the meantime, Benthic warns you. For one logbook on all your devices, choose ${compare('Benthic+')}.`],
           ['Is my dive computer compatible?', (/** @type {string} */ link) => `Benthic Desktop reads most dive computers, over USB or Bluetooth, thanks to the libdivecomputer library. Look for yours in the ${link}.`],
         ],
         compatibleLink: 'list of compatible dive computers',
@@ -518,9 +518,10 @@ const languages = {
             ['Do I need the Internet?', 'To activate the app, then at least once every 30 days.'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: 'Subscribe, manage or cancel the subscription.', faq: [
-            ['Which plan should I choose?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic is free. Benthic Desktop, the desktop app, is a one-time purchase. Benthic+ is a subscription that also includes the desktop app. ${link('Compare the plans', '', 'compare')}.`],
+            ['Which plan should I choose?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic is free. Benthic Desktop, the desktop app, is a one-time purchase. Benthic+ is a subscription that also includes the desktop app; it also comes for life, in a single payment. ${link('Compare the plans', '', 'compare')}.`],
             ['How do I subscribe?', 'In the app, open Account then “Discover Benthic+”. Payment goes through Google Play or the App Store.'],
             ['How do I cancel my subscription?', 'In the subscriptions of Google Play or the App Store, with the account that paid.'],
+            ['What does “Benthic+ for life” mean?', 'A single payment of $49.99 US, in Google Play or the App Store, for Benthic+ with no end date, for as long as the Benthic service runs. The same features as the yearly subscription. Nothing to renew, nothing to cancel. If the service ever had to stop, we would tell you at least 90 days ahead, so you can export your logbook and your data.'],
             ['What happens to my data if I stop?', 'Your logbook stays on your devices. Your Benthic+ data stays available read-only for 30 days; export it before then.'],
           ] },
         ],
@@ -615,7 +616,7 @@ const languages = {
       consent: { title: 'Témoins', text: 'Avec votre accord, ce site utilise des témoins de Google Analytics pour savoir quelles pages sont consultées. L’app Benthic, elle, ne mesure rien.', policy: 'Politique de confidentialité', no: 'Refuser', yes: 'Accepter' },
       footer: { privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation de Benthic+', freeTerms: 'Conditions de la version gratuite', saleTerms: 'Conditions de vente', source: 'Code source', write: 'Nous écrire' },
       badges: { appStore: 'Télécharger dans l’App Store', googlePlay: 'Disponible sur Google Play' },
-      price: { plus: '12,99 $ US', plusPer: 'par an (environ 1 $ par mois)', bureau: '29,99 $ US', once: 'une fois' },
+      price: { plus: '12,99 $ US', plusPer: 'par an (environ 1 $ par mois)', plusLife: 'ou 49,99 $ US une fois, à vie', bureau: '29,99 $ US', once: 'une fois' },
       home: {
         title: 'Benthic : votre carnet de plongée, sur tous vos appareils',
         description: 'Un carnet de plongée pour téléphone, tablette et ordinateur : téléchargement depuis votre ordinateur de plongée, profils, statistiques et carte de vos sites.',
@@ -655,9 +656,9 @@ const languages = {
         shotAlt: 'Benthic Desktop sur Windows : le carnet et le détail d’une plongée',
         questions: 'Questions',
         faq: [
-          ['Benthic Desktop ou Benthic+ ?', 'Benthic Desktop est un achat unique pour l’ordinateur : vous ouvrez et enregistrez votre carnet vous-même. Benthic+ est un abonnement qui le synchronise tout seul sur tous vos appareils, téléphone compris.'],
+          ['Benthic Desktop ou Benthic+ ?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Benthic Desktop est un achat unique pour l’ordinateur : vous ouvrez et enregistrez votre carnet vous-même. Benthic+ est un abonnement qui le synchronise tout seul sur tous vos appareils, téléphone compris, et offre plus de fonctions. ${compare('Comparer les offres')}`],
           ['Où puis-je enregistrer mon carnet ?', 'Où vous voulez : dans un fichier .benthic sur votre ordinateur, par exemple dans votre dossier Dropbox ou OneDrive, dans un dépôt git ou sur un serveur WebDAV. Enregistrez avec Fichier › Enregistrer (Ctrl+S, ou ⌘S sur Mac).'],
-          ['Puis-je l’installer sur plusieurs ordinateurs ?', 'Oui, sur tous vos ordinateurs, sans limite : connectez-vous avec le courriel de votre achat. <strong>Pas de synchro automatique :</strong> enregistrez sur un ordinateur, ouvrez sur l’autre. Si le carnet a changé entre-temps, Benthic vous avertit. Pour un seul carnet sur tous vos appareils, prenez Benthic+.'],
+          ['Puis-je l’installer sur plusieurs ordinateurs ?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Oui, sur tous vos ordinateurs, sans limite : connectez-vous avec le courriel de votre achat. <strong>Pas de synchro automatique :</strong> enregistrez sur un ordinateur, ouvrez sur l’autre. Si le carnet a changé entre-temps, Benthic vous avertit. Pour un seul carnet sur tous vos appareils, prenez ${compare('Benthic+')}.`],
           ['Mon ordinateur de plongée est-il compatible ?', (/** @type {string} */ link) => `Benthic Desktop lit la plupart des ordinateurs de plongée, en USB ou en Bluetooth, grâce à la bibliothèque libdivecomputer. Cherchez le vôtre dans la ${link}.`],
         ],
         compatibleLink: 'liste des ordinateurs compatibles',
@@ -816,9 +817,10 @@ const languages = {
             ['Ai-je besoin d’Internet ?', 'Pour activer l’app, puis au moins une fois tous les 30 jours.'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: 'S’abonner, gérer ou annuler l’abonnement.', faq: [
-            ['Quelle offre choisir ?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic est gratuit. Benthic Desktop, l’app de bureau, s’achète une fois. Benthic+ est un abonnement qui inclut aussi l’app de bureau. ${link('Comparer les offres', '', 'compare')}.`],
+            ['Quelle offre choisir ?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic est gratuit. Benthic Desktop, l’app de bureau, s’achète une fois. Benthic+ est un abonnement qui inclut aussi l’app de bureau ; il existe aussi à vie, en un seul paiement. ${link('Comparer les offres', '', 'compare')}.`],
             ['Comment m’abonner ?', 'Dans l’app, ouvrez Compte puis « Découvrir Benthic+ ». Le paiement passe par Google Play ou l’App Store.'],
             ['Comment annuler mon abonnement ?', 'Dans les abonnements de Google Play ou de l’App Store, avec le compte qui a payé.'],
+            ['Que veut dire « Benthic+ à vie » ?', 'Un seul paiement de 49,99 $ US, dans Google Play ou l’App Store, pour Benthic+ sans date de fin, aussi longtemps que le service Benthic existe. Les mêmes fonctions que l’abonnement annuel. Rien à renouveler, rien à annuler. Si le service devait un jour s’arrêter, nous vous préviendrons au moins 90 jours à l’avance, pour que vous puissiez exporter votre carnet et vos données.'],
             ['Que deviennent mes données si j’arrête ?', 'Votre carnet reste sur vos appareils. Les données de Benthic+ restent accessibles en lecture seule pendant 30 jours ; exportez-les avant.'],
           ] },
         ],
@@ -913,7 +915,7 @@ const languages = {
       consent: { title: 'Cookies', text: 'Mit deiner Einwilligung verwendet diese Website Cookies von Google Analytics, um zu sehen, welche Seiten besucht werden. Die App Benthic selbst misst nichts.', policy: 'Datenschutzerklärung', no: 'Ablehnen', yes: 'Akzeptieren' },
       footer: { privacy: 'Datenschutzerklärung', terms: 'Nutzungsbedingungen von Benthic+', freeTerms: 'Bedingungen der kostenlosen Version', saleTerms: 'Verkaufsbedingungen', source: 'Quellcode', write: 'Schreib uns' },
       badges: { appStore: 'Laden im App Store', googlePlay: 'Jetzt bei Google Play' },
-      price: { plus: '$12.99 US', plusPer: 'pro Jahr (etwa $1 pro Monat)', bureau: '$29.99 US', once: 'einmalig' },
+      price: { plus: '$12.99 US', plusPer: 'pro Jahr (etwa $1 pro Monat)', plusLife: 'oder $49.99 US einmalig, auf Lebenszeit', bureau: '$29.99 US', once: 'einmalig' },
       home: {
         title: 'Benthic: dein Tauchlogbuch, auf all deinen Geräten',
         description: 'Ein Tauchlogbuch für Smartphone, Tablet und Computer: Download vom Tauchcomputer, Profile, Statistik und eine Karte deiner Tauchplätze.',
@@ -953,9 +955,9 @@ const languages = {
         shotAlt: 'Benthic Desktop unter Windows: das Logbuch und die Details eines Tauchgangs',
         questions: 'Fragen',
         faq: [
-          ['Benthic Desktop oder Benthic+?', 'Benthic Desktop ist ein einmaliger Kauf für den Computer: Du öffnest und speicherst dein Logbuch selbst. Benthic+ ist ein Abo, das es von allein auf all deinen Geräten synchronisiert, Smartphone inklusive.'],
+          ['Benthic Desktop oder Benthic+?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Benthic Desktop ist ein einmaliger Kauf für den Computer: Du öffnest und speicherst dein Logbuch selbst. Benthic+ ist ein Abo, das es von allein auf all deinen Geräten synchronisiert, Smartphone inklusive, und mehr Funktionen bietet. ${compare('Angebote vergleichen')}`],
           ['Wo kann ich mein Logbuch speichern?', 'Wo du willst: in einer .benthic-Datei auf deinem Computer, zum Beispiel in deinem Dropbox- oder OneDrive-Ordner, in einem Git-Repository oder auf einem WebDAV-Server. Speichere mit Datei › Speichern (Strg+S, auf dem Mac ⌘S).'],
-          ['Kann ich es auf mehreren Computern installieren?', 'Ja, auf all deinen Computern, ohne Grenze: Melde dich mit der E-Mail-Adresse deines Kaufs an. <strong>Kein automatischer Sync:</strong> Speichere auf einem Computer, öffne auf dem anderen. Hat sich das Logbuch inzwischen geändert, warnt dich Benthic. Für ein Logbuch auf all deinen Geräten wähle Benthic+.'],
+          ['Kann ich es auf mehreren Computern installieren?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Ja, auf all deinen Computern, ohne Grenze: Melde dich mit der E-Mail-Adresse deines Kaufs an. <strong>Kein automatischer Sync:</strong> Speichere auf einem Computer, öffne auf dem anderen. Hat sich das Logbuch inzwischen geändert, warnt dich Benthic. Für ein Logbuch auf all deinen Geräten wähle ${compare('Benthic+')}.`],
           ['Ist mein Tauchcomputer kompatibel?', (/** @type {string} */ link) => `Benthic Desktop liest die meisten Tauchcomputer, über USB oder Bluetooth, dank der Bibliothek libdivecomputer. Such deinen in der ${link}.`],
         ],
         compatibleLink: 'Liste der kompatiblen Tauchcomputer',
@@ -1114,9 +1116,10 @@ const languages = {
             ['Brauche ich Internet?', 'Zum Aktivieren der App, dann mindestens einmal alle 30 Tage.'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: 'Abo abschließen, verwalten oder kündigen.', faq: [
-            ['Welches Angebot soll ich wählen?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic ist kostenlos. Benthic Desktop, die Desktop-App, kaufst du einmal. Benthic+ ist ein Abo, das die Desktop-App auch enthält. ${link('Angebote vergleichen', '', 'compare')}.`],
+            ['Welches Angebot soll ich wählen?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic ist kostenlos. Benthic Desktop, die Desktop-App, kaufst du einmal. Benthic+ ist ein Abo, das die Desktop-App auch enthält; es gibt es auch auf Lebenszeit, mit einer einzigen Zahlung. ${link('Angebote vergleichen', '', 'compare')}.`],
             ['Wie schließe ich ein Abo ab?', 'Öffne in der App Konto und dann „Benthic+ entdecken“. Die Zahlung läuft über Google Play oder den App Store.'],
             ['Wie kündige ich mein Abo?', 'In den Abos von Google Play oder dem App Store, mit dem Konto, das bezahlt hat.'],
+            ['Was bedeutet „Benthic+ auf Lebenszeit“?', 'Eine einzige Zahlung von $49.99 US über Google Play oder den App Store, für Benthic+ ohne Enddatum, solange es den Dienst Benthic gibt. Dieselben Funktionen wie das Jahresabo. Nichts zu verlängern, nichts zu kündigen. Sollte der Dienst eines Tages enden, sagen wir dir mindestens 90 Tage vorher Bescheid, damit du dein Logbuch und deine Daten exportieren kannst.'],
             ['Was passiert mit meinen Daten, wenn ich aufhöre?', 'Dein Logbuch bleibt auf deinen Geräten. Deine Daten von Benthic+ bleiben 30 Tage lang lesbar; exportiere sie vorher.'],
           ] },
         ],
@@ -1211,7 +1214,7 @@ const languages = {
       consent: { title: 'Cookies', text: 'Con tu consentimiento, este sitio usa cookies de Google Analytics para saber qué páginas se visitan. La app Benthic no mide nada.', policy: 'Política de privacidad', no: 'Rechazar', yes: 'Aceptar' },
       footer: { privacy: 'Política de privacidad', terms: 'Condiciones de uso de Benthic+', freeTerms: 'Condiciones de la versión gratuita', saleTerms: 'Condiciones de venta', source: 'Código fuente', write: 'Escríbenos' },
       badges: { appStore: 'Descárgalo en el App Store', googlePlay: 'Disponible en Google Play' },
-      price: { plus: '$12.99 US', plusPer: 'al año (unos $1 al mes)', bureau: '$29.99 US', once: 'pago único' },
+      price: { plus: '$12.99 US', plusPer: 'al año (unos $1 al mes)', plusLife: 'o $49.99 US una sola vez, de por vida', bureau: '$29.99 US', once: 'pago único' },
       home: {
         title: 'Benthic: tu diario de buceo, en todos tus dispositivos',
         description: 'Un diario de buceo para móvil, tableta y ordenador: descarga desde tu ordenador de buceo, perfiles, estadísticas y un mapa de tus sitios.',
@@ -1251,9 +1254,9 @@ const languages = {
         shotAlt: 'Benthic Desktop en Windows: el diario y los detalles de una inmersión',
         questions: 'Preguntas',
         faq: [
-          ['¿Benthic Desktop o Benthic+?', 'Benthic Desktop es una compra única para el ordenador: tú abres y guardas tu diario. Benthic+ es una suscripción que lo sincroniza solo en todos tus dispositivos, móvil incluido.'],
+          ['¿Benthic Desktop o Benthic+?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Benthic Desktop es una compra única para el ordenador: tú abres y guardas tu diario. Benthic+ es una suscripción que lo sincroniza solo en todos tus dispositivos, móvil incluido, y ofrece más funciones. ${compare('Comparar los planes')}`],
           ['¿Dónde puedo guardar mi diario?', 'Donde quieras: en un archivo .benthic en tu ordenador, por ejemplo en tu carpeta de Dropbox o OneDrive, en un repositorio git o en un servidor WebDAV. Guarda con Archivo › Guardar (Ctrl+S, o ⌘S en Mac).'],
-          ['¿Puedo instalarlo en varios ordenadores?', 'Sí, en todos tus ordenadores, sin límite: inicia sesión con el correo de tu compra. <strong>Sin sincronización automática:</strong> guarda en un ordenador y abre en el otro. Si el diario ha cambiado entretanto, Benthic te avisa. Para un solo diario en todos tus dispositivos, elige Benthic+.'],
+          ['¿Puedo instalarlo en varios ordenadores?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Sí, en todos tus ordenadores, sin límite: inicia sesión con el correo de tu compra. <strong>Sin sincronización automática:</strong> guarda en un ordenador y abre en el otro. Si el diario ha cambiado entretanto, Benthic te avisa. Para un solo diario en todos tus dispositivos, elige ${compare('Benthic+')}.`],
           ['¿Es compatible mi ordenador de buceo?', (/** @type {string} */ link) => `Benthic Desktop lee la mayoría de los ordenadores de buceo, por USB o Bluetooth, gracias a la biblioteca libdivecomputer. Busca el tuyo en la ${link}.`],
         ],
         compatibleLink: 'lista de ordenadores de buceo compatibles',
@@ -1412,9 +1415,10 @@ const languages = {
             ['¿Necesito internet?', 'Para activar la app, y luego al menos una vez cada 30 días.'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: 'Suscribirse, gestionar o cancelar la suscripción.', faq: [
-            ['¿Qué plan elijo?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic es gratis. Benthic Desktop, la app de escritorio, se compra una vez. Benthic+ es una suscripción que también incluye la app de escritorio. ${link('Comparar los planes', '', 'compare')}.`],
+            ['¿Qué plan elijo?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic es gratis. Benthic Desktop, la app de escritorio, se compra una vez. Benthic+ es una suscripción que también incluye la app de escritorio; también existe de por vida, con un solo pago. ${link('Comparar los planes', '', 'compare')}.`],
             ['¿Cómo me suscribo?', 'En la app, abre Cuenta y luego «Descubrir Benthic+». El pago se hace con Google Play o el App Store.'],
             ['¿Cómo cancelo mi suscripción?', 'En las suscripciones de Google Play o del App Store, con la cuenta que pagó.'],
+            ['¿Qué significa «Benthic+ de por vida»?', 'Un solo pago de $49.99 US, en Google Play o el App Store, para tener Benthic+ sin fecha de fin, mientras exista el servicio Benthic. Las mismas funciones que la suscripción anual. Nada que renovar, nada que cancelar. Si el servicio tuviera que terminar algún día, te avisaremos con al menos 90 días de antelación, para que puedas exportar tu diario y tus datos.'],
             ['¿Qué pasa con mis datos si lo dejo?', 'Tu diario se queda en tus dispositivos. Tus datos de Benthic+ siguen disponibles en solo lectura durante 30 días; expórtalos antes.'],
           ] },
         ],
@@ -1509,7 +1513,7 @@ const languages = {
       consent: { title: 'Cookie', text: 'ご同意いただいた場合、このサイトはどのページが閲覧されたかを知るために Google Analytics の Cookie を使います。Benthic アプリ自体は何も計測しません。', policy: 'プライバシーポリシー', no: '拒否', yes: '同意する' },
       footer: { privacy: 'プライバシーポリシー', terms: 'Benthic+ 利用規約', freeTerms: '無料版の利用規約', saleTerms: '販売条件', source: 'ソースコード', write: 'お問い合わせ' },
       badges: { appStore: 'App Store からダウンロード', googlePlay: 'Google Play で手に入れよう' },
-      price: { plus: '$12.99 US', plusPer: '年額（月あたり約$1）', bureau: '$29.99 US', once: '買い切り' },
+      price: { plus: '$12.99 US', plusPer: '年額（月あたり約$1）', plusLife: 'または買い切り$49.99 US（永久）', bureau: '$29.99 US', once: '買い切り' },
       home: {
         title: 'Benthic：すべての端末で使えるダイブログ',
         description: 'スマートフォン、タブレット、コンピューター向けのダイブログ。ダイブコンピューターからのダウンロード、プロファイル、統計、ダイブサイトの地図に対応。',
@@ -1549,9 +1553,9 @@ const languages = {
         shotAlt: 'Windows 上の Benthic Desktop：ログブックとダイブの詳細',
         questions: 'よくある質問',
         faq: [
-          ['Benthic Desktop と Benthic+ のどちらを選べばよいですか？', 'Benthic Desktop はコンピューター向けの買い切りです。ログブックは自分で開いて保存します。Benthic+ はサブスクリプションで、スマートフォンを含むすべての端末でログブックが自動的に同期されます。'],
+          ['Benthic Desktop と Benthic+ のどちらを選べばよいですか？', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Benthic Desktop はコンピューター向けの買い切りです。ログブックは自分で開いて保存します。Benthic+ はサブスクリプションで、スマートフォンを含むすべての端末でログブックが自動的に同期され、使える機能も増えます。${compare('プランを比較する')}`],
           ['ログブックはどこに保存できますか？', '好きな場所に保存できます。コンピューター上の .benthic ファイル（たとえば Dropbox や OneDrive のフォルダー）、git リポジトリ、WebDAV サーバーのいずれかです。保存は ファイル › 保存（Ctrl+S、Mac では ⌘S）で行います。'],
-          ['複数のコンピューターにインストールできますか？', 'はい。台数の制限なく、すべてのコンピューターにインストールできます。購入時のメールアドレスでサインインしてください。<strong>自動同期はありません。</strong>1台で保存して、もう1台で開きます。その間にログブックが変更されていた場合は、Benthic が知らせます。すべての端末で1つのログブックを使うなら、Benthic+ を選んでください。'],
+          ['複数のコンピューターにインストールできますか？', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `はい。台数の制限なく、すべてのコンピューターにインストールできます。購入時のメールアドレスでサインインしてください。<strong>自動同期はありません。</strong>1台で保存して、もう1台で開きます。その間にログブックが変更されていた場合は、Benthic が知らせます。すべての端末で1つのログブックを使うなら、${compare('Benthic+')} を選んでください。`],
           ['手持ちのダイブコンピューターは使えますか？', (/** @type {string} */ link) => `Benthic Desktop は libdivecomputer ライブラリにより、USB または Bluetooth で多くのダイブコンピューターを読み取れます。お使いの機種は${link}で確認してください。`],
         ],
         compatibleLink: '対応ダイブコンピューターの一覧',
@@ -1711,9 +1715,10 @@ const languages = {
             ['インターネット接続は必要ですか？', 'アプリの有効化のときと、その後は30日に1回以上必要です。'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: '登録、サブスクリプションの管理、解約。', faq: [
-            ['どのプランを選べばよいですか？', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic は無料です。デスクトップアプリの Benthic Desktop は買い切りです。Benthic+ はサブスクリプションで、デスクトップアプリも含まれます。${link('プランを比較する', '', 'compare')}。`],
+            ['どのプランを選べばよいですか？', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic は無料です。デスクトップアプリの Benthic Desktop は買い切りです。Benthic+ はサブスクリプションで、デスクトップアプリも含まれます。1回の支払いでずっと使える永久版もあります。${link('プランを比較する', '', 'compare')}。`],
             ['どうやって登録しますか？', 'アプリで「アカウント」を開き、「Benthic+ を見る」を選びます。お支払いは Google Play または App Store で行います。'],
             ['サブスクリプションを解約するには？', 'Google Play または App Store のサブスクリプション画面から、支払いに使ったアカウントで解約します。'],
+            ['「Benthic+ 永久版」とは？', 'Google Play または App Store で $49.99 US を1回支払うと、Benthic のサービスが続くかぎり、期限なしで Benthic+ を使えます。機能は年額プランと同じです。更新も解約も不要です。万一サービスを終了する場合は、ログブックとデータをエクスポートできるよう、少なくとも90日前にお知らせします。'],
             ['やめた場合、データはどうなりますか？', 'ログブックはお使いの端末に残ります。Benthic+ のデータは30日間、読み取り専用で利用できます。それまでにエクスポートしてください。'],
           ] },
         ],
@@ -1808,7 +1813,7 @@ const languages = {
       consent: { title: 'Cookie', text: 'Con il tuo consenso, questo sito usa i cookie di Google Analytics per sapere quali pagine vengono visitate. L’app Benthic non misura nulla.', policy: 'Informativa sulla privacy', no: 'Rifiuta', yes: 'Accetta' },
       footer: { privacy: 'Informativa sulla privacy', terms: 'Condizioni d’uso di Benthic+', freeTerms: 'Condizioni della versione gratuita', saleTerms: 'Condizioni di vendita', source: 'Codice sorgente', write: 'Scrivici' },
       badges: { appStore: 'Scaricala dall’App Store', googlePlay: 'Disponibile su Google Play' },
-      price: { plus: '$12.99 US', plusPer: 'all’anno (circa $1 al mese)', bureau: '$29.99 US', once: 'pagamento unico' },
+      price: { plus: '$12.99 US', plusPer: 'all’anno (circa $1 al mese)', plusLife: 'oppure $49.99 US una volta, a vita', bureau: '$29.99 US', once: 'pagamento unico' },
       home: {
         title: 'Benthic: il logbook per immersioni su tutti i tuoi dispositivi',
         description: 'Un logbook per immersioni su telefono, tablet e computer: download dal computer subacqueo, profili, statistiche e una mappa dei tuoi siti.',
@@ -1848,9 +1853,9 @@ const languages = {
         shotAlt: 'Benthic Desktop su Windows: il logbook e i dettagli di un’immersione',
         questions: 'Domande',
         faq: [
-          ['Benthic Desktop o Benthic+?', 'Benthic Desktop è un acquisto unico per il computer: sei tu ad aprire e salvare il logbook. Benthic+ è un abbonamento che lo sincronizza da solo su tutti i tuoi dispositivi, telefono compreso.'],
+          ['Benthic Desktop o Benthic+?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Benthic Desktop è un acquisto unico per il computer: sei tu ad aprire e salvare il logbook. Benthic+ è un abbonamento che lo sincronizza da solo su tutti i tuoi dispositivi, telefono compreso, e offre più funzioni. ${compare('Confronta i piani')}`],
           ['Dove posso salvare il mio logbook?', 'Dove vuoi: in un file .benthic sul tuo computer, per esempio nella tua cartella Dropbox o OneDrive, in un repository git o su un server WebDAV. Salva con File › Salva (Ctrl+S, oppure ⌘S su Mac).'],
-          ['Posso installarlo su più computer?', 'Sì, su tutti i tuoi computer, senza limiti: accedi con l’e-mail del tuo acquisto. <strong>Nessuna sincronizzazione automatica:</strong> salvi su un computer e apri sull’altro. Se nel frattempo il logbook è cambiato, Benthic ti avvisa. Per un solo logbook su tutti i tuoi dispositivi, scegli Benthic+.'],
+          ['Posso installarlo su più computer?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Sì, su tutti i tuoi computer, senza limiti: accedi con l’e-mail del tuo acquisto. <strong>Nessuna sincronizzazione automatica:</strong> salvi su un computer e apri sull’altro. Se nel frattempo il logbook è cambiato, Benthic ti avvisa. Per un solo logbook su tutti i tuoi dispositivi, scegli ${compare('Benthic+')}.`],
           ['Il mio computer subacqueo è compatibile?', (/** @type {string} */ link) => `Benthic Desktop legge la maggior parte dei computer subacquei, via USB o Bluetooth, grazie alla libreria libdivecomputer. Cerca il tuo nell’${link}.`],
         ],
         compatibleLink: 'elenco dei computer subacquei compatibili',
@@ -2009,9 +2014,10 @@ const languages = {
             ['Mi serve internet?', 'Per attivare l’app, e poi almeno una volta ogni 30 giorni.'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: 'Abbonarsi, gestire o annullare l’abbonamento.', faq: [
-            ['Quale piano scelgo?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic è gratuito. Benthic Desktop, l’app per computer, si acquista una volta sola. Benthic+ è un abbonamento che include anche l’app per computer. ${link('Confronta i piani', '', 'compare')}.`],
+            ['Quale piano scelgo?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic è gratuito. Benthic Desktop, l’app per computer, si acquista una volta sola. Benthic+ è un abbonamento che include anche l’app per computer; esiste anche a vita, con un solo pagamento. ${link('Confronta i piani', '', 'compare')}.`],
             ['Come mi abbono?', 'Nell’app, apri Account e poi “Scopri Benthic+”. Il pagamento avviene con Google Play o con l’App Store.'],
             ['Come annullo l’abbonamento?', 'Negli abbonamenti di Google Play o dell’App Store, con l’account che ha pagato.'],
+            ['Cosa vuol dire “Benthic+ a vita”?', 'Un solo pagamento di $49.99 US, su Google Play o sull’App Store, per Benthic+ senza data di fine, finché esiste il servizio Benthic. Le stesse funzioni dell’abbonamento annuale. Niente da rinnovare, niente da annullare. Se un giorno il servizio dovesse chiudere, ti avviseremo almeno 90 giorni prima, così potrai esportare il tuo logbook e i tuoi dati.'],
             ['Cosa succede ai miei dati se smetto?', 'Il tuo logbook resta sui tuoi dispositivi. I tuoi dati di Benthic+ restano disponibili in sola lettura per 30 giorni; esportali prima.'],
           ] },
         ],
@@ -2106,7 +2112,7 @@ const languages = {
       consent: { title: '쿠키', text: '동의하시면 이 사이트는 어떤 페이지를 방문하는지 알기 위해 Google Analytics 쿠키를 사용해요. Benthic 앱 자체는 아무것도 측정하지 않아요.', policy: '개인정보 처리방침', no: '거부', yes: '동의' },
       footer: { privacy: '개인정보 처리방침', terms: 'Benthic+ 이용 약관', freeTerms: '무료 버전 이용 약관', saleTerms: '판매 약관', source: '소스 코드', write: '문의하기' },
       badges: { appStore: 'App Store에서 다운로드', googlePlay: 'Google Play에서 다운로드' },
-      price: { plus: '$12.99 US', plusPer: '연 (월 약 $1)', bureau: '$29.99 US', once: '한 번만 결제' },
+      price: { plus: '$12.99 US', plusPer: '연 (월 약 $1)', plusLife: '또는 한 번 결제 $49.99 US (평생)', bureau: '$29.99 US', once: '한 번만 결제' },
       home: {
         title: 'Benthic: 모든 기기에서 쓰는 다이빙 로그',
         description: '휴대폰, 태블릿, 컴퓨터용 다이빙 로그예요. 다이브 컴퓨터에서 내려받고, 프로파일, 통계, 다이브 사이트 지도를 볼 수 있어요.',
@@ -2146,9 +2152,9 @@ const languages = {
         shotAlt: 'Windows의 Benthic Desktop: 로그북과 다이빙 상세',
         questions: '자주 묻는 질문',
         faq: [
-          ['Benthic Desktop와 Benthic+ 중 무엇이 좋을까요?', 'Benthic Desktop는 컴퓨터용으로 한 번만 구매해요. 로그북은 직접 열고 저장해요. Benthic+는 휴대폰을 포함한 모든 기기에서 로그북을 자동으로 동기화하는 구독이에요.'],
+          ['Benthic Desktop와 Benthic+ 중 무엇이 좋을까요?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Benthic Desktop는 컴퓨터용으로 한 번만 구매해요. 로그북은 직접 열고 저장해요. Benthic+는 휴대폰을 포함한 모든 기기에서 로그북을 자동으로 동기화하는 구독이고, 더 많은 기능을 제공해요. ${compare('요금제 비교')}`],
           ['로그북을 어디에 저장할 수 있나요?', '원하는 곳 어디든 가능해요. 컴퓨터의 .benthic 파일(예를 들어 Dropbox나 OneDrive 폴더), git 저장소, WebDAV 서버에 저장할 수 있어요. 파일 › 저장으로 저장하세요(Ctrl+S, Mac에서는 ⌘S).'],
-          ['여러 컴퓨터에 설치할 수 있나요?', '네, 모든 컴퓨터에 제한 없이 설치할 수 있어요. 구매에 쓴 이메일로 로그인하세요. <strong>자동 동기화는 없어요.</strong> 한 컴퓨터에서 저장하고 다른 컴퓨터에서 여세요. 그사이 로그북이 바뀌었다면 Benthic이 알려 줘요. 모든 기기에서 로그북 하나를 쓰려면 Benthic+를 고르세요.'],
+          ['여러 컴퓨터에 설치할 수 있나요?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `네, 모든 컴퓨터에 제한 없이 설치할 수 있어요. 구매에 쓴 이메일로 로그인하세요. <strong>자동 동기화는 없어요.</strong> 한 컴퓨터에서 저장하고 다른 컴퓨터에서 여세요. 그사이 로그북이 바뀌었다면 Benthic이 알려 줘요. 모든 기기에서 로그북 하나를 쓰려면 ${compare('Benthic+')}를 고르세요.`],
           ['내 다이브 컴퓨터와 호환되나요?', (/** @type {string} */ link) => `Benthic Desktop는 libdivecomputer 라이브러리 덕분에 대부분의 다이브 컴퓨터를 USB나 Bluetooth로 읽어요. 내 모델은 ${link}에서 찾아보세요.`],
         ],
         compatibleLink: '호환되는 다이브 컴퓨터 목록',
@@ -2307,9 +2313,10 @@ const languages = {
             ['인터넷이 필요한가요?', '앱을 활성화할 때, 그 뒤에는 30일에 한 번 이상 필요해요.'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: '구독, 구독 관리와 해지.', faq: [
-            ['어떤 요금제를 고를까요?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic은 무료예요. 데스크톱 앱인 Benthic Desktop는 한 번만 구매해요. Benthic+는 데스크톱 앱도 포함하는 구독이에요. ${link('요금제 비교', '', 'compare')}.`],
+            ['어떤 요금제를 고를까요?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic은 무료예요. 데스크톱 앱인 Benthic Desktop는 한 번만 구매해요. Benthic+는 데스크톱 앱도 포함하는 구독이에요. 한 번 결제로 계속 쓰는 평생 이용권도 있어요. ${link('요금제 비교', '', 'compare')}.`],
             ['어떻게 구독하나요?', '앱에서 계정을 연 다음 “Benthic+ 알아보기”를 누르세요. 결제는 Google Play나 App Store로 해요.'],
             ['구독은 어떻게 해지하나요?', '결제한 계정의 Google Play 또는 App Store 구독 설정에서 해지하세요.'],
+            ['“Benthic+ 평생 이용권”은 무엇인가요?', 'Google Play나 App Store에서 $49.99 US를 한 번만 결제하면, Benthic 서비스가 운영되는 동안 종료일 없이 Benthic+를 쓸 수 있어요. 기능은 연간 구독과 같아요. 갱신하거나 해지할 필요가 없어요. 서비스를 종료해야 하는 경우, 로그북과 데이터를 내보낼 수 있도록 최소 90일 전에 알려 드려요.'],
             ['구독을 멈추면 내 데이터는 어떻게 되나요?', '로그북은 내 기기에 남아요. Benthic+ 데이터는 30일 동안 읽기 전용으로 쓸 수 있으니 그 전에 내보내세요.'],
           ] },
         ],
@@ -2404,7 +2411,7 @@ const languages = {
       consent: { title: 'Cookie', text: '经你同意，本网站使用Google Analytics的Cookie，统计哪些页面被访问。Benthic应用本身不做任何统计。', policy: '隐私政策', no: '拒绝', yes: '接受' },
       footer: { privacy: '隐私政策', terms: 'Benthic+使用条款', freeTerms: '免费版使用条款', saleTerms: '销售条款', source: '源代码', write: '联系我们' },
       badges: { appStore: '在App Store下载', googlePlay: '在Google Play获取' },
-      price: { plus: '$12.99 US', plusPer: '每年（每月约$1）', bureau: '$29.99 US', once: '一次性付费' },
+      price: { plus: '$12.99 US', plusPer: '每年（每月约$1）', plusLife: '或一次性$49.99 US，终身使用', bureau: '$29.99 US', once: '一次性付费' },
       home: {
         title: 'Benthic：你的潜水日志，所有设备通用',
         description: '适用于手机、平板和电脑的潜水日志：从潜水电脑表下载潜水，查看剖面、统计，并在地图上浏览你的潜点。',
@@ -2444,9 +2451,9 @@ const languages = {
         shotAlt: 'Windows上的Benthic Desktop：日志和一次潜水的详情',
         questions: '常见问题',
         faq: [
-          ['选Benthic Desktop还是Benthic+？', 'Benthic Desktop是电脑端的一次性购买：日志由你自己打开和保存。Benthic+是订阅服务，会自动在你所有设备间同步日志，包括手机。'],
+          ['选Benthic Desktop还是Benthic+？', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Benthic Desktop是电脑端的一次性购买：日志由你自己打开和保存。Benthic+是订阅服务，会自动在你所有设备间同步日志，包括手机，还提供更多功能。${compare('比较各方案')}`],
           ['日志可以保存在哪里？', '你想要的位置：电脑上的.benthic文件（例如在Dropbox或OneDrive文件夹中）、git仓库或WebDAV服务器。用“文件 › 保存”保存（Ctrl+S，Mac上为⌘S）。'],
-          ['可以安装在多台电脑上吗？', '可以，所有电脑都行，数量不限：用购买时的邮箱登录。<strong>没有自动同步：</strong>在一台电脑上保存，在另一台电脑上打开。如果日志在此期间已更改，Benthic会提醒你。想在所有设备上使用同一份日志，请选择Benthic+。'],
+          ['可以安装在多台电脑上吗？', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `可以，所有电脑都行，数量不限：用购买时的邮箱登录。<strong>没有自动同步：</strong>在一台电脑上保存，在另一台电脑上打开。如果日志在此期间已更改，Benthic会提醒你。想在所有设备上使用同一份日志，请选择${compare('Benthic+')}。`],
           ['我的潜水电脑表兼容吗？', (/** @type {string} */ link) => `Benthic Desktop借助libdivecomputer库，通过USB或蓝牙读取大多数潜水电脑表。请在${link}中查找你的型号。`],
         ],
         compatibleLink: '兼容的潜水电脑表列表',
@@ -2605,9 +2612,10 @@ const languages = {
             ['需要联网吗？', '激活应用时需要，之后至少每30天联网一次。'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: '订阅、管理或取消订阅。', faq: [
-            ['该选哪个方案？', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic免费。桌面应用Benthic Desktop是一次性购买。Benthic+是订阅服务，同样包含桌面应用。${link('比较各方案', '', 'compare')}。`],
+            ['该选哪个方案？', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic免费。桌面应用Benthic Desktop是一次性购买。Benthic+是订阅服务，同样包含桌面应用；也可以一次付费，终身使用。${link('比较各方案', '', 'compare')}。`],
             ['如何订阅？', '在应用中打开“账户”，然后点按“了解Benthic+”。付款通过Google Play或App Store完成。'],
             ['如何取消订阅？', '在Google Play或App Store的订阅管理中，使用付款的账户取消。'],
+            ['“Benthic+ 终身版”是什么意思？', '在Google Play或App Store一次性支付$49.99 US，只要Benthic服务还在运行，就能一直使用Benthic+，没有到期日。功能与年度订阅相同。无需续订，也无需取消。如果服务有一天必须停止，我们会至少提前90天通知你，方便你导出日志和数据。'],
             ['停止订阅后，我的数据会怎样？', '日志仍保留在你的设备上。你的Benthic+数据在30天内保持只读可用；请在此之前导出。'],
           ] },
         ],
@@ -3447,6 +3455,7 @@ ${features(lang, 'home')}
       <span class="bc-plan-card--mark">${h.mostComplete}</span>
       <h3>Benthic+</h3>
       <p class="bc-plan-card--price"><strong>${l.price.plus}</strong> <span>${l.price.plusPer}</span></p>
+      <p class="bc-plan-card--life">${l.price.plusLife}</p>
       ${checkList(h.plusItems)}
       <div class="bc-plan-card--action">${storeBadges(lang)}</div>
     </div>
@@ -3508,7 +3517,7 @@ ${features(lang, 'desktop')}
 <section class="bc-site-section bc-bureau-faq">
   <h2>${d.questions}</h2>
   <div class="bc-bureau-faq--list">
-${d.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${typeof a === 'function' ? a(`<a href="${href(lang, 'compatible')}">${d.compatibleLink}</a>`) : a}</p></div>`).join('\n')}
+${d.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${typeof a === 'function' ? a(`<a href="${href(lang, 'compatible')}">${d.compatibleLink}</a>`, (/** @type {string} */ text) => `<a href="${href(lang, 'compare')}">${text}</a>`) : a}</p></div>`).join('\n')}
   </div>
 </section>`;
 }
@@ -3746,8 +3755,9 @@ function legalBody(lang, key, html) {
   let text = html.replace(/<p class="bc-about-text--updated">([\s\S]*?)<\/p>\s*/, (_, u) => ((updated = u.trim()), ''));
   /** @type {{ id: string, title: string }[]} */
   const toc = [];
-  text = text.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, t) => {
-    let id = slugify(t.replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ')) || `section-${toc.length + 1}`;
+  // A heading may carry its own id, the same in every language (« Benthic+ à vie »: #benthic-plus-a-vie, task 2026-12-22-648).
+  text = text.replace(/<h2(?: id="([^"]+)")?>([\s\S]*?)<\/h2>/g, (_, own, t) => {
+    let id = own || slugify(t.replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ')) || `section-${toc.length + 1}`;
     while (toc.some((e) => e.id === id)) id += '-2';
     toc.push({ id, title: t });
     return `<h2 id="${id}">${t}</h2>`;
@@ -3942,6 +3952,7 @@ ${g.rows
     <span class="bc-compare-plan--mark">${c.mostComplete}</span>
     <span class="bc-compare-plan--name">${MARK_ICON(true)}Benthic+</span>
     <span class="bc-compare-plan--price"><strong>${l.price.plus}</strong> <span>${l.price.plusPer}</span></span>
+    <span class="bc-compare-plan--life">${l.price.plusLife}</span>
     <span class="bc-compare-plan--text">${c.plusText}</span>
     <div class="bc-compare-plan--action">${storeBadges(lang)}<span class="bc-compare-plan--note">${c.plusNote}</span></div>
   </div>
