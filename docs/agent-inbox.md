@@ -12532,3 +12532,35 @@ Christian decided this on 22 December 2026, following the business plan revised 
 - [ ] No « 14,99 », « 1,25 $ » or « Benthic Bureau » left in the app strings, the site or the docs (`git grep`).
 - [ ] Paddle checkout in Quebec: 39.99 + 5.99 = 45.98 CA$.
 - [ ] No Mac App Store purchase code or text remains.
+
+## [ ] 2026-12-22-648 Pricing, lots 2 and 3: Benthic+ for life (49.99 USD once), apps and website
+
+Christian decided this on 22 December 2026, following the revised business plan. Follows 647.
+
+**Offer.** **Benthic+ à vie**: 49.99 USD, one payment, no renewal, « pour toute la durée du service Benthic ». A non-consumable product in Google Play and the App Store (price from the store, local currency; restore like any non-consumable). It unlocks exactly what the yearly Benthic+ unlocks. The yearly offer stays 12.99 USD a year and stays the default: we want as many yearly subscribers as possible, so lifetime is offered but never pushed to subscribers.
+
+**Apps (Android, iOS, tablets).**
+1. **Offer screen**: two cards, « Par an » (selected by default; 12,99 $ US par an, environ 1 $ par mois) and « À vie » (49,99 $ US une fois, pill « Meilleure valeur »). One button whose label follows the card: « S'abonner » or « Acheter Benthic+ à vie ». Then the store sheet (Google Play / App Store, one-time purchase).
+2. **Compte, lifetime owner**: section « Forfait » with the pill « Benthic+ à vie », « Achat unique », « Acheté le <date> · <store> », « Pour toute la durée du service Benthic. Aucun renouvellement. » and a « Ce qui est inclus » link. No « Gérer » button.
+3. **Compte, yearly subscriber**: a discreet « Voir les offres » link opens the offer screen in subscriber mode: the yearly card shows « Votre offre », the lifetime card has no « Meilleure valeur » pill, and the button reads « C'est votre offre actuelle » (disabled) until the lifetime card is picked.
+4. **Subscriber who buys lifetime**: right after the purchase, dialog « Benthic+ à vie est actif » telling them the yearly subscription keeps renewing until they cancel it in the store, with « Gérer l'abonnement » (opens the store's subscription page) and « Plus tard ». Until the yearly subscription is cancelled, Compte shows the reminder « Votre abonnement annuel est encore actif » with the same store link. The server treats lifetime as the active entitlement.
+
+**Benthic Desktop.**
+5. Compte for a lifetime owner: the same « Forfait » block. « Aucun forfait actif » now reads « 12,99 $ US par an, ou 49,99 $ US une fois, sur votre téléphone ou votre tablette » (macOS: « …sur votre iPhone ou votre iPad »). « Découvrir Benthic+ »: « Soit environ 1 $ par mois, résiliable en tout temps · ou 49,99 $ US une fois, à vie ». Lifetime is bought in the mobile apps only, like the yearly offer.
+
+**Website.**
+6. **Comparer** (desktop and mobile): still 3 columns. Under the Benthic+ yearly price, « ou 49,99 $ US une fois, à vie » (light text on the dark featured card). 64 px between the three cards and the carousel. The « Synchro » carousel slide shows real app screenshots in the tablet, computer and phone frames (Android tablet logbook, Benthic Desktop logbook, iPhone logbook), with a realistic logbook (around 1 287 dives, several outings a month) matching the « 1 287 plongées » line; the images are assets of the site mock-up canvas.
+7. **Accueil, Témoins** (all variants): the same « ou 49,99 $ US une fois, à vie » line under the Benthic+ price.
+8. **Aide**: « Quelle offre choisir ? » mentions lifetime; new item « Que veut dire « Benthic+ à vie » ? » (one payment, for as long as the Benthic service runs, no renewal, same features as yearly, bought in the store).
+9. **Conditions**: intro « par abonnement ou à vie »; new section `#benthic-plus-a-vie` with a nav link. Its 90-day notice before any end of service is a draft: Christian still has to confirm it, so keep it out of the live site until he does.
+10. **Benthic Desktop page**: « …et offre plus de fonctions » and a « Comparer les offres » link (Christian's edit).
+
+11. `docs/ui-specification.md` and the other docs: add Benthic+ à vie (product, entitlement, screens, strings in every language).
+
+**Mock-ups** (`docs/mockups`). New: `*-btplus-offre-a-vie*`, `*-btplus-offres-abonne`, `*-btplus-achat-*-a-vie`, `compte-*-a-vie*` (incl. `-rappel`, `-annuler`), `android-tablette-compte-a-vie-paysage`, `tablette-compte-a-vie`, `bureau-compte-a-vie`. Updated: `*-btplus-offre*`, `compte-*-connecte`, `*compte-gerer*`, `bureau-compte-sans-forfait*`, `bureau-decouvrir-btplus*`, and the `site-*` pages above.
+
+**Check:**
+- [ ] Buying lifetime from the free tier unlocks Benthic+ and shows the « Forfait » block, with no « Gérer » button.
+- [ ] A yearly subscriber sees « Voir les offres », can buy lifetime, gets the dialog, and keeps the reminder until the store subscription is cancelled.
+- [ ] Restoring purchases on a new device restores lifetime.
+- [ ] The lifetime line is readable on the dark Comparer card.
