@@ -129,8 +129,9 @@ test('Google, Apple and the purchase answer « unavailable » without their brid
   const screen = read('components/FirstLaunchBenthicPlus.svelte');
   assert.match(screen, /signInWithGoogle\(googleBridge\(BenthicCore, platform, providerConfig\(\)\), issueNonce\)/);
   // The purchase gets a store only in the iPhone, iPad and Android apps (tests/app/benthic-plus-billing.test.mjs).
-  // Task 2026-12-22-648: with the product chosen on the offer's cards (the yearly subscription or Benthic+ for life).
-  assert.match(screen, /purchaseSubscription\(await billing\(\), chosen === 'lifetime' \? PLUS_LIFETIME_PRODUCT_ID : APPLE_PLUS_PRODUCT_ID\)/);
+  // Task 2026-12-22-648: with the product chosen on the offer's cards (the yearly subscription or Benthic+ for life); task 651: Benthic+
+  // for life at 30 % off for a Benthic Desktop account.
+  assert.match(screen, /purchaseSubscription\(await billing\(\), chosen === 'lifetime' \? lifetimeProductFor\(lifetimeDiscount\.eligible\) : APPLE_PLUS_PRODUCT_ID\)/);
   // The store and the session of a purchase: lib/benthic-plus-purchase.js, shared with « S’abonner » of the account sheet.
   assert.match(screen, /import \{ billing, settlePurchase, storeNameHere, subscriptionsOpenHere \} from '..\/lib\/benthic-plus-purchase.js'/);
   assert.match(read('lib/benthic-plus-purchase.js'), /const store = storeName \? BenthicCore : undefined;/);

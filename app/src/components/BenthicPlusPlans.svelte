@@ -8,11 +8,14 @@
   // lifetime card loses « Meilleure valeur » (lifetime is offered, never pushed to subscribers).
   // `compact`: a tablet's column, with less room (tighter cards and gaps).
   // The prices are the app's own texts, never the store's (Christian, 8 December 2026).
+  // `discount` (task 2026-12-22-651; no mock-up: the « À vie » card as drawn, with two additions): the account owns Benthic Desktop, so
+  // the card shows « 34,99 $ US », the usual « 49,99 $ » struck through above it, and « Rabais de 30 % pour les acheteurs de Benthic
+  // Desktop » under « une seule fois ».
   import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';
 
-  /** @type {{ plan?: 'yearly'|'lifetime', current?: boolean, compact?: boolean }} */
-  let { plan = $bindable('yearly'), current = false, compact = false } = $props();
+  /** @type {{ plan?: 'yearly'|'lifetime', current?: boolean, compact?: boolean, discount?: boolean }} */
+  let { plan = $bindable('yearly'), current = false, compact = false, discount = false } = $props();
 
   const CARDS = /** @type {const} */ ([
     { id: 'yearly', title: 'benthicPlus.plans.yearly', price: 'benthicPlus.offer.price', detail: 'benthicPlus.plans.yearlyDetail' },
@@ -41,8 +44,15 @@
         {/if}
         <span class="bc-plus-plans--radio" aria-hidden="true">{#if on}<span class="bc-plus-plans--dot"></span>{/if}</span>
         <span class="bc-plus-plans--title">{t(card.title)}</span>
-        <span class="bc-plus-plans--price">{t(card.price)}</span>
-        <span class="bc-plus-plans--detail">{t(card.detail)}</span>
+        {#if card.id === 'lifetime' && discount}
+          <s class="bc-plus-plans--was">{t('benthicPlus.plans.lifetimeWasPrice')}</s>
+          <span class="bc-plus-plans--price bc-plus-plans--price-after">{t('benthicPlus.plans.lifetimeDesktopPrice')}</span>
+          <span class="bc-plus-plans--detail">{t(card.detail)}</span>
+          <span class="bc-plus-plans--discount">{t('benthicPlus.plans.lifetimeDesktopDiscount')}</span>
+        {:else}
+          <span class="bc-plus-plans--price">{t(card.price)}</span>
+          <span class="bc-plus-plans--detail">{t(card.detail)}</span>
+        {/if}
       </button>
     {/each}
   </div>
@@ -185,6 +195,32 @@
 
     .bc-plus-plans--compact .bc-plus-plans--price {
       margin-top: 2px;
+    }
+
+    /* The usual price, struck through, above the Benthic Desktop buyers' price (task 2026-12-22-651). */
+    .bc-plus-plans--was {
+      margin-top: 6px;
+      font-size: 14px;
+      line-height: 18px;
+      color: var(--bc-text-2);
+      font-variant-numeric: tabular-nums;
+      text-decoration: line-through;
+    }
+
+    .bc-plus-plans--compact .bc-plus-plans--was {
+      margin-top: 2px;
+    }
+
+    .bc-plus-plans--price.bc-plus-plans--price-after {
+      margin-top: 0;
+    }
+
+    .bc-plus-plans--discount {
+      margin-top: 4px;
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 600;
+      color: var(--bc-text);
     }
 
     .bc-plus-plans--detail {

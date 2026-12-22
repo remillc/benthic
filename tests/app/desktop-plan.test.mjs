@@ -174,3 +174,30 @@ test('Benthic+ for life: no end date, its own store, remembered on the device', 
   // A yearly plan stores no lifetime mark.
   assert.equal(checkResult({ granted: true, plan: 'plus', endsOn: '2027-11-18' }, 1000)[KEYS.planLifetime], '');
 });
+
+// Task 2026-12-22-651: an account that owns Benthic Desktop gets Benthic+ for life at 30 % off; « Découvrir Benthic+ » says so.
+test('Benthic+ for life at 30 % off: the server\'s lifetimeDesktopDiscount, kept on the device, read by « Découvrir Benthic+ »', () => {
+  const overview = overviewOf({
+    benthicDesktop: { purchased: true, purchasedOn: '2026-12-01', store: 'web' },
+    desktopAccess: { granted: true, source: 'benthic_desktop' },
+    lifetimeDesktopDiscount: true,
+  });
+  assert.equal(overview.lifetimeDesktopDiscount, true);
+  assert.deepEqual(planFromOverview(overview), { lifetimeDiscount: true, plan: 'bureau', endsOn: '', store: '', dataDeletedOn: '' });
+  const stored = checkResult({ granted: true, ...planFromOverview(overview) }, 1000);
+  assert.equal(stored[KEYS.lifetimeDiscount], '1');
+  assert.equal(remembered({ getItem: (k) => stored[k] ?? null }).lifetimeDiscount, true);
+  // Another account: no mark, and a malformed field is dropped.
+  assert.equal(checkResult({ granted: true, plan: 'plus', endsOn: '2027-11-18' }, 1000)[KEYS.lifetimeDiscount], '');
+  assert.equal(overviewOf({ lifetimeDesktopDiscount: 'yes' }).lifetimeDesktopDiscount, undefined);
+  const discover = readFileSync(new URL('../../app/src/components/DesktopDiscoverPlus.svelte', import.meta.url), 'utf8');
+  assert.match(discover, /access\.signedIn && access\.lifetimeDiscount/);
+  assert.match(discover, /discount \? 'priceDetailDiscount' : 'priceDetail'/);
+  for (const lang of ['fr', 'en', 'de', 'es', 'it', 'ja', 'ko', 'zh']) {
+    const j = JSON.parse(readFileSync(new URL(`../../app/src/i18n/${lang}.json`, import.meta.url), 'utf8'));
+    assert.match(j.desktopPlan.discover.priceDetailDiscount, /34[.,]99/, lang);
+    assert.match(j.benthicPlus.plans.lifetimeDesktopPrice, /34[.,]99/, lang);
+    assert.match(j.benthicPlus.plans.lifetimeWasPrice, /49[.,]99/, lang);
+    assert.match(j.benthicPlus.plans.lifetimeDesktopDiscount, /30\s?%.*Benthic Desktop|Benthic Desktop.*30\s?%/, lang);
+  }
+});

@@ -10,6 +10,14 @@ in fewer words.
 
 ### Added
 
+- Benthic+ for life at 30 % off for Benthic Desktop buyers: 34.99 USD instead of 49.99 USD, through a second product,
+  `app.benthicdivelog.plus.lifetime.desktop` (App Store non-consumable, Google Play one-time product; the Android plugin
+  treats it as INAPP like the first). The server says whether the account owns Benthic Desktop (`GET /v1/account`
+  `lifetimeDesktopDiscount`) and checks it again at the purchase (`NOT_ELIGIBLE` otherwise); both products give the same
+  lifetime right and restore the same way. The offer's « À vie » card then reads « 34,99 $ US » under « 49,99 $ » struck
+  through, with « Rabais de 30 % pour les acheteurs de Benthic Desktop », and the button buys the discounted product;
+  « Découvrir Benthic+ » in Benthic Desktop reads « …ou 34,99 $ US une fois, à vie, avec votre rabais Benthic Desktop ».
+  The website keeps 49.99 USD.
 - Benthic+ for life (`app.benthicdivelog.plus.lifetime`): 49.99 USD once, no renewal, the same features as the yearly
   subscription. A non-consumable in the App Store and a one-time product in Google Play (the Android plugin queries and
   restores INAPP purchases next to the subscription, and acknowledges them); the server verifies it and grants Benthic+

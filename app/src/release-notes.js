@@ -65,6 +65,17 @@ export const RELEASE_NOTES = {
         },
         {
           label: 'new',
+          fr: 'Vous avez acheté Benthic Desktop ? Benthic+ à vie vous coûte 34,99 $ US au lieu de 49,99 $ US, dans l’app sur votre téléphone ou votre tablette.',
+          en: 'Bought Benthic Desktop? Benthic+ for life costs you $34.99 US instead of $49.99 US, in the app on your phone or tablet.',
+          de: 'Sie haben Benthic Desktop gekauft? Benthic+ auf Lebenszeit kostet Sie $34.99 US statt $49.99 US, in der App auf Ihrem Smartphone oder Tablet.',
+          es: '¿Compraste Benthic Desktop? Benthic+ de por vida te cuesta $34.99 US en lugar de $49.99 US, en la app de tu móvil o tableta.',
+          ja: 'Benthic Desktop をご購入の方は、スマートフォンやタブレットのアプリで Benthic+ 永久版を $49.99 US ではなく $34.99 US で購入できます。',
+          it: 'Hai acquistato Benthic Desktop? Benthic+ a vita ti costa $34.99 US invece di $49.99 US, nell’app sul telefono o sul tablet.',
+          ko: 'Benthic Desktop을 구매하셨나요? 휴대폰이나 태블릿 앱에서 Benthic+ 평생 이용권을 $49.99 US 대신 $34.99 US에 살 수 있어요.',
+          zh: '已购买 Benthic Desktop？在手机或平板应用中，Benthic+ 终身版只需 $34.99 US，而不是 $49.99 US。',
+        },
+        {
+          label: 'new',
           only: 'mobile',
           fr: 'L’offre Benthic+ montre deux choix, « Par an » et « À vie ». Compte › Gérer le compte affiche « Voir les offres » aux abonnés annuels, et « Forfait » à ceux qui ont Benthic+ à vie.',
           en: 'The Benthic+ offer shows two choices, « Yearly » and « For life ». Account › Manage account shows « See the plans » to yearly subscribers, and « Plan » to those who have Benthic+ for life.',

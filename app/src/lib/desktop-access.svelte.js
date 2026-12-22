@@ -46,6 +46,8 @@ export const access = $state({
   planEndsOn: '',
   /** The Benthic+ plan is Benthic+ for life (task 2026-12-22-648): no end date, nothing to renew. */
   planLifetime: false,
+  /** The account owns Benthic Desktop: Benthic+ for life is 30 % off for it (task 2026-12-22-651). */
+  lifetimeDiscount: false,
   store: /** @type {import('./desktop-plan.js').Store} */ (''),
   dataDeletedOn: '',
   /** When the plan was last checked with the server (ms; 0: never): « Forfait vérifié à 10 h 29 ». */
@@ -101,6 +103,7 @@ export function refreshAccessState() {
   access.plan = access.signedIn ? mem.plan : '';
   access.planEndsOn = mem.planEndsOn;
   access.planLifetime = mem.planLifetime;
+  access.lifetimeDiscount = access.signedIn && mem.lifetimeDiscount;
   access.store = mem.store;
   access.dataDeletedOn = mem.dataDeletedOn;
   access.checkedAt = mem.checkedAt ?? 0;
@@ -205,7 +208,7 @@ export const mayHaveDocument = () => accessEnforced && !desktopSample && (rememb
 if (import.meta.env?.DEV && typeof window !== 'undefined') {
   /** @type {any} */ (window).__desktopAccess = {
     access,
-    /** @param {{ signedIn?: boolean, email?: string, granted?: boolean|null, daysAgo?: number, endedOn?: string, plan?: string, planEndsOn?: string, store?: string, dataDeletedOn?: string }} s */
+    /** @param {{ signedIn?: boolean, email?: string, granted?: boolean|null, daysAgo?: number, endedOn?: string, plan?: string, planEndsOn?: string, store?: string, dataDeletedOn?: string, lifetimeDiscount?: boolean }} s */
     set(s) {
       if (s.signedIn !== undefined) access.signedIn = s.signedIn;
       if (s.email !== undefined) access.email = s.email;
@@ -217,6 +220,7 @@ if (import.meta.env?.DEV && typeof window !== 'undefined') {
         deviceStore.setItem(KEYS.seenAt, String(Date.now()));
       }
       if (s.endedOn !== undefined) deviceStore.setItem(KEYS.endedOn, s.endedOn);
+      if (s.lifetimeDiscount !== undefined) deviceStore.setItem(KEYS.lifetimeDiscount, s.lifetimeDiscount ? '1' : '');
       access.ready = true;
       refreshAccessState();
     },

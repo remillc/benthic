@@ -31,6 +31,8 @@
 
   /** « Déjà abonné ? Se connecter » is hidden when a Benthic Desktop account is already signed in (decision of 4 December 2026). */
   const signedIn = $derived(access.signedIn);
+  /** The signed-in account owns Benthic Desktop: Benthic+ for life costs it 30 % less (task 2026-12-22-651, lib/desktop-access.js). */
+  const discount = $derived(access.signedIn && access.lifetimeDiscount);
 
   const k = (/** @type {string} */ key) => `desktopPlan.discover.${key}`;
 </script>
@@ -69,7 +71,8 @@
         <span class="bc-desktop-discover--price-amount">{t(k('price'))}</span>
         <span class="bc-desktop-discover--price-per">{t(k('per'))}</span>
       </span>
-      <span class="bc-desktop-discover--price-detail">{t(k('priceDetail'), { monthly: t(k('monthly')) })}</span>
+      <!-- A Benthic Desktop account (task 2026-12-22-651): Benthic+ for life at 30 % off, « avec votre rabais Benthic Desktop ». -->
+      <span class="bc-desktop-discover--price-detail">{t(k(discount ? 'priceDetailDiscount' : 'priceDetail'), { monthly: t(k('monthly')) })}</span>
     </div>
     {#if desktopMac}
       <div class="bc-desktop-discover--subscribe">

@@ -35,6 +35,8 @@ export const KEYS = Object.freeze({
   planStore: 'bc.desktopPlanStore',
   /** Task 2026-12-22-648: `'1'` when the Benthic+ plan is Benthic+ for life (bought once, no end date). */
   planLifetime: 'bc.desktopPlanLifetime',
+  /** Task 2026-12-22-651: `'1'` when the account owns Benthic Desktop, so Benthic+ for life is 30 % off for it. */
+  lifetimeDiscount: 'bc.desktopLifetimeDiscount',
   /** The day the Benthic+ data of an ended subscription is deleted. */
   dataDeletedOn: 'bc.desktopDataDeletedOn',
 });
@@ -115,6 +117,7 @@ export function checkResult(right, now) {
     [KEYS.plan]: right.granted ? right.plan || 'plus' : '',
     [KEYS.planEndsOn]: right.granted ? right.endsOn ?? '' : '',
     [KEYS.planLifetime]: right.granted && right.lifetime ? '1' : '',
+    [KEYS.lifetimeDiscount]: right.lifetimeDiscount ? '1' : '',
     [KEYS.dataDeletedOn]: right.granted ? '' : right.dataDeletedOn ?? '',
     ...(right.store ? { [KEYS.planStore]: right.store } : {}),
   };
@@ -123,7 +126,7 @@ export function checkResult(right, now) {
 /**
  * What the device remembers, read from a store with `getItem`.
  * @param {{ getItem: (key: string) => string|null }} store
- * @returns {{ granted: boolean|null, endedOn: string, checkedAt: number|null, seenAt: number|null, plan: import('./desktop-plan.js').Plan, planEndsOn: string, planLifetime: boolean, store: import('./desktop-plan.js').Store, dataDeletedOn: string }}
+ * @returns {{ granted: boolean|null, endedOn: string, checkedAt: number|null, seenAt: number|null, plan: import('./desktop-plan.js').Plan, planEndsOn: string, planLifetime: boolean, lifetimeDiscount: boolean, store: import('./desktop-plan.js').Store, dataDeletedOn: string }}
  */
 export function remembered(store) {
   const granted = store.getItem(KEYS.granted);
@@ -138,6 +141,7 @@ export function remembered(store) {
     plan: plan === 'bureau' || plan === 'plus' ? plan : '',
     planEndsOn: store.getItem(KEYS.planEndsOn) ?? '',
     planLifetime: store.getItem(KEYS.planLifetime) === '1',
+    lifetimeDiscount: store.getItem(KEYS.lifetimeDiscount) === '1',
     store: planStore === 'apple' || planStore === 'google' ? planStore : '',
     dataDeletedOn: store.getItem(KEYS.dataDeletedOn) ?? '',
   };

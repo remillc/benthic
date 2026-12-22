@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  APPLE_PLUS_PRODUCT_ID, PLUS_LIFETIME_PRODUCT_ID, deliverUnfinished, offerSessionOf, purchaseSubscription, rememberOfferSession, restorePurchases, storePrice,
+  APPLE_PLUS_PRODUCT_ID, PLUS_LIFETIME_DESKTOP_PRODUCT_ID, PLUS_LIFETIME_PRODUCT_ID, deliverUnfinished, lifetimeProductFor, offerSessionOf, purchaseSubscription, rememberOfferSession, restorePurchases, storePrice,
 } from '../../app/src/lib/benthic-plus-billing.js';
 
 const TOKEN = '3f0e8c4a-6a3b-4f2e-9d55-0b7c1e2a9f10';
@@ -286,4 +286,42 @@ test('the store price of Benthic+ for life', async () => {
   const store = fakeStore({ products: { available: true, products: [{ id: PLUS_LIFETIME_PRODUCT_ID, displayPrice: '49,99 $ US' }] } });
   assert.equal(await storePrice(store, PLUS_LIFETIME_PRODUCT_ID), '49,99 $ US');
   assert.deepEqual(store.calls.products, [{ productIds: [PLUS_LIFETIME_PRODUCT_ID] }]);
+});
+
+// Task 2026-12-22-651: Benthic+ for life at 30 % off for Benthic Desktop buyers, a second product with the same right.
+test('Benthic+ for life at 30 % off: its own product id, chosen only for a Benthic Desktop account', () => {
+  assert.equal(PLUS_LIFETIME_DESKTOP_PRODUCT_ID, 'app.benthicdivelog.plus.lifetime.desktop');
+  assert.equal(lifetimeProductFor(true), PLUS_LIFETIME_DESKTOP_PRODUCT_ID);
+  assert.equal(lifetimeProductFor(false), PLUS_LIFETIME_PRODUCT_ID);
+  assert.equal(lifetimeProductFor(undefined), PLUS_LIFETIME_PRODUCT_ID);
+});
+
+test('Benthic+ for life at 30 % off on Google Play: its product id goes to the server, the same lifetime answer', async () => {
+  const store = fakeStore({ purchase: { action: 'purchased', ...gtx('11', PLUS_LIFETIME_DESKTOP_PRODUCT_ID) } });
+  const seen = [];
+  const api = { ...fakeGoogleApi(), async googlePurchase(s, token, productId) { seen.push({ token, productId }); return { subscribed: true, endsOn: null, lifetime: true }; } };
+  assert.deepEqual(await purchaseSubscription({ store, api, sessionToken: 's', storeName: 'google' }, PLUS_LIFETIME_DESKTOP_PRODUCT_ID), { status: 'purchased', endsOn: null, lifetime: true });
+  assert.deepEqual(seen, [{ token: 'pt-11', productId: PLUS_LIFETIME_DESKTOP_PRODUCT_ID }]);
+  assert.deepEqual(store.calls.purchase.map((p) => p.productId), [PLUS_LIFETIME_DESKTOP_PRODUCT_ID]);
+});
+
+test('Benthic+ for life at 30 % off refused (NOT_ELIGIBLE): failed; finished on the App Store, left unacknowledged on Google Play', async () => {
+  const notEligible = () => Object.assign(new Error('not eligible'), { code: 'NOT_ELIGIBLE' });
+  const apple = fakeStore({ purchase: { action: 'purchased', ...tx('8101', PLUS_LIFETIME_DESKTOP_PRODUCT_ID) } });
+  const api = fakeApi();
+  api.applePurchase = async () => { throw notEligible(); };
+  assert.deepEqual(await purchaseSubscription({ store: apple, api, sessionToken: 's' }, PLUS_LIFETIME_DESKTOP_PRODUCT_ID), { status: 'failed' });
+  assert.deepEqual(apple.calls.finish, ['8101']);
+  const google = fakeStore({ purchase: { action: 'purchased', ...gtx('12', PLUS_LIFETIME_DESKTOP_PRODUCT_ID) } });
+  const gapi = { ...fakeGoogleApi(), async googlePurchase() { throw notEligible(); } };
+  assert.deepEqual(await purchaseSubscription({ store: google, api: gapi, sessionToken: 's', storeName: 'google' }, PLUS_LIFETIME_DESKTOP_PRODUCT_ID), { status: 'failed' });
+  assert.deepEqual(google.calls.finish, []);
+});
+
+test('restore: a Benthic+ for life bought at 30 % off is restored like the other', async () => {
+  const store = fakeStore({ sync: { action: 'done', transactions: [tx('3101', PLUS_LIFETIME_DESKTOP_PRODUCT_ID)] } });
+  const api = fakeApi();
+  api.applePurchase = async () => ({ subscribed: true, endsOn: null, lifetime: true });
+  assert.deepEqual(await restorePurchases({ store, api, sessionToken: 's' }), { status: 'purchased', endsOn: null, lifetime: true });
+  assert.deepEqual(store.calls.finish, ['3101']);
 });

@@ -22,8 +22,10 @@ export const BENTHIC_PLUS_APP_STORE = 'https://apps.apple.com/app/id0000000000';
 /**
  * @typedef {'bureau'|'plus'|''} Plan
  * @typedef {'apple'|'google'|''} Store
- * @typedef {{ plan: Plan, endsOn: string, store: Store, dataDeletedOn: string, lifetime?: boolean }} PlanInfo
+ * @typedef {{ plan: Plan, endsOn: string, store: Store, dataDeletedOn: string, lifetime?: boolean, lifetimeDiscount?: boolean }} PlanInfo
  *   `lifetime`: Benthic+ for life (task 2026-12-22-648): no end date, `store` the store it was bought in.
+ *   `lifetimeDiscount`: the account owns Benthic Desktop, so Benthic+ for life costs it 30 % less (task 2026-12-22-651; the server's
+ *   `lifetimeDesktopDiscount`): « Découvrir Benthic+ » says so.
  *   `endsOn`: the last day paid of Benthic+ (`YYYY-MM-DD`), '' for Benthic Desktop; `store`: where Benthic+ was bought, '' when
  *   the server does not say; `dataDeletedOn`: the day the Benthic+ data of an ended subscription is deleted.
  */
@@ -44,9 +46,11 @@ export function planFromOverview(overview) {
   /** @type {Plan} */
   let plan = '';
   if (granted) plan = plus?.active || source === 'benthic_plus' ? 'plus' : source === 'benthic_desktop' || overview.benthicDesktop?.purchased ? 'bureau' : 'plus';
+  const discount = overview.lifetimeDesktopDiscount === true ? { lifetimeDiscount: true } : {};
   // Benthic+ for life wins over a yearly subscription still running: no end date, its own store.
-  if (plan === 'plus' && plus?.lifetime) return { plan, endsOn: '', store: store(plus.lifetime.store), dataDeletedOn: '', lifetime: true };
+  if (plan === 'plus' && plus?.lifetime) return { plan, endsOn: '', store: store(plus.lifetime.store), dataDeletedOn: '', lifetime: true, ...discount };
   return {
+    ...discount,
     plan,
     endsOn: plan === 'plus' ? day(plus?.endsOn) || day(overview.subscription?.renewsOn) : '',
     store: store(plus?.storeName) || store(overview.subscription?.store),

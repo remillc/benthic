@@ -25,9 +25,10 @@
   import { offerShowsSignIn } from '../lib/first-launch-steps.js';
   import { devAccounts } from '../lib/dev-switch.js';
   import { ACTIVATED, BENEFITS, WIDE_BENEFITS, afterSignIn, includedGroups, includedTitleKey, keepsFreeSession, providerOrder, summaryRows } from '../lib/benthic-plus.js';
-  import { APPLE_PLUS_PRODUCT_ID, PLUS_LIFETIME_PRODUCT_ID, offerSessionOf, purchaseSubscription, rememberOfferSession, restorePurchases, signInWithApple, signInWithGoogle } from '../lib/benthic-plus-billing.js';
+  import { APPLE_PLUS_PRODUCT_ID, lifetimeProductFor, offerSessionOf, purchaseSubscription, rememberOfferSession, restorePurchases, signInWithApple, signInWithGoogle } from '../lib/benthic-plus-billing.js';
   import { billing, settlePurchase, storeNameHere, subscriptionsOpenHere } from '../lib/benthic-plus-purchase.js';
   import { showLifetimeActive } from '../lib/lifetime-upgrade.js';
+  import { lifetimeDiscount, refreshLifetimeDiscount } from '../lib/lifetime-discount.svelte.js';
   import { refreshAccountName } from '../lib/diver-name.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { appleBridge, googleBridge, providerConfig, signInPlatform } from '../lib/provider-config.js';
@@ -237,7 +238,7 @@
     if (buying) return;
     buying = true;
     try {
-      await afterPurchase(await purchaseSubscription(await billing(), chosen === 'lifetime' ? PLUS_LIFETIME_PRODUCT_ID : APPLE_PLUS_PRODUCT_ID));
+      await afterPurchase(await purchaseSubscription(await billing(), chosen === 'lifetime' ? lifetimeProductFor(lifetimeDiscount.eligible) : APPLE_PLUS_PRODUCT_ID));
     } finally {
       buying = false;
     }
@@ -268,6 +269,11 @@
       showLifetimeActive(store, ios);
     } else if (outcome === 'purchased') go('welcome');
   }
+
+  // Benthic+ for life at 30 % off for a Benthic Desktop account (task 2026-12-22-651): asked each time the offer opens.
+  $effect(() => {
+    if (step === 'benthicPlusOffer' && !desktopApp) void refreshLifetimeDiscount();
+  });
 
   /** The offer chosen on the phone's cards: « Par an » by default (the yearly offer is the one we want). @type {'yearly'|'lifetime'} */
   let plan = $state('yearly');
@@ -429,11 +435,11 @@
     <button type="button" class="bc-plus--see-all" onclick={() => go('all')}>{t('benthicPlus.offer.seeAll')}<Icon name="chevron" size={22} weight={2.2} /></button>
     {#if tablet}
       <!-- A tablet and an iPad (task 2026-12-07-533): the subscription block shared with the end of « Tout ce qui est inclus ». -->
-      <BenthicPlusSubscribe price={offerPrice} onsubscribe={subscribe} onsignin={signInLink} onwithout={withoutSubscribing} onrestore={ios ? restore : null} plans current={subscriberMode} />
+      <BenthicPlusSubscribe price={offerPrice} onsubscribe={subscribe} onsignin={signInLink} onwithout={withoutSubscribing} onrestore={ios ? restore : null} plans current={subscriberMode} discount={lifetimeDiscount.eligible} />
     {:else if phoneOffer}
       <!-- The phones (task 2026-12-22-648; android-btplus-offre, ios-btplus-offre, *-btplus-offres-abonne): the two offers, then one
            button whose label follows the card. -->
-      <BenthicPlusPlans bind:plan current={subscriberMode} />
+      <BenthicPlusPlans bind:plan current={subscriberMode} discount={lifetimeDiscount.eligible} />
       <button type="button" class="bc-plus--primary bc-plus--primary-plans" disabled={isCurrentPlan} onclick={() => subscribe(plan)}>{buyLabel}</button>
       {#if !subscriberMode}
         {#if offerShowsSignIn(flow.stack)}
