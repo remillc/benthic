@@ -100,7 +100,7 @@ export const FEATURE_TEXTS = {
           id: 'sync',
           eyebrow: 'Sync',
           title: 'The same logbook on all your devices',
-          text: 'Log a dive on the boat, find it on your tablet and your computer. Benthic syncs everything, photos included.',
+          text: 'Log a dive on the boat, find it on your tablet and your computer. Benthic+ syncs everything, photos included.',
           art: { devices: [['Julie’s iPhone', 'Up to date · 2 min ago'], ['Tablet', 'Up to date · 2 min ago'], ['Benthic Bureau', 'Up to date · 5 min ago']], total: '1,287 dives · 3,412 photos' },
         },
         {
@@ -261,7 +261,7 @@ export const FEATURE_TEXTS = {
           id: 'sync',
           eyebrow: 'Synchro',
           title: 'Le même carnet sur tous vos appareils',
-          text: 'Notez une plongée sur le bateau, retrouvez-la sur votre tablette et votre ordinateur. Benthic synchronise tout, photos comprises.',
+          text: 'Notez une plongée sur le bateau, retrouvez-la sur votre tablette et votre ordinateur. Benthic+ synchronise tout, photos comprises.',
           art: { devices: [['iPhone de Julie', 'À jour · il y a 2 min'], ['Tablette', 'À jour · il y a 2 min'], ['Benthic Bureau', 'À jour · il y a 5 min']], total: '1 287 plongées · 3 412 photos' },
         },
         {
@@ -422,7 +422,7 @@ export const FEATURE_TEXTS = {
           id: 'sync',
           eyebrow: 'Synchronisierung',
           title: 'Dasselbe Logbuch auf allen Geräten',
-          text: 'Notieren Sie einen Tauchgang auf dem Boot und finden Sie ihn auf Tablet und Computer wieder. Benthic synchronisiert alles, Fotos inklusive.',
+          text: 'Notieren Sie einen Tauchgang auf dem Boot und finden Sie ihn auf Tablet und Computer wieder. Benthic+ synchronisiert alles, Fotos inklusive.',
           art: { devices: [['Julies iPhone', 'Aktuell · vor 2 min'], ['Tablet', 'Aktuell · vor 2 min'], ['Benthic Bureau', 'Aktuell · vor 5 min']], total: '1.287 Tauchgänge · 3.412 Fotos' },
         },
         {
@@ -583,7 +583,7 @@ export const FEATURE_TEXTS = {
           id: 'sync',
           eyebrow: 'Sincronización',
           title: 'El mismo diario en todos tus dispositivos',
-          text: 'Anota una inmersión en el barco y encuéntrala en tu tableta y tu ordenador. Benthic lo sincroniza todo, fotos incluidas.',
+          text: 'Anota una inmersión en el barco y encuéntrala en tu tableta y tu ordenador. Benthic+ lo sincroniza todo, fotos incluidas.',
           art: { devices: [['iPhone de Julie', 'Al día · hace 2 min'], ['Tableta', 'Al día · hace 2 min'], ['Benthic Bureau', 'Al día · hace 5 min']], total: '1287 inmersiones · 3412 fotos' },
         },
         {
@@ -744,7 +744,7 @@ export const FEATURE_TEXTS = {
           id: 'sync',
           eyebrow: '同期',
           title: 'すべての端末で同じログブック',
-          text: 'ボートの上でダイブを記録すれば、タブレットとコンピューターにも反映されます。Benthic は写真を含むすべてを同期します。',
+          text: 'ボートの上でダイブを記録すれば、タブレットとコンピューターにも反映されます。Benthic+ は写真を含むすべてを同期します。',
           art: { devices: [['Julie の iPhone', '最新 · 2分前'], ['タブレット', '最新 · 2分前'], ['Benthic Bureau', '最新 · 5分前']], total: '1,287本のダイブ · 写真3,412枚' },
         },
         {
@@ -905,7 +905,7 @@ export const FEATURE_TEXTS = {
           id: 'sync',
           eyebrow: 'Sincronizzazione',
           title: 'Lo stesso logbook su tutti i tuoi dispositivi',
-          text: 'Annota un’immersione in barca e ritrovala sul tuo tablet e sul tuo computer. Benthic sincronizza tutto, foto incluse.',
+          text: 'Annota un’immersione in barca e ritrovala sul tuo tablet e sul tuo computer. Benthic+ sincronizza tutto, foto incluse.',
           art: { devices: [['iPhone di Julie', 'Aggiornato · 2 min fa'], ['Tablet', 'Aggiornato · 2 min fa'], ['Benthic Bureau', 'Aggiornato · 5 min fa']], total: '1287 immersioni · 3412 foto' },
         },
         {
@@ -1066,7 +1066,7 @@ export const FEATURE_TEXTS = {
           id: 'sync',
           eyebrow: '동기화',
           title: '모든 기기에서 같은 로그북',
-          text: '배에서 다이빙을 기록하면 태블릿과 컴퓨터에서 바로 찾을 수 있어요. Benthic이 사진을 포함해 모든 것을 동기화해요.',
+          text: '배에서 다이빙을 기록하면 태블릿과 컴퓨터에서 바로 찾을 수 있어요. Benthic+가 사진을 포함해 모든 것을 동기화해요.',
           art: { devices: [['Julie의 iPhone', '최신 상태 · 2분 전'], ['태블릿', '최신 상태 · 2분 전'], ['Benthic Bureau', '최신 상태 · 5분 전']], total: '다이빙 1,287회 · 사진 3,412장' },
         },
         {
@@ -1227,7 +1227,7 @@ export const FEATURE_TEXTS = {
           id: 'sync',
           eyebrow: '同步',
           title: '所有设备上都是同一份日志',
-          text: '在船上记下一次潜水，到平板和电脑上就能看到。Benthic同步所有内容，包括照片。',
+          text: '在船上记下一次潜水，到平板和电脑上就能看到。Benthic+ 同步所有内容，包括照片。',
           art: { devices: [['Julie的iPhone', '已是最新 · 2分钟前'], ['平板', '已是最新 · 2分钟前'], ['Benthic Bureau', '已是最新 · 5分钟前']], total: '1287次潜水 · 3412张照片' },
         },
         {
