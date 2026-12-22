@@ -12514,3 +12514,21 @@ Christian decided this on 22 December 2026. All apps (phone, tablet, desktop).
 **Check:**
 - [ ] A dive with deco: violet fill under 0 down to the computed ceiling; red fill for the computer's ceiling; both visible where they overlap.
 - [ ] Layer off: no fill.
+
+## [ ] 2026-12-22-647 Pricing, lot 1: Benthic+ at 12.99 USD a year, « Benthic Desktop », no Mac App Store
+
+Christian decided this on 22 December 2026, following the business plan revised the same day (prices by region in Christian's private business plan; Benthic+ for life comes in a later task).
+
+1. **Benthic+ yearly price: 12.99 USD** (was 14.99). The monthly equivalent shown beside it becomes « environ 1 $ par mois » (was « 1,25 $ par mois »); the billed yearly amount stays the most visible. In the app the price always comes from the store (local currency); only fallback strings, the site and the docs carry the USD figure.
+2. **The desktop app sold alone is named « Benthic Desktop » in every language** (was « Benthic Bureau » in French). A product name, never translated; the sentence around it is translated (« l'app de bureau Benthic Desktop »). Rename it everywhere: app strings (all languages), site, purchase e-mail, Paddle product, server and admin console labels, docs.
+3. **No Mac App Store.** Benthic Desktop is sold only on the website through Paddle, on macOS as on Windows and Linux. Drop any Mac App Store purchase path (StoreKit for macOS, « Restaurer les achats » on the Mac, related strings and docs).
+4. **Benthic Desktop in Canada: 39.99 CA$** (was 41.99). In Quebec: taxes 5.99 CA$, total 45.98 CA$. Base price stays 29.99 USD. Update the Paddle prices (USD base and the regional overrides) as the private business plan lists them.
+5. Any « 4,99 $ au lieu de 14,99 $ » or similar reference to the old yearly price (Benthic Desktop buyers moving to Benthic+, TODOs #311 and #312): use 12.99.
+6. `docs/ui-specification.md` and the other docs: update prices, the product name and the store list.
+
+**Mock-ups** (`docs/mockups`): updated in place — `compte-*`, `*-btplus-offre*`, `*-btplus-complet*`, `*-btplus-achat-*`, `bureau-compte-*`, `bureau-forfait*`, `bureau-decouvrir-btplus*`, `bureau-activation*`, `bureau-premier-lancement*`, and every `site-*` page. Removed: `bureau-mas-*` (Mac App Store) and the old `*-odplus-*` boards.
+
+**Check:**
+- [ ] No « 14,99 », « 1,25 $ » or « Benthic Bureau » left in the app strings, the site or the docs (`git grep`).
+- [ ] Paddle checkout in Quebec: 39.99 + 5.99 = 45.98 CA$.
+- [ ] No Mac App Store purchase code or text remains.
