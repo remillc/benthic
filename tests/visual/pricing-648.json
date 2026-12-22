@@ -1,0 +1,494 @@
+[
+ {
+  "name": "android-btplus-offre",
+  "mockup": "docs/mockups/android-btplus-offre.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "android-btplus-offre-a-vie",
+  "mockup": "docs/mockups/android-btplus-offre-a-vie.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 1200
+   },
+   {
+    "click": "[data-plan=\"lifetime\"]"
+   },
+   {
+    "wait": 300
+   }
+  ]
+ },
+ {
+  "name": "android-btplus-offres-abonne",
+  "mockup": "docs/mockups/android-btplus-offres-abonne.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { await import('/src/lib/benthic-plus-state.svelte.js'); window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'vous@exemple.com' }); await new Promise((r) => setTimeout(r, 300)); const d = await import('/src/lib/diver-name.svelte.js'); d.refreshAccountName = async () => null; Object.assign(d.accountIdentity, { email: 'vous@exemple.com', name: 'Valérie Tremblay', overview: Object.assign({ email: 'vous@exemple.com', name: 'Valérie Tremblay', signInMethod: 'google', storage: { usedBytes: 2469606195, limitBytes: 10737418240 } }, {\"subscription\":{\"subscribed\":true,\"store\":\"google\",\"renewsOn\":\"2027-11-18\"},\"benthicPlus\":{\"active\":true,\"store\":true,\"storeName\":\"google\"}}) }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openPlans(); return 1; })"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "ios-btplus-offre",
+  "mockup": "docs/mockups/ios-btplus-offre.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "ios-btplus-offre-a-vie",
+  "mockup": "docs/mockups/ios-btplus-offre-a-vie.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 1200
+   },
+   {
+    "click": "[data-plan=\"lifetime\"]"
+   },
+   {
+    "wait": 300
+   }
+  ]
+ },
+ {
+  "name": "ios-btplus-offres-abonne",
+  "mockup": "docs/mockups/ios-btplus-offres-abonne.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { await import('/src/lib/benthic-plus-state.svelte.js'); window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'vous@exemple.com' }); await new Promise((r) => setTimeout(r, 300)); const d = await import('/src/lib/diver-name.svelte.js'); d.refreshAccountName = async () => null; Object.assign(d.accountIdentity, { email: 'vous@exemple.com', name: 'Valérie Tremblay', overview: Object.assign({ email: 'vous@exemple.com', name: 'Valérie Tremblay', signInMethod: 'apple', storage: { usedBytes: 2469606195, limitBytes: 10737418240 } }, {\"subscription\":{\"subscribed\":true,\"store\":\"apple\",\"renewsOn\":\"2027-11-18\"},\"benthicPlus\":{\"active\":true,\"store\":true,\"storeName\":\"apple\"}}) }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openPlans(); return 1; })"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "tablette-btplus-offre",
+  "mockup": "docs/mockups/tablette-btplus-offre.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "tablette-btplus-offre-a-vie",
+  "mockup": "docs/mockups/tablette-btplus-offre-a-vie.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 1200
+   },
+   {
+    "click": "[data-plan=\"lifetime\"]"
+   },
+   {
+    "wait": 300
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-btplus-offre-paysage",
+  "mockup": "docs/mockups/android-tablette-btplus-offre-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-btplus-offre-a-vie-paysage",
+  "mockup": "docs/mockups/android-tablette-btplus-offre-a-vie-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 1200
+   },
+   {
+    "click": "[data-plan=\"lifetime\"]"
+   },
+   {
+    "wait": 300
+   }
+  ]
+ },
+ {
+  "name": "compte-android-connecte",
+  "mockup": "docs/mockups/compte-android-connecte.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { await import('/src/lib/benthic-plus-state.svelte.js'); window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'vous@exemple.com' }); await new Promise((r) => setTimeout(r, 300)); const d = await import('/src/lib/diver-name.svelte.js'); d.refreshAccountName = async () => null; Object.assign(d.accountIdentity, { email: 'vous@exemple.com', name: 'Valérie Tremblay', overview: Object.assign({ email: 'vous@exemple.com', name: 'Valérie Tremblay', signInMethod: 'google', storage: { usedBytes: 2469606195, limitBytes: 10737418240 } }, {\"subscription\":{\"subscribed\":true,\"store\":\"google\",\"renewsOn\":\"2027-11-18\"},\"benthicPlus\":{\"active\":true,\"store\":true,\"storeName\":\"google\"}}) }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.openManageAccount(); return 1; })"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "name": "compte-ios-connecte",
+  "mockup": "docs/mockups/compte-ios-connecte.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { await import('/src/lib/benthic-plus-state.svelte.js'); window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'vous@exemple.com' }); await new Promise((r) => setTimeout(r, 300)); const d = await import('/src/lib/diver-name.svelte.js'); d.refreshAccountName = async () => null; Object.assign(d.accountIdentity, { email: 'vous@exemple.com', name: 'Valérie Tremblay', overview: Object.assign({ email: 'vous@exemple.com', name: 'Valérie Tremblay', signInMethod: 'apple', storage: { usedBytes: 2469606195, limitBytes: 10737418240 } }, {\"subscription\":{\"subscribed\":true,\"store\":\"apple\",\"renewsOn\":\"2027-11-18\"},\"benthicPlus\":{\"active\":true,\"store\":true,\"storeName\":\"apple\"}}) }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.openManageAccount(); return 1; })"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "name": "compte-android-a-vie",
+  "mockup": "docs/mockups/compte-android-a-vie.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { await import('/src/lib/benthic-plus-state.svelte.js'); window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'vous@exemple.com' }); await new Promise((r) => setTimeout(r, 300)); const d = await import('/src/lib/diver-name.svelte.js'); d.refreshAccountName = async () => null; Object.assign(d.accountIdentity, { email: 'vous@exemple.com', name: 'Valérie Tremblay', overview: Object.assign({ email: 'vous@exemple.com', name: 'Valérie Tremblay', signInMethod: 'google', storage: { usedBytes: 2469606195, limitBytes: 10737418240 } }, {\"subscription\":{\"subscribed\":false},\"benthicPlus\":{\"active\":true,\"store\":true,\"storeName\":\"google\",\"lifetime\":{\"store\":\"google\",\"purchasedOn\":\"2026-12-22\"}}}) }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.openManageAccount(); return 1; })"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "name": "compte-android-a-vie-rappel",
+  "mockup": "docs/mockups/compte-android-a-vie-rappel.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { await import('/src/lib/benthic-plus-state.svelte.js'); window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'vous@exemple.com' }); await new Promise((r) => setTimeout(r, 300)); const d = await import('/src/lib/diver-name.svelte.js'); d.refreshAccountName = async () => null; Object.assign(d.accountIdentity, { email: 'vous@exemple.com', name: 'Valérie Tremblay', overview: Object.assign({ email: 'vous@exemple.com', name: 'Valérie Tremblay', signInMethod: 'google', storage: { usedBytes: 2469606195, limitBytes: 10737418240 } }, {\"subscription\":{\"subscribed\":true,\"store\":\"google\",\"renewsOn\":\"2027-11-18\",\"willRenew\":true},\"benthicPlus\":{\"active\":true,\"store\":true,\"storeName\":\"google\",\"lifetime\":{\"store\":\"google\",\"purchasedOn\":\"2026-12-22\"}}}) }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.openManageAccount(); return 1; })"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "name": "compte-android-a-vie-annuler",
+  "mockup": "docs/mockups/compte-android-a-vie-annuler.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { await import('/src/lib/benthic-plus-state.svelte.js'); window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'vous@exemple.com' }); await new Promise((r) => setTimeout(r, 300)); const d = await import('/src/lib/diver-name.svelte.js'); d.refreshAccountName = async () => null; Object.assign(d.accountIdentity, { email: 'vous@exemple.com', name: 'Valérie Tremblay', overview: Object.assign({ email: 'vous@exemple.com', name: 'Valérie Tremblay', signInMethod: 'google', storage: { usedBytes: 2469606195, limitBytes: 10737418240 } }, {\"subscription\":{\"subscribed\":true,\"store\":\"google\",\"renewsOn\":\"2027-11-18\",\"willRenew\":true},\"benthicPlus\":{\"active\":true,\"store\":true,\"storeName\":\"google\",\"lifetime\":{\"store\":\"google\",\"purchasedOn\":\"2026-12-22\"}}}) }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.openManageAccount(); return 1; })"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "import('/src/lib/lifetime-upgrade.js').then((m) => { m.showLifetimeActive('google', false); return 1; })"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "compte-ios-a-vie",
+  "mockup": "docs/mockups/compte-ios-a-vie.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { await import('/src/lib/benthic-plus-state.svelte.js'); window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'vous@exemple.com' }); await new Promise((r) => setTimeout(r, 300)); const d = await import('/src/lib/diver-name.svelte.js'); d.refreshAccountName = async () => null; Object.assign(d.accountIdentity, { email: 'vous@exemple.com', name: 'Valérie Tremblay', overview: Object.assign({ email: 'vous@exemple.com', name: 'Valérie Tremblay', signInMethod: 'apple', storage: { usedBytes: 2469606195, limitBytes: 10737418240 } }, {\"subscription\":{\"subscribed\":false},\"benthicPlus\":{\"active\":true,\"store\":true,\"storeName\":\"apple\",\"lifetime\":{\"store\":\"apple\",\"purchasedOn\":\"2026-12-22\"}}}) }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.openManageAccount(); return 1; })"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "name": "compte-ios-a-vie-rappel",
+  "mockup": "docs/mockups/compte-ios-a-vie-rappel.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { await import('/src/lib/benthic-plus-state.svelte.js'); window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'vous@exemple.com' }); await new Promise((r) => setTimeout(r, 300)); const d = await import('/src/lib/diver-name.svelte.js'); d.refreshAccountName = async () => null; Object.assign(d.accountIdentity, { email: 'vous@exemple.com', name: 'Valérie Tremblay', overview: Object.assign({ email: 'vous@exemple.com', name: 'Valérie Tremblay', signInMethod: 'apple', storage: { usedBytes: 2469606195, limitBytes: 10737418240 } }, {\"subscription\":{\"subscribed\":true,\"store\":\"apple\",\"renewsOn\":\"2027-11-18\",\"willRenew\":true},\"benthicPlus\":{\"active\":true,\"store\":true,\"storeName\":\"apple\",\"lifetime\":{\"store\":\"apple\",\"purchasedOn\":\"2026-12-22\"}}}) }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.openManageAccount(); return 1; })"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "name": "compte-ios-a-vie-annuler",
+  "mockup": "docs/mockups/compte-ios-a-vie-annuler.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { await import('/src/lib/benthic-plus-state.svelte.js'); window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'vous@exemple.com' }); await new Promise((r) => setTimeout(r, 300)); const d = await import('/src/lib/diver-name.svelte.js'); d.refreshAccountName = async () => null; Object.assign(d.accountIdentity, { email: 'vous@exemple.com', name: 'Valérie Tremblay', overview: Object.assign({ email: 'vous@exemple.com', name: 'Valérie Tremblay', signInMethod: 'apple', storage: { usedBytes: 2469606195, limitBytes: 10737418240 } }, {\"subscription\":{\"subscribed\":true,\"store\":\"apple\",\"renewsOn\":\"2027-11-18\",\"willRenew\":true},\"benthicPlus\":{\"active\":true,\"store\":true,\"storeName\":\"apple\",\"lifetime\":{\"store\":\"apple\",\"purchasedOn\":\"2026-12-22\"}}}) }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.openManageAccount(); return 1; })"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "import('/src/lib/lifetime-upgrade.js').then((m) => { m.showLifetimeActive('apple', true); return 1; })"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "tablette-compte-a-vie",
+  "mockup": "docs/mockups/tablette-compte-a-vie.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { await import('/src/lib/benthic-plus-state.svelte.js'); window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'vous@exemple.com' }); await new Promise((r) => setTimeout(r, 300)); const d = await import('/src/lib/diver-name.svelte.js'); d.refreshAccountName = async () => null; Object.assign(d.accountIdentity, { email: 'vous@exemple.com', name: 'Valérie Tremblay', overview: Object.assign({ email: 'vous@exemple.com', name: 'Valérie Tremblay', signInMethod: 'apple', storage: { usedBytes: 2469606195, limitBytes: 10737418240 } }, {\"subscription\":{\"subscribed\":false},\"benthicPlus\":{\"active\":true,\"store\":true,\"storeName\":\"apple\",\"lifetime\":{\"store\":\"apple\",\"purchasedOn\":\"2026-12-22\"}}}) }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.openManageAccount(); return 1; })"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-compte-a-vie-paysage",
+  "mockup": "docs/mockups/android-tablette-compte-a-vie-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { await import('/src/lib/benthic-plus-state.svelte.js'); window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'vous@exemple.com' }); await new Promise((r) => setTimeout(r, 300)); const d = await import('/src/lib/diver-name.svelte.js'); d.refreshAccountName = async () => null; Object.assign(d.accountIdentity, { email: 'vous@exemple.com', name: 'Valérie Tremblay', overview: Object.assign({ email: 'vous@exemple.com', name: 'Valérie Tremblay', signInMethod: 'google', storage: { usedBytes: 2469606195, limitBytes: 10737418240 } }, {\"subscription\":{\"subscribed\":false},\"benthicPlus\":{\"active\":true,\"store\":true,\"storeName\":\"google\",\"lifetime\":{\"store\":\"google\",\"purchasedOn\":\"2026-12-22\"}}}) }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.openManageAccount(); return 1; })"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "name": "bureau-compte-a-vie",
+  "mockup": "docs/mockups/bureau-compte-a-vie.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { await import('/src/lib/benthic-plus-state.svelte.js'); window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'vous@exemple.com' }); await new Promise((r) => setTimeout(r, 300)); const d = await import('/src/lib/diver-name.svelte.js'); d.refreshAccountName = async () => null; Object.assign(d.accountIdentity, { email: 'vous@exemple.com', name: 'Valérie Tremblay', overview: Object.assign({ email: 'vous@exemple.com', name: 'Valérie Tremblay', signInMethod: 'google', storage: { usedBytes: 2469606195, limitBytes: 10737418240 } }, {\"subscription\":{\"subscribed\":false},\"benthicPlus\":{\"active\":true,\"store\":true,\"storeName\":\"google\",\"lifetime\":{\"store\":\"google\",\"purchasedOn\":\"2026-12-22\"}}}) }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.openManageAccount(); return 1; })"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-compte-sans-forfait.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": true,
+   "granted": false,
+   "daysAgo": 0,
+   "endedOn": "2026-11-03",
+   "store": "",
+   "dataDeletedOn": "2026-12-03",
+   "email": "vous@exemple.com"
+  },
+  "setup": [
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-compte-sans-forfait-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "platform": "darwin",
+  "access": {
+   "noLogbook": true,
+   "signedIn": true,
+   "granted": false,
+   "daysAgo": 0,
+   "endedOn": "2026-11-03",
+   "store": "",
+   "dataDeletedOn": "2026-12-03",
+   "email": "vous@exemple.com"
+  },
+  "setup": [
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "bureau-decouvrir-btplus",
+  "mockup": "docs/mockups/bureau-decouvrir-btplus.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "setup": [
+   {
+    "click": ".bc-first-launch--text-button",
+    "text": "Découvrir"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ }
+]

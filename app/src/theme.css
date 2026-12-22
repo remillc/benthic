@@ -650,6 +650,22 @@
     --bc-release-ok: #1E6B3A;
     --bc-release-pending: #C9CCD0;
     --bc-release-track: #D5DEE8;
+    /* The two Benthic+ offers, « Par an » and « À vie » (task 2026-12-22-648, android-btplus-offre). */
+    --bc-plan-choice-border: #C9C8C3;
+    --bc-plan-choice-bg: #FFFFFF;
+    --bc-plan-choice-on: #1F5C99;
+    --bc-plan-choice-on-bg: #EAF1F9;
+    --bc-plan-choice-radio: #75787C;
+    --bc-plan-choice-best: #1E6B3A;
+    --bc-plan-choice-best-text: #FFFFFF;
+    --bc-plan-choice-current: #E3E1DC;
+    --bc-plan-choice-current-text: #1F2124;
+    --bc-plan-choice-off-bg: #E3E1DC;
+    --bc-plan-choice-off-text: #75787C;
+    /* « Votre abonnement annuel est encore actif » under « Forfait » (compte-android-a-vie-rappel): #6B3E00 on #FFF4E5, 9.6:1. */
+    --bc-yearly-still-bg: #FFF4E5;
+    --bc-yearly-still-title: #6B3E00;
+    --bc-yearly-still-title-ios: #8A4B00;
     --bc-release-line: #A5A8AC;
     --bc-release-line-soft: #E3E1DC;
     /* iPhone grouped rows (task 2026-11-16-261): the help line under a card, iOS's secondary label colour (4.9:1 on the page). */
@@ -1039,6 +1055,20 @@
     --bc-release-ok: #4C9F70;
     --bc-release-pending: #5A5D61;
     --bc-release-track: #1E3552;
+    --bc-plan-choice-border: #4A4D52;
+    --bc-plan-choice-bg: #1C1D1F;
+    --bc-plan-choice-on: #8FB6E6;
+    --bc-plan-choice-on-bg: #1E3552;
+    --bc-plan-choice-radio: #8F9296;
+    --bc-plan-choice-best: #1E6B3A;
+    --bc-plan-choice-best-text: #FFFFFF;
+    --bc-plan-choice-current: #3A3C40;
+    --bc-plan-choice-current-text: #F4F4F2;
+    --bc-plan-choice-off-bg: #3A3C40;
+    --bc-plan-choice-off-text: #8F9296;
+    --bc-yearly-still-bg: #3A2A14;
+    --bc-yearly-still-title: #FFC77A;
+    --bc-yearly-still-title-ios: #FFC77A;
     --bc-release-line: #6B6E72;
     --bc-release-line-soft: #3A3C40;
     --bc-release-ios-help: #98989D;
@@ -2970,6 +3000,21 @@ html.md {
     }
 
     &.bc-open-benthic-alert--strong {
+      font-weight: 600;
+    }
+  }
+
+  /* « Benthic+ à vie est actif » (task 2026-12-22-648, compte-ios-a-vie-annuler): one button per row, « Gérer l’abonnement » on top in 600,
+     « Plus tard » under it in 400. */
+  .ios .dialog.bc-lifetime-active .dialog-button {
+    font-weight: 400;
+
+    & + .dialog-button {
+      border-left: none;
+      border-top: 0.5px solid var(--bc-ios-alert-line);
+    }
+
+    &.bc-lifetime-active--manage {
       font-weight: 600;
     }
   }

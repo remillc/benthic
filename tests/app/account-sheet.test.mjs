@@ -168,9 +168,10 @@ test('the offer’s « Déjà abonné ? Se connecter » opens « Se connecter ou
   assert.match(offer, /bc-plus--link" onclick=\{\(\) => go\('signIn'\)\}/);
   assert.equal(langs.fr.benthicPlus.offer.already, 'Déjà abonné ?');
   assert.equal(langs.fr.benthicPlus.offer.signIn, 'Se connecter');
-  // The phone offer's order: « Continuer sans abonnement » then the line; no « Aucun compte n’est créé. » (Christian, 9 December 2026).
-  const markup = offer.slice(offer.indexOf("{:else if step === 'benthicPlusOffer'}"));
-  assert.ok(markup.indexOf("benthicPlus.offer.without") < markup.indexOf('{#if offerShowsSignIn(flow.stack)}'));
+  // The phone offer's order (task 2026-12-22-648, android-btplus-offre and ios-btplus-offre redrawn): « Déjà abonné ? » right under the
+  // button, then « Continuer sans abonnement »; no « Aucun compte n’est créé. » (Christian, 9 December 2026).
+  const markup = offer.slice(offer.indexOf("{:else if phoneOffer}"));
+  assert.ok(markup.indexOf('{#if offerShowsSignIn(flow.stack)}') < markup.indexOf("benthicPlus.offer.without"));
   assert.ok(!offer.includes('benthicPlus.offer.noAccount') && !offer.includes('bc-plus--no-account'));
   // A tablet and an iPad (task 2026-12-07-533): the shared subscription block, the line right under « S’abonner », hidden the same way.
   assert.match(offer, /const signInLink = \$derived\(offerShowsSignIn\(flow\.stack\) \? \(\) => go\('signIn'\) : null\);/);
@@ -178,7 +179,7 @@ test('the offer’s « Déjà abonné ? Se connecter » opens « Se connecter ou
   assert.ok(block.indexOf("benthicPlus.offer.subscribe") < block.indexOf("benthicPlus.offer.already"));
   assert.ok(block.indexOf("benthicPlus.offer.already") < block.indexOf("benthicPlus.offer.without"));
   assert.ok(!block.includes('benthicPlus.offer.noAccount') && !block.includes('bc-plus-subscribe--no-account'));
-  assert.match(block, /\{#if onsignin\}/);
+  assert.match(block, /\{#if onsignin && !current\}/, "a subscriber's « Voir les offres » has no sign-in line (task 2026-12-22-648)");
 });
 
 test('tablet and desktop: « Continuer sans compte » is centred across the 440 px of the three buttons', () => {
@@ -630,4 +631,22 @@ test('tablet and desktop: the free account menu has the header, three white boxe
   // The empty logbook says « Aucune plongée ».
   assert.equal(langs.fr.welcomeSteps.bandNoDives, 'Aucune plongée');
   for (const source of [sheet, menu]) assert.match(source, /logbook\.dives\.length \? t\('logbook\.count', \{ n: logbook\.dives\.length \}\) : t\('welcomeSteps\.bandNoDives'\)/);
+});
+
+// Task 2026-12-22-648: Benthic+ for life in the account overview and in « Gérer le compte ».
+test('Benthic+ for life: the overview keeps it, « Forfait » shows it, and the yearly reminder lasts while the subscription renews', () => {
+  const answer = {
+    subscription: { subscribed: true, store: 'google', renewsOn: '2027-11-18', willRenew: true },
+    benthicPlus: { active: true, endsOn: null, store: true, storeName: 'google', lifetime: { store: 'apple', purchasedOn: '2026-12-22T10:00:00Z' } },
+  };
+  const overview = overviewOf(answer);
+  assert.deepEqual(overview.benthicPlus?.lifetime, { store: 'apple', purchasedOn: '2026-12-22' });
+  assert.equal(overview.subscription?.willRenew, true);
+  assert.deepEqual(subscriptionDisplay(overview, false), { kind: 'lifetime', store: 'apple', purchasedOn: '2026-12-22', yearly: { store: 'google', endsOn: '2027-11-18' } });
+  // Cancelled in the store: no reminder. Not known (an older server): reminded while subscribed.
+  assert.equal(subscriptionDisplay(overviewOf({ ...answer, subscription: { ...answer.subscription, willRenew: false } }), false).yearly, null);
+  assert.ok(subscriptionDisplay(overviewOf({ ...answer, subscription: { subscribed: true, store: 'google' } }), false).yearly);
+  assert.equal(subscriptionDisplay(overviewOf({ ...answer, subscription: { subscribed: false } }), false).yearly, null);
+  // A lifetime answer with an unknown store is dropped.
+  assert.equal(overviewOf({ benthicPlus: { active: true, lifetime: { store: 'paddle' } } }).benthicPlus?.lifetime, undefined);
 });

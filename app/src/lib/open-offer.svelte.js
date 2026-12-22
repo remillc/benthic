@@ -13,13 +13,28 @@ import { getLogbookName } from './settings.svelte.js';
 import { t } from './i18n.js';
 
 /**
- * @param {'offer'|'signIn'} screen
+ * @param {'offer'|'signIn'|'benthicPlusAll'} screen
  * @param {''|'account'} [returnTo] where leaving the first launch goes back to: `'account'` reopens the account sheet
  */
 export function openBenthicPlus(screen, returnTo = '') {
   enterFromMenu(screen);
   flow.returnTo = returnTo;
   logbook.welcome = true;
+}
+
+/**
+ * « Voir les offres » of a yearly subscriber's « Gérer le compte » (task 2026-12-22-648): the offer in subscriber mode, where only
+ * Benthic+ for life can be bought. Leaving it shows the page again, as it was.
+ */
+export function openPlans() {
+  openBenthicPlus('offer');
+  flow.plusMode = 'subscriber';
+}
+
+/** « Ce qui est inclus » of a lifetime owner's « Forfait »: the list of what Benthic+ includes, with nothing to buy. */
+export function openIncluded() {
+  openBenthicPlus('benthicPlusAll');
+  flow.plusMode = 'owner';
 }
 
 /**

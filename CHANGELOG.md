@@ -8,6 +8,18 @@ in fewer words.
 
 ## [Unreleased]
 
+### Added
+
+- Benthic+ for life (`app.benthicdivelog.plus.lifetime`): 49.99 USD once, no renewal, the same features as the yearly
+  subscription. A non-consumable in the App Store and a one-time product in Google Play (the Android plugin queries and
+  restores INAPP purchases next to the subscription, and acknowledges them); the server verifies it and grants Benthic+
+  with no end. The offer shows two cards, « Par an » (the default) and « À vie », and one button that follows the card;
+  « Voir les offres » opens it in subscriber mode for a yearly subscriber; « Gérer le compte » shows « Forfait » for a
+  lifetime owner, and while a yearly subscription still renews, a reminder to cancel it in its store, and after the
+  purchase the alert « Benthic+ à vie est actif ». Benthic Desktop: « Achat unique » with no renewal date, and the lifetime
+  price in « Aucun forfait actif » and « Découvrir Benthic+ ». The website: the lifetime line on the plan cards and the
+  comparison, a Help item, and the Conditions' section « Benthic+ à vie » with the 90-day notice before any end of service.
+
 ### Changed
 
 - Benthic+ costs 12.99 USD a year (was 14.99): the app's fallback prices read « 12,99 $ US (environ 1 $ par mois) » in

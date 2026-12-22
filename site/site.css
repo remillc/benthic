@@ -1148,6 +1148,14 @@ body:has(> .bc-consent:not([hidden])) {
   color: var(--bc-text-2);
 }
 
+/* « Benthic+ à vie », under the yearly price (task 2026-12-22-648, docs/mockups/site-accueil.dc.html). */
+.bc-plan-card--life {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--bc-feature-muted);
+}
+
 /* The store badges and the button, centred in their card (task 2026-12-17-616). */
 .bc-plan-card--action {
   margin-top: auto;
@@ -1687,6 +1695,15 @@ body:has(> .bc-consent:not([hidden])) {
 
 .bc-compare-plan--price span {
   font-size: 17px;
+}
+
+/* « Benthic+ à vie », under the yearly price on the dark card (task 2026-12-22-648, docs/mockups/site-comparer.dc.html). */
+.bc-compare-plan--life {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--bc-on-hero-text);
 }
 
 .bc-compare-plan--featured .bc-compare-plan--price span,
@@ -2855,9 +2872,10 @@ body:has(> .bc-consent:not([hidden])) {
   background: var(--bc-surface);
 }
 
-/* Below the plan cards of the comparison page, a margin keeps the band off them (Christian, 18 December 2026). */
+/* Below the plan cards of the comparison page, a margin keeps the band off them (Christian, 18 December 2026; 64 px since
+   task 2026-12-22-648). */
 .bc-compare-plans + .bc-feature-carousel {
-  margin-top: 56px;
+  margin-top: 64px;
 }
 
 .bc-feature-carousel--track {

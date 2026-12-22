@@ -52,3 +52,41 @@ test('the striped rows restart after each group heading, on a grey row for the g
   const altFirst = [...groups.matchAll(/key: '(\w+)',\n\s*altFirst: true/g)].map((m) => m[1]);
   assert.deepEqual(altFirst, ['gear', 'buddies']);
 });
+
+// Task 2026-12-22-648 (and 649): « Benthic+ à vie », 49.99 USD once, beside the yearly price; the Conditions and the
+// Help page say what it is, with the 90-day notice before any end of the service.
+const LANGS = ['en', 'fr', 'de', 'es', 'ja', 'it', 'ko', 'zh'];
+const NAMES = { en: 'Benthic+ for life', fr: 'Benthic+ à vie', de: 'Benthic+ auf Lebenszeit', es: 'Benthic+ de por vida', ja: 'Benthic+ 永久版', it: 'Benthic+ a vita', ko: 'Benthic+ 평생 이용권', zh: 'Benthic+ 终身版' };
+
+test('the lifetime line sits under the Benthic+ price on the home page and on the comparison page, in every language', () => {
+  const lines = [...build.matchAll(/plusLife: '([^']+)'/g)].map((m) => m[1]);
+  assert.equal(lines.length, 8);
+  for (const line of lines) assert.match(line, /49[.,]99/);
+  assert.ok(lines.includes('ou 49,99\u00a0$\u00a0US une fois, à vie'));
+  assert.ok(lines.includes('or $49.99\u00a0US once, for life'));
+  assert.match(build, /<p class="bc-plan-card--price"><strong>\$\{l\.price\.plus\}<\/strong> <span>\$\{l\.price\.plusPer\}<\/span><\/p>\n\s*<p class="bc-plan-card--life">\$\{l\.price\.plusLife\}<\/p>/);
+  assert.match(build, /<span class="bc-compare-plan--price"><strong>\$\{l\.price\.plus\}<\/strong> <span>\$\{l\.price\.plusPer\}<\/span><\/span>\n\s*<span class="bc-compare-plan--life">\$\{l\.price\.plusLife\}<\/span>/);
+});
+
+test('the Benthic+ terms have the section #benthic-plus-a-vie, with the 90-day notice, in every language', () => {
+  for (const lang of LANGS) {
+    const terms = readFileSync(new URL(`../../app/public/terms/${lang}.html`, import.meta.url), 'utf8');
+    assert.ok(terms.includes(`<h2 id="benthic-plus-a-vie">${NAMES[lang]}</h2>`), lang);
+    assert.match(terms.slice(terms.indexOf('benthic-plus-a-vie')), /90/, `${lang}: the notice`);
+  }
+  assert.match(readFileSync(new URL('../../app/public/terms/fr.html', import.meta.url), 'utf8'), /Si le service devait un jour s'arrêter, nous vous préviendrons au moins 90 jours à l'avance, pour que vous puissiez exporter votre carnet et vos données\./);
+  // The site keeps a heading's own id, so the anchor is the same in every language.
+  assert.ok(build.includes('let id = own || slugify('));
+});
+
+test('the Help page explains Benthic+ for life in every language', () => {
+  for (const name of Object.values(NAMES)) assert.ok(build.includes(name), name);
+  assert.ok(build.includes("['Que veut dire « Benthic+ à vie » ?', 'Un seul paiement de 49,99"));
+  assert.ok(build.includes("['What does “Benthic+ for life” mean?', 'A single payment of $49.99"));
+});
+
+test('Benthic Desktop\'s questions link to the comparison page in every language', () => {
+  assert.equal(build.match(/\$\{compare\('Benthic\+'\)\}/g)?.length, 8);
+  assert.ok(build.includes("téléphone compris, et offre plus de fonctions. ${compare('Comparer les offres')}"));
+  assert.match(build, /\(\/\*\* @type \{string\} \*\/ text\) => `<a href="\$\{href\(lang, 'compare'\)\}">\$\{text\}<\/a>`/);
+});

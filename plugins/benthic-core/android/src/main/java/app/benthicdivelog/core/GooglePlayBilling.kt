@@ -53,6 +53,8 @@ sealed class PlayPurchaseOutcome {
 class GooglePlayBilling(context: Context, private val onPurchase: (PlayTransaction) -> Unit) {
     private val app = context.applicationContext
     @Volatile private var purchaseDone: ((PlayPurchaseOutcome) -> Unit)? = null
+    /** The product the open purchase sheet is for: with two products, "already owned" must answer with that one. */
+    @Volatile private var purchaseProduct: String? = null
     /** The product details last read, by product id: launchBillingFlow needs them. */
     private val details = java.util.concurrent.ConcurrentHashMap<String, ProductDetails>()
     /** The purchases handed to the app and not acknowledged yet, by token. */
@@ -96,24 +98,47 @@ class GooglePlayBilling(context: Context, private val onPurchase: (PlayTransacti
         return offers.firstOrNull { it.offerId == null && it.basePlanId == BASE_PLAN } ?: offers.firstOrNull { it.offerId == null }
     }
 
-    /** The price of the base plan in the store's currency and language (« 14,99 $ US »): its last (recurring) phase. */
+    /** The lifetime product is a one-time purchase (INAPP); the yearly one is a subscription (SUBS). */
+    private fun typeOf(productId: String) =
+        if (productId == LIFETIME_PRODUCT) BillingClient.ProductType.INAPP else BillingClient.ProductType.SUBS
+
+    /**
+     * The price in the store's currency and language (« 14,99 $ US »): for a subscription the last (recurring) phase of the
+     * base plan, for a one-time product its one-time offer.
+     */
     private fun displayPrice(product: ProductDetails): String =
-        basePlan(product)?.pricingPhases?.pricingPhaseList?.lastOrNull()?.formattedPrice.orEmpty()
+        if (product.productType == BillingClient.ProductType.INAPP) product.oneTimePurchaseOfferDetails?.formattedPrice.orEmpty()
+        else basePlan(product)?.pricingPhases?.pricingPhaseList?.lastOrNull()?.formattedPrice.orEmpty()
+
+    /** A product that can be bought: a subscription with its base plan, or a one-time product with its offer. */
+    private fun buyable(product: ProductDetails): Boolean =
+        if (product.productType == BillingClient.ProductType.INAPP) product.oneTimePurchaseOfferDetails != null
+        else basePlan(product) != null
 
     /** The products, with their price. `done(available, [(id, displayPrice, displayName)])`. */
     fun products(ids: List<String>, done: (Boolean, List<Triple<String, String, String>>) -> Unit) {
         connected({ done(false, emptyList()) }) {
-            val params = QueryProductDetailsParams.newBuilder().setProductList(ids.map {
-                QueryProductDetailsParams.Product.newBuilder().setProductId(it).setProductType(BillingClient.ProductType.SUBS).build()
-            }).build()
-            client.queryProductDetailsAsync(params) { result, answer ->
-                if (result.responseCode != BillingClient.BillingResponseCode.OK) {
-                    done(false, emptyList())
-                    return@queryProductDetailsAsync
+            // One query per product type: Play Billing does not allow SUBS and INAPP products in the same query.
+            val types = listOf(BillingClient.ProductType.SUBS, BillingClient.ProductType.INAPP)
+            val groups = types.map { type -> type to ids.filter { typeOf(it) == type } }.filter { it.second.isNotEmpty() }
+            if (groups.isEmpty()) { done(true, emptyList()); return@connected }
+            val found = java.util.Collections.synchronizedList(mutableListOf<ProductDetails>())
+            val remaining = java.util.concurrent.atomic.AtomicInteger(groups.size)
+            val failed = java.util.concurrent.atomic.AtomicBoolean(false)
+            for ((type, group) in groups) {
+                val params = QueryProductDetailsParams.newBuilder().setProductList(group.map {
+                    QueryProductDetailsParams.Product.newBuilder().setProductId(it).setProductType(type).build()
+                }).build()
+                client.queryProductDetailsAsync(params) { result, answer ->
+                    if (result.responseCode == BillingClient.BillingResponseCode.OK) found.addAll(answer.productDetailsList)
+                    else failed.set(true)
+                    if (remaining.decrementAndGet() == 0) {
+                        if (failed.get() && found.isEmpty()) { done(false, emptyList()); return@queryProductDetailsAsync }
+                        val list = synchronized(found) { found.toList() }
+                        list.forEach { details[it.productId] = it }
+                        done(true, list.filter { buyable(it) }.map { Triple(it.productId, displayPrice(it), it.name) })
+                    }
                 }
-                val list = answer.productDetailsList
-                list.forEach { details[it.productId] = it }
-                done(true, list.filter { basePlan(it) != null }.map { Triple(it.productId, displayPrice(it), it.name) })
             }
         }
     }
@@ -123,17 +148,20 @@ class GooglePlayBilling(context: Context, private val onPurchase: (PlayTransacti
         if (purchaseDone != null) { done(PlayPurchaseOutcome.Failed("A purchase is already open")); return }
         connected({ done(if (unavailable(it.responseCode)) PlayPurchaseOutcome.Unavailable else PlayPurchaseOutcome.Failed(it.debugMessage)) }) {
             withDetails(productId) { product ->
-                val offer = product?.let { basePlan(it) }
-                if (product == null || offer == null) { done(PlayPurchaseOutcome.Unavailable); return@withDetails }
+                if (product == null || !buyable(product)) { done(PlayPurchaseOutcome.Unavailable); return@withDetails }
+                val item = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(product)
+                // A subscription needs its base plan's offer token; a one-time product has none.
+                if (product.productType != BillingClient.ProductType.INAPP) item.setOfferToken(basePlan(product)!!.offerToken)
                 val params = BillingFlowParams.newBuilder()
-                    .setProductDetailsParamsList(listOf(
-                        BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(product).setOfferToken(offer.offerToken).build()))
+                    .setProductDetailsParamsList(listOf(item.build()))
                     .setObfuscatedAccountId(accountId)
                     .build()
                 purchaseDone = done
+                purchaseProduct = productId
                 val result = client.launchBillingFlow(activity, params)
                 if (result.responseCode != BillingClient.BillingResponseCode.OK) {
                     purchaseDone = null
+                    purchaseProduct = null
                     done(outcomeOfError(result))
                 }
             }
@@ -160,12 +188,14 @@ class GooglePlayBilling(context: Context, private val onPurchase: (PlayTransacti
     /** The answer of the purchase sheet, and the purchases Google Play hands over later (a pending payment that cleared). */
     private fun onPurchasesUpdated(result: BillingResult, purchases: List<Purchase>?) {
         val waiting = purchaseDone
+        val wanted = purchaseProduct
         purchaseDone = null
+        purchaseProduct = null
         val code = result.responseCode
         if (code == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
-            // Already subscribed on this Google account: its purchase goes to the server, which says whose it is.
+            // Already bought on this Google account: its purchase goes to the server, which says whose it is.
             owned { list ->
-                val t = list.firstOrNull()
+                val t = list.firstOrNull { it.productId == wanted } ?: list.firstOrNull()
                 waiting?.invoke(if (t != null) PlayPurchaseOutcome.Purchased(t) else PlayPurchaseOutcome.Failed("Already owned"))
             }
             return
@@ -188,19 +218,26 @@ class GooglePlayBilling(context: Context, private val onPurchase: (PlayTransacti
         if (waiting != null && !answered) waiting(PlayPurchaseOutcome.Failed("No purchase in the answer"))
     }
 
-    /** The subscriptions Google Play holds for this Google account, paid (not pending). */
+    /** The subscriptions and one-time purchases Google Play holds for this Google account, paid (not pending). */
     private fun owned(done: (List<PlayTransaction>) -> Unit) {
         connected({ done(emptyList()) }) {
-            val params = QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build()
-            client.queryPurchasesAsync(params) { result, purchases ->
-                if (result.responseCode != BillingClient.BillingResponseCode.OK) { done(emptyList()); return@queryPurchasesAsync }
-                done(purchases.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }.mapNotNull { transactionOf(it) })
+            // Two queries, one per product type, merged.
+            val all = java.util.Collections.synchronizedList(mutableListOf<PlayTransaction>())
+            val remaining = java.util.concurrent.atomic.AtomicInteger(2)
+            for (type in listOf(BillingClient.ProductType.SUBS, BillingClient.ProductType.INAPP)) {
+                val params = QueryPurchasesParams.newBuilder().setProductType(type).build()
+                client.queryPurchasesAsync(params) { result, purchases ->
+                    if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                        all.addAll(purchases.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }.mapNotNull { transactionOf(it) })
+                    }
+                    if (remaining.decrementAndGet() == 0) done(synchronized(all) { all.toList() })
+                }
             }
         }
     }
 
     /**
-     * « Restaurer »: queryPurchasesAsync, every paid subscription of this Google account (acknowledged or not). `done(null)`
+     * « Restaurer »: queryPurchasesAsync, every paid subscription and one-time purchase of this Google account (acknowledged or not). `done(null)`
      * when Google Play is not there.
      */
     fun restore(done: (List<PlayTransaction>?) -> Unit) {
@@ -235,5 +272,7 @@ class GooglePlayBilling(context: Context, private val onPurchase: (PlayTransacti
         private const val TAG = "GooglePlayBilling"
         /** The base plan of Benthic+ (Play Console › Subscriptions › app.benthicdivelog.plus.yearly). */
         const val BASE_PLAN = "yearly"
+        /** The one-time product « Benthic+ for life » (Play Console › In-app products). Acknowledged, never consumed. */
+        const val LIFETIME_PRODUCT = "app.benthicdivelog.plus.lifetime"
     }
 }

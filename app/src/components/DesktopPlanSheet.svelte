@@ -26,7 +26,7 @@
   {#snippet children()}
     <div class="bc-desktop-plan-sheet--kind">
       <DesktopPlanPill {plan} />
-      <span>{t(plan === 'bureau' ? 'desktopPlan.plan.oneTime' : 'desktopPlan.plan.annual')}</span>
+      <span>{t(plan === 'bureau' || access.planLifetime ? 'desktopPlan.plan.oneTime' : 'desktopPlan.plan.annual')}</span>
     </div>
     <ul class="bc-desktop-plan-sheet--list">
       {#each features as key (key)}
@@ -37,6 +37,9 @@
       {#if plan === 'bureau'}
         <span>{t('desktopPlan.sheet.bureauMore')}</span>
         {#if ondiscover}<button type="button" class="bc-desktop-plan-sheet--link" onclick={ondiscover}>{t('desktopPlan.activation.discover')}</button>{/if}
+      {:else if access.planLifetime}
+        <!-- Benthic+ for life (task 2026-12-22-648): no renewal, nothing to manage. -->
+        <span>{t('account.manage.lifetimeText')}</span>
       {:else}
         <span>{access.planEndsOn ? t('desktopPlan.sheet.renewsOn', { date: day(access.planEndsOn) }) : ''}</span>
         {#if manage}<a class="bc-desktop-plan-sheet--link external" href={manage} target="_blank" rel="noopener noreferrer">{t('desktopPlan.sheet.manage')}</a>{/if}

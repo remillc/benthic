@@ -44,6 +44,8 @@ export const access = $state({
   /** The plan of the last check that found one, its last day paid, its store, and when the data of an ended Benthic+ goes (lib/desktop-plan.js). */
   plan: /** @type {import('./desktop-plan.js').Plan} */ (''),
   planEndsOn: '',
+  /** The Benthic+ plan is Benthic+ for life (task 2026-12-22-648): no end date, nothing to renew. */
+  planLifetime: false,
   store: /** @type {import('./desktop-plan.js').Store} */ (''),
   dataDeletedOn: '',
   /** When the plan was last checked with the server (ms; 0: never): « Forfait vérifié à 10 h 29 ». */
@@ -98,6 +100,7 @@ export function refreshAccessState() {
   access.granted = access.signedIn ? mem.granted : null;
   access.plan = access.signedIn ? mem.plan : '';
   access.planEndsOn = mem.planEndsOn;
+  access.planLifetime = mem.planLifetime;
   access.store = mem.store;
   access.dataDeletedOn = mem.dataDeletedOn;
   access.checkedAt = mem.checkedAt ?? 0;

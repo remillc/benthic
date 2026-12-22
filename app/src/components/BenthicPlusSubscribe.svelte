@@ -4,18 +4,30 @@
   // android-tablette-btplus-complet-paysage): the price, « S’abonner », « Déjà abonné ? Se connecter » and « Continuer sans abonnement »,
   // centred; no « Aucun compte n’est créé. » line (Christian, 9 December 2026). One component for the offer and the end of « Tout ce
   // qui est inclus ». The phones keep their own blocks (components/FirstLaunchBenthicPlus.svelte).
+  // `plans` (the offer, task 2026-12-22-648; tablette-btplus-offre, android-tablette-btplus-offre-paysage): the two cards « Par an »
+  // and « À vie » instead of the price, and the button follows the card. `current`: a yearly subscriber's « Voir les offres »: the
+  // button is « C’est votre offre actuelle », disabled, until « À vie » is picked; no sign-in link, no « Continuer sans abonnement ».
   import Icon from './Icon.svelte';
+  import BenthicPlusPlans from './BenthicPlusPlans.svelte';
   import { t } from '../lib/i18n.js';
 
   /**
    * `price`: the store's price, else the offer's text. `onsignin`: « Se connecter », or null where the diver is already signed in
    * (right after a sign-in). `onrestore`: the App Store's « Restaurer les achats » on an iPad, with the renewal terms; null elsewhere.
-   * @type {{ price: string, onsubscribe: () => void, onsignin: (() => void)|null, onwithout: () => void, onrestore: (() => void)|null }}
+   * `onsubscribe` gets the offer chosen ('yearly' without the cards).
+   * @type {{ price: string, onsubscribe: (plan: 'yearly'|'lifetime') => void, onsignin: (() => void)|null, onwithout: () => void, onrestore: (() => void)|null, plans?: boolean, current?: boolean }}
    */
-  let { price, onsubscribe, onsignin, onwithout, onrestore } = $props();
+  let { price, onsubscribe, onsignin, onwithout, onrestore, plans = false, current = false } = $props();
+  /** @type {'yearly'|'lifetime'} */
+  let plan = $state('yearly');
+  const chosen = $derived(plans ? plan : 'yearly');
+  const isCurrent = $derived(current && chosen === 'yearly');
 </script>
 
 <div class="bc-plus-subscribe">
+  {#if plans}
+    <BenthicPlusPlans bind:plan {current} compact />
+  {:else}
   <!-- Plain centred text, not a card (task 2026-11-19-295): the grey label is not tappable. -->
   <div class="bc-plus-subscribe--price">
     <span class="bc-plus-subscribe--label">{t('benthicPlus.offer.priceLabel')}</span>
@@ -26,14 +38,15 @@
     <span class="bc-plus-subscribe--detail">{t('benthicPlus.offer.priceDetail')}</span>
     <span class="bc-plus-subscribe--cancel"><Icon name="check" size={18} weight={2.4} />{t('benthicPlus.offer.cancelAnytime')}</span>
   </div>
-  <button type="button" class="bc-plus-subscribe--primary" onclick={onsubscribe}>{t('benthicPlus.offer.subscribe')}</button>
-  {#if onsignin}
+  {/if}
+  <button type="button" class="bc-plus-subscribe--primary" class:bc-plus-subscribe--primary-plans={plans} disabled={isCurrent} onclick={() => onsubscribe(chosen)}>{t(isCurrent ? 'benthicPlus.plans.currentPlan' : chosen === 'lifetime' ? 'benthicPlus.plans.buyLifetime' : 'benthicPlus.offer.subscribe')}</button>
+  {#if onsignin && !current}
     <p class="bc-plus-subscribe--already">{t('benthicPlus.offer.already')}&nbsp;<button type="button" class="bc-plus-subscribe--link" onclick={onsignin}>{t('benthicPlus.offer.signIn')}</button></p>
   {/if}
-  <button type="button" class="bc-plus-subscribe--without" onclick={onwithout}>{t('benthicPlus.offer.without')}</button>
+  {#if !current}<button type="button" class="bc-plus-subscribe--without" onclick={onwithout}>{t('benthicPlus.offer.without')}</button>{/if}
   {#if onrestore}
     <!-- App Store requirements (task 289): the renewal terms and « Restaurer les achats », as on the iPhone. -->
-    <p class="bc-plus-subscribe--terms">{t('benthicPlus.offer.termsPhone')} <button type="button" class="bc-plus-subscribe--terms-link" onclick={onrestore}>{t('benthicPlus.offer.restore')}</button></p>
+    <p class="bc-plus-subscribe--terms">{t(chosen === 'lifetime' ? 'benthicPlus.plans.termsLifetime' : 'benthicPlus.offer.termsPhone')} <button type="button" class="bc-plus-subscribe--terms-link" onclick={onrestore}>{t('benthicPlus.offer.restore')}</button></p>
   {/if}
 </div>
 
@@ -124,6 +137,19 @@
         outline: 2px solid var(--bc-release-row-main);
         outline-offset: 2px;
       }
+
+      /* « C’est votre offre actuelle » (android-btplus-offres-abonne): grey, no shadow. */
+      &:disabled {
+        background: var(--bc-plan-choice-off-bg);
+        box-shadow: none;
+        color: var(--bc-plan-choice-off-text);
+        cursor: default;
+      }
+    }
+
+    /* With the two cards: 8 dp of room under the line that follows them, as the tablet mock-ups draw it. */
+    .bc-plus-subscribe--primary-plans {
+      margin-top: 8px;
     }
 
     /* « Déjà abonné ? Se connecter », right under « S’abonner », 44 dp high. */

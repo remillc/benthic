@@ -316,7 +316,7 @@ export function offerShowsSignIn(stack) {
  * @param {boolean} fromMenu
  */
 export function leavesFirstLaunch(stack, fromMenu) {
-  return fromMenu && stack.length <= 2 && stack[0] === 'start' && (stack[1] === 'benthicPlusOffer' || stack[1] === 'benthicPlusConnect' || stack[1] === 'server' || stack[1] === 'importDivelogs');
+  return fromMenu && stack.length <= 2 && stack[0] === 'start' && (stack[1] === 'benthicPlusOffer' || stack[1] === 'benthicPlusAll' || stack[1] === 'benthicPlusConnect' || stack[1] === 'server' || stack[1] === 'importDivelogs');
 }
 
 /**

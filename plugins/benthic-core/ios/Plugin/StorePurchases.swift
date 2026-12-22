@@ -116,7 +116,8 @@ actor StorePurchases {
         return list
     }
 
-    /// « Restaurer les achats »: `AppStore.sync()`, then the subscriptions held now.
+    /// « Restaurer les achats »: `AppStore.sync()`, then the subscriptions and the lifetime (non-consumable) purchase held now: both appear in
+    /// `Transaction.currentEntitlements`. A revoked one does not (its result is still handed over: the server decides).
     func sync() async -> StoreSyncOutcome {
         do {
             try await AppStore.sync()

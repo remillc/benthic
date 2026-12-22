@@ -135,3 +135,13 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **For whom:** Benthic+.
 - **Where it could appear:** the help of the trip's form, the release notes.
 - **Source:** Christian's decision of 22 December 2026; `app/src/lib/media-sync.js` (`purge`, `finishDeletion`).
+
+## Benthic+ for life does not cancel the yearly subscription
+
+- **What it does:** a yearly subscriber can buy Benthic+ for life from Compte › Gérer le compte › « Voir les offres ».
+  The store keeps renewing the yearly subscription until it is cancelled there: right after the purchase, and on
+  « Gérer le compte » until it is cancelled, Benthic says so, with a link to the store's subscriptions page. Benthic+
+  stays active after the cancellation. On a new phone or tablet, « Restaurer les achats » brings Benthic+ for life back.
+- **For whom:** mobile, Benthic+.
+- **Where it could appear:** the help of « Gérer le compte », the site's Aide, the release notes.
+- **Source:** task 2026-12-22-648; `app/src/lib/lifetime-upgrade.js`, `app/src/lib/account-sheet.js` (`subscriptionDisplay`).

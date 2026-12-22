@@ -78,15 +78,17 @@ export function errorFromResponse(status, body) {
  *   email?: string,
  *   name?: string,
  *   signInMethod?: 'google'|'apple'|'email',
- *   subscription?: { subscribed?: boolean, store?: 'google'|'apple', price?: string, renewsOn?: string },
+ *   subscription?: { subscribed?: boolean, store?: 'google'|'apple', price?: string, renewsOn?: string, willRenew?: boolean },
  *   storage?: { usedBytes?: number, limitBytes?: number },
  *   benthicPlus?: { active: boolean, endsOn?: string, endedOn?: string, storeName?: 'apple'|'google', dataDeletedOn?: string,
- *     store?: boolean, manualUntil?: string, manualReason?: string },
+ *     store?: boolean, manualUntil?: string, manualReason?: string, lifetime?: { store: 'apple'|'google', purchasedOn?: string } },
  *   benthicDesktop?: { purchased: boolean, purchasedOn?: string, store?: 'apple'|'web' },
  *   desktopAccess?: { granted: boolean, source?: 'benthic_plus'|'benthic_desktop' },
  * }} AccountOverview
  * Tasks 2026-11-27-414 and 416: `benthicPlus` is the annual subscription (`endsOn`: the end of the period paid, `endedOn`: the day the last
  * one ended), `benthicDesktop` the one-time web purchase (no end date), `desktopAccess` what the desktop app computes from them.
+ * Task 2026-12-22-648: `benthicPlus.lifetime` is Benthic+ for life, bought once in a store (no end date); `subscription.willRenew`
+ * says whether a yearly subscription still renews (absent when the server does not know), for the reminder to cancel it.
  * Task 2026-12-01-465: `name` is the account's name, absent when it has none (benthic-server task 466).
  */
 
@@ -140,6 +142,7 @@ export function overviewOf(r) {
     if (sub.store === 'google' || sub.store === 'apple') out.subscription.store = sub.store;
     if (typeof sub.price === 'string' && sub.price) out.subscription.price = sub.price;
     if (typeof sub.renewsOn === 'string' && /^\d{4}-\d{2}-\d{2}/.test(sub.renewsOn)) out.subscription.renewsOn = sub.renewsOn.slice(0, 10);
+    if (typeof sub.willRenew === 'boolean') out.subscription.willRenew = sub.willRenew;
   }
   // The two rights apart and the desktop access computed from them (tasks 2026-11-27-414 and 416).
   const day = (/** @type {unknown} */ v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : undefined);
@@ -155,6 +158,12 @@ export function overviewOf(r) {
     if (typeof plus.store === 'boolean') out.benthicPlus.store = plus.store;
     if (day(plus.manualUntil)) out.benthicPlus.manualUntil = day(plus.manualUntil);
     if (typeof plus.manualReason === 'string' && /^[a-z_]{1,20}$/.test(plus.manualReason)) out.benthicPlus.manualReason = plus.manualReason;
+    // Task 2026-12-22-648: Benthic+ for life, the store it was bought in and the day.
+    const life = plus.lifetime;
+    if (life && typeof life === 'object' && (life.store === 'apple' || life.store === 'google')) {
+      out.benthicPlus.lifetime = { store: life.store };
+      if (day(life.purchasedOn)) out.benthicPlus.lifetime.purchasedOn = day(life.purchasedOn);
+    }
   }
   const desktop = r?.benthicDesktop;
   if (desktop && typeof desktop === 'object' && typeof desktop.purchased === 'boolean') {
@@ -317,11 +326,12 @@ export function createServerApi({ baseUrl, transport }) {
      * Rejects with PURCHASE_INVALID or PURCHASE_OTHER_ACCOUNT. `session`: a fresh sign-in answer, when the purchase made the
      * account's logbook (an account that had none): the app keeps it instead of the session it bought with.
      * @param {string} sessionToken @param {string} signedTransaction
-     * @returns {Promise<{ subscribed: boolean, endsOn: string|null, session?: ServerSession }>}
+     * `lifetime`: the transaction is Benthic+ for life (task 2026-12-22-648).
+     * @returns {Promise<{ subscribed: boolean, endsOn: string|null, lifetime?: boolean, session?: ServerSession }>}
      */
     async applePurchase(sessionToken, signedTransaction) {
       const r = await call('POST', '/v1/purchases/apple', { signedTransaction }, { Authorization: `Bearer ${sessionToken}` });
-      const out = { subscribed: r?.subscribed === true, endsOn: typeof r?.endsOn === 'string' ? r.endsOn : null };
+      const out = { subscribed: r?.subscribed === true, endsOn: typeof r?.endsOn === 'string' ? r.endsOn : null, ...(r?.lifetime === true ? { lifetime: true } : {}) };
       return r?.session ? { ...out, session: sessionOf(r.session) } : out;
     },
 
@@ -341,12 +351,15 @@ export function createServerApi({ baseUrl, transport }) {
      * Sends a Google Play purchase (its purchase token) to the server, which reads it from Google and grants Benthic+
      * (`POST /v1/purchases/google`). Rejects with PURCHASE_INVALID or PURCHASE_OTHER_ACCOUNT. `pending`: a payment still to
      * clear (nothing granted yet). `session`: as for applePurchase.
-     * @param {string} sessionToken @param {string} purchaseToken
-     * @returns {Promise<{ subscribed: boolean, endsOn: string|null, pending?: boolean, session?: ServerSession }>}
+     * `productId`: the product bought (the yearly subscription when absent; Benthic+ for life, a one-time product, task
+     * 2026-12-22-648), which Google's API needs to read the purchase.
+     * @param {string} sessionToken @param {string} purchaseToken @param {string} [productId]
+     * @returns {Promise<{ subscribed: boolean, endsOn: string|null, pending?: boolean, lifetime?: boolean, session?: ServerSession }>}
      */
-    async googlePurchase(sessionToken, purchaseToken) {
-      const r = await call('POST', '/v1/purchases/google', { purchaseToken }, { Authorization: `Bearer ${sessionToken}` });
-      const out = { subscribed: r?.subscribed === true, endsOn: typeof r?.endsOn === 'string' ? r.endsOn : null, ...(r?.pending === true ? { pending: true } : {}) };
+    async googlePurchase(sessionToken, purchaseToken, productId) {
+      const body = productId ? { purchaseToken, productId } : { purchaseToken };
+      const r = await call('POST', '/v1/purchases/google', body, { Authorization: `Bearer ${sessionToken}` });
+      const out = { subscribed: r?.subscribed === true, endsOn: typeof r?.endsOn === 'string' ? r.endsOn : null, ...(r?.pending === true ? { pending: true } : {}), ...(r?.lifetime === true ? { lifetime: true } : {}) };
       return r?.session ? { ...out, session: sessionOf(r.session) } : out;
     },
 
