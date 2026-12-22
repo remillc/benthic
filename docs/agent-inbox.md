@@ -12616,3 +12616,42 @@ Christian decided this on 22 December 2026 (to-do #397). Hood (cagoule) and came
 **Check:**
 - [ ] The five types appear with their icons in the type picker and the inventory on every device, in French and English.
 - [ ] Importing equipment named « Bottes », « Ardoise », « Tuba », « Arbalète » or « Émetteur » picks the right type.
+
+## [ ] 2026-12-22-653 Faune et flore: species seen on a dive, on a trip, and the « Espèces observées » list (Benthic+)
+
+Christian decided this on 22 December 2026 (to-do #398). **Benthic+ only.** A free user sees nothing of it: no section, no pill, no menu row.
+
+**Catalogue.**
+1. A species catalogue: scientific names, synonyms and common names from **WoRMS** (marine and brackish) and the **GBIF Backbone Taxonomy** (freshwater and the rest), French and other common names completed from **Wikidata**; one photo per species from **Wikimedia Commons** or **iNaturalist**, only under CC0, CC BY or CC BY-SA, always shown with its author and licence. Do not use FishBase or SeaLifeBase (non-commercial licence) nor any CC BY-NC photo. Respect each source's attribution terms (an « À propos » credit line too).
+2. **The full catalogue lives on the Benthic server** (search endpoint for Benthic+ accounts, results with common name in the app's language, scientific name, family, habitat and photo URL with credit). **The app ships a small offline list** of the most common species (names only, no photos, a few MB) and searches it when there is no network; photos load when the network comes back.
+
+**On a dive** (detail page, after « Photos et vidéos »; tablet and desktop: Notes tab).
+3. Section « Faune et flore » with « Ajouter ». Each observation shows the photo thumbnail, the common name, the scientific name in italics (or « Ajoutée par vous »), and its note. A small camera badge on the thumbnail when the photo is the diver's own.
+4. « Ajouter une espèce »: search field; results from the catalogue (photo, common name, scientific name, habitat, « déjà vue N fois » when the diver already logged it); the diver's own species come first in results. Without network: notice « Sans réseau, Benthic cherche dans les espèces les plus courantes… » and results from the offline list. Last row: « Ajouter « <text> » vous-même ».
+5. « Nouvelle espèce » (added by the diver): Nom, Nom scientifique (facultatif), a photo from the dive's photos or the gallery, Notes. The species is kept in the diver's account and offered in later searches. Offline additions can later be linked to the catalogue.
+6. « Observation »: the photo (catalogue photo, or the diver's photo for this observation only: « Changer la photo », « Reprendre celle du catalogue »), names, family and habitat, Notes, « Retirer de cette plongée ». No count field.
+
+**On a trip** (fiche du voyage, « Souvenirs »).
+7. The free-text « Faune observée » chips are replaced by « Faune et flore »: the species of the trip's dives, gathered automatically, each once, with « N plongées », then « Voir les N espèces ». No entry of its own on the trip.
+
+**Profile.**
+8. New row « Espèces observées » (« 86 espèces · dernière : … ») under « Voyages ».
+9. « Espèces observées »: search, sort chips « Les plus vues », « De A à Z », « Récentes »; each species with photo, names, number of dives and last date (or « ajoutée par vous »).
+10. A species page: photo with credit, names, number of dives, first and last time, « Voir ces plongées dans le carnet », « Vos photos » (the diver's photos of it), and the list of its dives with their notes.
+11. **Carnet filtered by species**: the carnet's search box shows the species as a filter chip (leaf icon, « Truite brune », ×), with « N plongées avec cette espèce ».
+
+**Data.** Observations sync with the account like the rest of Benthic+ data and follow the Benthic+ end-of-subscription rule (read-only 30 days, then deleted). Store the catalogue id (WoRMS AphiaID or GBIF key) with each observation so names can be refreshed and translated.
+
+**Mock-ups** (`docs/mockups`):
+- Android: `detail3-android-suite-faune`, `faune-ajouter-android`, `faune-ajouter-hors-ligne-android`, `faune-saisie-android`, `faune-observation-android`, `profil-especes-ligne-android`, `profil-especes-android`, `profil-espece-android`, `android-carnet-espece-android`, `profil-voyage-android` (updated).
+- iPhone: `detail3-ios-faune`, `ios-faune-ajouter`, `ios-faune-ajouter-hors-ligne`, `ios-faune-saisie`, `ios-faune-observation`, `ios-profil-especes-ligne`, `ios-profil-especes`, `ios-profil-espece`, `ios-carnet-espece`, `ios-profil-voyage` (updated).
+- Android tablet: `android-tablette-detail-onglet-notes-faune-paysage`, `android-tablette-faune-ajouter-paysage`, `android-tablette-faune-saisie-paysage`, `android-tablette-faune-observation-paysage`, `android-tablette-profil-especes-paysage`, `android-tablette-carnet-espece-paysage`, `android-tablette-profil-voyage-paysage` (updated).
+- iPad: `tablette-plongee-notes-faune`, `tablette-faune-ajouter`, `tablette-faune-saisie`, `tablette-faune-observation`, `tablette-profil-especes`, `tablette-carnet-espece`, `tablette-profil-voyage` (updated).
+- Desktop: `bureau-carnet-onglet-notes-faune`, `bureau-faune-ajouter`, `bureau-faune-saisie`, `bureau-faune-observation`, `bureau-profil-especes`, `bureau-carnet-espece`, `bureau-profil-voyage` (updated). macOS follows the same layout.
+The species pictures in the mock-ups are drawings standing for real photos.
+
+**Check:**
+- [ ] A free user sees no trace of the feature anywhere.
+- [ ] Search works online (catalogue) and offline (common species), and « Ajouter … vous-même » keeps the species for later searches.
+- [ ] Every catalogue photo shows its author and licence; no NC content is used.
+- [ ] The trip gathers its dives' species; the species page and the filtered carnet agree on the count.
