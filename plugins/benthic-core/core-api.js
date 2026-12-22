@@ -1043,23 +1043,24 @@ export function withWaterType(result) {
  *   (`googleSignIn`); `clientId` is ignored. Without the client it answers {action: 'unavailable'}. Nothing is kept on the
  *   device: the app sends the ID token and the raw nonce to the Benthic server. Rejects with BAD_ARGUMENT without `nonce`.
  * @property {(options: {productIds: string[]}) => Promise<{available: boolean, products: {id: string, displayPrice: string, displayName: string}[]}>} storeProducts
- *   The store's products (iOS: StoreKit 2 `Product.products(for:)`; Android: Play Billing `queryProductDetailsAsync`, the
- *   base plan « yearly »), with the price in the store's currency and language (`displayPrice`). The desktop, and an
+ *   The store's products: the yearly subscription (app.benthicdivelog.plus.yearly) and the lifetime one-time product
+ *   (app.benthicdivelog.plus.lifetime); `productIds` may hold both. iOS: StoreKit 2 `Product.products(for:)`; Android: Play
+ *   Billing `queryProductDetailsAsync` (one query per type: SUBS with the base plan « yearly », INAPP), with the price in the store's currency and language (`displayPrice`). The desktop, and an
  *   Android device without Google Play, answer {available: false, products: []}.
  * @property {(options: {productId: string, appAccountToken: string}) => Promise<StorePurchaseResult>} storePurchase
- *   Buys a subscription: the store's sheet, with `appAccountToken` (a UUID the Benthic server gives the account) in the
+ *   Buys one of the two products (the yearly subscription or the lifetime one-time product): the store's sheet, with `appAccountToken` (a UUID the Benthic server gives the account) in the
  *   purchase. iOS: `product.purchase(options: [.appAccountToken(uuid)])`. Android: `launchBillingFlow` with the token as
  *   the obfuscated account id (the server's `GET /v1/purchases/google/token`). The desktop answers
  *   {action: 'unavailable'}.
  *   Rejects with BAD_ARGUMENT without a product id or with a token that is not a UUID.
  * @property {(options: {transactionId: string}) => Promise<{finished: boolean}>} storeFinish
- *   Finishes a transaction once the Benthic server accepted it (iOS: `transaction.finish()`; Android: `acknowledgePurchase`
- *   of the purchase token); false when it is not unfinished any more. The desktop answers
+ *   Finishes a transaction (subscription or lifetime purchase) once the Benthic server accepted it (iOS:
+ *   `transaction.finish()`; Android: `acknowledgePurchase` of the purchase token, never a consume); false when it is not unfinished any more. The desktop answers
  *   {finished: false}.
  * @property {() => Promise<{action: 'done', transactions: StoreTransaction[]} | {action: 'cancelled'|'unavailable'} | {action: 'failed', message: string}>} storeSync
- *   « Restaurer les achats »: iOS `AppStore.sync()` (may ask for the Apple account's password), then the subscriptions
- *   the person holds now (`Transaction.currentEntitlements`). Android: `queryPurchasesAsync`, the paid subscriptions of
- *   the Google account. The desktop answers
+ *   « Restaurer les achats »: iOS `AppStore.sync()` (may ask for the Apple account's password), then the subscriptions and
+ *   the lifetime purchase the person holds now (`Transaction.currentEntitlements`). Android: `queryPurchasesAsync` (SUBS and
+ *   INAPP), the paid purchases of the Google account. The desktop answers
  *   {action: 'unavailable'}.
  * @property {() => Promise<{transactions: StoreTransaction[]}>} storeUnfinished
  *   The transactions not finished yet (iOS: `Transaction.unfinished`, and those `Transaction.updates` delivered since the
