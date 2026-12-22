@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 403
+Next number: 404
 
 ## List
 
@@ -99,3 +99,4 @@ Next number: 403
 - #400 [design] Fiche Google Play et App Store optimisée pour la recherche (ASO) : titre, description courte et longue, mots-clés, dans chaque langue de lancement. Tiré du questionnaire d’accès à la production de Google Play (benthic-server, docs/google-play-production-access.md). Noté le 22 déc. 2026.
 - #401 [design] Guide de prise en main pour les nouveaux utilisateurs, au premier lancement. Tiré du questionnaire d’accès à la production de Google Play. Noté le 22 déc. 2026.
 - #402 [design] Captures des stores qui montrent les fonctions (une fonction par capture, avec une légende). Tiré du questionnaire d’accès à la production de Google Play. Noté le 22 déc. 2026.
+- #403 [site] Revoir les contenus des carrousels sur le site Web. Noté le 22 déc. 2026.
