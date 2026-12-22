@@ -143,7 +143,8 @@
     })();
   });
   const cover = $derived(file?.coverHash ? (photos.find((p) => p.hash === file.coverHash)?.fullSrc ?? '') : '');
-  const PHOTO_ROW = 3;
+  /** The photos shown before the « +N » tile (a grid of 3 columns, 2 rows; task 2026-12-22-644). */
+  const PHOTOS_SHOWN = 5;
   let viewer = $state(/** @type {number|null} */ (null));
   /** @param {string[]} hashes */
   async function sharePhotos(hashes) {
@@ -555,11 +556,11 @@
     <section class="bc-trip--section bc-trip--o3">
       <h2 class="bc-trip--title">{t('trips.photos')}</h2>
       <div class="bc-trip--photos">
-        {#each photos.slice(0, photos.length > PHOTO_ROW + 1 ? PHOTO_ROW : PHOTO_ROW + 1) as p, i (p.hash)}
+        {#each photos.slice(0, PHOTOS_SHOWN) as p, i (p.hash)}
           <button type="button" class="bc-trip--photo" aria-label={t('trips.photo')} onclick={() => (viewer = i)}><img src={p.thumbSrc} alt="" /></button>
         {/each}
-        {#if photos.length > PHOTO_ROW + 1}
-          <button type="button" class="bc-trip--photo bc-trip--photo-more" aria-label={t('trips.morePhotos', { n: photos.length - PHOTO_ROW })} onclick={() => (viewer = PHOTO_ROW)}>+{formatNumber(photos.length - PHOTO_ROW, 0)}</button>
+        {#if photos.length > PHOTOS_SHOWN}
+          <button type="button" class="bc-trip--photo bc-trip--photo-more" aria-label={t('trips.morePhotos', { n: photos.length - PHOTOS_SHOWN })} onclick={() => (viewer = PHOTOS_SHOWN)}>+{formatNumber(photos.length - PHOTOS_SHOWN, 0)}</button>
         {/if}
       </div>
     </section>
@@ -1193,16 +1194,17 @@
       }
     }
 
+    /* Three equal columns, two rows: five photos, then « +N » (task 2026-12-22-644); square tiles that grow with the column. */
     .bc-trip--photos {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
       padding: 0 var(--bc-trip-gutter);
     }
 
     .bc-trip--photo {
-      flex: none;
-      width: 80px;
-      height: 80px;
+      aspect-ratio: 1;
+      min-width: 0;
       padding: 0;
       border: none;
       border-radius: 12px;
@@ -1219,7 +1221,7 @@
     }
 
     .bc-trip--photo-more {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
     }
 

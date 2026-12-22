@@ -1,0 +1,582 @@
+[
+ {
+  "name": "profil-voyage-android",
+  "mockup": "docs/mockups/profil-voyage-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');const M=await import('/src/lib/dive-media.svelte.js');const tr=T.logTrips().find(t=>t.key===window.__tripKey);if(!tr)return 'notrip';const f=T.tripWithFile(tr.key).file;if(!f)return 'nofile';if((await M.loadDiveMedia('trip:'+f.id)).length)return 'have';const cols=[['#8ED8EA','#0B6FA8','#08446A'],['#7FD3E0','#0E7C9E','#0A4F6E'],['#9CC6BE','#2A6670','#1A434A'],['#A6D8C9','#1F7F86','#0F4C5C'],['#B5D3F0','#2C6FB0','#123E6E']];const mk=async(i,c)=>{const cv=document.createElement('canvas');cv.width=cv.height=600;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,0,600);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]);g.fillStyle=gr;g.fillRect(0,0,600,600);g.fillStyle='rgba(255,255,255,0.08)';g.font='40px sans-serif';g.fillText('#'+i,560-20*String(i).length,590);const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));return new File([bl],'p'+i+'.jpg',{type:'image/jpeg',lastModified:Date.UTC(2025,2,30,10,i)});};const own=[];for(let i=0;i<5;i++)own.push(await mk(i,cols[i]));await T.addTripPhotos(f.id,own);const more=[];for(let i=5;i<21;i++)more.push(await mk(i,cols[i%5]));await M.addDiveMedia(tr.dives[0].benthicId,more);return 'ok'})()"
+   },
+   {
+    "wait": 4000
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__tripKey);return 1})()"
+   },
+   {
+    "wait": 3500
+   }
+  ]
+ },
+ {
+  "name": "profil-voyage-menu-android",
+  "mockup": "docs/mockups/profil-voyage-menu-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');const M=await import('/src/lib/dive-media.svelte.js');const tr=T.logTrips().find(t=>t.key===window.__tripKey);if(!tr)return 'notrip';const f=T.tripWithFile(tr.key).file;if(!f)return 'nofile';if((await M.loadDiveMedia('trip:'+f.id)).length)return 'have';const cols=[['#8ED8EA','#0B6FA8','#08446A'],['#7FD3E0','#0E7C9E','#0A4F6E'],['#9CC6BE','#2A6670','#1A434A'],['#A6D8C9','#1F7F86','#0F4C5C'],['#B5D3F0','#2C6FB0','#123E6E']];const mk=async(i,c)=>{const cv=document.createElement('canvas');cv.width=cv.height=600;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,0,600);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]);g.fillStyle=gr;g.fillRect(0,0,600,600);g.fillStyle='rgba(255,255,255,0.08)';g.font='40px sans-serif';g.fillText('#'+i,560-20*String(i).length,590);const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));return new File([bl],'p'+i+'.jpg',{type:'image/jpeg',lastModified:Date.UTC(2025,2,30,10,i)});};const own=[];for(let i=0;i<5;i++)own.push(await mk(i,cols[i]));await T.addTripPhotos(f.id,own);const more=[];for(let i=5;i<21;i++)more.push(await mk(i,cols[i%5]));await M.addDiveMedia(tr.dives[0].benthicId,more);return 'ok'})()"
+   },
+   {
+    "wait": 4000
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__tripKey);return 1})()"
+   },
+   {
+    "wait": 3500
+   },
+   {
+    "click": ".bc-trip--buttons .popover-open"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "ios-profil-voyage",
+  "mockup": "docs/mockups/ios-profil-voyage.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');const M=await import('/src/lib/dive-media.svelte.js');const tr=T.logTrips().find(t=>t.key===window.__tripKey);if(!tr)return 'notrip';const f=T.tripWithFile(tr.key).file;if(!f)return 'nofile';if((await M.loadDiveMedia('trip:'+f.id)).length)return 'have';const cols=[['#8ED8EA','#0B6FA8','#08446A'],['#7FD3E0','#0E7C9E','#0A4F6E'],['#9CC6BE','#2A6670','#1A434A'],['#A6D8C9','#1F7F86','#0F4C5C'],['#B5D3F0','#2C6FB0','#123E6E']];const mk=async(i,c)=>{const cv=document.createElement('canvas');cv.width=cv.height=600;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,0,600);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]);g.fillStyle=gr;g.fillRect(0,0,600,600);g.fillStyle='rgba(255,255,255,0.08)';g.font='40px sans-serif';g.fillText('#'+i,560-20*String(i).length,590);const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));return new File([bl],'p'+i+'.jpg',{type:'image/jpeg',lastModified:Date.UTC(2025,2,30,10,i)});};const own=[];for(let i=0;i<5;i++)own.push(await mk(i,cols[i]));await T.addTripPhotos(f.id,own);const more=[];for(let i=5;i<21;i++)more.push(await mk(i,cols[i%5]));await M.addDiveMedia(tr.dives[0].benthicId,more);return 'ok'})()"
+   },
+   {
+    "wait": 4000
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__tripKey);return 1})()"
+   },
+   {
+    "wait": 3500
+   }
+  ]
+ },
+ {
+  "name": "tablette-profil-voyage",
+  "mockup": "docs/mockups/tablette-profil-voyage.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');const M=await import('/src/lib/dive-media.svelte.js');const tr=T.logTrips().find(t=>t.key===window.__tripKey);if(!tr)return 'notrip';const f=T.tripWithFile(tr.key).file;if(!f)return 'nofile';if((await M.loadDiveMedia('trip:'+f.id)).length)return 'have';const cols=[['#8ED8EA','#0B6FA8','#08446A'],['#7FD3E0','#0E7C9E','#0A4F6E'],['#9CC6BE','#2A6670','#1A434A'],['#A6D8C9','#1F7F86','#0F4C5C'],['#B5D3F0','#2C6FB0','#123E6E']];const mk=async(i,c)=>{const cv=document.createElement('canvas');cv.width=cv.height=600;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,0,600);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]);g.fillStyle=gr;g.fillRect(0,0,600,600);g.fillStyle='rgba(255,255,255,0.08)';g.font='40px sans-serif';g.fillText('#'+i,560-20*String(i).length,590);const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));return new File([bl],'p'+i+'.jpg',{type:'image/jpeg',lastModified:Date.UTC(2025,2,30,10,i)});};const own=[];for(let i=0;i<5;i++)own.push(await mk(i,cols[i]));await T.addTripPhotos(f.id,own);const more=[];for(let i=5;i<21;i++)more.push(await mk(i,cols[i%5]));await M.addDiveMedia(tr.dives[0].benthicId,more);return 'ok'})()"
+   },
+   {
+    "wait": 4000
+   },
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__tripKey);return 1})()"
+   },
+   {
+    "wait": 3500
+   }
+  ],
+  "note": "The board is drawn taller than wide to show the whole screen: the app is told it is in landscape, as the tablet the board stands for."
+ },
+ {
+  "name": "android-tablette-profil-voyage-paysage",
+  "mockup": "docs/mockups/android-tablette-profil-voyage-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');const M=await import('/src/lib/dive-media.svelte.js');const tr=T.logTrips().find(t=>t.key===window.__tripKey);if(!tr)return 'notrip';const f=T.tripWithFile(tr.key).file;if(!f)return 'nofile';if((await M.loadDiveMedia('trip:'+f.id)).length)return 'have';const cols=[['#8ED8EA','#0B6FA8','#08446A'],['#7FD3E0','#0E7C9E','#0A4F6E'],['#9CC6BE','#2A6670','#1A434A'],['#A6D8C9','#1F7F86','#0F4C5C'],['#B5D3F0','#2C6FB0','#123E6E']];const mk=async(i,c)=>{const cv=document.createElement('canvas');cv.width=cv.height=600;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,0,600);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]);g.fillStyle=gr;g.fillRect(0,0,600,600);g.fillStyle='rgba(255,255,255,0.08)';g.font='40px sans-serif';g.fillText('#'+i,560-20*String(i).length,590);const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));return new File([bl],'p'+i+'.jpg',{type:'image/jpeg',lastModified:Date.UTC(2025,2,30,10,i)});};const own=[];for(let i=0;i<5;i++)own.push(await mk(i,cols[i]));await T.addTripPhotos(f.id,own);const more=[];for(let i=5;i<21;i++)more.push(await mk(i,cols[i%5]));await M.addDiveMedia(tr.dives[0].benthicId,more);return 'ok'})()"
+   },
+   {
+    "wait": 4000
+   },
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__tripKey);return 1})()"
+   },
+   {
+    "wait": 3500
+   }
+  ],
+  "note": "The board is drawn taller than wide to show the whole screen: the app is told it is in landscape, as the tablet the board stands for."
+ },
+ {
+  "name": "bureau-profil-voyage",
+  "mockup": "docs/mockups/bureau-profil-voyage.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');const M=await import('/src/lib/dive-media.svelte.js');const tr=T.logTrips().find(t=>t.key===window.__tripKey);if(!tr)return 'notrip';const f=T.tripWithFile(tr.key).file;if(!f)return 'nofile';if((await M.loadDiveMedia('trip:'+f.id)).length)return 'have';const cols=[['#8ED8EA','#0B6FA8','#08446A'],['#7FD3E0','#0E7C9E','#0A4F6E'],['#9CC6BE','#2A6670','#1A434A'],['#A6D8C9','#1F7F86','#0F4C5C'],['#B5D3F0','#2C6FB0','#123E6E']];const mk=async(i,c)=>{const cv=document.createElement('canvas');cv.width=cv.height=600;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,0,600);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]);g.fillStyle=gr;g.fillRect(0,0,600,600);g.fillStyle='rgba(255,255,255,0.08)';g.font='40px sans-serif';g.fillText('#'+i,560-20*String(i).length,590);const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));return new File([bl],'p'+i+'.jpg',{type:'image/jpeg',lastModified:Date.UTC(2025,2,30,10,i)});};const own=[];for(let i=0;i<5;i++)own.push(await mk(i,cols[i]));await T.addTripPhotos(f.id,own);const more=[];for(let i=5;i<21;i++)more.push(await mk(i,cols[i%5]));await M.addDiveMedia(tr.dives[0].benthicId,more);return 'ok'})()"
+   },
+   {
+    "wait": 4000
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__tripKey);return 1})()"
+   },
+   {
+    "wait": 3500
+   }
+  ]
+ },
+ {
+  "name": "bureau-profil-voyage-large",
+  "mockup": "docs/mockups/bureau-profil-voyage-large.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');const M=await import('/src/lib/dive-media.svelte.js');const tr=T.logTrips().find(t=>t.key===window.__tripKey);if(!tr)return 'notrip';const f=T.tripWithFile(tr.key).file;if(!f)return 'nofile';if((await M.loadDiveMedia('trip:'+f.id)).length)return 'have';const cols=[['#8ED8EA','#0B6FA8','#08446A'],['#7FD3E0','#0E7C9E','#0A4F6E'],['#9CC6BE','#2A6670','#1A434A'],['#A6D8C9','#1F7F86','#0F4C5C'],['#B5D3F0','#2C6FB0','#123E6E']];const mk=async(i,c)=>{const cv=document.createElement('canvas');cv.width=cv.height=600;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,0,600);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]);g.fillStyle=gr;g.fillRect(0,0,600,600);g.fillStyle='rgba(255,255,255,0.08)';g.font='40px sans-serif';g.fillText('#'+i,560-20*String(i).length,590);const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));return new File([bl],'p'+i+'.jpg',{type:'image/jpeg',lastModified:Date.UTC(2025,2,30,10,i)});};const own=[];for(let i=0;i<5;i++)own.push(await mk(i,cols[i]));await T.addTripPhotos(f.id,own);const more=[];for(let i=5;i<21;i++)more.push(await mk(i,cols[i%5]));await M.addDiveMedia(tr.dives[0].benthicId,more);return 'ok'})()"
+   },
+   {
+    "wait": 4000
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "click": ".bc-profile-nav--row",
+    "text": "Voyages"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector(\".page-current [data-trip=\\\"\"+window.__tripKey+\"\\\"]\").click();return 1})()"
+   },
+   {
+    "wait": 3500
+   }
+  ]
+ },
+ {
+  "name": "profil-voyage-modifier-android",
+  "mockup": "docs/mockups/profil-voyage-modifier-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');const M=await import('/src/lib/dive-media.svelte.js');const tr=T.logTrips().find(t=>t.key===window.__tripKey);if(!tr)return 'notrip';const f=T.tripWithFile(tr.key).file;if(!f)return 'nofile';if((await M.loadDiveMedia('trip:'+f.id)).length)return 'have';const cols=[['#8ED8EA','#0B6FA8','#08446A'],['#7FD3E0','#0E7C9E','#0A4F6E'],['#9CC6BE','#2A6670','#1A434A'],['#A6D8C9','#1F7F86','#0F4C5C'],['#B5D3F0','#2C6FB0','#123E6E']];const mk=async(i,c)=>{const cv=document.createElement('canvas');cv.width=cv.height=600;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,0,600);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]);g.fillStyle=gr;g.fillRect(0,0,600,600);g.fillStyle='rgba(255,255,255,0.08)';g.font='40px sans-serif';g.fillText('#'+i,560-20*String(i).length,590);const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));return new File([bl],'p'+i+'.jpg',{type:'image/jpeg',lastModified:Date.UTC(2025,2,30,10,i)});};const own=[];for(let i=0;i<5;i++)own.push(await mk(i,cols[i]));await T.addTripPhotos(f.id,own);const more=[];for(let i=5;i<21;i++)more.push(await mk(i,cols[i%5]));await M.addDiveMedia(tr.dives[0].benthicId,more);return 'ok'})()"
+   },
+   {
+    "wait": 4000
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__tripKey);return 1})()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__tripKey+'/edit');return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "ios-profil-voyage-modifier",
+  "mockup": "docs/mockups/ios-profil-voyage-modifier.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');const M=await import('/src/lib/dive-media.svelte.js');const tr=T.logTrips().find(t=>t.key===window.__tripKey);if(!tr)return 'notrip';const f=T.tripWithFile(tr.key).file;if(!f)return 'nofile';if((await M.loadDiveMedia('trip:'+f.id)).length)return 'have';const cols=[['#8ED8EA','#0B6FA8','#08446A'],['#7FD3E0','#0E7C9E','#0A4F6E'],['#9CC6BE','#2A6670','#1A434A'],['#A6D8C9','#1F7F86','#0F4C5C'],['#B5D3F0','#2C6FB0','#123E6E']];const mk=async(i,c)=>{const cv=document.createElement('canvas');cv.width=cv.height=600;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,0,600);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]);g.fillStyle=gr;g.fillRect(0,0,600,600);g.fillStyle='rgba(255,255,255,0.08)';g.font='40px sans-serif';g.fillText('#'+i,560-20*String(i).length,590);const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));return new File([bl],'p'+i+'.jpg',{type:'image/jpeg',lastModified:Date.UTC(2025,2,30,10,i)});};const own=[];for(let i=0;i<5;i++)own.push(await mk(i,cols[i]));await T.addTripPhotos(f.id,own);const more=[];for(let i=5;i<21;i++)more.push(await mk(i,cols[i%5]));await M.addDiveMedia(tr.dives[0].benthicId,more);return 'ok'})()"
+   },
+   {
+    "wait": 4000
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__tripKey);return 1})()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__tripKey+'/edit');return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "tablette-profil-voyage-modifier",
+  "mockup": "docs/mockups/tablette-profil-voyage-modifier.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');const M=await import('/src/lib/dive-media.svelte.js');const tr=T.logTrips().find(t=>t.key===window.__tripKey);if(!tr)return 'notrip';const f=T.tripWithFile(tr.key).file;if(!f)return 'nofile';if((await M.loadDiveMedia('trip:'+f.id)).length)return 'have';const cols=[['#8ED8EA','#0B6FA8','#08446A'],['#7FD3E0','#0E7C9E','#0A4F6E'],['#9CC6BE','#2A6670','#1A434A'],['#A6D8C9','#1F7F86','#0F4C5C'],['#B5D3F0','#2C6FB0','#123E6E']];const mk=async(i,c)=>{const cv=document.createElement('canvas');cv.width=cv.height=600;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,0,600);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]);g.fillStyle=gr;g.fillRect(0,0,600,600);g.fillStyle='rgba(255,255,255,0.08)';g.font='40px sans-serif';g.fillText('#'+i,560-20*String(i).length,590);const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));return new File([bl],'p'+i+'.jpg',{type:'image/jpeg',lastModified:Date.UTC(2025,2,30,10,i)});};const own=[];for(let i=0;i<5;i++)own.push(await mk(i,cols[i]));await T.addTripPhotos(f.id,own);const more=[];for(let i=5;i<21;i++)more.push(await mk(i,cols[i%5]));await M.addDiveMedia(tr.dives[0].benthicId,more);return 'ok'})()"
+   },
+   {
+    "wait": 4000
+   },
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__tripKey);return 1})()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__tripKey+'/edit');return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ],
+  "note": "The board is drawn taller than wide to show the whole screen: the app is told it is in landscape, as the tablet the board stands for."
+ },
+ {
+  "name": "android-tablette-profil-voyage-modifier-paysage",
+  "mockup": "docs/mockups/android-tablette-profil-voyage-modifier-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');const M=await import('/src/lib/dive-media.svelte.js');const tr=T.logTrips().find(t=>t.key===window.__tripKey);if(!tr)return 'notrip';const f=T.tripWithFile(tr.key).file;if(!f)return 'nofile';if((await M.loadDiveMedia('trip:'+f.id)).length)return 'have';const cols=[['#8ED8EA','#0B6FA8','#08446A'],['#7FD3E0','#0E7C9E','#0A4F6E'],['#9CC6BE','#2A6670','#1A434A'],['#A6D8C9','#1F7F86','#0F4C5C'],['#B5D3F0','#2C6FB0','#123E6E']];const mk=async(i,c)=>{const cv=document.createElement('canvas');cv.width=cv.height=600;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,0,600);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]);g.fillStyle=gr;g.fillRect(0,0,600,600);g.fillStyle='rgba(255,255,255,0.08)';g.font='40px sans-serif';g.fillText('#'+i,560-20*String(i).length,590);const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));return new File([bl],'p'+i+'.jpg',{type:'image/jpeg',lastModified:Date.UTC(2025,2,30,10,i)});};const own=[];for(let i=0;i<5;i++)own.push(await mk(i,cols[i]));await T.addTripPhotos(f.id,own);const more=[];for(let i=5;i<21;i++)more.push(await mk(i,cols[i%5]));await M.addDiveMedia(tr.dives[0].benthicId,more);return 'ok'})()"
+   },
+   {
+    "wait": 4000
+   },
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__tripKey);return 1})()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__tripKey+'/edit');return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ],
+  "note": "The board is drawn taller than wide to show the whole screen: the app is told it is in landscape, as the tablet the board stands for."
+ },
+ {
+  "name": "bureau-profil-voyage-modifier",
+  "mockup": "docs/mockups/bureau-profil-voyage-modifier.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');const M=await import('/src/lib/dive-media.svelte.js');const tr=T.logTrips().find(t=>t.key===window.__tripKey);if(!tr)return 'notrip';const f=T.tripWithFile(tr.key).file;if(!f)return 'nofile';if((await M.loadDiveMedia('trip:'+f.id)).length)return 'have';const cols=[['#8ED8EA','#0B6FA8','#08446A'],['#7FD3E0','#0E7C9E','#0A4F6E'],['#9CC6BE','#2A6670','#1A434A'],['#A6D8C9','#1F7F86','#0F4C5C'],['#B5D3F0','#2C6FB0','#123E6E']];const mk=async(i,c)=>{const cv=document.createElement('canvas');cv.width=cv.height=600;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,0,600);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]);g.fillStyle=gr;g.fillRect(0,0,600,600);g.fillStyle='rgba(255,255,255,0.08)';g.font='40px sans-serif';g.fillText('#'+i,560-20*String(i).length,590);const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));return new File([bl],'p'+i+'.jpg',{type:'image/jpeg',lastModified:Date.UTC(2025,2,30,10,i)});};const own=[];for(let i=0;i<5;i++)own.push(await mk(i,cols[i]));await T.addTripPhotos(f.id,own);const more=[];for(let i=5;i<21;i++)more.push(await mk(i,cols[i%5]));await M.addDiveMedia(tr.dives[0].benthicId,more);return 'ok'})()"
+   },
+   {
+    "wait": 4000
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__tripKey);return 1})()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__tripKey+'/edit');return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "bureau-profil-voyage-modifier-large",
+  "mockup": "docs/mockups/bureau-profil-voyage-modifier-large.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');const M=await import('/src/lib/dive-media.svelte.js');const tr=T.logTrips().find(t=>t.key===window.__tripKey);if(!tr)return 'notrip';const f=T.tripWithFile(tr.key).file;if(!f)return 'nofile';if((await M.loadDiveMedia('trip:'+f.id)).length)return 'have';const cols=[['#8ED8EA','#0B6FA8','#08446A'],['#7FD3E0','#0E7C9E','#0A4F6E'],['#9CC6BE','#2A6670','#1A434A'],['#A6D8C9','#1F7F86','#0F4C5C'],['#B5D3F0','#2C6FB0','#123E6E']];const mk=async(i,c)=>{const cv=document.createElement('canvas');cv.width=cv.height=600;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,0,600);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]);g.fillStyle=gr;g.fillRect(0,0,600,600);g.fillStyle='rgba(255,255,255,0.08)';g.font='40px sans-serif';g.fillText('#'+i,560-20*String(i).length,590);const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));return new File([bl],'p'+i+'.jpg',{type:'image/jpeg',lastModified:Date.UTC(2025,2,30,10,i)});};const own=[];for(let i=0;i<5;i++)own.push(await mk(i,cols[i]));await T.addTripPhotos(f.id,own);const more=[];for(let i=5;i<21;i++)more.push(await mk(i,cols[i%5]));await M.addDiveMedia(tr.dives[0].benthicId,more);return 'ok'})()"
+   },
+   {
+    "wait": 4000
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "click": ".bc-profile-nav--row",
+    "text": "Voyages"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector(\".page-current [data-trip=\\\"\"+window.__tripKey+\"\\\"]\").click();return 1})()"
+   },
+   {
+    "wait": 3500
+   },
+   {
+    "eval": "(()=>{document.querySelector(\".page-current .bc-trip--pill\").click();return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ }
+]

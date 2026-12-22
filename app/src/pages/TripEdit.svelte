@@ -42,7 +42,7 @@
   import { deskSites, loadRegions } from '../lib/desktop-sites.svelte.js';
   import { cachedSites } from '../lib/core-cache.js';
   import { liveError } from '../lib/live-validation.svelte.js';
-  import { loadTrips, tripsState, tripWithFile, saveTrip, tripPhotos, tripPhotosEnabled, addTripPhotos } from '../lib/trips.svelte.js';
+  import { loadTrips, tripsState, tripWithFile, saveTrip, tripPhotos, tripPhotosEnabled, addTripPhotos, deleteTripPhoto, restoreTripPhoto, forgetTripPhoto } from '../lib/trips.svelte.js';
   import { zoneOptions } from '../lib/trip-text.js';
   import { mediaState } from '../lib/dive-media.svelte.js';
   import { gear } from '../lib/inventory.svelte.js';
@@ -224,6 +224,45 @@
       console.error('Trip photos', err);
       showSnackbar(t('detail.mediaAddFailed'));
     }
+  }
+  /**
+   * « Supprimer la photo » (tasks 2026-12-22-644 and 645): the photo leaves the trip at once, and the cover if it was; its copy
+   * in Benthic is deleted once « Annuler » is gone. The original stays in the device's gallery or the desktop folder.
+   * @param {string} hash
+   */
+  async function deletePhoto(hash) {
+    if (!fileId) return;
+    /** @type {Awaited<ReturnType<typeof deleteTripPhoto>>} */
+    let deleted;
+    try {
+      deleted = await deleteTripPhoto(fileId, hash);
+    } catch (err) {
+      console.error('Deleting a trip photo', err);
+      return showSnackbar(t('trips.edit.photoDeleteFailed'));
+    }
+    // The cover chosen in the form goes too; the photo's deletion is saved already, so it does not count as a change to save.
+    const formCover = coverHash === hash;
+    const openedCover = opened?.coverHash === hash;
+    if (formCover) coverHash = '';
+    if (openedCover && opened) opened = { ...opened, coverHash: '' };
+    let undone = false;
+    showSnackbar(t('trips.edit.photoDeleted'), {
+      action: t('edit.undo'),
+      timeout: 6000,
+      onAction: async () => {
+        undone = true;
+        try {
+          await restoreTripPhoto(deleted);
+          if (formCover) coverHash = hash;
+          if (openedCover && opened) opened = { ...opened, coverHash: hash };
+        } catch (err) {
+          console.error('Restoring a trip photo', err);
+        }
+      },
+      onClosed: () => {
+        if (!undone) forgetTripPhoto(deleted).catch((err) => console.error('Deleting the copy of a trip photo', err));
+      },
+    });
   }
   /** @param {boolean} forCover */
   function pickPhotos(forCover) {
@@ -490,7 +529,9 @@
 {#snippet photosBlock()}
   {#if photosOn}
     <div class="bc-trip-edit--photos">
-      {#each ownPhotos as p (p.hash)}<span class="bc-trip-edit--photo"><img src={p.thumbSrc} alt="" /></span>{/each}
+      {#each ownPhotos as p (p.hash)}
+        <span class="bc-trip-edit--photo"><img src={p.thumbSrc} alt="" /><button type="button" class="bc-trip-edit--photo-delete" aria-label={t('trips.edit.deletePhoto')} onclick={() => deletePhoto(p.hash)}><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></span>
+      {/each}
       <button type="button" class="bc-trip-edit--photo bc-trip-edit--dashed" aria-label={t('trips.edit.addPhotos')} onclick={() => pickPhotos(false)}><Icon name="plus" size={28} /></button>
     </div>
   {/if}
@@ -1174,16 +1215,18 @@
       color: var(--bc-text-2);
     }
 
+    /* The trip's own photos in three equal columns, « Ajouter des photos » last (task 2026-12-22-644). */
     .bc-trip-edit--photos {
       padding: 0 16px;
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
     }
 
     .bc-trip-edit--photo {
-      width: 80px;
-      height: 80px;
+      position: relative;
+      aspect-ratio: 1;
+      min-width: 0;
       border-radius: 12px;
       overflow: hidden;
       display: flex;
@@ -1198,10 +1241,41 @@
       }
     }
 
+    /* « Supprimer la photo »: a 28 px round button at the top right, its touch area 44 px (task 2026-12-22-645). */
+    .bc-trip-edit--photo-delete {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: none;
+      border-radius: 14px;
+      background: var(--bc-trip-photo-delete);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+
+      /* 44 px to touch, kept inside the photo (which clips): 6 px past the button at the top and right, 10 px elsewhere. */
+      &::before {
+        content: '';
+        position: absolute;
+        inset: -6px -6px -10px -10px;
+      }
+
+      svg {
+        fill: none;
+        stroke: var(--bc-on-trip-photo-delete);
+        stroke-width: 2.4;
+        stroke-linecap: round;
+      }
+    }
+
     .bc-trip-edit--dashed {
       box-sizing: border-box;
       padding: 0;
-      border: 1.5px dashed var(--bc-text-2);
+      border: 1px dashed var(--bc-trip-photo-add-line);
       border-radius: 12px;
       background: none;
       color: var(--bc-secondary);
@@ -1352,6 +1426,15 @@
 
       .bc-trip-edit--photos {
         padding: 0 16px;
+      }
+
+      /* iPhone and iPad (ios-profil-voyage-modifier, tablette-profil-voyage-modifier): rounder by iOS's 10 px, its grey line. */
+      .bc-trip-edit--photo {
+        border-radius: 10px;
+      }
+
+      .bc-trip-edit--dashed {
+        border-color: var(--bc-trip-photo-add-line-ios);
       }
     }
 

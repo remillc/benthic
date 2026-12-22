@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createFileStore, memoryBackend } from '../../app/src/lib/file-store.js';
 import { createMediaSync } from '../../app/src/lib/media-sync.js';
-import { countsOf, durationText, emptyFile, itemsOf, kindOf, mediaPathOf, mergeMediaFile, objectsOf, wantsOriginal, withItems } from '../../app/src/lib/dive-media.js';
+import { countsOf, durationText, emptyFile, itemsOf, kindOf, mediaPathOf, mergeMediaFile, objectsOf, wantsOriginal, withItems, withoutItems } from '../../app/src/lib/dive-media.js';
 
 const h = (c) => c.repeat(64);
 const item = (hash, extra = {}) => ({ hash, mime: 'image/jpeg', size: 10, takenAt: '2026-05-01T10:00:00.000Z', caption: '', thumb: '', ...extra });
@@ -87,6 +87,10 @@ function device(server, { wifi = true, policy = { photos: 'recent', videos: 'onD
       local.set(hash, server.objects.get(hash));
       return { size: server.objects.get(hash) };
     },
+    mediaDelete: async ({ hash }) => {
+      log.push(`delete ${hash[0]}`);
+      local.delete(hash);
+    },
   };
   const api = {
     uploadUrl: async (hash, size) => {
@@ -101,13 +105,19 @@ function device(server, { wifi = true, policy = { photos: 'recent', videos: 'onD
       if (!server.objects.has(hash)) throw Object.assign(new Error('NOT_FOUND'), { code: 'NOT_FOUND' });
       return { url: `http://x/${hash}`, size: server.objects.get(hash) };
     },
+    trash: async (hash) => {
+      if (server.down) throw Object.assign(new Error('UNREACHABLE'), { code: 'UNREACHABLE' });
+      if (!server.objects.has(hash)) throw Object.assign(new Error('NOT_FOUND'), { code: 'NOT_FOUND' });
+      server.objects.delete(hash);
+      server.trash.add(hash);
+    },
   };
   const store = createFileStore(memoryBackend());
   const sync = createMediaSync({ core, api, store, policy: () => policy, wifi: () => wifi, now: () => new Date('2026-11-23T12:00:00Z') });
   return { local, log, store, sync };
 }
 
-const server = (extra = {}) => ({ objects: new Map(), quota: 1e9, down: false, ...extra });
+const server = (extra = {}) => ({ objects: new Map(), trash: new Set(), quota: 1e9, down: false, ...extra });
 
 test('uploads leave when the network returns, and nothing is sent twice', async () => {
   const s = server({ down: true });
@@ -179,6 +189,50 @@ test('another device gets thumbnails always, originals on Wi-Fi by its choice, a
   await assert.rejects(device(s).sync.ensureLocal(h('a')), /OFFLINE/);
   s.down = false;
   await assert.rejects(device(s).sync.ensureLocal(h('2')), /NOT_ON_SERVER/);
+});
+
+test('a photo deleted from the logbook: its copies leave the device, then the server (to its trash), never one still in use (task 645)', async () => {
+  const s = server();
+  const a = device(s);
+  for (const k of ['a', 'e', 'b', 'f']) a.local.set(h(k), 10);
+  const trip = withItems(null, 'trip:t', [item(h('a'), { thumb: h('e') }), item(h('b'), { thumb: h('f'), takenAt: '2026-05-02T00:00:00Z' })], 't');
+  await a.store.write('media/trip-t.json', trip);
+  // The same photo b is also in a dive: deleting it from the trip keeps its file.
+  await a.store.write('media/d.json', withItems(null, 'd', [item(h('b'), { thumb: h('f') })], 't'));
+  await a.sync.run();
+  assert.equal(s.objects.size, 4);
+
+  s.down = true;
+  await a.store.write('media/trip-t.json', withoutItems(trip, 'trip:t', [h('a'), h('b')], 't2'));
+  const gone = await a.sync.forget([item(h('a'), { thumb: h('e') }), item(h('b'), { thumb: h('f') })]);
+  assert.deepEqual(gone.sort(), [h('a'), h('e')].sort(), 'only the objects nothing names any more');
+  assert.equal(a.local.has(h('a')) || a.local.has(h('e')), false, 'Benthic’s copies leave the media folder');
+  assert.equal(a.local.has(h('b')), true, 'the photo still in a dive stays');
+  assert.deepEqual((await a.sync.readState()).trash.sort(), [h('a'), h('e')].sort(), 'queued while the server is down');
+
+  s.down = false;
+  await a.sync.run();
+  assert.deepEqual([...s.trash].sort(), [h('a'), h('e')].sort(), 'the server keeps them in its trash');
+  assert.equal(s.objects.has(h('b')), true);
+  assert.equal((await a.sync.readState()).trash, undefined);
+});
+
+test('a deleted photo added again before the server heard of it is not sent to the trash, and is sent again', async () => {
+  const s = server();
+  const a = device(s);
+  a.local.set(h('a'), 10);
+  await a.store.write('media/d.json', withItems(null, 'd', [item(h('a'))], 't'));
+  await a.sync.run();
+  s.down = true;
+  await a.store.write('media/d.json', withoutItems(await a.store.read('media/d.json'), 'd', [h('a')], 't2'));
+  await a.sync.forget([item(h('a'))]);
+  a.local.set(h('a'), 10); // the same file chosen again
+  await a.store.write('media/d.json', withItems(await a.store.read('media/d.json'), 'd', [item(h('a'))], 't3'));
+  s.down = false;
+  await a.sync.run();
+  assert.equal(s.trash.size, 0);
+  assert.equal(s.objects.has(h('a')), true);
+  assert.equal((await a.sync.readState()).trash, undefined);
 });
 
 test('a server that is down never throws and leaves the work for the next run', async () => {

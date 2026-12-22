@@ -9,6 +9,8 @@
 //     A full account (QUOTA_EXCEEDED) stops the uploads and is remembered; the device keeps the files.
 //  2. downloads: thumbnails always (they are small: the logbook stays readable offline); originals only on Wi-Fi and as
 //     the diver's choice says (all, those of the last 12 months, on demand).
+// Before both, the objects the diver deleted (`forget`, task 2026-12-22-645) go to the server's trash (kept 90 days there,
+// benthic-server/docs/media-retention.md); one added again since stays.
 // A run never throws: the server being down or the network gone leaves the work for the next run. The state of what was
 // sent is the device's own (`meta/media.json`, never synced).
 
@@ -21,12 +23,14 @@ const STATE = 'meta/media.json';
  * @property {(o: { hash: string }) => Promise<{ exists: boolean, size: number, path: string }>} mediaStat
  * @property {(o: { hash: string, url: string, headers?: Record<string, string> }) => Promise<{ status: number }>} mediaUpload
  * @property {(o: { hash: string, url: string }) => Promise<{ size: number }>} mediaDownload
+ * @property {(o: { hash: string }) => Promise<void>} [mediaDelete]
  */
 
 /**
  * @typedef {Object} MediaApi the server's calls, with the session of the account
  * @property {(hash: string, size: number) => Promise<{ exists: true }|{ exists: false, url: string, headers: Record<string, string> }>} uploadUrl
  * @property {(hash: string) => Promise<{ url: string, size: number|null }>} downloadUrl
+ * @property {(hash: string) => Promise<void>} [trash] moves the account's object to the server's trash; NOT_FOUND when absent
  */
 
 /**
@@ -55,10 +59,11 @@ export function createMediaSync(deps) {
   const now = deps.now ?? (() => new Date());
   let running = false;
 
-  /** @returns {Promise<{ format: number, uploaded: Record<string, true>, quotaFull?: boolean }>} */
+  /** @returns {Promise<{ format: number, uploaded: Record<string, true>, quotaFull?: boolean, trash?: string[] }>} */
   async function readState() {
     const s = await store.read(STATE);
-    return { format: 1, uploaded: s && typeof s.uploaded === 'object' && s.uploaded ? s.uploaded : {}, ...(s?.quotaFull ? { quotaFull: true } : {}) };
+    const trash = Array.isArray(s?.trash) ? s.trash.filter(isHash) : [];
+    return { format: 1, uploaded: s && typeof s.uploaded === 'object' && s.uploaded ? s.uploaded : {}, ...(s?.quotaFull ? { quotaFull: true } : {}), ...(trash.length ? { trash } : {}) };
   }
 
   /** Every reference file of the device. @returns {Promise<any[]>} */
@@ -90,6 +95,31 @@ export function createMediaSync(deps) {
     try {
       const state = await readState();
       const wanted = objects(await files());
+
+      // The deleted objects leave the server first (an object added again since is wanted: it stays).
+      if (state.trash?.length && what.uploads !== false) {
+        const left = [];
+        let stop = false;
+        for (const hash of state.trash) {
+          if (wanted.has(hash)) continue;
+          if (stop || !api.trash) {
+            left.push(hash);
+            continue;
+          }
+          try {
+            await api.trash(hash);
+          } catch (e) {
+            const code = codeOf(e);
+            if (code !== 'NOT_FOUND') {
+              left.push(hash);
+              if (code === 'UNREACHABLE' || code === 'NETWORK' || code === 'SUBSCRIPTION_REQUIRED') stop = true;
+            }
+          }
+        }
+        if (left.length) state.trash = left;
+        else delete state.trash;
+        await store.write(STATE, state);
+      }
 
       if (what.uploads !== false) {
         let stop = false;
@@ -195,5 +225,26 @@ export function createMediaSync(deps) {
     return n;
   }
 
-  return { run, ensureLocal, pendingUploads, readState };
+  /**
+   * Deletes objects the diver deleted from the logbook (« Supprimer la photo », task 2026-12-22-645): each one, original and
+   * thumbnail, that no reference names any more leaves this device's media folder and is queued for the server's trash
+   * (sent by the next run). One still named elsewhere (the same photo in a dive) is kept. The pictures in the device's own
+   * gallery or folder are never touched: the media folder holds Benthic's copies only.
+   * @param {{ hash: string, thumb?: string }[]} items @returns {Promise<string[]>} the objects deleted
+   */
+  async function forget(items) {
+    const wanted = objects(await files());
+    const gone = [...new Set(items.flatMap((i) => [i.hash, i.thumb ?? '']).filter((h) => isHash(h) && !wanted.has(h)))];
+    if (!gone.length) return [];
+    const state = await readState();
+    for (const hash of gone) {
+      await core.mediaDelete?.({ hash }).catch(() => {});
+      delete state.uploaded[hash];
+    }
+    state.trash = [...new Set([...(state.trash ?? []), ...gone])];
+    await store.write(STATE, state);
+    return gone;
+  }
+
+  return { run, ensureLocal, pendingUploads, readState, forget };
 }

@@ -233,3 +233,26 @@ test('task 592: a wide desktop window shows the list of trips beside the trip an
   assert.match(src('pages/Trip.svelte'), /\{#if !panes\}<Link back/);
   assert.match(src('pages/TripEdit.svelte'), /onpick=\{pickTrip\}/);
 });
+
+test('tasks 644 and 645: the photos in 3 columns (five, then « +N »), and « Supprimer la photo » in the form, undoable', () => {
+  const screen = src('pages/Trip.svelte');
+  assert.match(screen, /const PHOTOS_SHOWN = 5;/);
+  assert.match(screen, /photos\.slice\(0, PHOTOS_SHOWN\)/);
+  assert.match(screen, /\{#if photos\.length > PHOTOS_SHOWN\}/);
+  assert.match(screen, /\.bc-trip--photos \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);\s*gap: 8px;/);
+  assert.match(screen, /\.bc-trip--photo \{\s*aspect-ratio: 1;/);
+  const form = src('pages/TripEdit.svelte');
+  assert.match(form, /\.bc-trip-edit--photos \{\s*padding: 0 16px;\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+  // Only the trip's own photos carry the ×; « Ajouter des photos » comes last.
+  assert.match(form, /\{#each ownPhotos as p \(p\.hash\)\}\s*<span class="bc-trip-edit--photo"><img [^>]*\/><button type="button" class="bc-trip-edit--photo-delete" aria-label=\{t\('trips\.edit\.deletePhoto'\)\} onclick=\{\(\) => deletePhoto\(p\.hash\)\}>/);
+  assert.match(form, /\{\/each\}\s*<button type="button" class="bc-trip-edit--photo bc-trip-edit--dashed"/);
+  assert.match(form, /showSnackbar\(t\('trips\.edit\.photoDeleted'\), \{\s*action: t\('edit\.undo'\),/);
+  // The copy is deleted only when « Annuler » is no longer offered.
+  assert.match(form, /onClosed: \(\) => \{\s*if \(!undone\) forgetTripPhoto\(deleted\)/);
+  const lib = src('lib/trips.svelte.js');
+  assert.match(lib, /export async function deleteTripPhoto\(id, hash\)/);
+  assert.match(lib, /export async function restoreTripPhoto\(deleted\)/);
+  assert.equal(fr.trips.edit.deletePhoto, 'Supprimer la photo');
+  assert.equal(fr.trips.edit.photoDeleted, 'Photo supprimée');
+  for (const key of ['trips.edit.deletePhoto', 'trips.edit.photoDeleted', 'trips.edit.photoDeleteFailed']) assert.ok(has(en, key), key);
+});

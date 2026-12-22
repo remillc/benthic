@@ -12461,7 +12461,9 @@ Christian decided this on 21 December 2026. All apps (phone, tablet, desktop).
 - [ ] Screen readers announce it as a toggle button with its state.
 - [ ] `docs/ui-specification.md` updated.
 
-## [ ] 2026-12-22-644 Trip: larger photos (3-column grid), remove a photo in the edit form
+## [x] 2026-12-22-644 Trip: larger photos (3-column grid), remove a photo in the edit form
+
+Done in Trip photos in a 3-column grid; delete a trip photo from the logbook with Undo (tasks 644 and 645) (item 3 as corrected by 645).
 
 Christian decided this on 22 December 2026. All apps (phone, tablet, desktop).
 
@@ -12478,7 +12480,9 @@ Christian decided this on 22 December 2026. All apps (phone, tablet, desktop).
 - [ ] Tiles stay square on every width.
 - [ ] `docs/ui-specification.md` updated.
 
-## [ ] 2026-12-22-645 Correction to 644: deleting a trip photo deletes it from the logbook
+## [x] 2026-12-22-645 Correction to 644: deleting a trip photo deletes it from the logbook
+
+Done in Trip photos in a 3-column grid; delete a trip photo from the logbook with Undo (tasks 644 and 645).
 
 Christian decided this on 22 December 2026. Corrects item 3 of task 2026-12-22-644.
 
