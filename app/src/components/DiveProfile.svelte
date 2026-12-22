@@ -352,8 +352,18 @@
   const yPpo2 = (bar) => MARGIN_TOP + (1 - Math.min(bar, ppo2Max) / ppo2Max) * scaleHeight;
   const ppo2Path = $derived.by(() => {
     if (!ppo2Available) return '';
+    // A sample with no ppO2 (0: the dive computer gave none, often before the first reading) is a gap, never a value of 0.
+    const v = samples.ppo2Mbar;
     let d = '';
-    for (const i of drawn(samples.ppo2Mbar, undefined, switches)) d += `${d ? 'L' : 'M'}${x(times[i]).toFixed(1)},${yPpo2(samples.ppo2Mbar[i] / 1000).toFixed(1)}`;
+    let pen = false;
+    for (const i of drawn(v, (k) => v[k] > 0, switches)) {
+      if (!(v[i] > 0)) {
+        pen = false;
+        continue;
+      }
+      d += `${pen ? 'L' : 'M'}${x(times[i]).toFixed(1)},${yPpo2(v[i] / 1000).toFixed(1)}`;
+      pen = true;
+    }
     return d;
   });
   const pressureScale = $derived(showPressure ? pressureAxis(pressureCurves, prefs.pressure, scaleHeight, t(prefs.pressure === 'psi' ? 'units.psi' : 'units.bar')) : null);

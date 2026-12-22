@@ -93,6 +93,17 @@ export const RELEASE_NOTES = {
           zh: '已下载的潜水：潜水电脑事件处，上升时间和剩余底部时间不再归零。',
         },
         {
+          label: 'fixed',
+          fr: 'Profil de plongée : la courbe ppO₂ ne part plus de zéro quand l’ordinateur n’a pas encore de valeur.',
+          en: 'Dive profile: the ppO₂ curve no longer starts at zero when the computer has no value yet.',
+          de: 'Tauchprofil: Die ppO₂-Kurve beginnt nicht mehr bei null, wenn der Computer noch keinen Wert hat.',
+          es: 'Perfil de inmersión: la curva de ppO₂ ya no empieza en cero cuando el ordenador aún no tiene valor.',
+          ja: 'ダイブプロファイル：コンピュータにまだ値がないとき、ppO₂ の曲線が0から始まらなくなりました。',
+          it: 'Profilo d’immersione: la curva della ppO₂ non parte più da zero quando il computer non ha ancora un valore.',
+          ko: '다이브 프로필: 컴퓨터에 아직 값이 없을 때 ppO₂ 곡선이 더 이상 0에서 시작하지 않아요.',
+          zh: '潜水曲线：电脑尚无数值时，ppO₂ 曲线不再从零开始。',
+        },
+        {
           label: 'improved',
           fr: 'Feedback : la description est obligatoire.',
           en: 'Feedback: the description is required.',
