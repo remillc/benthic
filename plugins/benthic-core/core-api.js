@@ -1044,7 +1044,7 @@ export function withWaterType(result) {
  *   device: the app sends the ID token and the raw nonce to the Benthic server. Rejects with BAD_ARGUMENT without `nonce`.
  * @property {(options: {productIds: string[]}) => Promise<{available: boolean, products: {id: string, displayPrice: string, displayName: string}[]}>} storeProducts
  *   The store's products: the yearly subscription (app.benthicdivelog.plus.yearly) and the lifetime one-time product
- *   (app.benthicdivelog.plus.lifetime); `productIds` may hold both. iOS: StoreKit 2 `Product.products(for:)`; Android: Play
+ *   (app.benthicdivelog.plus.lifetime, or app.benthicdivelog.plus.lifetime.desktop at 30 % off for Benthic Desktop buyers, task 651); `productIds` may hold several. iOS: StoreKit 2 `Product.products(for:)`; Android: Play
  *   Billing `queryProductDetailsAsync` (one query per type: SUBS with the base plan « yearly », INAPP), with the price in the store's currency and language (`displayPrice`). The desktop, and an
  *   Android device without Google Play, answer {available: false, products: []}.
  * @property {(options: {productId: string, appAccountToken: string}) => Promise<StorePurchaseResult>} storePurchase

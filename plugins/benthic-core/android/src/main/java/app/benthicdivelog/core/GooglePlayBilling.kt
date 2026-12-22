@@ -98,9 +98,9 @@ class GooglePlayBilling(context: Context, private val onPurchase: (PlayTransacti
         return offers.firstOrNull { it.offerId == null && it.basePlanId == BASE_PLAN } ?: offers.firstOrNull { it.offerId == null }
     }
 
-    /** The lifetime product is a one-time purchase (INAPP); the yearly one is a subscription (SUBS). */
+    /** The two lifetime products are one-time purchases (INAPP); the yearly one is a subscription (SUBS). */
     private fun typeOf(productId: String) =
-        if (productId == LIFETIME_PRODUCT) BillingClient.ProductType.INAPP else BillingClient.ProductType.SUBS
+        if (productId in LIFETIME_PRODUCTS) BillingClient.ProductType.INAPP else BillingClient.ProductType.SUBS
 
     /**
      * The price in the store's currency and language (« 14,99 $ US »): for a subscription the last (recurring) phase of the
@@ -274,5 +274,9 @@ class GooglePlayBilling(context: Context, private val onPurchase: (PlayTransacti
         const val BASE_PLAN = "yearly"
         /** The one-time product « Benthic+ for life » (Play Console › In-app products). Acknowledged, never consumed. */
         const val LIFETIME_PRODUCT = "app.benthicdivelog.plus.lifetime"
+        /** The same at 30 % off, for Benthic Desktop buyers only (task 651; the server refuses it for another account). */
+        const val LIFETIME_DESKTOP_PRODUCT = "app.benthicdivelog.plus.lifetime.desktop"
+        /** The one-time products that give Benthic+ for life. */
+        val LIFETIME_PRODUCTS = setOf(LIFETIME_PRODUCT, LIFETIME_DESKTOP_PRODUCT)
     }
 }

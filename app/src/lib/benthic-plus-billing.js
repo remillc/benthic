@@ -20,8 +20,24 @@ export const APPLE_PLUS_PRODUCT_ID = 'app.benthicdivelog.plus.yearly';
  */
 export const PLUS_LIFETIME_PRODUCT_ID = 'app.benthicdivelog.plus.lifetime';
 
-/** The two Benthic+ products. */
-const PLUS_PRODUCTS = [APPLE_PLUS_PRODUCT_ID, PLUS_LIFETIME_PRODUCT_ID];
+/**
+ * Benthic+ for life at 30 % off, for an account that owns Benthic Desktop only (task 2026-12-22-651; GET /v1/account
+ * `lifetimeDesktopDiscount`): a second non-consumable / one-time product that gives the same right and restores the same way. The
+ * server refuses it for another account (403 NOT_ELIGIBLE).
+ */
+export const PLUS_LIFETIME_DESKTOP_PRODUCT_ID = 'app.benthicdivelog.plus.lifetime.desktop';
+
+/** The products that give Benthic+ for life. */
+export const PLUS_LIFETIME_PRODUCT_IDS = [PLUS_LIFETIME_PRODUCT_ID, PLUS_LIFETIME_DESKTOP_PRODUCT_ID];
+
+/** The Benthic+ products. */
+const PLUS_PRODUCTS = [APPLE_PLUS_PRODUCT_ID, ...PLUS_LIFETIME_PRODUCT_IDS];
+
+/**
+ * The lifetime product this account buys: the Benthic Desktop buyers' one when the server says the account may (`lifetimeDesktopDiscount`).
+ * @param {boolean} [desktopDiscount]
+ */
+export const lifetimeProductFor = (desktopDiscount) => (desktopDiscount ? PLUS_LIFETIME_DESKTOP_PRODUCT_ID : PLUS_LIFETIME_PRODUCT_ID);
 
 /**
  * @typedef {{ status: 'unavailable' }
@@ -162,6 +178,8 @@ export async function storePrice(store, productId = APPLE_PLUS_PRODUCT_ID) {
  * @param {Billing} billing
  * @param {import('benthic-core').StoreTransaction} transaction
  * @returns {Promise<{ result: 'accepted', subscribed: boolean, endsOn: string|null, lifetime?: boolean, desktop?: boolean, session?: import('./server-api.js').ServerSession } | { result: 'otherAccount' } | { result: 'pending' } | { result: 'failed' }>}
+ *   A discounted lifetime purchase the server refused (NOT_ELIGIBLE: the account does not own Benthic Desktop) is 'failed'; on the App Store it
+ *   is finished (it must not come back at every launch), on Google Play it is left unacknowledged (the server refunded it).
  */
 export async function deliverTransaction(billing, transaction) {
   const { store, api, sessionToken } = billing;
@@ -171,8 +189,12 @@ export async function deliverTransaction(billing, transaction) {
   if (typeof proof !== 'string' || !proof || (google && typeof api.googlePurchase !== 'function')) return { result: 'failed' };
   let answer;
   try {
-    answer = google ? await /** @type {NonNullable<PurchaseApi['googlePurchase']>} */ (api.googlePurchase)(sessionToken, proof, transaction.productId === PLUS_LIFETIME_PRODUCT_ID ? PLUS_LIFETIME_PRODUCT_ID : undefined) : await api.applePurchase(sessionToken, proof);
+    answer = google ? await /** @type {NonNullable<PurchaseApi['googlePurchase']>} */ (api.googlePurchase)(sessionToken, proof, PLUS_LIFETIME_PRODUCT_IDS.includes(transaction.productId) ? transaction.productId : undefined) : await api.applePurchase(sessionToken, proof);
   } catch (e) {
+    if (/** @type {any} */ (e)?.code === 'NOT_ELIGIBLE') {
+      if (!google) await finish(store, transaction);
+      return { result: 'failed' };
+    }
     if (/** @type {any} */ (e)?.code !== 'PURCHASE_OTHER_ACCOUNT') return { result: 'failed' };
     await finish(store, transaction);
     return { result: 'otherAccount' };
@@ -270,7 +292,8 @@ export async function restorePurchases(billing = {}) {
  * « S’abonner »: the store's purchase of the yearly subscription for the signed-in account (its account token comes from
  * the server: the App Store's appAccountToken, Google Play's obfuscated account id), then the server confirms it from the
  * signed transaction or the purchase token. Nothing is bought without a Benthic session. `productId`: the yearly subscription by
- * default; PLUS_LIFETIME_PRODUCT_ID buys Benthic+ for life, the same way (task 2026-12-22-648).
+ * default; PLUS_LIFETIME_PRODUCT_ID buys Benthic+ for life, the same way (task 2026-12-22-648), PLUS_LIFETIME_DESKTOP_PRODUCT_ID at 30 % off
+ * for a Benthic Desktop buyer (task 2026-12-22-651, lifetimeProductFor).
  * @param {Billing} [billing]
  * @param {string} [productId]
  * @returns {Promise<Purchase>}

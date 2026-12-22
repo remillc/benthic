@@ -13,7 +13,7 @@ export const VALIDATION_ERRORS = /** @type {const} */ (['TOKEN_UNKNOWN', 'TOKEN_
 export const MEDIA_ERRORS = /** @type {const} */ (['QUOTA_EXCEEDED']);
 
 /** The codes of the store purchase route (lib/benthic-plus-billing.js): the transaction does not verify, or it belongs to another account. */
-export const PURCHASE_ERRORS = /** @type {const} */ (['PURCHASE_INVALID', 'PURCHASE_OTHER_ACCOUNT']);
+export const PURCHASE_ERRORS = /** @type {const} */ (['PURCHASE_INVALID', 'PURCHASE_OTHER_ACCOUNT', 'NOT_ELIGIBLE']);
 
 /** @typedef {typeof SERVER_ERRORS[number]|typeof VALIDATION_ERRORS[number]|typeof MEDIA_ERRORS[number]|typeof PURCHASE_ERRORS[number]|'NOT_FOUND'} ServerErrorCode */
 
@@ -84,11 +84,14 @@ export function errorFromResponse(status, body) {
  *     store?: boolean, manualUntil?: string, manualReason?: string, lifetime?: { store: 'apple'|'google', purchasedOn?: string } },
  *   benthicDesktop?: { purchased: boolean, purchasedOn?: string, store?: 'apple'|'web' },
  *   desktopAccess?: { granted: boolean, source?: 'benthic_plus'|'benthic_desktop' },
+ *   lifetimeDesktopDiscount?: boolean,
  * }} AccountOverview
  * Tasks 2026-11-27-414 and 416: `benthicPlus` is the annual subscription (`endsOn`: the end of the period paid, `endedOn`: the day the last
  * one ended), `benthicDesktop` the one-time web purchase (no end date), `desktopAccess` what the desktop app computes from them.
  * Task 2026-12-22-648: `benthicPlus.lifetime` is Benthic+ for life, bought once in a store (no end date); `subscription.willRenew`
  * says whether a yearly subscription still renews (absent when the server does not know), for the reminder to cancel it.
+ * Task 2026-12-22-651: `lifetimeDesktopDiscount` is true while the account owns Benthic Desktop: Benthic+ for life is then offered at
+ * 30 % off (the product app.benthicdivelog.plus.lifetime.desktop).
  * Task 2026-12-01-465: `name` is the account's name, absent when it has none (benthic-server task 466).
  */
 
@@ -171,6 +174,7 @@ export function overviewOf(r) {
     if (day(desktop.purchasedOn)) out.benthicDesktop.purchasedOn = day(desktop.purchasedOn);
     if (desktop.store === 'apple' || desktop.store === 'web') out.benthicDesktop.store = desktop.store;
   }
+  if (typeof r?.lifetimeDesktopDiscount === 'boolean') out.lifetimeDesktopDiscount = r.lifetimeDesktopDiscount;
   const da = r?.desktopAccess;
   if (da && typeof da === 'object' && typeof da.granted === 'boolean') {
     out.desktopAccess = { granted: da.granted };
@@ -323,7 +327,7 @@ export function createServerApi({ baseUrl, transport }) {
 
     /**
      * Sends an App Store transaction (its JWS) to the server, which verifies it and grants Benthic+ (`POST /v1/purchases/apple`).
-     * Rejects with PURCHASE_INVALID or PURCHASE_OTHER_ACCOUNT. `session`: a fresh sign-in answer, when the purchase made the
+     * Rejects with PURCHASE_INVALID, PURCHASE_OTHER_ACCOUNT or NOT_ELIGIBLE (task 2026-12-22-651). `session`: a fresh sign-in answer, when the purchase made the
      * account's logbook (an account that had none): the app keeps it instead of the session it bought with.
      * @param {string} sessionToken @param {string} signedTransaction
      * `lifetime`: the transaction is Benthic+ for life (task 2026-12-22-648).
@@ -349,7 +353,7 @@ export function createServerApi({ baseUrl, transport }) {
 
     /**
      * Sends a Google Play purchase (its purchase token) to the server, which reads it from Google and grants Benthic+
-     * (`POST /v1/purchases/google`). Rejects with PURCHASE_INVALID or PURCHASE_OTHER_ACCOUNT. `pending`: a payment still to
+     * (`POST /v1/purchases/google`). Rejects with PURCHASE_INVALID, PURCHASE_OTHER_ACCOUNT or NOT_ELIGIBLE (task 2026-12-22-651). `pending`: a payment still to
      * clear (nothing granted yet). `session`: as for applePurchase.
      * `productId`: the product bought (the yearly subscription when absent; Benthic+ for life, a one-time product, task
      * 2026-12-22-648), which Google's API needs to read the purchase.

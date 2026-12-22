@@ -14,10 +14,11 @@
   /**
    * `price`: the store's price, else the offer's text. `onsignin`: « Se connecter », or null where the diver is already signed in
    * (right after a sign-in). `onrestore`: the App Store's « Restaurer les achats » on an iPad, with the renewal terms; null elsewhere.
-   * `onsubscribe` gets the offer chosen ('yearly' without the cards).
-   * @type {{ price: string, onsubscribe: (plan: 'yearly'|'lifetime') => void, onsignin: (() => void)|null, onwithout: () => void, onrestore: (() => void)|null, plans?: boolean, current?: boolean }}
+   * `onsubscribe` gets the offer chosen ('yearly' without the cards). `discount`: the account owns Benthic Desktop, so the « À vie » card
+   * shows Benthic+ for life at 30 % off (task 2026-12-22-651).
+   * @type {{ price: string, onsubscribe: (plan: 'yearly'|'lifetime') => void, onsignin: (() => void)|null, onwithout: () => void, onrestore: (() => void)|null, plans?: boolean, current?: boolean, discount?: boolean }}
    */
-  let { price, onsubscribe, onsignin, onwithout, onrestore, plans = false, current = false } = $props();
+  let { price, onsubscribe, onsignin, onwithout, onrestore, plans = false, current = false, discount = false } = $props();
   /** @type {'yearly'|'lifetime'} */
   let plan = $state('yearly');
   const chosen = $derived(plans ? plan : 'yearly');
@@ -26,7 +27,7 @@
 
 <div class="bc-plus-subscribe">
   {#if plans}
-    <BenthicPlusPlans bind:plan {current} compact />
+    <BenthicPlusPlans bind:plan {current} {discount} compact />
   {:else}
   <!-- Plain centred text, not a card (task 2026-11-19-295): the grey label is not tappable. -->
   <div class="bc-plus-subscribe--price">

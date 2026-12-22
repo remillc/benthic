@@ -107,8 +107,8 @@ test('the offer has full-width « Service reminders » and « Trips » tiles und
   // Task 2026-12-22-648 (android-btplus-offre, tablette-btplus-offre): a phone and a tablet show the two offers, « Par an » and « À vie »,
   // then one button whose label follows the card; the desktop keeps the price, then « S’abonner ».
   assert.match(offer, /\{:else\}\s*\{@render priceBlock\(\)\}\s*<button type="button" class="bc-plus--primary" onclick=\{\(\) => subscribe\(\)\}>/);
-  assert.match(offer, /\{:else if phoneOffer\}[\s\S]*?<BenthicPlusPlans bind:plan current=\{subscriberMode\} \/>\s*<button type="button" class="bc-plus--primary bc-plus--primary-plans" disabled=\{isCurrentPlan\} onclick=\{\(\) => subscribe\(plan\)\}>\{buyLabel\}<\/button>/);
-  assert.match(offer, /\{#if tablet\}[\s\S]*?<BenthicPlusSubscribe price=\{offerPrice\} onsubscribe=\{subscribe\} onsignin=\{signInLink\} onwithout=\{withoutSubscribing\} onrestore=\{ios \? restore : null\} plans current=\{subscriberMode\} \/>/);
+  assert.match(offer, /\{:else if phoneOffer\}[\s\S]*?<BenthicPlusPlans bind:plan current=\{subscriberMode\} discount=\{lifetimeDiscount\.eligible\} \/>\s*<button type="button" class="bc-plus--primary bc-plus--primary-plans" disabled=\{isCurrentPlan\} onclick=\{\(\) => subscribe\(plan\)\}>\{buyLabel\}<\/button>/);
+  assert.match(offer, /\{#if tablet\}[\s\S]*?<BenthicPlusSubscribe price=\{offerPrice\} onsubscribe=\{subscribe\} onsignin=\{signInLink\} onwithout=\{withoutSubscribing\} onrestore=\{ios \? restore : null\} plans current=\{subscriberMode\} discount=\{lifetimeDiscount\.eligible\} \/>/);
   assert.match(plus, /\.bc-plus--screen\.bc-plus--screen-tablet \{\s*gap: 0;\s*padding-bottom: 0;/);
   assert.match(plus, /\.bc-plus--card \{\s*flex-direction: row;\s*align-items: center;\s*gap: 16px;\s*padding: 12px 16px;/);
   // The phone and the tablet draw a bell (tasks 498, 533), the desktop keeps the wrench.

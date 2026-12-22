@@ -145,3 +145,12 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **For whom:** mobile, Benthic+.
 - **Where it could appear:** the help of « Gérer le compte », the site's Aide, the release notes.
 - **Source:** task 2026-12-22-648; `app/src/lib/lifetime-upgrade.js`, `app/src/lib/account-sheet.js` (`subscriptionDisplay`).
+
+## Benthic Desktop buyers pay less for Benthic+ for life
+
+- **What it does:** signed in on a phone or tablet with the account that bought Benthic Desktop, the Benthic+ offer's
+  « À vie » card shows 34,99 $ US instead of 49,99 $ US (30 % off), by itself. Another account sees 49,99 $ US. The
+  website always shows 49,99 $ US. Benthic Desktop's « Découvrir Benthic+ » says so too.
+- **For whom:** Benthic Desktop buyers, on mobile.
+- **Where it could appear:** Benthic Desktop's « Découvrir Benthic+ », the purchase e-mail of Benthic Desktop, the site's Aide.
+- **Source:** task 2026-12-22-651; `app/src/lib/lifetime-discount.svelte.js`, `app/src/components/BenthicPlusPlans.svelte`.

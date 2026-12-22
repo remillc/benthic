@@ -1,0 +1,141 @@
+[
+ {
+  "name": "android-btplus-offre-a-vie-rabais",
+  "mockup": "docs/mockups/android-btplus-offre-a-vie.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "note": "Task 651: no mock-up of the discount; the 648 « À vie » mock-up on the left, the app with lifetimeDesktopDiscount on the right (struck 49,99 $, 34,99 $ US, the discount line).",
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 1200
+   },
+   {
+    "eval": "import('/src/lib/lifetime-discount.svelte.js').then((m) => { m.lifetimeDiscount.eligible = true; return 1; })"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "click": "[data-plan=\"lifetime\"]"
+   },
+   {
+    "wait": 300
+   }
+  ]
+ },
+ {
+  "name": "ios-btplus-offre-a-vie-rabais",
+  "mockup": "docs/mockups/ios-btplus-offre-a-vie.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "note": "Task 651: no mock-up of the discount; the 648 « À vie » mock-up on the left, the app with lifetimeDesktopDiscount on the right (struck 49,99 $, 34,99 $ US, the discount line).",
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 1200
+   },
+   {
+    "eval": "import('/src/lib/lifetime-discount.svelte.js').then((m) => { m.lifetimeDiscount.eligible = true; return 1; })"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "click": "[data-plan=\"lifetime\"]"
+   },
+   {
+    "wait": 300
+   }
+  ]
+ },
+ {
+  "name": "tablette-btplus-offre-a-vie-rabais",
+  "mockup": "docs/mockups/tablette-btplus-offre-a-vie.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "note": "Task 651: no mock-up of the discount; the 648 « À vie » mock-up on the left, the app with lifetimeDesktopDiscount on the right (struck 49,99 $, 34,99 $ US, the discount line).",
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 1200
+   },
+   {
+    "eval": "import('/src/lib/lifetime-discount.svelte.js').then((m) => { m.lifetimeDiscount.eligible = true; return 1; })"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "click": "[data-plan=\"lifetime\"]"
+   },
+   {
+    "wait": 300
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-btplus-offre-a-vie-paysage-rabais",
+  "mockup": "docs/mockups/android-tablette-btplus-offre-a-vie-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "note": "Task 651: no mock-up of the discount; the 648 « À vie » mock-up on the left, the app with lifetimeDesktopDiscount on the right (struck 49,99 $, 34,99 $ US, the discount line).",
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 1200
+   },
+   {
+    "eval": "import('/src/lib/lifetime-discount.svelte.js').then((m) => { m.lifetimeDiscount.eligible = true; return 1; })"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "click": "[data-plan=\"lifetime\"]"
+   },
+   {
+    "wait": 300
+   }
+  ]
+ },
+ {
+  "name": "bureau-decouvrir-btplus-rabais",
+  "mockup": "docs/mockups/bureau-decouvrir-btplus.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "note": "Task 651: « Découvrir Benthic+ » of a signed-in Benthic Desktop account: the price line ends « …avec votre rabais Benthic Desktop ».",
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "setup": [
+   {
+    "click": ".bc-first-launch--text-button",
+    "text": "Découvrir"
+   },
+   {
+    "wait": 600
+   },
+   {
+    "eval": "(window.__desktopAccess.set({ signedIn: true, lifetimeDiscount: true }), 1)"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ }
+]

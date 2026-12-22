@@ -69,6 +69,8 @@ actor StorePurchases {
         try await Product.products(for: ids)
     }
 
+    /// Any product id goes through: the yearly subscription and the two lifetime non-consumables (app.benthicdivelog.plus.lifetime, and
+    /// app.benthicdivelog.plus.lifetime.desktop at 30 % off for Benthic Desktop buyers, task 651) are bought and restored the same way.
     /// The purchase sheet, with the account's appAccountToken in the purchase. The transaction is not finished here.
     func purchase(productId: String, appAccountToken: UUID) async -> StorePurchaseOutcome {
         do {
