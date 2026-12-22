@@ -8048,6 +8048,7 @@
       "idea": "想法"
     },
     "description": "描述",
+    "descriptionRequired": "描述 *",
     "hint": "你看到了什么，在哪里。",
     "attach": "附加截图",
     "captureNote": "{screen}屏幕，不含“报告”按钮。",

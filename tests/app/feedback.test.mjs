@@ -37,10 +37,11 @@ test('a feedback goes with the session only when the account that wrote it is st
   assert.equal(sendsWithSession('tester@example.com', { signedIn: false, email: '' }), false, 'signed out since: anonymous');
 });
 
-// Since 12 December 2026 (Christian) the description is optional: an empty one was refused, it is now sent.
-test('Envoyer is on with an empty description, and up to 5000 characters', () => {
-  assert.equal(canSendFeedback(''), true);
-  assert.equal(canSendFeedback('   \n  '), true);
+// The description was optional from 12 to 22 December 2026; it is required again (Christian, 22 December 2026): the
+// behaviour changed back, so an empty or blank description keeps « Envoyer » off.
+test('Envoyer stays off until the description has text, and up to 5000 characters', () => {
+  assert.equal(canSendFeedback(''), false);
+  assert.equal(canSendFeedback('   \n  '), false);
   assert.equal(canSendFeedback('Le total est faux.'), true);
   assert.equal(canSendFeedback('é'.repeat(5000)), true, 'characters, not bytes');
   assert.equal(canSendFeedback('a'.repeat(5001)), false);
@@ -86,7 +87,7 @@ test('every feedback carries the app’s log and navigation trace, scrubbed and 
   assert.ok(joined.length <= 30000, 'within the server’s 30 000 characters');
   const body = feedbackBody(item);
   assert.deepEqual(Object.keys(body).sort(), ['clientId', 'context', 'log', 'text', 'type']);
-  assert.equal(body.text, '', 'the text is optional');
+  assert.equal(body.text, '', 'an item queued by an older build with no text is still sent as is');
   assert.equal('log' in feedbackBody(feedbackItem({ clientId: 'c', type: 'bug', text: 'x', attach: false, context })), false, 'no log, no field');
   const queued = readQueue(JSON.stringify(enqueue([], item)));
   assert.deepEqual(queued[0].log, item.log, 'kept with a feedback written offline');

@@ -8048,6 +8048,7 @@
       "idea": "Idee"
     },
     "description": "Beschreibung",
+    "descriptionRequired": "Beschreibung *",
     "hint": "Was Sie gesehen haben, und wo.",
     "attach": "Bildschirmfoto anhängen",
     "captureNote": "Der Bildschirm {screen}, ohne die Schaltfläche Melden.",

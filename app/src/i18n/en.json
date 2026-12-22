@@ -7921,6 +7921,7 @@
       "idea": "Idea"
     },
     "description": "Description",
+    "descriptionRequired": "Description *",
     "hint": "What you saw, and where.",
     "attach": "Attach a screenshot",
     "captureNote": "The {screen} screen, without the Report button.",

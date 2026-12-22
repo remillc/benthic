@@ -8048,6 +8048,7 @@
       "idea": "Idea"
     },
     "description": "Descrizione",
+    "descriptionRequired": "Descrizione *",
     "hint": "Cosa hai visto, e dove.",
     "attach": "Allega uno screenshot",
     "captureNote": "La schermata {screen}, senza il pulsante Segnala.",
