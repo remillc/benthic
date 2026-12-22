@@ -549,3 +549,17 @@ export function countryNamer(language) {
     }
   };
 }
+
+/** The tiles of the trip's photo grid: 3 columns, 2 rows (task 2026-12-22-644). */
+export const PHOTO_TILES = 6;
+
+/**
+ * How many photos the trip's grid shows, and the « +N » after them (Christian, 22 December 2026): up to six photos all show;
+ * more show five, then « +N » for the rest.
+ * @param {number} count the trip's photos @returns {{ shown: number, more: number }}
+ */
+export function photoTiles(count) {
+  const n = Math.max(0, Math.floor(count) || 0);
+  if (n <= PHOTO_TILES) return { shown: n, more: 0 };
+  return { shown: PHOTO_TILES - 1, more: n - (PHOTO_TILES - 1) };
+}

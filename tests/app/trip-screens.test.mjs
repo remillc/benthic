@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { tripBlock } from '../../app/src/lib/emergency.js';
+import { photoTiles } from '../../app/src/lib/trips.js';
 
 const src = (p) => readFileSync(new URL(`../../app/src/${p}`, import.meta.url), 'utf8');
 const fr = JSON.parse(src('i18n/fr.json'));
@@ -234,11 +235,19 @@ test('task 592: a wide desktop window shows the list of trips beside the trip an
   assert.match(src('pages/TripEdit.svelte'), /onpick=\{pickTrip\}/);
 });
 
-test('tasks 644 and 645: the photos in 3 columns (five, then « +N »), and « Supprimer la photo » in the form, undoable', () => {
+test('the trip grid: up to six photos all show; more show five, then « +N » (Christian, 22 December 2026)', () => {
+  assert.deepEqual(photoTiles(0), { shown: 0, more: 0 });
+  assert.deepEqual(photoTiles(4), { shown: 4, more: 0 });
+  assert.deepEqual(photoTiles(6), { shown: 6, more: 0 }, 'exactly six: all six, no « +N »');
+  assert.deepEqual(photoTiles(7), { shown: 5, more: 2 });
+  assert.deepEqual(photoTiles(20), { shown: 5, more: 15 });
+});
+
+test('tasks 644 and 645: the photos in 3 columns (photoTiles), and « Supprimer la photo » in the form, undoable', () => {
   const screen = src('pages/Trip.svelte');
-  assert.match(screen, /const PHOTOS_SHOWN = 5;/);
-  assert.match(screen, /photos\.slice\(0, PHOTOS_SHOWN\)/);
-  assert.match(screen, /\{#if photos\.length > PHOTOS_SHOWN\}/);
+  assert.match(screen, /const tiles = \$derived\(photoTiles\(photos\.length\)\);/);
+  assert.match(screen, /photos\.slice\(0, tiles\.shown\)/);
+  assert.match(screen, /\{#if tiles\.more\}/);
   assert.match(screen, /\.bc-trip--photos \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);\s*gap: 8px;/);
   assert.match(screen, /\.bc-trip--photo \{\s*aspect-ratio: 1;/);
   const form = src('pages/TripEdit.svelte');
