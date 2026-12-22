@@ -519,7 +519,7 @@ body:has(> .bc-consent:not([hidden])) {
   }
 }
 
-/* --- Download page (task 2026-12-14-600, docs/mockups/site-telecharger.dc.html): the hero of Benthic Bureau's page --- */
+/* --- Download page (task 2026-12-14-600, docs/mockups/site-telecharger.dc.html): the hero of Benthic Desktop's page --- */
 
 .bc-download--others {
   margin: 4px 0 0;
@@ -1165,7 +1165,7 @@ body:has(> .bc-consent:not([hidden])) {
   color: var(--bc-text-2);
 }
 
-/* --- Benthic Bureau (task 486, docs/mockups/site-bureau.dc.html) --- */
+/* --- Benthic Desktop (task 486, docs/mockups/site-bureau.dc.html) --- */
 
 .bc-bureau-hero {
   display: flex;
@@ -1211,7 +1211,7 @@ body:has(> .bc-consent:not([hidden])) {
   color: var(--bc-on-deep-2);
 }
 
-/* « Acheter Benthic Bureau » in white, and the price beside it (task 505). */
+/* « Acheter Benthic Desktop » in white, and the price beside it (task 505). */
 .bc-bureau-hero--actions {
   display: flex;
   flex-wrap: wrap;
@@ -1772,7 +1772,7 @@ body:has(> .bc-consent:not([hidden])) {
   }
 }
 
-/* One above the other, the phone's order: Benthic, Benthic Bureau, Benthic+ (docs/mockups/site-m-comparer.dc.html). */
+/* One above the other, the phone's order: Benthic, Benthic Desktop, Benthic+ (docs/mockups/site-m-comparer.dc.html). */
 @media (max-width: 900px) {
   .bc-compare-plan--bureau {
     order: 1;
@@ -2845,7 +2845,7 @@ body:has(> .bc-consent:not([hidden])) {
 
 /* --- The feature carousels (task 2026-12-17-616, site/features.mjs; docs/mockups/site-accueil-carrousel.dc.html,
    site-btplus-carrousel, site-bureau-carrousel and their phone versions). One component for the home page, Benthic+ and
-   Benthic Bureau: each slide has an eyebrow, a title, a paragraph and an illustration on the right, below on a phone. --- */
+   Benthic Desktop: each slide has an eyebrow, a title, a paragraph and an illustration on the right, below on a phone. --- */
 
 .bc-feature-carousel {
   position: relative;
@@ -3217,7 +3217,7 @@ body:has(> .bc-consent:not([hidden])) {
   opacity: 0.6;
 }
 
-/* Benthic Bureau's « Full size » slide: a screenshot of the app, as a card of the illustration. */
+/* Benthic Desktop's « Full size » slide: a screenshot of the app, as a card of the illustration. */
 .bc-feature-art--shot {
   display: block;
   width: 100%;
@@ -3767,7 +3767,7 @@ body:has(> .bc-consent:not([hidden])) {
   }
 }
 
-/* --- Purchase page of Benthic Bureau (task 541, docs/mockups/site-bureau-achat*.dc.html, site-m-bureau-achat*) ---
+/* --- Purchase page of Benthic Desktop (task 541, docs/mockups/site-bureau-achat*.dc.html, site-m-bureau-achat*) ---
    Our summary and trust lines around Paddle's inline checkout; Paddle draws everything inside its frame. */
 
 .bc-buy--intro {

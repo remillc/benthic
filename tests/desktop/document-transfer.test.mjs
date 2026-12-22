@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0
-// The logbook document of a Benthic Bureau buyer who subscribed to Benthic+ (task 2026-12-14-598), on the disk: it is the logbook of
+// The logbook document of a Benthic Desktop buyer who subscribed to Benthic+ (task 2026-12-14-598), on the disk: it is the logbook of
 // this computer until the account has its own, its file is never touched, and a stop at any step loses nothing. The order of the
 // calls to the account is tests/app/document-transfer.test.mjs.
 // Run: node --import ./tests/app/register.mjs --test tests/desktop/document-transfer.test.mjs

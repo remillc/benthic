@@ -1,5 +1,5 @@
 // @ts-check
-// What the forms of the logbook document can tell while the diver types (Benthic Bureau, task 2026-12-14-596), before anything is
+// What the forms of the logbook document can tell while the diver types (Benthic Desktop, task 2026-12-14-596), before anything is
 // sent: the same rules as the main process (desktop/document-git.cjs cleanUrl and cleanBranch, desktop/document-webdav.cjs), which
 // checks again and has the last word. Each answer is an error code of `document.errors`, '' when the text is valid.
 

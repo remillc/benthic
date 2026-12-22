@@ -5788,8 +5788,8 @@
     "activation": {
       "title": "Pour commencer",
       "signIn": "Se connecter",
-      "signInHelp": "Avec votre achat de Benthic Bureau ou votre abonnement Benthic+.",
-      "buy": "Acheter Benthic Bureau",
+      "signInHelp": "Avec votre achat de Benthic Desktop ou votre abonnement Benthic+.",
+      "buy": "Acheter Benthic Desktop",
       "buyHelp": "29,99 $ US, une fois, sur benthicdivelog.app. Aussi inclus dans Benthic+.",
       "sample": "Essayer avec un carnet d’exemple",
       "sampleHelp": "Sans compte. Votre propre carnet demande l’achat.",
@@ -5799,12 +5799,11 @@
       "retry": "Réessayer"
     },
     "pill": {
-      "bureau": "Benthic Bureau",
+      "bureau": "Benthic Desktop",
       "plus": "Benthic+"
     },
     "plan": {
       "oneTime": "Achat unique",
-      "oneTimeAppStore": "Achat unique dans l’App Store",
       "annual": "Abonnement annuel",
       "annualUntil": "Abonnement annuel · Jusqu’au {date}",
       "until": "Jusqu’au {date}",
@@ -5822,28 +5821,13 @@
       "open": "Ouvrir un carnet",
       "openHelp": "Un fichier .benthic, un dépôt git, un serveur WebDAV, ou un carnet d’une autre app."
     },
-    "mas": {
-      "restore": "Restaurer les achats",
-      "buyHelp": "{price}, une fois, dans l’App Store. Aussi inclus dans Benthic+.",
-      "buyHelpNoPrice": "Une fois, dans l’App Store. Aussi inclus dans Benthic+.",
-      "failed": "L’achat n’a pas abouti. Rien n’a été facturé.",
-      "thanks": "Merci !",
-      "thanksLine": "Enregistrez votre carnet où vous voulez, même sans réseau.",
-      "boughtTitle": "Benthic Bureau est à vous",
-      "boughtText": "Achat unique dans l’App Store, lié à {email}. Sur un autre Mac, connectez-vous au même compte, puis Restaurer les achats.",
-      "pending": "L’achat attend une approbation. Benthic Bureau s’ouvrira ensuite.",
-      "otherAccount": "Cet achat est lié à un autre compte Benthic.",
-      "unconfirmed": "Achat fait. Benthic Bureau s’ouvrira dès que notre serveur l’aura confirmé.",
-      "nothingToRestore": "Aucun achat de Benthic Bureau à restaurer pour ce compte Apple.",
-      "restoreFailed": "Impossible de restaurer les achats. Réessayez plus tard."
-    },
     "noPlan": {
       "title": "Aucun forfait actif",
       "ended": "Votre abonnement Benthic+ a pris fin le {date}.",
       "renew": "Renouveler Benthic+",
-      "renewAppStore": "14,99 $ US (1,25 $ par mois) dans l’App Store",
-      "renewGooglePlay": "14,99 $ US (1,25 $ par mois) dans Google Play",
-      "renewDevice": "14,99 $ US (1,25 $ par mois), sur votre téléphone ou votre tablette",
+      "renewAppStore": "12,99 $ US (environ 1 $ par mois) dans l’App Store",
+      "renewGooglePlay": "12,99 $ US (environ 1 $ par mois) dans Google Play",
+      "renewDevice": "12,99 $ US (environ 1 $ par mois), sur votre téléphone ou votre tablette",
       "sampleHelp": "Votre propre carnet demande un forfait.",
       "otherAccount": "Se connecter avec un autre compte",
       "account": "Compte : {email}",
@@ -5870,17 +5854,17 @@
     "account": {
       "row": "Votre forfait",
       "bureauDives": {
-        "one": "Benthic Bureau · {n} plongée",
-        "other": "Benthic Bureau · {n} plongées"
+        "one": "Benthic Desktop · {n} plongée",
+        "other": "Benthic Desktop · {n} plongées"
       },
       "kept": "Carnet enregistré où vous voulez",
       "checkedAt": "Forfait vérifié à {time}"
     },
     "sample": {
       "title": "Carnet d’exemple.",
-      "text": "Explorez librement : rien n’est gardé. Votre propre carnet demande Benthic Bureau ou Benthic+.",
+      "text": "Explorez librement : rien n’est gardé. Votre propre carnet demande Benthic Desktop ou Benthic+.",
       "compare": "Comparer les offres",
-      "buy": "Acheter Benthic Bureau",
+      "buy": "Acheter Benthic Desktop",
       "signIn": "Se connecter"
     },
     "discover": {
@@ -5909,10 +5893,10 @@
       "buddySignature": "Signature par un buddy de plongée",
       "desktopApp": "L’app de bureau incluse",
       "planName": "Benthic+",
-      "price": "14,99 $ US",
+      "price": "12,99 $ US",
       "per": "par an",
       "priceDetail": "Soit {monthly} par mois · Résiliable en tout temps",
-      "monthly": "1,25 $",
+      "monthly": "environ 1 $",
       "onDevice": "Abonnez-vous dans l’app Benthic sur votre téléphone ou votre tablette, depuis Compte.",
       "signIn": "Déjà abonné ? Se connecter",
       "appStore": "S’abonner dans l’App Store"
@@ -5967,12 +5951,12 @@
       "title": "Lecture seule.",
       "ended": "Votre accès Benthic+ a pris fin le {date}.",
       "never": "Aucun compte Benthic n’est connecté.",
-      "none": "Ce compte n’a ni Benthic+ ni Benthic Bureau.",
+      "none": "Ce compte n’a ni Benthic+ ni Benthic Desktop.",
       "graceOver": "Benthic n’a pas pu vérifier votre accès depuis plus de 30 jours.",
       "tail": "Vous pouvez consulter et exporter le carnet ; rien ne s’ajoute, ne se modifie ni ne se synchronise.",
       "export": "Exporter le carnet",
       "renewOnDevice": "Renouvelez Benthic+ sur votre téléphone ou votre tablette.",
-      "buy": "Acheter Benthic Bureau",
+      "buy": "Acheter Benthic Desktop",
       "renew": "Renouveler Benthic+",
       "snackbar": "Lecture seule : connectez-vous avec un compte Benthic+ pour modifier le carnet."
     }
@@ -5996,8 +5980,8 @@
       "email": "Continuer avec mon courriel",
       "note": "Pas encore abonné ? On vous présentera Benthic+. Aucun compte n’est créé tant que vous ne vous abonnez pas.",
       "without": "Continuer sans compte",
-    "leadDesktop": "Vous avez Benthic Bureau ou Benthic+ ? Connectez-vous avec le compte de votre achat : Google, Apple ou courriel.",
-    "noteDesktop": "Pas encore client ? On vous présentera Benthic Bureau et Benthic+. Aucun compte n’est créé avant l’achat.",
+    "leadDesktop": "Vous avez Benthic Desktop ou Benthic+ ? Connectez-vous avec le compte de votre achat : Google, Apple ou courriel.",
+    "noteDesktop": "Pas encore client ? On vous présentera Benthic Desktop et Benthic+. Aucun compte n’est créé avant l’achat.",
     "sampleDesktop": "Essayer avec un carnet d’exemple"
     },
     "offer": {
@@ -6019,9 +6003,9 @@
       "maintenanceText": "Détendeur, bouteille, veste : prévenu 30 jours avant l’échéance.",
       "trips": "Voyages",
       "tripsText": "Photos, souvenirs et documents de chaque voyage.",
-      "price": "14,99 $ US",
+      "price": "12,99 $ US",
       "per": "par an",
-      "priceDetail": "soit 1,25 $ par mois",
+      "priceDetail": "soit environ 1 $ par mois",
       "subscribe": "S’abonner",
       "without": "Continuer sans abonnement",
       "restore": "Restaurer les achats",

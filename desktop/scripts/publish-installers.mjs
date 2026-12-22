@@ -1,4 +1,4 @@
-// Publishes the installers of Benthic Bureau to the downloads bucket (Cloudflare R2), for the fixed
+// Publishes the installers of Benthic Desktop to the downloads bucket (Cloudflare R2), for the fixed
 // addresses https://downloads.benthicdivelog.app/desktop/latest/<windows|mac|linux> (the downloads
 // Worker) and for electron-updater (decided on 7 December 2026; site/README.md, « Publishing the
 // installers »).

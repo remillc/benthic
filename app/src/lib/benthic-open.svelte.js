@@ -42,7 +42,7 @@ export const openDialog = $state({
   choice: 'add',
   /** The open logbook's name, as the dialog says it. */
   logbookName: '',
-  /** The diver has Benthic+ (Benthic Bureau on the desktop does not): everything is imported, else the dives and the sites. */
+  /** The diver has Benthic+ (Benthic Desktop on the desktop does not): everything is imported, else the dives and the sites. */
   plus: false,
   replaceAllowed: true,
   /** The line under a greyed « Remplacer » (lib/benthic-open.js replaceState). */
@@ -214,7 +214,7 @@ export async function openBenthicFromStaged(staged) {
 export async function openBenthicInWindow(staged) {
   // A file opened at start comes before the window knows its right and has read its logbook: it waits for both (10 s at most).
   for (let waited = 0; ((accessEnforced && !access.ready) || logbook.loading) && waited < 10000; waited += 100) await new Promise((r) => setTimeout(r, 100));
-  // Benthic Bureau (task 2026-12-14-596): the logbook is a document, so a whole logbook opens in its place, after the question about the
+  // Benthic Desktop (task 2026-12-14-596): the logbook is a document, so a whole logbook opens in its place, after the question about the
   // changes; one dive shared as a file is still added.
   if (doc.on && !logbook.welcome && activationScreen(noLogbook, true) === '' && staged.choice && (await isWholeLogbook(staged))) {
     if (await openDocumentFile(staged)) return;

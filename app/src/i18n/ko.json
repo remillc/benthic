@@ -5838,8 +5838,8 @@
     "activation": {
       "title": "시작하기",
       "signIn": "로그인",
-      "signInHelp": "Benthic Bureau 구매 또는 Benthic+ 구독으로 로그인하세요.",
-      "buy": "Benthic Bureau 구매",
+      "signInHelp": "Benthic Desktop 구매 또는 Benthic+ 구독으로 로그인하세요.",
+      "buy": "Benthic Desktop 구매",
       "buyHelp": "$29.99 US, 한 번만 결제, benthicdivelog.app에서. Benthic+에도 포함돼요.",
       "sample": "샘플 로그북으로 체험",
       "sampleHelp": "계정 불필요. 내 로그북을 쓰려면 구매가 필요해요.",
@@ -5849,12 +5849,11 @@
       "retry": "다시 시도"
     },
     "pill": {
-      "bureau": "Benthic Bureau",
+      "bureau": "Benthic Desktop",
       "plus": "Benthic+"
     },
     "plan": {
       "oneTime": "일회성 구매",
-      "oneTimeAppStore": "App Store에서 일회성 구매",
       "annual": "연간 구독",
       "annualUntil": "연간 구독 · {date}까지",
       "until": "{date}까지",
@@ -5876,9 +5875,9 @@
       "title": "활성 플랜 없음",
       "ended": "Benthic+ 구독이 {date}에 종료됐어요.",
       "renew": "Benthic+ 갱신",
-      "renewAppStore": "App Store에서 $14.99 US (월 $1.25)",
-      "renewGooglePlay": "Google Play에서 $14.99 US (월 $1.25)",
-      "renewDevice": "휴대폰이나 태블릿에서 $14.99 US (월 $1.25)",
+      "renewAppStore": "App Store에서 $12.99 US (월 약 $1)",
+      "renewGooglePlay": "Google Play에서 $12.99 US (월 약 $1)",
+      "renewDevice": "휴대폰이나 태블릿에서 $12.99 US (월 약 $1)",
       "sampleHelp": "내 로그북을 쓰려면 플랜이 필요해요.",
       "otherAccount": "다른 계정으로 로그인",
       "account": "계정: {email}",
@@ -5905,17 +5904,17 @@
     "account": {
       "row": "내 플랜",
       "bureauDives": {
-        "one": "Benthic Bureau · 다이빙 {n}개",
-        "other": "Benthic Bureau · 다이빙 {n}개"
+        "one": "Benthic Desktop · 다이빙 {n}개",
+        "other": "Benthic Desktop · 다이빙 {n}개"
       },
       "kept": "원하는 곳에 저장된 로그북",
       "checkedAt": "플랜 확인 시각: {time}"
     },
     "sample": {
       "title": "샘플 로그북.",
-      "text": "자유롭게 둘러보세요. 아무것도 저장되지 않아요. 내 로그북을 쓰려면 Benthic Bureau 또는 Benthic+가 필요해요.",
+      "text": "자유롭게 둘러보세요. 아무것도 저장되지 않아요. 내 로그북을 쓰려면 Benthic Desktop 또는 Benthic+가 필요해요.",
       "compare": "플랜 비교",
-      "buy": "Benthic Bureau 구매",
+      "buy": "Benthic Desktop 구매",
       "signIn": "로그인"
     },
     "discover": {
@@ -5944,28 +5943,13 @@
       "buddySignature": "버디 서명",
       "desktopApp": "데스크톱 앱 포함",
       "planName": "Benthic+",
-      "price": "$14.99 US",
+      "price": "$12.99 US",
       "per": "연",
       "priceDetail": "월 {monthly} · 언제든 해지 가능",
-      "monthly": "$1.25",
+      "monthly": "약 $1",
       "onDevice": "휴대폰이나 태블릿의 Benthic 앱에서 계정 메뉴로 구독하세요.",
       "signIn": "이미 구독 중인가요? 로그인",
       "appStore": "App Store에서 구독"
-    },
-    "mas": {
-      "restore": "구매 복원",
-      "buyHelp": "{price}, 한 번 결제, App Store에서. Benthic+에도 포함됩니다.",
-      "buyHelpNoPrice": "한 번 결제, App Store에서. Benthic+에도 포함됩니다.",
-      "failed": "구매가 완료되지 않았습니다. 청구된 금액은 없습니다.",
-      "thanks": "감사합니다!",
-      "thanksLine": "로그북을 원하는 곳에 저장하세요. 오프라인에서도 됩니다.",
-      "boughtTitle": "Benthic Bureau를 구매했습니다",
-      "boughtText": "App Store에서 한 번 구매, {email}에 연결됨. 다른 Mac에서는 같은 계정으로 로그인한 뒤 구매 복원을 선택하세요.",
-      "pending": "구매가 승인을 기다리고 있습니다. 승인되면 Benthic Bureau가 열립니다.",
-      "otherAccount": "이 구매는 다른 Benthic 계정에 연결되어 있습니다.",
-      "unconfirmed": "구매 완료. 서버에서 확인되면 Benthic Bureau가 열립니다.",
-      "nothingToRestore": "이 Apple 계정으로 복원할 Benthic Bureau 구매가 없습니다.",
-      "restoreFailed": "구매를 복원할 수 없습니다. 나중에 다시 시도하세요."
     }
   },
   "desktopUpdates": {
@@ -6017,12 +6001,12 @@
       "title": "읽기 전용.",
       "ended": "Benthic+ 이용 권한이 {date}에 종료됐어요.",
       "never": "Benthic 계정에 로그인하지 않았어요.",
-      "none": "이 계정에는 Benthic+도 Benthic Bureau도 없어요.",
+      "none": "이 계정에는 Benthic+도 Benthic Desktop도 없어요.",
       "graceOver": "Benthic이 30일 넘게 이용 권한을 확인하지 못했어요.",
       "tail": "로그북을 보고 내보낼 수 있어요. 추가, 변경, 동기화는 되지 않아요.",
       "export": "로그북 내보내기",
       "renewOnDevice": "휴대폰이나 태블릿에서 Benthic+를 갱신하세요.",
-      "buy": "Benthic Bureau 구매",
+      "buy": "Benthic Desktop 구매",
       "renew": "Benthic+ 갱신",
       "snackbar": "읽기 전용: 로그북을 바꾸려면 Benthic+ 계정으로 로그인하세요."
     }
@@ -6046,8 +6030,8 @@
       "email": "이메일로 계속",
       "note": "아직 구독하지 않았나요? Benthic+ 안내가 표시돼요. 구독하기 전에는 계정이 만들어지지 않아요.",
       "without": "계정 없이 계속",
-      "leadDesktop": "Benthic Bureau 또는 Benthic+가 있나요? 구매한 계정으로 로그인하세요: Google, Apple 또는 이메일.",
-      "noteDesktop": "아직 고객이 아닌가요? Benthic Bureau와 Benthic+ 안내가 표시돼요. 구매하기 전에는 계정이 만들어지지 않아요.",
+      "leadDesktop": "Benthic Desktop 또는 Benthic+가 있나요? 구매한 계정으로 로그인하세요: Google, Apple 또는 이메일.",
+      "noteDesktop": "아직 고객이 아닌가요? Benthic Desktop와 Benthic+ 안내가 표시돼요. 구매하기 전에는 계정이 만들어지지 않아요.",
       "sampleDesktop": "샘플 로그북으로 체험"
     },
     "offer": {
@@ -6069,9 +6053,9 @@
       "maintenanceText": "레귤레이터, 탱크, 부력조절기: 기한 30일 전에 알려 드려요.",
       "trips": "여행",
       "tripsText": "여행별 사진, 추억, 문서.",
-      "price": "$14.99 US",
+      "price": "$12.99 US",
       "per": "연",
-      "priceDetail": "월 $1.25 꼴이에요",
+      "priceDetail": "월 약 $1 꼴이에요",
       "subscribe": "구독",
       "without": "구독 없이 계속",
       "restore": "구매 복원",

@@ -1,8 +1,8 @@
 # Paddle: going live
 
-Benthic Bureau is sold through Paddle Billing. Since 7 December 2026, the purchase works end to end in Paddle's **Sandbox**: the site's purchase page, the webhook to the server, the account's access and the confirmation e-mail.
+Benthic Desktop is sold through Paddle Billing. Since 7 December 2026, the purchase works end to end in Paddle's **Sandbox**: the site's purchase page, the webhook to the server, the account's access and the confirmation e-mail.
 
-Paddle's **live** account is a separate account (vendors.paddle.com). Nothing in the Sandbox is copied to it. This list is what to do, in order, the day Benthic Bureau goes on sale, after the beta.
+Paddle's **live** account is a separate account (vendors.paddle.com). Nothing in the Sandbox is copied to it. This list is what to do, in order, the day Benthic Desktop goes on sale, after the beta.
 
 ## Before: account verification
 
@@ -18,8 +18,8 @@ To do before Paddle reviews the domain: the terms of sale (`site/sale-terms/en.h
 
 ## 1. Live account: catalog
 
-1. Open Paddle → **Catalog** → **Products** and create the product « Benthic Bureau », with the same name, description and tax category (standard digital goods / software) as in the Sandbox.
-2. Add its price: a one-time price of US$29.99, with the same price overrides by country as in the Sandbox, if any.
+1. Open Paddle → **Catalog** → **Products** and create the product « Benthic Desktop », with the same name, description and tax category (standard digital goods / software) as in the Sandbox.
+2. Add its price: a one-time price of US$29.99, with the price overrides by country of the business plan (section 2), the same as in the Sandbox; Canada: CA$39.99 (in Quebec, with 5.99 of taxes: 45.98 at checkout).
 3. Note the price id (`pri_…`).
 
 ## 2. Live account: checkout
@@ -67,7 +67,7 @@ To do before Paddle reviews the domain: the terms of sale (`site/sale-terms/en.h
 
 ## 6. Check with a real purchase
 
-1. Buy Benthic Bureau with a real card, in English and in French. Check:
+1. Buy Benthic Desktop with a real card, in English and in French. Check:
    - the thank-you page;
    - the e-mail and its links (`/download`, `/privacy`);
    - the access in the console (« Comptes »);

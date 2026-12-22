@@ -5,7 +5,7 @@
 // edited on the device, nothing sent. The account's hidden copy, used at the next sign-in, is a separate folder and is kept
 // as before; the next sign-in then asks « Quel carnet gardez-vous ? » (lib/two-logbooks.js). Pure, so node:test checks it.
 //
-// The desktop app keeps the first launch: without Benthic+ or Benthic Bureau it has no free edition to open a logbook in
+// The desktop app keeps the first launch: without Benthic+ or Benthic Desktop it has no free edition to open a logbook in
 // (lib/desktop-access.js: read only), and its device logbook is the account's own folder (docs/architecture.md, section 10).
 
 /**

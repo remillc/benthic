@@ -6055,8 +6055,8 @@
     "activation": {
       "title": "Para empezar",
       "signIn": "Iniciar sesión",
-      "signInHelp": "Con tu compra de Benthic Bureau o tu suscripción a Benthic+.",
-      "buy": "Comprar Benthic Bureau",
+      "signInHelp": "Con tu compra de Benthic Desktop o tu suscripción a Benthic+.",
+      "buy": "Comprar Benthic Desktop",
       "buyHelp": "$29.99 US, una sola vez, en benthicdivelog.app. También incluido en Benthic+.",
       "sample": "Probar con un diario de ejemplo",
       "sampleHelp": "Sin cuenta. Tu propio diario requiere la compra.",
@@ -6066,12 +6066,11 @@
       "retry": "Reintentar"
     },
     "pill": {
-      "bureau": "Benthic Bureau",
+      "bureau": "Benthic Desktop",
       "plus": "Benthic+"
     },
     "plan": {
       "oneTime": "Compra única",
-      "oneTimeAppStore": "Compra única en el App Store",
       "annual": "Suscripción anual",
       "annualUntil": "Suscripción anual · Hasta el {date}",
       "until": "Hasta el {date}",
@@ -6093,9 +6092,9 @@
       "title": "Ningún plan activo",
       "ended": "Tu suscripción a Benthic+ terminó el {date}.",
       "renew": "Renovar Benthic+",
-      "renewAppStore": "$14.99 US ($1.25 al mes) en el App Store",
-      "renewGooglePlay": "$14.99 US ($1.25 al mes) en Google Play",
-      "renewDevice": "$14.99 US ($1.25 al mes), en el teléfono o la tableta",
+      "renewAppStore": "$12.99 US (unos $1 al mes) en el App Store",
+      "renewGooglePlay": "$12.99 US (unos $1 al mes) en Google Play",
+      "renewDevice": "$12.99 US (unos $1 al mes), en el teléfono o la tableta",
       "sampleHelp": "Tu propio diario requiere un plan.",
       "otherAccount": "Iniciar sesión con otra cuenta",
       "account": "Cuenta: {email}",
@@ -6122,18 +6121,18 @@
     "account": {
       "row": "Tu plan",
       "bureauDives": {
-        "one": "Benthic Bureau · {n} inmersión",
-        "many": "Benthic Bureau · {n} inmersiones",
-        "other": "Benthic Bureau · {n} inmersiones"
+        "one": "Benthic Desktop · {n} inmersión",
+        "many": "Benthic Desktop · {n} inmersiones",
+        "other": "Benthic Desktop · {n} inmersiones"
       },
       "kept": "Diario guardado donde quieras",
       "checkedAt": "Plan verificado a las {time}"
     },
     "sample": {
       "title": "Diario de ejemplo.",
-      "text": "Explora libremente: no se guarda nada. Tu propio diario requiere Benthic Bureau o Benthic+.",
+      "text": "Explora libremente: no se guarda nada. Tu propio diario requiere Benthic Desktop o Benthic+.",
       "compare": "Comparar los planes",
-      "buy": "Comprar Benthic Bureau",
+      "buy": "Comprar Benthic Desktop",
       "signIn": "Iniciar sesión"
     },
     "discover": {
@@ -6162,28 +6161,13 @@
       "buddySignature": "Firmado por un compañero de buceo",
       "desktopApp": "App de escritorio incluida",
       "planName": "Benthic+",
-      "price": "$14.99 US",
+      "price": "$12.99 US",
       "per": "al año",
       "priceDetail": "Son {monthly} al mes · Cancela cuando quieras",
-      "monthly": "$1.25",
+      "monthly": "unos $1",
       "onDevice": "Suscríbete en la app Benthic del teléfono o la tableta, desde Cuenta.",
       "signIn": "¿Ya estás suscrito? Inicia sesión",
       "appStore": "Suscribirse en el App Store"
-    },
-    "mas": {
-      "restore": "Restaurar compras",
-      "buyHelp": "{price}, una sola vez, en el App Store. También incluido en Benthic+.",
-      "buyHelpNoPrice": "Una sola vez, en el App Store. También incluido en Benthic+.",
-      "failed": "La compra no se completó. No se te ha cobrado nada.",
-      "thanks": "¡Gracias!",
-      "thanksLine": "Guarda tu diario donde quieras, incluso sin conexión.",
-      "boughtTitle": "Benthic Bureau es tuyo",
-      "boughtText": "Compra única en el App Store, vinculada a {email}. En otro Mac, inicia sesión con la misma cuenta y luego Restaurar compras.",
-      "pending": "La compra espera una aprobación. Después se abrirá Benthic Bureau.",
-      "otherAccount": "Esta compra está vinculada a otra cuenta de Benthic.",
-      "unconfirmed": "Compra hecha. Benthic Bureau se abrirá en cuanto nuestro servidor la confirme.",
-      "nothingToRestore": "No hay ninguna compra de Benthic Bureau que restaurar para esta cuenta de Apple.",
-      "restoreFailed": "No se pudieron restaurar las compras. Inténtalo más tarde."
     }
   },
   "desktopUpdates": {
@@ -6236,12 +6220,12 @@
       "title": "Solo lectura.",
       "ended": "Tu acceso a Benthic+ terminó el {date}.",
       "never": "No hay ninguna cuenta Benthic conectada.",
-      "none": "Esta cuenta no tiene Benthic+ ni Benthic Bureau.",
+      "none": "Esta cuenta no tiene Benthic+ ni Benthic Desktop.",
       "graceOver": "Benthic no ha podido verificar tu acceso desde hace más de 30 días.",
       "tail": "Puedes consultar y exportar el diario; no se añade, cambia ni sincroniza nada.",
       "export": "Exportar el diario",
       "renewOnDevice": "Renueva Benthic+ en el teléfono o la tableta.",
-      "buy": "Comprar Benthic Bureau",
+      "buy": "Comprar Benthic Desktop",
       "renew": "Renovar Benthic+",
       "snackbar": "Solo lectura: inicia sesión con una cuenta Benthic+ para modificar el diario."
     }
@@ -6265,8 +6249,8 @@
       "email": "Continuar con mi correo",
       "note": "¿Aún no estás suscrito? Se te presentará Benthic+. No se crea ninguna cuenta hasta que te suscribas.",
       "without": "Continuar sin cuenta",
-      "leadDesktop": "¿Tienes Benthic Bureau o Benthic+? Inicia sesión con la cuenta de tu compra: Google, Apple o correo.",
-      "noteDesktop": "¿Aún no eres cliente? Se te presentarán Benthic Bureau y Benthic+. No se crea ninguna cuenta antes de la compra.",
+      "leadDesktop": "¿Tienes Benthic Desktop o Benthic+? Inicia sesión con la cuenta de tu compra: Google, Apple o correo.",
+      "noteDesktop": "¿Aún no eres cliente? Se te presentarán Benthic Desktop y Benthic+. No se crea ninguna cuenta antes de la compra.",
       "sampleDesktop": "Probar con un diario de ejemplo"
     },
     "offer": {
@@ -6288,9 +6272,9 @@
       "maintenanceText": "Regulador, botella, chaleco: aviso 30 días antes del vencimiento.",
       "trips": "Viajes",
       "tripsText": "Fotos, recuerdos y documentos de cada viaje.",
-      "price": "$14.99 US",
+      "price": "$12.99 US",
       "per": "al año",
-      "priceDetail": "son $1.25 al mes",
+      "priceDetail": "son unos $1 al mes",
       "subscribe": "Suscribirse",
       "without": "Continuar sin suscribirse",
       "restore": "Restaurar compras",

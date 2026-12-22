@@ -1,4 +1,4 @@
-// The logbook document of a Benthic Bureau buyer goes to the Benthic+ account (task 2026-12-14-598): the order of the work, what the
+// The logbook document of a Benthic Desktop buyer goes to the Benthic+ account (task 2026-12-14-598): the order of the work, what the
 // account already holds, and the failures. The disk side is tests/desktop/document-transfer.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

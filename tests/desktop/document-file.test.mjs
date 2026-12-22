@@ -74,7 +74,7 @@ test('a read-only file is not replaced', { skip: process.getuid?.() === 0 }, asy
   chmodSync(file, 0o644);
 });
 
-/** The Mac App Store's sandbox: the chosen file only, nothing beside it. */
+/** A folder this app may not write in: the chosen file only, nothing beside it. */
 const sandbox = (file, more = {}) => ({
   ...promises,
   async open(target, flags, mode) {

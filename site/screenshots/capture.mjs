@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 // The site's pictures of the app, made from the app itself, one per site language: the home page's tablet picture
-// (task 492), Benthic Bureau's desktop picture (task 505) and the dive picture of its « Full size » slide.
+// (task 492), Benthic Desktop's desktop picture (task 505) and the dive picture of its « Full size » slide.
 //
 //   node site/screenshots/capture.mjs [--lang fr,en] [--only tablet|desktop|dive] [--keep-png]
 //
@@ -8,7 +8,7 @@
 // list with a dive's details and profile on the right. It writes site/images/desktop-<language>-<width>.webp at 1200
 // and 600 px wide, each under 150 KB.
 //
-// The dive picture, Benthic Bureau's « Full size » slide (site/features.mjs, DIVE_SHOT): the desktop layout, the
+// The dive picture, Benthic Desktop's « Full size » slide (site/features.mjs, DIVE_SHOT): the desktop layout, the
 // real MacDive export tests/data/real-logs/macdive-imperial-gear.xml (anonymised) imported into the sample logbook as the
 // diver imports a file (lib/logbook.svelte.js importFile), its dive « Rockport Wall » selected in the list and its
 // profile's Température, Plafond calculé and Tissus layers turned on by their buttons. The picture keeps the dive pane

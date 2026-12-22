@@ -42,7 +42,7 @@ let started = false;
 /** Whether this device may sync its account data at all now. @param {{ manual: boolean }} options */
 function allowed({ manual }) {
   if (!isRelease || sideWindow) return false;
-  // The logbook is still a document of Benthic Bureau: its data goes to the account only once the diver answered « Conserver » (task 2026-12-14-598).
+  // The logbook is still a document of Benthic Desktop: its data goes to the account only once the diver answered « Conserver » (task 2026-12-14-598).
   if (doc.on) return false;
   // Signed in without a subscription (its Benthic+ ended): nothing is synced.
   if (!benthicPlusAccount.signedIn || !benthicPlusAccount.subscribed) return false;

@@ -45,3 +45,15 @@ Every migration copies old to new, then deletes the old, and is idempotent (a se
 | `refs/opendives/device/*` to `refs/benthic/device/*` | `bgit.cpp` `open_repo` | each time a working copy is opened (nothing left after the first) | `tests/run-bgit-test.sh` (the « legacy refs » checks) |
 | Extra data `OpenDives plan`, `OpenDives title` | `core/libbenthic` `rewrite_legacy_extra_data`, called before each save; `plan_extra_value` reads both | each save | `tests/edit_roundtrip.cpp` (`plans` mode: old keys read, a save rewrites them) |
 | Branch `opendives` to `benthic` on the server | benthic-server `scripts/migrate-branch-opendives-to-benthic.mjs` | run by hand, dry run first | `scripts/migrate-branch-test.mjs`, and the local development stack |
+
+## Benthic Bureau → Benthic Desktop (22 December 2026, task 647)
+
+What the diver reads says « Benthic Desktop » in every language (app strings, site, privacy policy, terms of sale, e-mails, admin console, docs). These keep the old word, because they are stored, addressed or are history:
+
+| Name | Where | Why it stays |
+|---|---|---|
+| The plan value `bureau` (`access.plan`, `desktopPlan.pill.bureau`, `planFeatures('bureau')`, `bc.desktopPlan`) and i18n keys with `bureau` in them | `app/src/lib/desktop-*.js`, components, `app/src/i18n/*.json` | Values kept on the device and key names; the text they hold is renamed. |
+| The site's French addresses `/fr/bureau`, `/fr/bureau/achat`, `/fr/bureau/merci`, the CSS classes `bc-bureau-*` | `site/build.mjs`, `site/site.css` | Public addresses already linked; no mock-up changes them. |
+| The analytics item id `benthic-bureau` | `site/analytics.js` | Google Analytics joins reports on it; its `item_name` is renamed. |
+| `PADDLE_BUREAU_PRICE_ID`, the product `desktop` of the server's grants | benthic-server | Configuration and database values. |
+| Mock-up file names `bureau-*`, `site-bureau*`, released `CHANGELOG.md` entries, closed inbox tasks | docs | History, left as written. |

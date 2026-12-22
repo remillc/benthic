@@ -16,7 +16,7 @@ test('the menus of the mock-up, in its order', () => {
   assert.deepEqual(shown.map((m) => m.label), ['Benthic', 'Fichier', 'Édition', 'Affichage', 'Plongée', 'Fenêtre', 'Aide']);
 });
 
-test('« Fichier » of a Benthic Bureau buyer: the logbook is a document (task 2026-12-14-596); nobody else has those items', () => {
+test('« Fichier » of a Benthic Desktop buyer: the logbook is a document (task 2026-12-14-596); nobody else has those items', () => {
   const sent = [];
   const file = menuTemplate(texts, (c) => sent.push(c), { documents: { on: true, recents: [{ id: 'f-1', name: 'Club' }] } })[1];
   assert.deepEqual(names(file).slice(0, 6), ['Nouveau carnet', 'Ouvrir…', 'Ouvrir un carnet récent', 'Enregistrer', 'Enregistrer sous…', 'Fermer le carnet']);

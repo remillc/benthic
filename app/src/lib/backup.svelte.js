@@ -58,7 +58,7 @@ function adoptDeviceHistory() {
 /** The calls of the core the history needs. */
 const core = {
   history: async (/** @type {string} */ action, /** @type {string[]} */ args) => {
-    // The versions of a logbook document are its repository's, read by the desktop's main process (Benthic Bureau, task 2026-12-14-596).
+    // The versions of a logbook document are its repository's, read by the desktop's main process (Benthic Desktop, task 2026-12-14-596).
     if (doc.on) return (await import('./desktop-document.svelte.js')).desktopDocument().history(action, args);
     await adoptDeviceHistory();
     return BenthicCore.history(action, args);

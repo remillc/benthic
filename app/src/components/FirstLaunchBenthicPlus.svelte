@@ -270,7 +270,7 @@
   /** « Déjà abonné ? Se connecter », except right after a sign-in, where the diver is already in (task 2026-11-18-281). */
   const signInLink = $derived(offerShowsSignIn(flow.stack) ? () => go('signIn') : null);
 
-  /** The price of Benthic+ is the app's own text, « 14,99 $ US », never the store's (Christian, 8 December 2026). */
+  /** The price of Benthic+ is the app's own text, « 12,99 $ US », never the store's (Christian, 8 December 2026). */
   const offerPrice = $derived(t('benthicPlus.offer.price'));
 
   // Development builds only: the purchase is inert, so « Bienvenue dans Benthic+ » is reached from the console with

@@ -5788,8 +5788,8 @@
     "activation": {
       "title": "Get started",
       "signIn": "Sign in",
-      "signInHelp": "With your Benthic Bureau purchase or your Benthic+ subscription.",
-      "buy": "Buy Benthic Bureau",
+      "signInHelp": "With your Benthic Desktop purchase or your Benthic+ subscription.",
+      "buy": "Buy Benthic Desktop",
       "buyHelp": "$29.99 US, once, on benthicdivelog.app. Also included in Benthic+.",
       "sample": "Try with a sample logbook",
       "sampleHelp": "No account. Your own logbook needs the purchase.",
@@ -5799,12 +5799,11 @@
       "retry": "Try again"
     },
     "pill": {
-      "bureau": "Benthic Bureau",
+      "bureau": "Benthic Desktop",
       "plus": "Benthic+"
     },
     "plan": {
       "oneTime": "One-time purchase",
-      "oneTimeAppStore": "One-time purchase in the App Store",
       "annual": "Annual subscription",
       "annualUntil": "Annual subscription · Until {date}",
       "until": "Until {date}",
@@ -5822,28 +5821,13 @@
       "open": "Open a logbook",
       "openHelp": "A .benthic file, a git repository, a WebDAV server, or a logbook from another app."
     },
-    "mas": {
-      "restore": "Restore purchases",
-      "buyHelp": "{price}, once, in the App Store. Also included in Benthic+.",
-      "buyHelpNoPrice": "Once, in the App Store. Also included in Benthic+.",
-      "failed": "The purchase did not go through. You were not charged.",
-      "thanks": "Thank you!",
-      "thanksLine": "Save your logbook wherever you like, even offline.",
-      "boughtTitle": "Benthic Bureau is yours",
-      "boughtText": "One-time purchase in the App Store, linked to {email}. On another Mac, sign in to the same account, then Restore purchases.",
-      "pending": "The purchase is waiting for approval. Benthic Bureau will open then.",
-      "otherAccount": "This purchase is linked to another Benthic account.",
-      "unconfirmed": "Purchase done. Benthic Bureau will open as soon as our server confirms it.",
-      "nothingToRestore": "No Benthic Bureau purchase to restore for this Apple account.",
-      "restoreFailed": "Could not restore purchases. Try again later."
-    },
     "noPlan": {
       "title": "No active plan",
       "ended": "Your Benthic+ subscription ended on {date}.",
       "renew": "Renew Benthic+",
-      "renewAppStore": "$14.99 US ($1.25 a month) in the App Store",
-      "renewGooglePlay": "$14.99 US ($1.25 a month) in Google Play",
-      "renewDevice": "$14.99 US ($1.25 a month), on your phone or tablet",
+      "renewAppStore": "$12.99 US (about $1 a month) in the App Store",
+      "renewGooglePlay": "$12.99 US (about $1 a month) in Google Play",
+      "renewDevice": "$12.99 US (about $1 a month), on your phone or tablet",
       "sampleHelp": "Your own logbook needs a plan.",
       "otherAccount": "Sign in with another account",
       "account": "Account: {email}",
@@ -5870,17 +5854,17 @@
     "account": {
       "row": "Your plan",
       "bureauDives": {
-        "one": "Benthic Bureau · {n} dive",
-        "other": "Benthic Bureau · {n} dives"
+        "one": "Benthic Desktop · {n} dive",
+        "other": "Benthic Desktop · {n} dives"
       },
       "kept": "Logbook saved where you want",
       "checkedAt": "Plan checked at {time}"
     },
     "sample": {
       "title": "Sample logbook.",
-      "text": "Explore freely: nothing is kept. Your own logbook needs Benthic Bureau or Benthic+.",
+      "text": "Explore freely: nothing is kept. Your own logbook needs Benthic Desktop or Benthic+.",
       "compare": "Compare the plans",
-      "buy": "Buy Benthic Bureau",
+      "buy": "Buy Benthic Desktop",
       "signIn": "Sign in"
     },
     "discover": {
@@ -5909,10 +5893,10 @@
       "buddySignature": "Signed by a dive buddy",
       "desktopApp": "The desktop app included",
       "planName": "Benthic+",
-      "price": "$14.99 US",
+      "price": "$12.99 US",
       "per": "a year",
       "priceDetail": "That is {monthly} a month · Cancel any time",
-      "monthly": "$1.25",
+      "monthly": "about $1",
       "onDevice": "Subscribe in the Benthic app on your phone or tablet, from Account.",
       "signIn": "Already subscribed? Sign in",
       "appStore": "Subscribe in the App Store"
@@ -5967,12 +5951,12 @@
       "title": "Read only.",
       "ended": "Your Benthic+ access ended on {date}.",
       "never": "No Benthic account is signed in.",
-      "none": "This account has neither Benthic+ nor Benthic Bureau.",
+      "none": "This account has neither Benthic+ nor Benthic Desktop.",
       "graceOver": "Benthic has not been able to check your access for more than 30 days.",
       "tail": "You can view and export the logbook; nothing is added, changed or synced.",
       "export": "Export the logbook",
       "renewOnDevice": "Renew Benthic+ on your phone or tablet.",
-      "buy": "Buy Benthic Bureau",
+      "buy": "Buy Benthic Desktop",
       "renew": "Renew Benthic+",
       "snackbar": "Read only: sign in with a Benthic+ account to change the logbook."
     }
@@ -5996,8 +5980,8 @@
       "email": "Continue with my e-mail",
       "note": "Not subscribed yet? Benthic+ will be presented to you. No account is created until you subscribe.",
       "without": "Continue without an account",
-    "leadDesktop": "Have Benthic Bureau or Benthic+? Sign in with the account of your purchase: Google, Apple or e-mail.",
-    "noteDesktop": "Not a customer yet? Benthic Bureau and Benthic+ will be presented to you. No account is created before the purchase.",
+    "leadDesktop": "Have Benthic Desktop or Benthic+? Sign in with the account of your purchase: Google, Apple or e-mail.",
+    "noteDesktop": "Not a customer yet? Benthic Desktop and Benthic+ will be presented to you. No account is created before the purchase.",
     "sampleDesktop": "Try with a sample logbook"
     },
     "offer": {
@@ -6019,9 +6003,9 @@
       "maintenanceText": "Regulator, cylinder, vest: notified 30 days before they are due.",
       "trips": "Trips",
       "tripsText": "Photos, memories and documents for each trip.",
-      "price": "$14.99 US",
+      "price": "$12.99 US",
       "per": "a year",
-      "priceDetail": "that is $1.25 a month",
+      "priceDetail": "that is about $1 a month",
       "subscribe": "Subscribe",
       "without": "Continue without subscribing",
       "restore": "Restore purchases",

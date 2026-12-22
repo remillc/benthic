@@ -61,8 +61,8 @@
     shareIos: 'M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1',
     historyLine: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4M12 8v4.5l3 2',
     exportLine: 'M12 4v11M7 10l5 5 5-5M5 20h14',
-    // Task 2026-12-03-483 (bureau-activation*.dc.html): a shopping cart (« Acheter Benthic Bureau », its wheels drawn as tiny
-    // rings), the open sample logbook, Wi-Fi crossed out (no Internet) and a monitor on its foot (Benthic Bureau).
+    // Task 2026-12-03-483 (bureau-activation*.dc.html): a shopping cart (« Acheter Benthic Desktop », its wheels drawn as tiny
+    // rings), the open sample logbook, Wi-Fi crossed out (no Internet) and a monitor on its foot (Benthic Desktop).
     cart: 'M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2M9.5 18.9a.6.6 0 1 0 0 1.2.6.6 0 0 0 0-1.2M17 18.9a.6.6 0 1 0 0 1.2.6.6 0 0 0 0-1.2',
     sampleBook: 'M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z',
     wifiOff: 'M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M3 3l18 18M12 18.4a.6.6 0 1 0 0 1.2.6.6 0 0 0 0-1.2',
@@ -154,7 +154,7 @@
     keyLine: 'M8 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8M12 12h9M18 12v3M21 12v2',
     // The recovery key's tile of the locked « Mon profil » (task 2026-12-05-500): the key at an angle.
     keyTilted: 'M8 11a4 4 0 1 0 0 8 4 4 0 1 0 0-8M11 12l8-8M16 7l2 2M14 9l2 2',
-    // The logbook document of Benthic Bureau (task 2026-12-14-596, bureau-enregistrer-*.dc.html): a file, a git branch, a server on the web,
+    // The logbook document of Benthic Desktop (task 2026-12-14-596, bureau-enregistrer-*.dc.html): a file, a git branch, a server on the web,
     // a chevron, and the eye of a password field.
     pageLine: 'M7 3h7l5 5v13H7zM14 3v5h5',
     branchLine: 'M8.2 6a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 1 1 4.4 0M8.2 18a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 1 1 4.4 0M20.2 9a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 1 1 4.4 0M6 8.2v7.6M18 11.2c0 3-4 3.5-10.5 5.6',

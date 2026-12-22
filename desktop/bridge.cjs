@@ -143,7 +143,7 @@ const CREDENTIAL_FIELDS = {
   datakey: ['key'],
 };
 /**
- * The fields that may be empty. An account without Benthic+ (a Benthic Bureau buyer, an ended subscription) has no logbook on
+ * The fields that may be empty. An account without Benthic+ (a Benthic Desktop buyer, an ended subscription) has no logbook on
  * the server: its sign-in answer has no repository and no git token, and its session is kept all the same (12 December 2026:
  * the refusal of these empty fields ended the sign-in on « Le serveur ne répond pas »).
  */
@@ -368,12 +368,11 @@ class HostProcess {
  * @param {(channel: string, ...args: any[]) => void} [options.broadcast] sends to every window; default: all
  *   BrowserWindows
  * @param {() => any} [options.electron] the electron module, for BrowserWindow (tests replace it)
- * @param {boolean} [options.mas] the Mac App Store build (`process.mas`): « Enregistrer dans Téléchargements » asks where
  * @param {string|null} [options.adoptedFrom] the id of the logbook whose git copy became the logbook (logbooks.cjs
  *   adoptLegacyLogbook): the page moves that logbook's own keys once
  * @returns {{ call: (method: string, args?: object) => Promise<any>, stop: () => Promise<void>, paths: object }}
  */
-function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resourcesDir, broadcast, electron, onHostCrash, mas = false, adoptedFrom = null, transitionPending = () => false }) {
+function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resourcesDir, broadcast, electron, onHostCrash, adoptedFrom = null, transitionPending = () => false }) {
   const userData = app.getPath('userData');
   const tempDir = path.join(app.getPath('temp'), 'benthic');
   const resources = resourcesDir
@@ -999,7 +998,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
   };
 
   ipcMain.on('bc:paths', (event) => {
-    event.returnValue = { ...paths, platform: process.platform, mas, logbook: contextFor(event).descriptor, adoptedFrom, transitionPending: transitionPending() };
+    event.returnValue = { ...paths, platform: process.platform, logbook: contextFor(event).descriptor, adoptedFrom, transitionPending: transitionPending() };
   });
   ipcMain.handle('bc:core', answer((event, method, args) => coreCall(method, args, contextFor(event))));
   // Bluetooth packets for the download (web-bluetooth.js -> WindowBtTransport): one message per packet, in order,
@@ -1066,14 +1065,6 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
       if (!allowed(from, 'temp')) throw new Error('BAD_ARGUMENT: not an allowed path');
       const name = path.basename(String(options?.name ?? ''));
       if (!name || name.startsWith('.')) throw new Error('BAD_ARGUMENT: no name');
-      if (mas) {
-        // The sandbox has no right on the Downloads folder: the diver picks where the file goes (the dialog starts there).
-        const { dialog, BrowserWindow } = electron_();
-        const chosen = await dialog.showSaveDialog(BrowserWindow.fromWebContents(_event.sender), { defaultPath: path.join(app.getPath('downloads'), name) });
-        if (chosen.canceled || !chosen.filePath) throw new Error('CANCELED');
-        await fs.promises.copyFile(from, chosen.filePath);
-        return { ok: true, value: { name: path.basename(chosen.filePath), place: 'downloads', path: chosen.filePath } };
-      }
       const folder = app.getPath('downloads');
       await fs.promises.mkdir(folder, { recursive: true });
       const ext = path.extname(name);

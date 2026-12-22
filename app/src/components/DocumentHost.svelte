@@ -1,6 +1,6 @@
 <script>
   // @ts-check
-  // The dialogs of the logbook document of Benthic Bureau (task 2026-12-14-596; docs/mockups/bureau-enregistrer-*.dc.html), one at a time:
+  // The dialogs of the logbook document of Benthic Desktop (task 2026-12-14-596; docs/mockups/bureau-enregistrer-*.dc.html), one at a time:
   // each answers the question lib/document-ui.svelte.js asked (`doc.dialog.done`), and the progress of a long save or opening. It also
   // gives that file the menu's commands and the moments the window's right or logbook becomes known. Mounted on the desktop only; for a
   // Benthic+ subscriber nothing here ever shows, but the move of a former document (DocumentTransfer.svelte).
@@ -36,7 +36,7 @@
     return onMenuCommand(documentCommand);
   });
 
-  // A right to Benthic Bureau that arrives while the window is open: the first launch, or a logbook already there.
+  // A right to Benthic Desktop that arrives while the window is open: the first launch, or a logbook already there.
   $effect(() => {
     if (!access.ready || !access.signedIn || access.plan !== 'bureau' || doc.on || logbook.loading) return;
     const { welcome, email, error } = logbook;
@@ -47,7 +47,7 @@
     });
   });
 
-  // A Benthic Bureau buyer who has Benthic+ now: « Conserver « Mon carnet » ? » (task 2026-12-14-598), as soon as the logbook is there and
+  // A Benthic Desktop buyer who has Benthic+ now: « Conserver « Mon carnet » ? » (task 2026-12-14-598), as soon as the logbook is there and
   // the server can answer.
   let seenOnline = false;
   $effect(() => {

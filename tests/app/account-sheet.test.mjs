@@ -277,8 +277,8 @@ test('a Benthic+ given by hand in the console is not shown as a store subscripti
   assert.equal(subscriptionDisplay({ benthicPlus: { active: true, store: false, manualUntil: '2027-01-01', manualReason: 'staff' } }, false).reason, 'other');
   assert.deepEqual(subscriptionDisplay({ benthicPlus: { active: true, store: false, manualReason: 'beta' } }, false), { kind: 'grant', reason: 'beta', endsOn: '' }, 'no end date: the line is left out');
   // A store subscription keeps today's display, even with a grant running beside it; an older answer is a store subscription.
-  const bought = { subscription: { subscribed: true, store: 'google', price: '14,99 $ US', renewsOn: '2027-11-18' }, benthicPlus: { active: true, store: true, storeName: 'google', manualUntil: '2035-12-01', manualReason: 'beta' } };
-  assert.deepEqual(subscriptionDisplay(bought, false), { kind: 'store', store: 'google', price: '14,99 $ US', renewsOn: '2027-11-18' });
+  const bought = { subscription: { subscribed: true, store: 'google', price: '12,99 $ US', renewsOn: '2027-11-18' }, benthicPlus: { active: true, store: true, storeName: 'google', manualUntil: '2035-12-01', manualReason: 'beta' } };
+  assert.deepEqual(subscriptionDisplay(bought, false), { kind: 'store', store: 'google', price: '12,99 $ US', renewsOn: '2027-11-18' });
   assert.deepEqual(subscriptionDisplay({ subscription: { subscribed: true, renewsOn: '2027-11-18' } }, true), { kind: 'store', store: 'apple', price: '', renewsOn: '2027-11-18' });
   assert.deepEqual(subscriptionDisplay(null, false), { kind: 'store', store: 'google', price: '', renewsOn: '' });
   assert.equal(subscriptionDisplay({ benthicPlus: { active: false, store: false, manualReason: 'beta' } }, false).kind, 'store', 'not active: not a grant');
@@ -324,10 +324,10 @@ test('the photo space is 10 GB and shows its use; unknown use is a placeholder, 
 });
 
 test('the server’s account answer is read with care: only well-formed parts are kept', () => {
-  assert.deepEqual(overviewOf({ email: 'a@b.c', signInMethod: 'google', subscription: { store: 'google', price: '14,99 $ US', renewsOn: '2027-11-18T00:00:00Z' }, storage: { usedBytes: 5, limitBytes: 10 } }), {
+  assert.deepEqual(overviewOf({ email: 'a@b.c', signInMethod: 'google', subscription: { store: 'google', price: '12,99 $ US', renewsOn: '2027-11-18T00:00:00Z' }, storage: { usedBytes: 5, limitBytes: 10 } }), {
     email: 'a@b.c',
     signInMethod: 'google',
-    subscription: { store: 'google', price: '14,99 $ US', renewsOn: '2027-11-18' },
+    subscription: { store: 'google', price: '12,99 $ US', renewsOn: '2027-11-18' },
     storage: { usedBytes: 5, limitBytes: 10 },
   });
   assert.deepEqual(overviewOf({ signInMethod: 'carrier-pigeon', subscription: { store: 'x', renewsOn: 'soon' }, storage: { usedBytes: 'many' } }), { subscription: {} });

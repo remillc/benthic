@@ -1,5 +1,5 @@
 // The public site's « Formats de fichiers » (task 2026-12-05-510): the import list of the compatibility page and its
-// count are the app's own list (app/src/lib/import-formats.js), and the Help, Benthic Bureau and comparison pages
+// count are the app's own list (app/src/lib/import-formats.js), and the Help, Benthic Desktop and comparison pages
 // say the same number. Builds the site (site/build.mjs) into build/site, then reads the pages.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -48,7 +48,7 @@ for (const [lang, p] of Object.entries(PAGES)) {
     assert.equal(badges[1], IMPORT_FORMAT_COUNT, 'the « Formats de fichiers » link');
   });
 
-  test(`${lang}: Help, Benthic Bureau and the comparison say the same number of formats`, () => {
+  test(`${lang}: Help, Benthic Desktop and the comparison say the same number of formats`, () => {
     const count = new RegExp(`\\b${IMPORT_FORMAT_COUNT}\\s(logbook\\s)?formats\\b`);
     for (const key of /** @type {const} */ (['help', 'desktop', 'compare'])) {
       assert.match(text(page(p[key])).replace(/ /g, ' '), count, key);

@@ -4,7 +4,7 @@
 // start-up, then every hour; a found update downloads in the background (electron-updater checks its sha512) and
 // installs when Benthic quits, or at once with « Redémarrer maintenant ».
 //
-// The store packages never check (their store updates them: `process.windowsStore`, `process.mas`, `FLATPAK_ID`), nor
+// The store packages never check (their store updates them: `process.windowsStore`, `FLATPAK_ID`), nor
 // does a development build or a Linux build that is not an AppImage: there `state()` is `{ status: 'off' }` and the
 // interface shows no update line.
 //
@@ -32,12 +32,12 @@ function hourly(/** @type {() => void} */ fn, /** @type {number} */ ms) {
 
 /**
  * Whether this build updates itself.
- * @param {{ isPackaged: boolean, platform: string, env: Record<string, string|undefined>, windowsStore?: boolean, mas?: boolean }} o
+ * @param {{ isPackaged: boolean, platform: string, env: Record<string, string|undefined>, windowsStore?: boolean }} o
  * @returns {boolean}
  */
-function updatesAllowed({ isPackaged, platform, env, windowsStore, mas }) {
+function updatesAllowed({ isPackaged, platform, env, windowsStore }) {
   if (!isPackaged) return false; // a development build
-  if (windowsStore || mas || env.FLATPAK_ID) return false; // the store updates its package
+  if (windowsStore || env.FLATPAK_ID) return false; // the store updates its package
   if (platform === 'linux' && !env.APPIMAGE) return false; // only the AppImage updates itself
   return platform === 'win32' || platform === 'darwin' || platform === 'linux';
 }
@@ -254,7 +254,6 @@ function setupUpdates({ ipcMain, app, BrowserWindow, log = () => {}, loadUpdater
     platform: process.platform,
     env: process.env,
     windowsStore: /** @type {any} */ (process).windowsStore,
-    mas: /** @type {any} */ (process).mas,
   });
   /** @type {ReturnType<typeof createUpdateService>|null} */
   let service = null;

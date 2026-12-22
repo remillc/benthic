@@ -1,7 +1,7 @@
 <script>
   // @ts-check
   // The plan pill of the desktop app (task 2026-12-03-483; mock-ups docs/mockups/bureau-apres-connexion*.dc.html,
-  // bureau-forfait*.dc.html, bureau-compte-forfait-*.dc.html): « Benthic Bureau » with a monitor on light blue, or « Benthic+ » with
+  // bureau-forfait*.dc.html, bureau-compte-forfait-*.dc.html): « Benthic Desktop » with a monitor on light blue, or « Benthic+ » with
   // its star on blue. 26 dp high, 13 sp semibold; `small` (the account sheet's « Votre forfait »): 24 dp, 12 sp.
   import { t } from '../lib/i18n.js';
 

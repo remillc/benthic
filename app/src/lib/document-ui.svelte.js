@@ -1,5 +1,5 @@
 // @ts-check
-// The screens of the logbook document (Benthic Bureau, task 2026-12-14-596; docs/architecture.md, section 10): saving, opening, making
+// The screens of the logbook document (Benthic Desktop, task 2026-12-14-596; docs/architecture.md, section 10): saving, opening, making
 // and closing a logbook, the question before anything leaves, and what the start of the window still has to ask. Every way there goes
 // through this file: the menus, the keyboard, the start screen, a double-clicked file and the window's own close. The work is
 // lib/desktop-document.js; the dialogs are components/DocumentHost.svelte, one at a time, each answering the promise of `ask`.
@@ -718,7 +718,7 @@ export async function signedInOverDocument(email) {
   return true;
 }
 
-/** The first launch of a Benthic Bureau buyer: no logbook yet, but one saved elsewhere can be opened. */
+/** The first launch of a Benthic Desktop buyer: no logbook yet, but one saved elsewhere can be opened. */
 export function documentsOffered() {
   if (doc.on) return;
   doc.on = true;

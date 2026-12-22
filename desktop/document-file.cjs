@@ -2,7 +2,7 @@
 // A logbook document that is a file of this computer (task 2026-12-14-596): its state on the disk, whether it changed since the app
 // last saw it (size and date, then its SHA-256), and its replacement in one step. The new content is written beside the file,
 // put on the disk and read back before it takes the file's name, so a full disk, a stop or a pulled drive leaves the old file.
-// Where a file cannot be added beside it (the Mac App Store's sandbox opens the chosen file only), it is written in place,
+// Where a file cannot be added beside it (a folder this app may not write in), it is written in place,
 // with the previous content kept in the app's folder until the new one was read back.
 'use strict';
 

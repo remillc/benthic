@@ -2,14 +2,12 @@
   // @ts-check
   // « Aucun forfait actif » of the desktop app (task 2026-12-12-587, docs/mockups/bureau-compte-sans-forfait*.dc.html): the
   // account button at the top right of the steps' half, with a red dot when a notice waits, and its menu: the account and the
-  // notice, then « Se connecter avec un autre compte », « Restaurer les achats » (the Mac App Store build only, StoreKit's restore,
-  // lib/desktop-store.svelte.js) and « Se déconnecter ». Arrows, Home and End move in the menu; Escape, Tab
+  // notice, then « Se connecter avec un autre compte » and « Se déconnecter ». Arrows, Home and End move in the menu; Escape, Tab
   // and a click outside close it.
   import { tick } from 'svelte';
   import Icon from './Icon.svelte';
   import { access } from '../lib/desktop-access.svelte.js';
   import { leaveAccount } from '../lib/desktop-activation.js';
-  import { desktopMas, masStore, restoreDesktopPurchases } from '../lib/desktop-store.svelte.js';
   import { formatDateChoice } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
 
@@ -108,12 +106,6 @@
           <span class="bc-no-plan-account--tile"><Icon name="accountSwitch" size={20} weight={1.9} /></span>
           <span>{t('desktopPlan.noPlan.otherAccount')}</span>
         </button>
-        {#if desktopMas}
-          <button type="button" role="menuitem" tabindex="-1" class="bc-no-plan-account--entry" disabled={leaving || masStore.busy} onclick={() => (close(), void restoreDesktopPurchases())}>
-            <span class="bc-no-plan-account--tile"><Icon name="cart" size={20} weight={1.9} /></span>
-            <span>{t('desktopPlan.mas.restore')}</span>
-          </button>
-        {/if}
         <button type="button" role="menuitem" tabindex="-1" class="bc-no-plan-account--entry" disabled={leaving} onclick={() => leave(false)}>
           <span class="bc-no-plan-account--tile"><Icon name="signOutLine" size={20} weight={1.9} /></span>
           <span>{t('account.signOut')}</span>

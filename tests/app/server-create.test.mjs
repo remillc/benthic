@@ -179,9 +179,9 @@ test('every text of the new screens is in fr and en, and the price is the one of
     assert.ok(c.serverSteps.backHome);
     assert.ok(!('title' in c.serverSteps), 'no « Serveur Benthic » overline text');
   }
-  assert.equal(langs.fr.benthicPlus.offer.price, '14,99 $ US');
+  assert.equal(langs.fr.benthicPlus.offer.price, '12,99 $ US');
   assert.equal(langs.fr.benthicPlus.offer.per, 'par an');
-  assert.equal(langs.fr.benthicPlus.offer.priceDetail, 'soit 1,25 $ par mois');
+  assert.equal(langs.fr.benthicPlus.offer.priceDetail, 'soit environ 1 $ par mois');
   assert.equal(langs.fr.benthicPlus.offer.cancelAnytime, 'Résiliable en tout temps');
   assert.equal(langs.fr.benthicPlus.offer.subscribe, 'S’abonner');
   assert.equal(langs.fr.benthicPlus.offer.without, 'Continuer sans abonnement');

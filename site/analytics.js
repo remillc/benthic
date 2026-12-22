@@ -6,7 +6,7 @@
 //   scripts, checks). The kept choice does not change.
 // - Google gets the address of a page without its parameters (a link of the app can hold a dive's date or a plan), except utm_*, and the
 //   site the visitor comes from without the page. Only the published site is measured, never a local copy or a preview.
-// - The purchase of Benthic Bureau: `view_item` (its page), then from the purchase page (build.mjs, buyBody) `begin_checkout`,
+// - The purchase of Benthic Desktop: `view_item` (its page), then from the purchase page (build.mjs, buyBody) `begin_checkout`,
 //   `add_payment_info`, `purchase`, `checkout_error`; `desktop_download` on a click on an installer. Never a name, an
 //   address or a card.
 (function () {
@@ -22,7 +22,7 @@
   var loaded = false;
   /** @type {[string, object][]} the events of this page before « Accepter »: sent after it, never without it. */
   var waiting = [];
-  var ITEM = { item_id: 'benthic-bureau', item_name: 'Benthic Bureau', quantity: 1 };
+  var ITEM = { item_id: 'benthic-bureau', item_name: 'Benthic Desktop', quantity: 1 };
 
   /** A storage the browser refuses (private mode, setting) reads as empty. */
   function read(store, key) { try { return window[store].getItem(key); } catch (e) { return null; } }

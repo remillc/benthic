@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 // The feature carousels of the public site (task 2026-12-17-616): the home page (5 slides), the Benthic+ page (6) and
-// Benthic Bureau's page (5). Mock-ups: docs/mockups/site-accueil-carrousel.dc.html, site-btplus-carrousel,
+// Benthic Desktop's page (5). Mock-ups: docs/mockups/site-accueil-carrousel.dc.html, site-btplus-carrousel,
 // site-bureau-carrousel and their phone versions (site-m-*). The slides are data, one set of texts per language; the
 // illustrations are drawn in HTML and CSS (site.css, .bc-feature-art) from the slide's own words.
 // build.mjs typesets the texts (typeset()) and renders them with carousel() below.
@@ -8,7 +8,7 @@
 /** Dive computer brands shown as chips on the home page's « Dive computers » slide, in the mock-up's order. */
 const DC_BRANDS = ['Shearwater', 'Suunto', 'Garmin', 'Mares', 'Scubapro', 'Oceanic', 'Aqualung', 'Cressi', 'Heinrichs Weikamp', 'Ratio', 'Divesoft', 'Seac'];
 
-/** Logbook formats shown as chips on Benthic Bureau's « Import » slide, in the mock-up's order. */
+/** Logbook formats shown as chips on Benthic Desktop's « Import » slide, in the mock-up's order. */
 const IMPORT_CHIPS = ['Subsurface (.ssrf)', 'UDDF', 'Garmin FIT', 'CSV', 'DAN DL7', 'Suunto DM5', 'MacDive', 'Diving Log', 'DivingLog XML', 'Shearwater Cloud', 'JDiveLog', 'Divesoft'];
 
 /**
@@ -17,7 +17,7 @@ const IMPORT_CHIPS = ['Subsurface (.ssrf)', 'UDDF', 'Garmin FIT', 'CSV', 'DAN DL
  */
 export const FEATURE_TEXTS = {
   en: {
-    labels: { home: 'What Benthic does differently', compare: 'What Benthic+ adds', desktop: 'What Benthic Bureau offers' },
+    labels: { home: 'What Benthic does differently', compare: 'What Benthic+ adds', desktop: 'What Benthic Desktop offers' },
     roledescription: 'carousel',
     prev: 'Previous feature',
     next: 'Next feature',
@@ -31,13 +31,13 @@ export const FEATURE_TEXTS = {
       computers: 'The number of supported models and the main brands',
       data: 'The logbook’s export files: .benthic, .ssrf, UDDF and CSV',
       offline: 'The logbook open without a connection, with three sites in Roatán',
-      sync: 'A phone, a tablet and Benthic Bureau, all up to date',
+      sync: 'A phone, a tablet and Benthic Desktop, all up to date',
       backup: 'Three encrypted backups, one a day',
       gear: 'A gear list with the next services',
       map: 'A world map with dive sites, and the card of one site',
       photos: 'Six photos and videos of a dive',
       trips: 'The card of a trip to Cozumel',
-      big: 'Benthic Bureau showing the Rockport Wall dive: its figures, its profile and its tissues',
+      big: 'Benthic Desktop showing the Rockport Wall dive: its figures, its profile and its tissues',
       where: 'A logbook in Dropbox, OneDrive, a git repository or on a WebDAV server',
       download: 'A computer plugged in by USB, another by Bluetooth, and a download under way',
       import: 'The number of imported formats and the main ones',
@@ -101,7 +101,7 @@ export const FEATURE_TEXTS = {
           eyebrow: 'Sync',
           title: 'The same logbook on all your devices',
           text: 'Log a dive on the boat, find it on your tablet and your computer. Benthic+ syncs everything, photos included.',
-          art: { devices: [['Julie’s iPhone', 'Up to date · 2 min ago'], ['Tablet', 'Up to date · 2 min ago'], ['Benthic Bureau', 'Up to date · 5 min ago']], total: '1,287 dives · 3,412 photos' },
+          art: { devices: [['Julie’s iPhone', 'Up to date · 2 min ago'], ['Tablet', 'Up to date · 2 min ago'], ['Benthic Desktop', 'Up to date · 5 min ago']], total: '1,287 dives · 3,412 photos' },
         },
         {
           id: 'backup',
@@ -178,7 +178,7 @@ export const FEATURE_TEXTS = {
     },
   },
   fr: {
-    labels: { home: 'Ce que Benthic fait autrement', compare: 'Ce que Benthic+ ajoute', desktop: 'Ce que Benthic Bureau offre' },
+    labels: { home: 'Ce que Benthic fait autrement', compare: 'Ce que Benthic+ ajoute', desktop: 'Ce que Benthic Desktop offre' },
     roledescription: 'carrousel',
     prev: 'Fonction précédente',
     next: 'Fonction suivante',
@@ -192,13 +192,13 @@ export const FEATURE_TEXTS = {
       computers: 'Le nombre de modèles pris en charge et les principales marques',
       data: 'Les fichiers d’export du carnet : .benthic, .ssrf, UDDF et CSV',
       offline: 'Le carnet ouvert sans réseau, avec trois sites de Roatán',
-      sync: 'Un téléphone, une tablette et Benthic Bureau, tous à jour',
+      sync: 'Un téléphone, une tablette et Benthic Desktop, tous à jour',
       backup: 'Trois sauvegardes chiffrées, une par jour',
       gear: 'Une liste d’équipement avec les prochains entretiens',
       map: 'Une carte du monde avec des sites de plongée, et la fiche d’un site',
       photos: 'Six photos et vidéos d’une plongée',
       trips: 'La fiche d’un voyage à Cozumel',
-      big: 'Benthic Bureau affichant la plongée Rockport Wall : ses chiffres, son profil et ses tissus',
+      big: 'Benthic Desktop affichant la plongée Rockport Wall : ses chiffres, son profil et ses tissus',
       where: 'Un carnet dans Dropbox, OneDrive, un dépôt git ou sur un serveur WebDAV',
       download: 'Un ordinateur branché en USB, un autre en Bluetooth, et un téléchargement en cours',
       import: 'Le nombre de formats importés et les principaux',
@@ -262,7 +262,7 @@ export const FEATURE_TEXTS = {
           eyebrow: 'Synchro',
           title: 'Le même carnet sur tous vos appareils',
           text: 'Notez une plongée sur le bateau, retrouvez-la sur votre tablette et votre ordinateur. Benthic+ synchronise tout, photos comprises.',
-          art: { devices: [['iPhone de Julie', 'À jour · il y a 2 min'], ['Tablette', 'À jour · il y a 2 min'], ['Benthic Bureau', 'À jour · il y a 5 min']], total: '1 287 plongées · 3 412 photos' },
+          art: { devices: [['iPhone de Julie', 'À jour · il y a 2 min'], ['Tablette', 'À jour · il y a 2 min'], ['Benthic Desktop', 'À jour · il y a 5 min']], total: '1 287 plongées · 3 412 photos' },
         },
         {
           id: 'backup',
@@ -339,7 +339,7 @@ export const FEATURE_TEXTS = {
     },
   },
   de: {
-    labels: { home: 'Was Benthic anders macht', compare: 'Was Benthic+ hinzufügt', desktop: 'Was Benthic Bureau bietet' },
+    labels: { home: 'Was Benthic anders macht', compare: 'Was Benthic+ hinzufügt', desktop: 'Was Benthic Desktop bietet' },
     roledescription: 'Karussell',
     prev: 'Vorherige Funktion',
     next: 'Nächste Funktion',
@@ -353,13 +353,13 @@ export const FEATURE_TEXTS = {
       computers: 'Die Zahl der unterstützten Modelle und die wichtigsten Marken',
       data: 'Die Exportdateien des Logbuchs: .benthic, .ssrf, UDDF und CSV',
       offline: 'Das Logbuch ohne Verbindung geöffnet, mit drei Tauchplätzen auf Roatán',
-      sync: 'Ein Telefon, ein Tablet und Benthic Bureau, alle aktuell',
+      sync: 'Ein Telefon, ein Tablet und Benthic Desktop, alle aktuell',
       backup: 'Drei verschlüsselte Sicherungen, eine pro Tag',
       gear: 'Eine Ausrüstungsliste mit den nächsten Wartungen',
       map: 'Eine Weltkarte mit Tauchplätzen und der Karte eines Tauchplatzes',
       photos: 'Sechs Fotos und Videos eines Tauchgangs',
       trips: 'Die Karte einer Reise nach Cozumel',
-      big: 'Benthic Bureau mit dem Tauchgang Rockport Wall: seine Werte, sein Profil und seine Gewebe',
+      big: 'Benthic Desktop mit dem Tauchgang Rockport Wall: seine Werte, sein Profil und seine Gewebe',
       where: 'Ein Logbuch in Dropbox, OneDrive, einem Git-Repository oder auf einem WebDAV-Server',
       download: 'Ein Computer per USB angeschlossen, ein anderer per Bluetooth, und ein laufender Download',
       import: 'Die Zahl der importierten Formate und die wichtigsten',
@@ -423,7 +423,7 @@ export const FEATURE_TEXTS = {
           eyebrow: 'Synchronisierung',
           title: 'Dasselbe Logbuch auf allen Geräten',
           text: 'Notieren Sie einen Tauchgang auf dem Boot und finden Sie ihn auf Tablet und Computer wieder. Benthic+ synchronisiert alles, Fotos inklusive.',
-          art: { devices: [['Julies iPhone', 'Aktuell · vor 2 min'], ['Tablet', 'Aktuell · vor 2 min'], ['Benthic Bureau', 'Aktuell · vor 5 min']], total: '1.287 Tauchgänge · 3.412 Fotos' },
+          art: { devices: [['Julies iPhone', 'Aktuell · vor 2 min'], ['Tablet', 'Aktuell · vor 2 min'], ['Benthic Desktop', 'Aktuell · vor 5 min']], total: '1.287 Tauchgänge · 3.412 Fotos' },
         },
         {
           id: 'backup',
@@ -500,7 +500,7 @@ export const FEATURE_TEXTS = {
     },
   },
   es: {
-    labels: { home: 'Lo que Benthic hace de otra manera', compare: 'Lo que añade Benthic+', desktop: 'Lo que ofrece Benthic Bureau' },
+    labels: { home: 'Lo que Benthic hace de otra manera', compare: 'Lo que añade Benthic+', desktop: 'Lo que ofrece Benthic Desktop' },
     roledescription: 'carrusel',
     prev: 'Función anterior',
     next: 'Función siguiente',
@@ -514,13 +514,13 @@ export const FEATURE_TEXTS = {
       computers: 'El número de modelos compatibles y las marcas principales',
       data: 'Los archivos de exportación del diario: .benthic, .ssrf, UDDF y CSV',
       offline: 'El diario abierto sin conexión, con tres sitios de Roatán',
-      sync: 'Un teléfono, una tableta y Benthic Bureau, todos al día',
+      sync: 'Un teléfono, una tableta y Benthic Desktop, todos al día',
       backup: 'Tres copias cifradas, una por día',
       gear: 'Una lista de equipo con los próximos mantenimientos',
       map: 'Un mapa del mundo con sitios de buceo, y la ficha de un sitio',
       photos: 'Seis fotos y vídeos de una inmersión',
       trips: 'La ficha de un viaje a Cozumel',
-      big: 'Benthic Bureau con la inmersión Rockport Wall: sus cifras, su perfil y sus tejidos',
+      big: 'Benthic Desktop con la inmersión Rockport Wall: sus cifras, su perfil y sus tejidos',
       where: 'Un diario en Dropbox, OneDrive, un repositorio git o en un servidor WebDAV',
       download: 'Un ordenador conectado por USB, otro por Bluetooth, y una descarga en curso',
       import: 'El número de formatos importados y los principales',
@@ -584,7 +584,7 @@ export const FEATURE_TEXTS = {
           eyebrow: 'Sincronización',
           title: 'El mismo diario en todos tus dispositivos',
           text: 'Anota una inmersión en el barco y encuéntrala en tu tableta y tu ordenador. Benthic+ lo sincroniza todo, fotos incluidas.',
-          art: { devices: [['iPhone de Julie', 'Al día · hace 2 min'], ['Tableta', 'Al día · hace 2 min'], ['Benthic Bureau', 'Al día · hace 5 min']], total: '1287 inmersiones · 3412 fotos' },
+          art: { devices: [['iPhone de Julie', 'Al día · hace 2 min'], ['Tableta', 'Al día · hace 2 min'], ['Benthic Desktop', 'Al día · hace 5 min']], total: '1287 inmersiones · 3412 fotos' },
         },
         {
           id: 'backup',
@@ -661,7 +661,7 @@ export const FEATURE_TEXTS = {
     },
   },
   ja: {
-    labels: { home: 'Benthic ならではの機能', compare: 'Benthic+ で加わるもの', desktop: 'Benthic Bureau でできること' },
+    labels: { home: 'Benthic ならではの機能', compare: 'Benthic+ で加わるもの', desktop: 'Benthic Desktop でできること' },
     roledescription: 'カルーセル',
     prev: '前の機能',
     next: '次の機能',
@@ -675,13 +675,13 @@ export const FEATURE_TEXTS = {
       computers: '対応機種の数と主なブランド',
       data: 'ログブックのエクスポートファイル：.benthic、.ssrf、UDDF、CSV',
       offline: '接続なしで開いたログブック。ロアタンの3つのダイブサイト',
-      sync: 'スマートフォン、タブレット、Benthic Bureau。すべて最新の状態',
+      sync: 'スマートフォン、タブレット、Benthic Desktop。すべて最新の状態',
       backup: '暗号化されたバックアップ3件。1日に1件',
       gear: '次のメンテナンスつきの器材リスト',
       map: 'ダイブサイトを示した世界地図と、1つのダイブサイトのカード',
       photos: '1本のダイブの写真と動画6点',
       trips: 'コスメルへのトリップのカード',
-      big: 'Benthic BureauでRockport Wallのダイブを表示：数値、プロファイル、組織',
+      big: 'Benthic DesktopでRockport Wallのダイブを表示：数値、プロファイル、組織',
       where: 'Dropbox、OneDrive、git リポジトリ、WebDAV サーバーにあるログブック',
       download: 'USB で接続したコンピューターと Bluetooth で接続したコンピューター、進行中のダウンロード',
       import: 'インポートできる形式の数と主な形式',
@@ -745,7 +745,7 @@ export const FEATURE_TEXTS = {
           eyebrow: '同期',
           title: 'すべての端末で同じログブック',
           text: 'ボートの上でダイブを記録すれば、タブレットとコンピューターにも反映されます。Benthic+ は写真を含むすべてを同期します。',
-          art: { devices: [['Julie の iPhone', '最新 · 2分前'], ['タブレット', '最新 · 2分前'], ['Benthic Bureau', '最新 · 5分前']], total: '1,287本のダイブ · 写真3,412枚' },
+          art: { devices: [['Julie の iPhone', '最新 · 2分前'], ['タブレット', '最新 · 2分前'], ['Benthic Desktop', '最新 · 5分前']], total: '1,287本のダイブ · 写真3,412枚' },
         },
         {
           id: 'backup',
@@ -822,7 +822,7 @@ export const FEATURE_TEXTS = {
     },
   },
   it: {
-    labels: { home: 'Cosa fa Benthic in modo diverso', compare: 'Cosa aggiunge Benthic+', desktop: 'Cosa offre Benthic Bureau' },
+    labels: { home: 'Cosa fa Benthic in modo diverso', compare: 'Cosa aggiunge Benthic+', desktop: 'Cosa offre Benthic Desktop' },
     roledescription: 'carosello',
     prev: 'Funzione precedente',
     next: 'Funzione successiva',
@@ -836,13 +836,13 @@ export const FEATURE_TEXTS = {
       computers: 'Il numero di modelli compatibili e le marche principali',
       data: 'I file di esportazione del logbook: .benthic, .ssrf, UDDF e CSV',
       offline: 'Il logbook aperto offline, con tre siti di Roatán',
-      sync: 'Un telefono, un tablet e Benthic Bureau, tutti aggiornati',
+      sync: 'Un telefono, un tablet e Benthic Desktop, tutti aggiornati',
       backup: 'Tre copie cifrate, una al giorno',
       gear: 'Un elenco dell’attrezzatura con le prossime manutenzioni',
       map: 'Una mappa del mondo con siti di immersione e la scheda di un sito',
       photos: 'Sei foto e video di un’immersione',
       trips: 'La scheda di un viaggio a Cozumel',
-      big: 'Benthic Bureau con l’immersione Rockport Wall: i suoi valori, il profilo e i tessuti',
+      big: 'Benthic Desktop con l’immersione Rockport Wall: i suoi valori, il profilo e i tessuti',
       where: 'Un logbook su Dropbox, OneDrive, un repository git o un server WebDAV',
       download: 'Un computer collegato via USB, un altro via Bluetooth e un download in corso',
       import: 'Il numero di formati importati e i principali',
@@ -906,7 +906,7 @@ export const FEATURE_TEXTS = {
           eyebrow: 'Sincronizzazione',
           title: 'Lo stesso logbook su tutti i tuoi dispositivi',
           text: 'Annota un’immersione in barca e ritrovala sul tuo tablet e sul tuo computer. Benthic+ sincronizza tutto, foto incluse.',
-          art: { devices: [['iPhone di Julie', 'Aggiornato · 2 min fa'], ['Tablet', 'Aggiornato · 2 min fa'], ['Benthic Bureau', 'Aggiornato · 5 min fa']], total: '1287 immersioni · 3412 foto' },
+          art: { devices: [['iPhone di Julie', 'Aggiornato · 2 min fa'], ['Tablet', 'Aggiornato · 2 min fa'], ['Benthic Desktop', 'Aggiornato · 5 min fa']], total: '1287 immersioni · 3412 foto' },
         },
         {
           id: 'backup',
@@ -983,7 +983,7 @@ export const FEATURE_TEXTS = {
     },
   },
   ko: {
-    labels: { home: 'Benthic이 다르게 하는 것', compare: 'Benthic+가 더하는 것', desktop: 'Benthic Bureau가 주는 것' },
+    labels: { home: 'Benthic이 다르게 하는 것', compare: 'Benthic+가 더하는 것', desktop: 'Benthic Desktop가 주는 것' },
     roledescription: '캐러셀',
     prev: '이전 기능',
     next: '다음 기능',
@@ -997,13 +997,13 @@ export const FEATURE_TEXTS = {
       computers: '지원하는 모델 수와 주요 브랜드',
       data: '로그북 내보내기 파일: .benthic, .ssrf, UDDF, CSV',
       offline: '연결 없이 열린 로그북, 로아탄의 다이브 사이트 세 곳',
-      sync: '휴대폰, 태블릿, Benthic Bureau가 모두 최신 상태',
+      sync: '휴대폰, 태블릿, Benthic Desktop가 모두 최신 상태',
       backup: '하루에 하나씩 만든 암호화 백업 세 개',
       gear: '다음 정비 일정이 있는 장비 목록',
       map: '다이브 사이트가 있는 세계 지도와 한 사이트의 카드',
       photos: '한 다이빙의 사진과 동영상 여섯 개',
       trips: '코수멜 여행의 카드',
-      big: 'Benthic Bureau에 표시된 Rockport Wall 다이빙: 수치, 프로파일, 조직',
+      big: 'Benthic Desktop에 표시된 Rockport Wall 다이빙: 수치, 프로파일, 조직',
       where: 'Dropbox, OneDrive, git 저장소 또는 WebDAV 서버에 있는 로그북',
       download: 'USB로 연결한 컴퓨터, Bluetooth로 연결한 컴퓨터, 진행 중인 내려받기',
       import: '가져오는 형식의 수와 주요 형식',
@@ -1067,7 +1067,7 @@ export const FEATURE_TEXTS = {
           eyebrow: '동기화',
           title: '모든 기기에서 같은 로그북',
           text: '배에서 다이빙을 기록하면 태블릿과 컴퓨터에서 바로 찾을 수 있어요. Benthic+가 사진을 포함해 모든 것을 동기화해요.',
-          art: { devices: [['Julie의 iPhone', '최신 상태 · 2분 전'], ['태블릿', '최신 상태 · 2분 전'], ['Benthic Bureau', '최신 상태 · 5분 전']], total: '다이빙 1,287회 · 사진 3,412장' },
+          art: { devices: [['Julie의 iPhone', '최신 상태 · 2분 전'], ['태블릿', '최신 상태 · 2분 전'], ['Benthic Desktop', '최신 상태 · 5분 전']], total: '다이빙 1,287회 · 사진 3,412장' },
         },
         {
           id: 'backup',
@@ -1144,7 +1144,7 @@ export const FEATURE_TEXTS = {
     },
   },
   zh: {
-    labels: { home: 'Benthic的与众不同之处', compare: 'Benthic+增加的功能', desktop: 'Benthic Bureau提供的功能' },
+    labels: { home: 'Benthic的与众不同之处', compare: 'Benthic+增加的功能', desktop: 'Benthic Desktop提供的功能' },
     roledescription: '轮播',
     prev: '上一项功能',
     next: '下一项功能',
@@ -1158,13 +1158,13 @@ export const FEATURE_TEXTS = {
       computers: '支持的机型数量和主要品牌',
       data: '日志的导出文件：.benthic、.ssrf、UDDF和CSV',
       offline: '离线打开的日志，含罗阿坦岛的三个潜点',
-      sync: '一部手机、一台平板和Benthic Bureau，全部已是最新',
+      sync: '一部手机、一台平板和Benthic Desktop，全部已是最新',
       backup: '三份加密备份，每天一份',
       gear: '带有下次保养时间的装备清单',
       map: '带有潜点的世界地图，以及一个潜点的信息卡',
       photos: '一次潜水的六张照片和视频',
       trips: '科苏梅尔之旅的信息卡',
-      big: 'Benthic Bureau 显示 Rockport Wall 潜水：数据、剖面和组织',
+      big: 'Benthic Desktop 显示 Rockport Wall 潜水：数据、剖面和组织',
       where: '保存在Dropbox、OneDrive、git仓库或WebDAV服务器中的日志',
       download: '一台通过USB连接的电脑、一台通过蓝牙连接的电脑，以及正在进行的下载',
       import: '导入的格式数量和主要格式',
@@ -1228,7 +1228,7 @@ export const FEATURE_TEXTS = {
           eyebrow: '同步',
           title: '所有设备上都是同一份日志',
           text: '在船上记下一次潜水，到平板和电脑上就能看到。Benthic+ 同步所有内容，包括照片。',
-          art: { devices: [['Julie的iPhone', '已是最新 · 2分钟前'], ['平板', '已是最新 · 2分钟前'], ['Benthic Bureau', '已是最新 · 5分钟前']], total: '1287次潜水 · 3412张照片' },
+          art: { devices: [['Julie的iPhone', '已是最新 · 2分钟前'], ['平板', '已是最新 · 2分钟前'], ['Benthic Desktop', '已是最新 · 5分钟前']], total: '1287次潜水 · 3412张照片' },
         },
         {
           id: 'backup',
@@ -1339,13 +1339,13 @@ const big = (/** @type {string|number} */ n, /** @type {string} */ line) =>
 const thumb = (d, id) =>
   `<svg class="bc-feature-art--thumb" width="48" height="36" viewBox="0 0 56 40" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="bc-feature-art--water-top"/><stop offset="1" class="bc-feature-art--water-bottom"/></linearGradient></defs><path d="${d} L56 0 Z" fill="url(#${id})"/><path class="bc-feature-art--thumb-line" d="${d}"/></svg>`;
 
-/** The planner's profile and its table: the home page's and Benthic Bureau's « Planner » slides. */
+/** The planner's profile and its table: the home page's and Benthic Desktop's « Planner » slides. */
 const planner = (/** @type {any} */ a) =>
   `<svg class="bc-feature-art--plot" viewBox="0 0 440 170" aria-hidden="true"><rect class="bc-feature-art--plot-bg" width="440" height="170" rx="12"/><path class="bc-feature-art--plan-area" d="M20 20 L60 130 L250 130 L270 100 L300 100 L310 80 L340 80 L350 60 L390 60 L400 20 Z"/><path class="bc-feature-art--plan-line" d="M20 20 L60 130 L250 130 L270 100 L300 100 L310 80 L340 80 L350 60 L390 60 L400 20"/><text x="262" y="118">9 m · 2 min</text><text x="312" y="74">6 m · 4 min</text><text x="352" y="54">3 m · 9 min</text><text x="70" y="150">${a.bottom}</text></svg>
 <div class="bc-feature-art--card bc-feature-art--table">${a.rows.map(([k, v]) => `<div class="bc-feature-art--table-row"><span>${k}</span><span class="bc-feature-art--sub">${v}</span></div>`).join('')}</div>`;
 
 /**
- * The picture of Benthic Bureau's « Full size » slide: the desktop app showing the MacDive dive « Rockport Wall », its
+ * The picture of Benthic Desktop's « Full size » slide: the desktop app showing the MacDive dive « Rockport Wall », its
  * dive pane cropped (`width` × `height` CSS pixels of the app, `top` pixels under the pane's top: the map's empty band), made by site/screenshots/capture.mjs in each language
  * (site/images/dive-<language>-<width>.webp, at `widths`).
  */

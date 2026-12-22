@@ -2,13 +2,13 @@
   // @ts-check
   // « Votre forfait » (task 2026-12-03-483, point 5; mock-ups docs/mockups/bureau-forfait.dc.html, bureau-forfait-btplus.dc.html
   // and their macOS versions): the title, the plan pill and its kind, a checked list of what it holds, then, under a divider,
-  // what Benthic+ adds (Benthic Bureau) or the renewal day and « Gérer l'abonnement » (Benthic+), and « OK ». A 460 dp dialog
+  // what Benthic+ adds (Benthic Desktop) or the renewal day and « Gérer l'abonnement » (Benthic+), and « OK ». A 460 dp dialog
   // 140 dp below the top of the window. Opened from « Ce qui est inclus » and from the account sheet's « Votre forfait ».
   import Md3Dialog from './Md3Dialog.svelte';
   import DesktopPlanPill from './DesktopPlanPill.svelte';
   import Icon from './Icon.svelte';
   import { access } from '../lib/desktop-access.svelte.js';
-  import { manageUrl, oneTimeKey, planFeatures } from '../lib/desktop-plan.js';
+  import { manageUrl, planFeatures } from '../lib/desktop-plan.js';
   import { desktopMac } from '../lib/layout.svelte.js';
   import { formatDateChoice } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
@@ -26,7 +26,7 @@
   {#snippet children()}
     <div class="bc-desktop-plan-sheet--kind">
       <DesktopPlanPill {plan} />
-      <span>{t(plan === 'bureau' ? oneTimeKey(access.bureauStore) : 'desktopPlan.plan.annual')}</span>
+      <span>{t(plan === 'bureau' ? 'desktopPlan.plan.oneTime' : 'desktopPlan.plan.annual')}</span>
     </div>
     <ul class="bc-desktop-plan-sheet--list">
       {#each features as key (key)}

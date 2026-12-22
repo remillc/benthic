@@ -18,7 +18,7 @@ test('the home page follows the language, English for a language the site does n
   assert.equal(siteUrl('pt-BR'), 'https://benthicdivelog.app/');
 });
 
-test('the Benthic Bureau page follows the language', () => {
+test('the Benthic Desktop page follows the language', () => {
   assert.equal(purchaseUrl(undefined, 'fr'), 'https://benthicdivelog.app/fr/bureau');
   assert.equal(purchaseUrl(undefined, 'fr-CA'), 'https://benthicdivelog.app/fr/bureau');
   assert.equal(purchaseUrl(undefined, 'en'), 'https://benthicdivelog.app/desktop');

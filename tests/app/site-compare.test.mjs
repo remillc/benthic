@@ -30,8 +30,8 @@ test('the names, French and English', () => {
   ]) assert.ok(build.includes(text), text);
 });
 
-// Task 2026-12-14-599: a Benthic Bureau buyer saves the logbook where they want; a git repository keeps its versions.
-test('the logbook saved anywhere is Benthic Bureau only, and its history comes with a git repository', () => {
+// Task 2026-12-14-599: a Benthic Desktop buyer saves the logbook where they want; a git repository keeps its versions.
+test('the logbook saved anywhere is Benthic Desktop only, and its history comes with a git repository', () => {
   assert.match(groups, /\['anywhere', false, true, false\]/);
   assert.match(groups, /\['history', false, 'withGit', true\]/);
   assert.equal(build.match(/^ {10}anywhere: '/gm)?.length, 8, 'one name per language (en, fr, de, es, ja, it, ko, zh)');

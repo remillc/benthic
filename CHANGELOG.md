@@ -8,6 +8,22 @@ in fewer words.
 
 ## [Unreleased]
 
+### Changed
+
+- Benthic+ costs 12.99 USD a year (was 14.99): the app's fallback prices read « 12,99 $ US (environ 1 $ par mois) » in
+  every language, as do the site's plan cards, the comparison and the store listings.
+- The desktop app sold alone is renamed « Benthic Desktop » (was « Benthic Bureau ») in the app, the site, the privacy
+  policy, the terms of sale and the docs. Stored identifiers (`bureau` plan, `benthic-bureau` analytics id, the site's
+  `/bureau` addresses) keep their names.
+- Benthic Desktop in Canada: 39.99 CA$ (the purchase page's test stub and its analytics check follow).
+
+### Removed
+
+- The Mac App Store: Benthic Desktop is sold only on the website (Paddle), on macOS as elsewhere. The `mas` build target,
+  its CI job, entitlements, StoreKit helper, `desktop/mas-store.cjs` and `desktop/mas-access.cjs`, the app's
+  `lib/desktop-store*.js`, « Restaurer les achats » on the Mac, the « Merci ! » and « Benthic Desktop est à vous » screens,
+  « Achat unique dans l’App Store » and their strings and tests.
+
 ## [0.16.1] - 2026-12-21
 
 ### Changed

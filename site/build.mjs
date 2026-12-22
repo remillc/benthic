@@ -2,19 +2,19 @@
 // build/site/ (not in git), ready to be published on Cloudflare Pages. English, the default
 // language, is at the root (decided on 5 December 2026); every other language has its folder:
 //   build/site/index.html               /              home page
-//   build/site/desktop.html             /desktop       Benthic Bureau, its buy buttons lead to /desktop/buy (fr: /fr/bureau)
+//   build/site/desktop.html             /desktop       Benthic Desktop, its buy buttons lead to /desktop/buy (fr: /fr/bureau)
 //   build/site/desktop/buy.html         /desktop/buy   the purchase, Paddle's inline checkout (fr: /fr/bureau/achat)
 //   build/site/desktop/thanks.html      /desktop/thanks  after the purchase (fr: /fr/bureau/merci)
-//   build/site/compare.html             /compare       Benthic, Benthic Bureau and Benthic+ compared (fr: /fr/comparer)
-//   build/site/download.html            /download      the installers of Benthic Bureau (fr: /fr/telecharger)
-//   build/site/whats-new.html           /whats-new     « What's new »: the latest version of Benthic, Benthic+ and Benthic Bureau (fr: /fr/quoi-de-neuf)
+//   build/site/compare.html             /compare       Benthic, Benthic Desktop and Benthic+ compared (fr: /fr/comparer)
+//   build/site/download.html            /download      the installers of Benthic Desktop (fr: /fr/telecharger)
+//   build/site/whats-new.html           /whats-new     « What's new »: the latest version of Benthic, Benthic+ and Benthic Desktop (fr: /fr/quoi-de-neuf)
 //   build/site/whats-new/*.html         /whats-new/benthic, /benthic-plus, /benthic-bureau  the release notes of each (app/src/release-notes.js)
 //   build/site/help.html                /help          answers to the frequent questions (fr: /fr/aide)
 //   build/site/compatible-dive-computers.html  /compatible-dive-computers  compatibility: the dive computers and file formats Benthic reads (fr: /fr/ordinateurs-compatibles)
 //   build/site/privacy.html             /privacy       privacy policy
 //   build/site/terms.html               /terms         Benthic+ terms of use
 //   build/site/free-terms.html          /free-terms    terms of use of the free version (fr: /fr/conditions-gratuites)
-//   build/site/sale-terms.html          /sale-terms    terms of sale and refund of Benthic Bureau (fr: /fr/conditions-de-vente)
+//   build/site/sale-terms.html          /sale-terms    terms of sale and refund of Benthic Desktop (fr: /fr/conditions-de-vente)
 //   build/site/fr/, de/, es/, ja/, it/, ko/, zh/  the same pages in French, German, Spanish, Japanese, Italian, Korean
 //                                       and Simplified Chinese (addresses: PATHS)
 //   build/site/_redirects               the former addresses of the policy; the app's links to open.html
@@ -77,7 +77,7 @@ const APP_TEXTS = {
   zh: JSON.parse(await readFile(join(root, 'app', 'src', 'i18n', 'zh.json'), 'utf8')),
 };
 
-// --- The installers of Benthic Bureau (tasks 486 and 489): the one place for them -------
+// --- The installers of Benthic Desktop (tasks 486 and 489): the one place for them -------
 /**
  * Where the installers are published: a public Cloudflare R2 bucket served on this domain
  * (decided on 4 December 2026). See site/README.md, « Publishing the installers ».
@@ -118,18 +118,18 @@ const STORES = {
   appStore: `https://apps.apple.com/app/id${APPLE_APP_ID}`,
   googlePlay: 'https://play.google.com/store/apps/details?id=app.benthicdivelog',
 };
-/** The pages about the mobile app, where Safari shows its banner to install Benthic; Benthic Bureau's pages have none. */
+/** The pages about the mobile app, where Safari shows its banner to install Benthic; Benthic Desktop's pages have none. */
 const APP_BANNER_PAGES = new Set(['home', 'compare', 'news', 'newsBenthic', 'newsPlus', 'help', 'compatible', 'privacy', 'terms', 'freeTerms']);
 
 // --- Paddle checkout (tasks 486 and 541) -------------------------------------------------
 /**
- * Benthic Bureau is sold through Paddle's inline checkout (Paddle Billing, Paddle.js v2), embedded
+ * Benthic Desktop is sold through Paddle's inline checkout (Paddle Billing, Paddle.js v2), embedded
  * in our own purchase page (/desktop/buy, /fr/bureau/achat; task 541). The client-side token and
  * the price id come from the build's environment, never from this file:
  *   PADDLE_CLIENT_TOKEN  the client-side token (Paddle > Developer tools > Authentication)
- *   PADDLE_PRICE_ID      the price of Benthic Bureau (pri_…)
+ *   PADDLE_PRICE_ID      the price of Benthic Desktop (pri_…)
  *   PADDLE_ENVIRONMENT   sandbox (the default) or production
- * Without them, « Acheter Benthic Bureau » leads to the download page and the build warns.
+ * Without them, « Acheter Benthic Desktop » leads to the download page and the build warns.
  */
 const PADDLE = {
   token: process.env.PADDLE_CLIENT_TOKEN || '',
@@ -232,7 +232,7 @@ function typeset(texts, french) {
  * The rows of the comparison table (task 491, docs/mockups/site-comparer.dc.html), exactly as
  * the mock-up draws them; the names are the app's « Tout ce qui est inclus » (task 488). A
  * cell is true (included), false (not included) or the key of a short text.
- * Columns: Benthic, Benthic Bureau, Benthic+. Each group restarts the stripes on a white row, except where the mock-ups
+ * Columns: Benthic, Benthic Desktop, Benthic+. Each group restarts the stripes on a white row, except where the mock-ups
  * start it on a grey one (`altFirst`: « Équipement et plongeur » and « Compagnons », Christian, 15 December 2026).
  */
 const COMPARE_GROUPS = [
@@ -312,17 +312,17 @@ const languages = {
       locale: 'en-US',
       name: 'English',
       languageLabel: 'Language',
-      nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', news: 'What’s new', help: 'Help' },
+      nav: { desktop: 'Benthic Desktop', plus: 'Benthic+', news: 'What’s new', help: 'Help' },
       consent: { title: 'Cookies', text: 'With your consent, this site uses Google Analytics cookies to see which pages are visited. The Benthic app itself measures nothing.', policy: 'Privacy policy', no: 'Decline', yes: 'Accept' },
       footer: { privacy: 'Privacy policy', terms: 'Benthic+ terms of use', freeTerms: 'Free version terms of use', saleTerms: 'Terms of sale', source: 'Source code', write: 'Write to us' },
       badges: { appStore: 'Download on the App Store', googlePlay: 'Get it on Google Play' },
-      price: { plus: '$14.99 US', plusPer: 'a year ($1.25 a month)', bureau: '$29.99 US', once: 'once' },
+      price: { plus: '$12.99 US', plusPer: 'a year (about $1 a month)', bureau: '$29.99 US', once: 'once' },
       home: {
         title: 'Benthic: your dive log, on all your devices',
         description: 'A dive log for phones, tablets and computers: downloads from your dive computer, profiles, statistics and a map of your sites.',
         heading: 'The dive log app for all your devices.',
         sub: 'A free scuba dive log app for iPhone and Android. Your dives go from your dive computer to your digital dive log in one move: profiles, statistics and a map of your sites.',
-        desktopButton: 'Benthic Bureau for computers',
+        desktopButton: 'Benthic Desktop for computers',
         shotAlt: 'The Benthic dive log app on an Android tablet: the logbook and the details of a dive',
         choose: 'Choose your dive log',
         chooseSub: 'The app is free on phones and tablets. Pay only for what you want on top.',
@@ -332,17 +332,17 @@ const languages = {
         mostComplete: 'The most complete',
         plusItems: ['All of Benthic, plus the desktop app', 'Sync between devices and automatic backup', 'Equipment, services and certifications', 'Service notifications'],
         bureauItems: ['The desktop app: Windows, macOS and Linux', 'Your logbook, saved where you want', 'Logbook export and import', 'No subscription'],
-        discover: 'Discover Benthic Bureau',
+        discover: 'Discover Benthic Desktop',
       },
       desktop: {
-        title: 'Benthic Bureau: your dive log on your computer',
-        description: 'Benthic Bureau, the dive log for Windows, macOS and Linux: $29.99 US once, no subscription.',
-        badge: 'Benthic Bureau',
+        title: 'Benthic Desktop: your dive log on your computer',
+        description: 'Benthic Desktop, the dive log for Windows, macOS and Linux: $29.99 US once, no subscription.',
+        badge: 'Benthic Desktop',
         heading: 'Your dive log, full size, on your computer.',
         sub: 'Download your dives, compare your profiles and plan on a big screen. Save your logbook where you want, for example in your Dropbox or OneDrive folder, with no subscription.',
         priceLine: 'once, no subscription',
         items: ['The Benthic app on your computers: Windows, macOS and Linux', 'Your logbook, saved where you want', 'Downloads from your dive computer, planner, statistics', `Import from ${IMPORT_FORMAT_COUNT} logbook formats, export to UDDF, Subsurface, CSV and PDF`],
-        buy: 'Buy Benthic Bureau',
+        buy: 'Buy Benthic Desktop',
         secure: ['Secure payment by Paddle.', 'Your account is created with the purchase.'],
         havePlus: 'Already have Benthic+?',
         havePlusText: 'The desktop app is included. Download it and sign in with the email of your subscription.',
@@ -353,21 +353,21 @@ const languages = {
         systemItems: ['Windows 10 or later', 'macOS 12 or later', 'Linux (AppImage)'],
         heroPriceLine: 'one-time, no subscription',
         heroPlus: 'Have Benthic+? Download the desktop app',
-        shotAlt: 'Benthic Bureau on Windows: the logbook and the details of a dive',
+        shotAlt: 'Benthic Desktop on Windows: the logbook and the details of a dive',
         questions: 'Questions',
         faq: [
-          ['Benthic Bureau or Benthic+?', 'Benthic Bureau is a one-time purchase for the computer: you open and save your logbook yourself. Benthic+ is a subscription that syncs it on its own across all your devices, phone included.'],
+          ['Benthic Desktop or Benthic+?', 'Benthic Desktop is a one-time purchase for the computer: you open and save your logbook yourself. Benthic+ is a subscription that syncs it on its own across all your devices, phone included.'],
           ['Where can I save my logbook?', 'Wherever you want: in a .benthic file on your computer, for example in your Dropbox or OneDrive folder, in a git repository or on a WebDAV server. Save with File › Save (Ctrl+S, or ⌘S on a Mac).'],
           ['Can I install it on several computers?', 'Yes, on all your computers, with no limit: sign in with the email of your purchase. <strong>No automatic sync:</strong> save on one computer, open on the other. If the logbook has changed in the meantime, Benthic warns you. For one logbook on all your devices, choose Benthic+.'],
-          ['Is my dive computer compatible?', (/** @type {string} */ link) => `Benthic Bureau reads most dive computers, over USB or Bluetooth, thanks to the libdivecomputer library. Look for yours in the ${link}.`],
+          ['Is my dive computer compatible?', (/** @type {string} */ link) => `Benthic Desktop reads most dive computers, over USB or Bluetooth, thanks to the libdivecomputer library. Look for yours in the ${link}.`],
         ],
         compatibleLink: 'list of compatible dive computers',
       },
       buy: {
-        title: 'Buy Benthic Bureau',
-        description: 'Buy Benthic Bureau: a one-time purchase, no subscription, for Windows, macOS and Linux.',
-        eyebrow: 'Benthic Bureau',
-        heading: 'Buy Benthic Bureau',
+        title: 'Buy Benthic Desktop',
+        description: 'Buy Benthic Desktop: a one-time purchase, no subscription, for Windows, macOS and Linux.',
+        eyebrow: 'Benthic Desktop',
+        heading: 'Buy Benthic Desktop',
         lead: 'One-time purchase, no subscription. Windows, macOS and Linux.',
         step1: ['Step 1 of 2', 'Your details'],
         step2: ['Step 2 of 2', 'Payment'],
@@ -391,9 +391,9 @@ const languages = {
         retry: 'Try again',
       },
       thanks: {
-        title: 'Thank you: Benthic Bureau is yours',
-        description: 'Download Benthic Bureau and sign in with the email of your purchase.',
-        heading: 'Thank you! Benthic Bureau is yours.',
+        title: 'Thank you: Benthic Desktop is yours',
+        description: 'Download Benthic Desktop and sign in with the email of your purchase.',
+        heading: 'Thank you! Benthic Desktop is yours.',
         receipt: (email) => `Your receipt and these links are also in your email, at ${email}.`,
         step1: 'Download the app',
         step2: 'Install it and open Benthic',
@@ -406,14 +406,14 @@ const languages = {
         order: (n) => `Order no. ${n}`,
       },
       compare: {
-        title: 'Benthic, Benthic Bureau or Benthic+: compare',
-        description: 'The free Benthic app, Benthic Bureau for computers and the Benthic+ subscription, feature by feature.',
+        title: 'Benthic, Benthic Desktop or Benthic+: compare',
+        description: 'The free Benthic app, Benthic Desktop for computers and the Benthic+ subscription, feature by feature.',
         heading: 'Compare the Benthic dive log apps',
-        sub: 'The mobile app is free, and stays free for good. Benthic Bureau puts it on your computer, with no subscription. Benthic+ adds everything that needs our servers: sync, backup, your equipment and sharing.',
+        sub: 'The mobile app is free, and stays free for good. Benthic Desktop puts it on your computer, with no subscription. Benthic+ adds everything that needs our servers: sync, backup, your equipment and sharing.',
         free: 'Free',
         freeText: 'The full logbook, the planner and the tools, on phone and tablet.',
         bureauText: 'The desktop app, with no subscription. Windows, macOS and Linux; save your logbook where you want.',
-        buy: 'Buy Benthic Bureau',
+        buy: 'Buy Benthic Desktop',
         buyNote: 'Secure payment by Paddle · No subscription',
         mostComplete: 'The most complete',
         plusText: 'All of Benthic, plus sync on all your devices, backup, your equipment and the desktop app.',
@@ -451,14 +451,14 @@ const languages = {
           gasAnalyses: 'Gas analyses',
           validation: 'Signed by a dive buddy',
         },
-        cells: { onComputer: 'On the computer', withBureau: 'With Benthic Bureau', withGit: 'With a git repository', tenGB: '10 GB', qrOrHand: 'QR code or handwritten signature' },
+        cells: { onComputer: 'On the computer', withBureau: 'With Benthic Desktop', withGit: 'With a git repository', tenGB: '10 GB', qrOrHand: 'QR code or handwritten signature' },
         tryTitle: 'A Subsurface alternative, free on mobile',
         tryText: 'Benthic imports your Subsurface logbook (.ssrf, .xml) and exports to its format. Its dive core comes from the open-source code of Subsurface. Benthic is not affiliated with the Subsurface project.',
       },
       // « Quoi de neuf ? » and the three release-notes pages (task 2026-12-14-600); the notes are in app/src/release-notes.js.
       news: {
         title: 'What’s new in Benthic',
-        description: 'What changed in the latest version of Benthic, Benthic+ and Benthic Bureau.',
+        description: 'What changed in the latest version of Benthic, Benthic+ and Benthic Desktop.',
         sub: 'What changed in the latest version of each offer. Choose yours.',
         version: (v) => `Version ${v}`,
         offers: { newsBenthic: 'Free, for phone and tablet', newsPlus: 'The subscription: your logbook on all your devices', newsBureau: 'The app for Windows, macOS and Linux' },
@@ -467,14 +467,14 @@ const languages = {
         olderLink: 'changelog',
         heading: (name) => `What’s new in ${name}`,
         subs: { newsBenthic: (v) => `What changed in version ${v} of the app for phone and tablet.`, newsPlus: (v) => `What changed in version ${v}, on all your devices.`, newsBureau: (v) => `What changed in version ${v}.` },
-        buttons: { newsBenthic: 'Discover Benthic', newsPlus: 'Discover Benthic+', newsBureau: 'Download Benthic Bureau' },
+        buttons: { newsBenthic: 'Discover Benthic', newsPlus: 'Discover Benthic+', newsBureau: 'Download Benthic Desktop' },
         previous: 'What’s new in earlier versions',
       },
       download: {
-        title: 'Download Benthic Bureau',
-        description: 'The installers of Benthic Bureau for macOS, Windows and Linux.',
-        heading: 'Download Benthic Bureau',
-        version: (v) => `Benthic Bureau · Version ${v}`,
+        title: 'Download Benthic Desktop',
+        description: 'The installers of Benthic Desktop for macOS, Windows and Linux.',
+        heading: 'Download Benthic Desktop',
+        version: (v) => `Benthic Desktop · Version ${v}`,
         anySystem: 'For Windows, macOS and Linux.',
         onComputer: 'Open this page on your computer to install the app.',
         appImage: 'An AppImage file',
@@ -483,7 +483,7 @@ const languages = {
         otherSystems: (links) => `Other systems: ${links}`,
         news: (v) => `What’s new in version ${v}`,
         forYou: 'For your computer',
-        for: (s) => `Benthic Bureau for ${s}`,
+        for: (s) => `Benthic Desktop for ${s}`,
         button: 'Download',
         mb: 'MB',
         requirement: { mac: 'macOS 12 or later', windows: 'Windows 10 or later', linux: 'AppImage' },
@@ -494,13 +494,13 @@ const languages = {
           ['Enter the code', 'Benthic sends you a code by email. Enter it: your logbook is ready.'],
         ],
         noPlan: (desktop, mail) => `No plan yet? ${desktop}, or open the app and try it with a sample logbook. A question? ${mail}`,
-        discover: 'Discover Benthic Bureau',
+        discover: 'Discover Benthic Desktop',
       },
       help: {
         title: 'Help: Benthic',
-        description: 'Answers to the most frequent questions about Benthic, Benthic Bureau and Benthic+.',
+        description: 'Answers to the most frequent questions about Benthic, Benthic Desktop and Benthic+.',
         heading: 'Help',
-        sub: 'Answers to the most frequent questions about Benthic, Benthic Bureau and Benthic+.',
+        sub: 'Answers to the most frequent questions about Benthic, Benthic Desktop and Benthic+.',
         topics: [
           { id: 'getting-started', title: 'Getting started', text: 'Install the app, sign in, try the sample logbook.', faq: [
             ['How do I start?', 'Install Benthic from Google Play or the App Store, then create a logbook or import yours. On a computer, download the desktop app.'],
@@ -512,13 +512,13 @@ const languages = {
             ['How do I import my old logbook?', (/** @type {(text: string, id: string) => string} */ link) => `Open “Import a logbook”: Benthic reads ${IMPORT_FORMAT_COUNT} formats, including Subsurface, UDDF, FIT and CSV, as well as your divelogs.de account. ${link('See the list of formats', 'formats')}.`],
             ['How do I keep a copy of my logbook?', `Export it to a Benthic file (.benthic): the whole logbook, with your equipment, profile and settings. With a Benthic+ subscription, the backup is automatic. The format is open: <a href="${FORMAT_SPEC}">read the specification</a>.`],
           ] },
-          { id: 'desktop', title: 'Benthic Bureau', text: 'Activate the desktop app, change computers.', faq: [
-            ['How do I activate Benthic Bureau?', 'Open the desktop app and tap “Sign in” with the email of your purchase.'],
+          { id: 'desktop', title: 'Benthic Desktop', text: 'Activate the desktop app, change computers.', faq: [
+            ['How do I activate Benthic Desktop?', 'Open the desktop app and tap “Sign in” with the email of your purchase.'],
             ['How do I move my logbook from one computer to another?', 'Save it in a folder that both computers can see (for example Dropbox or OneDrive), in a git repository or on a WebDAV server, then open it on the other computer with File › Open.'],
             ['Do I need the Internet?', 'To activate the app, then at least once every 30 days.'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: 'Subscribe, manage or cancel the subscription.', faq: [
-            ['Which plan should I choose?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic is free. Benthic Bureau, the desktop app, is a one-time purchase. Benthic+ is a subscription that also includes the desktop app. ${link('Compare the plans', '', 'compare')}.`],
+            ['Which plan should I choose?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic is free. Benthic Desktop, the desktop app, is a one-time purchase. Benthic+ is a subscription that also includes the desktop app. ${link('Compare the plans', '', 'compare')}.`],
             ['How do I subscribe?', 'In the app, open Account then “Discover Benthic+”. Payment goes through Google Play or the App Store.'],
             ['How do I cancel my subscription?', 'In the subscriptions of Google Play or the App Store, with the account that paid.'],
             ['What happens to my data if I stop?', 'Your logbook stays on your devices. Your Benthic+ data stays available read-only for 30 days; export it before then.'],
@@ -541,7 +541,7 @@ const languages = {
       },
       compatible: {
         title: 'Compatibility: dive computers and file formats',
-        description: 'The dive computers and the files Benthic and Benthic Bureau can read and write.',
+        description: 'The dive computers and the files Benthic and Benthic Desktop can read and write.',
         heading: 'Compatible dive computers',
         sub: 'Download your dive computer to your phone, tablet or computer: Shearwater, Suunto, Garmin Descent, Mares, Scubapro and more, over Bluetooth or USB. Benthic also imports the files of other dive logs.',
         computers: 'Dive computers',
@@ -591,9 +591,9 @@ const languages = {
         description: 'The terms of the free version of Benthic: free software, your logbook stays with you, what goes to Benthic, no warranty.',
       },
       saleTerms: {
-        title: 'Benthic Bureau terms of sale',
+        title: 'Benthic Desktop terms of sale',
         heading: 'Terms of sale',
-        description: 'Buying Benthic Bureau: what you buy, the payment through Paddle and the 30-day refund.',
+        description: 'Buying Benthic Desktop: what you buy, the payment through Paddle and the 30-day refund.',
       },
       sourceLink: 'Source code',
       open: {
@@ -611,17 +611,17 @@ const languages = {
       locale: 'fr-CA',
       name: 'Français',
       languageLabel: 'Langue',
-      nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', news: 'Quoi de neuf ?', help: 'Aide' },
+      nav: { desktop: 'Benthic Desktop', plus: 'Benthic+', news: 'Quoi de neuf ?', help: 'Aide' },
       consent: { title: 'Témoins', text: 'Avec votre accord, ce site utilise des témoins de Google Analytics pour savoir quelles pages sont consultées. L’app Benthic, elle, ne mesure rien.', policy: 'Politique de confidentialité', no: 'Refuser', yes: 'Accepter' },
       footer: { privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation de Benthic+', freeTerms: 'Conditions de la version gratuite', saleTerms: 'Conditions de vente', source: 'Code source', write: 'Nous écrire' },
       badges: { appStore: 'Télécharger dans l’App Store', googlePlay: 'Disponible sur Google Play' },
-      price: { plus: '14,99 $ US', plusPer: 'par an (1,25 $ par mois)', bureau: '29,99 $ US', once: 'une fois' },
+      price: { plus: '12,99 $ US', plusPer: 'par an (environ 1 $ par mois)', bureau: '29,99 $ US', once: 'une fois' },
       home: {
         title: 'Benthic : votre carnet de plongée, sur tous vos appareils',
         description: 'Un carnet de plongée pour téléphone, tablette et ordinateur : téléchargement depuis votre ordinateur de plongée, profils, statistiques et carte de vos sites.',
         heading: 'L’application carnet de plongée, sur tous vos appareils.',
         sub: 'Un carnet de plongée numérique gratuit pour iPhone et Android. Vos plongées passent de votre ordinateur de plongée à votre carnet en un geste : profils, statistiques et carte de vos sites.',
-        desktopButton: 'Benthic Bureau pour ordinateur',
+        desktopButton: 'Benthic Desktop pour ordinateur',
         shotAlt: 'L’app carnet de plongée Benthic sur une tablette Android : le carnet et le détail d’une plongée',
         choose: 'Choisissez votre carnet de plongée',
         chooseSub: 'L’app est gratuite sur téléphone et tablette. Payez seulement pour ce que vous voulez de plus.',
@@ -631,17 +631,17 @@ const languages = {
         mostComplete: 'Le plus complet',
         plusItems: ['Tout Benthic, plus l’app de bureau', 'Synchro entre appareils et sauvegarde automatique', 'Équipement, entretiens et brevets', 'Notifications d’entretien'],
         bureauItems: ['L’app de bureau : Windows, macOS et Linux', 'Votre carnet, enregistré où vous voulez', 'Exportation et importation de carnets', 'Aucun abonnement'],
-        discover: 'Découvrez Benthic Bureau',
+        discover: 'Découvrez Benthic Desktop',
       },
       desktop: {
-        title: 'Benthic Bureau : votre carnet de plongée sur votre ordinateur',
-        description: 'Benthic Bureau, le carnet de plongée pour Windows, macOS et Linux : 29,99 $ US une fois, sans abonnement.',
-        badge: 'Benthic Bureau',
+        title: 'Benthic Desktop : votre carnet de plongée sur votre ordinateur',
+        description: 'Benthic Desktop, le carnet de plongée pour Windows, macOS et Linux : 29,99 $ US une fois, sans abonnement.',
+        badge: 'Benthic Desktop',
         heading: 'Votre carnet de plongée, en grand, sur votre ordinateur.',
         sub: 'Téléchargez vos plongées, comparez vos profils et planifiez sur un grand écran. Enregistrez votre carnet où vous voulez, par exemple dans votre dossier Dropbox ou OneDrive, sans abonnement.',
         priceLine: 'une fois, sans abonnement',
         items: ['L’app Benthic sur vos ordinateurs : Windows, macOS et Linux', 'Votre carnet, enregistré où vous voulez', 'Téléchargement depuis votre ordinateur de plongée, planificateur, statistiques', `Importation depuis ${IMPORT_FORMAT_COUNT} formats de carnets, exportation en UDDF, Subsurface, CSV et PDF`],
-        buy: 'Acheter Benthic Bureau',
+        buy: 'Acheter Benthic Desktop',
         secure: ['Paiement sécurisé par Paddle.', 'Votre compte est créé avec l’achat.'],
         havePlus: 'Vous avez déjà Benthic+ ?',
         havePlusText: 'L’app de bureau est incluse. Téléchargez-la et connectez-vous avec le courriel de votre abonnement.',
@@ -652,21 +652,21 @@ const languages = {
         systemItems: ['Windows 10 ou plus récent', 'macOS 12 ou plus récent', 'Linux (AppImage)'],
         heroPriceLine: 'une fois, sans abonnement',
         heroPlus: 'Vous avez Benthic+ ? Téléchargez l’app de bureau',
-        shotAlt: 'Benthic Bureau sur Windows : le carnet et le détail d’une plongée',
+        shotAlt: 'Benthic Desktop sur Windows : le carnet et le détail d’une plongée',
         questions: 'Questions',
         faq: [
-          ['Benthic Bureau ou Benthic+ ?', 'Benthic Bureau est un achat unique pour l’ordinateur : vous ouvrez et enregistrez votre carnet vous-même. Benthic+ est un abonnement qui le synchronise tout seul sur tous vos appareils, téléphone compris.'],
+          ['Benthic Desktop ou Benthic+ ?', 'Benthic Desktop est un achat unique pour l’ordinateur : vous ouvrez et enregistrez votre carnet vous-même. Benthic+ est un abonnement qui le synchronise tout seul sur tous vos appareils, téléphone compris.'],
           ['Où puis-je enregistrer mon carnet ?', 'Où vous voulez : dans un fichier .benthic sur votre ordinateur, par exemple dans votre dossier Dropbox ou OneDrive, dans un dépôt git ou sur un serveur WebDAV. Enregistrez avec Fichier › Enregistrer (Ctrl+S, ou ⌘S sur Mac).'],
           ['Puis-je l’installer sur plusieurs ordinateurs ?', 'Oui, sur tous vos ordinateurs, sans limite : connectez-vous avec le courriel de votre achat. <strong>Pas de synchro automatique :</strong> enregistrez sur un ordinateur, ouvrez sur l’autre. Si le carnet a changé entre-temps, Benthic vous avertit. Pour un seul carnet sur tous vos appareils, prenez Benthic+.'],
-          ['Mon ordinateur de plongée est-il compatible ?', (/** @type {string} */ link) => `Benthic Bureau lit la plupart des ordinateurs de plongée, en USB ou en Bluetooth, grâce à la bibliothèque libdivecomputer. Cherchez le vôtre dans la ${link}.`],
+          ['Mon ordinateur de plongée est-il compatible ?', (/** @type {string} */ link) => `Benthic Desktop lit la plupart des ordinateurs de plongée, en USB ou en Bluetooth, grâce à la bibliothèque libdivecomputer. Cherchez le vôtre dans la ${link}.`],
         ],
         compatibleLink: 'liste des ordinateurs compatibles',
       },
       buy: {
-        title: 'Acheter Benthic Bureau',
-        description: 'Achetez Benthic Bureau : achat unique, sans abonnement, pour Windows, macOS et Linux.',
-        eyebrow: 'Benthic Bureau',
-        heading: 'Acheter Benthic Bureau',
+        title: 'Acheter Benthic Desktop',
+        description: 'Achetez Benthic Desktop : achat unique, sans abonnement, pour Windows, macOS et Linux.',
+        eyebrow: 'Benthic Desktop',
+        heading: 'Acheter Benthic Desktop',
         lead: 'Achat unique, sans abonnement. Windows, macOS et Linux.',
         step1: ['Étape 1 sur 2', 'Vos coordonnées'],
         step2: ['Étape 2 sur 2', 'Paiement'],
@@ -690,9 +690,9 @@ const languages = {
         retry: 'Réessayer',
       },
       thanks: {
-        title: 'Merci : Benthic Bureau est à vous',
-        description: 'Téléchargez Benthic Bureau et connectez-vous avec le courriel de votre achat.',
-        heading: 'Merci ! Benthic Bureau est à vous.',
+        title: 'Merci : Benthic Desktop est à vous',
+        description: 'Téléchargez Benthic Desktop et connectez-vous avec le courriel de votre achat.',
+        heading: 'Merci ! Benthic Desktop est à vous.',
         receipt: (email) => `Votre reçu et ces liens sont aussi dans votre courriel, à ${email}.`,
         step1: 'Téléchargez l’app',
         step2: 'Installez-la et ouvrez Benthic',
@@ -705,14 +705,14 @@ const languages = {
         order: (n) => `Commande n° ${n}`,
       },
       compare: {
-        title: 'Benthic, Benthic Bureau ou Benthic+ : comparer',
-        description: 'L’app Benthic gratuite, Benthic Bureau pour ordinateur et l’abonnement Benthic+, fonction par fonction.',
+        title: 'Benthic, Benthic Desktop ou Benthic+ : comparer',
+        description: 'L’app Benthic gratuite, Benthic Desktop pour ordinateur et l’abonnement Benthic+, fonction par fonction.',
         heading: 'Comparer les carnets de plongée Benthic',
-        sub: 'L’app mobile est gratuite, et le reste pour toujours. Benthic Bureau la met sur votre ordinateur, sans abonnement. Benthic+ ajoute tout ce qui demande nos serveurs : la synchro, la sauvegarde, votre équipement et le partage.',
+        sub: 'L’app mobile est gratuite, et le reste pour toujours. Benthic Desktop la met sur votre ordinateur, sans abonnement. Benthic+ ajoute tout ce qui demande nos serveurs : la synchro, la sauvegarde, votre équipement et le partage.',
         free: 'Gratuit',
         freeText: 'Le carnet complet, le planificateur et les outils, sur téléphone et tablette.',
         bureauText: 'L’app de bureau, sans abonnement. Windows, macOS et Linux ; enregistrez votre carnet où vous voulez.',
-        buy: 'Acheter Benthic Bureau',
+        buy: 'Acheter Benthic Desktop',
         buyNote: 'Paiement sécurisé par Paddle · Sans abonnement',
         mostComplete: 'Le plus complet',
         plusText: 'Tout Benthic, plus la synchro sur tous vos appareils, la sauvegarde, votre équipement et l’app de bureau.',
@@ -750,13 +750,13 @@ const languages = {
           gasAnalyses: 'Analyses de gaz',
           validation: 'Signature par un buddy de plongée',
         },
-        cells: { onComputer: 'Sur l’ordinateur', withBureau: 'Avec Benthic Bureau', withGit: 'Avec un dépôt git', tenGB: '10 Go', qrOrHand: 'Code QR ou signature manuscrite' },
+        cells: { onComputer: 'Sur l’ordinateur', withBureau: 'Avec Benthic Desktop', withGit: 'Avec un dépôt git', tenGB: '10 Go', qrOrHand: 'Code QR ou signature manuscrite' },
         tryTitle: 'Une alternative à Subsurface, gratuite sur mobile',
         tryText: 'Benthic importe votre carnet Subsurface (.ssrf, .xml) et exporte dans son format. Son moteur de plongée vient du code libre de Subsurface. Benthic n’est pas affilié au projet Subsurface.',
       },
       news: {
         title: 'Quoi de neuf dans Benthic',
-        description: 'Ce qui a changé dans la dernière version de Benthic, de Benthic+ et de Benthic Bureau.',
+        description: 'Ce qui a changé dans la dernière version de Benthic, de Benthic+ et de Benthic Desktop.',
         sub: 'Ce qui a changé dans la dernière version de chaque offre. Choisissez la vôtre.',
         version: (v) => `Version ${v}`,
         offers: { newsBenthic: 'Gratuit, pour téléphone et tablette', newsPlus: 'L’abonnement : votre carnet sur tous vos appareils', newsBureau: 'L’app pour Windows, macOS et Linux' },
@@ -765,14 +765,14 @@ const languages = {
         olderLink: 'journal des modifications',
         heading: (name) => `Nouveautés de ${name}`,
         subs: { newsBenthic: (v) => `Ce qui a changé dans la version ${v} de l’app pour téléphone et tablette.`, newsPlus: (v) => `Ce qui a changé dans la version ${v}, sur tous vos appareils.`, newsBureau: (v) => `Ce qui a changé dans la version ${v}.` },
-        buttons: { newsBenthic: 'Découvrez Benthic', newsPlus: 'Découvrez Benthic+', newsBureau: 'Téléchargez Benthic Bureau' },
+        buttons: { newsBenthic: 'Découvrez Benthic', newsPlus: 'Découvrez Benthic+', newsBureau: 'Téléchargez Benthic Desktop' },
         previous: 'Nouveautés des versions précédentes',
       },
       download: {
-        title: 'Télécharger Benthic Bureau',
-        description: 'Les installateurs de Benthic Bureau pour macOS, Windows et Linux.',
-        heading: 'Télécharger Benthic Bureau',
-        version: (v) => `Benthic Bureau · Version ${v}`,
+        title: 'Télécharger Benthic Desktop',
+        description: 'Les installateurs de Benthic Desktop pour macOS, Windows et Linux.',
+        heading: 'Télécharger Benthic Desktop',
+        version: (v) => `Benthic Desktop · Version ${v}`,
         anySystem: 'Pour Windows, macOS et Linux.',
         onComputer: 'Ouvrez cette page sur votre ordinateur pour installer l’app.',
         appImage: 'Un fichier AppImage',
@@ -781,7 +781,7 @@ const languages = {
         otherSystems: (links) => `Autres systèmes : ${links}`,
         news: (v) => `Nouveautés de la version ${v}`,
         forYou: 'Pour votre ordinateur',
-        for: (s) => `Benthic Bureau pour ${s}`,
+        for: (s) => `Benthic Desktop pour ${s}`,
         button: 'Télécharger',
         mb: 'Mo',
         requirement: { mac: 'macOS 12 ou plus récent', windows: 'Windows 10 ou plus récent', linux: 'AppImage' },
@@ -792,13 +792,13 @@ const languages = {
           ['Entrez le code', 'Benthic vous envoie un code par courriel. Entrez-le : votre carnet est prêt.'],
         ],
         noPlan: (desktop, mail) => `Pas encore de forfait ? ${desktop}, ou ouvrez l’app et essayez-la avec un carnet d’exemple. Une question ? ${mail}`,
-        discover: 'Découvrez Benthic Bureau',
+        discover: 'Découvrez Benthic Desktop',
       },
       help: {
         title: 'Aide : Benthic',
-        description: 'Les réponses aux questions les plus fréquentes sur Benthic, Benthic Bureau et Benthic+.',
+        description: 'Les réponses aux questions les plus fréquentes sur Benthic, Benthic Desktop et Benthic+.',
         heading: 'Aide',
-        sub: 'Les réponses aux questions les plus fréquentes sur Benthic, Benthic Bureau et Benthic+.',
+        sub: 'Les réponses aux questions les plus fréquentes sur Benthic, Benthic Desktop et Benthic+.',
         topics: [
           { id: 'premiers-pas', title: 'Premiers pas', text: 'Installer l’app, se connecter, essayer le carnet d’exemple.', faq: [
             ['Comment commencer ?', 'Installez Benthic depuis Google Play ou l’App Store, puis créez un carnet ou importez le vôtre. Sur ordinateur, téléchargez l’app de bureau.'],
@@ -810,13 +810,13 @@ const languages = {
             ['Comment importer mon ancien carnet ?', (/** @type {(text: string, id: string) => string} */ link) => `Ouvrez « Importer un carnet » : Benthic lit ${IMPORT_FORMAT_COUNT} formats, dont Subsurface, UDDF, FIT et CSV, ainsi que votre compte divelogs.de. ${link('Voir la liste des formats', 'formats')}.`],
             ['Comment garder une copie de mon carnet ?', `Exportez-le dans un fichier Benthic (.benthic) : tout le carnet, avec l’équipement, le profil et les réglages. Avec l’abonnement Benthic+, la sauvegarde est automatique. Le format est ouvert : <a href="${FORMAT_SPEC}">lire la spécification</a>.`],
           ] },
-          { id: 'bureau', title: 'Benthic Bureau', text: 'Activer l’app de bureau, changer d’ordinateur.', faq: [
-            ['Comment activer Benthic Bureau ?', 'Ouvrez l’app de bureau et touchez « Se connecter » avec le courriel de votre achat.'],
+          { id: 'bureau', title: 'Benthic Desktop', text: 'Activer l’app de bureau, changer d’ordinateur.', faq: [
+            ['Comment activer Benthic Desktop ?', 'Ouvrez l’app de bureau et touchez « Se connecter » avec le courriel de votre achat.'],
             ['Comment passer mon carnet d’un ordinateur à l’autre ?', 'Enregistrez-le dans un dossier que vos deux ordinateurs voient (par exemple Dropbox ou OneDrive), dans un dépôt git ou sur un serveur WebDAV, puis ouvrez-le sur l’autre ordinateur avec Fichier › Ouvrir.'],
             ['Ai-je besoin d’Internet ?', 'Pour activer l’app, puis au moins une fois tous les 30 jours.'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: 'S’abonner, gérer ou annuler l’abonnement.', faq: [
-            ['Quelle offre choisir ?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic est gratuit. Benthic Bureau, l’app de bureau, s’achète une fois. Benthic+ est un abonnement qui inclut aussi l’app de bureau. ${link('Comparer les offres', '', 'compare')}.`],
+            ['Quelle offre choisir ?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic est gratuit. Benthic Desktop, l’app de bureau, s’achète une fois. Benthic+ est un abonnement qui inclut aussi l’app de bureau. ${link('Comparer les offres', '', 'compare')}.`],
             ['Comment m’abonner ?', 'Dans l’app, ouvrez Compte puis « Découvrir Benthic+ ». Le paiement passe par Google Play ou l’App Store.'],
             ['Comment annuler mon abonnement ?', 'Dans les abonnements de Google Play ou de l’App Store, avec le compte qui a payé.'],
             ['Que deviennent mes données si j’arrête ?', 'Votre carnet reste sur vos appareils. Les données de Benthic+ restent accessibles en lecture seule pendant 30 jours ; exportez-les avant.'],
@@ -839,7 +839,7 @@ const languages = {
       },
       compatible: {
         title: 'Compatibilité : ordinateurs de plongée et formats de fichiers',
-        description: 'Les ordinateurs de plongée et les fichiers que Benthic et Benthic Bureau savent lire et écrire.',
+        description: 'Les ordinateurs de plongée et les fichiers que Benthic et Benthic Desktop savent lire et écrire.',
         heading: 'Ordinateurs de plongée compatibles',
         sub: 'Téléchargez les plongées de votre ordinateur de plongée sur téléphone, tablette ou ordinateur : Shearwater, Suunto, Garmin Descent, Mares, Scubapro et bien d’autres, en Bluetooth ou en USB. Benthic importe aussi les fichiers des autres carnets de plongée.',
         computers: 'Ordinateurs de plongée',
@@ -889,9 +889,9 @@ const languages = {
         description: 'Les conditions de la version gratuite de Benthic : un logiciel libre, votre carnet reste à vous, ce qui part vers Benthic, sans garantie.',
       },
       saleTerms: {
-        title: 'Conditions de vente de Benthic Bureau',
+        title: 'Conditions de vente de Benthic Desktop',
         heading: 'Conditions de vente',
-        description: 'L’achat de Benthic Bureau : ce que vous achetez, le paiement par Paddle et le remboursement sous 30 jours.',
+        description: 'L’achat de Benthic Desktop : ce que vous achetez, le paiement par Paddle et le remboursement sous 30 jours.',
       },
       sourceLink: 'Code source',
       open: {
@@ -909,17 +909,17 @@ const languages = {
       locale: 'de-DE',
       name: 'Deutsch',
       languageLabel: 'Sprache',
-      nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', news: 'Neuheiten', help: 'Hilfe' },
+      nav: { desktop: 'Benthic Desktop', plus: 'Benthic+', news: 'Neuheiten', help: 'Hilfe' },
       consent: { title: 'Cookies', text: 'Mit deiner Einwilligung verwendet diese Website Cookies von Google Analytics, um zu sehen, welche Seiten besucht werden. Die App Benthic selbst misst nichts.', policy: 'Datenschutzerklärung', no: 'Ablehnen', yes: 'Akzeptieren' },
       footer: { privacy: 'Datenschutzerklärung', terms: 'Nutzungsbedingungen von Benthic+', freeTerms: 'Bedingungen der kostenlosen Version', saleTerms: 'Verkaufsbedingungen', source: 'Quellcode', write: 'Schreib uns' },
       badges: { appStore: 'Laden im App Store', googlePlay: 'Jetzt bei Google Play' },
-      price: { plus: '$14.99 US', plusPer: 'pro Jahr ($1.25 pro Monat)', bureau: '$29.99 US', once: 'einmalig' },
+      price: { plus: '$12.99 US', plusPer: 'pro Jahr (etwa $1 pro Monat)', bureau: '$29.99 US', once: 'einmalig' },
       home: {
         title: 'Benthic: dein Tauchlogbuch, auf all deinen Geräten',
         description: 'Ein Tauchlogbuch für Smartphone, Tablet und Computer: Download vom Tauchcomputer, Profile, Statistik und eine Karte deiner Tauchplätze.',
         heading: 'Die Tauchlogbuch-App für all deine Geräte.',
         sub: 'Ein kostenloses digitales Tauchlogbuch für iPhone und Android. Deine Tauchgänge kommen mit einem Griff vom Tauchcomputer ins Logbuch: Profile, Statistik und eine Karte deiner Tauchplätze.',
-        desktopButton: 'Benthic Bureau für den Computer',
+        desktopButton: 'Benthic Desktop für den Computer',
         shotAlt: 'Die Tauchlogbuch-App Benthic auf einem Android-Tablet: das Logbuch und die Details eines Tauchgangs',
         choose: 'Wähle dein Tauchlogbuch',
         chooseSub: 'Die App ist auf Smartphone und Tablet kostenlos. Du zahlst nur für das, was du zusätzlich willst.',
@@ -929,17 +929,17 @@ const languages = {
         mostComplete: 'Am vollständigsten',
         plusItems: ['Alles von Benthic, plus die Desktop-App', 'Sync zwischen Geräten und automatische Sicherung', 'Ausrüstung, Wartung und Brevets', 'Hinweise zur Wartung'],
         bureauItems: ['Die Desktop-App: Windows, macOS und Linux', 'Dein Logbuch, gespeichert, wo du willst', 'Export und Import von Logbüchern', 'Kein Abo'],
-        discover: 'Benthic Bureau entdecken',
+        discover: 'Benthic Desktop entdecken',
       },
       desktop: {
-        title: 'Benthic Bureau: dein Tauchlogbuch auf dem Computer',
-        description: 'Benthic Bureau, das Tauchlogbuch für Windows, macOS und Linux: $29.99 US einmalig, ohne Abo.',
-        badge: 'Benthic Bureau',
+        title: 'Benthic Desktop: dein Tauchlogbuch auf dem Computer',
+        description: 'Benthic Desktop, das Tauchlogbuch für Windows, macOS und Linux: $29.99 US einmalig, ohne Abo.',
+        badge: 'Benthic Desktop',
         heading: 'Dein Tauchlogbuch, groß, auf deinem Computer.',
         sub: 'Lade deine Tauchgänge, vergleiche deine Profile und plane auf einem großen Bildschirm. Speichere dein Logbuch, wo du willst, zum Beispiel in deinem Dropbox- oder OneDrive-Ordner, ohne Abo.',
         priceLine: 'einmalig, ohne Abo',
         items: ['Die App Benthic auf deinen Computern: Windows, macOS und Linux', 'Dein Logbuch, gespeichert, wo du willst', 'Download vom Tauchcomputer, Planer, Statistik', `Import aus ${IMPORT_FORMAT_COUNT} Logbuchformaten, Export als UDDF, Subsurface, CSV und PDF`],
-        buy: 'Benthic Bureau kaufen',
+        buy: 'Benthic Desktop kaufen',
         secure: ['Sichere Zahlung über Paddle.', 'Dein Konto wird mit dem Kauf erstellt.'],
         havePlus: 'Du hast schon Benthic+?',
         havePlusText: 'Die Desktop-App ist enthalten. Lade sie und melde dich mit der E-Mail-Adresse deines Abos an.',
@@ -950,21 +950,21 @@ const languages = {
         systemItems: ['Windows 10 oder neuer', 'macOS 12 oder neuer', 'Linux (AppImage)'],
         heroPriceLine: 'einmalig, ohne Abo',
         heroPlus: 'Du hast Benthic+? Lade die Desktop-App',
-        shotAlt: 'Benthic Bureau unter Windows: das Logbuch und die Details eines Tauchgangs',
+        shotAlt: 'Benthic Desktop unter Windows: das Logbuch und die Details eines Tauchgangs',
         questions: 'Fragen',
         faq: [
-          ['Benthic Bureau oder Benthic+?', 'Benthic Bureau ist ein einmaliger Kauf für den Computer: Du öffnest und speicherst dein Logbuch selbst. Benthic+ ist ein Abo, das es von allein auf all deinen Geräten synchronisiert, Smartphone inklusive.'],
+          ['Benthic Desktop oder Benthic+?', 'Benthic Desktop ist ein einmaliger Kauf für den Computer: Du öffnest und speicherst dein Logbuch selbst. Benthic+ ist ein Abo, das es von allein auf all deinen Geräten synchronisiert, Smartphone inklusive.'],
           ['Wo kann ich mein Logbuch speichern?', 'Wo du willst: in einer .benthic-Datei auf deinem Computer, zum Beispiel in deinem Dropbox- oder OneDrive-Ordner, in einem Git-Repository oder auf einem WebDAV-Server. Speichere mit Datei › Speichern (Strg+S, auf dem Mac ⌘S).'],
           ['Kann ich es auf mehreren Computern installieren?', 'Ja, auf all deinen Computern, ohne Grenze: Melde dich mit der E-Mail-Adresse deines Kaufs an. <strong>Kein automatischer Sync:</strong> Speichere auf einem Computer, öffne auf dem anderen. Hat sich das Logbuch inzwischen geändert, warnt dich Benthic. Für ein Logbuch auf all deinen Geräten wähle Benthic+.'],
-          ['Ist mein Tauchcomputer kompatibel?', (/** @type {string} */ link) => `Benthic Bureau liest die meisten Tauchcomputer, über USB oder Bluetooth, dank der Bibliothek libdivecomputer. Such deinen in der ${link}.`],
+          ['Ist mein Tauchcomputer kompatibel?', (/** @type {string} */ link) => `Benthic Desktop liest die meisten Tauchcomputer, über USB oder Bluetooth, dank der Bibliothek libdivecomputer. Such deinen in der ${link}.`],
         ],
         compatibleLink: 'Liste der kompatiblen Tauchcomputer',
       },
       buy: {
-        title: 'Benthic Bureau kaufen',
-        description: 'Kauf Benthic Bureau: einmaliger Kauf, ohne Abo, für Windows, macOS und Linux.',
-        eyebrow: 'Benthic Bureau',
-        heading: 'Benthic Bureau kaufen',
+        title: 'Benthic Desktop kaufen',
+        description: 'Kauf Benthic Desktop: einmaliger Kauf, ohne Abo, für Windows, macOS und Linux.',
+        eyebrow: 'Benthic Desktop',
+        heading: 'Benthic Desktop kaufen',
         lead: 'Einmaliger Kauf, ohne Abo. Windows, macOS und Linux.',
         step1: ['Schritt 1 von 2', 'Deine Daten'],
         step2: ['Schritt 2 von 2', 'Zahlung'],
@@ -988,9 +988,9 @@ const languages = {
         retry: 'Erneut versuchen',
       },
       thanks: {
-        title: 'Danke: Benthic Bureau gehört dir',
-        description: 'Lade Benthic Bureau und melde dich mit der E-Mail-Adresse deines Kaufs an.',
-        heading: 'Danke! Benthic Bureau gehört dir.',
+        title: 'Danke: Benthic Desktop gehört dir',
+        description: 'Lade Benthic Desktop und melde dich mit der E-Mail-Adresse deines Kaufs an.',
+        heading: 'Danke! Benthic Desktop gehört dir.',
         receipt: (email) => `Deine Quittung und diese Links findest du auch in deiner E-Mail an ${email}.`,
         step1: 'Lade die App',
         step2: 'Installiere sie und öffne Benthic',
@@ -1003,14 +1003,14 @@ const languages = {
         order: (n) => `Bestellung Nr. ${n}`,
       },
       compare: {
-        title: 'Benthic, Benthic Bureau oder Benthic+: vergleichen',
-        description: 'Die kostenlose App Benthic, Benthic Bureau für den Computer und das Abo Benthic+, Funktion für Funktion.',
+        title: 'Benthic, Benthic Desktop oder Benthic+: vergleichen',
+        description: 'Die kostenlose App Benthic, Benthic Desktop für den Computer und das Abo Benthic+, Funktion für Funktion.',
         heading: 'Die Tauchlogbuch-Apps von Benthic im Vergleich',
-        sub: 'Die mobile App ist kostenlos, und das bleibt so. Benthic Bureau bringt sie auf deinen Computer, ohne Abo. Benthic+ fügt alles hinzu, wofür es unsere Server braucht: Sync, Sicherung, deine Ausrüstung und Teilen.',
+        sub: 'Die mobile App ist kostenlos, und das bleibt so. Benthic Desktop bringt sie auf deinen Computer, ohne Abo. Benthic+ fügt alles hinzu, wofür es unsere Server braucht: Sync, Sicherung, deine Ausrüstung und Teilen.',
         free: 'Kostenlos',
         freeText: 'Das ganze Logbuch, der Planer und die Tools, auf Smartphone und Tablet.',
         bureauText: 'Die Desktop-App, ohne Abo. Windows, macOS und Linux; speichere dein Logbuch, wo du willst.',
-        buy: 'Benthic Bureau kaufen',
+        buy: 'Benthic Desktop kaufen',
         buyNote: 'Sichere Zahlung über Paddle · Ohne Abo',
         mostComplete: 'Am vollständigsten',
         plusText: 'Alles von Benthic, plus Sync auf all deinen Geräten, Sicherung, deine Ausrüstung und die Desktop-App.',
@@ -1048,13 +1048,13 @@ const languages = {
           gasAnalyses: 'Gasanalysen',
           validation: 'Von einem Tauchpartner signiert',
         },
-        cells: { onComputer: 'Auf dem Computer', withBureau: 'Mit Benthic Bureau', withGit: 'Mit einem Git-Repository', tenGB: '10 GB', qrOrHand: 'QR-Code oder handschriftliche Unterschrift' },
+        cells: { onComputer: 'Auf dem Computer', withBureau: 'Mit Benthic Desktop', withGit: 'Mit einem Git-Repository', tenGB: '10 GB', qrOrHand: 'QR-Code oder handschriftliche Unterschrift' },
         tryTitle: 'Eine Alternative zu Subsurface, kostenlos auf dem Smartphone',
         tryText: 'Benthic importiert dein Subsurface-Logbuch (.ssrf, .xml) und exportiert in sein Format. Sein Rechenkern stammt aus dem offenen Quellcode von Subsurface. Benthic ist nicht mit dem Projekt Subsurface verbunden.',
       },
       news: {
         title: 'Neuheiten in Benthic',
-        description: 'Was sich in der neuesten Version von Benthic, Benthic+ und Benthic Bureau geändert hat.',
+        description: 'Was sich in der neuesten Version von Benthic, Benthic+ und Benthic Desktop geändert hat.',
         sub: 'Was sich in der neuesten Version jedes Angebots geändert hat. Wähle deines.',
         version: (v) => `Version ${v}`,
         offers: { newsBenthic: 'Kostenlos, für Smartphone und Tablet', newsPlus: 'Das Abo: dein Logbuch auf allen deinen Geräten', newsBureau: 'Die App für Windows, macOS und Linux' },
@@ -1063,14 +1063,14 @@ const languages = {
         olderLink: 'Änderungsprotokoll',
         heading: (name) => `Neuheiten in ${name}`,
         subs: { newsBenthic: (v) => `Was sich in der Version ${v} der App für Smartphone und Tablet geändert hat.`, newsPlus: (v) => `Was sich in der Version ${v} geändert hat, auf allen deinen Geräten.`, newsBureau: (v) => `Was sich in der Version ${v} geändert hat.` },
-        buttons: { newsBenthic: 'Entdecke Benthic', newsPlus: 'Entdecke Benthic+', newsBureau: 'Benthic Bureau herunterladen' },
+        buttons: { newsBenthic: 'Entdecke Benthic', newsPlus: 'Entdecke Benthic+', newsBureau: 'Benthic Desktop herunterladen' },
         previous: 'Neuheiten früherer Versionen',
       },
       download: {
-        title: 'Benthic Bureau herunterladen',
-        description: 'Die Installationsprogramme von Benthic Bureau für macOS, Windows und Linux.',
-        heading: 'Benthic Bureau herunterladen',
-        version: (v) => `Benthic Bureau · Version ${v}`,
+        title: 'Benthic Desktop herunterladen',
+        description: 'Die Installationsprogramme von Benthic Desktop für macOS, Windows und Linux.',
+        heading: 'Benthic Desktop herunterladen',
+        version: (v) => `Benthic Desktop · Version ${v}`,
         anySystem: 'Für Windows, macOS und Linux.',
         onComputer: 'Öffne diese Seite auf deinem Computer, um die App zu installieren.',
         appImage: 'Eine AppImage-Datei',
@@ -1079,7 +1079,7 @@ const languages = {
         otherSystems: (links) => `Andere Systeme: ${links}`,
         news: (v) => `Neuheiten der Version ${v}`,
         forYou: 'Für deinen Computer',
-        for: (s) => `Benthic Bureau für ${s}`,
+        for: (s) => `Benthic Desktop für ${s}`,
         button: 'Herunterladen',
         mb: 'MB',
         requirement: { mac: 'macOS 12 oder neuer', windows: 'Windows 10 oder neuer', linux: 'AppImage' },
@@ -1090,13 +1090,13 @@ const languages = {
           ['Gib den Code ein', 'Benthic sendet dir einen Code per E-Mail. Gib ihn ein: Dein Logbuch ist bereit.'],
         ],
         noPlan: (desktop, mail) => `Noch kein Angebot? ${desktop}, oder öffne die App und teste sie mit einem Beispiellogbuch. Eine Frage? ${mail}`,
-        discover: 'Entdecke Benthic Bureau',
+        discover: 'Entdecke Benthic Desktop',
       },
       help: {
         title: 'Hilfe: Benthic',
-        description: 'Antworten auf die häufigsten Fragen zu Benthic, Benthic Bureau und Benthic+.',
+        description: 'Antworten auf die häufigsten Fragen zu Benthic, Benthic Desktop und Benthic+.',
         heading: 'Hilfe',
-        sub: 'Antworten auf die häufigsten Fragen zu Benthic, Benthic Bureau und Benthic+.',
+        sub: 'Antworten auf die häufigsten Fragen zu Benthic, Benthic Desktop und Benthic+.',
         topics: [
           { id: 'erste-schritte', title: 'Erste Schritte', text: 'App installieren, anmelden, das Beispiellogbuch testen.', faq: [
             ['Wie fange ich an?', 'Installiere Benthic über Google Play oder den App Store, dann leg ein Logbuch an oder importiere deins. Am Computer lädst du die Desktop-App.'],
@@ -1108,13 +1108,13 @@ const languages = {
             ['Wie importiere ich mein altes Logbuch?', (/** @type {(text: string, id: string) => string} */ link) => `Öffne „Logbuch importieren“: Benthic liest ${IMPORT_FORMAT_COUNT} Formate, darunter Subsurface, UDDF, FIT und CSV, sowie dein Konto bei divelogs.de. ${link('Liste der Formate ansehen', 'formate')}.`],
             ['Wie behalte ich eine Kopie meines Logbuchs?', `Exportiere es in eine Benthic-Datei (.benthic): das ganze Logbuch, mit Ausrüstung, Profil und Einstellungen. Mit dem Abo Benthic+ ist die Sicherung automatisch. Das Format ist offen: <a href="${FORMAT_SPEC}">Spezifikation lesen</a>.`],
           ] },
-          { id: 'bureau', title: 'Benthic Bureau', text: 'Die Desktop-App aktivieren, den Computer wechseln.', faq: [
-            ['Wie aktiviere ich Benthic Bureau?', 'Öffne die Desktop-App und tippe auf „Anmelden“ mit der E-Mail-Adresse deines Kaufs.'],
+          { id: 'bureau', title: 'Benthic Desktop', text: 'Die Desktop-App aktivieren, den Computer wechseln.', faq: [
+            ['Wie aktiviere ich Benthic Desktop?', 'Öffne die Desktop-App und tippe auf „Anmelden“ mit der E-Mail-Adresse deines Kaufs.'],
             ['Wie bringe ich mein Logbuch auf einen anderen Computer?', 'Speichere es in einem Ordner, den beide Computer sehen (zum Beispiel Dropbox oder OneDrive), in einem Git-Repository oder auf einem WebDAV-Server, dann öffne es auf dem anderen Computer mit Datei › Öffnen.'],
             ['Brauche ich Internet?', 'Zum Aktivieren der App, dann mindestens einmal alle 30 Tage.'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: 'Abo abschließen, verwalten oder kündigen.', faq: [
-            ['Welches Angebot soll ich wählen?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic ist kostenlos. Benthic Bureau, die Desktop-App, kaufst du einmal. Benthic+ ist ein Abo, das die Desktop-App auch enthält. ${link('Angebote vergleichen', '', 'compare')}.`],
+            ['Welches Angebot soll ich wählen?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic ist kostenlos. Benthic Desktop, die Desktop-App, kaufst du einmal. Benthic+ ist ein Abo, das die Desktop-App auch enthält. ${link('Angebote vergleichen', '', 'compare')}.`],
             ['Wie schließe ich ein Abo ab?', 'Öffne in der App Konto und dann „Benthic+ entdecken“. Die Zahlung läuft über Google Play oder den App Store.'],
             ['Wie kündige ich mein Abo?', 'In den Abos von Google Play oder dem App Store, mit dem Konto, das bezahlt hat.'],
             ['Was passiert mit meinen Daten, wenn ich aufhöre?', 'Dein Logbuch bleibt auf deinen Geräten. Deine Daten von Benthic+ bleiben 30 Tage lang lesbar; exportiere sie vorher.'],
@@ -1137,7 +1137,7 @@ const languages = {
       },
       compatible: {
         title: 'Kompatibilität: Tauchcomputer und Dateiformate',
-        description: 'Die Tauchcomputer und Dateien, die Benthic und Benthic Bureau lesen und schreiben.',
+        description: 'Die Tauchcomputer und Dateien, die Benthic und Benthic Desktop lesen und schreiben.',
         heading: 'Kompatible Tauchcomputer',
         sub: 'Übertrage deine Tauchgänge vom Tauchcomputer auf Smartphone, Tablet oder Computer: Shearwater, Suunto, Garmin Descent, Mares, Scubapro und viele mehr, per Bluetooth oder USB. Benthic importiert auch die Dateien anderer Tauchlogbücher.',
         computers: 'Tauchcomputer',
@@ -1187,9 +1187,9 @@ const languages = {
         description: 'Die Bedingungen der kostenlosen Version von Benthic: freie Software, dein Logbuch bleibt bei dir, was an Benthic geht, keine Gewährleistung.',
       },
       saleTerms: {
-        title: 'Verkaufsbedingungen von Benthic Bureau',
+        title: 'Verkaufsbedingungen von Benthic Desktop',
         heading: 'Verkaufsbedingungen',
-        description: 'Der Kauf von Benthic Bureau: was du kaufst, die Zahlung über Paddle und die Erstattung innerhalb von 30 Tagen.',
+        description: 'Der Kauf von Benthic Desktop: was du kaufst, die Zahlung über Paddle und die Erstattung innerhalb von 30 Tagen.',
       },
       sourceLink: 'Quellcode',
       open: {
@@ -1207,17 +1207,17 @@ const languages = {
       locale: 'es-ES',
       name: 'Español',
       languageLabel: 'Idioma',
-      nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', news: 'Novedades', help: 'Ayuda' },
+      nav: { desktop: 'Benthic Desktop', plus: 'Benthic+', news: 'Novedades', help: 'Ayuda' },
       consent: { title: 'Cookies', text: 'Con tu consentimiento, este sitio usa cookies de Google Analytics para saber qué páginas se visitan. La app Benthic no mide nada.', policy: 'Política de privacidad', no: 'Rechazar', yes: 'Aceptar' },
       footer: { privacy: 'Política de privacidad', terms: 'Condiciones de uso de Benthic+', freeTerms: 'Condiciones de la versión gratuita', saleTerms: 'Condiciones de venta', source: 'Código fuente', write: 'Escríbenos' },
       badges: { appStore: 'Descárgalo en el App Store', googlePlay: 'Disponible en Google Play' },
-      price: { plus: '$14.99 US', plusPer: 'al año ($1.25 al mes)', bureau: '$29.99 US', once: 'pago único' },
+      price: { plus: '$12.99 US', plusPer: 'al año (unos $1 al mes)', bureau: '$29.99 US', once: 'pago único' },
       home: {
         title: 'Benthic: tu diario de buceo, en todos tus dispositivos',
         description: 'Un diario de buceo para móvil, tableta y ordenador: descarga desde tu ordenador de buceo, perfiles, estadísticas y un mapa de tus sitios.',
         heading: 'La app de diario de buceo para todos tus dispositivos.',
         sub: 'Un logbook de buceo digital y gratuito para iPhone y Android. Tus inmersiones pasan de tu ordenador de buceo a tu diario en un solo gesto: perfiles, estadísticas y un mapa de tus sitios.',
-        desktopButton: 'Benthic Bureau para ordenador',
+        desktopButton: 'Benthic Desktop para ordenador',
         shotAlt: 'La app de diario de buceo Benthic en una tableta Android: el diario y los detalles de una inmersión',
         choose: 'Elige tu diario de buceo',
         chooseSub: 'La app es gratis en móvil y tableta. Paga solo por lo que quieras de más.',
@@ -1227,17 +1227,17 @@ const languages = {
         mostComplete: 'El más completo',
         plusItems: ['Todo Benthic, más la app de escritorio', 'Sincronización entre dispositivos y copia de seguridad automática', 'Equipo, mantenimiento y certificaciones', 'Avisos de mantenimiento'],
         bureauItems: ['La app de escritorio: Windows, macOS y Linux', 'Tu diario, guardado donde quieras', 'Exportación e importación de diarios', 'Sin suscripción'],
-        discover: 'Descubrir Benthic Bureau',
+        discover: 'Descubrir Benthic Desktop',
       },
       desktop: {
-        title: 'Benthic Bureau: tu diario de buceo en tu ordenador',
-        description: 'Benthic Bureau, el diario de buceo para Windows, macOS y Linux: $29.99 US en un pago único, sin suscripción.',
-        badge: 'Benthic Bureau',
+        title: 'Benthic Desktop: tu diario de buceo en tu ordenador',
+        description: 'Benthic Desktop, el diario de buceo para Windows, macOS y Linux: $29.99 US en un pago único, sin suscripción.',
+        badge: 'Benthic Desktop',
         heading: 'Tu diario de buceo, en grande, en tu ordenador.',
         sub: 'Descarga tus inmersiones, compara tus perfiles y planifica en una pantalla grande. Guarda tu diario donde quieras, por ejemplo en tu carpeta de Dropbox o OneDrive, sin suscripción.',
         priceLine: 'pago único, sin suscripción',
         items: ['La app Benthic en tus ordenadores: Windows, macOS y Linux', 'Tu diario, guardado donde quieras', 'Descarga desde tu ordenador de buceo, planificador, estadísticas', `Importación desde ${IMPORT_FORMAT_COUNT} formatos de diario, exportación a UDDF, Subsurface, CSV y PDF`],
-        buy: 'Comprar Benthic Bureau',
+        buy: 'Comprar Benthic Desktop',
         secure: ['Pago seguro con Paddle.', 'Tu cuenta se crea con la compra.'],
         havePlus: '¿Ya tienes Benthic+?',
         havePlusText: 'La app de escritorio está incluida. Descárgala e inicia sesión con el correo de tu suscripción.',
@@ -1248,21 +1248,21 @@ const languages = {
         systemItems: ['Windows 10 o posterior', 'macOS 12 o posterior', 'Linux (AppImage)'],
         heroPriceLine: 'pago único, sin suscripción',
         heroPlus: '¿Tienes Benthic+? Descarga la app de escritorio',
-        shotAlt: 'Benthic Bureau en Windows: el diario y los detalles de una inmersión',
+        shotAlt: 'Benthic Desktop en Windows: el diario y los detalles de una inmersión',
         questions: 'Preguntas',
         faq: [
-          ['¿Benthic Bureau o Benthic+?', 'Benthic Bureau es una compra única para el ordenador: tú abres y guardas tu diario. Benthic+ es una suscripción que lo sincroniza solo en todos tus dispositivos, móvil incluido.'],
+          ['¿Benthic Desktop o Benthic+?', 'Benthic Desktop es una compra única para el ordenador: tú abres y guardas tu diario. Benthic+ es una suscripción que lo sincroniza solo en todos tus dispositivos, móvil incluido.'],
           ['¿Dónde puedo guardar mi diario?', 'Donde quieras: en un archivo .benthic en tu ordenador, por ejemplo en tu carpeta de Dropbox o OneDrive, en un repositorio git o en un servidor WebDAV. Guarda con Archivo › Guardar (Ctrl+S, o ⌘S en Mac).'],
           ['¿Puedo instalarlo en varios ordenadores?', 'Sí, en todos tus ordenadores, sin límite: inicia sesión con el correo de tu compra. <strong>Sin sincronización automática:</strong> guarda en un ordenador y abre en el otro. Si el diario ha cambiado entretanto, Benthic te avisa. Para un solo diario en todos tus dispositivos, elige Benthic+.'],
-          ['¿Es compatible mi ordenador de buceo?', (/** @type {string} */ link) => `Benthic Bureau lee la mayoría de los ordenadores de buceo, por USB o Bluetooth, gracias a la biblioteca libdivecomputer. Busca el tuyo en la ${link}.`],
+          ['¿Es compatible mi ordenador de buceo?', (/** @type {string} */ link) => `Benthic Desktop lee la mayoría de los ordenadores de buceo, por USB o Bluetooth, gracias a la biblioteca libdivecomputer. Busca el tuyo en la ${link}.`],
         ],
         compatibleLink: 'lista de ordenadores de buceo compatibles',
       },
       buy: {
-        title: 'Comprar Benthic Bureau',
-        description: 'Compra Benthic Bureau: pago único, sin suscripción, para Windows, macOS y Linux.',
-        eyebrow: 'Benthic Bureau',
-        heading: 'Comprar Benthic Bureau',
+        title: 'Comprar Benthic Desktop',
+        description: 'Compra Benthic Desktop: pago único, sin suscripción, para Windows, macOS y Linux.',
+        eyebrow: 'Benthic Desktop',
+        heading: 'Comprar Benthic Desktop',
         lead: 'Pago único, sin suscripción. Windows, macOS y Linux.',
         step1: ['Paso 1 de 2', 'Tus datos'],
         step2: ['Paso 2 de 2', 'Pago'],
@@ -1286,9 +1286,9 @@ const languages = {
         retry: 'Reintentar',
       },
       thanks: {
-        title: 'Gracias: Benthic Bureau es tuyo',
-        description: 'Descarga Benthic Bureau e inicia sesión con el correo de tu compra.',
-        heading: '¡Gracias! Benthic Bureau es tuyo.',
+        title: 'Gracias: Benthic Desktop es tuyo',
+        description: 'Descarga Benthic Desktop e inicia sesión con el correo de tu compra.',
+        heading: '¡Gracias! Benthic Desktop es tuyo.',
         receipt: (email) => `Tu recibo y estos enlaces también están en tu correo, en ${email}.`,
         step1: 'Descarga la app',
         step2: 'Instálala y abre Benthic',
@@ -1301,14 +1301,14 @@ const languages = {
         order: (n) => `Pedido n.º ${n}`,
       },
       compare: {
-        title: 'Benthic, Benthic Bureau o Benthic+: comparar',
-        description: 'La app gratuita Benthic, Benthic Bureau para ordenador y la suscripción Benthic+, función por función.',
+        title: 'Benthic, Benthic Desktop o Benthic+: comparar',
+        description: 'La app gratuita Benthic, Benthic Desktop para ordenador y la suscripción Benthic+, función por función.',
         heading: 'Compara las apps de diario de buceo Benthic',
-        sub: 'La app móvil es gratis, y lo seguirá siendo. Benthic Bureau la lleva a tu ordenador, sin suscripción. Benthic+ añade todo lo que requiere nuestros servidores: sincronización, copia de seguridad, tu equipo y compartir.',
+        sub: 'La app móvil es gratis, y lo seguirá siendo. Benthic Desktop la lleva a tu ordenador, sin suscripción. Benthic+ añade todo lo que requiere nuestros servidores: sincronización, copia de seguridad, tu equipo y compartir.',
         free: 'Gratis',
         freeText: 'El diario completo, el planificador y las herramientas, en móvil y tableta.',
         bureauText: 'La app de escritorio, sin suscripción. Windows, macOS y Linux; guarda tu diario donde quieras.',
-        buy: 'Comprar Benthic Bureau',
+        buy: 'Comprar Benthic Desktop',
         buyNote: 'Pago seguro con Paddle · Sin suscripción',
         mostComplete: 'El más completo',
         plusText: 'Todo Benthic, más la sincronización en todos tus dispositivos, la copia de seguridad, tu equipo y la app de escritorio.',
@@ -1346,13 +1346,13 @@ const languages = {
           gasAnalyses: 'Análisis de gas',
           validation: 'Firmado por un compañero de buceo',
         },
-        cells: { onComputer: 'En el ordenador', withBureau: 'Con Benthic Bureau', withGit: 'Con un repositorio git', tenGB: '10 GB', qrOrHand: 'Código QR o firma manuscrita' },
+        cells: { onComputer: 'En el ordenador', withBureau: 'Con Benthic Desktop', withGit: 'Con un repositorio git', tenGB: '10 GB', qrOrHand: 'Código QR o firma manuscrita' },
         tryTitle: 'Una alternativa a Subsurface, gratis en el móvil',
         tryText: 'Benthic importa tu diario de Subsurface (.ssrf, .xml) y exporta a su formato. Su motor de buceo viene del código abierto de Subsurface. Benthic no está afiliado al proyecto Subsurface.',
       },
       news: {
         title: 'Novedades de Benthic',
-        description: 'Lo que ha cambiado en la última versión de Benthic, Benthic+ y Benthic Bureau.',
+        description: 'Lo que ha cambiado en la última versión de Benthic, Benthic+ y Benthic Desktop.',
         sub: 'Lo que ha cambiado en la última versión de cada oferta. Elige la tuya.',
         version: (v) => `Versión ${v}`,
         offers: { newsBenthic: 'Gratis, para móvil y tableta', newsPlus: 'La suscripción: tu diario en todos tus dispositivos', newsBureau: 'La app para Windows, macOS y Linux' },
@@ -1361,14 +1361,14 @@ const languages = {
         olderLink: 'registro de cambios',
         heading: (name) => `Novedades de ${name}`,
         subs: { newsBenthic: (v) => `Lo que ha cambiado en la versión ${v} de la app para móvil y tableta.`, newsPlus: (v) => `Lo que ha cambiado en la versión ${v}, en todos tus dispositivos.`, newsBureau: (v) => `Lo que ha cambiado en la versión ${v}.` },
-        buttons: { newsBenthic: 'Descubre Benthic', newsPlus: 'Descubre Benthic+', newsBureau: 'Descarga Benthic Bureau' },
+        buttons: { newsBenthic: 'Descubre Benthic', newsPlus: 'Descubre Benthic+', newsBureau: 'Descarga Benthic Desktop' },
         previous: 'Novedades de las versiones anteriores',
       },
       download: {
-        title: 'Descargar Benthic Bureau',
-        description: 'Los instaladores de Benthic Bureau para macOS, Windows y Linux.',
-        heading: 'Descargar Benthic Bureau',
-        version: (v) => `Benthic Bureau · Versión ${v}`,
+        title: 'Descargar Benthic Desktop',
+        description: 'Los instaladores de Benthic Desktop para macOS, Windows y Linux.',
+        heading: 'Descargar Benthic Desktop',
+        version: (v) => `Benthic Desktop · Versión ${v}`,
         anySystem: 'Para Windows, macOS y Linux.',
         onComputer: 'Abre esta página en tu ordenador para instalar la app.',
         appImage: 'Un archivo AppImage',
@@ -1377,7 +1377,7 @@ const languages = {
         otherSystems: (links) => `Otros sistemas: ${links}`,
         news: (v) => `Novedades de la versión ${v}`,
         forYou: 'Para tu ordenador',
-        for: (s) => `Benthic Bureau para ${s}`,
+        for: (s) => `Benthic Desktop para ${s}`,
         button: 'Descargar',
         mb: 'MB',
         requirement: { mac: 'macOS 12 o posterior', windows: 'Windows 10 o posterior', linux: 'AppImage' },
@@ -1388,13 +1388,13 @@ const languages = {
           ['Introduce el código', 'Benthic te envía un código por correo. Introdúcelo: tu diario está listo.'],
         ],
         noPlan: (desktop, mail) => `¿Aún sin plan? ${desktop}, o abre la app y pruébala con un diario de ejemplo. ¿Una pregunta? ${mail}`,
-        discover: 'Descubre Benthic Bureau',
+        discover: 'Descubre Benthic Desktop',
       },
       help: {
         title: 'Ayuda: Benthic',
-        description: 'Respuestas a las preguntas más frecuentes sobre Benthic, Benthic Bureau y Benthic+.',
+        description: 'Respuestas a las preguntas más frecuentes sobre Benthic, Benthic Desktop y Benthic+.',
         heading: 'Ayuda',
-        sub: 'Respuestas a las preguntas más frecuentes sobre Benthic, Benthic Bureau y Benthic+.',
+        sub: 'Respuestas a las preguntas más frecuentes sobre Benthic, Benthic Desktop y Benthic+.',
         topics: [
           { id: 'primeros-pasos', title: 'Primeros pasos', text: 'Instalar la app, iniciar sesión, probar el diario de ejemplo.', faq: [
             ['¿Cómo empiezo?', 'Instala Benthic desde Google Play o el App Store, luego crea un diario o importa el tuyo. En el ordenador, descarga la app de escritorio.'],
@@ -1406,13 +1406,13 @@ const languages = {
             ['¿Cómo importo mi antiguo diario?', (/** @type {(text: string, id: string) => string} */ link) => `Abre «Importar un diario»: Benthic lee ${IMPORT_FORMAT_COUNT} formatos, entre ellos Subsurface, UDDF, FIT y CSV, además de tu cuenta de divelogs.de. ${link('Ver la lista de formatos', 'formatos')}.`],
             ['¿Cómo guardo una copia de mi diario?', `Expórtalo a un archivo Benthic (.benthic): todo el diario, con tu equipo, tu perfil y tus ajustes. Con la suscripción Benthic+, la copia de seguridad es automática. El formato es abierto: <a href="${FORMAT_SPEC}">leer la especificación</a>.`],
           ] },
-          { id: 'bureau', title: 'Benthic Bureau', text: 'Activar la app de escritorio, cambiar de ordenador.', faq: [
-            ['¿Cómo activo Benthic Bureau?', 'Abre la app de escritorio y toca «Iniciar sesión» con el correo de tu compra.'],
+          { id: 'bureau', title: 'Benthic Desktop', text: 'Activar la app de escritorio, cambiar de ordenador.', faq: [
+            ['¿Cómo activo Benthic Desktop?', 'Abre la app de escritorio y toca «Iniciar sesión» con el correo de tu compra.'],
             ['¿Cómo paso mi diario de un ordenador a otro?', 'Guárdalo en una carpeta que vean los dos ordenadores (por ejemplo, Dropbox o OneDrive), en un repositorio git o en un servidor WebDAV, y ábrelo en el otro ordenador con Archivo › Abrir.'],
             ['¿Necesito internet?', 'Para activar la app, y luego al menos una vez cada 30 días.'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: 'Suscribirse, gestionar o cancelar la suscripción.', faq: [
-            ['¿Qué plan elijo?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic es gratis. Benthic Bureau, la app de escritorio, se compra una vez. Benthic+ es una suscripción que también incluye la app de escritorio. ${link('Comparar los planes', '', 'compare')}.`],
+            ['¿Qué plan elijo?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic es gratis. Benthic Desktop, la app de escritorio, se compra una vez. Benthic+ es una suscripción que también incluye la app de escritorio. ${link('Comparar los planes', '', 'compare')}.`],
             ['¿Cómo me suscribo?', 'En la app, abre Cuenta y luego «Descubrir Benthic+». El pago se hace con Google Play o el App Store.'],
             ['¿Cómo cancelo mi suscripción?', 'En las suscripciones de Google Play o del App Store, con la cuenta que pagó.'],
             ['¿Qué pasa con mis datos si lo dejo?', 'Tu diario se queda en tus dispositivos. Tus datos de Benthic+ siguen disponibles en solo lectura durante 30 días; expórtalos antes.'],
@@ -1435,7 +1435,7 @@ const languages = {
       },
       compatible: {
         title: 'Compatibilidad: ordenadores de buceo y formatos de archivo',
-        description: 'Los ordenadores de buceo y los archivos que Benthic y Benthic Bureau pueden leer y escribir.',
+        description: 'Los ordenadores de buceo y los archivos que Benthic y Benthic Desktop pueden leer y escribir.',
         heading: 'Ordenadores de buceo compatibles',
         sub: 'Descarga las inmersiones de tu ordenador de buceo en tu móvil, tableta u ordenador: Shearwater, Suunto, Garmin Descent, Mares, Scubapro y muchos más, por Bluetooth o USB. Benthic también importa los archivos de otros diarios de buceo.',
         computers: 'Ordenadores de buceo',
@@ -1485,9 +1485,9 @@ const languages = {
         description: 'Las condiciones de la versión gratuita de Benthic: software libre, tu diario sigue siendo tuyo, lo que va a Benthic, sin garantía.',
       },
       saleTerms: {
-        title: 'Condiciones de venta de Benthic Bureau',
+        title: 'Condiciones de venta de Benthic Desktop',
         heading: 'Condiciones de venta',
-        description: 'La compra de Benthic Bureau: lo que compras, el pago con Paddle y el reembolso en 30 días.',
+        description: 'La compra de Benthic Desktop: lo que compras, el pago con Paddle y el reembolso en 30 días.',
       },
       sourceLink: 'Código fuente',
       open: {
@@ -1505,17 +1505,17 @@ const languages = {
       locale: 'ja-JP',
       name: '日本語',
       languageLabel: '言語',
-      nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', news: '新着情報', help: 'ヘルプ' },
+      nav: { desktop: 'Benthic Desktop', plus: 'Benthic+', news: '新着情報', help: 'ヘルプ' },
       consent: { title: 'Cookie', text: 'ご同意いただいた場合、このサイトはどのページが閲覧されたかを知るために Google Analytics の Cookie を使います。Benthic アプリ自体は何も計測しません。', policy: 'プライバシーポリシー', no: '拒否', yes: '同意する' },
       footer: { privacy: 'プライバシーポリシー', terms: 'Benthic+ 利用規約', freeTerms: '無料版の利用規約', saleTerms: '販売条件', source: 'ソースコード', write: 'お問い合わせ' },
       badges: { appStore: 'App Store からダウンロード', googlePlay: 'Google Play で手に入れよう' },
-      price: { plus: '$14.99 US', plusPer: '年額（月あたり$1.25）', bureau: '$29.99 US', once: '買い切り' },
+      price: { plus: '$12.99 US', plusPer: '年額（月あたり約$1）', bureau: '$29.99 US', once: '買い切り' },
       home: {
         title: 'Benthic：すべての端末で使えるダイブログ',
         description: 'スマートフォン、タブレット、コンピューター向けのダイブログ。ダイブコンピューターからのダウンロード、プロファイル、統計、ダイブサイトの地図に対応。',
         heading: 'すべての端末で使えるダイブログ アプリ。',
         sub: 'iPhone と Android 向けの無料のダイブログ アプリ。ダイブコンピューターからデジタルのログブックへ、ワンステップでダイブを取り込めます。プロファイル、統計、ダイブサイトの地図も。',
-        desktopButton: 'コンピューター向けの Benthic Bureau',
+        desktopButton: 'コンピューター向けの Benthic Desktop',
         shotAlt: 'Android タブレット上のダイブログ アプリ Benthic：ログブックとダイブの詳細',
         choose: 'ダイブログを選ぶ',
         chooseSub: 'スマートフォンとタブレットでは無料です。必要な機能だけを追加できます。',
@@ -1525,17 +1525,17 @@ const languages = {
         mostComplete: '最も充実',
         plusItems: ['Benthic のすべてに加えて、デスクトップアプリ', '端末間の同期と自動バックアップ', '器材、メンテナンス、ライセンス', 'メンテナンスの通知'],
         bureauItems: ['デスクトップアプリ：Windows、macOS、Linux', 'ログブックは好きな場所に保存', 'ログブックのエクスポートとインポート', 'サブスクリプションなし'],
-        discover: 'Benthic Bureau を見る',
+        discover: 'Benthic Desktop を見る',
       },
       desktop: {
-        title: 'Benthic Bureau：コンピューターで使うダイブログ',
-        description: 'Windows、macOS、Linux 向けのダイブログ Benthic Bureau：$29.99 US の買い切り、サブスクリプションなし。',
-        badge: 'Benthic Bureau',
+        title: 'Benthic Desktop：コンピューターで使うダイブログ',
+        description: 'Windows、macOS、Linux 向けのダイブログ Benthic Desktop：$29.99 US の買い切り、サブスクリプションなし。',
+        badge: 'Benthic Desktop',
         heading: 'あなたのダイブログを、コンピューターの大画面で。',
         sub: 'ダイブをダウンロードし、プロファイルを見比べ、大きな画面でプランを立てられます。ログブックは好きな場所に保存できます。たとえば Dropbox や OneDrive のフォルダーに。サブスクリプションは不要です。',
         priceLine: '買い切り、サブスクリプションなし',
         items: ['コンピューターで使う Benthic アプリ：Windows、macOS、Linux', 'ログブックは好きな場所に保存', 'ダイブコンピューターからのダウンロード、プランナー、統計', `${IMPORT_FORMAT_COUNT}種類のログブック形式をインポート、UDDF、Subsurface、CSV、PDF にエクスポート`],
-        buy: 'Benthic Bureau を購入',
+        buy: 'Benthic Desktop を購入',
         secure: ['お支払いは Paddle で安全に処理されます。', 'アカウントは購入時に作成されます。'],
         havePlus: 'Benthic+ をお持ちですか？',
         havePlusText: 'デスクトップアプリは含まれています。ダウンロードして、サブスクリプションのメールアドレスでサインインしてください。',
@@ -1546,21 +1546,21 @@ const languages = {
         systemItems: ['Windows 10 以降', 'macOS 12 以降', 'Linux（AppImage）'],
         heroPriceLine: '買い切り、サブスクリプションなし',
         heroPlus: 'Benthic+ をお持ちですか？ デスクトップアプリをダウンロード',
-        shotAlt: 'Windows 上の Benthic Bureau：ログブックとダイブの詳細',
+        shotAlt: 'Windows 上の Benthic Desktop：ログブックとダイブの詳細',
         questions: 'よくある質問',
         faq: [
-          ['Benthic Bureau と Benthic+ のどちらを選べばよいですか？', 'Benthic Bureau はコンピューター向けの買い切りです。ログブックは自分で開いて保存します。Benthic+ はサブスクリプションで、スマートフォンを含むすべての端末でログブックが自動的に同期されます。'],
+          ['Benthic Desktop と Benthic+ のどちらを選べばよいですか？', 'Benthic Desktop はコンピューター向けの買い切りです。ログブックは自分で開いて保存します。Benthic+ はサブスクリプションで、スマートフォンを含むすべての端末でログブックが自動的に同期されます。'],
           ['ログブックはどこに保存できますか？', '好きな場所に保存できます。コンピューター上の .benthic ファイル（たとえば Dropbox や OneDrive のフォルダー）、git リポジトリ、WebDAV サーバーのいずれかです。保存は ファイル › 保存（Ctrl+S、Mac では ⌘S）で行います。'],
           ['複数のコンピューターにインストールできますか？', 'はい。台数の制限なく、すべてのコンピューターにインストールできます。購入時のメールアドレスでサインインしてください。<strong>自動同期はありません。</strong>1台で保存して、もう1台で開きます。その間にログブックが変更されていた場合は、Benthic が知らせます。すべての端末で1つのログブックを使うなら、Benthic+ を選んでください。'],
-          ['手持ちのダイブコンピューターは使えますか？', (/** @type {string} */ link) => `Benthic Bureau は libdivecomputer ライブラリにより、USB または Bluetooth で多くのダイブコンピューターを読み取れます。お使いの機種は${link}で確認してください。`],
+          ['手持ちのダイブコンピューターは使えますか？', (/** @type {string} */ link) => `Benthic Desktop は libdivecomputer ライブラリにより、USB または Bluetooth で多くのダイブコンピューターを読み取れます。お使いの機種は${link}で確認してください。`],
         ],
         compatibleLink: '対応ダイブコンピューターの一覧',
       },
       buy: {
-        title: 'Benthic Bureau を購入',
-        description: 'Benthic Bureau を購入：買い切り、サブスクリプションなし。Windows、macOS、Linux 対応。',
-        eyebrow: 'Benthic Bureau',
-        heading: 'Benthic Bureau を購入',
+        title: 'Benthic Desktop を購入',
+        description: 'Benthic Desktop を購入：買い切り、サブスクリプションなし。Windows、macOS、Linux 対応。',
+        eyebrow: 'Benthic Desktop',
+        heading: 'Benthic Desktop を購入',
         lead: '買い切り、サブスクリプションなし。Windows、macOS、Linux 対応。',
         step1: ['ステップ 1/2', 'お客様情報'],
         step2: ['ステップ 2/2', 'お支払い'],
@@ -1584,9 +1584,9 @@ const languages = {
         retry: 'もう一度試す',
       },
       thanks: {
-        title: 'ありがとうございます：Benthic Bureau をご購入いただきました',
-        description: 'Benthic Bureau をダウンロードして、購入時のメールアドレスでサインインしてください。',
-        heading: 'ありがとうございます！ Benthic Bureau をご購入いただきました。',
+        title: 'ありがとうございます：Benthic Desktop をご購入いただきました',
+        description: 'Benthic Desktop をダウンロードして、購入時のメールアドレスでサインインしてください。',
+        heading: 'ありがとうございます！ Benthic Desktop をご購入いただきました。',
         receipt: (email) => `領収書とこれらのリンクは、${email} 宛てのメールにも記載されています。`,
         step1: 'アプリをダウンロード',
         step2: 'インストールして Benthic を開く',
@@ -1599,14 +1599,14 @@ const languages = {
         order: (n) => `注文番号 ${n}`,
       },
       compare: {
-        title: 'Benthic、Benthic Bureau、Benthic+ を比較',
-        description: '無料の Benthic アプリ、コンピューター向けの Benthic Bureau、サブスクリプションの Benthic+ を、機能ごとに比較します。',
+        title: 'Benthic、Benthic Desktop、Benthic+ を比較',
+        description: '無料の Benthic アプリ、コンピューター向けの Benthic Desktop、サブスクリプションの Benthic+ を、機能ごとに比較します。',
         heading: 'Benthic ダイブログ アプリを比較',
-        sub: 'モバイルアプリは無料で、ずっと無料です。Benthic Bureau はサブスクリプションなしでコンピューターに対応します。Benthic+ は、サーバーが必要な機能をすべて追加します。同期、バックアップ、器材、共有です。',
+        sub: 'モバイルアプリは無料で、ずっと無料です。Benthic Desktop はサブスクリプションなしでコンピューターに対応します。Benthic+ は、サーバーが必要な機能をすべて追加します。同期、バックアップ、器材、共有です。',
         free: '無料',
         freeText: 'ログブック、プランナー、ツールのすべてを、スマートフォンとタブレットで。',
         bureauText: 'サブスクリプションなしのデスクトップアプリ。Windows、macOS、Linux 対応で、ログブックは好きな場所に保存できます。',
-        buy: 'Benthic Bureau を購入',
+        buy: 'Benthic Desktop を購入',
         buyNote: 'お支払いは Paddle で安全に処理 · サブスクリプションなし',
         mostComplete: '最も充実',
         plusText: 'Benthic のすべてに加えて、全端末での同期、バックアップ、器材、デスクトップアプリ。',
@@ -1644,14 +1644,14 @@ const languages = {
           gasAnalyses: 'ガス分析',
           validation: 'バディのサイン',
         },
-        cells: { onComputer: 'コンピューター上', withBureau: 'Benthic Bureau で', withGit: 'git リポジトリで', tenGB: '10 GB', qrOrHand: 'QR コードまたは手書きサイン' },
+        cells: { onComputer: 'コンピューター上', withBureau: 'Benthic Desktop で', withGit: 'git リポジトリで', tenGB: '10 GB', qrOrHand: 'QR コードまたは手書きサイン' },
         tryTitle: '携帯で無料の Subsurface 代替',
         tryText: 'Benthic は Subsurface のログブック（.ssrf、.xml）をインポートし、その形式でエクスポートします。ダイブのコア部分は Subsurface のオープンソースコードに由来します。Benthic は Subsurface プロジェクトとは提携していません。',
       },
       // « Quoi de neuf ? » and the three release-notes pages (task 2026-12-14-600); the notes are in app/src/release-notes.js.
       news: {
         title: 'Benthic の新着情報',
-        description: 'Benthic、Benthic+、Benthic Bureau の最新バージョンでの変更点。',
+        description: 'Benthic、Benthic+、Benthic Desktop の最新バージョンでの変更点。',
         sub: '各プランの最新バージョンでの変更点です。お使いのものを選んでください。',
         version: (v) => `バージョン ${v}`,
         offers: { newsBenthic: '無料、スマートフォンとタブレット向け', newsPlus: 'サブスクリプション：すべての端末でログブックを利用', newsBureau: 'Windows、macOS、Linux 向けのアプリ' },
@@ -1660,14 +1660,14 @@ const languages = {
         olderLink: '変更履歴',
         heading: (name) => `${name} の新着情報`,
         subs: { newsBenthic: (v) => `スマートフォンとタブレット向けアプリのバージョン ${v} での変更点です。`, newsPlus: (v) => `すべての端末でのバージョン ${v} での変更点です。`, newsBureau: (v) => `バージョン ${v} での変更点です。` },
-        buttons: { newsBenthic: 'Benthic を見る', newsPlus: 'Benthic+ を見る', newsBureau: 'Benthic Bureau をダウンロード' },
+        buttons: { newsBenthic: 'Benthic を見る', newsPlus: 'Benthic+ を見る', newsBureau: 'Benthic Desktop をダウンロード' },
         previous: '以前のバージョンの新着情報',
       },
       download: {
-        title: 'Benthic Bureau をダウンロード',
-        description: 'macOS、Windows、Linux 向けの Benthic Bureau インストーラー。',
-        heading: 'Benthic Bureau をダウンロード',
-        version: (v) => `Benthic Bureau · バージョン ${v}`,
+        title: 'Benthic Desktop をダウンロード',
+        description: 'macOS、Windows、Linux 向けの Benthic Desktop インストーラー。',
+        heading: 'Benthic Desktop をダウンロード',
+        version: (v) => `Benthic Desktop · バージョン ${v}`,
         anySystem: 'Windows、macOS、Linux 対応。',
         onComputer: 'アプリをインストールするには、コンピューターでこのページを開いてください。',
         appImage: 'AppImage ファイル',
@@ -1676,7 +1676,7 @@ const languages = {
         otherSystems: (links) => `ほかの OS：${links}`,
         news: (v) => `バージョン ${v} の新着情報`,
         forYou: 'お使いのコンピューター向け',
-        for: (s) => `${s} 向けの Benthic Bureau`,
+        for: (s) => `${s} 向けの Benthic Desktop`,
         button: 'ダウンロード',
         mb: 'MB',
         requirement: { mac: 'macOS 12 以降', windows: 'Windows 10 以降', linux: 'AppImage' },
@@ -1687,13 +1687,13 @@ const languages = {
           ['コードを入力', 'Benthic がメールでコードを送ります。入力すると、ログブックの準備が整います。'],
         ],
         noPlan: (desktop, mail) => `まだプランがありませんか？ ${desktop}。または、アプリを開いてサンプルのログブックで試してください。ご質問は ${mail}`,
-        discover: 'Benthic Bureau を見る',
+        discover: 'Benthic Desktop を見る',
       },
       help: {
         title: 'ヘルプ：Benthic',
-        description: 'Benthic、Benthic Bureau、Benthic+ についてのよくある質問と回答。',
+        description: 'Benthic、Benthic Desktop、Benthic+ についてのよくある質問と回答。',
         heading: 'ヘルプ',
-        sub: 'Benthic、Benthic Bureau、Benthic+ についてのよくある質問と回答です。',
+        sub: 'Benthic、Benthic Desktop、Benthic+ についてのよくある質問と回答です。',
         topics: [
           { id: 'getting-started', title: 'はじめに', text: 'アプリのインストール、サインイン、サンプルのログブックを試す。', faq: [
             ['どうやって始めますか？', 'Google Play または App Store から Benthic をインストールし、ログブックを作成するか、お持ちのログブックをインポートします。コンピューターでは、デスクトップアプリをダウンロードしてください。'],
@@ -1705,13 +1705,13 @@ const languages = {
             ['以前のログブックをインポートするには？', (/** @type {(text: string, id: string) => string} */ link) => `「ログブックをインポート」を開きます。Benthic は Subsurface、UDDF、FIT、CSV を含む${IMPORT_FORMAT_COUNT}種類の形式と、divelogs.de のアカウントを読み取れます。${link('対応形式の一覧を見る', 'formats')}。`],
             ['ログブックのコピーを残すには？', `Benthic ファイル（.benthic）にエクスポートします。器材、プロファイル、設定を含む、ログブックのすべてが入ります。Benthic+ のサブスクリプションでは、バックアップは自動です。形式はオープンです：<a href="${FORMAT_SPEC}">仕様を読む</a>。`],
           ] },
-          { id: 'desktop', title: 'Benthic Bureau', text: 'デスクトップアプリの有効化、コンピューターの変更。', faq: [
-            ['Benthic Bureau を有効にするには？', 'デスクトップアプリを開き、購入時のメールアドレスで「サインイン」をタップします。'],
+          { id: 'desktop', title: 'Benthic Desktop', text: 'デスクトップアプリの有効化、コンピューターの変更。', faq: [
+            ['Benthic Desktop を有効にするには？', 'デスクトップアプリを開き、購入時のメールアドレスで「サインイン」をタップします。'],
             ['ログブックを別のコンピューターに移すには？', '両方のコンピューターから見えるフォルダー（たとえば Dropbox や OneDrive）、git リポジトリ、または WebDAV サーバーに保存します。そのあと、もう一方のコンピューターで ファイル › 開く… から開きます。'],
             ['インターネット接続は必要ですか？', 'アプリの有効化のときと、その後は30日に1回以上必要です。'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: '登録、サブスクリプションの管理、解約。', faq: [
-            ['どのプランを選べばよいですか？', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic は無料です。デスクトップアプリの Benthic Bureau は買い切りです。Benthic+ はサブスクリプションで、デスクトップアプリも含まれます。${link('プランを比較する', '', 'compare')}。`],
+            ['どのプランを選べばよいですか？', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic は無料です。デスクトップアプリの Benthic Desktop は買い切りです。Benthic+ はサブスクリプションで、デスクトップアプリも含まれます。${link('プランを比較する', '', 'compare')}。`],
             ['どうやって登録しますか？', 'アプリで「アカウント」を開き、「Benthic+ を見る」を選びます。お支払いは Google Play または App Store で行います。'],
             ['サブスクリプションを解約するには？', 'Google Play または App Store のサブスクリプション画面から、支払いに使ったアカウントで解約します。'],
             ['やめた場合、データはどうなりますか？', 'ログブックはお使いの端末に残ります。Benthic+ のデータは30日間、読み取り専用で利用できます。それまでにエクスポートしてください。'],
@@ -1734,7 +1734,7 @@ const languages = {
       },
       compatible: {
         title: '対応状況：ダイブコンピューターとファイル形式',
-        description: 'Benthic と Benthic Bureau が読み書きできるダイブコンピューターとファイル。',
+        description: 'Benthic と Benthic Desktop が読み書きできるダイブコンピューターとファイル。',
         heading: '対応ダイブコンピューター',
         sub: 'ダイブコンピューターから、スマートフォン、タブレット、コンピューターへダウンロードできます。Shearwater、Suunto、Garmin Descent、Mares、Scubapro などに、Bluetooth または USB で対応。ほかのダイブログのファイルもインポートできます。',
         computers: 'ダイブコンピューター',
@@ -1784,9 +1784,9 @@ const languages = {
         description: 'Benthic 無料版の規約：フリーソフトウェア、ログブックはお客様のもの、Benthic に送られる情報、無保証。',
       },
       saleTerms: {
-        title: 'Benthic Bureau の販売条件',
+        title: 'Benthic Desktop の販売条件',
         heading: '販売条件',
-        description: 'Benthic Bureau の購入：購入内容、Paddle によるお支払い、30日間の返金。',
+        description: 'Benthic Desktop の購入：購入内容、Paddle によるお支払い、30日間の返金。',
       },
       sourceLink: 'ソースコード',
       open: {
@@ -1804,17 +1804,17 @@ const languages = {
       locale: 'it-IT',
       name: 'Italiano',
       languageLabel: 'Lingua',
-      nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', news: 'Novità', help: 'Aiuto' },
+      nav: { desktop: 'Benthic Desktop', plus: 'Benthic+', news: 'Novità', help: 'Aiuto' },
       consent: { title: 'Cookie', text: 'Con il tuo consenso, questo sito usa i cookie di Google Analytics per sapere quali pagine vengono visitate. L’app Benthic non misura nulla.', policy: 'Informativa sulla privacy', no: 'Rifiuta', yes: 'Accetta' },
       footer: { privacy: 'Informativa sulla privacy', terms: 'Condizioni d’uso di Benthic+', freeTerms: 'Condizioni della versione gratuita', saleTerms: 'Condizioni di vendita', source: 'Codice sorgente', write: 'Scrivici' },
       badges: { appStore: 'Scaricala dall’App Store', googlePlay: 'Disponibile su Google Play' },
-      price: { plus: '$14.99 US', plusPer: 'all’anno ($1.25 al mese)', bureau: '$29.99 US', once: 'pagamento unico' },
+      price: { plus: '$12.99 US', plusPer: 'all’anno (circa $1 al mese)', bureau: '$29.99 US', once: 'pagamento unico' },
       home: {
         title: 'Benthic: il logbook per immersioni su tutti i tuoi dispositivi',
         description: 'Un logbook per immersioni su telefono, tablet e computer: download dal computer subacqueo, profili, statistiche e una mappa dei tuoi siti.',
         heading: 'L’app logbook per immersioni, su tutti i tuoi dispositivi.',
         sub: 'Un logbook subacqueo digitale e gratuito per iPhone e Android. Le tue immersioni passano dal computer subacqueo al logbook in un solo gesto: profili, statistiche e una mappa dei tuoi siti.',
-        desktopButton: 'Benthic Bureau per computer',
+        desktopButton: 'Benthic Desktop per computer',
         shotAlt: 'L’app logbook per immersioni Benthic su un tablet Android: il logbook e i dettagli di un’immersione',
         choose: 'Scegli il tuo logbook per immersioni',
         chooseSub: 'L’app è gratuita su telefono e tablet. Paghi solo per ciò che vuoi in più.',
@@ -1824,17 +1824,17 @@ const languages = {
         mostComplete: 'Il più completo',
         plusItems: ['Tutto Benthic, più l’app per computer', 'Sincronizzazione tra dispositivi e backup automatico', 'Attrezzatura, manutenzione e brevetti', 'Promemoria di manutenzione'],
         bureauItems: ['L’app per computer: Windows, macOS e Linux', 'Il tuo logbook, salvato dove vuoi', 'Esportazione e importazione di logbook', 'Nessun abbonamento'],
-        discover: 'Scopri Benthic Bureau',
+        discover: 'Scopri Benthic Desktop',
       },
       desktop: {
-        title: 'Benthic Bureau: il tuo logbook per immersioni sul computer',
-        description: 'Benthic Bureau, il logbook per immersioni per Windows, macOS e Linux: $29.99 US con pagamento unico, senza abbonamento.',
-        badge: 'Benthic Bureau',
+        title: 'Benthic Desktop: il tuo logbook per immersioni sul computer',
+        description: 'Benthic Desktop, il logbook per immersioni per Windows, macOS e Linux: $29.99 US con pagamento unico, senza abbonamento.',
+        badge: 'Benthic Desktop',
         heading: 'Il tuo logbook, in grande, sul tuo computer.',
         sub: 'Scarica le tue immersioni, confronta i profili e pianifica su uno schermo grande. Salva il logbook dove vuoi, per esempio nella tua cartella Dropbox o OneDrive, senza abbonamento.',
         priceLine: 'pagamento unico, senza abbonamento',
         items: ['L’app Benthic sui tuoi computer: Windows, macOS e Linux', 'Il tuo logbook, salvato dove vuoi', 'Download dal computer subacqueo, pianificatore, statistiche', `Importazione da ${IMPORT_FORMAT_COUNT} formati di logbook, esportazione in UDDF, Subsurface, CSV e PDF`],
-        buy: 'Acquista Benthic Bureau',
+        buy: 'Acquista Benthic Desktop',
         secure: ['Pagamento sicuro con Paddle.', 'Il tuo account viene creato con l’acquisto.'],
         havePlus: 'Hai già Benthic+?',
         havePlusText: 'L’app per computer è inclusa. Scaricala e accedi con l’e-mail del tuo abbonamento.',
@@ -1845,21 +1845,21 @@ const languages = {
         systemItems: ['Windows 10 o successivo', 'macOS 12 o successivo', 'Linux (AppImage)'],
         heroPriceLine: 'pagamento unico, senza abbonamento',
         heroPlus: 'Hai Benthic+? Scarica l’app per computer',
-        shotAlt: 'Benthic Bureau su Windows: il logbook e i dettagli di un’immersione',
+        shotAlt: 'Benthic Desktop su Windows: il logbook e i dettagli di un’immersione',
         questions: 'Domande',
         faq: [
-          ['Benthic Bureau o Benthic+?', 'Benthic Bureau è un acquisto unico per il computer: sei tu ad aprire e salvare il logbook. Benthic+ è un abbonamento che lo sincronizza da solo su tutti i tuoi dispositivi, telefono compreso.'],
+          ['Benthic Desktop o Benthic+?', 'Benthic Desktop è un acquisto unico per il computer: sei tu ad aprire e salvare il logbook. Benthic+ è un abbonamento che lo sincronizza da solo su tutti i tuoi dispositivi, telefono compreso.'],
           ['Dove posso salvare il mio logbook?', 'Dove vuoi: in un file .benthic sul tuo computer, per esempio nella tua cartella Dropbox o OneDrive, in un repository git o su un server WebDAV. Salva con File › Salva (Ctrl+S, oppure ⌘S su Mac).'],
           ['Posso installarlo su più computer?', 'Sì, su tutti i tuoi computer, senza limiti: accedi con l’e-mail del tuo acquisto. <strong>Nessuna sincronizzazione automatica:</strong> salvi su un computer e apri sull’altro. Se nel frattempo il logbook è cambiato, Benthic ti avvisa. Per un solo logbook su tutti i tuoi dispositivi, scegli Benthic+.'],
-          ['Il mio computer subacqueo è compatibile?', (/** @type {string} */ link) => `Benthic Bureau legge la maggior parte dei computer subacquei, via USB o Bluetooth, grazie alla libreria libdivecomputer. Cerca il tuo nell’${link}.`],
+          ['Il mio computer subacqueo è compatibile?', (/** @type {string} */ link) => `Benthic Desktop legge la maggior parte dei computer subacquei, via USB o Bluetooth, grazie alla libreria libdivecomputer. Cerca il tuo nell’${link}.`],
         ],
         compatibleLink: 'elenco dei computer subacquei compatibili',
       },
       buy: {
-        title: 'Acquista Benthic Bureau',
-        description: 'Acquista Benthic Bureau: pagamento unico, senza abbonamento, per Windows, macOS e Linux.',
-        eyebrow: 'Benthic Bureau',
-        heading: 'Acquista Benthic Bureau',
+        title: 'Acquista Benthic Desktop',
+        description: 'Acquista Benthic Desktop: pagamento unico, senza abbonamento, per Windows, macOS e Linux.',
+        eyebrow: 'Benthic Desktop',
+        heading: 'Acquista Benthic Desktop',
         lead: 'Pagamento unico, senza abbonamento. Windows, macOS e Linux.',
         step1: ['Passo 1 di 2', 'I tuoi dati'],
         step2: ['Passo 2 di 2', 'Pagamento'],
@@ -1883,9 +1883,9 @@ const languages = {
         retry: 'Riprova',
       },
       thanks: {
-        title: 'Grazie: Benthic Bureau è tuo',
-        description: 'Scarica Benthic Bureau e accedi con l’e-mail del tuo acquisto.',
-        heading: 'Grazie! Benthic Bureau è tuo.',
+        title: 'Grazie: Benthic Desktop è tuo',
+        description: 'Scarica Benthic Desktop e accedi con l’e-mail del tuo acquisto.',
+        heading: 'Grazie! Benthic Desktop è tuo.',
         receipt: (email) => `La ricevuta e questi link sono anche nella tua e-mail, a ${email}.`,
         step1: 'Scarica l’app',
         step2: 'Installala e apri Benthic',
@@ -1898,14 +1898,14 @@ const languages = {
         order: (n) => `Ordine n. ${n}`,
       },
       compare: {
-        title: 'Benthic, Benthic Bureau o Benthic+: il confronto',
-        description: 'L’app gratuita Benthic, Benthic Bureau per computer e l’abbonamento Benthic+, funzione per funzione.',
+        title: 'Benthic, Benthic Desktop o Benthic+: il confronto',
+        description: 'L’app gratuita Benthic, Benthic Desktop per computer e l’abbonamento Benthic+, funzione per funzione.',
         heading: 'Confronta le app logbook per immersioni Benthic',
-        sub: 'L’app per telefono è gratuita, e lo resterà. Benthic Bureau la porta sul tuo computer, senza abbonamento. Benthic+ aggiunge tutto ciò che richiede i nostri server: sincronizzazione, backup, la tua attrezzatura e la condivisione.',
+        sub: 'L’app per telefono è gratuita, e lo resterà. Benthic Desktop la porta sul tuo computer, senza abbonamento. Benthic+ aggiunge tutto ciò che richiede i nostri server: sincronizzazione, backup, la tua attrezzatura e la condivisione.',
         free: 'Gratis',
         freeText: 'Il logbook completo, il pianificatore e gli strumenti, su telefono e tablet.',
         bureauText: 'L’app per computer, senza abbonamento. Windows, macOS e Linux; salvi il logbook dove vuoi.',
-        buy: 'Acquista Benthic Bureau',
+        buy: 'Acquista Benthic Desktop',
         buyNote: 'Pagamento sicuro con Paddle · Senza abbonamento',
         mostComplete: 'Il più completo',
         plusText: 'Tutto Benthic, più la sincronizzazione su tutti i tuoi dispositivi, il backup, la tua attrezzatura e l’app per computer.',
@@ -1943,13 +1943,13 @@ const languages = {
           gasAnalyses: 'Analisi dei gas',
           validation: 'Firmato da un compagno di immersione',
         },
-        cells: { onComputer: 'Sul computer', withBureau: 'Con Benthic Bureau', withGit: 'Con un repository git', tenGB: '10 GB', qrOrHand: 'Codice QR o firma autografa' },
+        cells: { onComputer: 'Sul computer', withBureau: 'Con Benthic Desktop', withGit: 'Con un repository git', tenGB: '10 GB', qrOrHand: 'Codice QR o firma autografa' },
         tryTitle: 'Un’alternativa a Subsurface, gratis sul telefono',
         tryText: 'Benthic importa il tuo logbook di Subsurface (.ssrf, .xml) ed esporta nel suo formato. Il suo motore di immersione viene dal codice aperto di Subsurface. Benthic non è affiliato al progetto Subsurface.',
       },
       news: {
         title: 'Novità di Benthic',
-        description: 'Cosa è cambiato nell’ultima versione di Benthic, Benthic+ e Benthic Bureau.',
+        description: 'Cosa è cambiato nell’ultima versione di Benthic, Benthic+ e Benthic Desktop.',
         sub: 'Cosa è cambiato nell’ultima versione di ogni offerta. Scegli la tua.',
         version: (v) => `Versione ${v}`,
         offers: { newsBenthic: 'Gratis, per telefono e tablet', newsPlus: 'L’abbonamento: il tuo logbook su tutti i tuoi dispositivi', newsBureau: 'L’app per Windows, macOS e Linux' },
@@ -1958,14 +1958,14 @@ const languages = {
         olderLink: 'registro delle modifiche',
         heading: (name) => `Novità di ${name}`,
         subs: { newsBenthic: (v) => `Cosa è cambiato nella versione ${v} dell’app per telefono e tablet.`, newsPlus: (v) => `Cosa è cambiato nella versione ${v}, su tutti i tuoi dispositivi.`, newsBureau: (v) => `Cosa è cambiato nella versione ${v}.` },
-        buttons: { newsBenthic: 'Scopri Benthic', newsPlus: 'Scopri Benthic+', newsBureau: 'Scarica Benthic Bureau' },
+        buttons: { newsBenthic: 'Scopri Benthic', newsPlus: 'Scopri Benthic+', newsBureau: 'Scarica Benthic Desktop' },
         previous: 'Novità delle versioni precedenti',
       },
       download: {
-        title: 'Scarica Benthic Bureau',
-        description: 'I programmi di installazione di Benthic Bureau per macOS, Windows e Linux.',
-        heading: 'Scarica Benthic Bureau',
-        version: (v) => `Benthic Bureau · Versione ${v}`,
+        title: 'Scarica Benthic Desktop',
+        description: 'I programmi di installazione di Benthic Desktop per macOS, Windows e Linux.',
+        heading: 'Scarica Benthic Desktop',
+        version: (v) => `Benthic Desktop · Versione ${v}`,
         anySystem: 'Per Windows, macOS e Linux.',
         onComputer: 'Apri questa pagina sul tuo computer per installare l’app.',
         appImage: 'Un file AppImage',
@@ -1974,7 +1974,7 @@ const languages = {
         otherSystems: (links) => `Altri sistemi: ${links}`,
         news: (v) => `Novità della versione ${v}`,
         forYou: 'Per il tuo computer',
-        for: (s) => `Benthic Bureau per ${s}`,
+        for: (s) => `Benthic Desktop per ${s}`,
         button: 'Scarica',
         mb: 'MB',
         requirement: { mac: 'macOS 12 o successivo', windows: 'Windows 10 o successivo', linux: 'AppImage' },
@@ -1985,13 +1985,13 @@ const languages = {
           ['Inserisci il codice', 'Benthic ti invia un codice per e-mail. Inseriscilo: il tuo logbook è pronto.'],
         ],
         noPlan: (desktop, mail) => `Ancora nessun piano? ${desktop}, oppure apri l’app e provala con un logbook di esempio. Una domanda? ${mail}`,
-        discover: 'Scopri Benthic Bureau',
+        discover: 'Scopri Benthic Desktop',
       },
       help: {
         title: 'Aiuto: Benthic',
-        description: 'Risposte alle domande più frequenti su Benthic, Benthic Bureau e Benthic+.',
+        description: 'Risposte alle domande più frequenti su Benthic, Benthic Desktop e Benthic+.',
         heading: 'Aiuto',
-        sub: 'Risposte alle domande più frequenti su Benthic, Benthic Bureau e Benthic+.',
+        sub: 'Risposte alle domande più frequenti su Benthic, Benthic Desktop e Benthic+.',
         topics: [
           { id: 'primi-passi', title: 'Primi passi', text: 'Installare l’app, accedere, provare il logbook di esempio.', faq: [
             ['Come comincio?', 'Installa Benthic da Google Play o dall’App Store, poi crea un logbook o importa il tuo. Sul computer, scarica l’app per computer.'],
@@ -2003,13 +2003,13 @@ const languages = {
             ['Come importo il mio vecchio logbook?', (/** @type {(text: string, id: string) => string} */ link) => `Apri “Importa un logbook”: Benthic legge ${IMPORT_FORMAT_COUNT} formati, tra cui Subsurface, UDDF, FIT e CSV, oltre al tuo account divelogs.de. ${link('Vedi l’elenco dei formati', 'formati')}.`],
             ['Come salvo una copia del mio logbook?', `Esportalo in un file Benthic (.benthic): tutto il logbook, con la tua attrezzatura, il tuo profilo e le tue impostazioni. Con l’abbonamento Benthic+, il backup è automatico. Il formato è aperto: <a href="${FORMAT_SPEC}">leggi la specifica</a>.`],
           ] },
-          { id: 'bureau', title: 'Benthic Bureau', text: 'Attivare l’app per computer, cambiare computer.', faq: [
-            ['Come attivo Benthic Bureau?', 'Apri l’app per computer e tocca “Accedi” con l’e-mail del tuo acquisto.'],
+          { id: 'bureau', title: 'Benthic Desktop', text: 'Attivare l’app per computer, cambiare computer.', faq: [
+            ['Come attivo Benthic Desktop?', 'Apri l’app per computer e tocca “Accedi” con l’e-mail del tuo acquisto.'],
             ['Come passo il mio logbook da un computer all’altro?', 'Salvalo in una cartella visibile da entrambi i computer (per esempio Dropbox o OneDrive), in un repository git o su un server WebDAV, e aprilo sull’altro computer con File › Apri.'],
             ['Mi serve internet?', 'Per attivare l’app, e poi almeno una volta ogni 30 giorni.'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: 'Abbonarsi, gestire o annullare l’abbonamento.', faq: [
-            ['Quale piano scelgo?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic è gratuito. Benthic Bureau, l’app per computer, si acquista una volta sola. Benthic+ è un abbonamento che include anche l’app per computer. ${link('Confronta i piani', '', 'compare')}.`],
+            ['Quale piano scelgo?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic è gratuito. Benthic Desktop, l’app per computer, si acquista una volta sola. Benthic+ è un abbonamento che include anche l’app per computer. ${link('Confronta i piani', '', 'compare')}.`],
             ['Come mi abbono?', 'Nell’app, apri Account e poi “Scopri Benthic+”. Il pagamento avviene con Google Play o con l’App Store.'],
             ['Come annullo l’abbonamento?', 'Negli abbonamenti di Google Play o dell’App Store, con l’account che ha pagato.'],
             ['Cosa succede ai miei dati se smetto?', 'Il tuo logbook resta sui tuoi dispositivi. I tuoi dati di Benthic+ restano disponibili in sola lettura per 30 giorni; esportali prima.'],
@@ -2032,7 +2032,7 @@ const languages = {
       },
       compatible: {
         title: 'Compatibilità: computer subacquei e formati di file',
-        description: 'I computer subacquei e i file che Benthic e Benthic Bureau possono leggere e scrivere.',
+        description: 'I computer subacquei e i file che Benthic e Benthic Desktop possono leggere e scrivere.',
         heading: 'Computer subacquei compatibili',
         sub: 'Scarica le immersioni dal tuo computer subacqueo sul telefono, sul tablet o sul computer: Shearwater, Suunto, Garmin Descent, Mares, Scubapro e molti altri, via Bluetooth o USB. Benthic importa anche i file di altri logbook.',
         computers: 'Computer subacquei',
@@ -2082,9 +2082,9 @@ const languages = {
         description: 'Le condizioni della versione gratuita di Benthic: software libero, il tuo logbook resta tuo, cosa arriva a Benthic, nessuna garanzia.',
       },
       saleTerms: {
-        title: 'Condizioni di vendita di Benthic Bureau',
+        title: 'Condizioni di vendita di Benthic Desktop',
         heading: 'Condizioni di vendita',
-        description: 'L’acquisto di Benthic Bureau: cosa acquisti, il pagamento con Paddle e il rimborso entro 30 giorni.',
+        description: 'L’acquisto di Benthic Desktop: cosa acquisti, il pagamento con Paddle e il rimborso entro 30 giorni.',
       },
       sourceLink: 'Codice sorgente',
       open: {
@@ -2102,17 +2102,17 @@ const languages = {
       locale: 'ko-KR',
       name: '한국어',
       languageLabel: '언어',
-      nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', news: '새로운 기능', help: '도움말' },
+      nav: { desktop: 'Benthic Desktop', plus: 'Benthic+', news: '새로운 기능', help: '도움말' },
       consent: { title: '쿠키', text: '동의하시면 이 사이트는 어떤 페이지를 방문하는지 알기 위해 Google Analytics 쿠키를 사용해요. Benthic 앱 자체는 아무것도 측정하지 않아요.', policy: '개인정보 처리방침', no: '거부', yes: '동의' },
       footer: { privacy: '개인정보 처리방침', terms: 'Benthic+ 이용 약관', freeTerms: '무료 버전 이용 약관', saleTerms: '판매 약관', source: '소스 코드', write: '문의하기' },
       badges: { appStore: 'App Store에서 다운로드', googlePlay: 'Google Play에서 다운로드' },
-      price: { plus: '$14.99 US', plusPer: '연 ($1.25/월)', bureau: '$29.99 US', once: '한 번만 결제' },
+      price: { plus: '$12.99 US', plusPer: '연 (월 약 $1)', bureau: '$29.99 US', once: '한 번만 결제' },
       home: {
         title: 'Benthic: 모든 기기에서 쓰는 다이빙 로그',
         description: '휴대폰, 태블릿, 컴퓨터용 다이빙 로그예요. 다이브 컴퓨터에서 내려받고, 프로파일, 통계, 다이브 사이트 지도를 볼 수 있어요.',
         heading: '모든 기기에서 쓰는 다이빙 로그 앱.',
         sub: 'iPhone과 Android용 무료 스쿠버 다이빙 로그 앱이에요. 다이브 컴퓨터의 다이빙이 한 번에 디지털 로그북으로 들어와요. 프로파일, 통계, 다이브 사이트 지도까지 볼 수 있어요.',
-        desktopButton: '컴퓨터용 Benthic Bureau',
+        desktopButton: '컴퓨터용 Benthic Desktop',
         shotAlt: 'Android 태블릿의 다이빙 로그 앱 Benthic: 로그북과 다이빙 상세',
         choose: '나에게 맞는 다이빙 로그 고르기',
         chooseSub: '휴대폰과 태블릿에서는 앱이 무료예요. 더 필요한 기능에만 비용을 내세요.',
@@ -2122,17 +2122,17 @@ const languages = {
         mostComplete: '가장 완전한 선택',
         plusItems: ['Benthic의 모든 기능과 데스크톱 앱', '기기 간 동기화와 자동 백업', '장비, 정비, 자격증', '정비 알림'],
         bureauItems: ['데스크톱 앱: Windows, macOS, Linux', '원하는 곳에 저장하는 로그북', '로그북 내보내기와 가져오기', '구독 없음'],
-        discover: 'Benthic Bureau 알아보기',
+        discover: 'Benthic Desktop 알아보기',
       },
       desktop: {
-        title: 'Benthic Bureau: 컴퓨터에서 쓰는 다이빙 로그',
-        description: 'Windows, macOS, Linux용 다이빙 로그 Benthic Bureau: $29.99 US, 한 번만 결제하고 구독은 없어요.',
-        badge: 'Benthic Bureau',
+        title: 'Benthic Desktop: 컴퓨터에서 쓰는 다이빙 로그',
+        description: 'Windows, macOS, Linux용 다이빙 로그 Benthic Desktop: $29.99 US, 한 번만 결제하고 구독은 없어요.',
+        badge: 'Benthic Desktop',
         heading: '내 다이빙 로그를 컴퓨터에서 크게.',
         sub: '다이빙을 내려받고, 프로파일을 비교하고, 큰 화면에서 계획하세요. 로그북은 원하는 곳에 저장해요. 예를 들어 Dropbox나 OneDrive 폴더에 저장할 수 있고, 구독은 필요 없어요.',
         priceLine: '한 번만 결제, 구독 없음',
         items: ['내 컴퓨터에서 쓰는 Benthic 앱: Windows, macOS, Linux', '원하는 곳에 저장하는 로그북', '다이브 컴퓨터에서 내려받기, 플래너, 통계', `로그북 형식 ${IMPORT_FORMAT_COUNT}가지 가져오기, UDDF, Subsurface, CSV, PDF로 내보내기`],
-        buy: 'Benthic Bureau 구매',
+        buy: 'Benthic Desktop 구매',
         secure: ['Paddle의 안전한 결제.', '구매하면 계정이 만들어져요.'],
         havePlus: '이미 Benthic+를 쓰고 있나요?',
         havePlusText: '데스크톱 앱이 포함되어 있어요. 앱을 내려받아 구독에 쓴 이메일로 로그인하세요.',
@@ -2143,21 +2143,21 @@ const languages = {
         systemItems: ['Windows 10 이상', 'macOS 12 이상', 'Linux (AppImage)'],
         heroPriceLine: '한 번만 결제, 구독 없음',
         heroPlus: 'Benthic+를 쓰고 있나요? 데스크톱 앱 내려받기',
-        shotAlt: 'Windows의 Benthic Bureau: 로그북과 다이빙 상세',
+        shotAlt: 'Windows의 Benthic Desktop: 로그북과 다이빙 상세',
         questions: '자주 묻는 질문',
         faq: [
-          ['Benthic Bureau와 Benthic+ 중 무엇이 좋을까요?', 'Benthic Bureau는 컴퓨터용으로 한 번만 구매해요. 로그북은 직접 열고 저장해요. Benthic+는 휴대폰을 포함한 모든 기기에서 로그북을 자동으로 동기화하는 구독이에요.'],
+          ['Benthic Desktop와 Benthic+ 중 무엇이 좋을까요?', 'Benthic Desktop는 컴퓨터용으로 한 번만 구매해요. 로그북은 직접 열고 저장해요. Benthic+는 휴대폰을 포함한 모든 기기에서 로그북을 자동으로 동기화하는 구독이에요.'],
           ['로그북을 어디에 저장할 수 있나요?', '원하는 곳 어디든 가능해요. 컴퓨터의 .benthic 파일(예를 들어 Dropbox나 OneDrive 폴더), git 저장소, WebDAV 서버에 저장할 수 있어요. 파일 › 저장으로 저장하세요(Ctrl+S, Mac에서는 ⌘S).'],
           ['여러 컴퓨터에 설치할 수 있나요?', '네, 모든 컴퓨터에 제한 없이 설치할 수 있어요. 구매에 쓴 이메일로 로그인하세요. <strong>자동 동기화는 없어요.</strong> 한 컴퓨터에서 저장하고 다른 컴퓨터에서 여세요. 그사이 로그북이 바뀌었다면 Benthic이 알려 줘요. 모든 기기에서 로그북 하나를 쓰려면 Benthic+를 고르세요.'],
-          ['내 다이브 컴퓨터와 호환되나요?', (/** @type {string} */ link) => `Benthic Bureau는 libdivecomputer 라이브러리 덕분에 대부분의 다이브 컴퓨터를 USB나 Bluetooth로 읽어요. 내 모델은 ${link}에서 찾아보세요.`],
+          ['내 다이브 컴퓨터와 호환되나요?', (/** @type {string} */ link) => `Benthic Desktop는 libdivecomputer 라이브러리 덕분에 대부분의 다이브 컴퓨터를 USB나 Bluetooth로 읽어요. 내 모델은 ${link}에서 찾아보세요.`],
         ],
         compatibleLink: '호환되는 다이브 컴퓨터 목록',
       },
       buy: {
-        title: 'Benthic Bureau 구매',
-        description: 'Benthic Bureau 구매: Windows, macOS, Linux용, 한 번만 결제하고 구독은 없어요.',
-        eyebrow: 'Benthic Bureau',
-        heading: 'Benthic Bureau 구매',
+        title: 'Benthic Desktop 구매',
+        description: 'Benthic Desktop 구매: Windows, macOS, Linux용, 한 번만 결제하고 구독은 없어요.',
+        eyebrow: 'Benthic Desktop',
+        heading: 'Benthic Desktop 구매',
         lead: '한 번만 결제하고 구독은 없어요. Windows, macOS, Linux.',
         step1: ['2단계 중 1단계', '내 정보'],
         step2: ['2단계 중 2단계', '결제'],
@@ -2181,9 +2181,9 @@ const languages = {
         retry: '다시 시도',
       },
       thanks: {
-        title: '감사합니다: Benthic Bureau가 내 것이 되었어요',
-        description: 'Benthic Bureau를 내려받아 구매에 쓴 이메일로 로그인하세요.',
-        heading: '감사합니다! Benthic Bureau가 내 것이 되었어요.',
+        title: '감사합니다: Benthic Desktop가 내 것이 되었어요',
+        description: 'Benthic Desktop를 내려받아 구매에 쓴 이메일로 로그인하세요.',
+        heading: '감사합니다! Benthic Desktop가 내 것이 되었어요.',
         receipt: (email) => `영수증과 이 링크는 ${email}로도 보냈어요.`,
         step1: '앱 내려받기',
         step2: '설치한 뒤 Benthic 열기',
@@ -2196,14 +2196,14 @@ const languages = {
         order: (n) => `주문 번호 ${n}`,
       },
       compare: {
-        title: 'Benthic, Benthic Bureau, Benthic+ 비교',
-        description: '무료 Benthic 앱, 컴퓨터용 Benthic Bureau, 구독형 Benthic+를 기능별로 비교해요.',
+        title: 'Benthic, Benthic Desktop, Benthic+ 비교',
+        description: '무료 Benthic 앱, 컴퓨터용 Benthic Desktop, 구독형 Benthic+를 기능별로 비교해요.',
         heading: 'Benthic 다이빙 로그 앱 비교',
-        sub: '모바일 앱은 무료이고, 앞으로도 계속 무료예요. Benthic Bureau는 앱을 구독 없이 컴퓨터에서 쓰게 해요. Benthic+는 서버가 필요한 기능을 더해요. 동기화, 백업, 내 장비, 공유예요.',
+        sub: '모바일 앱은 무료이고, 앞으로도 계속 무료예요. Benthic Desktop는 앱을 구독 없이 컴퓨터에서 쓰게 해요. Benthic+는 서버가 필요한 기능을 더해요. 동기화, 백업, 내 장비, 공유예요.',
         free: '무료',
         freeText: '휴대폰과 태블릿에서 쓰는 전체 로그북, 플래너, 도구.',
         bureauText: '구독 없는 데스크톱 앱. Windows, macOS, Linux 지원, 로그북은 원하는 곳에 저장해요.',
-        buy: 'Benthic Bureau 구매',
+        buy: 'Benthic Desktop 구매',
         buyNote: 'Paddle의 안전한 결제 · 구독 없음',
         mostComplete: '가장 완전한 선택',
         plusText: 'Benthic의 모든 기능에 모든 기기 동기화, 백업, 내 장비, 데스크톱 앱까지.',
@@ -2241,13 +2241,13 @@ const languages = {
           gasAnalyses: '가스 분석',
           validation: '다이빙 버디의 서명',
         },
-        cells: { onComputer: '컴퓨터에서', withBureau: 'Benthic Bureau에서', withGit: 'git 저장소에서', tenGB: '10 GB', qrOrHand: 'QR 코드 또는 자필 서명' },
+        cells: { onComputer: '컴퓨터에서', withBureau: 'Benthic Desktop에서', withGit: 'git 저장소에서', tenGB: '10 GB', qrOrHand: 'QR 코드 또는 자필 서명' },
         tryTitle: 'Subsurface 대안, 모바일에서는 무료',
         tryText: 'Benthic은 Subsurface 로그북(.ssrf, .xml)을 가져오고 그 형식으로 내보내요. 다이빙 계산 엔진은 Subsurface의 오픈 소스 코드에서 왔어요. Benthic은 Subsurface 프로젝트와 관련이 없어요.',
       },
       news: {
         title: 'Benthic의 새로운 기능',
-        description: 'Benthic, Benthic+, Benthic Bureau의 최신 버전에서 바뀐 내용이에요.',
+        description: 'Benthic, Benthic+, Benthic Desktop의 최신 버전에서 바뀐 내용이에요.',
         sub: '각 상품의 최신 버전에서 바뀐 내용이에요. 원하는 상품을 고르세요.',
         version: (v) => `버전 ${v}`,
         offers: { newsBenthic: '무료, 휴대폰과 태블릿용', newsPlus: '구독: 모든 기기에서 내 로그북', newsBureau: 'Windows, macOS, Linux용 앱' },
@@ -2256,14 +2256,14 @@ const languages = {
         olderLink: '변경 기록',
         heading: (name) => `${name}의 새로운 기능`,
         subs: { newsBenthic: (v) => `휴대폰과 태블릿용 앱 버전 ${v}에서 바뀐 내용이에요.`, newsPlus: (v) => `모든 기기의 버전 ${v}에서 바뀐 내용이에요.`, newsBureau: (v) => `버전 ${v}에서 바뀐 내용이에요.` },
-        buttons: { newsBenthic: 'Benthic 알아보기', newsPlus: 'Benthic+ 알아보기', newsBureau: 'Benthic Bureau 내려받기' },
+        buttons: { newsBenthic: 'Benthic 알아보기', newsPlus: 'Benthic+ 알아보기', newsBureau: 'Benthic Desktop 내려받기' },
         previous: '이전 버전의 새로운 기능',
       },
       download: {
-        title: 'Benthic Bureau 내려받기',
-        description: 'macOS, Windows, Linux용 Benthic Bureau 설치 파일이에요.',
-        heading: 'Benthic Bureau 내려받기',
-        version: (v) => `Benthic Bureau · 버전 ${v}`,
+        title: 'Benthic Desktop 내려받기',
+        description: 'macOS, Windows, Linux용 Benthic Desktop 설치 파일이에요.',
+        heading: 'Benthic Desktop 내려받기',
+        version: (v) => `Benthic Desktop · 버전 ${v}`,
         anySystem: 'Windows, macOS, Linux용.',
         onComputer: '앱을 설치하려면 컴퓨터에서 이 페이지를 여세요.',
         appImage: 'AppImage 파일',
@@ -2272,7 +2272,7 @@ const languages = {
         otherSystems: (links) => `다른 시스템: ${links}`,
         news: (v) => `버전 ${v}의 새로운 기능`,
         forYou: '내 컴퓨터용',
-        for: (s) => `${s}용 Benthic Bureau`,
+        for: (s) => `${s}용 Benthic Desktop`,
         button: '내려받기',
         mb: 'MB',
         requirement: { mac: 'macOS 12 이상', windows: 'Windows 10 이상', linux: 'AppImage' },
@@ -2283,13 +2283,13 @@ const languages = {
           ['코드 입력', 'Benthic이 이메일로 코드를 보내요. 코드를 입력하면 로그북이 준비돼요.'],
         ],
         noPlan: (desktop, mail) => `아직 이용권이 없나요? ${desktop} 또는 앱을 열어 샘플 로그북으로 체험해 보세요. 궁금한 점이 있나요? ${mail}`,
-        discover: 'Benthic Bureau 알아보기',
+        discover: 'Benthic Desktop 알아보기',
       },
       help: {
         title: '도움말: Benthic',
-        description: 'Benthic, Benthic Bureau, Benthic+에 대해 자주 묻는 질문의 답이에요.',
+        description: 'Benthic, Benthic Desktop, Benthic+에 대해 자주 묻는 질문의 답이에요.',
         heading: '도움말',
-        sub: 'Benthic, Benthic Bureau, Benthic+에 대해 자주 묻는 질문의 답이에요.',
+        sub: 'Benthic, Benthic Desktop, Benthic+에 대해 자주 묻는 질문의 답이에요.',
         topics: [
           { id: 'getting-started', title: '시작하기', text: '앱 설치, 로그인, 샘플 로그북 체험.', faq: [
             ['어떻게 시작하나요?', 'Google Play나 App Store에서 Benthic을 설치한 다음 로그북을 만들거나 내 로그북을 가져오세요. 컴퓨터에서는 데스크톱 앱을 내려받으세요.'],
@@ -2301,13 +2301,13 @@ const languages = {
             ['예전 로그북은 어떻게 가져오나요?', (/** @type {(text: string, id: string) => string} */ link) => `“로그북 가져오기”를 여세요. Benthic은 Subsurface, UDDF, FIT, CSV를 포함한 ${IMPORT_FORMAT_COUNT}가지 형식과 divelogs.de 계정을 읽어요. ${link('형식 목록 보기', 'formats')}.`],
             ['로그북 사본은 어떻게 보관하나요?', `Benthic 파일(.benthic)로 내보내세요. 장비, 프로파일, 설정을 포함한 로그북 전체가 담겨요. Benthic+ 구독에서는 백업이 자동이에요. 형식은 공개되어 있어요. <a href="${FORMAT_SPEC}">명세 읽기</a>.`],
           ] },
-          { id: 'desktop', title: 'Benthic Bureau', text: '데스크톱 앱 활성화, 컴퓨터 바꾸기.', faq: [
-            ['Benthic Bureau는 어떻게 활성화하나요?', '데스크톱 앱을 열고 구매에 쓴 이메일로 “로그인”을 누르세요.'],
+          { id: 'desktop', title: 'Benthic Desktop', text: '데스크톱 앱 활성화, 컴퓨터 바꾸기.', faq: [
+            ['Benthic Desktop는 어떻게 활성화하나요?', '데스크톱 앱을 열고 구매에 쓴 이메일로 “로그인”을 누르세요.'],
             ['로그북을 다른 컴퓨터로 옮기려면 어떻게 하나요?', '두 컴퓨터가 모두 볼 수 있는 폴더(예를 들어 Dropbox나 OneDrive), git 저장소 또는 WebDAV 서버에 저장한 다음, 다른 컴퓨터에서 파일 › 열기로 여세요.'],
             ['인터넷이 필요한가요?', '앱을 활성화할 때, 그 뒤에는 30일에 한 번 이상 필요해요.'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: '구독, 구독 관리와 해지.', faq: [
-            ['어떤 요금제를 고를까요?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic은 무료예요. 데스크톱 앱인 Benthic Bureau는 한 번만 구매해요. Benthic+는 데스크톱 앱도 포함하는 구독이에요. ${link('요금제 비교', '', 'compare')}.`],
+            ['어떤 요금제를 고를까요?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic은 무료예요. 데스크톱 앱인 Benthic Desktop는 한 번만 구매해요. Benthic+는 데스크톱 앱도 포함하는 구독이에요. ${link('요금제 비교', '', 'compare')}.`],
             ['어떻게 구독하나요?', '앱에서 계정을 연 다음 “Benthic+ 알아보기”를 누르세요. 결제는 Google Play나 App Store로 해요.'],
             ['구독은 어떻게 해지하나요?', '결제한 계정의 Google Play 또는 App Store 구독 설정에서 해지하세요.'],
             ['구독을 멈추면 내 데이터는 어떻게 되나요?', '로그북은 내 기기에 남아요. Benthic+ 데이터는 30일 동안 읽기 전용으로 쓸 수 있으니 그 전에 내보내세요.'],
@@ -2330,7 +2330,7 @@ const languages = {
       },
       compatible: {
         title: '호환성: 다이브 컴퓨터와 파일 형식',
-        description: 'Benthic과 Benthic Bureau가 읽고 쓸 수 있는 다이브 컴퓨터와 파일이에요.',
+        description: 'Benthic과 Benthic Desktop가 읽고 쓸 수 있는 다이브 컴퓨터와 파일이에요.',
         heading: '호환되는 다이브 컴퓨터',
         sub: '다이브 컴퓨터의 다이빙을 휴대폰, 태블릿, 컴퓨터로 내려받으세요. Shearwater, Suunto, Garmin Descent, Mares, Scubapro 등을 Bluetooth나 USB로 지원해요. Benthic은 다른 다이빙 로그의 파일도 가져와요.',
         computers: '다이브 컴퓨터',
@@ -2380,9 +2380,9 @@ const languages = {
         description: 'Benthic 무료 버전의 약관이에요. 자유 소프트웨어, 로그북은 내 것, Benthic으로 전송되는 정보, 보증 없음을 다뤄요.',
       },
       saleTerms: {
-        title: 'Benthic Bureau 판매 약관',
+        title: 'Benthic Desktop 판매 약관',
         heading: '판매 약관',
-        description: 'Benthic Bureau 구매 약관이에요. 구매하는 내용, Paddle 결제, 30일 환불을 다뤄요.',
+        description: 'Benthic Desktop 구매 약관이에요. 구매하는 내용, Paddle 결제, 30일 환불을 다뤄요.',
       },
       sourceLink: '소스 코드',
       open: {
@@ -2400,17 +2400,17 @@ const languages = {
       locale: 'zh-CN',
       name: '简体中文',
       languageLabel: '语言',
-      nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', news: '更新内容', help: '帮助' },
+      nav: { desktop: 'Benthic Desktop', plus: 'Benthic+', news: '更新内容', help: '帮助' },
       consent: { title: 'Cookie', text: '经你同意，本网站使用Google Analytics的Cookie，统计哪些页面被访问。Benthic应用本身不做任何统计。', policy: '隐私政策', no: '拒绝', yes: '接受' },
       footer: { privacy: '隐私政策', terms: 'Benthic+使用条款', freeTerms: '免费版使用条款', saleTerms: '销售条款', source: '源代码', write: '联系我们' },
       badges: { appStore: '在App Store下载', googlePlay: '在Google Play获取' },
-      price: { plus: '$14.99 US', plusPer: '每年（每月$1.25）', bureau: '$29.99 US', once: '一次性付费' },
+      price: { plus: '$12.99 US', plusPer: '每年（每月约$1）', bureau: '$29.99 US', once: '一次性付费' },
       home: {
         title: 'Benthic：你的潜水日志，所有设备通用',
         description: '适用于手机、平板和电脑的潜水日志：从潜水电脑表下载潜水，查看剖面、统计，并在地图上浏览你的潜点。',
         heading: '适用于所有设备的潜水日志App。',
         sub: '适用于iPhone和Android的免费潜水日志App。你的潜水一步从潜水电脑表进入电子潜水日志：剖面、统计和潜点地图一应俱全。',
-        desktopButton: '适用于电脑的Benthic Bureau',
+        desktopButton: '适用于电脑的Benthic Desktop',
         shotAlt: 'Android平板上的Benthic潜水日志App：日志和一次潜水的详情',
         choose: '选择你的潜水日志',
         chooseSub: '手机和平板上的App免费。只为你想要的额外功能付费。',
@@ -2420,17 +2420,17 @@ const languages = {
         mostComplete: '功能最全',
         plusItems: ['包含Benthic的全部功能，另有桌面应用', '设备间同步和自动备份', '装备、保养和证书', '保养提醒'],
         bureauItems: ['桌面应用：Windows、macOS和Linux', '日志保存在你想要的位置', '日志导出和导入', '无需订阅'],
-        discover: '了解Benthic Bureau',
+        discover: '了解Benthic Desktop',
       },
       desktop: {
-        title: 'Benthic Bureau：电脑上的潜水日志',
-        description: 'Benthic Bureau，适用于Windows、macOS和Linux的潜水日志：$29.99 US，一次性付费，无需订阅。',
-        badge: 'Benthic Bureau',
+        title: 'Benthic Desktop：电脑上的潜水日志',
+        description: 'Benthic Desktop，适用于Windows、macOS和Linux的潜水日志：$29.99 US，一次性付费，无需订阅。',
+        badge: 'Benthic Desktop',
         heading: '你的潜水日志，在电脑上完整呈现。',
         sub: '在大屏幕上下载潜水、比较剖面、制定计划。把日志保存在你想要的位置，例如Dropbox或OneDrive文件夹，无需订阅。',
         priceLine: '一次性付费，无需订阅',
         items: ['电脑上的Benthic应用：Windows、macOS和Linux', '日志保存在你想要的位置', '从潜水电脑表下载、计划器、统计', `可从${IMPORT_FORMAT_COUNT}种日志格式导入，可导出为UDDF、Subsurface、CSV和PDF`],
-        buy: '购买Benthic Bureau',
+        buy: '购买Benthic Desktop',
         secure: ['由Paddle提供安全支付。', '购买时会同时创建你的账户。'],
         havePlus: '已有Benthic+？',
         havePlusText: '桌面应用已包含在内。下载后，用你订阅时的邮箱登录。',
@@ -2441,21 +2441,21 @@ const languages = {
         systemItems: ['Windows 10或更高版本', 'macOS 12或更高版本', 'Linux（AppImage）'],
         heroPriceLine: '一次性付费，无需订阅',
         heroPlus: '已有Benthic+？下载桌面应用',
-        shotAlt: 'Windows上的Benthic Bureau：日志和一次潜水的详情',
+        shotAlt: 'Windows上的Benthic Desktop：日志和一次潜水的详情',
         questions: '常见问题',
         faq: [
-          ['选Benthic Bureau还是Benthic+？', 'Benthic Bureau是电脑端的一次性购买：日志由你自己打开和保存。Benthic+是订阅服务，会自动在你所有设备间同步日志，包括手机。'],
+          ['选Benthic Desktop还是Benthic+？', 'Benthic Desktop是电脑端的一次性购买：日志由你自己打开和保存。Benthic+是订阅服务，会自动在你所有设备间同步日志，包括手机。'],
           ['日志可以保存在哪里？', '你想要的位置：电脑上的.benthic文件（例如在Dropbox或OneDrive文件夹中）、git仓库或WebDAV服务器。用“文件 › 保存”保存（Ctrl+S，Mac上为⌘S）。'],
           ['可以安装在多台电脑上吗？', '可以，所有电脑都行，数量不限：用购买时的邮箱登录。<strong>没有自动同步：</strong>在一台电脑上保存，在另一台电脑上打开。如果日志在此期间已更改，Benthic会提醒你。想在所有设备上使用同一份日志，请选择Benthic+。'],
-          ['我的潜水电脑表兼容吗？', (/** @type {string} */ link) => `Benthic Bureau借助libdivecomputer库，通过USB或蓝牙读取大多数潜水电脑表。请在${link}中查找你的型号。`],
+          ['我的潜水电脑表兼容吗？', (/** @type {string} */ link) => `Benthic Desktop借助libdivecomputer库，通过USB或蓝牙读取大多数潜水电脑表。请在${link}中查找你的型号。`],
         ],
         compatibleLink: '兼容的潜水电脑表列表',
       },
       buy: {
-        title: '购买Benthic Bureau',
-        description: '购买Benthic Bureau：一次性付费，无需订阅，适用于Windows、macOS和Linux。',
-        eyebrow: 'Benthic Bureau',
-        heading: '购买Benthic Bureau',
+        title: '购买Benthic Desktop',
+        description: '购买Benthic Desktop：一次性付费，无需订阅，适用于Windows、macOS和Linux。',
+        eyebrow: 'Benthic Desktop',
+        heading: '购买Benthic Desktop',
         lead: '一次性付费，无需订阅。Windows、macOS和Linux。',
         step1: ['第1步，共2步', '你的信息'],
         step2: ['第2步，共2步', '付款'],
@@ -2479,9 +2479,9 @@ const languages = {
         retry: '重试',
       },
       thanks: {
-        title: '谢谢：Benthic Bureau已归你所有',
-        description: '下载Benthic Bureau，并用购买时的邮箱登录。',
-        heading: '谢谢！Benthic Bureau已归你所有。',
+        title: '谢谢：Benthic Desktop已归你所有',
+        description: '下载Benthic Desktop，并用购买时的邮箱登录。',
+        heading: '谢谢！Benthic Desktop已归你所有。',
         receipt: (email) => `收据和这些链接也已发送到你的邮箱：${email}。`,
         step1: '下载应用',
         step2: '安装并打开Benthic',
@@ -2494,14 +2494,14 @@ const languages = {
         order: (n) => `订单号 ${n}`,
       },
       compare: {
-        title: 'Benthic、Benthic Bureau和Benthic+：比较',
-        description: '免费的Benthic应用、适用于电脑的Benthic Bureau和Benthic+订阅，逐项功能比较。',
+        title: 'Benthic、Benthic Desktop和Benthic+：比较',
+        description: '免费的Benthic应用、适用于电脑的Benthic Desktop和Benthic+订阅，逐项功能比较。',
         heading: '比较Benthic潜水日志App',
-        sub: '手机应用免费，并将一直免费。Benthic Bureau把它带到你的电脑上，无需订阅。Benthic+增加所有需要我们服务器的功能：同步、备份、你的装备和分享。',
+        sub: '手机应用免费，并将一直免费。Benthic Desktop把它带到你的电脑上，无需订阅。Benthic+增加所有需要我们服务器的功能：同步、备份、你的装备和分享。',
         free: '免费',
         freeText: '完整的日志、计划器和工具，适用于手机和平板。',
         bureauText: '桌面应用，无需订阅。Windows、macOS和Linux；日志保存在你想要的位置。',
-        buy: '购买Benthic Bureau',
+        buy: '购买Benthic Desktop',
         buyNote: '由Paddle提供安全支付 · 无需订阅',
         mostComplete: '功能最全',
         plusText: '包含Benthic的全部功能，另有所有设备间同步、备份、你的装备和桌面应用。',
@@ -2539,13 +2539,13 @@ const languages = {
           gasAnalyses: '气体分析',
           validation: '由潜伴签名',
         },
-        cells: { onComputer: '在电脑上', withBureau: '使用Benthic Bureau', withGit: '使用git仓库', tenGB: '10 GB', qrOrHand: '二维码或手写签名' },
+        cells: { onComputer: '在电脑上', withBureau: '使用Benthic Desktop', withGit: '使用git仓库', tenGB: '10 GB', qrOrHand: '二维码或手写签名' },
         tryTitle: 'Subsurface的替代选择，手机上免费',
         tryText: 'Benthic可导入你的Subsurface日志（.ssrf、.xml），也可导出为该格式。它的潜水核心来自Subsurface的开源代码。Benthic与Subsurface项目没有关联。',
       },
       news: {
         title: 'Benthic更新内容',
-        description: 'Benthic、Benthic+和Benthic Bureau最新版本的变化。',
+        description: 'Benthic、Benthic+和Benthic Desktop最新版本的变化。',
         sub: '每种方案最新版本的变化。请选择你的方案。',
         version: (v) => `版本 ${v}`,
         offers: { newsBenthic: '免费，适用于手机和平板', newsPlus: '订阅：你的日志出现在所有设备上', newsBureau: '适用于Windows、macOS和Linux的应用' },
@@ -2554,14 +2554,14 @@ const languages = {
         olderLink: '更新日志',
         heading: (name) => `${name}更新内容`,
         subs: { newsBenthic: (v) => `手机和平板应用${v}版的变化。`, newsPlus: (v) => `${v}版在所有设备上的变化。`, newsBureau: (v) => `${v}版的变化。` },
-        buttons: { newsBenthic: '了解Benthic', newsPlus: '了解Benthic+', newsBureau: '下载Benthic Bureau' },
+        buttons: { newsBenthic: '了解Benthic', newsPlus: '了解Benthic+', newsBureau: '下载Benthic Desktop' },
         previous: '早期版本的更新内容',
       },
       download: {
-        title: '下载Benthic Bureau',
-        description: '适用于macOS、Windows和Linux的Benthic Bureau安装程序。',
-        heading: '下载Benthic Bureau',
-        version: (v) => `Benthic Bureau · 版本 ${v}`,
+        title: '下载Benthic Desktop',
+        description: '适用于macOS、Windows和Linux的Benthic Desktop安装程序。',
+        heading: '下载Benthic Desktop',
+        version: (v) => `Benthic Desktop · 版本 ${v}`,
         anySystem: '适用于Windows、macOS和Linux。',
         onComputer: '请在电脑上打开此页面来安装应用。',
         appImage: 'AppImage文件',
@@ -2570,7 +2570,7 @@ const languages = {
         otherSystems: (links) => `其他系统：${links}`,
         news: (v) => `${v}版的更新内容`,
         forYou: '适合你的电脑',
-        for: (s) => `${s}版Benthic Bureau`,
+        for: (s) => `${s}版Benthic Desktop`,
         button: '下载',
         mb: 'MB',
         requirement: { mac: 'macOS 12或更高版本', windows: 'Windows 10或更高版本', linux: 'AppImage' },
@@ -2581,13 +2581,13 @@ const languages = {
           ['输入验证码', 'Benthic会通过邮件向你发送验证码。输入后，你的日志就准备好了。'],
         ],
         noPlan: (desktop, mail) => `还没有方案？${desktop}，或打开应用，用示例日志试用。有问题？${mail}`,
-        discover: '了解Benthic Bureau',
+        discover: '了解Benthic Desktop',
       },
       help: {
         title: '帮助：Benthic',
-        description: 'Benthic、Benthic Bureau和Benthic+常见问题的解答。',
+        description: 'Benthic、Benthic Desktop和Benthic+常见问题的解答。',
         heading: '帮助',
-        sub: 'Benthic、Benthic Bureau和Benthic+常见问题的解答。',
+        sub: 'Benthic、Benthic Desktop和Benthic+常见问题的解答。',
         topics: [
           { id: 'getting-started', title: '开始使用', text: '安装应用、登录、试用示例日志。', faq: [
             ['如何开始？', '从Google Play或App Store安装Benthic，然后新建日志或导入你的日志。在电脑上，请下载桌面应用。'],
@@ -2599,13 +2599,13 @@ const languages = {
             ['如何导入旧日志？', (/** @type {(text: string, id: string) => string} */ link) => `打开“导入日志”：Benthic可读取${IMPORT_FORMAT_COUNT}种格式，包括Subsurface、UDDF、FIT和CSV，也可读取你的divelogs.de账户。${link('查看格式列表', 'formats')}。`],
             ['如何保存日志的副本？', `导出为Benthic文件（.benthic）：包含整份日志，以及你的装备、资料和设置。订阅Benthic+后，备份是自动的。格式是开放的：<a href="${FORMAT_SPEC}">阅读规范</a>。`],
           ] },
-          { id: 'desktop', title: 'Benthic Bureau', text: '激活桌面应用，更换电脑。', faq: [
-            ['如何激活Benthic Bureau？', '打开桌面应用，点按“登录”，使用购买时的邮箱。'],
+          { id: 'desktop', title: 'Benthic Desktop', text: '激活桌面应用，更换电脑。', faq: [
+            ['如何激活Benthic Desktop？', '打开桌面应用，点按“登录”，使用购买时的邮箱。'],
             ['如何把日志从一台电脑转到另一台？', '把它保存在两台电脑都能访问的文件夹中（例如Dropbox或OneDrive）、git仓库或WebDAV服务器，然后在另一台电脑上用“文件 › 打开”打开。'],
             ['需要联网吗？', '激活应用时需要，之后至少每30天联网一次。'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: '订阅、管理或取消订阅。', faq: [
-            ['该选哪个方案？', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic免费。桌面应用Benthic Bureau是一次性购买。Benthic+是订阅服务，同样包含桌面应用。${link('比较各方案', '', 'compare')}。`],
+            ['该选哪个方案？', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic免费。桌面应用Benthic Desktop是一次性购买。Benthic+是订阅服务，同样包含桌面应用。${link('比较各方案', '', 'compare')}。`],
             ['如何订阅？', '在应用中打开“账户”，然后点按“了解Benthic+”。付款通过Google Play或App Store完成。'],
             ['如何取消订阅？', '在Google Play或App Store的订阅管理中，使用付款的账户取消。'],
             ['停止订阅后，我的数据会怎样？', '日志仍保留在你的设备上。你的Benthic+数据在30天内保持只读可用；请在此之前导出。'],
@@ -2628,7 +2628,7 @@ const languages = {
       },
       compatible: {
         title: '兼容性：潜水电脑表和文件格式',
-        description: 'Benthic和Benthic Bureau可读取和写入的潜水电脑表与文件。',
+        description: 'Benthic和Benthic Desktop可读取和写入的潜水电脑表与文件。',
         heading: '兼容的潜水电脑表',
         sub: '把潜水电脑表中的潜水下载到手机、平板或电脑：Shearwater、Suunto、Garmin Descent、Mares、Scubapro等，通过蓝牙或USB。Benthic还可导入其他潜水日志的文件。',
         computers: '潜水电脑表',
@@ -2678,9 +2678,9 @@ const languages = {
         description: 'Benthic免费版的条款：自由软件、日志留在你手中、哪些内容会发送给Benthic、不提供担保。',
       },
       saleTerms: {
-        title: 'Benthic Bureau销售条款',
+        title: 'Benthic Desktop销售条款',
         heading: '销售条款',
-        description: '购买Benthic Bureau：你购买的内容、通过Paddle付款和30天退款。',
+        description: '购买Benthic Desktop：你购买的内容、通过Paddle付款和30天退款。',
       },
       sourceLink: '源代码',
       open: {
@@ -2711,131 +2711,131 @@ const SEO = Object.fromEntries(
   Object.entries({
     en: {
       home: ['Benthic', 'Benthic: the dive log app for phone, tablet and computer', 'Free dive log app for iPhone and Android: downloads from your dive computer, profiles, statistics and a map of your sites. Imports Subsurface logbooks.'],
-      desktop: ['Benthic Bureau', 'Benthic Bureau: the dive log app for Windows, macOS, Linux', 'Benthic Bureau puts your dive log on your computer: download your dives, compare profiles and plan on a big screen. $29.99 US once, no subscription.'],
-      compare: ['Compare', 'Compare Benthic, Benthic Bureau and Benthic+: dive log app', 'The free Benthic dive log app, Benthic Bureau for computers and Benthic+ with sync and backup, compared feature by feature. Imports Subsurface logbooks.'],
-      download: ['Download', 'Download Benthic Bureau, the dive log app for your computer', 'The installers of Benthic Bureau for Windows, macOS and Linux. Sign in with the email of your purchase or of your Benthic+ subscription to activate it.'],
-      news: ['What’s new', 'What’s new in Benthic, the dive log app for divers', 'The latest version of the Benthic dive log app: what is new, improved and fixed on phone and tablet, with Benthic+ and in Benthic Bureau for computers.'],
+      desktop: ['Benthic Desktop', 'Benthic Desktop: the dive log app for Windows, macOS, Linux', 'Benthic Desktop puts your dive log on your computer: download your dives, compare profiles and plan on a big screen. $29.99 US once, no subscription.'],
+      compare: ['Compare', 'Compare Benthic, Benthic Desktop and Benthic+: dive log app', 'The free Benthic dive log app, Benthic Desktop for computers and Benthic+ with sync and backup, compared feature by feature. Imports Subsurface logbooks.'],
+      download: ['Download', 'Download Benthic Desktop, the dive log app for your computer', 'The installers of Benthic Desktop for Windows, macOS and Linux. Sign in with the email of your purchase or of your Benthic+ subscription to activate it.'],
+      news: ['What’s new', 'What’s new in Benthic, the dive log app for divers', 'The latest version of the Benthic dive log app: what is new, improved and fixed on phone and tablet, with Benthic+ and in Benthic Desktop for computers.'],
       newsBenthic: ['Benthic', 'Benthic release notes: the dive log app for mobile', 'What changed in the latest version of the free Benthic dive log app for iPhone, iPad and Android: new features, improvements and fixes, subject by subject.'],
       newsPlus: ['Benthic+', 'Benthic+ release notes: the dive log app on every device', 'What changed in the latest version of Benthic+, the subscription of the Benthic dive log app: phone, tablet and computer, sync, account, exports and fixes.'],
-      newsBureau: ['Benthic Bureau', 'Benthic Bureau release notes: the desktop dive log app', 'What changed in the latest version of Benthic Bureau, the dive log app for Windows, macOS and Linux: new features, improvements and fixes, subject by subject.'],
-      help: ['Help', 'Benthic help: questions about the dive log app and Benthic+', 'Answers about the Benthic dive log app: getting started, importing and exporting your logbook, dive computers, Benthic Bureau and the Benthic+ subscription.'],
+      newsBureau: ['Benthic Desktop', 'Benthic Desktop release notes: the desktop dive log app', 'What changed in the latest version of Benthic Desktop, the dive log app for Windows, macOS and Linux: new features, improvements and fixes, subject by subject.'],
+      help: ['Help', 'Benthic help: questions about the dive log app and Benthic+', 'Answers about the Benthic dive log app: getting started, importing and exporting your logbook, dive computers, Benthic Desktop and the Benthic+ subscription.'],
       compatible: ['Compatibility', 'Benthic dive log app: compatible dive computers and files', 'Download Shearwater, Suunto, Garmin Descent, Mares or Scubapro dive computers to the Benthic dive log app. Imports Subsurface (.ssrf, .xml), UDDF, FIT, CSV.'],
       privacy: ['Privacy policy', 'Benthic privacy policy: the data of your dive log app', 'Which data the Benthic dive log app uses on your device, with your account and with Benthic+, where it goes, which permissions it asks and how to erase it.'],
       terms: ['Benthic+ terms of use', 'Benthic+ terms of use: the subscription of the dive log app', 'The terms of the Benthic+ subscription of the Benthic dive log app: your logbook stays yours, your data is encrypted, and the shared map of dive sites.'],
       freeTerms: ['Free version terms of use', 'Terms of use of Benthic, the free dive log app for mobile', 'The terms of the free Benthic dive log app for phone and tablet: free software, your logbook stays with you, what the app sends to Benthic, and no warranty.'],
-      saleTerms: ['Terms of sale', 'Benthic Bureau terms of sale: buying the desktop dive log', 'Buying Benthic Bureau, the desktop dive log app: what you buy, the payment through Paddle, the 30-day refund and how to contact us about your order.'],
+      saleTerms: ['Terms of sale', 'Benthic Desktop terms of sale: buying the desktop dive log', 'Buying Benthic Desktop, the desktop dive log app: what you buy, the payment through Paddle, the 30-day refund and how to contact us about your order.'],
     },
     fr: {
       home: ['Benthic', 'Benthic : carnet de plongée pour téléphone, tablette et PC', 'Carnet de plongée gratuit pour iPhone et Android : téléchargement de l’ordinateur de plongée, profils, statistiques, carte. Importe vos carnets Subsurface.'],
-      desktop: ['Benthic Bureau', 'Benthic Bureau : carnet de plongée Windows, macOS et Linux', 'Benthic Bureau met votre carnet de plongée sur votre ordinateur : téléchargez vos plongées, comparez vos profils. 29,99 $ US une fois, sans abonnement.'],
-      compare: ['Comparer', 'Carnet de plongée : comparer Benthic, Bureau et Benthic+', 'Le carnet de plongée Benthic gratuit, Benthic Bureau pour PC et Benthic+ avec synchro et sauvegarde, fonction par fonction. Importe les carnets Subsurface.'],
-      download: ['Télécharger', 'Télécharger Benthic Bureau, le carnet de plongée pour PC', 'Les installateurs de Benthic Bureau pour Windows, macOS et Linux. Connectez-vous avec le courriel de votre achat ou de votre abonnement Benthic+ pour l’activer.'],
-      news: ['Quoi de neuf ?', 'Quoi de neuf dans Benthic, le carnet de plongée mobile', 'La dernière version du carnet de plongée Benthic : les nouveautés et les corrections sur téléphone et tablette, avec Benthic+ et dans Benthic Bureau.'],
+      desktop: ['Benthic Desktop', 'Benthic Desktop : carnet de plongée Windows, macOS et Linux', 'Benthic Desktop met votre carnet de plongée sur votre ordinateur : téléchargez vos plongées, comparez vos profils. 29,99 $ US une fois, sans abonnement.'],
+      compare: ['Comparer', 'Carnet de plongée : comparer Benthic, Bureau et Benthic+', 'Le carnet de plongée Benthic gratuit, Benthic Desktop pour PC et Benthic+ avec synchro et sauvegarde, fonction par fonction. Importe les carnets Subsurface.'],
+      download: ['Télécharger', 'Télécharger Benthic Desktop, le carnet de plongée pour PC', 'Les installateurs de Benthic Desktop pour Windows, macOS et Linux. Connectez-vous avec le courriel de votre achat ou de votre abonnement Benthic+ pour l’activer.'],
+      news: ['Quoi de neuf ?', 'Quoi de neuf dans Benthic, le carnet de plongée mobile', 'La dernière version du carnet de plongée Benthic : les nouveautés et les corrections sur téléphone et tablette, avec Benthic+ et dans Benthic Desktop.'],
       newsBenthic: ['Benthic', 'Nouveautés de Benthic, le carnet de plongée gratuit', 'Ce qui a changé dans la dernière version du carnet de plongée Benthic pour iPhone, iPad et Android : nouveautés, améliorations et corrections, par sujet.'],
       newsPlus: ['Benthic+', 'Nouveautés de Benthic+, l’abonnement du carnet de plongée', 'Ce qui a changé dans la dernière version de Benthic+, l’abonnement du carnet de plongée Benthic : téléphone, tablette, ordinateur, synchro et compte.'],
-      newsBureau: ['Benthic Bureau', 'Nouveautés de Benthic Bureau, le carnet de plongée pour PC', 'Ce qui a changé dans la dernière version de Benthic Bureau, le carnet de plongée pour Windows, macOS et Linux : nouveautés, améliorations et corrections.'],
-      help: ['Aide', 'Aide Benthic : le carnet de plongée, Bureau et Benthic+', 'Réponses sur le carnet de plongée Benthic : premiers pas, import et export du carnet, ordinateurs de plongée, Benthic Bureau et l’abonnement Benthic+.'],
+      newsBureau: ['Benthic Desktop', 'Nouveautés de Benthic Desktop, le carnet de plongée pour PC', 'Ce qui a changé dans la dernière version de Benthic Desktop, le carnet de plongée pour Windows, macOS et Linux : nouveautés, améliorations et corrections.'],
+      help: ['Aide', 'Aide Benthic : le carnet de plongée, Bureau et Benthic+', 'Réponses sur le carnet de plongée Benthic : premiers pas, import et export du carnet, ordinateurs de plongée, Benthic Desktop et l’abonnement Benthic+.'],
       compatible: ['Compatibilité', 'Carnet de plongée Benthic : ordinateurs compatibles', 'Téléchargez votre Shearwater, Suunto, Garmin Descent, Mares ou Scubapro dans le carnet de plongée Benthic. Importe Subsurface (.ssrf, .xml), UDDF, FIT, CSV.'],
       privacy: ['Politique de confidentialité', 'Confidentialité : les données du carnet de plongée Benthic', 'Les données qu’utilise le carnet de plongée Benthic sur votre appareil, avec votre compte et Benthic+, où elles vont et comment les effacer.'],
       terms: ['Conditions d’utilisation de Benthic+', 'Conditions de Benthic+, l’abonnement du carnet de plongée', 'Les conditions de l’abonnement Benthic+ du carnet de plongée Benthic : votre carnet reste à vous, vos données sont chiffrées, et la carte commune des sites.'],
       freeTerms: ['Conditions de la version gratuite', 'Conditions du carnet de plongée Benthic, version gratuite', 'Les conditions du carnet de plongée Benthic gratuit : un logiciel libre, votre carnet reste à vous, ce que l’app envoie à Benthic, et l’absence de garantie.'],
-      saleTerms: ['Conditions de vente', 'Conditions de vente de Benthic Bureau, carnet de plongée PC', 'L’achat de Benthic Bureau, le carnet de plongée pour ordinateur : ce que vous achetez, le paiement par Paddle, le remboursement sous 30 jours et le contact.'],
+      saleTerms: ['Conditions de vente', 'Conditions de vente de Benthic Desktop, carnet de plongée PC', 'L’achat de Benthic Desktop, le carnet de plongée pour ordinateur : ce que vous achetez, le paiement par Paddle, le remboursement sous 30 jours et le contact.'],
     },
     de: {
       home: ['Benthic', 'Benthic: Tauchlogbuch für Smartphone, Tablet und Computer', 'Kostenloses Tauchlogbuch für iPhone und Android: Download vom Tauchcomputer, Profile, Statistik und Karte deiner Tauchplätze. Importiert Subsurface-Logbücher.'],
-      desktop: ['Benthic Bureau', 'Benthic Bureau: Tauchlogbuch für Windows, macOS und Linux', 'Benthic Bureau bringt dein Tauchlogbuch auf den Computer: Tauchgänge laden, Profile vergleichen, planen. $29.99 US einmalig, ohne Abo, für Windows, macOS.'],
-      compare: ['Vergleichen', 'Tauchlogbuch: Benthic, Bureau und Benthic+ im Vergleich', 'Das kostenlose Tauchlogbuch Benthic, Benthic Bureau für den Computer und Benthic+ mit Sync und Backup im Vergleich. Importiert Subsurface-Logbücher.'],
-      download: ['Download', 'Benthic Bureau herunterladen: Tauchlogbuch für den Computer', 'Die Installationsprogramme von Benthic Bureau für Windows, macOS und Linux. Melde dich mit der E-Mail-Adresse deines Kaufs oder deines Abos Benthic+ an.'],
-      news: ['Neuheiten', 'Neuheiten in Benthic, dem Tauchlogbuch für alle Geräte', 'Die neueste Version des Tauchlogbuchs Benthic: was auf Smartphone und Tablet, mit Benthic+ und in Benthic Bureau neu, verbessert und behoben ist.'],
+      desktop: ['Benthic Desktop', 'Benthic Desktop: Tauchlogbuch für Windows, macOS und Linux', 'Benthic Desktop bringt dein Tauchlogbuch auf den Computer: Tauchgänge laden, Profile vergleichen, planen. $29.99 US einmalig, ohne Abo, für Windows, macOS.'],
+      compare: ['Vergleichen', 'Tauchlogbuch: Benthic, Bureau und Benthic+ im Vergleich', 'Das kostenlose Tauchlogbuch Benthic, Benthic Desktop für den Computer und Benthic+ mit Sync und Backup im Vergleich. Importiert Subsurface-Logbücher.'],
+      download: ['Download', 'Benthic Desktop herunterladen: Tauchlogbuch für den Computer', 'Die Installationsprogramme von Benthic Desktop für Windows, macOS und Linux. Melde dich mit der E-Mail-Adresse deines Kaufs oder deines Abos Benthic+ an.'],
+      news: ['Neuheiten', 'Neuheiten in Benthic, dem Tauchlogbuch für alle Geräte', 'Die neueste Version des Tauchlogbuchs Benthic: was auf Smartphone und Tablet, mit Benthic+ und in Benthic Desktop neu, verbessert und behoben ist.'],
       newsBenthic: ['Benthic', 'Neuheiten in Benthic, dem kostenlosen Tauchlogbuch', 'Was sich in der neuesten Version des Tauchlogbuchs Benthic für iPhone, iPad und Android geändert hat: Neues, Verbesserungen und Korrekturen nach Themen.'],
       newsPlus: ['Benthic+', 'Neuheiten in Benthic+, dem Abo des Tauchlogbuchs Benthic', 'Was sich in der neuesten Version von Benthic+ geändert hat, dem Abo des Tauchlogbuchs Benthic: Smartphone, Tablet, Computer, Synchronisierung und Konto.'],
-      newsBureau: ['Benthic Bureau', 'Neuheiten in Benthic Bureau, dem Tauchlogbuch für den PC', 'Was sich in der neuesten Version von Benthic Bureau geändert hat, dem Tauchlogbuch für Windows, macOS und Linux: Neues, Verbesserungen und Korrekturen.'],
-      help: ['Hilfe', 'Hilfe zu Benthic: Fragen zum Tauchlogbuch und zu Benthic+', 'Antworten zum Tauchlogbuch Benthic: erste Schritte, Import und Export des Logbuchs, Tauchcomputer, Benthic Bureau und das Abo Benthic+, kurz erklärt.'],
+      newsBureau: ['Benthic Desktop', 'Neuheiten in Benthic Desktop, dem Tauchlogbuch für den PC', 'Was sich in der neuesten Version von Benthic Desktop geändert hat, dem Tauchlogbuch für Windows, macOS und Linux: Neues, Verbesserungen und Korrekturen.'],
+      help: ['Hilfe', 'Hilfe zu Benthic: Fragen zum Tauchlogbuch und zu Benthic+', 'Antworten zum Tauchlogbuch Benthic: erste Schritte, Import und Export des Logbuchs, Tauchcomputer, Benthic Desktop und das Abo Benthic+, kurz erklärt.'],
       compatible: ['Kompatibilität', 'Tauchlogbuch Benthic: kompatible Tauchcomputer und Dateien', 'Lade Shearwater, Suunto, Garmin Descent, Mares oder Scubapro ins Tauchlogbuch Benthic, per Bluetooth oder USB. Importiert Subsurface (.ssrf, .xml), UDDF, FIT.'],
       privacy: ['Datenschutzerklärung','Datenschutz: die Daten des Tauchlogbuchs von Benthic','Welche Daten das Tauchlogbuch Benthic auf dem Gerät, mit Konto und mit Benthic+ nutzt, wohin sie gehen, welche Berechtigungen es braucht und wie du sie löschst.'],
       terms: ['Nutzungsbedingungen von Benthic+', 'Nutzungsbedingungen von Benthic+, dem Abo des Tauchlogbuchs', 'Die Bedingungen des Abos Benthic+ für das Tauchlogbuch Benthic: dein Logbuch gehört dir, deine Daten sind verschlüsselt, und die gemeinsame Karte der Plätze.'],
       freeTerms: ['Bedingungen der kostenlosen Version', 'Nutzungsbedingungen des kostenlosen Tauchlogbuchs Benthic', 'Die Bedingungen des kostenlosen Tauchlogbuchs Benthic: freie Software, dein Logbuch bleibt bei dir, was die App an Benthic sendet, und keine Gewährleistung.'],
-      saleTerms: ['Verkaufsbedingungen', 'Verkaufsbedingungen von Benthic Bureau, Tauchlogbuch für PC', 'Der Kauf von Benthic Bureau, dem Tauchlogbuch für den Computer: was du kaufst, die Zahlung über Paddle, die Erstattung innerhalb von 30 Tagen und der Kontakt.'],
+      saleTerms: ['Verkaufsbedingungen', 'Verkaufsbedingungen von Benthic Desktop, Tauchlogbuch für PC', 'Der Kauf von Benthic Desktop, dem Tauchlogbuch für den Computer: was du kaufst, die Zahlung über Paddle, die Erstattung innerhalb von 30 Tagen und der Kontakt.'],
     },
     es: {
       home: ['Benthic', 'Benthic: diario de buceo para móvil, tableta y ordenador', 'Diario de buceo gratuito para iPhone y Android: descarga del ordenador de buceo, perfiles, estadísticas y mapa de tus sitios. Importa diarios de Subsurface.'],
-      desktop: ['Benthic Bureau', 'Benthic Bureau: diario de buceo para Windows, macOS y Linux', 'Benthic Bureau lleva tu diario de buceo al ordenador: descarga inmersiones, compara perfiles y planifica. $29.99 US en un pago, sin suscripción.'],
-      compare: ['Comparar', 'Diario de buceo: compara Benthic, Benthic Bureau y Benthic+', 'El diario de buceo Benthic gratuito, Benthic Bureau para ordenador y Benthic+ con sincronización y copia, función por función. Importa diarios de Subsurface.'],
-      download: ['Descargar', 'Descargar Benthic Bureau, el diario de buceo para ordenador', 'Los instaladores de Benthic Bureau para Windows, macOS y Linux. Inicia sesión con el correo de tu compra o de tu suscripción Benthic+ para activarlo.'],
-      news: ['Novedades', 'Novedades de Benthic, el diario de buceo para buceadores', 'La última versión del diario de buceo Benthic: lo nuevo, lo mejorado y lo corregido en móvil y tableta, con Benthic+ y en Benthic Bureau para ordenador.'],
+      desktop: ['Benthic Desktop', 'Benthic Desktop: diario de buceo para Windows, macOS y Linux', 'Benthic Desktop lleva tu diario de buceo al ordenador: descarga inmersiones, compara perfiles y planifica. $29.99 US en un pago, sin suscripción.'],
+      compare: ['Comparar', 'Diario de buceo: compara Benthic, Benthic Desktop y Benthic+', 'El diario de buceo Benthic gratuito, Benthic Desktop para ordenador y Benthic+ con sincronización y copia, función por función. Importa diarios de Subsurface.'],
+      download: ['Descargar', 'Descargar Benthic Desktop, el diario de buceo para ordenador', 'Los instaladores de Benthic Desktop para Windows, macOS y Linux. Inicia sesión con el correo de tu compra o de tu suscripción Benthic+ para activarlo.'],
+      news: ['Novedades', 'Novedades de Benthic, el diario de buceo para buceadores', 'La última versión del diario de buceo Benthic: lo nuevo, lo mejorado y lo corregido en móvil y tableta, con Benthic+ y en Benthic Desktop para ordenador.'],
       newsBenthic: ['Benthic', 'Novedades de Benthic, el diario de buceo para móvil', 'Lo que ha cambiado en la última versión del diario de buceo Benthic para iPhone, iPad y Android: novedades, mejoras y correcciones, tema por tema.'],
       newsPlus: ['Benthic+', 'Novedades de Benthic+, la suscripción del diario de buceo', 'Lo que ha cambiado en la última versión de Benthic+, la suscripción del diario de buceo Benthic: móvil, tableta, ordenador, sincronización y cuenta.'],
-      newsBureau: ['Benthic Bureau', 'Novedades de Benthic Bureau, diario de buceo para ordenador', 'Lo que ha cambiado en la última versión de Benthic Bureau, el diario de buceo para Windows, macOS y Linux: novedades, mejoras y correcciones por tema.'],
-      help: ['Ayuda', 'Ayuda de Benthic: el diario de buceo, Bureau y Benthic+', 'Respuestas sobre el diario de buceo Benthic: primeros pasos, importar y exportar tu diario, ordenadores de buceo, Benthic Bureau y la suscripción Benthic+.'],
+      newsBureau: ['Benthic Desktop', 'Novedades de Benthic Desktop, diario de buceo para ordenador', 'Lo que ha cambiado en la última versión de Benthic Desktop, el diario de buceo para Windows, macOS y Linux: novedades, mejoras y correcciones por tema.'],
+      help: ['Ayuda', 'Ayuda de Benthic: el diario de buceo, Bureau y Benthic+', 'Respuestas sobre el diario de buceo Benthic: primeros pasos, importar y exportar tu diario, ordenadores de buceo, Benthic Desktop y la suscripción Benthic+.'],
       compatible: ['Compatibilidad', 'Diario de buceo Benthic: ordenadores y archivos compatibles', 'Descarga tu Shearwater, Suunto, Garmin Descent, Mares o Scubapro en el diario de buceo Benthic. Importa Subsurface (.ssrf, .xml), UDDF, FIT y CSV.'],
       privacy: ['Política de privacidad','Privacidad: los datos del diario de buceo de Benthic','Qué datos usa el diario de buceo Benthic en tu dispositivo, con tu cuenta y con Benthic+, adónde van, qué permisos pide, cómo borrarlos y cómo contactarnos.'],
       terms: ['Condiciones de uso de Benthic+', 'Condiciones de Benthic+, la suscripción del diario de buceo', 'Las condiciones de la suscripción Benthic+ del diario de buceo Benthic: tu diario es tuyo, tus datos están cifrados, y el mapa compartido de sitios de buceo.'],
       freeTerms: ['Condiciones de la versión gratuita', 'Condiciones de uso del diario de buceo Benthic gratuito', 'Las condiciones del diario de buceo Benthic gratuito: software libre, tu diario sigue siendo tuyo, lo que la app envía a Benthic, y sin garantía de ningún tipo.'],
-      saleTerms: ['Condiciones de venta', 'Condiciones de venta de Benthic Bureau, diario de buceo', 'La compra de Benthic Bureau, el diario de buceo para ordenador: lo que compras, el pago con Paddle, el reembolso en 30 días y cómo contactarnos sobre tu pedido.'],
+      saleTerms: ['Condiciones de venta', 'Condiciones de venta de Benthic Desktop, diario de buceo', 'La compra de Benthic Desktop, el diario de buceo para ordenador: lo que compras, el pago con Paddle, el reembolso en 30 días y cómo contactarnos sobre tu pedido.'],
     },
     ja: {
       home: ['Benthic', 'Benthic：スマホ・PC対応のダイブログ アプリ', '無料のダイブログ アプリ。ダイブコンピューターからダウンロードして、プロファイル、統計、ダイブサイトの地図を確認できます。iPhone と Android 対応。Subsurface のログブックも取り込めます。'],
-      desktop: ['Benthic Bureau', 'Benthic Bureau：PC 用ダイブログ アプリ', 'Benthic Bureau は、ダイブログ アプリをコンピューターの大画面で使えるデスクトップ版です。ダイブをダウンロードし、プロファイルを比較し、プランを立てられます。$29.99 US の買い切りで、サブスクリプションはありません。'],
-      compare: ['比較', 'ダイブログ比較：Benthic・Bureau・Benthic+', '無料の Benthic、コンピューター向けの Benthic Bureau、同期とバックアップを備えた Benthic+ を機能ごとに比較します。Subsurface のログブックのインポートに対応しています。'],
-      download: ['ダウンロード', 'Benthic Bureau をダウンロード：PC 用ダイブログ', 'Windows、macOS、Linux 向けの Benthic Bureau インストーラーです。購入時または Benthic+ のサブスクリプションのメールアドレスでサインインすると、有効になります。'],
-      news: ['新着情報', 'Benthic の新着情報：ダイブログ アプリの最新版', 'ダイブログ アプリ Benthic の最新バージョンで、新しくなったこと、改善されたこと、修正されたことをお知らせします。スマートフォン、タブレット、Benthic+、Benthic Bureau の各プランに対応しています。'],
+      desktop: ['Benthic Desktop', 'Benthic Desktop：PC 用ダイブログ アプリ', 'Benthic Desktop は、ダイブログ アプリをコンピューターの大画面で使えるデスクトップ版です。ダイブをダウンロードし、プロファイルを比較し、プランを立てられます。$29.99 US の買い切りで、サブスクリプションはありません。'],
+      compare: ['比較', 'ダイブログ比較：Benthic・Bureau・Benthic+', '無料の Benthic、コンピューター向けの Benthic Desktop、同期とバックアップを備えた Benthic+ を機能ごとに比較します。Subsurface のログブックのインポートに対応しています。'],
+      download: ['ダウンロード', 'Benthic Desktop をダウンロード：PC 用ダイブログ', 'Windows、macOS、Linux 向けの Benthic Desktop インストーラーです。購入時または Benthic+ のサブスクリプションのメールアドレスでサインインすると、有効になります。'],
+      news: ['新着情報', 'Benthic の新着情報：ダイブログ アプリの最新版', 'ダイブログ アプリ Benthic の最新バージョンで、新しくなったこと、改善されたこと、修正されたことをお知らせします。スマートフォン、タブレット、Benthic+、Benthic Desktop の各プランに対応しています。'],
       newsBenthic: ['Benthic', 'Benthic の更新履歴：無料のダイブログ アプリ', '無料のダイブログ アプリ Benthic の最新バージョンでの変更点です。iPhone、iPad、Android 向けの新機能、改善、修正を、テーマごとにまとめています。'],
       newsPlus: ['Benthic+', 'Benthic+ の更新履歴：全端末対応のダイブログ', 'ダイブログ アプリ Benthic のサブスクリプション、Benthic+ の最新バージョンでの変更点です。スマートフォン、タブレット、コンピューターでの同期、アカウント、エクスポート、修正を掲載しています。'],
-      newsBureau: ['Benthic Bureau', 'Benthic Bureau の更新履歴：PC 用ダイブログ', 'Windows、macOS、Linux 向けのダイブログ アプリ Benthic Bureau の最新バージョンでの変更点です。新機能、改善、修正を、テーマごとにまとめています。'],
-      help: ['ヘルプ', 'Benthic ヘルプ：ダイブログ アプリのよくある質問', 'ダイブログ アプリ Benthic についての回答集です。はじめに、ログブックのインポートとエクスポート、ダイブコンピューター、Benthic Bureau、Benthic+ のサブスクリプションを説明します。'],
+      newsBureau: ['Benthic Desktop', 'Benthic Desktop の更新履歴：PC 用ダイブログ', 'Windows、macOS、Linux 向けのダイブログ アプリ Benthic Desktop の最新バージョンでの変更点です。新機能、改善、修正を、テーマごとにまとめています。'],
+      help: ['ヘルプ', 'Benthic ヘルプ：ダイブログ アプリのよくある質問', 'ダイブログ アプリ Benthic についての回答集です。はじめに、ログブックのインポートとエクスポート、ダイブコンピューター、Benthic Desktop、Benthic+ のサブスクリプションを説明します。'],
       compatible: ['対応状況', 'Benthic ダイブログ：対応ダイブコンピューターとファイル', 'Shearwater、Suunto、Garmin Descent、Mares、Scubapro などから Benthic にダウンロードできます。Subsurface、UDDF、FIT、CSV のインポートにも対応。'],
       privacy: ['プライバシーポリシー','Benthic プライバシーポリシー：ダイブログのデータの扱い','ダイブログ アプリ Benthic が端末、アカウント、Benthic+ で使うデータ、その送り先、必要な権限、データの消去方法、問い合わせ先を分かりやすく説明します。'],
       terms: ['Benthic+ 利用規約', 'Benthic+ 利用規約：ダイブログのサブスクリプション', 'ダイブログ アプリ Benthic のサブスクリプション、Benthic+ の利用規約です。ログブックはお客様のもの、データは暗号化され、ダイブサイトの地図は共有されます。'],
       freeTerms: ['無料版の利用規約', 'Benthic 無料版の利用規約：モバイル向けダイブログ', 'スマートフォンとタブレット向けの無料ダイブログ アプリ Benthic の利用規約です。フリーソフトウェア、ログブックはお客様のもの、Benthic に送られる情報、無保証について説明します。'],
-      saleTerms: ['販売条件', 'Benthic Bureau 販売条件：PC 用ダイブログ', 'デスクトップ版ダイブログ アプリ Benthic Bureau の購入について。購入内容、Paddle によるお支払い、30日間の返金、ご注文についてのお問い合わせ方法を説明します。'],
+      saleTerms: ['販売条件', 'Benthic Desktop 販売条件：PC 用ダイブログ', 'デスクトップ版ダイブログ アプリ Benthic Desktop の購入について。購入内容、Paddle によるお支払い、30日間の返金、ご注文についてのお問い合わせ方法を説明します。'],
     },
     it: {
       home: ['Benthic', 'Benthic: logbook immersioni per telefono, tablet e PC', 'Logbook per immersioni gratuito per iPhone e Android: download dal computer subacqueo, profili, statistiche e mappa dei siti. Importa i logbook di Subsurface.'],
-      desktop: ['Benthic Bureau', 'Benthic Bureau: logbook immersioni per Windows, macOS, Linux', 'Benthic Bureau porta il tuo logbook subacqueo sul computer: scarica le immersioni, confronta i profili e pianifica. $29.99 US una volta sola, senza abbonamento.'],
-      compare: ['Confronta', 'Logbook immersioni: confronta Benthic, Bureau e Benthic+', 'Il logbook per immersioni Benthic gratuito, Benthic Bureau per computer e Benthic+ con sincronizzazione e backup, funzione per funzione. Importa Subsurface.'],
-      download: ['Scarica', 'Scarica Benthic Bureau, il logbook immersioni per computer', 'I programmi di installazione di Benthic Bureau per Windows, macOS e Linux. Accedi con l’e-mail del tuo acquisto o dell’abbonamento Benthic+ per attivarlo.'],
-      news: ['Novità', 'Novità di Benthic, l’app logbook immersioni per subacquei', 'L’ultima versione del logbook per immersioni Benthic: novità, miglioramenti e correzioni su telefono e tablet, con Benthic+ e in Benthic Bureau per computer.'],
+      desktop: ['Benthic Desktop', 'Benthic Desktop: logbook immersioni per Windows, macOS, Linux', 'Benthic Desktop porta il tuo logbook subacqueo sul computer: scarica le immersioni, confronta i profili e pianifica. $29.99 US una volta sola, senza abbonamento.'],
+      compare: ['Confronta', 'Logbook immersioni: confronta Benthic, Bureau e Benthic+', 'Il logbook per immersioni Benthic gratuito, Benthic Desktop per computer e Benthic+ con sincronizzazione e backup, funzione per funzione. Importa Subsurface.'],
+      download: ['Scarica', 'Scarica Benthic Desktop, il logbook immersioni per computer', 'I programmi di installazione di Benthic Desktop per Windows, macOS e Linux. Accedi con l’e-mail del tuo acquisto o dell’abbonamento Benthic+ per attivarlo.'],
+      news: ['Novità', 'Novità di Benthic, l’app logbook immersioni per subacquei', 'L’ultima versione del logbook per immersioni Benthic: novità, miglioramenti e correzioni su telefono e tablet, con Benthic+ e in Benthic Desktop per computer.'],
       newsBenthic: ['Benthic', 'Novità di Benthic, il logbook immersioni per telefono', 'Cosa è cambiato nell’ultima versione del logbook per immersioni Benthic per iPhone, iPad e Android: novità, miglioramenti e correzioni, argomento per argomento.'],
       newsPlus: ['Benthic+', 'Novità di Benthic+, l’abbonamento del logbook immersioni', 'Cosa è cambiato nell’ultima versione di Benthic+, l’abbonamento del logbook per immersioni Benthic: telefono, tablet, computer, sincronizzazione e account.'],
-      newsBureau: ['Benthic Bureau', 'Novità di Benthic Bureau, il logbook immersioni per PC', 'Cosa è cambiato nell’ultima versione di Benthic Bureau, il logbook per immersioni per Windows, macOS e Linux: novità, miglioramenti e correzioni per argomento.'],
-      help: ['Aiuto', 'Aiuto Benthic: domande sul logbook immersioni e Benthic+', 'Risposte sul logbook per immersioni Benthic: primi passi, importare ed esportare il logbook, computer subacquei, Benthic Bureau e l’abbonamento Benthic+.'],
+      newsBureau: ['Benthic Desktop', 'Novità di Benthic Desktop, il logbook immersioni per PC', 'Cosa è cambiato nell’ultima versione di Benthic Desktop, il logbook per immersioni per Windows, macOS e Linux: novità, miglioramenti e correzioni per argomento.'],
+      help: ['Aiuto', 'Aiuto Benthic: domande sul logbook immersioni e Benthic+', 'Risposte sul logbook per immersioni Benthic: primi passi, importare ed esportare il logbook, computer subacquei, Benthic Desktop e l’abbonamento Benthic+.'],
       compatible: ['Compatibilità', 'Logbook immersioni Benthic: computer subacquei e file', 'Scarica il tuo computer subacqueo Shearwater, Suunto, Garmin Descent, Mares o Scubapro nel logbook Benthic. Importa Subsurface (.ssrf, .xml), UDDF, FIT e CSV.'],
       privacy: ['Informativa sulla privacy','Privacy: i dati del logbook per immersioni Benthic','Quali dati usa il logbook per immersioni Benthic sul tuo dispositivo, con l’account e con Benthic+, dove vanno, quali autorizzazioni chiede e come cancellarli.'],
       terms: ['Condizioni d’uso di Benthic+', 'Condizioni di Benthic+, l’abbonamento del logbook immersioni', 'Le condizioni dell’abbonamento Benthic+ del logbook per immersioni Benthic: il logbook resta tuo, i tuoi dati sono cifrati e la mappa condivisa dei siti.'],
       freeTerms: ['Condizioni della versione gratuita', 'Condizioni d’uso del logbook immersioni Benthic gratuito', 'Le condizioni del logbook per immersioni Benthic gratuito: software libero, il logbook resta tuo, cosa l’app invia a Benthic e nessuna garanzia di alcun tipo.'],
-      saleTerms: ['Condizioni di vendita', 'Condizioni di vendita di Benthic Bureau, logbook immersioni', 'L’acquisto di Benthic Bureau, il logbook per immersioni per computer: cosa acquisti, il pagamento con Paddle, il rimborso entro 30 giorni e come contattarci.'],
+      saleTerms: ['Condizioni di vendita', 'Condizioni di vendita di Benthic Desktop, logbook immersioni', 'L’acquisto di Benthic Desktop, il logbook per immersioni per computer: cosa acquisti, il pagamento con Paddle, il rimborso entro 30 giorni e come contattarci.'],
     },
     ko: {
       home: ['Benthic', 'Benthic: 휴대폰·태블릿·PC용 다이빙 로그 앱', '아이폰과 안드로이드에서 쓰는 무료 다이빙 로그 앱이에요. 다이브 컴퓨터에서 내려받고 프로파일, 통계, 다이브 사이트 지도를 봐요. Subsurface 로그북도 가져와요.'],
-      desktop: ['Benthic Bureau', 'Benthic Bureau: Windows·Mac 다이빙 로그', 'Benthic Bureau는 다이빙 로그북을 컴퓨터로 가져와요. 다이빙을 내려받고 프로파일을 비교하고 계획해요. $29.99 US 한 번 결제, 구독 없음.'],
-      compare: ['비교', '다이빙 로그 앱 비교: Benthic, Bureau, Benthic+', '무료 다이빙 로그 앱 Benthic, 컴퓨터용 Benthic Bureau, 동기화와 백업이 있는 Benthic+를 기능별로 비교해요. Subsurface 로그북도 가져와요.'],
-      download: ['내려받기', 'Benthic Bureau 내려받기: 컴퓨터용 다이빙 로그', 'Windows, macOS, Linux용 Benthic Bureau 설치 파일이에요. 구매 또는 Benthic+ 구독에 쓴 이메일로 로그인하면 바로 쓸 수 있어요.'],
-      news: ['새로운 기능', 'Benthic 새로운 기능: 다이빙 로그 업데이트', '다이빙 로그 앱 Benthic의 최신 버전에서 새로워진 점, 개선된 점, 고쳐진 점이에요. 휴대폰, 태블릿, Benthic+, 컴퓨터용 Benthic Bureau별로 정리했어요.'],
+      desktop: ['Benthic Desktop', 'Benthic Desktop: Windows·Mac 다이빙 로그', 'Benthic Desktop는 다이빙 로그북을 컴퓨터로 가져와요. 다이빙을 내려받고 프로파일을 비교하고 계획해요. $29.99 US 한 번 결제, 구독 없음.'],
+      compare: ['비교', '다이빙 로그 앱 비교: Benthic, Bureau, Benthic+', '무료 다이빙 로그 앱 Benthic, 컴퓨터용 Benthic Desktop, 동기화와 백업이 있는 Benthic+를 기능별로 비교해요. Subsurface 로그북도 가져와요.'],
+      download: ['내려받기', 'Benthic Desktop 내려받기: 컴퓨터용 다이빙 로그', 'Windows, macOS, Linux용 Benthic Desktop 설치 파일이에요. 구매 또는 Benthic+ 구독에 쓴 이메일로 로그인하면 바로 쓸 수 있어요.'],
+      news: ['새로운 기능', 'Benthic 새로운 기능: 다이빙 로그 업데이트', '다이빙 로그 앱 Benthic의 최신 버전에서 새로워진 점, 개선된 점, 고쳐진 점이에요. 휴대폰, 태블릿, Benthic+, 컴퓨터용 Benthic Desktop별로 정리했어요.'],
       newsBenthic: ['Benthic', 'Benthic 새로운 기능: 모바일 다이빙 로그 업데이트', '아이폰, 아이패드, 안드로이드용 다이빙 로그 앱 Benthic의 최신 버전에서 바뀐 점이에요. 새로운 기능, 개선, 수정을 주제별로 정리했어요.'],
       newsPlus: ['Benthic+', 'Benthic+ 새로운 기능: 다이빙 로그 구독 업데이트', '다이빙 로그 앱 Benthic의 구독 Benthic+의 최신 버전에서 바뀐 점이에요. 휴대폰, 태블릿, 컴퓨터, 동기화, 계정의 변화를 정리했어요.'],
-      newsBureau: ['Benthic Bureau', 'Benthic Bureau 새로운 기능: PC 다이빙 로그 업데이트', 'Windows, macOS, Linux용 다이빙 로그 Benthic Bureau의 최신 버전에서 바뀐 점이에요. 새로운 기능, 개선, 수정을 주제별로 정리했어요.'],
-      help: ['도움말', 'Benthic 도움말: 다이빙 로그, Bureau, Benthic+', '다이빙 로그 앱 Benthic에 대한 답이에요. 시작하기, 로그북 가져오기와 내보내기, 다이브 컴퓨터, Benthic Bureau, Benthic+ 구독을 다뤄요.'],
+      newsBureau: ['Benthic Desktop', 'Benthic Desktop 새로운 기능: PC 다이빙 로그 업데이트', 'Windows, macOS, Linux용 다이빙 로그 Benthic Desktop의 최신 버전에서 바뀐 점이에요. 새로운 기능, 개선, 수정을 주제별로 정리했어요.'],
+      help: ['도움말', 'Benthic 도움말: 다이빙 로그, Bureau, Benthic+', '다이빙 로그 앱 Benthic에 대한 답이에요. 시작하기, 로그북 가져오기와 내보내기, 다이브 컴퓨터, Benthic Desktop, Benthic+ 구독을 다뤄요.'],
       compatible: ['호환성', 'Benthic 다이빙 로그: 호환 다이브 컴퓨터와 파일', 'Shearwater, Suunto, Garmin Descent, Mares, Scubapro 다이브 컴퓨터를 내려받아요. Subsurface, UDDF, FIT, CSV 파일도 가져와요.'],
       privacy: ['개인정보 처리방침','Benthic 개인정보 처리방침: 다이빙 로그 앱의 데이터','다이빙 로그 앱 Benthic이 기기, 계정, Benthic+에서 어떤 데이터를 쓰는지, 어디로 가는지, 어떻게 지우는지 알려 줘요.'],
       terms: ['Benthic+ 이용 약관', 'Benthic+ 이용 약관: 다이빙 로그 구독 약관', '다이빙 로그 앱 Benthic의 구독 Benthic+의 약관이에요. 내 로그북은 내 것이고, 데이터는 암호화되며, 다이브 사이트 지도를 함께 써요.'],
       freeTerms: ['무료 버전 약관', '무료 다이빙 로그 앱 Benthic 이용 약관', '무료 다이빙 로그 Benthic의 약관이에요. 자유 소프트웨어이고, 로그북은 내 것이며, Benthic으로 전송되는 정보와 보증 없음을 안내해요.'],
-      saleTerms: ['판매 약관', 'Benthic Bureau 판매 약관: 컴퓨터용 다이빙 로그', '컴퓨터용 다이빙 로그 Benthic Bureau의 구매 약관이에요. 구매 내용, Paddle 결제, 30일 환불, 주문 관련 문의 방법을 안내해요.'],
+      saleTerms: ['판매 약관', 'Benthic Desktop 판매 약관: 컴퓨터용 다이빙 로그', '컴퓨터용 다이빙 로그 Benthic Desktop의 구매 약관이에요. 구매 내용, Paddle 결제, 30일 환불, 주문 관련 문의 방법을 안내해요.'],
     },
     zh: {
       home: ['Benthic', 'Benthic：潜水日志App，手机、平板、电脑通用', '适用于iPhone和Android的免费潜水日志App：从潜水电脑表下载潜水，查看剖面、统计和潜点地图，可导入Subsurface日志。'],
-      desktop: ['Benthic Bureau', 'Benthic Bureau：电脑版潜水日志App', 'Benthic Bureau把潜水日志带到Windows、macOS和Linux电脑上：下载潜水、比较剖面、制定计划。一次性付费$29.99 US，无需订阅。'],
-      compare: ['比较', '潜水日志App：对比Benthic与Benthic+', '免费的Benthic潜水日志、电脑版Benthic Bureau和带同步备份的Benthic+，逐项功能比较，可导入Subsurface日志。'],
-      download: ['下载', '下载Benthic Bureau：电脑版潜水日志App', '适用于Windows、macOS和Linux的Benthic Bureau安装程序。用购买或Benthic+订阅时的邮箱登录即可激活。'],
-      news: ['更新内容', 'Benthic更新内容：潜水日志App最新版本', 'Benthic潜水日志最新版本的新功能、改进和修复：手机、平板、Benthic+以及电脑版Benthic Bureau。'],
+      desktop: ['Benthic Desktop', 'Benthic Desktop：电脑版潜水日志App', 'Benthic Desktop把潜水日志带到Windows、macOS和Linux电脑上：下载潜水、比较剖面、制定计划。一次性付费$29.99 US，无需订阅。'],
+      compare: ['比较', '潜水日志App：对比Benthic与Benthic+', '免费的Benthic潜水日志、电脑版Benthic Desktop和带同步备份的Benthic+，逐项功能比较，可导入Subsurface日志。'],
+      download: ['下载', '下载Benthic Desktop：电脑版潜水日志App', '适用于Windows、macOS和Linux的Benthic Desktop安装程序。用购买或Benthic+订阅时的邮箱登录即可激活。'],
+      news: ['更新内容', 'Benthic更新内容：潜水日志App最新版本', 'Benthic潜水日志最新版本的新功能、改进和修复：手机、平板、Benthic+以及电脑版Benthic Desktop。'],
       newsBenthic: ['Benthic', 'Benthic更新内容：手机潜水日志App', 'Benthic潜水日志在iPhone、iPad和Android上最新版本的变化：新功能、改进和修复，按主题分类整理，一目了然。'],
       newsPlus: ['Benthic+', 'Benthic+更新内容：潜水日志订阅服务', 'Benthic+是Benthic潜水日志的订阅服务，这里是它最新版本的变化：手机、平板、电脑、设备间同步、账户、导出和修复。'],
-      newsBureau: ['Benthic Bureau', 'Benthic Bureau更新内容：电脑版潜水日志', 'Benthic Bureau是适用于Windows、macOS和Linux的潜水日志，这里是最新版本的新功能、改进和修复。'],
-      help: ['帮助', 'Benthic帮助：潜水日志、Bureau和Benthic+', '解答Benthic潜水日志的常见问题：开始使用、导入导出日志、潜水电脑表、Benthic Bureau和Benthic+订阅。'],
+      newsBureau: ['Benthic Desktop', 'Benthic Desktop更新内容：电脑版潜水日志', 'Benthic Desktop是适用于Windows、macOS和Linux的潜水日志，这里是最新版本的新功能、改进和修复。'],
+      help: ['帮助', 'Benthic帮助：潜水日志、Bureau和Benthic+', '解答Benthic潜水日志的常见问题：开始使用、导入导出日志、潜水电脑表、Benthic Desktop和Benthic+订阅。'],
       compatible: ['兼容性', 'Benthic潜水日志：兼容的潜水电脑表', '把Shearwater、Suunto、Garmin Descent、Mares、Scubapro的潜水下载到Benthic，可导入Subsurface。'],
       privacy: ['隐私政策','Benthic隐私政策：潜水日志应用的数据','Benthic潜水日志应用在你的设备、账户和Benthic+中使用哪些数据、数据去向、需要哪些权限、如何删除，以及如何联系我们。'],
       terms: ['Benthic+使用条款', 'Benthic+使用条款：潜水日志订阅服务', 'Benthic+订阅的使用条款：你的潜水日志归你所有，你的数据都经过加密，以及所有潜水员共享的潜点地图，订阅前请先阅读。'],
       freeTerms: ['免费版条款', 'Benthic免费潜水日志使用条款与担保', 'Benthic免费潜水日志的使用条款：自由软件、日志留在你手中、哪些内容会发送给Benthic，以及不提供任何担保的说明。'],
-      saleTerms: ['销售条款', 'Benthic Bureau销售条款：潜水日志购买', '购买Benthic Bureau电脑版潜水日志：购买的内容、通过Paddle付款、30天内退款，以及订单问题的联系方式。'],
+      saleTerms: ['销售条款', 'Benthic Desktop销售条款：潜水日志购买', '购买Benthic Desktop电脑版潜水日志：购买的内容、通过Paddle付款、30天内退款，以及订单问题的联系方式。'],
     },
   }).map(([lang, pages]) => [lang, typeset(Object.fromEntries(Object.entries(pages).map(([k, [name, title, description]]) => [k, { name, title, description }])), lang === 'fr')]),
 );
@@ -2902,7 +2902,7 @@ function alternates(key, line = (l, u) => `<link rel="alternate" hreflang="${l}"
   return [...pageLangs(key).map((c) => line(langTag(c), absolute(c, key))), line('x-default', absolute('en', key))].join('\n');
 }
 
-/** The price of Benthic Bureau as the pages show it (`price.bureau`, « $29.99 US »), for the structured data. */
+/** The price of Benthic Desktop as the pages show it (`price.bureau`, « $29.99 US »), for the structured data. */
 const BUREAU_PRICE = (() => {
   const m = languages.en.price.bureau.match(/^\$(\d+\.\d{2})\s+US$/);
   if (!m) throw new Error(`price.bureau is not « $<amount> US »: ${languages.en.price.bureau}`);
@@ -2915,7 +2915,7 @@ const CRUMB_PARENTS = { download: ['desktop'], newsBenthic: ['news'], newsPlus: 
 
 /**
  * The structured data (JSON-LD, schema.org) of an indexed page: the organization on every page; on the home page the
- * mobile app (free); on Benthic Bureau's page the desktop app with its price; on Help the questions and answers as
+ * mobile app (free); on Benthic Desktop's page the desktop app with its price; on Help the questions and answers as
  * the page shows them (FAQPage); on every other page its breadcrumb.
  * @param {string} lang @param {keyof typeof PATHS} key
  */
@@ -2927,7 +2927,7 @@ function structuredData(lang, key) {
   const graph = [organization];
   const app = (/** @type {object} */ fields) => ({ ...fields, url: absolute(lang, key), description: s[key].description, inLanguage: langTag(lang), image: `${SITE}/assets/images/og-${lang}.png`, applicationCategory: 'SportsApplication', publisher: { '@id': organization['@id'] } });
   if (key === 'home') graph.push(app({ '@type': 'MobileApplication', name: 'Benthic', operatingSystem: 'iOS, Android', sameAs: [STORES.appStore, STORES.googlePlay], offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }));
-  if (key === 'desktop') graph.push(app({ '@type': 'SoftwareApplication', name: 'Benthic Bureau', operatingSystem: 'Windows, macOS, Linux', offers: { '@type': 'Offer', price: BUREAU_PRICE, priceCurrency: 'USD', url: absolute(lang, 'desktop') } }));
+  if (key === 'desktop') graph.push(app({ '@type': 'SoftwareApplication', name: 'Benthic Desktop', operatingSystem: 'Windows, macOS, Linux', offers: { '@type': 'Offer', price: BUREAU_PRICE, priceCurrency: 'USD', url: absolute(lang, 'desktop') } }));
   if (key === 'help') {
     const link = (/** @type {string} */ text) => text;
     graph.push({
@@ -2948,7 +2948,7 @@ function structuredData(lang, key) {
 }
 
 /**
- * The header of every page: the logo and « Benthic » (home), Benthic Bureau, Benthic+ (the
+ * The header of every page: the logo and « Benthic » (home), Benthic Desktop, Benthic+ (the
  * comparison), « What's new », Help, and the other language. The current section is underlined.
  * @param {string} lang @param {keyof typeof PATHS} key the page @param {string} [current] the nav entry to mark
  */
@@ -3020,7 +3020,7 @@ ${consentBanner(lang, !!key, key === 'desktop' ? Number(BUREAU_PRICE) : 0)}`;
 /**
  * The banner that asks for Google Analytics (docs/mockups/site-temoins.dc.html): hidden until site/analytics.js shows it.
  * @param {string} lang @param {boolean} measured whether the page can be measured
- * @param {number} price on Benthic Bureau's page, its price: the page counts as the product's view
+ * @param {number} price on Benthic Desktop's page, its price: the page counts as the product's view
  */
 function consentBanner(lang, measured, price) {
   const c = languages[lang].consent;
@@ -3092,9 +3092,9 @@ ${body.includes('data-carousel') ? `${CAROUSEL_SCRIPT}\n` : ''}</body>
 // --- Shared pieces --------------------------------------------------------------------
 
 const DOWNLOAD_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-/** The computer of the badge on the blue hero of Benthic Bureau's page and of the download page. */
+/** The computer of the badge on the blue hero of Benthic Desktop's page and of the download page. */
 const COMPUTER_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20h8 M12 16v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-/** The arrow after « Découvrir Benthic Bureau » on the home page (task 560). */
+/** The arrow after « Découvrir Benthic Desktop » on the home page (task 560). */
 const ARROW_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CHECK_ICON = '<svg class="bc-site-check" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /** The Benthic mark drawn on the comparison's plan cards. @param {boolean} [outlined] white ring (on blue) */
@@ -3155,7 +3155,7 @@ function tabletShot(lang) {
 }
 
 /**
- * The hero picture of the home page (tablet) or of Benthic Bureau's page (desktop): its addresses, for the <img> and
+ * The hero picture of the home page (tablet) or of Benthic Desktop's page (desktop): its addresses, for the <img> and
  * for the preload of the page's <head>, so the browser fetches the same file early (it is the largest paint).
  * @param {'tablet'|'desktop'} kind @param {string} lang
  */
@@ -3171,7 +3171,7 @@ function heroPreload(kind, lang) {
 }
 
 /**
- * Benthic Bureau's picture (task 505): the desktop app with the sample logbook, the list and a dive's profile on the
+ * Benthic Desktop's picture (task 505): the desktop app with the sample logbook, the list and a dive's profile on the
  * right. Made from the app by site/screenshots/capture.mjs, one per language (site/images/desktop-<language>-<width>.webp).
  * @param {string} lang
  */
@@ -3182,7 +3182,7 @@ function desktopShot(lang) {
   </div>`;
 }
 
-/** The address of a « Buy Benthic Bureau » link: the purchase page, or the download page when the build has no Paddle settings. @param {string} lang */
+/** The address of a « Buy Benthic Desktop » link: the purchase page, or the download page when the build has no Paddle settings. @param {string} lang */
 const buyLink = (lang) => `href="${href(lang, paddleReady ? 'buy' : 'download')}"`;
 
 const BUY_CHECK = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -3196,7 +3196,7 @@ const BUY_ALERT = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 2
 const BUY_CHEVRON = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 /**
- * The purchase page of Benthic Bureau (task 541, docs/mockups/site-bureau-achat*.dc.html and site-m-bureau-achat*):
+ * The purchase page of Benthic Desktop (task 541, docs/mockups/site-bureau-achat*.dc.html and site-m-bureau-achat*):
  * our order summary and trust lines around Paddle's inline checkout (PADDLE_CHECKOUT_SETTINGS). Its states follow
  * Paddle's events: loading (until checkout.loaded, or the error after about 15 s), contact details (step 1), payment
  * (step 2, after checkout.customer.created), the payment in progress and a declined card (Paddle's own, in its frame),
@@ -3244,8 +3244,8 @@ function buyBody(lang) {
   <div class="bc-buy--aside">
     <section class="bc-buy-summary bc-buy-summary--closed" aria-labelledby="bc-buy-summary-title">
       <h2 class="bc-buy-summary--title" id="bc-buy-summary-title">${b.summary}</h2>
-      <div class="bc-buy-summary--head">${BUY_LOGO}<span class="bc-buy-summary--name">Benthic Bureau<span class="bc-buy-summary--sub" data-buy="head-total">${cfg.texts.total}</span></span><button type="button" class="bc-buy-summary--toggle" aria-expanded="false" aria-controls="bc-buy-summary-details"><span>${b.show}</span>${BUY_CHEVRON}</button></div>
-      <div class="bc-buy-summary--product">${BUY_LOGO}<div><div class="bc-buy-summary--name">Benthic Bureau</div><div class="bc-buy-summary--sub">${b.productSub}</div></div></div>
+      <div class="bc-buy-summary--head">${BUY_LOGO}<span class="bc-buy-summary--name">Benthic Desktop<span class="bc-buy-summary--sub" data-buy="head-total">${cfg.texts.total}</span></span><button type="button" class="bc-buy-summary--toggle" aria-expanded="false" aria-controls="bc-buy-summary-details"><span>${b.show}</span>${BUY_CHEVRON}</button></div>
+      <div class="bc-buy-summary--product">${BUY_LOGO}<div><div class="bc-buy-summary--name">Benthic Desktop</div><div class="bc-buy-summary--sub">${b.productSub}</div></div></div>
       <div class="bc-buy-summary--details" id="bc-buy-summary-details">
         <span class="bc-buy-summary--sub bc-buy-summary--phone-sub">${b.productSub}</span>
         <ul class="bc-buy-summary--list">${b.items.map((i) => `<li>${BUY_CHECK}${i}</li>`).join('')}</ul>
@@ -3281,13 +3281,13 @@ function buyBody(lang) {
   }
 
   // An amount in the buyer's currency, written for the page's language: dollars as the site writes them
-  // (« 41,99 $ CA » in French, « $41.99 CA » otherwise), other currencies as the browser writes them.
+  // (« 39,99 $ CA » in French, « $39.99 CA » otherwise), other currencies as the browser writes them.
   function money(amount, code) {
     var digits = new Intl.NumberFormat(cfg.lang, { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits;
     if (/^(USD|CAD|AUD|NZD|SGD|HKD|MXN)$/.test(code)) {
       var n = new Intl.NumberFormat(cfg.lang, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount);
       if (cfg.lang === 'fr') return n + cfg.nb + '$' + cfg.nb + code.slice(0, 2);
-      // English, German and Spanish: « $41.99 CA », as the app writes « $14.99 US » (decided on 9 December 2026).
+      // English, German and Spanish: « $39.99 CA », as the app writes « $12.99 US » (decided on 9 December 2026).
       return '$' + new Intl.NumberFormat('en', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount) + cfg.nb + code.slice(0, 2);
     }
     return new Intl.NumberFormat(cfg.lang, { style: 'currency', currency: code }).format(amount);
@@ -3451,7 +3451,7 @@ ${features(lang, 'home')}
       <div class="bc-plan-card--action">${storeBadges(lang)}</div>
     </div>
     <div class="bc-plan-card">
-      <h3>Benthic Bureau</h3>
+      <h3>Benthic Desktop</h3>
       <p class="bc-plan-card--price"><strong>${l.price.bureau}</strong> <span>${l.price.once}</span></p>
       ${checkList(h.bureauItems)}
       <div class="bc-plan-card--action"><a class="bc-site-button" href="${href(lang, 'desktop')}">${h.discover}${ARROW_ICON}</a></div>
@@ -3460,7 +3460,7 @@ ${features(lang, 'home')}
 </section>`;
 }
 
-/** Benthic Bureau's page (task 486, docs/mockups/site-bureau.dc.html). @param {string} lang */
+/** Benthic Desktop's page (task 486, docs/mockups/site-bureau.dc.html). @param {string} lang */
 function desktopBody(lang) {
   const l = languages[lang];
   const d = l.desktop;
@@ -3915,7 +3915,7 @@ function compareBody(lang) {
     if (v === false) return `<td class="bc-compare-table--cell${plus}"><span class="bc-compare-table--no" role="img" aria-label="${c.notIncluded}"></span></td>`;
     return `<td class="bc-compare-table--cell${plus}"><span class="bc-compare-table--text">${c.cells[/** @type {keyof typeof c.cells} */ (v)]}</span></td>`;
   };
-  const columns = ['Benthic', 'Benthic Bureau'];
+  const columns = ['Benthic', 'Benthic Desktop'];
   const groups = COMPARE_GROUPS.map(
     (g) => `<tr class="bc-compare-table--group"><th colspan="4" scope="colgroup"><span class="bc-compare-table--group-name"><span class="bc-compare-table--group-icon">${icon(g.icon, 19)}</span>${c.groups[/** @type {keyof typeof c.groups} */ (g.key)]}</span></th></tr>
 ${g.rows
@@ -3946,7 +3946,7 @@ ${g.rows
     <div class="bc-compare-plan--action">${storeBadges(lang)}<span class="bc-compare-plan--note">${c.plusNote}</span></div>
   </div>
   <div class="bc-compare-plan bc-compare-plan--bureau">
-    <span class="bc-compare-plan--name">${MARK_ICON()}Benthic Bureau</span>
+    <span class="bc-compare-plan--name">${MARK_ICON()}Benthic Desktop</span>
     <span class="bc-compare-plan--price"><strong>${l.price.bureau}</strong> <span>${l.price.once}</span></span>
     <span class="bc-compare-plan--text">${c.bureauText}</span>
     <div class="bc-compare-plan--action bc-compare-plan--buy">
@@ -3981,7 +3981,7 @@ const DOWNLOAD_SYSTEMS = /** @type {const} */ (['windows', 'mac', 'linux']);
 
 /**
  * The download page (task 2026-12-14-600, docs/mockups/site-telecharger.dc.html and site-m-telecharger.dc.html): the blue
- * hero of Benthic Bureau's page, then the three steps after the installation. The hero has one text for each system and
+ * hero of Benthic Desktop's page, then the three steps after the installation. The hero has one text for each system and
  * one for any; the inline script finds the visitor's computer and shows its text, with one button. A phone, a tablet, an
  * unknown system or a browser without JavaScript keeps the text for any system and the list of the three installers.
  * @param {string} lang
@@ -4049,7 +4049,7 @@ ${d.steps.map((/** @type {[string, string]} */ [title, text], /** @type {number}
 const NEWS_PAGES = /** @type {const} */ ({
   newsBenthic: { name: 'Benthic', audience: 'mobile', button: 'home' },
   newsPlus: { name: 'Benthic+', audience: 'plus', button: 'compare' },
-  newsBureau: { name: 'Benthic Bureau', audience: 'desktop', button: 'download' },
+  newsBureau: { name: 'Benthic Desktop', audience: 'desktop', button: 'download' },
 });
 /** The notes of the published version on a release-notes page, escaped. @param {string} lang @param {keyof typeof NEWS_PAGES} key */
 const notesOf = (lang, key) => {
@@ -4352,7 +4352,7 @@ for (const file of await htmlFiles(out)) {
 console.log(`Built ${pages + 2} pages in ${out}`);
 if (DESKTOP_RELEASE.placeholder) console.log('Warning: DESKTOP_RELEASE holds placeholders: the download page shows the version of app/package.json, without sizes (the links themselves are the fixed addresses).');
 if (STORES.placeholder) console.log('Warning: STORES holds placeholders: the store badges do not lead to the published apps yet.');
-if (!paddleReady) console.log('Warning: PADDLE_CLIENT_TOKEN or PADDLE_PRICE_ID is not set: « Acheter Benthic Bureau » leads to the download page (the purchase page shows its error card).');
+if (!paddleReady) console.log('Warning: PADDLE_CLIENT_TOKEN or PADDLE_PRICE_ID is not set: « Acheter Benthic Desktop » leads to the download page (the purchase page shows its error card).');
 else console.log(`Paddle: ${PADDLE.environment}.`);
 if (APPLE_TEAM_ID === 'TEAMID') console.log('Warning: APPLE_TEAM_ID is still the placeholder TEAMID: iOS Universal Links will not work.');
 if (!RELEASE_FINGERPRINTS.length) console.log('Warning: no release fingerprint in RELEASE_FINGERPRINTS: only debug builds verify the Android App Links.');

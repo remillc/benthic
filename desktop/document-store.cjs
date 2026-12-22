@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0
-// What the main process remembers of the logbook document of Benthic Bureau (task 2026-12-14-596; docs/architecture.md,
+// What the main process remembers of the logbook document of Benthic Desktop (task 2026-12-14-596; docs/architecture.md,
 // section 10): <userData>/document/. Nothing secret is written here except access/, encrypted by the system's keychain.
 //   document.json       the open document, the recent ones, the change being applied; written whole, then renamed
 //   data/<print>.json   the Benthic data of the last save (pairs of path and text), what « Ignorer » goes back to
@@ -22,7 +22,7 @@ const { GitRepo } = require('./git-objects.cjs');
 
 const VERSION = 1;
 const MAX_RECENT = 10;
-/** The state once the logbook is the account's: no document any more; the recent list stays, for a diver who comes back to Benthic Bureau. */
+/** The state once the logbook is the account's: no document any more; the recent list stays, for a diver who comes back to Benthic Desktop. */
 const LEFT = { active: false, current: null, session: false, saving: null, transfer: null };
 /** Errors of a file another program holds for a moment (an antivirus, an indexer, a synchronised folder). */
 const BUSY = new Set(['EBUSY', 'EPERM', 'EACCES', 'ENOTEMPTY']);

@@ -400,25 +400,6 @@
   ]
  },
  {
-  "mockup": "docs/mockups/bureau-mas-compte-bureau.dc.html",
-  "device": "desktop",
-  "route": "/",
-  "direct": true,
-  "access": {
-   "signedIn": true,
-   "granted": true,
-   "daysAgo": 0,
-   "plan": "bureau",
-   "bureauStore": "apple"
-  },
-  "platform": "darwin",
-  "setup": [
-   {
-    "click": ".bc-account-avatar"
-   }
-  ]
- },
- {
   "mockup": "docs/mockups/bureau-compte-btplus-macos.dc.html",
   "device": "desktop",
   "route": "/",

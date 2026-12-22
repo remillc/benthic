@@ -1,5 +1,5 @@
 // @ts-check
-// The Benthic data of a Benthic Bureau logbook document (task 2026-12-14-596): what Subsurface's format does not hold. Pure, over
+// The Benthic data of a Benthic Desktop logbook document (task 2026-12-14-596): what Subsurface's format does not hold. Pure, over
 // the app's file store (lib/file-store.js):
 //   - `snapshotOf`: every file that belongs to the document, as it is stored, at one moment, and its print: two equal prints are
 //     the same data, so the main process tells whether the document changed since its last save;

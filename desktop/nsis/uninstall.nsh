@@ -1,4 +1,4 @@
-﻿; Benthic Bureau's Windows uninstaller (electron-builder NSIS, `build.nsis.include` in desktop/package.json).
+﻿; Benthic Desktop's Windows uninstaller (electron-builder NSIS, `build.nsis.include` in desktop/package.json).
 ;
 ; When the diver uninstalls the app (not when electron-updater runs the old uninstaller during an update), one question
 ; offers to delete the user data too: the logbook (`carnet`), the encrypted account and key files (*.bin), the settings and

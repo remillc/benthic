@@ -1,7 +1,7 @@
 import { siteUrl } from './site-address.js';
 // @ts-check
 // Who may use the desktop app (tasks 2026-11-27-414, 416 and 2026-12-03-483). The desktop app has no licence key: signing in to a Benthic
-// account that holds the right unlocks it (Benthic+, the annual subscription, or Benthic Bureau, the one-time web purchase with no end date;
+// account that holds the right unlocks it (Benthic+, the annual subscription, or Benthic Desktop, the one-time web purchase with no end date;
 // the server returns the two apart, lib/server-api.js `benthicPlus` and `benthicDesktop`, and the desktop access computed from them). The app checks the right in the background each time it is online and keeps
 // the time of the last check that worked. Offline, the right stands for a grace period of 30 days from that check (the count
 // restarts at each success); from day 25 a banner asks to connect. With no valid right the whole logbook opens read only:
@@ -33,7 +33,6 @@ export const KEYS = Object.freeze({
   planEndsOn: 'bc.desktopPlanEndsOn',
   /** Where Benthic+ was bought (`apple`, `google`): kept after the subscription ends, when the server no longer says it. */
   planStore: 'bc.desktopPlanStore',
-  bureauStore: 'bc.desktopBureauStore',
   /** The day the Benthic+ data of an ended subscription is deleted. */
   dataDeletedOn: 'bc.desktopDataDeletedOn',
 });
@@ -114,7 +113,6 @@ export function checkResult(right, now) {
     [KEYS.plan]: right.granted ? right.plan || 'plus' : '',
     [KEYS.planEndsOn]: right.granted ? right.endsOn ?? '' : '',
     [KEYS.dataDeletedOn]: right.granted ? '' : right.dataDeletedOn ?? '',
-    [KEYS.bureauStore]: right.granted ? right.bureauStore ?? '' : '',
     ...(right.store ? { [KEYS.planStore]: right.store } : {}),
   };
 }
@@ -122,7 +120,7 @@ export function checkResult(right, now) {
 /**
  * What the device remembers, read from a store with `getItem`.
  * @param {{ getItem: (key: string) => string|null }} store
- * @returns {{ granted: boolean|null, endedOn: string, checkedAt: number|null, seenAt: number|null, plan: import('./desktop-plan.js').Plan, planEndsOn: string, store: import('./desktop-plan.js').Store, dataDeletedOn: string, bureauStore: 'apple'|'' }}
+ * @returns {{ granted: boolean|null, endedOn: string, checkedAt: number|null, seenAt: number|null, plan: import('./desktop-plan.js').Plan, planEndsOn: string, store: import('./desktop-plan.js').Store, dataDeletedOn: string }}
  */
 export function remembered(store) {
   const granted = store.getItem(KEYS.granted);
@@ -138,13 +136,12 @@ export function remembered(store) {
     planEndsOn: store.getItem(KEYS.planEndsOn) ?? '',
     store: planStore === 'apple' || planStore === 'google' ? planStore : '',
     dataDeletedOn: store.getItem(KEYS.dataDeletedOn) ?? '',
-    bureauStore: store.getItem(KEYS.bureauStore) === 'apple' ? 'apple' : '',
   };
 }
 
 /**
- * Whether the logbook of this window is a document the diver saves (Benthic Bureau, task 2026-12-14-596). The one place that tells a
- * Benthic Bureau buyer from a Benthic+ subscriber, whose logbook is the account's and stays as it is: everything of the document
+ * Whether the logbook of this window is a document the diver saves (Benthic Desktop, task 2026-12-14-596). The one place that tells a
+ * Benthic Desktop buyer from a Benthic+ subscriber, whose logbook is the account's and stays as it is: everything of the document
  * asks here (lib/desktop-document.svelte.js `documentOn`). A buyer whose right cannot be checked, or who signed out, keeps the
  * document that is open (read only, « Enregistrer sous… » still offered), and so does one who subscribed to Benthic+ until « Conserver
  * « Mon carnet » ? » is answered (task 2026-12-14-598).

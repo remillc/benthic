@@ -24,7 +24,7 @@ export function replaceState(eligibility) {
  * The options of the engine (importBenthic) for a choice. Without Benthic+ only the dives and the sites are imported: the file's
  * Benthic data and its photos and videos are verified and left out, whatever the choice.
  * @param {'add'|'replace'} choice
- * @param {boolean} plus the diver has Benthic+ (Benthic Bureau on the desktop does not)
+ * @param {boolean} plus the diver has Benthic+ (Benthic Desktop on the desktop does not)
  * @returns {{ mode: 'add'|'replace', logbookOnly: boolean, withMedia: boolean }}
  */
 export function importOptions(choice, plus) {

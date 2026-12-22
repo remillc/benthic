@@ -25,7 +25,7 @@
    *   class?: string,
    *   onclick?: () => void,
    * }}
-   * `href`: a page outside Benthic (task 2026-12-03-483, « Acheter Benthic Bureau »): the row is a link, with the « Ouvre une autre
+   * `href`: a page outside Benthic (task 2026-12-03-483, « Acheter Benthic Desktop »): the row is a link, with the « Ouvre une autre
    * app » mark in place of the chevron. `dimmed`: shown but inactive (the activation screen offline); `trailing: 'none'`: no chevron
    * (a row that only tells, « Renouveler Benthic+ » on the phone or tablet). `plusLabel`: the chip's text when it is not « Benthic+ »
    * (« Abonnement Benthic+ » on « Se connecter », task 2026-12-07-538).
@@ -86,7 +86,7 @@
         opacity: 0.6;
       }
 
-      /* A link row (« Acheter Benthic Bureau »): the row's look, not a link's. */
+      /* A link row (« Acheter Benthic Desktop »): the row's look, not a link's. */
       text-decoration: none;
 
       @media (hover: hover) {

@@ -7,7 +7,7 @@ on:
       system:
         description: Which system to build
         type: choice
-        options: [all, linux, windows, mac, mac-screens, mac-app, linux-app, mas]
+        options: [all, linux, windows, mac, mac-screens, mac-app, linux-app]
         default: all
       core_run:
         description: mac-screens only, the run whose benthic-host-mac-arm64 artifact is used (empty, the core is built)
@@ -156,7 +156,7 @@ jobs:
             build/desktop/screenshots/*.png
             build/desktop/screenshots/*.json
 
-  # The desktop app for macOS, sold outside the Mac App Store as a .dmg (12 December 2026): ONE universal package
+  # The desktop app for macOS, sold on the website as a .dmg (12 December 2026): ONE universal package
   # (Apple silicon + Intel). mac-core builds the core's helper (benthic-host) for each architecture; mac-app merges the two
   # helpers with lipo, stages the app once and builds the universal .dmg + .zip + latest-mac.yml with electron-builder
   # --universal. With the signing secrets (MAC_DEVID_CERT_P12 + MAC_DEVID_CERT_PASSWORD, and for the notarisation
@@ -301,97 +301,6 @@ jobs:
             build/desktop/dist/*.zip
             build/desktop/dist/*.blockmap
             build/desktop/dist/latest-mac.yml
-
-  # The Mac App Store package, sandboxed (task 2026-12-12-584). With the signing secrets (APPLE_TEAM_ID,
-  # MAS_APP_CERT_P12 + MAS_APP_CERT_PASSWORD, MAS_INSTALLER_CERT_P12 + MAS_INSTALLER_CERT_PASSWORD,
-  # MAS_PROVISIONING_PROFILE, all base64 except the passwords and the team id) it builds the signed .pkg that App Store
-  # Connect takes; without one of them it builds the same sandboxed app signed ad hoc and an unsigned .pkg, which cannot
-  # be submitted and does not start (the sandbox needs the team's application group), but shows that the package builds and what it weighs (desktop/scripts/mas-adhoc.sh). Nothing is sent to Apple. Run by hand with
-  # system mas; never part of « all ».
-  mas:
-    if: inputs.system == 'mas'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: x64
-            runner: macos-15-intel
-          - arch: arm64
-            runner: macos-15
-    runs-on: ${{ matrix.runner }}
-    env:
-      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      MAS_APP_CERT_P12: ${{ secrets.MAS_APP_CERT_P12 }}
-      MAS_APP_CERT_PASSWORD: ${{ secrets.MAS_APP_CERT_PASSWORD }}
-      MAS_INSTALLER_CERT_P12: ${{ secrets.MAS_INSTALLER_CERT_P12 }}
-      MAS_INSTALLER_CERT_PASSWORD: ${{ secrets.MAS_INSTALLER_CERT_PASSWORD }}
-      MAS_PROVISIONING_PROFILE: ${{ secrets.MAS_PROVISIONING_PROFILE }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          submodules: recursive
-      - name: Tools
-        run: brew install ninja autoconf automake libtool pkg-config
-      - name: Core
-        run: native/desktop/build.sh mac-${{ matrix.arch }}
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 22
-      - name: App dependencies
-        run: |
-          npm ci --prefix app
-          npm ci --prefix desktop
-      - name: Stage the app
-        env:
-          BC_OAUTH_CLIENTS_JSON: ${{ secrets.DESKTOP_OAUTH_CLIENTS }}
-        run: node desktop/scripts/prepare.cjs mac-${{ matrix.arch }}
-      # The StoreKit 2 helper (tasks 586 and 587): the signed App Store transactions the server checks. Built here, put in
-      # Contents/MacOS by electron-builder (mas.extraFiles) or by mas-adhoc.sh; run once to show it starts.
-      - name: StoreKit helper
-        run: |
-          bash desktop/mas/storekit/build.sh ${{ matrix.arch }}
-          build/desktop/stage/mas/benthic-storekit || echo "exit code $? (expected: usage, outside the app bundle)"
-      - name: Are the signing secrets there
-        id: signing
-        run: |
-          if [ -n "$APPLE_TEAM_ID" ] && [ -n "$MAS_APP_CERT_P12" ] && [ -n "$MAS_APP_CERT_PASSWORD" ] && [ -n "$MAS_INSTALLER_CERT_P12" ] && [ -n "$MAS_INSTALLER_CERT_PASSWORD" ] && [ -n "$MAS_PROVISIONING_PROFILE" ]; then
-            echo "signed=true" >> "$GITHUB_OUTPUT"
-            echo "Signing secrets found: building the signed package."
-          else
-            echo "signed=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::The Mac App Store signing secrets are missing: building an AD-HOC package (sandboxed, not signed for the App Store, cannot be submitted)."
-          fi
-      - name: Signed package (.pkg for App Store Connect)
-        if: steps.signing.outputs.signed == 'true'
-        working-directory: desktop
-        env:
-          CSC_LINK: ${{ secrets.MAS_APP_CERT_P12 }}
-          CSC_KEY_PASSWORD: ${{ secrets.MAS_APP_CERT_PASSWORD }}
-          CSC_INSTALLER_LINK: ${{ secrets.MAS_INSTALLER_CERT_P12 }}
-          CSC_INSTALLER_KEY_PASSWORD: ${{ secrets.MAS_INSTALLER_CERT_PASSWORD }}
-        run: |
-          profile="$RUNNER_TEMP/embedded.provisionprofile"
-          echo "$MAS_PROVISIONING_PROFILE" | base64 --decode > "$profile"
-          node scripts/mas-entitlements.cjs "$RUNNER_TEMP/main.plist" "$APPLE_TEAM_ID"
-          npx electron-builder --mac mas --${{ matrix.arch }} --publish never -c.productName=Benthic \
-            -c.mas.entitlements="$RUNNER_TEMP/main.plist" \
-            -c.mas.provisioningProfile="$profile" \
-            -c.mas.extendInfo.ElectronTeamID="$APPLE_TEAM_ID" \
-            -c.extraMetadata.version="$(node -p "require('../app/package.json').version")"
-          rm -f "$profile"
-      - name: Ad-hoc package (sandboxed, signed ad hoc, unsigned .pkg)
-        if: steps.signing.outputs.signed != 'true'
-        run: bash desktop/scripts/mas-adhoc.sh ${{ matrix.arch }}
-      - name: Size of the package
-        run: |
-          ls -l build/desktop/dist/*.pkg build/desktop/dist/mas/*.pkg 2>/dev/null | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: benthic-desktop-mas-${{ matrix.arch }}
-          path: |
-            build/desktop/dist/*.pkg
-            build/desktop/dist/mas/*.pkg
-            build/desktop/dist/mas/*.zip
 
   linux-app:
     # The Linux package of the desktop app: an AppImage (the flatpak target of desktop/package.json needs flatpak-builder

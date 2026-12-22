@@ -61,7 +61,7 @@ export function backHome() {
  * attendre » before anything was sent leaves the logbook as it was.
  */
 export async function openMoveToServer() {
-  // A document of Benthic Bureau is asked about first (task 2026-12-14-598).
+  // A document of Benthic Desktop is asked about first (task 2026-12-14-598).
   if (doc.on) {
     const { offerTransfer, transferAgain } = await import('./document-ui.svelte.js');
     transferAgain();

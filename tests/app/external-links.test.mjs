@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 // Every link that opens outside the app carries the class « external »: without it, Framework7's router takes the click
-// and nothing opens (the desktop's « Acheter Benthic Bureau » did nothing until 5 December 2026).
+// and nothing opens (the desktop's « Acheter Benthic Desktop » did nothing until 5 December 2026).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';

@@ -256,7 +256,7 @@
     cancelled = false;
     Object.assign(d, { refused: false, progress: DOWNLOAD_START });
     flow.lookupFailed = false;
-    // A document of Benthic Bureau is open: the diver says first whether it is kept (task 2026-12-14-598).
+    // A document of Benthic Desktop is open: the diver says first whether it is kept (task 2026-12-14-598).
     if (doc.on && (await signedInOverDocument(flow.plus.email))) return;
     /** @type {{ remove: () => Promise<void> }|null} */
     let listener = null;

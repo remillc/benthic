@@ -128,7 +128,7 @@ async function sha256Hex(text) {
 }
 
 /**
- * The store's price of Benthic+, in the store's currency and language (« 14,99 $ US »), for the offer; null where there is
+ * The store's price of Benthic+, in the store's currency and language (« 12,99 $ US »), for the offer; null where there is
  * no store or it does not answer (the offer then shows its own text).
  * @param {StoreBridge|undefined} store
  * @returns {Promise<string|null>}
@@ -169,7 +169,7 @@ export async function deliverTransaction(billing, transaction) {
   // A payment still to clear (Google Play): nothing to finish yet; the server is told again once it is paid.
   if (answer.pending) return { result: 'pending' };
   await finish(store, transaction);
-  return { result: 'accepted', subscribed: answer.subscribed, endsOn: answer.endsOn, desktop: answer.desktop === true, ...(answer.session ? { session: answer.session } : {}) };
+  return { result: 'accepted', subscribed: answer.subscribed, endsOn: answer.endsOn, ...(answer.session ? { session: answer.session } : {}) };
 }
 
 /** @param {StoreBridge} store @param {import('benthic-core').StoreTransaction} transaction */

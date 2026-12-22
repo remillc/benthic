@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- The Developer ID build (the .dmg sold outside the Mac App Store): hardened runtime, not sandboxed. Main app.
+<!-- The Developer ID build (the .dmg downloaded from the website): hardened runtime, not sandboxed. Main app.
      The first three are what Electron's V8 needs under the hardened runtime. The Bluetooth and USB rights are for the dive
      computers (Web Bluetooth in the window, USB opened by benthic-host). Network and files need no right: no sandbox. -->
 <plist version="1.0">

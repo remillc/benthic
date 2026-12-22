@@ -39,7 +39,7 @@
 //   { "wait": 500 }.
 // With "direct": true only the steps run. Without setup: phone and iPhone open the route over the current section; tablet and iPad open Réglages and put the
 // route in its detail pane; the desktop opens Réglages and clicks the category `category` (an entry field).
-// `animationsAt`: a screen that animates as it appears (« Merci ! », bureau-mas-achat-reussi) is caught on both sides at the
+// `animationsAt`: a screen that animates as it appears is caught on both sides at the
 // same moment: every CSS animation and every SVG animation of the page is paused that many ms after its start, so a still
 // capture shows the same frame of the sequence in the mock-up and in the app (keep the setup's waits short: an animation
 // that ended before the pause is no longer listed).

@@ -1,11 +1,11 @@
 // The desktop app's activation and plans (task 2026-12-03-483): which plan the server's answer holds, which screen the window
 // with no logbook shows, how Benthic+ is renewed from this computer, what « Votre forfait » lists, the read-only band's
-// buttons, the sign-in answer of a Benthic Bureau buyer (no logbook on the server) and the sample logbook's address. The pure
+// buttons, the sign-in answer of a Benthic Desktop buyer (no logbook on the server) and the sample logbook's address. The pure
 // rules run; the screens are read for the wiring the checks of the task name.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { STORE_SUBSCRIPTION_PAGES, activationView, manageUrl, oneTimeKey, planFeatures, planFromOverview, readOnlyActions, renewalOf } from '../../app/src/lib/desktop-plan.js';
+import { STORE_SUBSCRIPTION_PAGES, activationView, manageUrl, planFeatures, planFromOverview, readOnlyActions, renewalOf } from '../../app/src/lib/desktop-plan.js';
 import { overviewOf, sessionOf } from '../../app/src/lib/server-api.js';
 import { SAMPLE_LOGBOOK, desktopSample, sampleSearch, signInAsked } from '../../app/src/lib/desktop-sample.js';
 import { checkResult, remembered, KEYS } from '../../app/src/lib/desktop-access.js';
@@ -17,19 +17,19 @@ const langs = Object.fromEntries(['fr', 'en'].map((l) => [l, JSON.parse(read(`i1
 /** The plan of a server answer, read as the app reads it. */
 const planOf = (r) => planFromOverview(overviewOf(r));
 
-test('the plan: Benthic Bureau, Benthic+, both (Benthic+ wins), none', () => {
+test('the plan: Benthic Desktop, Benthic+, both (Benthic+ wins), none', () => {
   const bureau = planOf({ benthicPlus: { active: false }, benthicDesktop: { purchased: true, purchasedOn: '2026-10-05' }, desktopAccess: { granted: true, source: 'benthic_desktop' } });
-  assert.deepEqual(bureau, { plan: 'bureau', endsOn: '', store: '', dataDeletedOn: '', bureauStore: '' });
+  assert.deepEqual(bureau, { plan: 'bureau', endsOn: '', store: '', dataDeletedOn: '' });
   const plus = planOf({ benthicPlus: { active: true, endsOn: '2027-12-03', storeName: 'apple' }, desktopAccess: { granted: true, source: 'benthic_plus' } });
-  assert.deepEqual(plus, { plan: 'plus', endsOn: '2027-12-03', store: 'apple', dataDeletedOn: '', bureauStore: '' });
+  assert.deepEqual(plus, { plan: 'plus', endsOn: '2027-12-03', store: 'apple', dataDeletedOn: '' });
   const both = planOf({ benthicPlus: { active: true, endsOn: '2027-12-03' }, benthicDesktop: { purchased: true }, desktopAccess: { granted: true, source: 'benthic_desktop' } });
   assert.equal(both.plan, 'plus', 'the larger plan');
   // Ended Benthic+: no plan, the store and the day its data goes are kept to say how to renew and until when.
   const ended = planOf({ benthicPlus: { active: false, endedOn: '2026-11-20', storeName: 'google', dataDeletedOn: '2027-02-18' }, desktopAccess: { granted: false } });
-  assert.deepEqual(ended, { plan: '', endsOn: '', store: 'google', dataDeletedOn: '2027-02-18', bureauStore: '' });
+  assert.deepEqual(ended, { plan: '', endsOn: '', store: 'google', dataDeletedOn: '2027-02-18' });
   // The subscription's store and renewal day when the Benthic+ block does not say.
   assert.deepEqual(planOf({ subscription: { subscribed: true, store: 'google', renewsOn: '2027-01-02' }, benthicPlus: { active: true }, desktopAccess: { granted: true, source: 'benthic_plus' } }),
-    { plan: 'plus', endsOn: '2027-01-02', store: 'google', dataDeletedOn: '', bureauStore: '' });
+    { plan: 'plus', endsOn: '2027-01-02', store: 'google', dataDeletedOn: '' });
   assert.equal(planOf({ benthicPlus: { active: true, storeName: 'stripe' }, desktopAccess: { granted: true } }).store, '', 'an unknown store is not trusted');
   assert.equal(planOf({}).plan, '');
 });
@@ -86,7 +86,7 @@ test('the read-only band: export when there are dives, buy always, renew only on
   assert.deepEqual(readOnlyActions({ hasDives: true, store: 'apple', mac: false }), { buttons: ['export', 'buy'], renewOnDevice: true });
 });
 
-test('a sign-in answer: a Benthic Bureau buyer has no logbook on the server, a subscriber without one is refused', () => {
+test('a sign-in answer: a Benthic Desktop buyer has no logbook on the server, a subscriber without one is refused', () => {
   const base = { sessionToken: 'tok', user: { email: 'a@b.c' } };
   const bureau = sessionOf({ ...base, user: { ...base.user, subscribed: false, desktopAccess: true } });
   assert.deepEqual([bureau.repository, bureau.git], [{ url: '', branch: '' }, { username: '', token: '' }]);
@@ -122,11 +122,11 @@ test('the screens: activation, no plan, plan line, account sheet, no account ava
   for (const key of ['activation.signIn', 'activation.buy', 'activation.sample', 'activation.discover', 'activation.offlineTitle', 'noPlan.title', 'plan.included', 'plan.noLogbook']) {
     assert.match(activation, new RegExp(`desktopPlan\\.${key.replace('.', '\\.')}`), key);
   }
-  // Offline: « Se connecter » and « Acheter Benthic Bureau » dimmed, the sample not.
+  // Offline: « Se connecter » and « Acheter Benthic Desktop » dimmed, the sample not.
   assert.match(activation, /icon="login"[^\n]*dimmed=\{offline\}/);
-  // The purchase row is one snippet (the site, or the App Store in the Mac App Store build, task 2026-12-12-586), dimmed offline.
+  // The purchase row is one snippet (the site), dimmed offline.
   assert.match(activation, /\{@render buyRow\(offline\)\}/);
-  assert.equal((activation.match(/<ReleaseChoiceRow icon="cart"[^\n]*\{dimmed\}/g) ?? []).length, 2);
+  assert.equal((activation.match(/<ReleaseChoiceRow icon="cart"[^\n]*\{dimmed\}/g) ?? []).length, 1);
   assert.doesNotMatch(activation, /icon="sampleBook"[^\n]*dimmed/);
   const sheet = read('components/DesktopAccountSheet.svelte');
   assert.match(sheet, /desktopPlan\.account\.row/);
@@ -158,19 +158,4 @@ test('the screens: activation, no plan, plan line, account sheet, no account ava
   assert.match(read('components/DesktopPlanSheet.svelte'), /\.bc-desktop-plan-sheet\.bc-md3-dialog\) \{[^}]*padding-top: 140px;/);
   assert.doesNotMatch(read('components/DesktopPlanSheet.svelte'), /bc-desktop-plan-sheet--mac/);
   for (const lang of ['fr', 'en']) assert.equal(langs[lang].welcomeRelease.durationLabelDesktop, "Nitrox 32 %", lang);
-});
-
-test('where Benthic Bureau was bought (task 2026-12-12-588): « Achat unique dans l’App Store » or « Achat unique »', () => {
-  const answer = (store) => ({ desktopAccess: { granted: true, source: 'benthic_desktop' }, benthicDesktop: { purchased: true, ...(store ? { store } : {}) } });
-  assert.equal(planFromOverview(answer('apple')).bureauStore, 'apple');
-  assert.equal(planFromOverview(answer('web')).bureauStore, '');
-  assert.equal(planFromOverview(answer()).bureauStore, '', 'an older server does not say');
-  assert.equal(langs.fr.desktopPlan.plan[oneTimeKey('apple').split('.').pop()], 'Achat unique dans l’App Store');
-  assert.equal(langs.fr.desktopPlan.plan[oneTimeKey('').split('.').pop()], 'Achat unique');
-  for (const file of ['DesktopAccountSheet', 'DesktopPlanSheet', 'DesktopActivation']) assert.match(read(`components/${file}.svelte`), /oneTimeKey\(access\.bureauStore\)/, file);
-  // Kept on the device with the plan, and forgotten with it.
-  const kept = checkResult({ granted: true, plan: 'bureau', bureauStore: 'apple' }, 1);
-  assert.equal(remembered({ getItem: (k) => kept[k] ?? null }).bureauStore, 'apple');
-  const gone = checkResult({ granted: false }, 1);
-  assert.equal(remembered({ getItem: (k) => gone[k] ?? null }).bureauStore, '');
 });
