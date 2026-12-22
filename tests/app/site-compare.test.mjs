@@ -65,7 +65,23 @@ test('the lifetime line sits under the Benthic+ price on the home page and on th
   assert.ok(lines.includes('ou 49,99\u00a0$\u00a0US une fois, à vie'));
   assert.ok(lines.includes('or $49.99\u00a0US once, for life'));
   assert.match(build, /<p class="bc-plan-card--price"><strong>\$\{l\.price\.plus\}<\/strong> <span>\$\{l\.price\.plusPer\}<\/span><\/p>\n\s*<p class="bc-plan-card--life">\$\{l\.price\.plusLife\}<\/p>/);
-  assert.match(build, /<span class="bc-compare-plan--price"><strong>\$\{l\.price\.plus\}<\/strong> <span>\$\{l\.price\.plusPer\}<\/span><\/span>\n\s*<span class="bc-compare-plan--life">\$\{l\.price\.plusLife\}<\/span>/);
+  // On the comparison page the line is a pill inside the price (the mock-up of task 652).
+  assert.match(build, /<span class="bc-compare-plan--price"><strong>\$\{l\.price\.plus\}<\/strong> <span>\$\{l\.price\.plusPer\}<\/span><span class="bc-compare-plan--life">\$\{l\.price\.plusLife\}<\/span><\/span>/);
+});
+
+// Task 652's mock-up (docs/mockups/site-comparer.dc.html): the Benthic+ card lists what it adds, « Tout Benthic, plus : »
+// then four lines with check marks, in every language.
+test('the Benthic+ card of the comparison page lists what it adds, in every language', () => {
+  const pairs = [...build.matchAll(/plusIntro: '([^']+)',\n\s*plusItems: \[([^\]]+)\]/g)];
+  const intros = pairs.map((m) => m[1]);
+  const lists = pairs.map((m) => [...m[2].matchAll(/'([^']+)'/g)].map((x) => x[1]));
+  assert.equal(intros.length, 8);
+  assert.equal(lists.length, 8);
+  for (const list of lists) assert.equal(list.length, 4);
+  assert.ok(intros.includes('Tout Benthic, plus :'));
+  assert.deepEqual(lists[1], ['La synchro sur tous vos appareils', 'La sauvegarde automatique', 'Votre équipement', 'L’app de bureau']);
+  assert.ok(!build.includes('plusText'));
+  assert.match(build, /<div class="bc-compare-plan--text bc-compare-plan--includes"><span>\$\{c\.plusIntro\}<\/span>\$\{checkList\(c\.plusItems, 'bc-site-checklist--on-deep', CHECK_ICON_SMALL\)\}<\/div>/);
 });
 
 test('the Benthic+ terms have the section #benthic-plus-a-vie, with the 90-day notice, in every language', () => {

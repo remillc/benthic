@@ -47,6 +47,8 @@
   --bc-shadow-desktop: 0 24px 48px rgba(6, 24, 48, 0.4);
   /* On the blue hero: the small lines under the button of the download page (task 2026-12-14-600). */
   --bc-on-hero-text: rgba(255, 255, 255, 0.85);
+  /* On the Benthic+ card of the comparison: the lifetime price's pill (docs/mockups/site-comparer.dc.html). */
+  --bc-on-hero-tint: rgba(255, 255, 255, 0.14);
   --bc-step: #D4E2F2;
   /* The labels of the release notes: new, improved, fixed (the app's theme.css has the same). */
   --bc-note-new: #DDF0E2;
@@ -1699,13 +1701,35 @@ body:has(> .bc-consent:not([hidden])) {
   font-size: 17px;
 }
 
-/* « Benthic+ à vie », under the yearly price on the dark card (task 2026-12-22-648, docs/mockups/site-comparer.dc.html). */
-.bc-compare-plan--life {
+/* « Benthic+ à vie », a pill under the yearly price on the dark card (task 2026-12-22-648; the pill since the mock-up of
+   task 652, docs/mockups/site-comparer.dc.html). Inside the price, hence the price's selector. */
+.bc-compare-plan--featured .bc-compare-plan--price .bc-compare-plan--life {
   display: block;
-  margin-top: 4px;
+  width: fit-content;
+  margin-top: 10px;
+  padding: 4px 12px;
+  border-radius: 13px;
+  background: var(--bc-on-hero-tint);
+  color: var(--bc-on-accent);
   font-size: 15px;
   line-height: 20px;
-  color: var(--bc-on-hero-text);
+  font-weight: 600;
+}
+
+/* What Benthic+ adds, as a list with check marks on the dark card (docs/mockups/site-comparer.dc.html). */
+.bc-compare-plan--includes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bc-site-checklist--on-deep {
+  gap: 8px;
+}
+
+.bc-site-checklist--on-deep li,
+.bc-site-checklist--on-deep .bc-site-check {
+  color: var(--bc-on-accent);
 }
 
 .bc-compare-plan--featured .bc-compare-plan--price span,

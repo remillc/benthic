@@ -416,7 +416,8 @@ const languages = {
         buy: 'Buy Benthic Desktop',
         buyNote: 'Secure payment by Paddle · No subscription',
         mostComplete: 'The most complete',
-        plusText: 'All of Benthic, plus sync on all your devices, backup, your equipment and the desktop app.',
+        plusIntro: 'All of Benthic, plus:',
+        plusItems: ['Sync on all your devices', 'Automatic backup', 'Your equipment', 'The desktop app'],
         plusNote: 'Install the app, then subscribe from Account.',
         all: 'All features',
         included: 'Included',
@@ -716,7 +717,8 @@ const languages = {
         buy: 'Acheter Benthic Desktop',
         buyNote: 'Paiement sécurisé par Paddle · Sans abonnement',
         mostComplete: 'Le plus complet',
-        plusText: 'Tout Benthic, plus la synchro sur tous vos appareils, la sauvegarde, votre équipement et l’app de bureau.',
+        plusIntro: 'Tout Benthic, plus :',
+        plusItems: ['La synchro sur tous vos appareils', 'La sauvegarde automatique', 'Votre équipement', 'L’app de bureau'],
         plusNote: 'Installez l’app, puis abonnez-vous depuis Compte.',
         all: 'Toutes les fonctions',
         included: 'Inclus',
@@ -1015,7 +1017,8 @@ const languages = {
         buy: 'Benthic Desktop kaufen',
         buyNote: 'Sichere Zahlung über Paddle · Ohne Abo',
         mostComplete: 'Am vollständigsten',
-        plusText: 'Alles von Benthic, plus Sync auf all deinen Geräten, Sicherung, deine Ausrüstung und die Desktop-App.',
+        plusIntro: 'Alles von Benthic, plus:',
+        plusItems: ['Sync auf all deinen Geräten', 'Automatische Sicherung', 'Deine Ausrüstung', 'Die Desktop-App'],
         plusNote: 'Installiere die App und schließ das Abo unter Konto ab.',
         all: 'Alle Funktionen',
         included: 'Enthalten',
@@ -1314,7 +1317,8 @@ const languages = {
         buy: 'Comprar Benthic Desktop',
         buyNote: 'Pago seguro con Paddle · Sin suscripción',
         mostComplete: 'El más completo',
-        plusText: 'Todo Benthic, más la sincronización en todos tus dispositivos, la copia de seguridad, tu equipo y la app de escritorio.',
+        plusIntro: 'Todo Benthic, más:',
+        plusItems: ['La sincronización en todos tus dispositivos', 'La copia de seguridad automática', 'Tu equipo', 'La app de escritorio'],
         plusNote: 'Instala la app y suscríbete desde Cuenta.',
         all: 'Todas las funciones',
         included: 'Incluido',
@@ -1613,7 +1617,8 @@ const languages = {
         buy: 'Benthic Desktop を購入',
         buyNote: 'お支払いは Paddle で安全に処理 · サブスクリプションなし',
         mostComplete: '最も充実',
-        plusText: 'Benthic のすべてに加えて、全端末での同期、バックアップ、器材、デスクトップアプリ。',
+        plusIntro: 'Benthic のすべてに加えて：',
+        plusItems: ['全端末での同期', '自動バックアップ', '器材', 'デスクトップアプリ'],
         plusNote: 'アプリをインストールして、アカウントから登録します。',
         all: 'すべての機能',
         included: '含まれる',
@@ -1913,7 +1918,8 @@ const languages = {
         buy: 'Acquista Benthic Desktop',
         buyNote: 'Pagamento sicuro con Paddle · Senza abbonamento',
         mostComplete: 'Il più completo',
-        plusText: 'Tutto Benthic, più la sincronizzazione su tutti i tuoi dispositivi, il backup, la tua attrezzatura e l’app per computer.',
+        plusIntro: 'Tutto Benthic, più:',
+        plusItems: ['La sincronizzazione su tutti i tuoi dispositivi', 'Il backup automatico', 'La tua attrezzatura', 'L’app per computer'],
         plusNote: 'Installa l’app e abbonati da Account.',
         all: 'Tutte le funzioni',
         included: 'Incluso',
@@ -2212,7 +2218,8 @@ const languages = {
         buy: 'Benthic Desktop 구매',
         buyNote: 'Paddle의 안전한 결제 · 구독 없음',
         mostComplete: '가장 완전한 선택',
-        plusText: 'Benthic의 모든 기능에 모든 기기 동기화, 백업, 내 장비, 데스크톱 앱까지.',
+        plusIntro: 'Benthic의 모든 기능에 더해:',
+        plusItems: ['모든 기기 동기화', '자동 백업', '내 장비', '데스크톱 앱'],
         plusNote: '앱을 설치한 다음 계정에서 구독하세요.',
         all: '모든 기능',
         included: '포함',
@@ -2511,7 +2518,8 @@ const languages = {
         buy: '购买Benthic Desktop',
         buyNote: '由Paddle提供安全支付 · 无需订阅',
         mostComplete: '功能最全',
-        plusText: '包含Benthic的全部功能，另有所有设备间同步、备份、你的装备和桌面应用。',
+        plusIntro: '包含Benthic的全部功能，另有：',
+        plusItems: ['所有设备间同步', '自动备份', '你的装备', '桌面应用'],
         plusNote: '安装应用，然后在“账户”中订阅。',
         all: '全部功能',
         included: '包含',
@@ -3108,6 +3116,8 @@ const CHECK_ICON = '<svg class="bc-site-check" width="20" height="20" viewBox="0
 /** The Benthic mark drawn on the comparison's plan cards. @param {boolean} [outlined] white ring (on blue) */
 const MARK_ICON = (outlined) =>
   `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1F5C99"${outlined ? ' stroke="#FFFFFF" stroke-width="1.5"' : ''}/><path d="M5 14.1q3.5-3 7 0t7 0" fill="none" stroke="#072A4D" stroke-opacity="0.35" stroke-width="2.2" stroke-linecap="round"/><path d="M5 13q3.5-3 7 0t7 0" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+/** The smaller, bolder check of the Benthic+ card's list on the comparison page (docs/mockups/site-comparer.dc.html). */
+const CHECK_ICON_SMALL = '<svg class="bc-site-check" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const SYSTEM_NAMES = { mac: 'macOS', windows: 'Windows', linux: 'Linux' };
 const SYSTEMS = /** @type {('mac'|'windows'|'linux')[]} */ (['mac', 'windows', 'linux']);
 
@@ -3144,9 +3154,9 @@ function badgeLang(lang) {
 }
 if (codes.some((c) => badgeLang(c) !== c)) console.log(`Warning: no official store badges for ${codes.filter((c) => badgeLang(c) !== c).join(', ')} in site/badges: the English ones are shown.`);
 
-/** A list with check marks. @param {string[]} items @param {string} [cls] */
-const checkList = (items, cls = '') => `<ul class="bc-site-checklist${cls ? ` ${cls}` : ''}">
-${items.map((i) => `  <li>${CHECK_ICON}<span>${i}</span></li>`).join('\n')}
+/** A list with check marks. @param {string[]} items @param {string} [cls] @param {string} [icon] */
+const checkList = (items, cls = '', icon = CHECK_ICON) => `<ul class="bc-site-checklist${cls ? ` ${cls}` : ''}">
+${items.map((i) => `  <li>${icon}<span>${i}</span></li>`).join('\n')}
 </ul>`;
 
 /**
@@ -3951,9 +3961,8 @@ ${g.rows
   <div class="bc-compare-plan bc-compare-plan--featured">
     <span class="bc-compare-plan--mark">${c.mostComplete}</span>
     <span class="bc-compare-plan--name">${MARK_ICON(true)}Benthic+</span>
-    <span class="bc-compare-plan--price"><strong>${l.price.plus}</strong> <span>${l.price.plusPer}</span></span>
-    <span class="bc-compare-plan--life">${l.price.plusLife}</span>
-    <span class="bc-compare-plan--text">${c.plusText}</span>
+    <span class="bc-compare-plan--price"><strong>${l.price.plus}</strong> <span>${l.price.plusPer}</span><span class="bc-compare-plan--life">${l.price.plusLife}</span></span>
+    <div class="bc-compare-plan--text bc-compare-plan--includes"><span>${c.plusIntro}</span>${checkList(c.plusItems, 'bc-site-checklist--on-deep', CHECK_ICON_SMALL)}</div>
     <div class="bc-compare-plan--action">${storeBadges(lang)}<span class="bc-compare-plan--note">${c.plusNote}</span></div>
   </div>
   <div class="bc-compare-plan bc-compare-plan--bureau">
