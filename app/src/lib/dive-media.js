@@ -4,9 +4,12 @@
 //
 // The reference of a dive lives in `media/<dive id>.json` on the `benthic` branch:
 //   { format: 1, diveId, items: [ { hash, mime, size, takenAt, caption, thumb, addedAt?, camera?, durationMs?, width?, height?, name? } ],
-//     removed?: [ { hash, removedAt } ] }
+//     removed?: [ { hash, removedAt, deleted?, thumb? } ] }
 // `removed` holds the tombstones of items taken off the dive (task 2026-11-23-367): the merge keeps them, so that a removal
 // reaches every device; adding the same file again gives it an `addedAt` later than the removal, which shows it again.
+// A tombstone with `deleted: true` (and the item's `thumb`) says the diver deleted the photo from the logbook (« Supprimer la
+// photo », task 2026-12-22-645), not only took it off: it is written once « Annuler » is gone, and every device then deletes
+// its own copies of the original and the thumbnail that nothing else names (lib/media-sync.js, `purge`).
 // `hash` is the SHA-256 of the original (the object `media/<hash>` on the server) and `thumb` the hash of its 256 px JPEG
 // thumbnail, an object of its own. `diveId` is the dive's Benthic id
 // (`diveKeyOf`, as `dive-equipment`), and the file name is that text made safe: `media/<benthic id>.json`. Until the one-time
@@ -19,7 +22,8 @@ export const THUMB_SIZE = 256;
 export const MEDIA_EXTENSIONS = /** @type {Record<string, string>} */ ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/heic': 'heic', 'image/heif': 'heif', 'image/webp': 'webp', 'image/gif': 'gif', 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/x-m4v': 'm4v' });
 
 /** @typedef {{ hash: string, mime: string, size: number, takenAt: string, caption: string, thumb: string, addedAt?: string, camera?: string, durationMs?: number, width?: number, height?: number, name?: string }} MediaItem */
-/** @typedef {{ format: number, diveId: string, updatedAt?: string, items: MediaItem[], removed?: { hash: string, removedAt: string }[] }} MediaFile */
+/** @typedef {{ hash: string, removedAt: string, deleted?: true, thumb?: string }} Tombstone */
+/** @typedef {{ format: number, diveId: string, updatedAt?: string, items: MediaItem[], removed?: Tombstone[] }} MediaFile */
 /** @typedef {'all'|'recent'|'onDemand'} DownloadPolicy */
 
 const HASH = /^[0-9a-f]{64}$/;
@@ -55,6 +59,30 @@ function tombstones(file) {
   }
   return out;
 }
+
+/**
+ * The tombstones of files, whole, one per hash: the latest removal wins; two of the same time join their marks (`deleted`,
+ * `thumb`), so that a deletion written later on one device is not lost in a merge.
+ * @param {...any} files @returns {Map<string, Tombstone>}
+ */
+function tombstoneEntries(...files) {
+  /** @type {Map<string, Tombstone>} */
+  const out = new Map();
+  for (const file of files) {
+    for (const r of Array.isArray(file?.removed) ? file.removed : []) {
+      if (!r || !isHash(r.hash) || typeof r.removedAt !== 'string') continue;
+      /** @type {Tombstone} */
+      const own = { hash: r.hash, removedAt: r.removedAt, ...(r.deleted === true ? { deleted: true } : {}), ...(r.deleted === true && isHash(r.thumb) ? { thumb: r.thumb } : {}) };
+      const had = out.get(r.hash);
+      if (!had || had.removedAt < own.removedAt) out.set(r.hash, own);
+      else if (had.removedAt === own.removedAt && own.deleted) out.set(r.hash, { ...had, deleted: true, ...(own.thumb ? { thumb: own.thumb } : {}) });
+    }
+  }
+  return out;
+}
+
+/** The `removed` list of a file, by hash. @param {Map<string, Tombstone>} entries */
+const removedList = (entries) => [...entries.values()].sort((x, y) => (x.hash < y.hash ? -1 : 1));
 
 /** An item is shown unless it was removed and not added again since: its `addedAt` is later than the removal. @param {MediaItem} item @param {Map<string, string>} gone */
 const alive = (item, gone) => !gone.has(item.hash) || String(item.addedAt ?? '') > /** @type {string} */ (gone.get(item.hash));
@@ -116,12 +144,12 @@ function unionItems(base, ours, theirs) {
 export function mergeMediaFile(base, ours, theirs) {
   if (!ours) return theirs;
   if (!theirs) return ours;
-  const gone = tombstones(ours);
-  for (const [hash, at] of tombstones(theirs)) if (!gone.has(hash) || /** @type {string} */ (gone.get(hash)) < at) gone.set(hash, at);
+  const entries = tombstoneEntries(ours, theirs);
+  const gone = new Map([...entries].map(([hash, t]) => [hash, t.removedAt]));
   const items = unionItems(rawItems(base), rawItems(ours), rawItems(theirs))
     .filter((i) => alive(i, gone))
     .sort(byTaken);
-  const removed = [...gone].map(([hash, removedAt]) => ({ hash, removedAt })).sort((x, y) => (x.hash < y.hash ? -1 : 1));
+  const removed = removedList(entries);
   const updatedAt = [ours.updatedAt, theirs.updatedAt].filter(Boolean).sort().pop();
   return { ...ours, format: 1, diveId: ours.diveId || theirs.diveId, ...(updatedAt ? { updatedAt } : {}), items, ...(removed.length ? { removed } : {}) };
 }
@@ -153,11 +181,57 @@ export function withItems(file, diveId, added, stamp) {
  * @returns {MediaFile}
  */
 export function withoutItems(file, diveId, hashes, stamp) {
-  const gone = tombstones(file);
-  for (const hash of hashes) gone.set(hash, gone.has(hash) && /** @type {string} */ (gone.get(hash)) > stamp ? /** @type {string} */ (gone.get(hash)) : stamp);
+  const entries = tombstoneEntries(file);
+  // A removal now is a new tombstone, without the marks of an older one (the item was added again since).
+  for (const hash of hashes) if (!(/** @type {string} */ (entries.get(hash)?.removedAt ?? '') > stamp)) entries.set(hash, { hash, removedAt: stamp });
   const drop = new Set(hashes);
-  const removed = [...gone].map(([hash, removedAt]) => ({ hash, removedAt })).sort((x, y) => (x.hash < y.hash ? -1 : 1));
+  const removed = removedList(entries);
   return { ...(file ?? emptyFile(diveId)), format: 1, diveId, updatedAt: stamp, items: itemsOf(file).filter((i) => !drop.has(i.hash)), removed };
+}
+
+/**
+ * The deletion of items made final (« Supprimer la photo », task 2026-12-22-645, once « Annuler » is gone): the tombstone of each
+ * one still removed (not added again since) gets `deleted: true` and the item's thumbnail, which tell every device to delete
+ * its own copies. An item shown again, or with no tombstone, is left alone.
+ * @param {MediaFile|null} file @param {{ hash: string, thumb?: string }[]} items @param {string} stamp
+ * @returns {{ file: MediaFile|null, deleted: { hash: string, thumb: string }[], changed: boolean }} `deleted`: the items whose
+ *   tombstone now says so
+ */
+export function withDeletion(file, items, stamp) {
+  if (!file) return { file, deleted: [], changed: false };
+  const entries = tombstoneEntries(file);
+  const shown = new Set(itemsOf(file).map((i) => i.hash));
+  /** @type {{ hash: string, thumb: string }[]} */
+  const deleted = [];
+  let changed = false;
+  for (const item of items) {
+    const t = entries.get(item.hash);
+    if (!t || shown.has(item.hash)) continue;
+    const thumb = isHash(item.thumb) ? /** @type {string} */ (item.thumb) : (t.thumb ?? '');
+    if (!t.deleted || (thumb && t.thumb !== thumb)) {
+      entries.set(item.hash, { ...t, deleted: true, ...(thumb ? { thumb } : {}) });
+      changed = true;
+    }
+    deleted.push({ hash: item.hash, thumb });
+  }
+  if (!changed) return { file, deleted, changed };
+  return { file: { ...file, updatedAt: stamp, removed: removedList(entries) }, deleted, changed };
+}
+
+/**
+ * The objects a file says the diver deleted from the logbook: each tombstone with `deleted: true` whose item is not shown
+ * again, as its original and thumbnail. Whether another file still names them is for the caller to check.
+ * @param {any} file @returns {string[]}
+ */
+export function deletedObjectsOf(file) {
+  const shown = new Set(itemsOf(file).map((i) => i.hash));
+  const out = [];
+  for (const t of tombstoneEntries(file).values()) {
+    if (!t.deleted || shown.has(t.hash)) continue;
+    out.push(t.hash);
+    if (t.thumb) out.push(t.thumb);
+  }
+  return out;
 }
 
 /**

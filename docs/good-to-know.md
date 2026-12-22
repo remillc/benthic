@@ -134,3 +134,14 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **For whom:** everyone.
 - **Where it could appear:** a tip on the profile, the help of the dive sheet, the release notes.
 - **Source:** Christian's decision of 21 December 2026, task 2026-12-21-641; `app/src/lib/profile-computers.js`.
+
+## A photo deleted from a trip leaves every device
+
+- **What it does:** « Supprimer la photo » in « Modifier le voyage » deletes Benthic's copies of the photo (original and
+  thumbnail) on every device of the Benthic+ account, once « Annuler » is gone; the other devices delete theirs at their
+  next sync. A copy still used by a dive or another trip stays. The original in the phone's gallery or the computer's
+  folder is never touched, and the server keeps the photo 90 days in its trash. Closing the app while « Annuler » shows
+  still deletes it, at the next start.
+- **For whom:** Benthic+.
+- **Where it could appear:** the help of the trip's form, the release notes.
+- **Source:** Christian's decision of 22 December 2026; `app/src/lib/media-sync.js` (`purge`, `finishDeletion`).
