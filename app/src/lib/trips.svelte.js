@@ -176,29 +176,35 @@ export async function addTripPhotos(id, files) {
 
 /**
  * « Supprimer la photo » in the trip's form (tasks 2026-12-22-644 and 645): the photo leaves the trip's own photos at once,
- * and the trip's cover when it was that photo. Its copy in Benthic is deleted by `forgetTripPhoto` once « Annuler » is no
- * longer offered; `restoreTripPhoto` puts both back before that.
+ * and the trip's cover when it was that photo. Its copies in Benthic, on every device, are deleted by `forgetTripPhoto` once
+ * « Annuler » is no longer offered; `restoreTripPhoto` puts both back before that. The deletion is noted on the device at
+ * once, so that it is finished at the next start if the app closes while « Annuler » shows.
  * @param {string} id the trip's file @param {string} hash
- * @returns {Promise<{ id: string, items: import('./dive-media.js').MediaItem[], cover: boolean }>}
+ * @returns {Promise<{ id: string, items: import('./dive-media.js').MediaItem[], cover: boolean, pending: string|null }>}
  */
 export async function deleteTripPhoto(id, hash) {
-  const { removeDiveMedia } = await import('./dive-media.svelte.js');
+  const { removeDiveMedia, noteMediaDeletion } = await import('./dive-media.svelte.js');
   const items = await removeDiveMedia(tripMediaId(id), [hash]);
+  const pending = noteMediaDeletion(tripMediaId(id), items);
   const cover = await setCoverOf(id, hash, '');
-  return { id, items, cover };
+  return { id, items, cover, pending };
 }
 
 /** « Annuler »: the photo back in its place among the trip's photos, and as the cover if it was. @param {Awaited<ReturnType<typeof deleteTripPhoto>>} deleted */
 export async function restoreTripPhoto(deleted) {
-  const { restoreDiveMedia } = await import('./dive-media.svelte.js');
+  const { restoreDiveMedia, cancelMediaDeletion } = await import('./dive-media.svelte.js');
   await restoreDiveMedia(tripMediaId(deleted.id), deleted.items);
+  cancelMediaDeletion(deleted.pending);
   if (deleted.cover && deleted.items[0]) await setCoverOf(deleted.id, '', deleted.items[0].hash);
 }
 
-/** The deletion made final: Benthic's copy of the photo is deleted (never the original in the gallery or folder). @param {Awaited<ReturnType<typeof deleteTripPhoto>>} deleted */
+/**
+ * The deletion made final: the trip's file says the photo was deleted, so every device deletes Benthic's copies of it (never
+ * the original in the gallery or folder). @param {Awaited<ReturnType<typeof deleteTripPhoto>>} deleted
+ */
 export async function forgetTripPhoto(deleted) {
-  const { deleteMediaCopies } = await import('./dive-media.svelte.js');
-  await deleteMediaCopies(deleted.items);
+  const { finishMediaDeletion } = await import('./dive-media.svelte.js');
+  await finishMediaDeletion(deleted.pending);
 }
 
 /**

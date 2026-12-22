@@ -38,7 +38,7 @@
   import { fillEmptyTrip } from '../lib/trip-joins.svelte.js';
   import { signalAccountData } from '../lib/account-sync-signal.js';
   import { offerUndo } from '../lib/undo.js';
-  import { tripFigures, tripSitePoints, tripSiteNames, zoneShiftOffer, zoneUnchecked, fileIdOfKey, isEmptyTrip, emptyTripKey } from '../lib/trips.js';
+  import { tripFigures, tripSitePoints, tripSiteNames, zoneShiftOffer, zoneUnchecked, fileIdOfKey, isEmptyTrip, emptyTripKey, photoTiles } from '../lib/trips.js';
   import { tripsState, loadTrips, tripWithFile, filesByTrip, tripStore, saveTrip, tripPhotos, tripPhotosEnabled, addTripPhotos, openTripDocument } from '../lib/trips.svelte.js';
   import { tripPlace, tripDates, regionLine, dayRange, diveLine, zoneLabel, shiftText } from '../lib/trip-text.js';
   import { mediaState, openOriginal } from '../lib/dive-media.svelte.js';
@@ -143,8 +143,8 @@
     })();
   });
   const cover = $derived(file?.coverHash ? (photos.find((p) => p.hash === file.coverHash)?.fullSrc ?? '') : '');
-  /** The photos shown before the « +N » tile (a grid of 3 columns, 2 rows; task 2026-12-22-644). */
-  const PHOTOS_SHOWN = 5;
+  /** Up to six photos all show; more show five, then « +N » (lib/trips.js, photoTiles). */
+  const tiles = $derived(photoTiles(photos.length));
   let viewer = $state(/** @type {number|null} */ (null));
   /** @param {string[]} hashes */
   async function sharePhotos(hashes) {
@@ -556,11 +556,11 @@
     <section class="bc-trip--section bc-trip--o3">
       <h2 class="bc-trip--title">{t('trips.photos')}</h2>
       <div class="bc-trip--photos">
-        {#each photos.slice(0, PHOTOS_SHOWN) as p, i (p.hash)}
+        {#each photos.slice(0, tiles.shown) as p, i (p.hash)}
           <button type="button" class="bc-trip--photo" aria-label={t('trips.photo')} onclick={() => (viewer = i)}><img src={p.thumbSrc} alt="" /></button>
         {/each}
-        {#if photos.length > PHOTOS_SHOWN}
-          <button type="button" class="bc-trip--photo bc-trip--photo-more" aria-label={t('trips.morePhotos', { n: photos.length - PHOTOS_SHOWN })} onclick={() => (viewer = PHOTOS_SHOWN)}>+{formatNumber(photos.length - PHOTOS_SHOWN, 0)}</button>
+        {#if tiles.more}
+          <button type="button" class="bc-trip--photo bc-trip--photo-more" aria-label={t('trips.morePhotos', { n: tiles.more })} onclick={() => (viewer = tiles.shown)}>+{formatNumber(tiles.more, 0)}</button>
         {/if}
       </div>
     </section>
@@ -1194,7 +1194,7 @@
       }
     }
 
-    /* Three equal columns, two rows: five photos, then « +N » (task 2026-12-22-644); square tiles that grow with the column. */
+    /* Three equal columns, two rows: six photos, or five then « +N » (task 2026-12-22-644); square tiles that grow with the column. */
     .bc-trip--photos {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -76,6 +76,7 @@ const sync = () =>
     store: accountDataDeps().store,
     policy: () => ({ photos: policyOf(settings.mediaPhotos, DEFAULT_POLICY.photos), videos: policyOf(settings.mediaVideos, DEFAULT_POLICY.videos) }),
     wifi: onWifi,
+    keep: deviceStore,
   }));
 
 let queued = false;
@@ -92,7 +93,9 @@ export function runMediaSync() {
       const r = await sync().run();
       mediaState.quotaFull = r.quotaFull;
       mediaState.pending = r.waiting;
-      if (r.downloaded) bump();
+      if (r.downloaded || r.purged || r.marked) bump();
+      // A deletion left unfinished by a closed app was written to the logbook: the other devices hear of it.
+      if (r.marked) signalAccountData('edit');
     })
     .catch(() => {})
     .finally(() => {
@@ -225,14 +228,30 @@ export async function restoreDiveMedia(diveId, items) {
 }
 
 /**
- * Deletes Benthic's own copies of items removed for good (« Supprimer la photo », task 2026-12-22-645), once « Annuler » is
- * no longer offered: the originals and thumbnails that nothing else names leave the device's media folder and go to the
- * server's trash (lib/media-sync.js, `forget`). The diver's gallery or folder is never touched.
- * @param {import('./dive-media.js').MediaItem[]} items
+ * Notes a deletion from the logbook (« Supprimer la photo », task 2026-12-22-645) the moment the items leave their file, so
+ * that it is finished even if the app closes while « Annuler » shows (kept in the device-store, lib/media-sync.js).
+ * @param {string} diveId the reference file's id @param {import('./dive-media.js').MediaItem[]} items @returns {string|null}
  */
-export async function deleteMediaCopies(items) {
-  if (!items.length) return;
-  await sync().forget(items);
+export function noteMediaDeletion(diveId, items) {
+  if (!items.length) return null;
+  return sync().noteDeletion(mediaPathOf(diveId), items);
+}
+
+/** « Annuler »: the noted deletion is forgotten. @param {string|null} id */
+export function cancelMediaDeletion(id) {
+  if (id) sync().cancelDeletion(id);
+}
+
+/**
+ * The deletion made final, once « Annuler » is no longer offered: the reference file says the items were deleted (every
+ * device then deletes its own copies), and this device's copies that nothing else names leave its media folder and go to the
+ * server's trash (lib/media-sync.js, `finishDeletion`). The diver's gallery or folder is never touched.
+ * @param {string|null} id
+ */
+export async function finishMediaDeletion(id) {
+  if (!id) return;
+  const { marked } = await sync().finishDeletion(id);
+  if (marked) signalAccountData('edit');
   bump();
   runMediaSync();
 }
