@@ -12477,3 +12477,20 @@ Christian decided this on 22 December 2026. All apps (phone, tablet, desktop).
 - [ ] Edit form: × on each trip photo; removing then « Annuler » restores it; the photo is still on the device.
 - [ ] Tiles stay square on every width.
 - [ ] `docs/ui-specification.md` updated.
+
+## [ ] 2026-12-22-645 Correction to 644: deleting a trip photo deletes it from the logbook
+
+Christian decided this on 22 December 2026. Corrects item 3 of task 2026-12-22-644.
+
+1. The « × » on a trip photo in the edit form **deletes the photo from the logbook** (Benthic's own copy of the file and its link to the trip), not only from the trip.
+2. The original stays where it came from: the device's photo library on phones and tablets, the folder on the desktop. Benthic never deletes it.
+3. Wording: the button's `aria-label` is « Supprimer la photo »; the message is « Photo supprimée » with « Annuler », which restores the copy and its place in the trip.
+4. Photos from the trip's dives are still not shown in this grid (TODO #399).
+5. `docs/ui-specification.md`, Trip editing: say so.
+
+**Mock-ups** (`docs/mockups`): `profil-voyage-modifier-android`, `ios-profil-voyage-modifier`, `tablette-profil-voyage-modifier`, `android-tablette-profil-voyage-modifier-paysage`, `bureau-profil-voyage-modifier`, `bureau-profil-voyage-modifier-large` (label « Supprimer la photo »).
+
+**Check:**
+- [ ] Deleting a photo removes its file from the logbook; the original is still in the gallery or folder.
+- [ ] « Annuler » brings it back in the same place.
+- [ ] Screen readers say « Supprimer la photo ».
