@@ -37,7 +37,7 @@ export const FEATURE_TEXTS = {
       map: 'A world map with dive sites, and the card of one site',
       photos: 'Six photos and videos of a dive',
       trips: 'The card of a trip to Cozumel',
-      big: 'Two dive profiles side by side on a large chart',
+      big: 'Benthic Bureau showing the Rockport Wall dive: its figures, its profile and its tissues',
       where: 'A logbook in Dropbox, OneDrive, a git repository or on a WebDAV server',
       download: 'A computer plugged in by USB, another by Bluetooth, and a download under way',
       import: 'The number of imported formats and the main ones',
@@ -145,7 +145,6 @@ export const FEATURE_TEXTS = {
           eyebrow: 'Full size',
           title: 'Your dives on a big screen',
           text: 'Compare your profiles side by side, sort your logbook in columns and edit several dives at once.',
-          art: { a: 'No. 298 · 26.4 m', b: 'No. 312 · 31.0 m', legend: ['Palancar Gardens, 2026', 'Palancar Gardens, 2027'] },
         },
         {
           id: 'where',
@@ -199,7 +198,7 @@ export const FEATURE_TEXTS = {
       map: 'Une carte du monde avec des sites de plongée, et la fiche d’un site',
       photos: 'Six photos et vidéos d’une plongée',
       trips: 'La fiche d’un voyage à Cozumel',
-      big: 'Deux profils de plongée côte à côte sur un grand graphique',
+      big: 'Benthic Bureau affichant la plongée Rockport Wall : ses chiffres, son profil et ses tissus',
       where: 'Un carnet dans Dropbox, OneDrive, un dépôt git ou sur un serveur WebDAV',
       download: 'Un ordinateur branché en USB, un autre en Bluetooth, et un téléchargement en cours',
       import: 'Le nombre de formats importés et les principaux',
@@ -307,7 +306,6 @@ export const FEATURE_TEXTS = {
           eyebrow: 'En grand',
           title: 'Vos plongées sur grand écran',
           text: 'Comparez vos profils côte à côte, triez votre carnet en colonnes et modifiez plusieurs plongées d’un coup.',
-          art: { a: 'Nº 298 · 26,4 m', b: 'Nº 312 · 31,0 m', legend: ['Palancar Gardens, 2026', 'Palancar Gardens, 2027'] },
         },
         {
           id: 'where',
@@ -361,7 +359,7 @@ export const FEATURE_TEXTS = {
       map: 'Eine Weltkarte mit Tauchplätzen und der Karte eines Tauchplatzes',
       photos: 'Sechs Fotos und Videos eines Tauchgangs',
       trips: 'Die Karte einer Reise nach Cozumel',
-      big: 'Zwei Tauchprofile nebeneinander in einem großen Diagramm',
+      big: 'Benthic Bureau mit dem Tauchgang Rockport Wall: seine Werte, sein Profil und seine Gewebe',
       where: 'Ein Logbuch in Dropbox, OneDrive, einem Git-Repository oder auf einem WebDAV-Server',
       download: 'Ein Computer per USB angeschlossen, ein anderer per Bluetooth, und ein laufender Download',
       import: 'Die Zahl der importierten Formate und die wichtigsten',
@@ -469,7 +467,6 @@ export const FEATURE_TEXTS = {
           eyebrow: 'Im Großformat',
           title: 'Ihre Tauchgänge auf dem großen Bildschirm',
           text: 'Vergleichen Sie Profile nebeneinander, sortieren Sie Ihr Logbuch in Spalten und bearbeiten Sie mehrere Tauchgänge auf einmal.',
-          art: { a: 'Nr. 298 · 26,4 m', b: 'Nr. 312 · 31,0 m', legend: ['Palancar Gardens, 2026', 'Palancar Gardens, 2027'] },
         },
         {
           id: 'where',
@@ -523,7 +520,7 @@ export const FEATURE_TEXTS = {
       map: 'Un mapa del mundo con sitios de buceo, y la ficha de un sitio',
       photos: 'Seis fotos y vídeos de una inmersión',
       trips: 'La ficha de un viaje a Cozumel',
-      big: 'Dos perfiles de inmersión lado a lado en un gráfico grande',
+      big: 'Benthic Bureau con la inmersión Rockport Wall: sus cifras, su perfil y sus tejidos',
       where: 'Un diario en Dropbox, OneDrive, un repositorio git o en un servidor WebDAV',
       download: 'Un ordenador conectado por USB, otro por Bluetooth, y una descarga en curso',
       import: 'El número de formatos importados y los principales',
@@ -631,7 +628,6 @@ export const FEATURE_TEXTS = {
           eyebrow: 'En grande',
           title: 'Tus inmersiones en pantalla grande',
           text: 'Compara tus perfiles lado a lado, ordena tu diario en columnas y edita varias inmersiones a la vez.',
-          art: { a: 'N.º 298 · 26,4 m', b: 'N.º 312 · 31,0 m', legend: ['Palancar Gardens, 2026', 'Palancar Gardens, 2027'] },
         },
         {
           id: 'where',
@@ -685,7 +681,7 @@ export const FEATURE_TEXTS = {
       map: 'ダイブサイトを示した世界地図と、1つのダイブサイトのカード',
       photos: '1本のダイブの写真と動画6点',
       trips: 'コスメルへのトリップのカード',
-      big: '大きなグラフに並べた2つのダイブプロファイル',
+      big: 'Benthic BureauでRockport Wallのダイブを表示：数値、プロファイル、組織',
       where: 'Dropbox、OneDrive、git リポジトリ、WebDAV サーバーにあるログブック',
       download: 'USB で接続したコンピューターと Bluetooth で接続したコンピューター、進行中のダウンロード',
       import: 'インポートできる形式の数と主な形式',
@@ -793,7 +789,6 @@ export const FEATURE_TEXTS = {
           eyebrow: '大画面で',
           title: '大きな画面でダイブを見る',
           text: 'プロファイルを並べて比較し、ログブックを列で並べ替え、複数のダイブをまとめて編集できます。',
-          art: { a: 'No.298 · 26.4 m', b: 'No.312 · 31.0 m', legend: ['Palancar Gardens、2026年', 'Palancar Gardens、2027年'] },
         },
         {
           id: 'where',
@@ -847,7 +842,7 @@ export const FEATURE_TEXTS = {
       map: 'Una mappa del mondo con siti di immersione e la scheda di un sito',
       photos: 'Sei foto e video di un’immersione',
       trips: 'La scheda di un viaggio a Cozumel',
-      big: 'Due profili di immersione affiancati in un grafico grande',
+      big: 'Benthic Bureau con l’immersione Rockport Wall: i suoi valori, il profilo e i tessuti',
       where: 'Un logbook su Dropbox, OneDrive, un repository git o un server WebDAV',
       download: 'Un computer collegato via USB, un altro via Bluetooth e un download in corso',
       import: 'Il numero di formati importati e i principali',
@@ -955,7 +950,6 @@ export const FEATURE_TEXTS = {
           eyebrow: 'In grande',
           title: 'Le tue immersioni su uno schermo grande',
           text: 'Confronta i profili affiancati, ordina il logbook in colonne e modifica più immersioni insieme.',
-          art: { a: 'N. 298 · 26,4 m', b: 'N. 312 · 31,0 m', legend: ['Palancar Gardens, 2026', 'Palancar Gardens, 2027'] },
         },
         {
           id: 'where',
@@ -1009,7 +1003,7 @@ export const FEATURE_TEXTS = {
       map: '다이브 사이트가 있는 세계 지도와 한 사이트의 카드',
       photos: '한 다이빙의 사진과 동영상 여섯 개',
       trips: '코수멜 여행의 카드',
-      big: '큰 차트에 나란히 놓은 다이빙 프로파일 두 개',
+      big: 'Benthic Bureau에 표시된 Rockport Wall 다이빙: 수치, 프로파일, 조직',
       where: 'Dropbox, OneDrive, git 저장소 또는 WebDAV 서버에 있는 로그북',
       download: 'USB로 연결한 컴퓨터, Bluetooth로 연결한 컴퓨터, 진행 중인 내려받기',
       import: '가져오는 형식의 수와 주요 형식',
@@ -1117,7 +1111,6 @@ export const FEATURE_TEXTS = {
           eyebrow: '큰 화면',
           title: '큰 화면에서 보는 내 다이빙',
           text: '프로파일을 나란히 비교하고, 로그북을 열 단위로 정렬하고, 여러 다이빙을 한 번에 편집하세요.',
-          art: { a: 'No. 298 · 26.4 m', b: 'No. 312 · 31.0 m', legend: ['Palancar Gardens, 2026', 'Palancar Gardens, 2027'] },
         },
         {
           id: 'where',
@@ -1171,7 +1164,7 @@ export const FEATURE_TEXTS = {
       map: '带有潜点的世界地图，以及一个潜点的信息卡',
       photos: '一次潜水的六张照片和视频',
       trips: '科苏梅尔之旅的信息卡',
-      big: '大图表中并排显示的两次潜水剖面',
+      big: 'Benthic Bureau 显示 Rockport Wall 潜水：数据、剖面和组织',
       where: '保存在Dropbox、OneDrive、git仓库或WebDAV服务器中的日志',
       download: '一台通过USB连接的电脑、一台通过蓝牙连接的电脑，以及正在进行的下载',
       import: '导入的格式数量和主要格式',
@@ -1279,7 +1272,6 @@ export const FEATURE_TEXTS = {
           eyebrow: '大屏幕',
           title: '在大屏幕上看你的潜水',
           text: '并排比较剖面，按列排序日志，一次编辑多次潜水。',
-          art: { a: '第298次 · 26.4 m', b: '第312次 · 31.0 m', legend: ['Palancar Gardens，2026', 'Palancar Gardens，2027'] },
         },
         {
           id: 'where',
@@ -1352,12 +1344,26 @@ const planner = (/** @type {any} */ a) =>
   `<svg class="bc-feature-art--plot" viewBox="0 0 440 170" aria-hidden="true"><rect class="bc-feature-art--plot-bg" width="440" height="170" rx="12"/><path class="bc-feature-art--plan-area" d="M20 20 L60 130 L250 130 L270 100 L300 100 L310 80 L340 80 L350 60 L390 60 L400 20 Z"/><path class="bc-feature-art--plan-line" d="M20 20 L60 130 L250 130 L270 100 L300 100 L310 80 L340 80 L350 60 L390 60 L400 20"/><text x="262" y="118">9 m · 2 min</text><text x="312" y="74">6 m · 4 min</text><text x="352" y="54">3 m · 9 min</text><text x="70" y="150">${a.bottom}</text></svg>
 <div class="bc-feature-art--card bc-feature-art--table">${a.rows.map(([k, v]) => `<div class="bc-feature-art--table-row"><span>${k}</span><span class="bc-feature-art--sub">${v}</span></div>`).join('')}</div>`;
 
+/**
+ * The picture of Benthic Bureau's « Full size » slide: the desktop app showing the MacDive dive « Rockport Wall », its
+ * dive pane cropped (`width` × `height` CSS pixels of the app, `top` pixels under the pane's top: the map's empty band), made by site/screenshots/capture.mjs in each language
+ * (site/images/dive-<language>-<width>.webp, at `widths`).
+ */
+export const DIVE_SHOT = { top: 56, width: 744, height: 776, widths: [480, 960] };
+
+/** The « Full size » slide's picture, in the page's language. @param {string} lang */
+const shot = (lang) => {
+  const [small, large] = DIVE_SHOT.widths;
+  const src = (/** @type {number} */ w) => `/assets/images/dive-${lang}-${w}.webp`;
+  return `<img class="bc-feature-art--shot" src="${src(large)}" srcset="${src(small)} ${small}w, ${src(large)} ${large}w" sizes="(max-width: 560px) calc(100vw - 80px), 480px" width="${large}" height="${Math.round((large * DIVE_SHOT.height) / DIVE_SHOT.width)}" loading="lazy" decoding="async" alt="">`;
+};
+
 /** The pins of the world map, as the mock-up places them. */
 const PINS = [[60, 70], [92, 96], [130, 60], [168, 120], [200, 84], [236, 140], [276, 66], [318, 110], [352, 150], [380, 80], [406, 124], [110, 150], [222, 40], [300, 170]];
 
 /**
  * The illustration of a slide, from its words.
- * @param {string} id @param {any} a the slide's `art` @param {{ models: number, brands: number, formats: number, page: string }} n
+ * @param {string} id @param {any} a the slide's `art` @param {{ models: number, brands: number, formats: number, page: string, lang: string }} n
  */
 function art(id, a, n) {
   switch (id) {
@@ -1397,8 +1403,7 @@ ${row(a.site, a.line, '', `<span class="bc-feature-art--action bc-feature-art--f
       return `<div class="bc-feature-art--cover"><div class="bc-feature-art--cover-text"><div class="bc-feature-art--place">${a.place}</div><div>${a.line}</div></div></div>
 <div class="bc-feature-art--chips">${a.chips.map((/** @type {string} */ c) => `<span class="bc-feature-art--chip">${c}</span>`).join('')}<span class="bc-feature-art--chip"><svg class="bc-feature-art--thumbs-up" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H3V10z M7 10l4-8c1.7 0 3 1.3 3 3v3h6a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.6 20H7"/></svg>${a.back}</span></div>`;
     case 'big':
-      return `<svg class="bc-feature-art--plot" viewBox="0 0 440 180" aria-hidden="true"><rect class="bc-feature-art--plot-bg" width="440" height="180" rx="12"/><path class="bc-feature-art--profile-a" d="M20 20 L50 120 L180 126 L230 110 L300 104 L360 70 L400 30 L420 20"/><path class="bc-feature-art--profile-b" d="M20 20 L44 140 L160 146 L220 130 L280 96 L340 80 L390 40 L420 20"/><line class="bc-feature-art--cursor" x1="230" y1="14" x2="230" y2="166"/><rect class="bc-feature-art--tip" x="238" y="18" width="150" height="44" rx="8"/><text class="bc-feature-art--text-a" x="248" y="36">${a.a}</text><text class="bc-feature-art--text-b" x="248" y="54">${a.b}</text></svg>
-<div class="bc-feature-art--card bc-feature-art--legend"><span class="bc-feature-art--key-a"></span><span class="bc-feature-art--title">${a.legend[0]}</span><span class="bc-feature-art--key-b"></span><span class="bc-feature-art--title">${a.legend[1]}</span></div>`;
+      return shot(n.lang);
     case 'where':
       return a.places.map((/** @type {string[]} */ [name, line], /** @type {number} */ i) => row(name, line, iconBox([ICONS.dropbox, ICONS.cloud, ICONS.git, ICONS.globe][i]))).join('\n');
     case 'download':
@@ -1422,7 +1427,7 @@ const ARROWS = {
  * (CAROUSEL_SCRIPT) moves them with the arrows, the dots and ← →, and follows a swipe.
  * @param {any} t the language's FEATURE_TEXTS, typeset
  * @param {'home'|'compare'|'desktop'} page
- * @param {{ models: number, brands: number, formats: number }} counts
+ * @param {{ models: number, brands: number, formats: number, lang: string }} counts
  */
 export function carousel(t, page, counts) {
   const slides = t.slides[page];
