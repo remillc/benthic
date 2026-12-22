@@ -36,7 +36,7 @@ import { fileURLToPath } from 'node:url';
 import { FORMAT_COLUMNS, IMPORT_FORMAT_COUNT, formatsOf } from '../app/src/lib/import-formats.js';
 import { highlights, releaseNotes, shortVersion } from '../app/src/lib/release-notes.js';
 import { DIVE_FORMATS, exportExtension, isUpload } from '../app/src/lib/desktop-export.js';
-import { CAROUSEL_SCRIPT, FEATURE_TEXTS, carousel } from './features.mjs';
+import { CAROUSEL_SCRIPT, DIVE_SHOT, FEATURE_TEXTS, carousel } from './features.mjs';
 import { garminModel, supportedModels } from './dive-computers.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -3415,7 +3415,7 @@ function buyBody(lang) {
 const DC_COUNTS = { models: DIVE_COMPUTERS.length, brands: new Set(DIVE_COMPUTERS.map((m) => m.vendor)).size };
 
 /** The feature carousel of a page (task 2026-12-17-616, site/features.mjs). @param {string} lang @param {'home'|'compare'|'desktop'} key */
-const features = (lang, key) => carousel(typeset(FEATURE_TEXTS[/** @type {keyof typeof FEATURE_TEXTS} */ (lang)], lang === 'fr'), key, { ...DC_COUNTS, formats: IMPORT_FORMAT_COUNT });
+const features = (lang, key) => carousel(typeset(FEATURE_TEXTS[/** @type {keyof typeof FEATURE_TEXTS} */ (lang)], lang === 'fr'), key, { ...DC_COUNTS, formats: IMPORT_FORMAT_COUNT, lang });
 
 /** The home page (task 486, docs/mockups/site-accueil.dc.html; its carousel: task 2026-12-17-616). @param {string} lang */
 function homeBody(lang) {
@@ -4301,6 +4301,7 @@ await copyFile(join(root, 'site', 'site.css'), join(out, 'assets', 'site.css'));
 await mkdir(join(out, 'assets', 'images'), { recursive: true });
 for (const lang of codes) for (const w of [700, 1400]) await copyFile(join(root, 'site', 'images', `tablet-${lang}-${w}.webp`), join(out, 'assets', 'images', `tablet-${lang}-${w}.webp`));
 for (const lang of codes) for (const w of [600, 1200]) await copyFile(join(root, 'site', 'images', `desktop-${lang}-${w}.webp`), join(out, 'assets', 'images', `desktop-${lang}-${w}.webp`));
+for (const lang of codes) for (const w of DIVE_SHOT.widths) await copyFile(join(root, 'site', 'images', `dive-${lang}-${w}.webp`), join(out, 'assets', 'images', `dive-${lang}-${w}.webp`));
 // The pictures of a shared page (og:image), made by site/screenshots/og-images.mjs.
 for (const lang of codes) await copyFile(join(root, 'site', 'images', `og-${lang}.png`), join(out, 'assets', 'images', `og-${lang}.png`));
 for (const lang of codes) for (const store of ['app-store', 'google-play']) await copyFile(join(root, 'site', 'badges', `${store}-${badgeLang(lang)}.svg`), join(out, 'assets', 'badges', `${store}-${lang}.svg`));

@@ -74,7 +74,6 @@
   --bc-feature-hand: #FBE3B2;
   --bc-on-feature-hand: #8A4B0F;
   --bc-feature-ok: #1E7B4F;
-  --bc-feature-second: #D2691E;
   --bc-feature-sea: #DCE9F2;
   --bc-feature-land: #C9DDB8;
   --bc-feature-sand: #E7E1D2;
@@ -2873,17 +2872,21 @@ body:has(> .bc-consent:not([hidden])) {
   display: none;
 }
 
+/* The text and the illustration side by side, a fixed gap between them, the pair centred in the slide: on a wide window
+   they never drift to the band's edges (Christian, 22 December 2026). At the mock-ups' 1440 px the text shrinks to the
+   room left, as there. */
 .bc-feature-carousel--slide {
   flex: none;
   width: 100%;
   scroll-snap-align: start;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 64px;
 }
 
 .bc-feature-carousel--text {
-  flex: 1;
+  flex: 0 1 560px;
   min-width: 0;
 }
 
@@ -3202,17 +3205,11 @@ body:has(> .bc-consent:not([hidden])) {
   fill: var(--bc-surface);
 }
 
-.bc-feature-art--plan-line,
-.bc-feature-art--profile-a,
-.bc-feature-art--profile-b {
+.bc-feature-art--plan-line {
   fill: none;
   stroke: var(--bc-accent);
   stroke-width: 3;
   stroke-linejoin: round;
-}
-
-.bc-feature-art--profile-b {
-  stroke: var(--bc-feature-second);
 }
 
 .bc-feature-art--plan-area {
@@ -3220,21 +3217,13 @@ body:has(> .bc-consent:not([hidden])) {
   opacity: 0.6;
 }
 
-.bc-feature-art--cursor {
-  stroke: var(--bc-feature-muted);
-  stroke-dasharray: 3 3;
-}
-
-.bc-feature-art--tip {
-  fill: var(--bc-feature-art);
-}
-
-.bc-feature-art--plot .bc-feature-art--text-a {
-  fill: var(--bc-accent);
-}
-
-.bc-feature-art--plot .bc-feature-art--text-b {
-  fill: var(--bc-feature-second);
+/* Benthic Bureau's « Full size » slide: a screenshot of the app, as a card of the illustration. */
+.bc-feature-art--shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .bc-feature-art--table {
@@ -3463,26 +3452,6 @@ body:has(> .bc-consent:not([hidden])) {
   fill: var(--bc-accent-strong);
 }
 
-.bc-feature-art--legend {
-  padding: 10px 14px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.bc-feature-art--key-a,
-.bc-feature-art--key-b {
-  width: 14px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--bc-accent);
-}
-
-.bc-feature-art--key-b {
-  margin-left: 12px;
-  background: var(--bc-feature-second);
-}
-
 .bc-feature-art--progress {
   padding: 14px;
 }
@@ -3510,6 +3479,10 @@ body:has(> .bc-consent:not([hidden])) {
     flex-direction: column;
     align-items: flex-start;
     gap: 32px;
+  }
+
+  .bc-feature-carousel--text {
+    flex: none;
   }
 
   .bc-feature-art {
