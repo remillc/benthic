@@ -10982,7 +10982,7 @@ Christian decided this on 12 December 2026. Mock-ups in `docs/mockups/`: `androi
 - [ ] During the reading step, the screen matches `…-divelogs-lecture` (check, count, current step, indeterminate bar).
 - [ ] Texts in fr, en, de, es.
 
-## [ ] 2026-12-12-584 Desktop: prepare the Mac App Store version (sandbox, files, dive computers, signing)
+## [x] 2026-12-12-584 Desktop: prepare the Mac App Store version (sandbox, files, dive computers, signing)
 
 **Wait** (Christian, 16 December 2026): the Mac App Store version is on hold. There will be no Mac hardware, only the macOS VM, which never holds an Apple account, so StoreKit and the sandboxed MAS build cannot be tried. Nothing more is done on it until Christian says so. The DMG sold on the site through Paddle covers macOS.
 
@@ -11012,7 +11012,10 @@ Out of scope: the purchase model (paid app or free app with an in-app purchase),
 - Point 5: the list of purchase links, and what replaces each in this build (task 586): `desktop/mas/README.md`, « Links to the site's purchase ». Point 6: the licence note, without a conclusion, in the same file, « Licence ».
 - Left: the first two checks (installing and running the signed package on a Mac, files and restart in the sandbox), point 3 (downloads from real dive computers in the sandbox), the universal build (one package per architecture for now).
 
-## [ ] 2026-12-12-586 Desktop, Mac App Store version: buy and restore Benthic Bureau with StoreKit
+
+Closed without being done (Christian, 22 December 2026): task 2026-12-22-647 dropped the Mac App Store; Benthic Desktop is sold only on the website through Paddle.
+
+## [x] 2026-12-12-586 Desktop, Mac App Store version: buy and restore Benthic Bureau with StoreKit
 
 **Wait** (Christian, 16 December 2026): the Mac App Store version is on hold. There will be no Mac hardware, only the macOS VM, which never holds an Apple account, so StoreKit and the sandboxed MAS build cannot be tried. Nothing is done on it until Christian says so. The DMG sold on the site through Paddle covers macOS.
 
@@ -11036,7 +11039,10 @@ Christian decided this on 12 December 2026 (to-do #365): in the Mac App Store, B
 - App: `lib/desktop-store.js` (rules: buy, restore, silent report) and `desktop-store.svelte.js` (screens); signing in first when nobody is (the purchase then goes on); a sign-in to an account without a plan keeps its session in memory in this build only, and saves it once the purchase is confirmed. Price from StoreKit only (no price shown until it answers). The site's purchase links: replaced or hidden in this build (list in `desktop/mas/README.md`); other builds unchanged (tests in `tests/app/desktop-store.test.mjs`, `tests/desktop/mas-store.test.mjs`).
 - Left: the four checks, on a Mac with a Sandbox account: a purchase, a restore on another Mac, a cancelled purchase, the price.
 
-## [ ] 2026-12-12-587 Desktop: the account button and menu on the « Aucun forfait actif » screens; Mac App Store screens of Benthic Bureau (corrects 586)
+
+Closed without being done (Christian, 22 December 2026): task 2026-12-22-647 dropped the Mac App Store; Benthic Desktop is sold only on the website through Paddle.
+
+## [x] 2026-12-12-587 Desktop: the account button and menu on the « Aucun forfait actif » screens; Mac App Store screens of Benthic Bureau (corrects 586)
 
 **Wait** (Christian, 16 December 2026): the Mac App Store version is on hold. There will be no Mac hardware, only the macOS VM, which never holds an Apple account, so StoreKit and the sandboxed MAS build cannot be tried. The part left (point 4 and « Restaurer les achats ») waits; points 1, 2, 3 and 5 are done. The DMG sold on the site through Paddle covers macOS.
 
@@ -11068,6 +11074,9 @@ Christian decided this on 12 December 2026 (to-do #365). Corrects task 586 on on
 - « Pour commencer » and « Aucun forfait actif »: « Acheter Benthic Bureau » with « {price}, une fois, dans l’App Store. Aussi inclus dans Benthic+. » (the price from StoreKit) and a chevron; it starts the purchase, after a sign-in when needed. Cancelled or failed: « L’achat n’a pas abouti. Rien n’a été facturé. » above the choices. Done: « Merci ! » on the panel and « Benthic Bureau est à vous » with « Ouvrir un carnet » and « Nouveau carnet » (the mock-up's current buttons, task 596). « Restaurer les achats » in the account menu, this build only. Silent check at every start: StoreKit's current entitlements go to the server, which keeps a transaction once; skipped when the account already shows a Benthic Bureau bought in the App Store. Texts in fr, en, de, es, it, ja, ko, zh.
 - Compared in Chrome with the desktop bridge and a fake store (`tests/visual/mas-587.json`, `?access` option `mas`): `bureau-mas-premier-lancement`, `-compte-sans-forfait` (menu open), `-achat-annule`, `-achat-reussi` match on the right half. Differences: on « Merci ! » the logo shows its end state (white disc, check) where the mock-up shows its first frame, and the bubbles of the mock-up do not show in the still capture; the left panel's profile chips and intro sentence differ as on the other activation screens (older, not of this task).
 - Checks: account button, dot and menu, both menu actions and the texts were done on 13 December; « Restaurer les achats » only in the MAS build: yes (source test). Left: the MAS screens and the silent check on a real Mac App Store build with a Sandbox account (the silent check's report of a missing transaction is tested with stubs only).
+
+
+Closed without being done (Christian, 22 December 2026): task 2026-12-22-647 dropped the Mac App Store; Benthic Desktop is sold only on the website through Paddle. The parts of this task built for every desktop build (the account button and menu on « Aucun forfait actif ») stay.
 
 ## [x] 2026-12-12-588 Desktop, Mac App Store version: account sheet of an App Store buyer, and the logbook to reopen when access is lost
 
