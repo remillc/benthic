@@ -61,10 +61,11 @@ export async function liveLanguageFlows(h) {
 
     // Réglages, then the language picked there.
     await tab.run(() => import('/src/lib/navigation.svelte.js').then((n) => n.openSettings()));
-    await waitFor(tab, (t) => [...document.querySelectorAll('.page-current')].some((p) => p.textContent.includes(t)), frSettings);
-    expect(`${label}: Réglages in French first`, { fr: true }, { fr: (await current(tab)).includes(frSettings) });
+    await waitFor(tab, (t) => [...document.querySelectorAll('.page-current, .bc-settings')].some((p) => p.textContent.includes(t)), frSettings);
+    // A tablet shows Réglages as the master column (page-master, beside the open subpage), so the page is looked up by class.
+    expect(`${label}: Réglages in French first`, { fr: true }, { fr: await tab.run((t) => [...document.querySelectorAll('.page-current, .bc-settings')].some((p) => p.textContent.includes(t)), frSettings) });
     await setLanguage(tab, 'en');
-    const changed = await waitFor(tab, (t) => [...document.querySelectorAll('.page-current')].some((p) => p.textContent.includes(t)), enSettings);
+    const changed = await waitFor(tab, (t) => [...document.querySelectorAll('.page-current, .bc-settings')].some((p) => p.textContent.includes(t)), enSettings);
     expect(`${label}: the page on screen is drawn again in English`, { changed: true }, { changed });
     const state = await tab.run(() => ({
       lang: document.documentElement.lang,
