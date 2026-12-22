@@ -78,7 +78,17 @@ export async function siteEditRegionFlows(h) {
     if (desktop) await tab.run((name) => [...document.querySelectorAll('.bc-desktop-sites--row')].find((e) => e.textContent.includes(name))?.click(), site.name);
     else await tapText(tab, `^${site.name}`, '.page-current .bc-sites--panel');
     await sleep(1200);
-    await tapText(tab, '^\\s*Modifier\\s*$', 'body');
+    // Android's site sheet keeps its actions in the ⋮ menu (task 2026-12-18-622): « Modifier le site » there; the desktop card and
+    // iOS have « Modifier » on screen.
+    const more = await tab.run(() => {
+      const button = document.querySelector('.page-current .bc-site-sheet--more');
+      button?.click();
+      return !!button;
+    });
+    if (more) {
+      await sleep(600);
+      await tapText(tab, '^\\s*Modifier le site\\s*$', 'body');
+    } else await tapText(tab, '^\\s*Modifier\\s*$', 'body');
     await sleep(1200);
     expect(`${label}: « Modifier » opens the edit form`, { ok: true }, { ok: await editing(tab) });
     return { tab, site };

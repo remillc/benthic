@@ -291,7 +291,7 @@ export async function tabletPanesFlows(h) {
     s = await phone.run(panes);
     c = await phone.run(column);
     if (upright) {
-      expect(`${label} ${width}x${height}: the phone page, « Temp. » on its chip, not the tablet column`, { oneColumn: false, temperature: 'Temp.' }, c);
+      expect(`${label} ${width}x${height}: the phone page, « Température » in full on its chip, not the tablet column`, { oneColumn: false, temperature: 'Température' }, c);
     } else {
       expect(`${label} ${width}x${height}: the list and the dive side by side, as before`, { two: true, listShown: true, diveShown: true }, s);
       // A phone held sideways keeps the 360 dp list: the wider one of 15 December 2026 is for tablets only.
