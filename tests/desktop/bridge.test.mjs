@@ -266,7 +266,7 @@ test('host process: stop lets the queued requests finish', async () => {
 });
 
 test('credentials: the session of an account without a logbook on the server is kept (no repository, no git token)', async () => {
-  // A Benthic Bureau buyer or an ended subscription: the server's sign-in answer has no repository and no git token (12 December
+  // A Benthic Desktop buyer or an ended subscription: the server's sign-in answer has no repository and no git token (12 December
   // 2026: the refusal of these empty fields ended the desktop sign-in on « Le serveur ne répond pas »).
   const bureau = { email: 'a@b.c', sessionToken: 's', repositoryUrl: '', branch: 'main', gitUsername: '', gitToken: '' };
   await invoke('bc:credentials', 'set', 'server', bureau);

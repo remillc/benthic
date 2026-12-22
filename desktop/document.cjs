@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0
-// The logbook of Benthic Bureau as a document (task 2026-12-14-596; docs/architecture.md, section 10): a logbook the diver saves,
+// The logbook of Benthic Desktop as a document (task 2026-12-14-596; docs/architecture.md, section 10): a logbook the diver saves,
 // to a file, to a git repository or to a WebDAV server. The main process holds what the renderer must not: the places and their
 // passwords, the paths the system's dialogs gave, the last saved version and the order in which things are written. The
 // renderer's half is app/src/lib/desktop-document.js, which builds and reads the content (a .benthic file, or the files of the
@@ -45,7 +45,7 @@ const GIT_SEALED = /^documents\/[0-9a-f]+\.json$/;
 
 /** @typedef {import('./document-store.cjs').Place} Place */
 /** @typedef {import('./document-store.cjs').Current} Current */
-/** @typedef {{ place: Place|null, access: any, remote?: any, bookmark?: string, exists?: boolean, confirmed?: boolean }} Choice */
+/** @typedef {{ place: Place|null, access: any, remote?: any, exists?: boolean, confirmed?: boolean }} Choice */
 
 /** The name of a place in the app's folder: equal places, equal names. @param {Place} place */
 function identity(place) {
@@ -94,7 +94,6 @@ const authorOf = (who) => who.replace(/ \d+ [+-]\d{4}$/, '') || AUTHOR;
  * @param {{ available: () => boolean, encrypt: (text: string) => Buffer, decrypt: (bytes: Buffer) => string }} options.vault the system's keychain
  * @param {() => { dialog: any, BrowserWindow: any }} options.electron
  * @param {() => string} options.documentsFolder where the dialogs start
- * @param {ReturnType<import('./mas-access.cjs').createMasAccess>} options.mas
  * @param {() => boolean} [options.allowHttp] git over http to this computer: the sources only
  * @param {() => boolean} [options.accountLogbook] the logbook belongs to an account or an older git access: never adopted
  * @param {() => void} [options.forgetAccount] forgets the access to the account's repository (a transfer that did not finish)
@@ -104,7 +103,7 @@ const authorOf = (who) => who.replace(/ \d+ [+-]\d{4}$/, '') || AUTHOR;
  * @param {(key: number, progress: { phase: string, done: number, total: number }) => void} [options.onProgress] what a transfer has sent or received
  * @param {(text: string) => void} [options.log]
  */
-function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () => {}, vault, electron, documentsFolder, mas, allowHttp = () => false, accountLogbook = () => false, forgetAccount = () => {}, fileLimit, io, step = () => {}, onProgress = () => {}, log = () => {} }) {
+function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () => {}, vault, electron, documentsFolder, allowHttp = () => false, accountLogbook = () => false, forgetAccount = () => {}, fileLimit, io, step = () => {}, onProgress = () => {}, log = () => {} }) {
   const store = new DocumentStore(userData);
   const files = createFilePlace({ io });
   const stageDir = path.join(tempDir, 'import');
@@ -324,7 +323,7 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
     return { data };
   }
 
-  /** The passwords, bookmarks and local copies of documents that left the recent list go. What only this computer holds (residue/) stays. */
+  /** The passwords and local copies of documents that left the recent list go. What only this computer holds (residue/) stays. */
   function dropForgotten() {
     const kept = new Set([store.state.current?.id, ...store.state.recent.map((d) => d.id)]);
     for (const kind of ['access', 'git']) {
@@ -340,7 +339,6 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
         }
       }
     }
-    for (const id of mas.ids()) if (!kept.has(id)) mas.forget(id);
   }
 
   /** @param {{ name: string, place?: Place|null }} o @param {Partial<Current>} more @returns {Current} */
@@ -408,7 +406,6 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
   async function compare(doc) {
     const place = /** @type {Place} */ (doc.place);
     if (place.kind === 'file') {
-      mas.begin(doc.id, place.path);
       return files.compare(place.path, doc.seen, interrupted(doc.id));
     }
     const access = accessOf(doc);
@@ -543,7 +540,6 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
     try {
       let seen = null;
       if (intent.place.kind === 'file') {
-        mas.begin(intent.id, intent.place.path);
         const now = await files.look(intent.place.path);
         if (now.sha256 === intent.sha256) seen = now;
       } else seen = await arrived(accessOf(intent), intent.place.path, intent);
@@ -577,7 +573,7 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
     state: async () => state(),
 
     /**
-     * The first time a Benthic Bureau buyer's logbook is a document: the logbook of this computer, as it is, unsaved. Nothing moves.
+     * The first time a Benthic Desktop buyer's logbook is a document: the logbook of this computer, as it is, unsaved. Nothing moves.
      * @param {{ name?: string, print?: string }} o `print`: of the renderer's data @param {number} key
      */
     async adopt({ name, print }, key) {
@@ -669,25 +665,25 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
     /** « Enregistrer sous… », a file: the system's dialog, which asks itself before replacing one. @param {{ name?: string }} o @param {number} _key @param {any} event */
     async chooseSave({ name }, _key, event) {
       const stem = fileStem(String(name ?? store.state.current?.name ?? ''));
-      const chosen = await electron().dialog.showSaveDialog(windowOf(event), { defaultPath: path.join(documentsFolder(), `${stem}.benthic`), filters: FILTERS, ...mas.dialogOptions() });
+      const chosen = await electron().dialog.showSaveDialog(windowOf(event), { defaultPath: path.join(documentsFolder(), `${stem}.benthic`), filters: FILTERS });
       if (chosen.canceled || !chosen.filePath) return { canceled: true };
       const file = /\.benthic$/i.test(chosen.filePath) ? chosen.filePath : `${chosen.filePath}.benthic`;
       /** @type {Place} */
       const place = { kind: 'file', path: path.resolve(file) };
       // With the extension added here, the dialog did not ask about the file of that name.
       const exists = file !== chosen.filePath && fs.existsSync(file);
-      return { canceled: false, choice: keepChoice({ place, access: null, bookmark: chosen.bookmark, exists, confirmed: !exists }), place: publicPlace(place), exists };
+      return { canceled: false, choice: keepChoice({ place, access: null, exists, confirmed: !exists }), place: publicPlace(place), exists };
     },
 
     /** « Ouvrir… », a file: a .benthic, or the logbook of another app. @param {{ filter?: string }} o `filter`: the name of these files in the dialog @param {number} _key @param {any} event */
     async chooseOpen({ filter }, _key, event) {
       const filters = [{ name: String(filter ?? 'Benthic').slice(0, 60), extensions: ['benthic', ...OTHER_LOGBOOKS] }, ...FILTERS];
-      const chosen = await electron().dialog.showOpenDialog(windowOf(event), { defaultPath: documentsFolder(), properties: ['openFile'], filters, ...mas.dialogOptions() });
+      const chosen = await electron().dialog.showOpenDialog(windowOf(event), { defaultPath: documentsFolder(), properties: ['openFile'], filters });
       const file = chosen.filePaths?.[0];
       if (chosen.canceled || !file) return { canceled: true };
       /** @type {Place} */
       const place = { kind: 'file', path: path.resolve(file) };
-      return { canceled: false, choice: keepChoice({ place, access: null, bookmark: chosen.bookmarks?.[0] }), place: publicPlace(place) };
+      return { canceled: false, choice: keepChoice({ place, access: null }), place: publicPlace(place) };
     },
 
     /**
@@ -793,9 +789,7 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
       if (choice?.confirmed) replace = true;
       const doc = { id, place, seen: isNew ? null : current.seen, sent: isNew ? null : current.sent };
       if (choice?.access) memory.set(id, choice.access);
-      if (choice?.bookmark) mas.remember(id, choice.bookmark);
       const access = accessOf(doc);
-      if (place.kind === 'file') mas.begin(id, place.path);
       if (isNew) {
         if (choice?.exists && !replace && place.kind !== 'git') throw coded('CONFLICT', '', { reason: 'exists', modified: '' });
       } else if (!replace && place.kind !== 'git') {
@@ -893,7 +887,6 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
       let seen = current.seen;
       if (moves) {
         if (place.kind === 'file') {
-          mas.begin(current.id, place.path);
           if (id !== current.id && fs.existsSync(target.path)) throw coded('EXISTS');
           try {
             await fs.promises.rename(place.path, target.path);
@@ -911,7 +904,6 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
         }
       }
       if (id !== current.id) {
-        mas.rename(current.id, id);
         if (memory.has(current.id)) memory.set(id, memory.get(current.id));
       }
       const next = { ...current, id, name: title, place: target, seen };
@@ -939,7 +931,6 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
       const docId = identity(place);
       const known = current?.id === docId ? current : store.known(docId);
       if (choice?.access) memory.set(docId, choice.access);
-      if (choice?.bookmark) mas.remember(docId, choice.bookmark);
       const access = accessOf({ id: docId, place });
       const token = crypto.randomBytes(16).toString('hex');
       const base = { kind: 'open', token, place, id: docId, access, name: known?.name ?? nameOf(place) };
@@ -957,7 +948,6 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
         /** @type {any} */
         let seen;
         if (place.kind === 'file') {
-          mas.begin(docId, place.path);
           const before = await files.stat(place.path);
           if (!before) throw coded('NOT_FOUND');
           await fs.promises.copyFile(place.path, file);

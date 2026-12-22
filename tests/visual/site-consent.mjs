@@ -197,12 +197,12 @@ await check('the banner never hides the end of the page, nor floats on a short o
   }
 });
 
-await check('the purchase of Benthic Bureau: each step once, with the amount, nothing about the buyer', async (t) => {
+await check('the purchase of Benthic Desktop: each step once, with the amount, nothing about the buyer', async (t) => {
   const events = () => t.run("JSON.stringify((window.dataLayer || []).map((a) => [...a]).filter((a) => a[0] === 'event').map(([, n, p]) => [n, { ...p, event_callback: undefined }]))").then(JSON.parse);
   await t.go('/fr/bureau');
   assert.deepEqual(await events(), []);
   await t.press(YES);
-  assert.deepEqual(await events(), [['view_item', { currency: 'USD', value: 29.99, items: [{ item_id: 'benthic-bureau', item_name: 'Benthic Bureau', quantity: 1, price: 29.99 }] }]]);
+  assert.deepEqual(await events(), [['view_item', { currency: 'USD', value: 29.99, items: [{ item_id: 'benthic-bureau', item_name: 'Benthic Desktop', quantity: 1, price: 29.99 }] }]]);
   await t.go('/fr/telecharger');
   await t.run("document.addEventListener('click', (e) => e.preventDefault()); document.querySelector('a[href$=\"/desktop/latest/linux\"]').click()");
   assert.deepEqual(await events(), [['desktop_download', { system: 'linux' }]]);
@@ -215,7 +215,7 @@ await check('the purchase of Benthic Bureau: each step once, with the amount, no
   assert.deepEqual(got.map(([n]) => n), ['begin_checkout', 'add_payment_info', 'checkout_error', 'purchase']);
   assert.deepEqual([got[0][1].currency, got[0][1].value], ['USD', 29.99]);
   const { items, ...purchase } = got[3][1];
-  assert.deepEqual(purchase, { transaction_id: 'txn_stub', tax: 6.29, currency: 'CAD', value: 41.99 });
+  assert.deepEqual(purchase, { transaction_id: 'txn_stub', tax: 5.99, currency: 'CAD', value: 39.99 });
   assert.doesNotMatch(JSON.stringify(got), /marie|H2X/);
   await sleep(1200);
   assert.match(await t.run('location.href'), /\/fr\/bureau\/merci\?email=/);

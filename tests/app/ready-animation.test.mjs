@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BUBBLES, BUBBLES_BUREAU, CHECK_PATH, MORPH, WAVE_PATH, claimReadyMotion, resetReadyMotion } from '../../app/src/lib/ready-animation.js';
+import { BUBBLES, CHECK_PATH, MORPH, WAVE_PATH, claimReadyMotion, resetReadyMotion } from '../../app/src/lib/ready-animation.js';
 
 const root = new URL('../../app/src/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
@@ -73,20 +73,4 @@ test('the screen claims the motion when the step appears and draws the profile b
   assert.match(screen, /<BenthicPlusReadyLogo play=\{motion\.play\} \/>/);
   assert.match(screen, /bc-plus-hero--profile/);
   assert.match(screen, /bc-plus-hero--wave/);
-});
-
-
-test('« Merci ! » (Benthic Bureau bought in the Mac App Store) plays its own sequence once, with the mock-up\'s bubbles', () => {
-  resetReadyMotion();
-  assert.deepEqual(claimReadyMotion(false), { play: true, bubbles: true, still: false });
-  assert.deepEqual(claimReadyMotion(false, 'bureau'), { play: true, bubbles: true, still: false });
-  assert.deepEqual(claimReadyMotion(false, 'bureau'), { play: false, bubbles: false, still: false });
-  // bureau-mas-achat-reussi: sixteen bubbles in the panel's 700 × 864 box, each leaving through the top.
-  assert.equal(BUBBLES_BUREAU.length, 16);
-  for (const b of BUBBLES_BUREAU) assert.ok(b.cy + b.dy < 0, 'leaves through the top');
-  assert.deepEqual(BUBBLES_BUREAU[0], { cx: 361, cy: 370, r: 5, dy: -410, duration: 1757, phase: 0 });
-  const panel = read('components/BenthicPlusPanel.svelte');
-  assert.match(panel, /if \(bureau\) claimReady\('bureau'\)/);
-  assert.match(panel, /<BenthicPlusReadyBubbles panel \{bureau\}/);
-  assert.match(read('components/BenthicPlusReadyBubbles.svelte'), /bureau \? '0 0 700 864'/);
 });

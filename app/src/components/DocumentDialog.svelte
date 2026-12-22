@@ -1,6 +1,6 @@
 <script>
   // @ts-check
-  // The look of the logbook document's dialogs (Benthic Bureau, task 2026-12-14-596; docs/mockups/bureau-enregistrer-*.dc.html) over the
+  // The look of the logbook document's dialogs (Benthic Desktop, task 2026-12-14-596; docs/mockups/bureau-enregistrer-*.dc.html) over the
   // common dialog (Md3Dialog): the page's background, 24 px around, link-coloured buttons and a filled one.
   import BenthicPlusChip from './BenthicPlusChip.svelte';
   import Md3Dialog from './Md3Dialog.svelte';

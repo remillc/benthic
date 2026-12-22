@@ -4,7 +4,7 @@
   // « Fermer le carnet », both editions. The logo with « Carnet fermé », a card with the logbook (« Mon carnet · 312
   // plongées · 48 sites · sur cet ordinateur ») and « Ouvrir », then « Importer un carnet… » and « Nouveau carnet… », which
   // open the logbook and then replace it after confirmation (lib/desktop-logbooks.svelte.js), and the sentence that says
-  // so. For a Benthic Bureau buyer the logbook is a document (task 2026-12-14-596): the recent logbooks, « Ouvrir… » and « Nouveau
+  // so. For a Benthic Desktop buyer the logbook is a document (task 2026-12-14-596): the recent logbooks, « Ouvrir… » and « Nouveau
   // carnet ». The rail stays, its sections dimmed and inert; Réglages and the account stay active.
   import { onMount } from 'svelte';
   import Icon from './Icon.svelte';

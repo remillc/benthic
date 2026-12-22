@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0
-// A computer with Benthic Bureau, for the tests of the logbook document: a temporary user data folder, the real main-process
+// A computer with Benthic Desktop, for the tests of the logbook document: a temporary user data folder, the real main-process
 // engine (desktop/document.cjs) behind its message, the real renderer half (app/src/lib/desktop-document.js) over a store in
 // memory. The core is the real benthic-host when BENTHIC_HOST is set, else a small one written here (the logbook's « .ssrf » is then
 // a JSON of its git files): the order of the writes, the places and the conflicts are the same in both.
@@ -25,7 +25,6 @@ import { createDesktopDocument, DocumentError } from '../../app/src/lib/desktop-
 
 const require = createRequire(import.meta.url);
 const { createDocuments, setupDocumentIpc } = require('../../desktop/document.cjs');
-const { createMasAccess } = require('../../desktop/mas-access.cjs');
 const { GitRepo } = require('../../desktop/git-objects.cjs');
 const { HostProcess } = require('../../desktop/bridge.cjs');
 const run = promisify(execFile);
@@ -140,7 +139,6 @@ export function createMachine(dir, options = {}) {
     vault: options.vault === false ? { available: () => false, encrypt: () => { throw new Error(); }, decrypt: () => { throw new Error(); } } : { available: () => true, encrypt: (t) => Buffer.from(Buffer.from(t).map((b) => b ^ 0x5a)), decrypt: (b) => Buffer.from(b.map((x) => x ^ 0x5a)).toString() },
     electron: () => ({ dialog: { showSaveDialog: async () => dialogs.shift(), showOpenDialog: async () => dialogs.shift() }, BrowserWindow: {} }),
     documentsFolder: () => path.join(dir, 'Documents'),
-    mas: createMasAccess({ app: {}, userData: path.join(userData, 'document'), enabled: false }),
     allowHttp: () => true,
     io: options.io,
     fileLimit: options.fileLimit,

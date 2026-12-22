@@ -36,7 +36,7 @@
       field('Numéro de carte', declined ? '4000 0000 0000 0002' : '1234 1234 1234 1234', declined ? 'invalid' : 'empty') +
       '<div class="row"><div><span class="label">Expiration</span><div class="field empty">MM / AA</div></div><div><span class="label">CVC</span><div class="field empty">123</div></div></div>' +
       field('Nom sur la carte', 'Nom sur la carte', 'empty') +
-      '<div class="button">' + lock + 'Payer 48,28 $ CA</div><div class="small">Paiement traité par Paddle.com</div>' +
+      '<div class="button">' + lock + 'Payer 45,98 $ CA</div><div class="small">Paiement traité par Paddle.com</div>' +
       (veil ? '<div class="veil"><span class="spin"></span><strong style="color:#1F2124">Paiement en cours…</strong><span>Ne fermez pas cette page.</span><span style="max-width:300px;font-size:13px;line-height:18px">Une fois le paiement accepté, la page de remerciement s’ouvre.</span></div>' : '');
   };
   function draw(html) {
@@ -48,7 +48,7 @@
     return {
       transaction_id: 'txn_stub', currency_code: withCountry ? 'CAD' : 'USD',
       customer: withCountry ? { email: 'marie@exemple.ca', address: { country_code: 'CA', postal_code: 'H2X 1Y4' } } : { email: null, address: null },
-      totals: withCountry ? { subtotal: 41.99, tax: 6.29, total: 48.28, discount: 0 } : { subtotal: 29.99, tax: 0, total: 29.99, discount: 0 },
+      totals: withCountry ? { subtotal: 39.99, tax: 5.99, total: 45.98, discount: 0 } : { subtotal: 29.99, tax: 0, total: 29.99, discount: 0 },
     };
   };
   var emit = function (name, withCountry) { if (cb) cb({ name: name, data: data(withCountry) }); };

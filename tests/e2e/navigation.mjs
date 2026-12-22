@@ -480,12 +480,11 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
         if (access.granted !== undefined) keep('desktopAccessGranted', access.granted ? '1' : '0');
         if (access.daysAgo !== undefined) keep('desktopAccessCheckedAt', Date.now() - access.daysAgo * 86400000);
         keep('desktopAccessEndedOn', access.endedOn);
-        // The plan the last check named (task 2026-12-03-483): Benthic Bureau or Benthic+, its end day, its store, when ended data goes.
+        // The plan the last check named (task 2026-12-03-483): Benthic Desktop or Benthic+, its end day, its store, when ended data goes.
         keep('desktopPlan', access.plan);
         keep('desktopPlanEndsOn', access.planEndsOn);
         keep('desktopPlanStore', access.store);
         keep('desktopDataDeletedOn', access.dataDeletedOn);
-        keep('desktopBureauStore', access.bureauStore);
       }
       const answers = new Map();
       let n = 0;
@@ -497,16 +496,6 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
       });
       window.benthicDesktop = {
         platform,
-        // The Mac App Store build (access.mas, tasks 2026-12-12-586 and 587): its store answers here without StoreKit. The price is
-        // the App Store's; a purchase answers window.__bcStoreAnswer (cancelled by default), never touching a real store.
-        mas: !!(access && access.mas),
-        store: access && access.mas ? {
-          products: async ({ productIds }) => ({ available: true, products: productIds.map((id) => ({ id, displayPrice: '29,99 $ US', displayName: 'Benthic Bureau' })) }),
-          purchase: async () => window.__bcStoreAnswer ?? { action: 'cancelled' },
-          sync: async () => ({ action: 'done', transactions: [] }),
-          current: async () => ({ transactions: [] }),
-          finish: async () => ({ finished: false }),
-        } : null,
         logbook: access && access.noLogbook ? null : { id: 'main', kind: 'main', name: '', location: '' },
         paths: { userData: home, temp, resourcesDir: stage, xsltDir: `${stage}/xslt`, caFile: `${temp}/ca.pem` },
         core: (m, a) => call('core', m, a),

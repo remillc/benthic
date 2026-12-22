@@ -32,7 +32,7 @@ export function afterSignIn(user, desktop = false) {
  * « S'abonner » of the free account sheet (Christian, 10 December 2026): it goes straight to the subscription, never to the offer
  * page. A Benthic+ purchase belongs to a Benthic account: a signed-in account goes to the store's purchase sheet at once
  * (`purchase`), any other first to the e-mail sign-in (`signIn`), then to the store's sheet. The desktop app sells nothing in the
- * app (Benthic+ is bought in a store, from a phone, a tablet or the Mac App Store): it keeps « Découvrir Benthic+ » (`offer`).
+ * app (Benthic+ is bought in a store, from a phone, a tablet or, on a Mac, the App Store): it keeps « Découvrir Benthic+ » (`offer`).
  * @param {{ signedIn: boolean, desktop: boolean }} state
  * @returns {'purchase'|'signIn'|'offer'}
  */

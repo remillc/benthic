@@ -39,7 +39,7 @@
 
   /** The state of the backup: what the logbook tells about its last sync. */
   const status = $derived.by(() => {
-    // A logbook document kept in a git repository (Benthic Bureau, task 2026-12-14-596): saved by « Enregistrer », nothing to send here.
+    // A logbook document kept in a git repository (Benthic Desktop, task 2026-12-14-596): saved by « Enregistrer », nothing to send here.
     if (doc.on) return { kind: 'saved', title: t('document.backup.name'), line: String(doc.place?.url ?? '').replace(/^https?:\/\//, '') };
     if (logbook.syncFailure) return { kind: 'failed', title: t('backup.status.failed'), line: t('backup.status.failedLine') };
     if (logbook.sync === 'offline') return { kind: 'pending', title: t('backup.status.offline'), line: t('backup.status.offlineLine') };

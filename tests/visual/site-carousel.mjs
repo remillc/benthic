@@ -123,7 +123,7 @@ const state = `(() => { const box = document.querySelector('[data-carousel]'); c
     next: box.querySelector('.bc-feature-carousel--next').getAttribute('aria-disabled'), left: Math.round(box.querySelector('.bc-feature-carousel--track').scrollLeft),
     width: box.querySelector('.bc-feature-carousel--track').clientWidth }; })()`;
 
-await check('the menu: Benthic+ before Benthic Bureau, then What’s new and Help, on every page and language', async () => {
+await check('the menu: Benthic+ before Benthic Desktop, then What’s new and Help, on every page and language', async () => {
   const pages = readdirSync(site, { recursive: true }).map((f) => String(f).replace(/\\/g, '/')).filter((f) => f.endsWith('.html'));
   let n = 0;
   for (const f of pages) {
@@ -268,7 +268,7 @@ await check('phone: no arrows, a swipe moves the slides and the dots follow, the
   }
 }, [390, 844, 2, true]);
 
-await check('comparison page: Benthic, Benthic+, Benthic Bureau; badges and button at the same height, centred', async (t) => {
+await check('comparison page: Benthic, Benthic+, Benthic Desktop; badges and button at the same height, centred', async (t) => {
   for (const lang of LANGS) {
     await t.go(PAGES.compare[lang] + NO_ANALYTICS);
     const r = await t.run(`(() => { const cards = [...document.querySelectorAll('.bc-compare-plan')];
@@ -277,22 +277,22 @@ await check('comparison page: Benthic, Benthic+, Benthic Bureau; badges and butt
       const notes = cards.slice(1).map((c) => box(c.querySelector('.bc-compare-plan--note')).top);
       return { names: cards.map((c) => c.querySelector('.bc-compare-plan--name').textContent.trim()), tops: action.map((a) => Math.round(box(a).top)), notes,
         centred: cards.map((c, i) => { const a = action[i].matches('.bc-store-badges') ? [...action[i].children] : [action[i]]; const l = Math.min(...a.map((x) => box(x).left)), rr = Math.max(...a.map((x) => box(x).right)); const cb = box(c); return Math.abs((l - cb.left) - (cb.right - rr)) < 2; }) }; })()`);
-    assert.deepEqual(r.names, ['Benthic', 'Benthic+', 'Benthic Bureau'], lang);
+    assert.deepEqual(r.names, ['Benthic', 'Benthic+', 'Benthic Desktop'], lang);
     assert.equal(new Set(r.tops).size, 1, `${lang}: ${r.tops}`);
     assert.ok(Math.abs(r.notes[0] - r.notes[1]) < 1, `${lang}: notes ${r.notes}`);
     assert.deepEqual(r.centred, [true, true, true], lang);
   }
 });
-await check('phone comparison page: Benthic, Benthic Bureau, Benthic+ (site-m-comparer)', async (t) => {
+await check('phone comparison page: Benthic, Benthic Desktop, Benthic+ (site-m-comparer)', async (t) => {
   await t.go(`/fr/comparer${NO_ANALYTICS}`);
   const names = await t.run("[...document.querySelectorAll('.bc-compare-plan')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map((c) => c.querySelector('.bc-compare-plan--name').textContent.trim())");
-  assert.deepEqual(names, ['Benthic', 'Benthic Bureau', 'Benthic+']);
+  assert.deepEqual(names, ['Benthic', 'Benthic Desktop', 'Benthic+']);
 }, [390, 844, 2, true]);
-await check('home: the badges and « Découvrez Benthic Bureau » centred in their card', async (t) => {
+await check('home: the badges and « Découvrez Benthic Desktop » centred in their card', async (t) => {
   await t.go(`/fr/${NO_ANALYTICS}`);
   const r = await t.run(`[...document.querySelectorAll('.bc-plan-card')].map((c) => { const a = [...c.querySelector('.bc-plan-card--action').querySelectorAll('.bc-store-badges--link, .bc-site-button')]; const cb = c.getBoundingClientRect(); const l = Math.min(...a.map((x) => x.getBoundingClientRect().left)), rr = Math.max(...a.map((x) => x.getBoundingClientRect().right)); return [Math.abs((l - cb.left) - (cb.right - rr)) < 2, c.querySelector('.bc-site-button')?.textContent.trim()]; })`);
   assert.deepEqual(r.map(([c]) => c), [true, true, true]);
-  assert.equal(r[2][1], 'Découvrez Benthic Bureau');
+  assert.equal(r[2][1], 'Découvrez Benthic Desktop');
 });
 
 // --- The pictures ------------------------------------------------------------------------

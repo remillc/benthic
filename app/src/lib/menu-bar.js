@@ -9,7 +9,7 @@
  * @typedef {{ command: string, label: string, keys?: string, disabled?: boolean, items?: Item[] }} Item
  * @typedef {{ key: string, label: string, wide?: boolean, items: (Item|null)[] }} Menu `null`: a separator
  * @typedef {Object} MenuState
- * @property {boolean} documents the logbook is a document (Benthic Bureau): save, open, close
+ * @property {boolean} documents the logbook is a document (Benthic Desktop): save, open, close
  * @property {boolean} profile « Mon profil de plongeur » (Benthic+)
  * @property {boolean} logbook a logbook is shown
  * @property {boolean} [canOpen] another logbook can be opened (default: `documents`)

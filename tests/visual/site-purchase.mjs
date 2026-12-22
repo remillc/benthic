@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0
-// The purchase page of Benthic Bureau (task 541) and its mock-ups side by side, in each of its six states, on a
+// The purchase page of Benthic Desktop (task 541) and its mock-ups side by side, in each of its six states, on a
 // computer (1440 px) and a phone (390 px). It needs the site built with Paddle settings (any values: Paddle itself is
 // never reached) and Chrome:
 //

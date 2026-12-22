@@ -1,5 +1,5 @@
 // @ts-check
-// The logbook document of Benthic Bureau, the renderer's half (task 2026-12-14-596; docs/architecture.md, section 10). The main
+// The logbook document of Benthic Desktop, the renderer's half (task 2026-12-14-596; docs/architecture.md, section 10). The main
 // process (desktop/document.cjs) holds the places, the passwords and the last saved version; here the content is built for a save
 // and read for an opening, and the Benthic data of the store follows the document. Pure: the app's services are given by
 // lib/desktop-document.svelte.js, and the tests give their own.

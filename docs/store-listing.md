@@ -46,7 +46,7 @@ UNDERSTAND YOUR DIVING
 
 FREE, WITH BENTHIC+ IF YOU WANT MORE
 The app is free on phones and tablets: your logbook stays on your device, with no account.
-Benthic+ ($14.99 US a year) adds sync between your devices and an automatic backup, the desktop app for Windows, macOS and Linux, your equipment, services and certifications, and service reminders.
+Benthic+ ($12.99 US a year) adds sync between your devices and an automatic backup, the desktop app for Windows, macOS and Linux, your equipment, services and certifications, and service reminders.
 
 Your data stays yours: Benthic shows no ads and sells no data.
 ```
@@ -91,7 +91,7 @@ COMPRENEZ VOTRE PLONGÉE
 
 GRATUIT, AVEC BENTHIC+ SI VOUS VOULEZ PLUS
 L’app est gratuite sur téléphone et tablette : votre carnet reste sur l’appareil, sans compte.
-Benthic+ (14,99 $ US par an) ajoute la synchro entre vos appareils et une sauvegarde automatique, l’app de bureau pour Windows, macOS et Linux, votre équipement, vos entretiens et vos brevets, et des rappels d’entretien.
+Benthic+ (12,99 $ US par an) ajoute la synchro entre vos appareils et une sauvegarde automatique, l’app de bureau pour Windows, macOS et Linux, votre équipement, vos entretiens et vos brevets, et des rappels d’entretien.
 
 Vos données restent à vous : Benthic n’affiche aucune publicité et ne vend aucune donnée.
 ```
@@ -142,7 +142,7 @@ Benthic は、スマートフォンとタブレット向けのダイブログで
 
 ■ 無料。もっと使いたい方は Benthic+
 アプリはスマートフォンとタブレットで無料です。ログブックは端末に保存され、アカウントは不要です。
-Benthic+（年額 $14.99 US）では、端末間の同期と自動バックアップ、Windows・macOS・Linux 向けのデスクトップアプリ、器材、メンテナンス、ライセンス、メンテナンスの通知が加わります。
+Benthic+（年額 $12.99 US）では、端末間の同期と自動バックアップ、Windows・macOS・Linux 向けのデスクトップアプリ、器材、メンテナンス、ライセンス、メンテナンスの通知が加わります。
 
 データはあなたのものです。Benthic は広告を表示せず、データを販売しません。
 ```
@@ -209,7 +209,7 @@ Benthic は、スマートフォンとタブレット向けのダイブログで
 
 ■ 無料。もっと使いたい方は Benthic+
 アプリはスマートフォンとタブレットで無料です。ログブックは端末に保存され、アカウントは不要です。
-Benthic+（年額 $14.99 US）では、端末間の同期と自動バックアップ、Windows・macOS・Linux 向けのデスクトップアプリ、器材、メンテナンス、ライセンス、メンテナンスの通知が加わります。
+Benthic+（年額 $12.99 US）では、端末間の同期と自動バックアップ、Windows・macOS・Linux 向けのデスクトップアプリ、器材、メンテナンス、ライセンス、メンテナンスの通知が加わります。
 
 データはあなたのものです。Benthic は広告を表示せず、データを販売しません。
 ```
@@ -262,7 +262,7 @@ CAPISCI LE TUE IMMERSIONI
 
 GRATIS, CON BENTHIC+ SE VUOI DI PIÙ
 L’app è gratuita su telefoni e tablet: il tuo logbook resta sul dispositivo, senza account.
-Benthic+ ($14.99 US all’anno) aggiunge la sincronizzazione tra i tuoi dispositivi e un backup automatico, l’app per computer per Windows, macOS e Linux, la tua attrezzatura, le revisioni e i brevetti, e i promemoria di manutenzione.
+Benthic+ ($12.99 US all’anno) aggiunge la sincronizzazione tra i tuoi dispositivi e un backup automatico, l’app per computer per Windows, macOS e Linux, la tua attrezzatura, le revisioni e i brevetti, e i promemoria di manutenzione.
 
 I tuoi dati restano tuoi: Benthic non mostra pubblicità e non vende dati.
 ```
@@ -329,7 +329,7 @@ CAPISCI LE TUE IMMERSIONI
 
 GRATIS, CON BENTHIC+ SE VUOI DI PIÙ
 L’app è gratuita su telefoni e tablet: il tuo logbook resta sul dispositivo, senza account.
-Benthic+ ($14.99 US all’anno) aggiunge la sincronizzazione tra i tuoi dispositivi e un backup automatico, l’app per computer per Windows, macOS e Linux, la tua attrezzatura, le revisioni e i brevetti, e i promemoria di manutenzione.
+Benthic+ ($12.99 US all’anno) aggiunge la sincronizzazione tra i tuoi dispositivi e un backup automatico, l’app per computer per Windows, macOS e Linux, la tua attrezzatura, le revisioni e i brevetti, e i promemoria di manutenzione.
 
 I tuoi dati restano tuoi: Benthic non mostra pubblicità e non vende dati.
 ```
@@ -382,7 +382,7 @@ Benthic은 휴대폰과 태블릿용 다이빙 로그 앱이에요. 다이브 �
 
 ■ 무료, 더 원하면 BENTHIC+
 휴대폰과 태블릿에서 앱은 무료예요. 로그북은 계정 없이 기기에 저장돼요.
-Benthic+ (연 $14.99 US)는 기기 간 동기화와 자동 백업, Windows, macOS, Linux용 데스크톱 앱, 장비, 정비, 자격증, 정비 알림을 더해요.
+Benthic+ (연 $12.99 US)는 기기 간 동기화와 자동 백업, Windows, macOS, Linux용 데스크톱 앱, 장비, 정비, 자격증, 정비 알림을 더해요.
 
 내 데이터는 내 것이에요. Benthic은 광고를 보여 주지 않고 데이터를 팔지 않아요.
 ```
@@ -449,7 +449,7 @@ Benthic은 휴대폰과 태블릿용 다이빙 로그 앱이에요. 다이브 �
 
 ■ 무료, 더 원하면 BENTHIC+
 휴대폰과 태블릿에서 앱은 무료예요. 로그북은 계정 없이 기기에 저장돼요.
-Benthic+ (연 $14.99 US)는 기기 간 동기화와 자동 백업, Windows, macOS, Linux용 데스크톱 앱, 장비, 정비, 자격증, 정비 알림을 더해요.
+Benthic+ (연 $12.99 US)는 기기 간 동기화와 자동 백업, Windows, macOS, Linux용 데스크톱 앱, 장비, 정비, 자격증, 정비 알림을 더해요.
 
 내 데이터는 내 것이에요. Benthic은 광고를 보여 주지 않고 데이터를 팔지 않아요.
 ```
@@ -502,7 +502,7 @@ Benthic是适用于手机和平板的潜水日志。你的潜水一步从潜水�
 
 【免费，需要更多功能可选Benthic+】
 手机和平板上的App免费：日志保存在你的设备上，无需账户。
-Benthic+（每年$14.99 US）增加设备间同步和自动备份、适用于Windows、macOS和Linux的桌面应用、你的装备、保养和证书，以及保养提醒。
+Benthic+（每年$12.99 US）增加设备间同步和自动备份、适用于Windows、macOS和Linux的桌面应用、你的装备、保养和证书，以及保养提醒。
 
 你的数据归你所有：Benthic不显示广告，也不出售数据。
 ```
@@ -569,14 +569,14 @@ Benthic是适用于手机和平板的潜水日志。你的潜水一步从潜水�
 
 【免费，需要更多功能可选Benthic+】
 手机和平板上的App免费：日志保存在你的设备上，无需账户。
-Benthic+（每年$14.99 US）增加设备间同步和自动备份、适用于Windows、macOS和Linux的桌面应用、你的装备、保养和证书，以及保养提醒。
+Benthic+（每年$12.99 US）增加设备间同步和自动备份、适用于Windows、macOS和Linux的桌面应用、你的装备、保养和证书，以及保养提醒。
 
 你的数据归你所有：Benthic不显示广告，也不出售数据。
 ```
 
 Characters: 537 / 4000
 
-## Microsoft Store (Benthic Bureau, product 9MT6W7P35G9W)
+## Microsoft Store (Benthic Desktop, product 9MT6W7P35G9W)
 
 The Microsoft Store listing of the desktop app, as typed in Partner Center. English is the source (copied from Partner Center on 18 December 2026); en, fr, de and es were entered directly there. Fields: description (10,000 characters), product features (up to 20, 200 characters each), short description (270 recommended), « Copyright and trademark info » « © 2026 Christian Rémillard. GPL-2.0. », « Developed by » « Christian Rémillard » (the same in every language). One desktop screenshot per language.
 
@@ -585,7 +585,7 @@ The Microsoft Store listing of the desktop app, as typed in Partner Center. Engl
 Description:
 
 ```text
-Benthic Bureau is a dive log for scuba divers, full size on your computer.
+Benthic Desktop is a dive log for scuba divers, full size on your computer.
 
 Download your dives from your dive computer over USB or Bluetooth, read each profile in detail, compare dives, plan the next one and see your statistics and a map of your dive sites. Your logbook stays on your computer.
 
@@ -597,7 +597,7 @@ Download your dives from your dive computer over USB or Bluetooth, read each pro
 - Import from 20 logbook formats, including Subsurface, UDDF, FIT and CSV; export to UDDF, Subsurface, CSV and PDF
 - Units set one by one: depth, temperature, pressure, volume, weight
 
-Try it first with the sample logbook, no account needed. Benthic Bureau is a one-time purchase (USD 29.99, no subscription) on benthicdivelog.app. A Benthic+ subscription also includes the desktop app and syncs your logbook with your phone.
+Try it first with the sample logbook, no account needed. Benthic Desktop is a one-time purchase (USD 29.99, no subscription) on benthicdivelog.app. A Benthic+ subscription also includes the desktop app and syncs your logbook with your phone.
 ```
 
 Product features:
@@ -622,7 +622,7 @@ A full dive log on your computer: download your dives over USB or Bluetooth, com
 Description:
 
 ```text
-Benthic Bureau は、パソコンの大きな画面で使えるスキューバダイバー向けのダイブログです。
+Benthic Desktop は、パソコンの大きな画面で使えるスキューバダイバー向けのダイブログです。
 
 ダイブコンピューターから USB または Bluetooth でダイブをダウンロードし、プロファイルを細かく確認し、ダイブを比べ、次のダイブを計画し、統計とダイブサイトの地図を見られます。ログブックはパソコンに保存されます。
 
@@ -634,7 +634,7 @@ Benthic Bureau は、パソコンの大きな画面で使えるスキューバ�
 - Subsurface、UDDF、FIT、CSV など 20 形式のログブックをインポート。UDDF、Subsurface、CSV、PDF にエクスポート
 - 単位を一つずつ設定：水深、温度、圧力、容量、重量
 
-まずはサンプルのログブックで、アカウントなしでお試しください。Benthic Bureau は benthicdivelog.app で買い切り（USD 29.99、サブスクリプションなし）。Benthic+ のサブスクリプションにもデスクトップアプリが含まれ、ログブックをスマートフォンと同期できます。
+まずはサンプルのログブックで、アカウントなしでお試しください。Benthic Desktop は benthicdivelog.app で買い切り（USD 29.99、サブスクリプションなし）。Benthic+ のサブスクリプションにもデスクトップアプリが含まれ、ログブックをスマートフォンと同期できます。
 ```
 
 Product features:
@@ -659,7 +659,7 @@ Short description:
 Description:
 
 ```text
-Benthic Bureau è un logbook per subacquei, a grandezza piena sul tuo computer.
+Benthic Desktop è un logbook per subacquei, a grandezza piena sul tuo computer.
 
 Scarica le immersioni dal tuo computer subacqueo via USB o Bluetooth, leggi ogni profilo nei dettagli, confronta le immersioni, pianifica la prossima e guarda le tue statistiche e la mappa dei tuoi siti. Il logbook resta sul tuo computer.
 
@@ -671,7 +671,7 @@ Scarica le immersioni dal tuo computer subacqueo via USB o Bluetooth, leggi ogni
 - Importa da 20 formati di logbook, tra cui Subsurface, UDDF, FIT e CSV; esporta in UDDF, Subsurface, CSV e PDF
 - Unità scelte una per una: profondità, temperatura, pressione, volume, peso
 
-Provalo prima con il logbook di esempio, senza account. Benthic Bureau è un acquisto unico (USD 29.99, nessun abbonamento) su benthicdivelog.app. Anche l'abbonamento Benthic+ include l'app desktop e sincronizza il logbook con il telefono.
+Provalo prima con il logbook di esempio, senza account. Benthic Desktop è un acquisto unico (USD 29.99, nessun abbonamento) su benthicdivelog.app. Anche l'abbonamento Benthic+ include l'app desktop e sincronizza il logbook con il telefono.
 ```
 
 Product features:
@@ -696,7 +696,7 @@ Un logbook completo sul tuo computer: scarica le immersioni via USB o Bluetooth,
 Description:
 
 ```text
-Benthic Bureau는 컴퓨터의 큰 화면에서 쓰는 스쿠버 다이버용 다이빙 로그예요.
+Benthic Desktop는 컴퓨터의 큰 화면에서 쓰는 스쿠버 다이버용 다이빙 로그예요.
 
 다이브 컴퓨터에서 USB나 Bluetooth로 다이빙을 내려받고, 프로필을 자세히 보고, 다이빙을 비교하고, 다음 다이빙을 계획하고, 통계와 다이빙 사이트 지도를 볼 수 있어요. 로그북은 컴퓨터에 저장돼요.
 
@@ -708,7 +708,7 @@ Benthic Bureau는 컴퓨터의 큰 화면에서 쓰는 스쿠버 다이버용 �
 - Subsurface, UDDF, FIT, CSV 등 20가지 로그북 형식 가져오기, UDDF, Subsurface, CSV, PDF로 내보내기
 - 단위를 하나씩 설정: 수심, 온도, 압력, 부피, 무게
 
-먼저 샘플 로그북으로 계정 없이 써 보세요. Benthic Bureau는 benthicdivelog.app에서 한 번만 구매해요(USD 29.99, 구독 없음). Benthic+ 구독에도 데스크톱 앱이 포함되고, 로그북을 휴대폰과 동기화해요.
+먼저 샘플 로그북으로 계정 없이 써 보세요. Benthic Desktop는 benthicdivelog.app에서 한 번만 구매해요(USD 29.99, 구독 없음). Benthic+ 구독에도 데스크톱 앱이 포함되고, 로그북을 휴대폰과 동기화해요.
 ```
 
 Product features:
@@ -733,7 +733,7 @@ Short description:
 Description:
 
 ```text
-Benthic Bureau 是一款面向水肺潜水员的潜水日志，在电脑大屏幕上使用。
+Benthic Desktop 是一款面向水肺潜水员的潜水日志，在电脑大屏幕上使用。
 
 通过 USB 或蓝牙从潜水电脑表下载潜水记录，详细查看每条剖面，比较潜水，计划下一次潜水，并查看统计和潜点地图。日志保存在你的电脑上。
 
@@ -745,7 +745,7 @@ Benthic Bureau 是一款面向水肺潜水员的潜水日志，在电脑大屏�
 - 从 20 种日志格式导入，包括 Subsurface、UDDF、FIT 和 CSV；导出为 UDDF、Subsurface、CSV 和 PDF
 - 单位逐项设置：深度、温度、压力、体积、重量
 
-先用示例日志试用，无需账户。Benthic Bureau 在 benthicdivelog.app 一次性购买（USD 29.99，无订阅）。Benthic+ 订阅同样包含桌面版应用，并将日志与手机同步。
+先用示例日志试用，无需账户。Benthic Desktop 在 benthicdivelog.app 一次性购买（USD 29.99，无订阅）。Benthic+ 订阅同样包含桌面版应用，并将日志与手机同步。
 ```
 
 Product features:

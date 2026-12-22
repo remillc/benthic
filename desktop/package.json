@@ -114,8 +114,7 @@
     "mac": {
       "target": [
         "dmg",
-        "zip",
-        "mas"
+        "zip"
       ],
       "artifactName": "Benthic-${version}-mac.${ext}",
       "category": "public.app-category.sports",
@@ -151,26 +150,6 @@
         "url": "https://downloads.benthicdivelog.app/desktop"
       }
     ],
-    "mas": {
-      "artifactName": "Benthic-${version}-mas.${ext}",
-      "extraFiles": [
-        {
-          "from": "../build/desktop/stage/mas",
-          "to": "MacOS",
-          "filter": [
-            "benthic-storekit"
-          ]
-        }
-      ],
-      "entitlements": "mas/entitlements.mas.plist",
-      "entitlementsInherit": "mas/entitlements.mas.inherit.plist",
-      "hardenedRuntime": false,
-      "gatekeeperAssess": false,
-      "extendInfo": {
-        "NSBluetoothAlwaysUsageDescription": "Benthic uses Bluetooth to download dives from your dive computer.",
-        "NSBluetoothPeripheralUsageDescription": "Benthic uses Bluetooth to download dives from your dive computer."
-      }
-    },
     "dmg": {
       "artifactName": "Benthic-${version}-mac.${ext}"
     },

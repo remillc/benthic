@@ -1,5 +1,5 @@
 // @ts-check
-// A Benthic Bureau buyer subscribes to Benthic+ (task 2026-12-14-598): the logbook document becomes the account's logbook
+// A Benthic Desktop buyer subscribes to Benthic+ (task 2026-12-14-598): the logbook document becomes the account's logbook
 // (« Conserver »), or the account's logbook opens in its place (« Ne pas conserver »). This file holds the order of the work, pure apart
 // from what it is given, so that node:test drives both ways; the questions are lib/document-ui.svelte.js `offerTransfer`.
 //
@@ -12,7 +12,7 @@ import { keepDevice } from './two-logbooks.js';
 import { ServerLogbookError } from './server-logbook.js';
 
 /** The message of the account's new version. */
-export const TRANSFER_MESSAGE = 'Replace the logbook with the one of Benthic Bureau';
+export const TRANSFER_MESSAGE = 'Replace the logbook with the one of Benthic Desktop';
 
 /**
  * @typedef {{ repositoryUrl: string, branch: string, username: string, token: string }} Access

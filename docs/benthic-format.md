@@ -70,7 +70,7 @@ Every file of the app's store is exported as `benthic/<path>`, with the exceptio
 | `benthic/dismissed-suits/`, `benthic/dismissed-computers/` | Bookkeeping files that remember what the diver deleted so that it is not offered again. |
 | `benthic/settings/settings.json` | The settings that follow a Benthic+ account (not the same file as `benthic/settings.json`). |
 
-A logbook saved by Benthic Bureau (docs/architecture.md, section 10) has no `benthic/settings.json`, and may hold `benthic/sealed/profile/`, `benthic/sealed/certifications/` and `benthic/sealed/documents/`: the files this device could not open (sealed with the key of another one), as stored, so that nothing is lost. Only the device that has the key can read them; an import leaves them out.
+A logbook saved by Benthic Desktop (docs/architecture.md, section 10) has no `benthic/settings.json`, and may hold `benthic/sealed/profile/`, `benthic/sealed/certifications/` and `benthic/sealed/documents/`: the files this device could not open (sealed with the key of another one), as stored, so that nothing is lost. Only the device that has the key can read them; an import leaves them out.
 
 A reader must treat any `benthic/**/*.json` it does not know as opaque. The app may add folders without raising the format version (see 4).
 

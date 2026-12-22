@@ -62,7 +62,6 @@ test('only the downloaded packages check: never a store package nor a developmen
   assert.equal(updatesAllowed({ isPackaged: true, platform: 'linux', env: { APPIMAGE: '/x/Benthic.AppImage' } }), true);
   assert.equal(updatesAllowed({ isPackaged: false, platform: 'win32', env }), false, 'development');
   assert.equal(updatesAllowed({ isPackaged: true, platform: 'win32', env, windowsStore: true }), false, 'Microsoft Store (appx)');
-  assert.equal(updatesAllowed({ isPackaged: true, platform: 'darwin', env, mas: true }), false, 'Mac App Store');
   assert.equal(updatesAllowed({ isPackaged: true, platform: 'linux', env: { FLATPAK_ID: 'app.benthicdivelog', APPIMAGE: '' } }), false, 'Flatpak');
   assert.equal(updatesAllowed({ isPackaged: true, platform: 'linux', env }), false, 'Linux, not an AppImage');
 });

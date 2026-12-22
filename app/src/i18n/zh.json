@@ -5838,8 +5838,8 @@
     "activation": {
       "title": "开始使用",
       "signIn": "登录",
-      "signInHelp": "使用你购买的Benthic Bureau或Benthic+订阅。",
-      "buy": "购买Benthic Bureau",
+      "signInHelp": "使用你购买的Benthic Desktop或Benthic+订阅。",
+      "buy": "购买Benthic Desktop",
       "buyHelp": "$29.99 US，一次性付费，在benthicdivelog.app购买。Benthic+中也包含。",
       "sample": "用示例日志试用",
       "sampleHelp": "无需账户。使用你自己的日志需要购买。",
@@ -5849,12 +5849,11 @@
       "retry": "重试"
     },
     "pill": {
-      "bureau": "Benthic Bureau",
+      "bureau": "Benthic Desktop",
       "plus": "Benthic+"
     },
     "plan": {
       "oneTime": "一次性购买",
-      "oneTimeAppStore": "在App Store一次性购买",
       "annual": "年度订阅",
       "annualUntil": "年度订阅 · 至{date}",
       "until": "至{date}",
@@ -5876,9 +5875,9 @@
       "title": "没有有效方案",
       "ended": "你的Benthic+订阅已于{date}结束。",
       "renew": "续订Benthic+",
-      "renewAppStore": "$14.99 US（每月$1.25），在App Store",
-      "renewGooglePlay": "$14.99 US（每月$1.25），在Google Play",
-      "renewDevice": "$14.99 US（每月$1.25），在你的手机或平板上",
+      "renewAppStore": "$12.99 US（每月约$1），在App Store",
+      "renewGooglePlay": "$12.99 US（每月约$1），在Google Play",
+      "renewDevice": "$12.99 US（每月约$1），在你的手机或平板上",
       "sampleHelp": "使用你自己的日志需要订阅方案。",
       "otherAccount": "用其他账户登录",
       "account": "账户：{email}",
@@ -5905,17 +5904,17 @@
     "account": {
       "row": "你的方案",
       "bureauDives": {
-        "one": "Benthic Bureau · {n}次潜水",
-        "other": "Benthic Bureau · {n}次潜水"
+        "one": "Benthic Desktop · {n}次潜水",
+        "other": "Benthic Desktop · {n}次潜水"
       },
       "kept": "日志保存在你想要的地方",
       "checkedAt": "方案于{time}检查"
     },
     "sample": {
       "title": "示例日志。",
-      "text": "随意探索：不会保存任何内容。使用你自己的日志需要Benthic Bureau或Benthic+。",
+      "text": "随意探索：不会保存任何内容。使用你自己的日志需要Benthic Desktop或Benthic+。",
       "compare": "比较方案",
-      "buy": "购买Benthic Bureau",
+      "buy": "购买Benthic Desktop",
       "signIn": "登录"
     },
     "discover": {
@@ -5944,28 +5943,13 @@
       "buddySignature": "由潜伴签署",
       "desktopApp": "包含桌面应用",
       "planName": "Benthic+",
-      "price": "$14.99 US",
+      "price": "$12.99 US",
       "per": "每年",
       "priceDetail": "即每月{monthly} · 随时取消",
-      "monthly": "$1.25",
+      "monthly": "约$1",
       "onDevice": "请在手机或平板上的Benthic应用中，从“账户”订阅。",
       "signIn": "已订阅？登录",
       "appStore": "在App Store订阅"
-    },
-    "mas": {
-      "restore": "恢复购买",
-      "buyHelp": "{price}，一次性，在 App Store 购买。Benthic+ 也包含。",
-      "buyHelpNoPrice": "一次性，在 App Store 购买。Benthic+ 也包含。",
-      "failed": "购买未完成。未产生任何费用。",
-      "thanks": "谢谢！",
-      "thanksLine": "日志随处保存，离线也可以。",
-      "boughtTitle": "Benthic Bureau 已属于你",
-      "boughtText": "在 App Store 一次性购买，关联到 {email}。在另一台 Mac 上，用同一账户登录，然后点“恢复购买”。",
-      "pending": "购买正在等待批准。批准后将打开 Benthic Bureau。",
-      "otherAccount": "此购买关联到另一个 Benthic 账户。",
-      "unconfirmed": "购买完成。服务器确认后将打开 Benthic Bureau。",
-      "nothingToRestore": "此 Apple 账户没有可恢复的 Benthic Bureau 购买。",
-      "restoreFailed": "无法恢复购买。请稍后再试。"
     }
   },
   "desktopUpdates": {
@@ -6017,12 +6001,12 @@
       "title": "只读。",
       "ended": "你的Benthic+访问权限已于{date}结束。",
       "never": "未登录Benthic账户。",
-      "none": "此账户既没有Benthic+，也没有Benthic Bureau。",
+      "none": "此账户既没有Benthic+，也没有Benthic Desktop。",
       "graceOver": "Benthic已超过30天无法检查你的访问权限。",
       "tail": "你可以查看和导出日志；不会添加、更改或同步任何内容。",
       "export": "导出日志",
       "renewOnDevice": "请在手机或平板上续订Benthic+。",
-      "buy": "购买Benthic Bureau",
+      "buy": "购买Benthic Desktop",
       "renew": "续订Benthic+",
       "snackbar": "只读：请用Benthic+账户登录以更改日志。"
     }
@@ -6046,8 +6030,8 @@
       "email": "使用我的电子邮件继续",
       "note": "还没订阅？我们会向你介绍Benthic+。订阅前不会创建账户。",
       "without": "不使用账户，继续",
-      "leadDesktop": "已有Benthic Bureau或Benthic+？请用购买所用的账户登录：Google、Apple或电子邮件。",
-      "noteDesktop": "还不是客户？我们会向你介绍Benthic Bureau和Benthic+。购买前不会创建账户。",
+      "leadDesktop": "已有Benthic Desktop或Benthic+？请用购买所用的账户登录：Google、Apple或电子邮件。",
+      "noteDesktop": "还不是客户？我们会向你介绍Benthic Desktop和Benthic+。购买前不会创建账户。",
       "sampleDesktop": "用示例日志试用"
     },
     "offer": {
@@ -6069,9 +6053,9 @@
       "maintenanceText": "调节器、气瓶、浮力背心：到期前30天通知你。",
       "trips": "旅行",
       "tripsText": "每次旅行的照片、回忆和文件。",
-      "price": "$14.99 US",
+      "price": "$12.99 US",
       "per": "每年",
-      "priceDetail": "即每月$1.25",
+      "priceDetail": "即每月约$1",
       "subscribe": "订阅",
       "without": "不订阅，继续",
       "restore": "恢复购买",

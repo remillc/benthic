@@ -1,4 +1,4 @@
-// The fixed download addresses of Benthic Bureau (decided on 7 December 2026).
+// The fixed download addresses of Benthic Desktop (decided on 7 December 2026).
 //
 //   https://downloads.benthicdivelog.app/desktop/latest/windows   -> /desktop/Benthic-<version>-win.exe
 //   https://downloads.benthicdivelog.app/desktop/latest/mac       -> /desktop/Benthic-<version>-mac.dmg

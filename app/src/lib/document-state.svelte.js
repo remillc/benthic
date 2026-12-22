@@ -1,5 +1,5 @@
 // @ts-check
-// What the window knows of its logbook document (Benthic Bureau, task 2026-12-14-596): read by the menu bar, the header and the start
+// What the window knows of its logbook document (Benthic Desktop, task 2026-12-14-596): read by the menu bar, the header and the start
 // screen, written by lib/document-ui.svelte.js only. `on` is false for everyone else, and nothing here then changes anything.
 
 /** @typedef {{ id: string, name: string, place: any, savedAt: string, openedAt: number, pendingPush: boolean }} Recent */

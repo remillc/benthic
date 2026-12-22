@@ -95,7 +95,7 @@
  },
  {
   "name": "bureau-decouvrir-btplus-from-plan",
-  "note": "From « Pour commencer » of a Benthic Bureau account (bureau-apres-connexion): its « Découvrir Benthic+ ».",
+  "note": "From « Pour commencer » of a Benthic Desktop account (bureau-apres-connexion): its « Découvrir Benthic+ ».",
   "mockup": "docs/mockups/bureau-decouvrir-btplus.dc.html",
   "device": "desktop",
   "route": "/",
@@ -285,7 +285,7 @@
  },
  {
   "name": "bureau-decouvrir-btplus-macos-from-plan",
-  "note": "macOS, from « Pour commencer » of a signed-in Benthic Bureau account: « Déjà abonné ? Se connecter » is hidden.",
+  "note": "macOS, from « Pour commencer » of a signed-in Benthic Desktop account: « Déjà abonné ? Se connecter » is hidden.",
   "mockup": "docs/mockups/bureau-decouvrir-btplus-macos.dc.html",
   "device": "desktop",
   "route": "/",

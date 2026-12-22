@@ -13,7 +13,7 @@
   /** @type {{ ondownload: () => void, onimport: () => void, onmanual: () => void }} */
   let { ondownload, onimport, onmanual } = $props();
 
-  /** One logbook (12 December 2026): on this computer, or the Benthic+ account's. A document (Benthic Bureau) says when it is not saved yet (task 2026-12-14-599). */
+  /** One logbook (12 December 2026): on this computer, or the Benthic+ account's. A document (Benthic Desktop) says when it is not saved yet (task 2026-12-14-599). */
   const kept = $derived(logbook.benthicPlus ? 'whereAccount' : !doc.on ? 'whereDevice' : doc.saved ? 'whereSaved' : 'whereUnsaved');
   const mod = desktopMac ? '⌘' : 'Ctrl+';
   /** « Fichier › Enregistrer (Ctrl+S) », as the menu bar writes them. */

@@ -8,7 +8,7 @@
   // Benthic+ is sold in the stores only, never on the web: on Windows and Linux the price card sends the diver to the app on their
   // phone or tablet; on a Mac it opens Benthic+ in the App Store. « Déjà abonné ? Se connecter » opens « Se connecter ou créer un
   // compte »: under the card on Windows and Linux (task 2026-12-08-563), in it on a Mac. The price is the translations' (as on the mobile offer, components/FirstLaunchBenthicPlus.svelte) until a store
-  // price can be read on the computer. The product keeps its name « Benthic Bureau » in English too (task 494).
+  // price can be read on the computer. The product keeps its name « Benthic Desktop » in English too (task 494).
   import BenthicPlusChip from './BenthicPlusChip.svelte';
   import ExternalMark from './ExternalMark.svelte';
   import Icon from './Icon.svelte';
@@ -29,7 +29,7 @@
   /** « Et aussi », in the order of the task; « Voyages » after « Fiche d’urgence » (task 2026-12-06-527). */
   const MORE = ['kits', 'otherGear', 'emergency', 'trips', 'encrypted', 'media', 'garmin', 'gasAnalysis', 'gaugePhoto', 'sitesMap', 'buddySignature', 'desktopApp'];
 
-  /** « Déjà abonné ? Se connecter » is hidden when a Benthic Bureau account is already signed in (decision of 4 December 2026). */
+  /** « Déjà abonné ? Se connecter » is hidden when a Benthic Desktop account is already signed in (decision of 4 December 2026). */
   const signedIn = $derived(access.signedIn);
 
   const k = (/** @type {string} */ key) => `desktopPlan.discover.${key}`;

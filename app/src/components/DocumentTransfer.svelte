@@ -1,6 +1,6 @@
 <script>
   // @ts-check
-  // The logbook document of a Benthic Bureau buyer who subscribed to Benthic+ (task 2026-12-14-598; docs/mockups/
+  // The logbook document of a Benthic Desktop buyer who subscribed to Benthic+ (task 2026-12-14-598; docs/mockups/
   // bureau-transfert-offre.dc.html, -progres, -termine): « Conserver « Mon carnet » ? », the transfer, « Votre carnet est dans Benthic+ »,
   // and what no mock-up draws: the sign-in to do again, an account that already holds a logbook, and a transfer that failed. None has
   // « Annuler », a close button or an answer to Escape or to a click beside. The flow is lib/document-ui.svelte.js `offerTransfer`.

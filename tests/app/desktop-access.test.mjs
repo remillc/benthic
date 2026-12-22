@@ -112,8 +112,8 @@ test('Benthic+ only, Benthic Desktop only, both, neither, Benthic+ ended with Be
   [now] = states(answer(false, false, '2026-11-20'));
   assert.deepEqual([now.status, now.reason, now.endedOn], ['readOnly', 'ended', '2026-11-20'], 'Benthic+ ended alone: read only, naming the subscription');
   // A Benthic Desktop purchase has no end date: it never leads to the read-only reason "ended".
-  // Task 483: the answer also names the plan, Benthic Bureau, with no end day, no store and no deletion day.
-  assert.deepEqual(answer(false, true), { granted: true, plan: 'bureau', endsOn: '', store: '', dataDeletedOn: '', bureauStore: '' });
+  // Task 483: the answer also names the plan, Benthic Desktop, with no end day, no store and no deletion day.
+  assert.deepEqual(answer(false, true), { granted: true, plan: 'bureau', endsOn: '', store: '', dataDeletedOn: '' });
   assert.equal(rightFromOverview(overviewOf({})), null, 'an answer that does not say gives no right');
 });
 
@@ -131,7 +131,7 @@ test('a check that says the right ended keeps the day it ended', () => {
 test('nothing remembered gives no right; garbage in the store is not trusted', () => {
   const empty = remembered({ getItem: () => null });
   // Task 483 adds the plan, its end day, its store and the day an ended Benthic+'s data goes: all empty.
-  assert.deepEqual(empty, { granted: null, endedOn: '', checkedAt: null, seenAt: null, plan: '', planEndsOn: '', store: '', dataDeletedOn: '', bureauStore: '' });
+  assert.deepEqual(empty, { granted: null, endedOn: '', checkedAt: null, seenAt: null, plan: '', planEndsOn: '', store: '', dataDeletedOn: '' });
   const junk = remembered({ getItem: (k) => (k === KEYS.checkedAt ? 'soon' : k === KEYS.granted ? 'yes' : null) });
   assert.deepEqual([junk.granted, junk.checkedAt], [null, null]);
   // Granted with no check time: the grace is over, never an open door.
@@ -272,7 +272,7 @@ test('the desktop screens are gated by the right, and phones and tablets are not
 test('the banner offers what the mock-ups show', () => {
   const banner = read('components/DesktopAccessBanner.svelte');
   assert.match(banner, /desktopAccess\.warning\.retry/);
-  // Task 2026-12-03-483 (bureau-acces-lecture-seule*): « Exporter le carnet », « Acheter Benthic Bureau », and « Renouveler
+  // Task 2026-12-03-483 (bureau-acces-lecture-seule*): « Exporter le carnet », « Acheter Benthic Desktop », and « Renouveler
   // Benthic+ » only on a Mac with an App Store subscription; « Se connecter » is gone.
   for (const key of ['export', 'buy', 'renew', 'renewOnDevice']) assert.match(banner, new RegExp(`desktopAccess\\.readOnly\\.${key}`));
   assert.doesNotMatch(banner, /readOnly\.signIn|showSignIn/);
@@ -295,7 +295,7 @@ test('every text of the access screens is in French and in English', () => {
   for (const lang of ['fr', 'en']) for (const key of keys) assert.equal(typeof at(langs[lang].desktopAccess, key), 'string', `${lang} ${key}`);
   // Task 2026-12-03-483 replaced the « connexion requise » screen (desktopAccess.required) by the activation (desktopPlan).
   for (const lang of ['fr', 'en']) assert.equal(langs[lang].desktopAccess.required, undefined, lang);
-  assert.equal(langs.fr.desktopAccess.readOnly.buy, 'Acheter Benthic Bureau');
+  assert.equal(langs.fr.desktopAccess.readOnly.buy, 'Acheter Benthic Desktop');
   assert.equal(langs.fr.desktopAccess.readOnly.renew, 'Renouveler Benthic+');
   assert.equal(langs.fr.desktopAccess.readOnly.renewOnDevice, 'Renouvelez Benthic+ sur votre téléphone ou votre tablette.');
   assert.match(langs.fr.desktopAccess.readOnly.ended, /^Votre accès Benthic\+ a pris fin le \{date\}\.$/);

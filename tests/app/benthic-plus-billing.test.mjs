@@ -15,7 +15,7 @@ function fakeStore(answers = {}) {
   const calls = { purchase: [], finish: [], sync: 0, unfinished: 0, products: [] };
   return {
     calls,
-    async storeProducts(o) { calls.products.push(o); return answers.products ?? { available: true, products: [{ id: APPLE_PLUS_PRODUCT_ID, displayPrice: '14,99 $ US', displayName: 'Benthic+' }] }; },
+    async storeProducts(o) { calls.products.push(o); return answers.products ?? { available: true, products: [{ id: APPLE_PLUS_PRODUCT_ID, displayPrice: '12,99 $ US', displayName: 'Benthic+' }] }; },
     async storePurchase(o) { calls.purchase.push(o); if (answers.purchaseThrows) throw new Error('x'); return answers.purchase ?? { action: 'purchased', ...tx('2001') }; },
     async storeFinish(o) { calls.finish.push(o.transactionId); return { finished: true }; },
     async storeSync() { calls.sync++; return answers.sync ?? { action: 'done', transactions: [tx('2001')] }; },
@@ -138,7 +138,7 @@ test('launch: the unfinished transactions go to the server; the refused ones sta
 });
 
 test('the store price for the offer, null when the store does not know the product', async () => {
-  assert.equal(await storePrice(fakeStore()), '14,99 $ US');
+  assert.equal(await storePrice(fakeStore()), '12,99 $ US');
   assert.equal(await storePrice(fakeStore({ products: { available: true, products: [] } })), null);
   assert.equal(await storePrice({ ...fakeStore(), storeProducts: async () => { throw new Error('offline'); } }), null);
 });
@@ -220,9 +220,9 @@ test('Google Play: the Android plugin, the server calls and the desktop answer',
   assert.match(kt, /queryProductDetailsAsync/);
   assert.match(read('plugins/benthic-core/android/build.gradle'), /com\.android\.billingclient:billing:9\.1\.0/);
   const desktop = read('plugins/benthic-core/desktop.js');
-  // The desktop has no store, except the Mac App Store build (its bridge's `store`, desktop/mas-store.cjs, tasks 586 and 587).
-  assert.match(desktop, /async storePurchase\(options\) \{\s*if \(!this\.bridge\?\.store\) return \{ action: 'unavailable' \};/);
-  assert.match(desktop, /async storeUnfinished\(\) \{\s*if \(!this\.bridge\?\.store\) return \{ transactions: \[] \};/);
+  // The desktop has no store: Benthic Desktop is sold on the web only.
+  assert.match(desktop, /async storePurchase\(\) \{\s*return \{ action: 'unavailable' \};/);
+  assert.match(desktop, /async storeUnfinished\(\) \{\s*return \{ transactions: \[] \};/);
   const serverApi = read('app/src/lib/server-api.js');
   assert.match(serverApi, new RegExp('/v1/purchases/google/token'));
   assert.match(serverApi, new RegExp("'/v1/purchases/google'"));

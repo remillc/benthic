@@ -15,14 +15,12 @@ const { pathToFileURL } = require('node:url');
 const { setupBridge } = require('./bridge.cjs');
 const { setupBluetooth } = require('./bluetooth.cjs');
 const { setupUsbPorts } = require('./usb-ports.cjs');
-const { createMasStore, setupMasStore, helperAt } = require('./mas-store.cjs');
 const { setupPower } = require('./power.cjs');
 const { buildMenu } = require('./menu.cjs');
 const windowState = require('./window-state.cjs');
 const { LogbookStore, isBenthicFile, adoptLegacyLogbook } = require('./logbooks.cjs');
 const { createWindowManager } = require('./windows.cjs');
 const { createDocuments, setupDocumentIpc } = require('./document.cjs');
-const { createMasAccess } = require('./mas-access.cjs');
 const { createProviderSignIn, setupProviderSignIn, loadSignInClient } = require('./provider-sign-in.cjs');
 const { createNetworkMonitor } = require('./network.cjs');
 const { createNotifier } = require('./notifications.cjs');
@@ -331,7 +329,6 @@ app.whenReady().then(async () => {
     safeStorage,
     hostPath: hostPath(),
     resourcesDir: resources,
-    mas: !!process.mas,
     adoptedFrom: adopted.adoptedFrom,
     transitionPending: () => store.transition() !== null,
     onHostCrash: (reason) => crashes.write('Core helper', reason),
@@ -341,13 +338,6 @@ app.whenReady().then(async () => {
   setupBluetooth({ ipcMain, log: (text) => console.error('[bluetooth]', text) });
   // The download over a USB serial cable: the system's USB serial ports (usb-ports.cjs).
   setupUsbPorts({ ipcMain, log: (text) => console.error('[usb]', text) });
-  // Benthic Bureau bought in the Mac App Store (mas-store.cjs): its StoreKit 2 helper lies next to the app's executable.
-  if (process.mas) {
-    const { inAppPurchase } = require('electron');
-    const helper = path.join(path.dirname(process.execPath), 'benthic-storekit');
-    const store = createMasStore({ iap: inAppPurchase, helper: fs.existsSync(helper) ? helperAt(helper) : null, log: (text) => console.error('[store]', text) });
-    setupMasStore({ ipcMain, store });
-  }
   // The display stays on during a download and while the page asks for it (power.cjs).
   setupPower({ ipcMain, powerSaveBlocker, log: (text) => console.error('[power]', text) });
   // « Seulement sur Wi-Fi ou câble » (task 2026-11-15-202): the connection type, asked of the system here (network.cjs).
@@ -431,9 +421,8 @@ app.whenReady().then(async () => {
       return { ok: false, error: String(e && e.message ? e.message : e) };
     }
   });
-  // The logbook document of Benthic Bureau (document.cjs, task 2026-12-14-596): nothing of it runs before the interface adopts the
-  // logbook, which it does for a Benthic Bureau buyer only (app/src/lib/desktop-access.js `documentMode`).
-  const masAccess = createMasAccess({ app, userData: path.join(app.getPath('userData'), 'document'), enabled: !!process.mas });
+  // The logbook document of Benthic Desktop (document.cjs, task 2026-12-14-596): nothing of it runs before the interface adopts the
+  // logbook, which it does for a Benthic Desktop buyer only (app/src/lib/desktop-access.js `documentMode`).
   documents = createDocuments({
     userData: app.getPath('userData'),
     tempDir: path.join(app.getPath('temp'), 'benthic'),
@@ -445,7 +434,6 @@ app.whenReady().then(async () => {
     reload: (key) => windows.reload(key),
     electron: () => ({ dialog, BrowserWindow }),
     documentsFolder: () => app.getPath('documents'),
-    mas: masAccess,
     allowHttp: () => !app.isPackaged,
     onProgress: (key, progress) => {
       const win = windows?.all()[0];

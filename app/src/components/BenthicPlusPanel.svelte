@@ -1,32 +1,28 @@
 <script>
   // @ts-check
-  // The ready step's blue panel on a tablet and on the desktop; also « Merci ! » of Benthic Bureau bought in the Mac App Store
-  // (`bureau`, bureau-mas-achat-reussi, task 2026-12-12-587).
+  // The ready step's blue panel on a tablet and on the desktop.
   import BenthicPlusChip from './BenthicPlusChip.svelte';
   import BenthicPlusReadyLogo from './BenthicPlusReadyLogo.svelte';
   import BenthicPlusReadyBubbles from './BenthicPlusReadyBubbles.svelte';
-  import { claimReady, readyMotion } from '../lib/ready-motion.svelte.js';
+  import { readyMotion } from '../lib/ready-motion.svelte.js';
   import { deviceKey, deviceKind } from '../lib/first-launch-phone.js';
   import { desktopApp, ios, layout } from '../lib/layout.svelte.js';
   import { t } from '../lib/i18n.js';
 
-  /** `centered`: a tablet (task 2026-11-23-335), the column sits on the panel's axis, 176 dp from its top; the desktop keeps it at the left. @type {{ centered?: boolean, bureau?: boolean }} */
-  let { centered = false, bureau = false } = $props();
+  /** `centered`: a tablet (task 2026-11-23-335), the column sits on the panel's axis, 176 dp from its top; the desktop keeps it at the left. @type {{ centered?: boolean }} */
+  let { centered = false } = $props();
 
   const kind = $derived(deviceKind({ phone: layout.phone, ios, desktop: desktopApp }));
 
-  // « Merci ! » plays its own sequence when it appears, the first time in this launch (bureau-mas-achat-reussi): the disc pops,
-  // turns twice and its wave becomes the check mark while the bubbles rise. « Votre carnet est prêt » claims it in its step
-  // (components/FirstLaunchBenthicPlus.svelte). Claimed before the logo mounts, so that it starts the morph.
-  if (bureau) claimReady('bureau');
+  // « Votre carnet est prêt » claims its motion in its step (components/FirstLaunchBenthicPlus.svelte).
 </script>
 
-{#if readyMotion.bubbles}<BenthicPlusReadyBubbles panel {bureau} still={readyMotion.still} />{/if}
-<div class="bc-plus-panel" class:bc-plus-panel--centered={centered} class:bc-plus-panel--bureau={bureau}>
+{#if readyMotion.bubbles}<BenthicPlusReadyBubbles panel still={readyMotion.still} />{/if}
+<div class="bc-plus-panel" class:bc-plus-panel--centered={centered}>
   <BenthicPlusReadyLogo play={readyMotion.play} size={120} />
-  <div class="bc-plus-panel--chip"><BenthicPlusChip label={bureau ? t('desktopPlan.pill.bureau') : ''} /></div>
-  <h1 class="bc-plus-panel--title">{t(bureau ? 'desktopPlan.mas.thanks' : 'benthicPlus.ready.title')}</h1>
-  <p class="bc-plus-panel--lead">{bureau ? t('desktopPlan.mas.thanksLine') : t(deviceKey('benthicPlus.ready.lead', kind))}</p>
+  <div class="bc-plus-panel--chip"><BenthicPlusChip /></div>
+  <h1 class="bc-plus-panel--title">{t('benthicPlus.ready.title')}</h1>
+  <p class="bc-plus-panel--lead">{t(deviceKey('benthicPlus.ready.lead', kind))}</p>
 </div>
 
 <style>
@@ -64,15 +60,6 @@
 
       & .bc-plus-panel--lead {
         margin-top: 8px;
-      }
-    }
-    /* « Merci ! » (bureau-mas-achat-reussi): the column 190 px from the panel's top, the line in 17 px. */
-    .bc-plus-panel--centered.bc-plus-panel--bureau {
-      inset: 190px 0 auto;
-
-      & .bc-plus-panel--lead {
-        font-size: 17px;
-        line-height: 24px;
       }
     }
     .bc-plus-panel--title {

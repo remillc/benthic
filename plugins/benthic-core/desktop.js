@@ -1506,41 +1506,25 @@ export class BenthicCoreDesktop extends WebPlugin {
     return this.bridge.signIn.google({ nonce: options?.nonce });
   }
 
-  /**
-   * The store exists on iPhone, iPad and Android, and in the Mac App Store build, which sells Benthic Bureau there (tasks
-   * 2026-12-12-586 and 587; desktop/mas-store.cjs, StoreKit through Electron's inAppPurchase). Every other desktop build sells it
-   * on the web and answers as a device without a store.
-   * @param {{productIds: string[]}} options
-   */
-  async storeProducts(options) {
-    if (!this.bridge?.store) return { available: false, products: [] };
-    return this.bridge.store.products({ productIds: options?.productIds ?? [] });
+  /** The store exists on iPhone, iPad and Android only: the desktop app sells Benthic Desktop on the web and answers as a device without a store. */
+  async storeProducts() {
+    return { available: false, products: [] };
   }
 
-  /** @param {{productId: string, appAccountToken: string}} options */
-  async storePurchase(options) {
-    if (!this.bridge?.store) return { action: 'unavailable' };
-    return this.bridge.store.purchase({ productId: options?.productId, appAccountToken: options?.appAccountToken });
+  async storePurchase() {
+    return { action: 'unavailable' };
   }
 
-  /** @param {{transactionId: string}} options */
-  async storeFinish(options) {
-    if (!this.bridge?.store) return { finished: false };
-    return this.bridge.store.finish({ transactionId: options?.transactionId });
+  async storeFinish() {
+    return { finished: false };
   }
 
   async storeSync() {
-    if (!this.bridge?.store) return { action: 'unavailable' };
-    return this.bridge.store.sync();
+    return { action: 'unavailable' };
   }
 
-  /**
-   * The Mac App Store build gives what the Apple account holds now (StoreKit 2's current entitlements), not only the unfinished
-   * transactions: the app's silent check at start sends them, and the server keeps each one once.
-   */
   async storeUnfinished() {
-    if (!this.bridge?.store) return { transactions: [] };
-    return this.bridge.store.current();
+    return { transactions: [] };
   }
 
   async scanDocument() {

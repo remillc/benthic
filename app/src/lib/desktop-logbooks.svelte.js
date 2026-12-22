@@ -101,7 +101,7 @@ export async function renameLogbook(name) {
 }
 
 /**
- * Where the window's logbook is kept, for the ⋮ menu's label and the rename dialog's note: a Benthic Bureau document's place
+ * Where the window's logbook is kept, for the ⋮ menu's label and the rename dialog's note: a Benthic Desktop document's place
  * (`computer`: never saved yet), the Benthic+ account, or this computer.
  * @returns {'git'|'file'|'webdav'|'plus'|'computer'}
  */

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0
-// The logbook document of Benthic Bureau, from one end to the other (task 2026-12-14-596), in a file and on a WebDAV server: saved
+// The logbook document of Benthic Desktop, from one end to the other (task 2026-12-14-596), in a file and on a WebDAV server: saved
 // on one computer and opened on another with nothing lost, the conflicts, the failures, the forced stops. The git place is
 // document-git.test.mjs. With the real core when BENTHIC_HOST is set (and the sample logbook of the Subsurface submodule), else with
 // the small one of document-harness.mjs.
@@ -750,7 +750,7 @@ describe('what the renderer may ask and see', () => {
   test('a logbook with the access of an account is never made a document, and nothing is written', async () => {
     const { createDocuments } = require('../../desktop/document.cjs');
     const dir = path.join(root.dir, fresh('account'));
-    const documents = createDocuments({ userData: dir, tempDir: dir, newHelper: () => assert.fail(), setWindow: async () => {}, vault: {}, electron: () => ({}), documentsFolder: () => dir, mas: { ids: () => [] }, accountLogbook: () => true });
+    const documents = createDocuments({ userData: dir, tempDir: dir, newHelper: () => assert.fail(), setWindow: async () => {}, vault: {}, electron: () => ({}), documentsFolder: () => dir, accountLogbook: () => true });
     documents.boot();
     assert.equal(documents.startsClosed(), false);
     assert.equal(await codeOf(documents.handle({ sender: { id: 1 } }, 'adopt', { name: 'x' })), 'NOT_AVAILABLE');

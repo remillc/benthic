@@ -10,7 +10,7 @@
 // for divers (docs/ui-writing.md, rule 10), in the eight languages:
 //   label     'new' (a new feature), 'improved' (another change) or 'fixed' (a bug fix). lib/release-notes.js sorts the
 //             lines of a group in that order;
-//   only      who the line is for, when it is not for everyone: 'desktop' (Benthic Bureau), 'mobile' (phone and tablet)
+//   only      who the line is for, when it is not for everyone: 'desktop' (Benthic Desktop), 'mobile' (phone and tablet)
 //             or 'plus' (Benthic+, shown on the site's Benthic+ page only). It filters; it is never shown.
 // Write plain spaces: lib/release-notes.js makes those of « » and of the French punctuation non-breaking.
 
@@ -38,6 +38,34 @@ export const PLUS_FIRST = new Map([
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
   next: [
+    {
+      title: { fr: 'Prix', en: 'Prices', de: 'Preise', es: 'Precios', ja: '価格', it: 'Prezzi', ko: '가격', zh: '价格' },
+      lines: [
+        {
+          label: 'improved',
+          fr: 'Benthic+ coûte maintenant 12,99 $ US par an, soit environ 1 $ par mois.',
+          en: 'Benthic+ now costs $12.99 US a year, about $1 a month.',
+          de: 'Benthic+ kostet jetzt $12.99 US im Jahr, etwa $1 im Monat.',
+          es: 'Benthic+ cuesta ahora $12.99 US al año, unos $1 al mes.',
+          ja: 'Benthic+ は年額 $12.99 US（月あたり約$1）になりました。',
+          it: 'Benthic+ ora costa $12.99 US all’anno, circa $1 al mese.',
+          ko: 'Benthic+ 가격이 연 $12.99 US(월 약 $1)로 바뀌었어요.',
+          zh: 'Benthic+ 现价每年 $12.99 US（每月约$1）。',
+        },
+        {
+          label: 'improved',
+          only: 'desktop',
+          fr: 'L’app de bureau vendue seule s’appelle maintenant Benthic Desktop, dans toutes les langues.',
+          en: 'The desktop app sold on its own is now called Benthic Desktop in every language.',
+          de: 'Die einzeln verkaufte Desktop-App heißt jetzt in allen Sprachen Benthic Desktop.',
+          es: 'La app de escritorio que se vende sola se llama ahora Benthic Desktop en todos los idiomas.',
+          ja: '単体で販売するデスクトップアプリの名前は、すべての言語で Benthic Desktop になりました。',
+          it: 'L’app per computer venduta da sola ora si chiama Benthic Desktop in tutte le lingue.',
+          ko: '따로 판매하는 데스크톱 앱의 이름이 모든 언어에서 Benthic Desktop으로 바뀌었어요.',
+          zh: '单独销售的桌面应用现在在所有语言中都叫 Benthic Desktop。',
+        },
+      ],
+    },
     {
       title: { fr: 'Voyages', en: 'Trips', de: 'Reisen', es: 'Viajes', ja: '旅行', it: 'Viaggi', ko: '여행', zh: '旅行' },
       lines: [

@@ -36,9 +36,9 @@ const links = [
   ['components/DesktopSiteCard.svelte', /\{t\('sharedSites\.card\.directions'\)\}<ExternalMark \/>/, '« Itinéraire » (desktop site card)'],
   ['pages/SharedSiteSheet.svelte', /OpenDiving Commons<ExternalMark /, 'the OpenDiving Commons credit'],
   ['components/DesktopAccessBanner.svelte', /\{t\('desktopAccess\.readOnly\.renew'\)\}<ExternalMark /, 'renew Benthic+ (desktop)'],
-  // Task 483: « Acheter Benthic Bureau » left the old sign-in screen for the read-only band, the sample's band and the activation rows.
-  ['components/DesktopAccessBanner.svelte', /\{t\('desktopAccess\.readOnly\.buy'\)\}<ExternalMark /, 'buy Benthic Bureau (desktop, read only)'],
-  ['components/DesktopAccessBanner.svelte', /\{t\('desktopPlan\.sample\.buy'\)\}<ExternalMark /, 'buy Benthic Bureau (desktop, sample)'],
+  // Task 483: « Acheter Benthic Desktop » left the old sign-in screen for the read-only band, the sample's band and the activation rows.
+  ['components/DesktopAccessBanner.svelte', /\{t\('desktopAccess\.readOnly\.buy'\)\}<ExternalMark /, 'buy Benthic Desktop (desktop, read only)'],
+  ['components/DesktopAccessBanner.svelte', /\{t\('desktopPlan\.sample\.buy'\)\}<ExternalMark /, 'buy Benthic Desktop (desktop, sample)'],
   ['components/ReleaseChoiceRow.svelte', /\{#if href\}\s*<span class="bc-release-row--chevron"><ExternalMark /, 'an activation row that opens the site or a store (desktop)'],
   ['components/FirstLaunchSteps.svelte', /\{t\('welcomeSteps\.reopenPage'\)\}<ExternalMark /, 'reopen the sign-in page'],
   ['components/FirstLaunchSteps.svelte', /\{t\('welcomeSteps\.retry'\)\}<ExternalMark /, 'retry the sign-in'],

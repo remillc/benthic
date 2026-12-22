@@ -12,7 +12,7 @@ export const LABELS = /** @type {const} */ (['new', 'improved', 'fixed']);
 export const NOTE_LANGUAGES = /** @type {const} */ (['fr', 'en', 'de', 'es', 'ja', 'it', 'ko', 'zh']);
 
 /**
- * Who reads the notes: the desktop app and the Benthic Bureau page, the phone and tablet app and the Benthic page, the
+ * Who reads the notes: the desktop app and the Benthic Desktop page, the phone and tablet app and the Benthic page, the
  * Benthic+ page.
  * @typedef {'desktop'|'mobile'|'plus'} Audience
  */

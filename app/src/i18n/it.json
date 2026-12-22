@@ -5838,8 +5838,8 @@
     "activation": {
       "title": "Inizia",
       "signIn": "Accedi",
-      "signInHelp": "Con il tuo acquisto di Benthic Bureau o il tuo abbonamento Benthic+.",
-      "buy": "Acquista Benthic Bureau",
+      "signInHelp": "Con il tuo acquisto di Benthic Desktop o il tuo abbonamento Benthic+.",
+      "buy": "Acquista Benthic Desktop",
       "buyHelp": "$29.99 US, una volta sola, su benthicdivelog.app. Incluso anche in Benthic+.",
       "sample": "Prova con un logbook di esempio",
       "sampleHelp": "Nessun account. Il tuo logbook richiede l’acquisto.",
@@ -5849,12 +5849,11 @@
       "retry": "Riprova"
     },
     "pill": {
-      "bureau": "Benthic Bureau",
+      "bureau": "Benthic Desktop",
       "plus": "Benthic+"
     },
     "plan": {
       "oneTime": "Acquisto una tantum",
-      "oneTimeAppStore": "Acquisto una tantum nell’App Store",
       "annual": "Abbonamento annuale",
       "annualUntil": "Abbonamento annuale · Fino al {date}",
       "until": "Fino al {date}",
@@ -5876,9 +5875,9 @@
       "title": "Nessun piano attivo",
       "ended": "Il tuo abbonamento Benthic+ è terminato il {date}.",
       "renew": "Rinnova Benthic+",
-      "renewAppStore": "$14.99 US ($1.25 al mese) nell’App Store",
-      "renewGooglePlay": "$14.99 US ($1.25 al mese) su Google Play",
-      "renewDevice": "$14.99 US ($1.25 al mese), sul tuo telefono o tablet",
+      "renewAppStore": "$12.99 US (circa $1 al mese) nell’App Store",
+      "renewGooglePlay": "$12.99 US (circa $1 al mese) su Google Play",
+      "renewDevice": "$12.99 US (circa $1 al mese), sul tuo telefono o tablet",
       "sampleHelp": "Il tuo logbook richiede un piano.",
       "otherAccount": "Accedi con un altro account",
       "account": "Account: {email}",
@@ -5905,17 +5904,17 @@
     "account": {
       "row": "Il tuo piano",
       "bureauDives": {
-        "one": "Benthic Bureau · {n} immersione",
-        "other": "Benthic Bureau · {n} immersioni"
+        "one": "Benthic Desktop · {n} immersione",
+        "other": "Benthic Desktop · {n} immersioni"
       },
       "kept": "Logbook salvato dove vuoi",
       "checkedAt": "Piano verificato alle {time}"
     },
     "sample": {
       "title": "Logbook di esempio.",
-      "text": "Esplora liberamente: nulla viene conservato. Il tuo logbook richiede Benthic Bureau o Benthic+.",
+      "text": "Esplora liberamente: nulla viene conservato. Il tuo logbook richiede Benthic Desktop o Benthic+.",
       "compare": "Confronta i piani",
-      "buy": "Acquista Benthic Bureau",
+      "buy": "Acquista Benthic Desktop",
       "signIn": "Accedi"
     },
     "discover": {
@@ -5944,28 +5943,13 @@
       "buddySignature": "Firmata da un compagno di immersione",
       "desktopApp": "App desktop inclusa",
       "planName": "Benthic+",
-      "price": "$14.99 US",
+      "price": "$12.99 US",
       "per": "all’anno",
       "priceDetail": "Sono {monthly} al mese · Annulla quando vuoi",
-      "monthly": "$1.25",
+      "monthly": "circa $1",
       "onDevice": "Abbonati nell’app Benthic sul tuo telefono o tablet, da Account.",
       "signIn": "Già abbonato? Accedi",
       "appStore": "Abbonati nell’App Store"
-    },
-    "mas": {
-      "restore": "Ripristina acquisti",
-      "buyHelp": "{price}, una sola volta, nell’App Store. Incluso anche in Benthic+.",
-      "buyHelpNoPrice": "Una sola volta, nell’App Store. Incluso anche in Benthic+.",
-      "failed": "L’acquisto non è andato a buon fine. Non ti è stato addebitato nulla.",
-      "thanks": "Grazie!",
-      "thanksLine": "Salva il tuo logbook dove vuoi, anche senza rete.",
-      "boughtTitle": "Benthic Bureau è tuo",
-      "boughtText": "Acquisto unico nell’App Store, collegato a {email}. Su un altro Mac, accedi con lo stesso account, poi Ripristina acquisti.",
-      "pending": "L’acquisto è in attesa di approvazione. Poi Benthic Bureau si aprirà.",
-      "otherAccount": "Questo acquisto è collegato a un altro account Benthic.",
-      "unconfirmed": "Acquisto fatto. Benthic Bureau si aprirà appena il nostro server lo conferma.",
-      "nothingToRestore": "Nessun acquisto di Benthic Bureau da ripristinare per questo account Apple.",
-      "restoreFailed": "Impossibile ripristinare gli acquisti. Riprova più tardi."
     }
   },
   "desktopUpdates": {
@@ -6017,12 +6001,12 @@
       "title": "Sola lettura.",
       "ended": "Il tuo accesso a Benthic+ è terminato il {date}.",
       "never": "Nessun account Benthic è connesso.",
-      "none": "Questo account non ha né Benthic+ né Benthic Bureau.",
+      "none": "Questo account non ha né Benthic+ né Benthic Desktop.",
       "graceOver": "Benthic non è riuscito a verificare il tuo accesso da oltre 30 giorni.",
       "tail": "Puoi consultare ed esportare il logbook; nulla viene aggiunto, modificato o sincronizzato.",
       "export": "Esporta il logbook",
       "renewOnDevice": "Rinnova Benthic+ sul tuo telefono o tablet.",
-      "buy": "Acquista Benthic Bureau",
+      "buy": "Acquista Benthic Desktop",
       "renew": "Rinnova Benthic+",
       "snackbar": "Sola lettura: accedi con un account Benthic+ per modificare il logbook."
     }
@@ -6046,8 +6030,8 @@
       "email": "Continua con la mia e-mail",
       "note": "Non ancora abbonato? Ti verrà presentato Benthic+. Nessun account viene creato finché non ti abboni.",
       "without": "Continua senza account",
-      "leadDesktop": "Hai Benthic Bureau o Benthic+? Accedi con l’account del tuo acquisto: Google, Apple o e-mail.",
-      "noteDesktop": "Non sei ancora cliente? Ti verranno presentati Benthic Bureau e Benthic+. Nessun account viene creato prima dell’acquisto.",
+      "leadDesktop": "Hai Benthic Desktop o Benthic+? Accedi con l’account del tuo acquisto: Google, Apple o e-mail.",
+      "noteDesktop": "Non sei ancora cliente? Ti verranno presentati Benthic Desktop e Benthic+. Nessun account viene creato prima dell’acquisto.",
       "sampleDesktop": "Prova con un logbook di esempio"
     },
     "offer": {
@@ -6069,9 +6053,9 @@
       "maintenanceText": "Erogatore, bombola, GAV: notifica 30 giorni prima della scadenza.",
       "trips": "Viaggi",
       "tripsText": "Foto, ricordi e documenti per ogni viaggio.",
-      "price": "$14.99 US",
+      "price": "$12.99 US",
       "per": "all’anno",
-      "priceDetail": "cioè $1.25 al mese",
+      "priceDetail": "cioè circa $1 al mese",
       "subscribe": "Abbonati",
       "without": "Continua senza abbonarti",
       "restore": "Ripristina acquisti",

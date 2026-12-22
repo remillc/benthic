@@ -91,7 +91,7 @@ export function errorFromResponse(status, body) {
  */
 
 /**
- * A sign-in answer as the app keeps it. A Benthic Bureau buyer has no logbook on the server (benthic-server task 484): the answer
+ * A sign-in answer as the app keeps it. A Benthic Desktop buyer has no logbook on the server (benthic-server task 484): the answer
  * then has no repository and no git token, given here as empty strings; any other answer without a session is refused.
  * @param {any} r
  * @returns {ServerSession}
@@ -315,14 +315,13 @@ export function createServerApi({ baseUrl, transport }) {
     /**
      * Sends an App Store transaction (its JWS) to the server, which verifies it and grants Benthic+ (`POST /v1/purchases/apple`).
      * Rejects with PURCHASE_INVALID or PURCHASE_OTHER_ACCOUNT. `session`: a fresh sign-in answer, when the purchase made the
-     * account's logbook (an account that had none): the app keeps it instead of the session it bought with. `desktop`: a
-     * Benthic Bureau transaction of the Mac App Store that gives the right (server task 585).
+     * account's logbook (an account that had none): the app keeps it instead of the session it bought with.
      * @param {string} sessionToken @param {string} signedTransaction
-     * @returns {Promise<{ subscribed: boolean, endsOn: string|null, desktop: boolean, session?: ServerSession }>}
+     * @returns {Promise<{ subscribed: boolean, endsOn: string|null, session?: ServerSession }>}
      */
     async applePurchase(sessionToken, signedTransaction) {
       const r = await call('POST', '/v1/purchases/apple', { signedTransaction }, { Authorization: `Bearer ${sessionToken}` });
-      const out = { subscribed: r?.subscribed === true, endsOn: typeof r?.endsOn === 'string' ? r.endsOn : null, desktop: r?.product === 'desktop' && r?.desktop === true };
+      const out = { subscribed: r?.subscribed === true, endsOn: typeof r?.endsOn === 'string' ? r.endsOn : null };
       return r?.session ? { ...out, session: sessionOf(r.session) } : out;
     },
 

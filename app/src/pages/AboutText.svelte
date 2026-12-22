@@ -37,7 +37,7 @@
       .catch((e) => console.error('Privacy policy', e));
   });
 
-  /** The release notes of this version: the desktop app shows what the site's Benthic Bureau page shows, a phone or a tablet what its Benthic page shows. */
+  /** The release notes of this version: the desktop app shows what the site's Benthic Desktop page shows, a phone or a tablet what its Benthic page shows. */
   const notes = $derived(releaseNotes(__APP_VERSION__, desktopApp ? 'desktop' : 'mobile', language));
 </script>
 

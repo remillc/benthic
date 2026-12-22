@@ -1176,7 +1176,7 @@ function readWelcomeState() {
     // The desktop's start screen just made the logbook and the window reloaded on it (lib/desktop-first-launch.js): the first
     // launch is done.
     if (globalThis.sessionStorage?.getItem('bc.newLogbook') === '1' && deviceStore.getItem(WELCOME_KEY) !== 'done') deviceStore.setItem(WELCOME_KEY, 'done');
-    // A forced stop can lose what the page wrote in its last seconds: an open document (Benthic Bureau) is past its first launch.
+    // A forced stop can lose what the page wrote in its last seconds: an open document (Benthic Desktop) is past its first launch.
     if (/** @type {any} */ (globalThis).benthicDesktop?.documentActive === true && deviceStore.getItem(WELCOME_KEY) === null) deviceStore.setItem(WELCOME_KEY, 'done');
     return deviceStore.getItem(WELCOME_KEY);
   } catch {
@@ -1931,7 +1931,7 @@ export async function loadLogbook({ force = false } = {}) {
   loadStarted = true;
   logbook.loading = true;
   logbook.error = null;
-  // Benthic Bureau: the logbook is a document, whose start may ask something first (task 2026-12-14-596). Nobody else comes here.
+  // Benthic Desktop: the logbook is a document, whose start may ask something first (task 2026-12-14-596). Nobody else comes here.
   if (mayHaveDocument()) {
     const { documentGate } = await import('./document-ui.svelte.js');
     if (!(await documentGate())) return;

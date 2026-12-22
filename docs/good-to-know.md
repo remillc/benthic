@@ -66,16 +66,6 @@ When a change makes such a feature, or changes one listed here, add or update it
 
 ---
 
-## Benthic Bureau bought in the Mac App Store follows the account
-
-- **What it does:** the purchase belongs to the Benthic account signed in when buying, not to the Mac. On another Mac,
-  signing in to the same account opens Benthic Bureau; « Restaurer les achats » (account menu) is only needed when the
-  purchase did not reach Benthic. At every start the app also tells Benthic, silently, about an App Store purchase it
-  does not have yet.
-- **For whom:** the Mac App Store version only (not built for divers yet).
-- **Where it could appear:** the help of « Acheter Benthic Bureau », the App Store listing, the site's FAQ.
-- **Source:** tasks 2026-12-12-586 and 587; `app/src/lib/desktop-store.js`, `desktop/mas-store.cjs`.
-
 ## Show a certification card full screen
 
 - **What it does:** on a certification's page, a tap on the card's photo shows it full screen, as the ⤢ button does,

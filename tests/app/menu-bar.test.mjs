@@ -18,7 +18,7 @@ const state = { documents: true, profile: false, logbook: true, readOnly: false,
 const plus = { ...state, documents: false, profile: true, recents: [] };
 const labels = (menu) => menu.items.map((i) => (i ? i.label : '-'));
 
-test('Benthic Bureau: the menus of bureau-menus, in their order, without a title inside', () => {
+test('Benthic Desktop: the menus of bureau-menus, in their order, without a title inside', () => {
   const [file, , view, , help] = menuBar(state, fr);
   assert.deepEqual(menuBar(state, fr).map((m) => m.label), ['Fichier', 'Édition', 'Affichage', 'Plongée', 'Aide']);
   assert.deepEqual(labels(file), [

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0
-// What a logbook document of Benthic Bureau holds besides the dives (app/src/lib/desktop-document-data.js, task 2026-12-14-596), and who
+// What a logbook document of Benthic Desktop holds besides the dives (app/src/lib/desktop-document-data.js, task 2026-12-14-596), and who
 // has a document at all (lib/desktop-access.js `documentMode`).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -107,7 +107,7 @@ test('a certification sealed with another key goes as it is and comes back uncha
   for (const p of await foreign.store.list('documents/')) assert.ok(back.some(([q]) => q === p));
 });
 
-test('only a Benthic Bureau buyer, on the desktop, has a document', () => {
+test('only a Benthic Desktop buyer, on the desktop, has a document', () => {
   const buyer = { enforced: true, sample: false, plan: /** @type {const} */ ('bureau'), account: false, hasDocument: false };
   assert.equal(documentMode(buyer), true);
   assert.equal(documentMode({ ...buyer, plan: 'plus' }), false);

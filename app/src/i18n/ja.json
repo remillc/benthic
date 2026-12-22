@@ -5838,8 +5838,8 @@
     "activation": {
       "title": "はじめる",
       "signIn": "サインイン",
-      "signInHelp": "Benthic Bureauの購入またはBenthic+の定期購入のアカウントで行います。",
-      "buy": "Benthic Bureauを購入",
+      "signInHelp": "Benthic Desktopの購入またはBenthic+の定期購入のアカウントで行います。",
+      "buy": "Benthic Desktopを購入",
       "buyHelp": "$29.99 US、買い切り、benthicdivelog.appで購入。Benthic+にも含まれます。",
       "sample": "サンプルログブックで試す",
       "sampleHelp": "アカウント不要です。ご自身のログブックには購入が必要です。",
@@ -5849,12 +5849,11 @@
       "retry": "再試行"
     },
     "pill": {
-      "bureau": "Benthic Bureau",
+      "bureau": "Benthic Desktop",
       "plus": "Benthic+"
     },
     "plan": {
       "oneTime": "買い切り",
-      "oneTimeAppStore": "App Storeでの買い切り",
       "annual": "年額の定期購入",
       "annualUntil": "年額の定期購入 · {date}まで",
       "until": "{date}まで",
@@ -5876,9 +5875,9 @@
       "title": "有効なプランがありません",
       "ended": "Benthic+の定期購入は{date}に終了しました。",
       "renew": "Benthic+を更新",
-      "renewAppStore": "$14.99 US（月あたり$1.25）、App Storeで",
-      "renewGooglePlay": "$14.99 US（月あたり$1.25）、Google Playで",
-      "renewDevice": "$14.99 US（月あたり$1.25）、スマートフォンまたはタブレットで",
+      "renewAppStore": "$12.99 US（月あたり約$1）、App Storeで",
+      "renewGooglePlay": "$12.99 US（月あたり約$1）、Google Playで",
+      "renewDevice": "$12.99 US（月あたり約$1）、スマートフォンまたはタブレットで",
       "sampleHelp": "ご自身のログブックにはプランが必要です。",
       "otherAccount": "別のアカウントでサインイン",
       "account": "アカウント：{email}",
@@ -5905,17 +5904,17 @@
     "account": {
       "row": "あなたのプラン",
       "bureauDives": {
-        "one": "Benthic Bureau · ダイブ{n}本",
-        "other": "Benthic Bureau · ダイブ{n}本"
+        "one": "Benthic Desktop · ダイブ{n}本",
+        "other": "Benthic Desktop · ダイブ{n}本"
       },
       "kept": "ログブックは好きな場所に保存",
       "checkedAt": "プランを{time}に確認しました"
     },
     "sample": {
       "title": "サンプルログブックです。",
-      "text": "自由にお試しください。何も保存されません。ご自身のログブックにはBenthic BureauまたはBenthic+が必要です。",
+      "text": "自由にお試しください。何も保存されません。ご自身のログブックにはBenthic DesktopまたはBenthic+が必要です。",
       "compare": "プランを比較",
-      "buy": "Benthic Bureauを購入",
+      "buy": "Benthic Desktopを購入",
       "signIn": "サインイン"
     },
     "discover": {
@@ -5944,28 +5943,13 @@
       "buddySignature": "バディのサイン",
       "desktopApp": "デスクトップアプリ付き",
       "planName": "Benthic+",
-      "price": "$14.99 US",
+      "price": "$12.99 US",
       "per": "年額",
       "priceDetail": "月あたり{monthly} · いつでも解約できます",
-      "monthly": "$1.25",
+      "monthly": "約$1",
       "onDevice": "スマートフォンまたはタブレットのBenthicアプリで、アカウントから定期購入します。",
       "signIn": "定期購入済みの方はサインイン",
       "appStore": "App Storeで定期購入"
-    },
-    "mas": {
-      "restore": "購入を復元",
-      "buyHelp": "{price}、買い切り、App Storeで購入。Benthic+にも含まれます。",
-      "buyHelpNoPrice": "買い切り、App Storeで購入。Benthic+にも含まれます。",
-      "failed": "購入は完了しませんでした。料金は請求されていません。",
-      "thanks": "ありがとうございます！",
-      "thanksLine": "ログブックを好きな場所に保存できます。オフラインでも使えます。",
-      "boughtTitle": "Benthic Bureauをご購入いただきました",
-      "boughtText": "App Storeでの買い切り。{email}に関連付けられています。別のMacでは同じアカウントでサインインし、「購入を復元」を選んでください。",
-      "pending": "購入は承認待ちです。承認後にBenthic Bureauが開きます。",
-      "otherAccount": "この購入は別のBenthicアカウントに関連付けられています。",
-      "unconfirmed": "購入が完了しました。サーバーで確認されるとBenthic Bureauが開きます。",
-      "nothingToRestore": "このApple Accountで復元できるBenthic Bureauの購入はありません。",
-      "restoreFailed": "購入を復元できませんでした。後でもう一度お試しください。"
     }
   },
   "desktopUpdates": {
@@ -6017,12 +6001,12 @@
       "title": "読み取り専用です。",
       "ended": "Benthic+の利用は{date}に終了しました。",
       "never": "Benthicアカウントにサインインしていません。",
-      "none": "このアカウントにはBenthic+もBenthic Bureauもありません。",
+      "none": "このアカウントにはBenthic+もBenthic Desktopもありません。",
       "graceOver": "Benthicは30日以上、利用資格を確認できていません。",
       "tail": "ログブックの表示とエクスポートはできます。追加、変更、同期はできません。",
       "export": "ログブックをエクスポート",
       "renewOnDevice": "スマートフォンまたはタブレットでBenthic+を更新してください。",
-      "buy": "Benthic Bureauを購入",
+      "buy": "Benthic Desktopを購入",
       "renew": "Benthic+を更新",
       "snackbar": "読み取り専用です。ログブックを変更するには、Benthic+のアカウントでサインインしてください。"
     }
@@ -6046,8 +6030,8 @@
       "email": "メールで続ける",
       "note": "未購入の場合は、Benthic+のご案内が表示されます。定期購入するまでアカウントは作成されません。",
       "without": "アカウントなしで続ける",
-      "leadDesktop": "Benthic BureauまたはBenthic+をお持ちですか？ 購入したアカウント（Google、Apple、メール）でサインインしてください。",
-      "noteDesktop": "まだお客様でない場合は、Benthic BureauとBenthic+のご案内が表示されます。購入するまでアカウントは作成されません。",
+      "leadDesktop": "Benthic DesktopまたはBenthic+をお持ちですか？ 購入したアカウント（Google、Apple、メール）でサインインしてください。",
+      "noteDesktop": "まだお客様でない場合は、Benthic DesktopとBenthic+のご案内が表示されます。購入するまでアカウントは作成されません。",
       "sampleDesktop": "サンプルログブックで試す"
     },
     "offer": {
@@ -6069,9 +6053,9 @@
       "maintenanceText": "レギュレーター、タンク、ベスト：期限の30日前に通知します。",
       "trips": "トリップ",
       "tripsText": "トリップごとの写真、思い出、書類。",
-      "price": "$14.99 US",
+      "price": "$12.99 US",
       "per": "年額",
-      "priceDetail": "月あたり$1.25",
+      "priceDetail": "月あたり約$1",
       "subscribe": "定期購入",
       "without": "定期購入せずに続ける",
       "restore": "購入を復元",

@@ -61,7 +61,7 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
   let window = null;
 
   /**
-   * What the page says of its logbook document (Benthic Bureau, task 2026-12-14-596). `on`: false for everyone else, and nothing here
+   * What the page says of its logbook document (Benthic Desktop, task 2026-12-14-596). `on`: false for everyone else, and nothing here
    * changes for them.
    * @type {{ on: boolean, name: string, modified: boolean, recents: { id: string, name: string }[] }}
    */

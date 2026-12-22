@@ -11,7 +11,7 @@
  * @param {(command: string) => void} send
  * @param {{ profileAvailable?: boolean, wide?: boolean, documents?: { on: boolean, recents: { id: string, name: string }[] }, actions?: { openProfile?: () => void, closeLogbook?: () => void } }} [logbooks]
  *   what the logbook items do in the main process (one logbook since 12 December 2026); `documents`: the logbook is a document
- *   of Benthic Bureau (task 2026-12-14-596), with its own Fichier menu
+ *   of Benthic Desktop (task 2026-12-14-596), with its own Fichier menu
  * @returns {import('electron').MenuItemConstructorOptions[]}
  */
 function menuTemplate(texts, send, logbooks = {}) {

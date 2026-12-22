@@ -12515,7 +12515,7 @@ Christian decided this on 22 December 2026. All apps (phone, tablet, desktop).
 - [ ] A dive with deco: violet fill under 0 down to the computed ceiling; red fill for the computer's ceiling; both visible where they overlap.
 - [ ] Layer off: no fill.
 
-## [ ] 2026-12-22-647 Pricing, lot 1: Benthic+ at 12.99 USD a year, « Benthic Desktop », no Mac App Store
+## [x] 2026-12-22-647 Pricing, lot 1: Benthic+ at 12.99 USD a year, « Benthic Desktop », no Mac App Store
 
 Christian decided this on 22 December 2026, following the business plan revised the same day (prices by region in Christian's private business plan; Benthic+ for life comes in a later task).
 
@@ -12529,9 +12529,11 @@ Christian decided this on 22 December 2026, following the business plan revised 
 **Mock-ups** (`docs/mockups`): updated in place — `compte-*`, `*-btplus-offre*`, `*-btplus-complet*`, `*-btplus-achat-*`, `bureau-compte-*`, `bureau-forfait*`, `bureau-decouvrir-btplus*`, `bureau-activation*`, `bureau-premier-lancement*`, and every `site-*` page. Removed: `bureau-mas-*` (Mac App Store) and the old `*-odplus-*` boards.
 
 **Check:**
-- [ ] No « 14,99 », « 1,25 $ » or « Benthic Bureau » left in the app strings, the site or the docs (`git grep`).
-- [ ] Paddle checkout in Quebec: 39.99 + 5.99 = 45.98 CA$.
-- [ ] No Mac App Store purchase code or text remains.
+- [x] No « 14,99 », « 1,25 $ » or « Benthic Bureau » left in the app strings, the site or the docs (`git grep`; left: released CHANGELOG entries, closed inbox tasks, and `docs/mockups-release/` copies that still show the old price).
+- [ ] Paddle checkout in Quebec: 39.99 + 5.99 = 45.98 CA$ (the purchase page shows it with the test stub; the real Paddle prices are Christian's to set).
+- [x] No Mac App Store purchase code or text remains.
+
+Done in « Task 647: Benthic+ at 12.99 USD, Benthic Desktop, no Mac App Store » (branch `feature/pricing-647`, with benthic-server's branch of the same name). Tasks 584, 586 and 587 (Mac App Store) are left open for Christian to close.
 
 ## [ ] 2026-12-22-648 Pricing, lots 2 and 3: Benthic+ for life (49.99 USD once), apps and website
 

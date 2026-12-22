@@ -24,7 +24,6 @@
   import { showSnackbar } from '../lib/snackbar.js';
   import { t } from '../lib/i18n.js';
   import { accountLock } from '../lib/locked-data.svelte.js';
-  import { oneTimeKey } from '../lib/desktop-plan.js';
   import DesktopPlanPill from './DesktopPlanPill.svelte';
   import DesktopPlanSheet from './DesktopPlanSheet.svelte';
   import { access, accessEnforced } from '../lib/desktop-access.svelte.js';
@@ -50,10 +49,10 @@
   const subscriber = $derived(variant === 'subscriber');
   const gitSheet = $derived(variant === 'git');
   // Task 2026-12-03-483: the desktop app's plan. « Votre forfait » under « Gérer le compte » (bureau-compte-forfait-btplus,
-  // bureau-compte-forfait-bureau); a Benthic Bureau account has its own sheet: the Benthic+ layout without the « + » marks,
+  // bureau-compte-forfait-bureau); a Benthic Desktop account has its own sheet: the Benthic+ layout without the « + » marks,
   // the logbook kept on this computer and when the plan was last checked, no backup (bureau-compte-bureau-macos).
   const planRow = $derived(accessEnforced && (access.plan === 'bureau' || access.plan === 'plus'));
-  // The desktop plan is the server's word on what the account holds: Benthic Bureau means no Benthic+ (Benthic+ would win), even
+  // The desktop plan is the server's word on what the account holds: Benthic Desktop means no Benthic+ (Benthic+ would win), even
   // while the Benthic+ state has not been read from the server yet.
   const bureau = $derived(accessEnforced && access.plan === 'bureau' && !gitSheet);
   const bureauEmail = $derived(email || access.email);
@@ -146,7 +145,7 @@
       <span class="bc-desktop-account--plan-label">{t('desktopPlan.account.row')}</span>
       <span class="bc-desktop-account--plan-line">
         <DesktopPlanPill plan={access.plan === 'bureau' ? 'bureau' : 'plus'} small />
-        <span>{access.plan === 'bureau' ? t(oneTimeKey(access.bureauStore)) : access.planEndsOn ? t('desktopPlan.plan.until', { date: planDay(access.planEndsOn) }) : t('desktopPlan.plan.annual')}</span>
+        <span>{access.plan === 'bureau' ? t('desktopPlan.plan.oneTime') : access.planEndsOn ? t('desktopPlan.plan.until', { date: planDay(access.planEndsOn) }) : t('desktopPlan.plan.annual')}</span>
       </span>
     </span>
     <Icon name="chevron" size={18} />
@@ -154,7 +153,7 @@
 {/snippet}
 
 {#if navigation.accountOpen && bureau}
-  <!-- Benthic Bureau (task 2026-12-03-483, docs/mockups/bureau-compte-forfait-bureau.dc.html, bureau-compte-bureau-macos.dc.html). -->
+  <!-- Benthic Desktop (task 2026-12-03-483, docs/mockups/bureau-compte-forfait-bureau.dc.html, bureau-compte-bureau-macos.dc.html). -->
   <div class="bc-desktop-account bc-desktop-account--plus bc-desktop-account--bureau" role="dialog" aria-label={t('desktopSettings.account.sheet')} bind:this={sheet}>
     <div class="bc-desktop-account--brand">
       <img class="bc-desktop-account--logo bc-desktop-account--light" src="/logo-light.svg" alt="" width="24" height="24" />
