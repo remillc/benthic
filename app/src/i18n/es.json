@@ -8336,6 +8336,7 @@
       "idea": "Idea"
     },
     "description": "Descripción",
+    "descriptionRequired": "Descripción *",
     "hint": "Lo que vio, y dónde.",
     "attach": "Adjuntar una captura de pantalla",
     "captureNote": "La pantalla {screen}, sin el botón Informar.",

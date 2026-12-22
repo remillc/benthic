@@ -5,7 +5,7 @@
 // what each answer of the server means. The server's contract is benthic-server, docs/feedback.md (`POST /v1/feedback`,
 // with the session when signed in, anonymous otherwise). The reactive side is lib/feedback.svelte.js.
 //
-// Nothing from the logbook is ever sent: the text the tester types (optional since 12 December 2026, Christian), the type,
+// Nothing from the logbook is ever sent: the text the tester types (required again since 22 December 2026, Christian), the type,
 // the screenshot when the box is checked, the context below (app, system, model, language, the screen's name) and, since
 // 12 December 2026, the app's log: exactly the lines an error report carries (lib/error-report.js, reportLog: the app's
 // own log and the navigation trace, scrubbed by lib/error-scrub.js), at most 100 lines of 300 characters.
@@ -66,11 +66,11 @@ export const sendsWithSession = (writer, account) =>
   !!writer && !!account.signedIn && !!account.email && account.email.trim().toLowerCase() === writer.trim().toLowerCase();
 
 /**
- * Whether « Envoyer » can be pressed: a text not too long. The text is optional (Christian, 12 December 2026): an empty one
- * sends the type, the context and the log.
+ * Whether « Envoyer » can be pressed: some text, not too long. Optional from 12 to 22 December 2026; required again since
+ * (Christian, 22 December 2026): feedbacks with only a screenshot or a log could not be acted on.
  * @param {string} text
  */
-export const canSendFeedback = (text) => typeof text === 'string' && [...text.trim()].length <= FEEDBACK_TEXT_MAX;
+export const canSendFeedback = (text) => typeof text === 'string' && text.trim().length > 0 && [...text.trim()].length <= FEEDBACK_TEXT_MAX;
 
 /** A type the server knows, else the default (Bogue). @param {unknown} type @returns {FeedbackType} */
 export const feedbackType = (type) => (FEEDBACK_TYPES.includes(/** @type {any} */ (type)) ? /** @type {FeedbackType} */ (type) : 'bug');

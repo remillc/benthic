@@ -8048,6 +8048,7 @@
       "idea": "아이디어"
     },
     "description": "설명",
+    "descriptionRequired": "설명 *",
     "hint": "본 내용과 위치를 적어 주세요.",
     "attach": "스크린샷 첨부",
     "captureNote": "{screen} 화면이에요. 신고 버튼은 제외돼요.",

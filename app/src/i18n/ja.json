@@ -8048,6 +8048,7 @@
       "idea": "アイデア"
     },
     "description": "説明",
+    "descriptionRequired": "説明 *",
     "hint": "見たことと、その場所を書いてください。",
     "attach": "スクリーンショットを添付",
     "captureNote": "「{screen}」画面。報告ボタンは写りません。",
