@@ -37,7 +37,24 @@ export const PLUS_FIRST = new Map([
 
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
-  next: [],
+  next: [
+    {
+      title: OTHER,
+      lines: [
+        {
+          label: 'fixed',
+          fr: 'Plongées téléchargées : le temps jusqu’à la surface et le temps de fond restant ne retombent plus à zéro aux événements de l’ordinateur.',
+          en: 'Downloaded dives: the time to surface and the remaining bottom time no longer drop to zero at dive computer events.',
+          de: 'Heruntergeladene Tauchgänge: Die Zeit bis zur Oberfläche und die verbleibende Grundzeit fallen bei Ereignissen des Tauchcomputers nicht mehr auf null.',
+          es: 'Inmersiones descargadas: el tiempo hasta la superficie y el tiempo de fondo restante ya no caen a cero en los eventos del ordenador.',
+          ja: 'ダウンロードしたダイブ：ダイブコンピュータのイベント時に、浮上までの時間と残り底時間が0に戻らなくなりました。',
+          it: 'Immersioni scaricate: il tempo fino alla superficie e il tempo di fondo rimanente non scendono più a zero agli eventi del computer.',
+          ko: '내려받은 다이브: 다이브 컴퓨터 이벤트에서 수면까지 시간과 남은 바닥 시간이 더 이상 0으로 떨어지지 않아요.',
+          zh: '已下载的潜水：潜水电脑事件处，上升时间和剩余底部时间不再归零。',
+        },
+      ],
+    },
+  ],
   '0.16.1': [
     {
       title: OTHER,
