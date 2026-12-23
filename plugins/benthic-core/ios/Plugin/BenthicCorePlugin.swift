@@ -161,6 +161,8 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "grantShareFile", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "saveVisibleFile", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "saveFileAs", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "savePhoto", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "deleteSavedPhoto", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "exportDives", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "htmlToPdf", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openNotificationSettings", returnType: CAPPluginReturnPromise),
@@ -2400,6 +2402,45 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
                 call.resolve(["name": chosen, "place": "files"])
             } catch {
                 call.reject("FAILED", "FAILED")
+            }
+        }
+    }
+
+    /// « Télécharger » of a trip's photo (inbox task 2026-12-23-659): a file of the app's cache (writeShareFile) added, unchanged,
+    /// to the photo library (add-only access, asked the first time). Resolves { id (the asset's local identifier, for
+    /// deleteSavedPhoto), place: "photos", name }; rejects BAD_ARGUMENT, DENIED (access refused) or FAILED.
+    @objc func savePhoto(_ call: CAPPluginCall) {
+        let source = call.getString("uri") ?? ""
+        let name = ((call.getString("name") ?? "") as NSString).lastPathComponent
+        let mime = call.getString("mime") ?? "image/jpeg"
+        let fm = FileManager.default
+        let url = (source.hasPrefix("file:") ? URL(string: source) : URL(fileURLWithPath: source))?.standardizedFileURL.resolvingSymlinksInPath()
+        let caches = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0].standardizedFileURL.resolvingSymlinksInPath().path + "/"
+        let temporary = fm.temporaryDirectory.standardizedFileURL.resolvingSymlinksInPath().path + "/"
+        guard let file = url, !name.isEmpty, mime.hasPrefix("image/"), fm.fileExists(atPath: file.path),
+              file.path.hasPrefix(caches) || file.path.hasPrefix(temporary) else {
+            call.reject("Not a file of the app's cache", "BAD_ARGUMENT")
+            return
+        }
+        PhotoLibrarySave.save(file: file, name: name) { result in
+            switch result {
+            case .success(let id): call.resolve(["id": id, "place": "photos", "name": name])
+            case .failure(let failure): call.reject(failure.message, failure.code)
+            }
+        }
+    }
+
+    /// « Annuler » after savePhoto: the asset it added, deleted. The system asks for access to the library the first time,
+    /// then asks to confirm the deletion; { deleted: false } when the person refuses either. Rejects BAD_ARGUMENT.
+    @objc func deleteSavedPhoto(_ call: CAPPluginCall) {
+        guard let id = call.getString("id"), !id.isEmpty else {
+            call.reject("Missing id", "BAD_ARGUMENT")
+            return
+        }
+        PhotoLibrarySave.delete(identifier: id) { result in
+            switch result {
+            case .success(let deleted): call.resolve(["deleted": deleted])
+            case .failure(let failure): call.reject(failure.message, failure.code)
             }
         }
     }

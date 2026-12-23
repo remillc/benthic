@@ -554,6 +554,17 @@ export function countryNamer(language) {
 export const PHOTO_TILES = 6;
 
 /**
+ * The dive a trip's photo belongs to, for the caption of the photo in full screen (inbox task 2026-12-23-659, « Palancar
+ * Gardens · N° 298 », which opens that dive): null for the trip's own photos and for a dive no longer in the trip.
+ * @param {{ own?: boolean, diveId?: string }} photo @param {LogDive[]} dives the trip's dives
+ * @returns {LogDive|null}
+ */
+export function photoDiveOf(photo, dives) {
+  if (photo.own || !photo.diveId) return null;
+  return dives.find((d) => d.benthicId === photo.diveId) ?? null;
+}
+
+/**
  * How many photos the trip's grid shows, and the « +N » after them (Christian, 22 December 2026): up to six photos all show;
  * more show five, then « +N » for the rest.
  * @param {number} count the trip's photos @returns {{ shown: number, more: number }}

@@ -2744,6 +2744,86 @@ class BenthicCorePlugin : Plugin() {
     }
 
     /**
+     * « Télécharger » of a trip's photo (inbox task 2026-12-23-659): a file of the app's cache (writeShareFile) copied, unchanged,
+     * to Pictures/Benthic, where the gallery shows it. Android 10 and later: MediaStore, no permission. Android 7 to 9 would need
+     * the storage permission, which the app does not declare: FAILED. Resolves { id (the MediaStore entry's address, for
+     * deleteSavedPhoto), place: "photos", name }; rejects BAD_ARGUMENT or FAILED.
+     */
+    @PluginMethod
+    fun savePhoto(call: PluginCall) {
+        val source = call.getString("uri").orEmpty()
+        val name = File(call.getString("name").orEmpty()).name
+        val mime = call.getString("mime").orEmpty().ifEmpty { "image/jpeg" }
+        Thread {
+            try {
+                val file = cacheFileOf(source)
+                if (file == null || name.isEmpty() || !mime.startsWith("image/")) {
+                    call.reject("Not a file of the app's cache", "BAD_ARGUMENT")
+                    return@Thread
+                }
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                    call.reject("No storage permission", "FAILED")
+                    return@Thread
+                }
+                val resolver = context.contentResolver
+                val values = android.content.ContentValues().apply {
+                    put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name)
+                    put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime)
+                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/Benthic")
+                    put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
+                }
+                val collection = android.provider.MediaStore.Images.Media.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                val uri = resolver.insert(collection, values) ?: throw IllegalStateException("insert")
+                try {
+                    val out = resolver.openOutputStream(uri) ?: throw IllegalStateException("open")
+                    out.use { stream -> file.inputStream().use { it.copyTo(stream) } }
+                    values.clear()
+                    values.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0)
+                    resolver.update(uri, values, null, null)
+                } catch (e: Exception) {
+                    resolver.delete(uri, null, null)
+                    throw e
+                }
+                var kept = name
+                resolver.query(uri, arrayOf(android.provider.MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) kept = c.getString(0) ?: name }
+                Log.i(TAG, "savePhoto: ${file.length()} bytes saved in Pictures")
+                call.resolve(JSObject().put("id", uri.toString()).put("place", "photos").put("name", kept))
+            } catch (e: Exception) {
+                Log.w(TAG, "savePhoto: ${e.javaClass.simpleName}")
+                call.reject("FAILED", "FAILED")
+            }
+        }.start()
+    }
+
+    /**
+     * « Annuler » after savePhoto: deletes the MediaStore entry it created (an app may delete its own entries without asking).
+     * Only an address of the images collection is taken. Resolves { deleted }; rejects BAD_ARGUMENT or FAILED.
+     */
+    @PluginMethod
+    fun deleteSavedPhoto(call: PluginCall) {
+        val id = call.getString("id").orEmpty()
+        Thread {
+            try {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                    call.reject("Not a saved photo", "BAD_ARGUMENT")
+                    return@Thread
+                }
+                val uri = Uri.parse(id)
+                val images = android.provider.MediaStore.Images.Media.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                if (uri.scheme != "content" || uri.authority != images.authority || !uri.path.orEmpty().startsWith(images.path.orEmpty() + "/")) {
+                    call.reject("Not a saved photo", "BAD_ARGUMENT")
+                    return@Thread
+                }
+                val rows = context.contentResolver.delete(uri, null, null)
+                call.resolve(JSObject().put("deleted", rows > 0))
+            } catch (e: Exception) {
+                Log.w(TAG, "deleteSavedPhoto: ${e.javaClass.simpleName}")
+                call.reject("FAILED", "FAILED")
+            }
+        }.start()
+    }
+
+    /**
      * When the device's logbook last changed (ms since 1970, 0 when unknown): every save is a commit, which rewrites the
      * branch's reference (or its reflog), so the newest of those files is the last change.
      */

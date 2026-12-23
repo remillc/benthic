@@ -47,6 +47,12 @@
       "one": "{n} autre photo",
       "other": "{n} autres photos"
     },
+    "photoDive": "{site} · N° {number}",
+    "photoDownload": "Télécharger",
+    "photoSavedPhotos": "Photo enregistrée dans Photos",
+    "photoSavedDownloads": "Photo enregistrée dans Téléchargements",
+    "photoSaveFailed": "La photo n’a pas été enregistrée",
+    "photoUndoFailed": "La copie n’a pas été supprimée",
     "memories": "Souvenirs",
     "wildlife": "Faune observée",
     "favorite": "Plongée favorite",

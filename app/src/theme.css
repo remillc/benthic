@@ -936,6 +936,15 @@
     --bc-viewer: #000000;
     --bc-viewer-on: #FFFFFF;
     --bc-viewer-control: rgb(255 255 255 / 0.2);
+    /* A trip's photo in full screen (inbox task 2026-12-23-659): the bars, the caption's lines, the ‹ › buttons, the desktop's ground. */
+    --bc-viewer-bar: rgb(0 0 0 / 0.55);
+    --bc-viewer-caption: rgb(255 255 255 / 0.85);
+    --bc-viewer-dim: rgb(255 255 255 / 0.75);
+    --bc-viewer-step: rgb(255 255 255 / 0.14);
+    --bc-viewer-desk: #0B0B0C;
+    --bc-viewer-snackbar: #E6E1E5;
+    --bc-viewer-snackbar-ios: rgb(242 242 240 / 0.97);
+    --bc-viewer-snackbar-ink: #1F2124;
     /* Android tablet FAB menu (spec, section 8): its light scrim and its tonal choices. */
     --bc-fab-scrim: rgb(0 0 0 / 0.16);
     --bc-fab-tonal: #E3E1DC;
@@ -3268,6 +3277,52 @@ html.md {
       left: 16px;
       right: 16px;
       margin-inline: auto;
+    }
+
+    /* Over a photo in full screen (inbox task 2026-12-23-659, *profil-voyage-photo-telechargee*): light on the black ground,
+       above the caption; centred and narrower on a tablet and the desktop, iOS's rounded card on iPhone and iPad. */
+    &.bc-snackbar-viewer {
+      --bc-snackbar-bottom: 112px;
+      background: var(--bc-viewer-snackbar);
+      color: var(--bc-viewer-snackbar-ink);
+      box-shadow: 0 3px 8px rgb(0 0 0 / 0.3);
+
+      .toast-content {
+        padding-block: 0;
+      }
+
+      .toast-button {
+        color: var(--bc-secondary);
+      }
+
+      @media (min-width: 768px) {
+        --bc-snackbar-bottom: 96px;
+        width: 420px;
+        margin-inline: auto;
+      }
+
+      html.bc-desktop-app & {
+        --bc-snackbar-bottom: 120px;
+        width: 440px;
+      }
+
+      html.ios & {
+        --bc-snackbar-bottom: 110px;
+        left: 16px;
+        right: 16px;
+        width: max-content;
+        margin-inline: auto;
+        min-width: 320px;
+        border-radius: 14px;
+        background: var(--bc-viewer-snackbar-ios);
+        box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+      }
+
+      @media (min-width: 768px) {
+        html.ios & {
+          --bc-snackbar-bottom: 90px;
+        }
+      }
     }
 
     /* Three lines for a notice that names an item. */

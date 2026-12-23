@@ -960,6 +960,18 @@ export function withWaterType(result) {
  *   (MediaStore), the app's Documents folder on iOS (Files › Benthic), the Downloads folder on the desktop. `name` is the
  *   file's name; when it is taken, « name (2).ext », « name (3).ext »… The name kept comes back. The cache file stays (the
  *   caller deletes it). Rejects BAD_ARGUMENT (not a file of the app's cache), FAILED.
+ * @property {(options: {uri: string, name: string, mime: string}) => Promise<{id: string, place: 'photos'|'downloads', name: string}>} savePhoto
+ *   « Télécharger » of a trip's photo (inbox task 2026-12-23-659): a file of the app's cache (writeShareFile) copied, unchanged,
+ *   where the device keeps photos: Android's Pictures/Benthic (MediaStore, no permission from Android 10; Android 7 to 9 need
+ *   the storage permission, which the app does not ask for: FAILED), the iOS photo library (add-only access, asked the first
+ *   time; DENIED when refused), the desktop's Downloads folder (« name (2).ext »… when the name is taken). `id` names the
+ *   saved copy for deleteSavedPhoto; `place` is where it went. The cache file stays (the caller deletes it). Rejects
+ *   BAD_ARGUMENT (not a file of the app's cache), DENIED, FAILED.
+ * @property {(options: {id: string}) => Promise<{deleted: boolean}>} deleteSavedPhoto
+ *   « Annuler » after savePhoto: deletes the copy it saved, only one savePhoto made (an `id` it gave back). Android: the
+ *   MediaStore entry the app created (no prompt); iOS: the system asks for access to the whole library the first time, then
+ *   asks to confirm the deletion (`deleted` false when refused); desktop: the file in Downloads, saved during this run of
+ *   the app. Rejects BAD_ARGUMENT, FAILED.
  * @property {(options: {uri: string, name: string, mime?: string}) => Promise<{saved: boolean, name?: string}>} saveFileAs
  *   « Exporter ce carnet » (inbox task 2026-12-15-603): the system's save dialog for a file of the app's cache (a staged
  *   export), offered under `name`: Android's file picker (create document), iOS's document picker (export mode), the
@@ -1440,6 +1452,8 @@ export const BenthicCore = {
   grantShareFile: (options) => native.grantShareFile(options),
   saveVisibleFile: (options) => native.saveVisibleFile(options),
   saveFileAs: (options) => native.saveFileAs(options),
+  savePhoto: (options) => native.savePhoto(options),
+  deleteSavedPhoto: (options) => native.deleteSavedPhoto(options),
   exportDives: (options) => native.exportDives(options),
   /** Desktop only: the extra columns of the logbook's table, for every listed dive. */
   async diveColumns() {

@@ -1067,6 +1067,31 @@ export class BenthicCoreDesktop extends WebPlugin {
   }
 
   /**
+   * « Télécharger » of a trip's photo (core-api.js, savePhoto): the file copied to the Downloads folder under a free name;
+   * its path is the id deleteSavedPhoto takes.
+   * @param {{uri?: string, name?: string, mime?: string}} options
+   */
+  async savePhoto(options) {
+    const saved = await this.saveVisibleFile(options);
+    if (!saved?.path) throw reject('No path', 'FAILED');
+    return { id: String(saved.path), place: 'downloads', name: saved.name };
+  }
+
+  /**
+   * « Annuler » after savePhoto (core-api.js, deleteSavedPhoto): the main process deletes the file only when this run of the
+   * app saved it there.
+   * @param {{id?: string}} options
+   */
+  async deleteSavedPhoto(options) {
+    if (!options?.id) throw reject('Missing id', 'BAD_ARGUMENT');
+    try {
+      return await this.bridge.removeVisible({ path: options.id });
+    } catch (e) {
+      throw reject(String(/** @type {any} */ (e)?.message ?? e), /BAD_ARGUMENT/.test(String(/** @type {any} */ (e)?.message ?? e)) ? 'BAD_ARGUMENT' : 'FAILED');
+    }
+  }
+
+  /**
    * The system's save dialog for a staged file (core-api.js, saveFileAs).
    * @param {{uri?: string, name?: string}} options
    */

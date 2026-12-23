@@ -154,3 +154,14 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **For whom:** Benthic Desktop buyers, on mobile.
 - **Where it could appear:** Benthic Desktop's « Découvrir Benthic+ », the purchase e-mail of Benthic Desktop, the site's Aide.
 - **Source:** task 2026-12-22-651; `app/src/lib/lifetime-discount.svelte.js`, `app/src/components/BenthicPlusPlans.svelte`.
+
+## A trip's photos in full screen: swipe, the dive under the photo
+
+- **What it does:** a photo tapped in « Photos » of a trip opens full screen. A swipe (‹ › on a tablet and on the
+  computer, and the arrow keys there) goes through all the trip's photos, its own and its dives', with « n sur N » at the
+  top. The line under the photo names its dive (« Palancar Gardens · N° 298 »): a tap opens that dive. « Télécharger »
+  saves the original in Photos (in Téléchargements on the computer); « Annuler » deletes that copy. On iPhone and iPad
+  the system asks for access to the library, then to confirm the deletion.
+- **For whom:** Benthic+.
+- **Where it could appear:** the help of the trip's page, the release notes.
+- **Source:** task 2026-12-23-659; `app/src/components/MediaViewerBody.svelte` (`ondownload`, `diveOf`), `app/src/lib/media-share.js` (`downloadPhoto`).

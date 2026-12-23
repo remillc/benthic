@@ -50,6 +50,7 @@
 //   htmlToPdf({html, name, letter})   renders a page to a PDF in <temp>/share: resolves { path }
 //   saveAs({path, name})     the system's save dialog for a file of <temp>/share: resolves { saved, path }
 //   saveVisible({path, name})  a file of <temp> copied to the Downloads folder under a free name: resolves { name, place, path }
+//   removeVisible({path})    deletes a file saveVisible wrote during this run (« Annuler » after a photo saved): resolves { deleted }
 //   clipboard.write({text, dives, png})   the system clipboard gets the plain text; the dives' Subsurface XML is
 //                            kept by the main process with it (task 2026-11-15-178); `png` (base64): an image put on
 //                            the clipboard with the text (« Résumé et image » of the share sheet)
@@ -1056,6 +1057,8 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     }
   });
 
+  /** The files saveVisible wrote during this run: the only ones removeVisible deletes. */
+  const savedVisible = new Set();
   // A file staged in <temp> copied to the Downloads folder (to-do #347: the device's logbook written to a .benthic file
   // before the account's replaces it). A taken name becomes « name (2).ext »…; the file is never overwritten. Resolves
   // { name, place: 'downloads', path }.
@@ -1075,12 +1078,32 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
         try {
           // COPYFILE_EXCL: a file of that name that appeared meanwhile is never replaced.
           await fs.promises.copyFile(from, target, fs.constants.COPYFILE_EXCL);
+          savedVisible.add(target);
           return { ok: true, value: { name: chosen, place: 'downloads', path: target } };
         } catch (e) {
           if (e?.code !== 'EEXIST') throw e;
         }
       }
       throw new Error('FAILED: no free name');
+    } catch (e) {
+      return { ok: false, error: String(e && e.message ? e.message : e) };
+    }
+  });
+
+  // « Annuler » after a trip's photo saved to Downloads (inbox task 2026-12-23-659): the copy is deleted, only when this run
+  // of the app wrote it (saveVisible); a file the person already moved or deleted answers { deleted: false }.
+  ipcMain.handle('bc:removeVisible', async (_event, options) => {
+    try {
+      const target = String(options?.path ?? '');
+      if (!savedVisible.has(target)) throw new Error('BAD_ARGUMENT: not a file saved by the app');
+      savedVisible.delete(target);
+      try {
+        await fs.promises.unlink(target);
+      } catch (e) {
+        if (e?.code === 'ENOENT') return { ok: true, value: { deleted: false } };
+        throw e;
+      }
+      return { ok: true, value: { deleted: true } };
     } catch (e) {
       return { ok: false, error: String(e && e.message ? e.message : e) };
     }

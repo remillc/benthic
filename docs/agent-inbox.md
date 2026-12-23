@@ -12705,7 +12705,7 @@ In the iPad profile pane, the row « Brevets » is renamed « Brevets et documen
 
 Done in nothing to change: every platform's profile pane (ProfileNav.svelte, ProfileDiver.svelte) already reads gear.profile.certifications, « Brevets et documents »; the iPad capture of task 656 shows it.
 
-## [ ] 2026-12-23-659 Voyages: a trip photo in full screen (Share, Download); photo placeholders in the trip mock-ups
+## [x] 2026-12-23-659 Voyages: a trip photo in full screen (Share, Download); photo placeholders in the trip mock-ups
 
 **1. A trip photo in full screen** (to-do #411, Benthic+). Tapping a photo in « Photos » on a trip's page opens it full screen, on every device. Start from each device's dive photo viewer:
 - Top: back to the trip's page (« ‹ Cozumel » on iPhone and iPad; ← on Android; ✕ on desktop), and « n sur N ».

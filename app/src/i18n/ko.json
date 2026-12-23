@@ -47,6 +47,12 @@
       "one": "사진 {n}장 더 보기",
       "other": "사진 {n}장 더 보기"
     },
+    "photoDive": "{site} · {number}번",
+    "photoDownload": "다운로드",
+    "photoSavedPhotos": "사진을 사진 앱에 저장함",
+    "photoSavedDownloads": "사진을 다운로드 폴더에 저장함",
+    "photoSaveFailed": "사진을 저장하지 못함",
+    "photoUndoFailed": "사본을 삭제하지 못함",
     "memories": "추억",
     "wildlife": "본 생물",
     "favorite": "즐겨찾기 다이빙",
