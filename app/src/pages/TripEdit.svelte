@@ -419,7 +419,7 @@
 {#snippet coverBlock()}
   <!-- A trip that lives in its file only, without a photo: a photo icon on grey-blue, pale on a phone, deep in a pane. -->
   <div class="bc-trip-edit--cover" class:bc-trip-edit--cover-pale={fileOnly && !cover && !inProfile} class:bc-trip-edit--cover-none={fileOnly && !cover && inProfile}>
-    {#if cover}<img src={cover} alt="" />{:else if fileOnly}<Icon name="coverPhoto" size={inProfile ? 36 : 32} weight={1.6} />{/if}
+    {#if cover}<img src={cover} alt="" />{:else if fileOnly}<Icon name="coverPhoto" size={inProfile ? 44 : 40} weight={1.6} />{/if}
   </div>
   {#if photosOn}
     <button type="button" class="bc-trip-edit--cover-button" onclick={() => (creating && !fileId ? pickPhotos(true) : (choosingCover = true))}>

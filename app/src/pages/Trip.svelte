@@ -763,7 +763,7 @@
   {#if f}
     <div class="bc-trip--body bc-trip--empty-trip" class:bc-trip--wide={wide}>
       <header class="bc-trip--cover" class:bc-trip--cover-photo={!!cover} class:bc-trip--cover-none={!cover}>
-        {#if cover}<img class="bc-trip--cover-image" src={cover} alt={t('trips.coverLabel', { place: f.location ?? '' })} />{:else}<span class="bc-trip--cover-icon"><Icon name="coverPhoto" size={36} weight={1.6} /></span>{/if}
+        {#if cover}<img class="bc-trip--cover-image" src={cover} alt={t('trips.coverLabel', { place: f.location ?? '' })} />{:else}<span class="bc-trip--cover-icon"><Icon name="coverPhoto" size={44} weight={1.6} /></span>{/if}
         {@render coverButtons()}
         <div class="bc-trip--cover-text">
           {#if f.kind}<p class="bc-trip--kind">{tValue('trips.kinds', f.kind)}</p>{/if}
