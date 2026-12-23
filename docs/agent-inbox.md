@@ -12675,3 +12675,17 @@ Matches what the Android app already shows (list of trips on phone and tablet); 
 - [ ] Only the first trip of the list has a large card; the others are compact, on every device.
 - [ ] A trip without a cover shows the photo icon, never the suitcase, in its large card, its page and the new-trip form.
 - [ ] The Voyages row's count equals the number of trips in the list.
+
+## [ ] 2026-12-23-657 Profile, Voyages: taller cover on the list's large card; desktop list (correction to task 656)
+
+Task 656 stays valid; this task corrects and adds to it.
+
+**1. Desktop list.** `bureau-profil-voyages` was not up to date when task 656 was sent. It now follows 656: one large card for the most recent trip, compact cards for the older ones (two columns), and « 5 voyages » in the Voyages row.
+
+**2. Taller cover.** On every device, the cover area of the list's large card is now 200 px high (was 96 or 112), with or without a photo.
+
+**Mock-ups** (`docs/mockups`): `profil-voyages-android`, `ios-profil-voyages`, `android-tablette-profil-voyages-paysage`, `tablette-profil-voyages`, `bureau-profil-voyages`.
+
+**Check:**
+- [ ] The large card's cover is 200 px high on phones, tablets and desktop.
+- [ ] The desktop list matches the other devices.
