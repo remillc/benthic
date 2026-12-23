@@ -19,10 +19,10 @@
 
 import { normalise } from './site-search.js';
 
-/** @typedef {'cruise'|'centre'|'shore'|'expedition'} TripKind */
+/** @typedef {'cruise'|'centre'|'shore'|'expedition'|'certification'} TripKind */
 
 /** « Croisière », « Séjour en centre de plongée », « Plongée du bord », « Expédition ». @type {TripKind[]} */
-export const TRIP_KINDS = ['cruise', 'centre', 'shore', 'expedition'];
+export const TRIP_KINDS = ['cruise', 'centre', 'shore', 'expedition', 'certification'];
 
 /** The folder of the trip files on the branch and in the device's store. */
 export const TRIPS_FOLDER = 'trips/';

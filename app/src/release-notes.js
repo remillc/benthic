@@ -216,6 +216,18 @@ export const RELEASE_NOTES = {
           ko: '여행 편집: 빈 메뉴의 « 없음 » 표시를 바로잡았어요.',
           zh: '编辑旅行：修正了空菜单中“无”的显示。',
         },
+        {
+          label: 'improved',
+          only: 'plus',
+          fr: 'Voyages : nouveau type de voyage « Certification ».',
+          en: 'Trips: new trip type « Certification ».',
+          de: 'Reisen: neue Reiseart « Brevetkurs ».',
+          es: 'Viajes: nuevo tipo de viaje « Certificación ».',
+          ja: '旅行：旅行の種類に「ライセンス取得」を追加しました。',
+          it: 'Viaggi: nuovo tipo di viaggio « Corso per brevetto ».',
+          ko: '여행: 여행 유형에 « 자격 취득 »을 추가했어요.',
+          zh: '旅行：新增旅行类型“考证”。',
+        },
       ],
     },
     {

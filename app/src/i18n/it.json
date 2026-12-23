@@ -27,7 +27,8 @@
       "cruise": "Crociera",
       "centre": "Soggiorno in diving center",
       "shore": "Immersioni da riva",
-      "expedition": "Spedizione"
+      "expedition": "Spedizione",
+      "certification": "Corso per brevetto"
     },
     "figureDives": {
       "one": "immersione",
