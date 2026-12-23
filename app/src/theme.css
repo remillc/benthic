@@ -133,6 +133,9 @@
     /* The emergency sheet (Benthic+): a deep red band with white text, 7.2:1; white tiles with the red on them. */
     --bc-emergency: #A1372B;
     --bc-on-emergency: #FFFFFF;
+    /* The profile’s « Fiche d’urgence » card (task 2026-12-23-660, profil-accueil-android): pale pink, its title and its disc red (6.0:1). */
+    --bc-emergency-container: #F6D9D4;
+    --bc-emergency-title: #A1372B;
     /* Developer tools (dev only, DevToolsRow and DevToolsMenu): a crimson red on white, close to but apart from the alarm red; 6.0:1 on white. */
     --bc-dev: #C4143C;
     --bc-dev-tint: #FDEDF0;
@@ -1121,6 +1124,8 @@
     --bc-alarm: #FF8A80;
     --bc-emergency: #8E2C21;
     --bc-on-emergency: #FFFFFF;
+    --bc-emergency-container: #4A1F1A;
+    --bc-emergency-title: #F4B4AA;
     /* Developer tools (dev only, DevToolsRow and DevToolsMenu): a light crimson (pinker than the alarm). */
     --bc-dev: #FF93A8;
     --bc-dev-tint: #3A1C24;
@@ -3171,6 +3176,11 @@ html.md {
   /* A sync pill (40 dp and its margin) between the summary and the search bar. */
   &.bc-band-pill {
     --bc-band-h: calc(var(--f7-safe-area-top) + 242px);
+  }
+
+  /* Android's Profile: the diver's name, dives line and chip under the bar (task 2026-12-23-660). */
+  &.bc-band-hero {
+    --bc-band-h: calc(var(--f7-safe-area-top) + 176px);
   }
 
   & .navbar-bg {

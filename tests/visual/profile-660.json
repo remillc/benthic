@@ -1,0 +1,76 @@
+[
+ {
+  "name": "profil-accueil-android",
+  "mockup": "docs/mockups/profil-accueil-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "click": ".bc-navigation-bar--item",
+    "text": "Profil"
+   },
+   {
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "name": "profil-voyages-ligne-android",
+  "mockup": "docs/mockups/profil-voyages-ligne-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "click": ".bc-navigation-bar--item",
+    "text": "Profil"
+   },
+   {
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "name": "ios-profil-accueil",
+  "mockup": "docs/mockups/ios-profil-accueil.dc.html",
+  "device": "iphone",
+  "route": "/profile",
+  "plus": true
+ },
+ {
+  "name": "android-tablette-profil-accueil-paysage",
+  "mockup": "docs/mockups/android-tablette-profil-accueil-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "click": ".bc-nav-rail--item",
+    "text": "Profil"
+   },
+   {
+    "wait": 1000
+   }
+  ]
+ },
+ {
+  "name": "bureau-profil-accueil",
+  "mockup": "docs/mockups/bureau-profil-accueil.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const N=await import('/src/lib/navigation.svelte.js');await N.chooseSection('profile');})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ }
+]

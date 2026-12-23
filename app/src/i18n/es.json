@@ -6699,7 +6699,8 @@
       "information": "Información",
       "later": "Aún no disponible",
       "noPiece": "Aún sin piezas",
-      "informationLine": "Contacto de emergencia, salud",
+      "informationLine": "Contacto de emergencia, fecha de nacimiento, grupo sanguíneo",
+      "informationLineShort": "Contacto de emergencia, grupo sanguíneo",
       "certificationsLine": "{n} certificaciones",
       "noCertification": "Sin certificaciones",
       "encrypted": "Cifrado de extremo a extremo",
@@ -7836,7 +7837,7 @@
     },
     "edit": "Elegir el contenido de la ficha",
     "entry": "Ficha de emergencia",
-    "entryText": "Contacto, grupo sanguíneo, seguro. Disponible sin red.",
+    "entryText": "Grupo sanguíneo, contacto, seguro. Sin red.",
     "unknownBlood": "?",
     "open": "Abrir {title}",
     "content": {

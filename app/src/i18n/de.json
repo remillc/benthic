@@ -6469,7 +6469,8 @@
       "information": "Informationen",
       "later": "Noch nicht verfügbar",
       "noPiece": "Noch kein Teil",
-      "informationLine": "Notfallkontakt, Gesundheit",
+      "informationLine": "Notfallkontakt, Geburtsdatum, Blutgruppe",
+      "informationLineShort": "Notfallkontakt, Blutgruppe",
       "certificationsLine": "{n} Brevets",
       "noCertification": "Kein Brevet",
       "encrypted": "Ende-zu-Ende-verschlüsselt",
@@ -7555,7 +7556,7 @@
     },
     "edit": "Inhalt der Karte wählen",
     "entry": "Notfallkarte",
-    "entryText": "Kontakt, Blutgruppe, Versicherung. Ohne Netz verfügbar.",
+    "entryText": "Blutgruppe, Kontakt, Versicherung. Ohne Netz.",
     "unknownBlood": "?",
     "open": "{title} öffnen",
     "content": {
