@@ -12694,11 +12694,13 @@ Task 656 stays valid; this task corrects and adds to it.
 - [ ] The large card's cover is 200 px high on phones, tablets and desktop.
 - [ ] The desktop list matches the other devices.
 
-## [ ] 2026-12-23-658 iPad, profile pane: « Brevets » becomes « Brevets et documents »
+## [x] 2026-12-23-658 iPad, profile pane: « Brevets » becomes « Brevets et documents »
 
 In the iPad profile pane, the row « Brevets » is renamed « Brevets et documents », as on the Android tablet (task 656) and in the Android app. Its subtitle stays.
 
 **Mock-ups** (`docs/mockups`): `tablette-profil-voyages`, `tablette-profil-voyage`, `tablette-profil-voyage-vide`, `tablette-profil-voyage-nouveau`, `tablette-profil-voyage-modifier`, `tablette-profil-especes`.
 
 **Check:**
-- [ ] The iPad profile pane reads « Brevets et documents » on every profile screen.
+- [x] The iPad profile pane reads « Brevets et documents » on every profile screen.
+
+Done in nothing to change: every platform's profile pane (ProfileNav.svelte, ProfileDiver.svelte) already reads gear.profile.certifications, « Brevets et documents »; the iPad capture of task 656 shows it.
