@@ -209,10 +209,11 @@
       flex-direction: column;
     }
 
+    /* The newest trip's cover, 200 px on every device (task 2026-12-23-657). */
     .bc-trips--cover {
       display: block;
       width: 100%;
-      height: 112px;
+      height: 200px;
       object-fit: cover;
       background: var(--bc-trip-cover);
     }
@@ -328,6 +329,20 @@
       border-radius: 12px;
     }
 
+    /* iPad (tablette-profil-voyages): the pane's title 28 px bold, its line 15 px. */
+    :global(.ios .bc-pf) {
+      .bc-trips--title {
+        margin-top: 5px;
+        font-size: 28px;
+        line-height: 34px;
+      }
+
+      .bc-trips--summary {
+        font-size: 15px;
+        line-height: 20px;
+      }
+    }
+
     /* Wide pane (tablette-profil-voyages): two columns of cards, the title in the pane. */
     :global(.bc-pf) .bc-trips--content {
       padding: 12px 20px 24px;
@@ -337,26 +352,44 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    /* Tablets (tablette-profil-voyages, android-tablette-profil-voyages-paysage): the large card's cover 96 px. */
-    :global(html:not(.bc-desktop-app) .bc-pf) .bc-trips--cover {
-      height: 96px;
-    }
-
-    /* Android tablet and desktop (android-tablette-profil-voyages-paysage): a 44 px tile, the place 16 px medium. */
+    /* Android tablet and desktop (android-tablette-profil-voyages-paysage, bureau-profil-voyages): the place 16 px medium. */
     :global(.md .bc-pf) {
-      .bc-trips--row {
-        padding: 14px 12px 14px 14px;
+      /* The title in the pane's 64 px bar, 22 px, as the boards draw it (the same as beside a trip, below). */
+      .bc-trips--content {
+        padding-top: 8px;
       }
 
-      .bc-trips--tile {
-        width: 44px;
-        height: 44px;
-        background: var(--bc-trip-tile-wide);
+      .bc-trips--title {
+        margin: 0 -4px;
+        font-size: 22px;
+        line-height: 64px;
+      }
+
+      .bc-trips--summary {
+        margin-top: 0;
+        font-size: 14px;
+      }
+
+      .bc-trips--year {
+        margin-top: 16px;
+      }
+
+      .bc-trips--row {
+        padding: 14px 12px 14px 14px;
       }
 
       .bc-trips--row .bc-trips--place {
         font-size: 16px;
         font-weight: 500;
+      }
+    }
+
+    /* Android tablet only: a 44 px tile, the region 18 px high (the desktop keeps the phone's 52 px tile). */
+    :global(html:not(.bc-desktop-app).md .bc-pf) {
+      .bc-trips--tile {
+        width: 44px;
+        height: 44px;
+        background: var(--bc-trip-tile-wide);
       }
 
       .bc-trips--row .bc-trips--region {
