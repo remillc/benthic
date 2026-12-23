@@ -159,7 +159,7 @@ export const RELEASE_NOTES = {
         {
           label: 'improved',
           only: 'plus',
-          fr: 'Voyages : seul le dernier voyage garde sa grande carte avec photo ; les autres sont des cartes compactes. Un voyage sans photo de couverture montre une icône de photo.',
+          fr: 'Voyages : seul le dernier voyage garde sa grande carte avec photo. Les autres sont des cartes compactes. Un voyage sans photo de couverture montre une icône de photo.',
           en: 'Trips: only the latest trip keeps its large card with a photo; the others are compact cards. A trip without a cover photo shows a photo icon.',
           de: 'Reisen: Nur die letzte Reise behält ihre große Karte mit Foto; die anderen sind kompakte Karten. Eine Reise ohne Titelfoto zeigt ein Fotosymbol.',
           es: 'Viajes: solo el último viaje conserva su tarjeta grande con foto; los demás son tarjetas compactas. Un viaje sin foto de portada muestra un icono de foto.',
