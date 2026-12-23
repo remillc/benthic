@@ -18,6 +18,7 @@ section 11 (11.3 the `benthic` branch and its merge rules, 11.5 encryption) stay
 | What a dive used (its pieces, its kit, its undergarments `undersuitGearIds` in order with the first again as `undersuitGearId` for older versions, task 2026-12-02-476; never written to the Subsurface log, whose one `suit` text stays the dive's suit) | `dive-equipment/<id>.json` (keyed by `diveKey.benthicId`, the dive's Benthic id; `diveKey.start` until moved, « Dive ids ») | branch, plus a clean-up pass: at most one file per `diveKey` |
 | Dive validations | `dive-validations/<id>.json` | branch |
 | Trips (task 2026-12-06-523, « Trips » below) | `trips/<id>.json` = `{ format: 1, id, dives: [benthic ids], createdAt, updatedAt, …fields }`; its documents in `documents/<hash>.json` sealed under the trip id; its own photos in `media/trip-<id>.json` (`diveId` = `trip:<id>`) | branch, same paths; never in the Subsurface log (the place and the notes stay the logbook trip's) |
+| Species seen (task 2026-12-22-653, « Species » below) | `observations/<id>.json` = one species on one dive; `species/<id>.json` = a species the diver added | branch, same paths; never in the Subsurface log |
 | Certifications and documents (data) | `certifications/<id>.json` (sealed) | branch |
 | Card photos, scans, PDFs | `documents/<hash>.json` (sealed base64) | branch (v1), encrypted; photos re-encoded at 1024 px, PDFs capped at about 10 MB; object storage with signed URLs later |
 | Gear and invoice photos | `media/<id>.json` | renamed **`gear-photos/<id>.json`** before anything reaches the server (`media/` is reserved for dive media, 11.6) |
@@ -384,6 +385,18 @@ Rules, all in `lib/trips.js` (pure) and applied by `lib/trip-store.js` `reconcil
 - **When.** The pass runs on the device's store only when the logbook on screen is the account's, read in full with every Benthic id (`trips.svelte.js` `canReconcile`), 12 s after the trips change (longer than an Undo offer, so an undone merge finds its files), 3 s after a load or a sync; never while the account data is read only. The screens match a trip to its file at once without writing.
 - **Documents** use the store, the 10 MB limit and the sync of « Brevets et documents » (sealed `documents/<hash>.json`); the document clean-up of the sync (`dropUnreferencedDocuments`) counts the trips' documents as referenced. **Photos** are dive media of the id `trip:<id>` (Benthic+ only, like the dive photos).
 - **Export.** The `.benthic` export holds `benthic/trips/<id>.json` with each document opened as `benthic/trips/documents/<id>-<n>.<ext>`; the import seals them again. The `.ssrf` export is unchanged.
+
+## Species (22 December 2026, task 2026-12-22-653)
+
+« Faune et flore » is Benthic+ only. The catalogue lives on the Benthic server (`GET /v1/species/search`, `GET /v1/species/offline-list`); the account keeps only what the diver logged, in two folders of the store, written by `app/src/lib/species-store.js` (the rules in `app/src/lib/species.js`):
+
+- **`observations/<id>.json`**: `{ format: 1, id, diveId, speciesId, name, scientificName?, family?, habitats?, photo?, ownPhoto?, notes?, createdAt, updatedAt }`. `diveId` is the dive's Benthic id (`diveKeyOf`, as the dive's media). `speciesId` is the catalogue id (`worms:<AphiaID>` or `gbif:<key>`), so names can be refreshed and translated, or `own:<id>` for a species the diver added. `photo` is the catalogue photo with its credit (author, licence, source), copied when the species is added; `ownPhoto` = `{ hash, diveId }`, one of the dive's media, for this observation only.
+- **`species/<id>.json`**: a species the diver added (« Nouvelle espèce »): `{ format: 1, id, name, scientificName?, notes?, photo?, catalogueId?, createdAt, updatedAt }`. `catalogueId` links it to the catalogue later.
+- **Counts** are dives, not observations; an observation whose dive left the logbook is ignored (not deleted).
+- **Photos** of the catalogue are kept on the device (Cache Storage `bc-species`) when the species is added; they are not synced.
+- **Read only and end of subscription**: as every Benthic+ file (writes refused while `meta/state.json` has `readOnlyFrom`).
+- **Export**: the `.benthic` export copies both folders as they are (`benthic/observations/`, `benthic/species/`); « Remplacer » empties `observations/` (`LOGBOOK_DATA_FOLDERS`), and keeps the diver's own species.
+- **Trips**: the free-text `wildlife` field gave way to the species of the trip's dives; « Modifier le voyage » moves its words into the trip's notes (« Faune observée : a, b, c », `wildlifeIntoNotes`) and the file drops the field when it is saved.
 
 ## Dive ids (23 November 2026)
 

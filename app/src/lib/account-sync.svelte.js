@@ -24,6 +24,7 @@ import { loadTrips, scheduleTripReconcile } from './trips.svelte.js';
 import { startToIdMap } from './dive-id-migration.js';
 import { sideWindow } from './layout.svelte.js';
 import { refreshMedia } from './dive-media.svelte.js';
+import { loadSpecies } from './species.svelte.js';
 import { syncSettingsCopy, takeAccountSettings } from './settings-account.js';
 
 /**
@@ -101,6 +102,8 @@ function reloadTrips() {
   loadTrips()
     .then(() => scheduleTripReconcile(3000))
     .catch((e) => console.error('Trips after a sync', e));
+  // « Faune et flore » (task 2026-12-22-653): the observations and own species another device added.
+  loadSpecies().catch((e) => console.error('Species after a sync', e));
 }
 
 /**

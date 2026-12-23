@@ -22,6 +22,7 @@ export const PROFILE_SECTIONS = /** @type {const} */ ({
   gear: '/profile/gear/',
   maintenance: '/profile/maintenance/',
   trips: '/profile/trips/',
+  species: '/profile/species/',
   certs: '/profile/certs/',
   info: '/profile/info',
 });

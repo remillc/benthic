@@ -8666,5 +8666,115 @@
       "many": "{n} inmersiones fusionadas",
       "other": "{n} inmersiones fusionadas"
     }
+  },
+  "species": {
+    "section": "Fauna y flora",
+    "add": "Añadir",
+    "addLabel": "Añadir una especie",
+    "addTitle": "Añadir una especie",
+    "search": "Buscar una especie",
+    "clear": "Borrar",
+    "close": "Cerrar",
+    "catalogue": "Resultados del catálogo",
+    "common": "Especies comunes",
+    "yours": "Sus especies",
+    "seen": {
+      "one": "ya vista {n} vez",
+      "other": "ya vista {n} veces"
+    },
+    "alsoCalled": "también llamada {name}",
+    "offlineList": "Lista sin conexión",
+    "credits": "Nombres: WoRMS y GBIF. Fotos: Wikimedia Commons e iNaturalist, con el nombre de su autor. Sin red, Benthic busca en las especies más comunes.",
+    "offline": "Sin red, Benthic busca en las especies más comunes. El catálogo completo volverá con la red.",
+    "addYourself": "Añadir «{text}» usted mismo",
+    "addYourselfLine": "Si la especie no está en la lista",
+    "addYourselfOffline": "Podrá vincularla al catálogo más tarde",
+    "noResult": "Ninguna especie encontrada",
+    "searching": "Buscando…",
+    "typeName": "Escriba un nombre común o científico.",
+    "newTitle": "Nueva especie",
+    "save": "Guardar",
+    "divePhoto": "Foto de la inmersión",
+    "gallery": "Galería",
+    "noPhoto": "Sin foto",
+    "name": "Nombre",
+    "scientificName": "Nombre científico (opcional)",
+    "scientificExample": "Por ejemplo, Nitellopsis obtusa",
+    "notes": "Notas (opcional)",
+    "newHint": "Esta especie se le propondrá en sus próximas búsquedas.",
+    "nameRequired": "Escriba un nombre",
+    "pickTitle": "Foto de la inmersión",
+    "noDivePhoto": "Esta inmersión aún no tiene fotos.",
+    "observation": "Observación",
+    "yourPhoto": "Su foto",
+    "changePhoto": "Cambiar la foto",
+    "cataloguePhoto": "Volver a la del catálogo",
+    "photoThisDive": "La foto elegida solo vale para esta inmersión.",
+    "remove": "Quitar de esta inmersión",
+    "removed": "Especie quitada de la inmersión",
+    "saveFailed": "La especie no se guardó",
+    "addedByYou": "Añadida por usted",
+    "photo": "Foto de la especie",
+    "habitat": {
+      "freshwater": "agua dulce",
+      "brackish": "agua salobre",
+      "marine": "agua salada"
+    },
+    "creditPhoto": "Foto: {v}",
+    "creditName": "Nombre: {v}",
+    "entry": "Especies vistas",
+    "line": {
+      "one": "{n} especie · última: {name}",
+      "other": "{n} especies · última: {name}"
+    },
+    "none": "Ninguna especie",
+    "title": "Especies vistas",
+    "countSpecies": {
+      "one": "{n} especie",
+      "other": "{n} especies"
+    },
+    "countDives": {
+      "one": "{n} inmersión",
+      "other": "{n} inmersiones"
+    },
+    "since": "desde {year}",
+    "sort": {
+      "most": "Las más vistas",
+      "az": "De la A a la Z",
+      "recent": "Recientes"
+    },
+    "rowLast": "{dives} · última el {date}",
+    "rowOne": "{dives} · el {date}",
+    "rowOwn": "{dives} · añadida por usted",
+    "empty": "Aún no hay especies. Añádalas en la pestaña Notas de una inmersión.",
+    "noMatch": "Ninguna especie coincide con «{text}»",
+    "divesWord": {
+      "one": "inmersión",
+      "other": "inmersiones"
+    },
+    "firstTime": "primera vez",
+    "lastTime": "última vez",
+    "seeInLogbook": "Ver estas inmersiones en el diario",
+    "yourPhotos": "Sus fotos",
+    "dives": "Inmersiones",
+    "seeAllDives": {
+      "one": "Ver la inmersión",
+      "other": "Ver las {n} inmersiones"
+    },
+    "withSpecies": {
+      "one": "{n} inmersión con esta especie",
+      "other": "{n} inmersiones con esta especie"
+    },
+    "clearFilter": "Quitar el filtro de especie",
+    "tripLine": {
+      "one": "{n} especie, según las inmersiones",
+      "other": "{n} especies, según las inmersiones"
+    },
+    "seeAll": {
+      "one": "Ver la especie",
+      "other": "Ver las {n} especies"
+    },
+    "seeFewer": "Ver menos",
+    "wildlifeNote": "Fauna observada: {list}"
   }
 }

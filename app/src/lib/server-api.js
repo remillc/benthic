@@ -462,6 +462,45 @@ export function createServerApi({ baseUrl, transport }) {
     },
 
     /**
+     * Searches the species catalogue (task 2026-12-22-653; benthic-server docs/species-catalogue.md): any name, in any language;
+     * the common name comes in `lang`. SUBSCRIPTION_REQUIRED without Benthic+, TOO_MANY_REQUESTS past 120 searches a minute.
+     * @param {string} sessionToken @param {{ q: string, lang: string, limit?: number, offset?: number }} o
+     * @returns {Promise<{ results: import('./species.js').CatalogueSpecies[], nextOffset: number|null }>}
+     */
+    async speciesSearch(sessionToken, { q, lang, limit = 20, offset = 0 }) {
+      const query = new URLSearchParams({ q, lang, limit: String(limit), offset: String(offset) });
+      const r = await call('GET', `/v1/species/search?${query}`, undefined, { Authorization: `Bearer ${sessionToken}` });
+      if (!Array.isArray(r.results)) throw unusableAnswer();
+      const results = r.results
+        .filter((/** @type {any} */ s) => s && typeof s.id === 'string' && typeof s.scientificName === 'string')
+        .map((/** @type {any} */ s) => ({
+          id: s.id,
+          name: typeof s.name === 'string' && s.name ? s.name : s.scientificName,
+          scientificName: s.scientificName,
+          family: typeof s.family === 'string' ? s.family : '',
+          habitats: Array.isArray(s.habitats) ? s.habitats.filter((/** @type {unknown} */ h) => typeof h === 'string') : [],
+          // The name the text matched when it is not the one shown (« aussi appelée … »), from a server that gives it.
+          ...(typeof s.matchedName === 'string' && s.matchedName && s.matchedName !== s.name ? { alias: s.matchedName.toLocaleLowerCase(lang) } : {}),
+          photo: s.photo && typeof s.photo.url === 'string' ? {
+            url: s.photo.url, thumbUrl: typeof s.photo.thumbUrl === 'string' ? s.photo.thumbUrl : s.photo.url, author: String(s.photo.author ?? ''),
+            license: String(s.photo.license ?? ''), licenseUrl: s.photo.licenseUrl ?? null, source: String(s.photo.source ?? ''), sourceUrl: s.photo.sourceUrl ?? null,
+          } : null,
+        }));
+      return { results, nextOffset: Number.isInteger(r.nextOffset) ? r.nextOffset : null };
+    },
+
+    /**
+     * The catalogue's offline list: the most observed species, names in every language, no photos.
+     * @param {string} sessionToken
+     * @returns {Promise<{ version: number, generatedAt: string, species: import('./species.js').OfflineSpecies[] }>}
+     */
+    async speciesOfflineList(sessionToken) {
+      const r = await call('GET', '/v1/species/offline-list', undefined, { Authorization: `Bearer ${sessionToken}` });
+      if (!Array.isArray(r.species)) throw unusableAnswer();
+      return { version: Number(r.version) || 1, generatedAt: String(r.generatedAt ?? ''), species: r.species };
+    },
+
+    /**
      * Registers or refreshes this device's push token (inbox task 2026-11-23-356, part 3): only an access request wakes a
      * closed app. `deviceId` is the id of the device's `keys/devices/<id>.json` record.
      * @param {string} sessionToken @param {{ deviceId: string, platform: 'android'|'ios', token: string }} f

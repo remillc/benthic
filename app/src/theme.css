@@ -598,6 +598,23 @@
        there is no photo, its text shadow and the round buttons over it. */
     --bc-tile-teal: #DDF0EE;
     --bc-tile-teal-icon: #1D6B63;
+    /* « Faune et flore » (task 2026-12-22-653, the *-faune-* boards): the leaf tile of the profile, the section's round icon, a species
+       with no photo (a green water drawn behind a fish), the badge of the diver's own photo over a picture, the offline notice of the search. */
+    --bc-species-tile: #E3F0DC;
+    --bc-species-tile-icon: #2F5D3A;
+    --bc-species-icon-circle: #D4E2F2;
+    --bc-species-accent: #114477;
+    --bc-on-species-accent: #FFFFFF;
+    --bc-species-placeholder: linear-gradient(160deg, #9FC1A8, #3E6B55);
+    --bc-on-species-placeholder: rgb(255 255 255 / 0.92);
+    --bc-species-badge: rgb(0 0 0 / 0.5);
+    --bc-on-species-badge: #FFFFFF;
+    --bc-species-chip-on: #D4E2F2;
+    --bc-on-species-chip-on: #114477;
+    --bc-species-selected: #D4E2F2;
+    --bc-species-offline: #FCEFC7;
+    --bc-on-species-offline: #4A3700;
+    --bc-species-danger: #B3261E;
     --bc-trip-return: #1D6B63;
     /* « J’y retournerais » in editing (task 2026-12-07-530): the toggle on (tonal fill) and off (outline, grey text). */
     --bc-trip-return-container: #DDF0EE;
@@ -1018,6 +1035,21 @@
     --bc-tile-green: #21382A;
     --bc-tile-teal: #1C3A37;
     --bc-tile-teal-icon: #7FCFC4;
+    --bc-species-tile: #21382A;
+    --bc-species-tile-icon: #A9D19B;
+    --bc-species-icon-circle: #1E3552;
+    --bc-species-accent: #8FB6E6;
+    --bc-on-species-accent: #0B2340;
+    --bc-species-placeholder: linear-gradient(160deg, #4E7A5E, #1F3A2C);
+    --bc-on-species-placeholder: rgb(255 255 255 / 0.9);
+    --bc-species-badge: rgb(0 0 0 / 0.6);
+    --bc-on-species-badge: #FFFFFF;
+    --bc-species-chip-on: #1E3552;
+    --bc-on-species-chip-on: #D4E2F2;
+    --bc-species-selected: #1E3552;
+    --bc-species-offline: #3D3210;
+    --bc-on-species-offline: #F6E3A6;
+    --bc-species-danger: #F2B8B5;
     --bc-trip-return: #7FCFC4;
     --bc-trip-return-container: #1C3A37;
     --bc-trip-return-off-line: #8E9196;

@@ -8370,5 +8370,115 @@
       "one": "{n} immersione unita",
       "other": "{n} immersioni unite"
     }
+  },
+  "species": {
+    "section": "Fauna e flora",
+    "add": "Aggiungi",
+    "addLabel": "Aggiungi una specie",
+    "addTitle": "Aggiungi una specie",
+    "search": "Cerca una specie",
+    "clear": "Cancella",
+    "close": "Chiudi",
+    "catalogue": "Risultati del catalogo",
+    "common": "Specie comuni",
+    "yours": "Le tue specie",
+    "seen": {
+      "one": "già vista {n} volta",
+      "other": "già vista {n} volte"
+    },
+    "alsoCalled": "detta anche {name}",
+    "offlineList": "Elenco offline",
+    "credits": "Nomi: WoRMS e GBIF. Foto: Wikimedia Commons e iNaturalist, con il nome del loro autore. Senza rete, Benthic cerca tra le specie più comuni.",
+    "offline": "Senza rete, Benthic cerca tra le specie più comuni. Il catalogo completo tornerà con la rete.",
+    "addYourself": "Aggiungi «{text}» tu stesso",
+    "addYourselfLine": "Se la specie non è nell’elenco",
+    "addYourselfOffline": "Potrai collegarla al catalogo più tardi",
+    "noResult": "Nessuna specie trovata",
+    "searching": "Ricerca…",
+    "typeName": "Scrivi un nome comune o scientifico.",
+    "newTitle": "Nuova specie",
+    "save": "Salva",
+    "divePhoto": "Foto dell’immersione",
+    "gallery": "Galleria",
+    "noPhoto": "Nessuna foto",
+    "name": "Nome",
+    "scientificName": "Nome scientifico (facoltativo)",
+    "scientificExample": "Per esempio, Nitellopsis obtusa",
+    "notes": "Note (facoltative)",
+    "newHint": "Questa specie ti verrà proposta nelle prossime ricerche.",
+    "nameRequired": "Scrivi un nome",
+    "pickTitle": "Foto dell’immersione",
+    "noDivePhoto": "Questa immersione non ha ancora foto.",
+    "observation": "Osservazione",
+    "yourPhoto": "La tua foto",
+    "changePhoto": "Cambia la foto",
+    "cataloguePhoto": "Riprendi quella del catalogo",
+    "photoThisDive": "La foto scelta vale solo per questa immersione.",
+    "remove": "Togli da questa immersione",
+    "removed": "Specie tolta dall’immersione",
+    "saveFailed": "La specie non è stata salvata",
+    "addedByYou": "Aggiunta da te",
+    "photo": "Foto della specie",
+    "habitat": {
+      "freshwater": "acqua dolce",
+      "brackish": "acqua salmastra",
+      "marine": "acqua salata"
+    },
+    "creditPhoto": "Foto: {v}",
+    "creditName": "Nome: {v}",
+    "entry": "Specie osservate",
+    "line": {
+      "one": "{n} specie · ultima: {name}",
+      "other": "{n} specie · ultima: {name}"
+    },
+    "none": "Nessuna specie",
+    "title": "Specie osservate",
+    "countSpecies": {
+      "one": "{n} specie",
+      "other": "{n} specie"
+    },
+    "countDives": {
+      "one": "{n} immersione",
+      "other": "{n} immersioni"
+    },
+    "since": "dal {year}",
+    "sort": {
+      "most": "Le più viste",
+      "az": "Dalla A alla Z",
+      "recent": "Recenti"
+    },
+    "rowLast": "{dives} · ultima il {date}",
+    "rowOne": "{dives} · il {date}",
+    "rowOwn": "{dives} · aggiunta da te",
+    "empty": "Ancora nessuna specie. Aggiungile nella scheda Note di un’immersione.",
+    "noMatch": "Nessuna specie corrisponde a «{text}»",
+    "divesWord": {
+      "one": "immersione",
+      "other": "immersioni"
+    },
+    "firstTime": "prima volta",
+    "lastTime": "ultima volta",
+    "seeInLogbook": "Vedi queste immersioni nel logbook",
+    "yourPhotos": "Le tue foto",
+    "dives": "Immersioni",
+    "seeAllDives": {
+      "one": "Vedi l’immersione",
+      "other": "Vedi le {n} immersioni"
+    },
+    "withSpecies": {
+      "one": "{n} immersione con questa specie",
+      "other": "{n} immersioni con questa specie"
+    },
+    "clearFilter": "Togli il filtro della specie",
+    "tripLine": {
+      "one": "{n} specie, dalle immersioni",
+      "other": "{n} specie, dalle immersioni"
+    },
+    "seeAll": {
+      "one": "Vedi la specie",
+      "other": "Vedi le {n} specie"
+    },
+    "seeFewer": "Vedi meno",
+    "wildlifeNote": "Fauna osservata: {list}"
   }
 }

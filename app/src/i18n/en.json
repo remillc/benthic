@@ -8243,5 +8243,115 @@
       "one": "{n} dive merged",
       "other": "{n} dives merged"
     }
+  },
+  "species": {
+    "section": "Wildlife",
+    "add": "Add",
+    "addLabel": "Add a species",
+    "addTitle": "Add a species",
+    "search": "Search a species",
+    "clear": "Clear",
+    "close": "Close",
+    "catalogue": "Catalogue results",
+    "common": "Common species",
+    "yours": "Your species",
+    "seen": {
+      "one": "seen once before",
+      "other": "seen {n} times before"
+    },
+    "alsoCalled": "also called {name}",
+    "offlineList": "Offline list",
+    "credits": "Names: WoRMS and GBIF. Photos: Wikimedia Commons and iNaturalist, with their author’s name. Without a network, Benthic searches the most common species.",
+    "offline": "Without a network, Benthic searches the most common species. The full catalogue comes back with the network.",
+    "addYourself": "Add “{text}” yourself",
+    "addYourselfLine": "If the species is not in the list",
+    "addYourselfOffline": "You can link it to the catalogue later",
+    "noResult": "No species found",
+    "searching": "Searching…",
+    "typeName": "Type a common or scientific name.",
+    "newTitle": "New species",
+    "save": "Save",
+    "divePhoto": "Photo from the dive",
+    "gallery": "Gallery",
+    "noPhoto": "No photo",
+    "name": "Name",
+    "scientificName": "Scientific name (optional)",
+    "scientificExample": "For example, Nitellopsis obtusa",
+    "notes": "Notes (optional)",
+    "newHint": "This species will be offered in your next searches.",
+    "nameRequired": "Enter a name",
+    "pickTitle": "Photo from the dive",
+    "noDivePhoto": "This dive has no photo yet.",
+    "observation": "Sighting",
+    "yourPhoto": "Your photo",
+    "changePhoto": "Change the photo",
+    "cataloguePhoto": "Use the catalogue’s photo",
+    "photoThisDive": "The photo you choose is for this dive only.",
+    "remove": "Remove from this dive",
+    "removed": "Species removed from the dive",
+    "saveFailed": "The species was not saved",
+    "addedByYou": "Added by you",
+    "photo": "Photo of the species",
+    "habitat": {
+      "freshwater": "fresh water",
+      "brackish": "brackish water",
+      "marine": "salt water"
+    },
+    "creditPhoto": "Photo: {v}",
+    "creditName": "Name: {v}",
+    "entry": "Species seen",
+    "line": {
+      "one": "{n} species · last: {name}",
+      "other": "{n} species · last: {name}"
+    },
+    "none": "No species",
+    "title": "Species seen",
+    "countSpecies": {
+      "one": "{n} species",
+      "other": "{n} species"
+    },
+    "countDives": {
+      "one": "{n} dive",
+      "other": "{n} dives"
+    },
+    "since": "since {year}",
+    "sort": {
+      "most": "Most seen",
+      "az": "A to Z",
+      "recent": "Recent"
+    },
+    "rowLast": "{dives} · last on {date}",
+    "rowOne": "{dives} · on {date}",
+    "rowOwn": "{dives} · added by you",
+    "empty": "No species yet. Add them in a dive’s Notes tab.",
+    "noMatch": "No species matches “{text}”",
+    "divesWord": {
+      "one": "dive",
+      "other": "dives"
+    },
+    "firstTime": "first time",
+    "lastTime": "last time",
+    "seeInLogbook": "Show these dives in the logbook",
+    "yourPhotos": "Your photos",
+    "dives": "Dives",
+    "seeAllDives": {
+      "one": "Show the dive",
+      "other": "Show the {n} dives"
+    },
+    "withSpecies": {
+      "one": "{n} dive with this species",
+      "other": "{n} dives with this species"
+    },
+    "clearFilter": "Remove the species filter",
+    "tripLine": {
+      "one": "{n} species, from the dives",
+      "other": "{n} species, from the dives"
+    },
+    "seeAll": {
+      "one": "Show the species",
+      "other": "Show the {n} species"
+    },
+    "seeFewer": "Show fewer",
+    "wildlifeNote": "Wildlife seen: {list}"
   }
 }

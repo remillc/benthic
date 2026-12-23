@@ -29,6 +29,7 @@
   import { tripsLine } from '../lib/trip-text.js';
   import { logTrips, loadTrips, tripsState } from '../lib/trips.svelte.js';
   import { isEmptyTrip } from '../lib/trips.js';
+  import { ensureSpecies, speciesPlus, speciesProfileLine } from '../lib/species.svelte.js';
   
   /** @type {{ f7router?: any }} */
   let { f7router } = $props();
@@ -120,6 +121,17 @@
       </span>
       <span class="bc-profile--chevron"><Icon name="chevron" size={20} /></span>
     </a>
+    <!-- « Espèces observées » (task 2026-12-22-653): Benthic+ only. -->
+    {#if speciesPlus()}
+      <a href="/profile/species/" class="bc-profile--row bc-profile--species">
+        <span class="bc-profile--tile bc-profile--tile-green"><Icon name="leaf" size={22} weight={1.8} /></span>
+        <span class="bc-profile--texts">
+          <span class="bc-profile--label">{t('species.entry')}</span>
+          <span class="bc-profile--supporting">{speciesProfileLine()}</span>
+        </span>
+        <span class="bc-profile--chevron"><Icon name="chevron" size={20} /></span>
+      </a>
+    {/if}
     <a href="/profile/certs/" class="bc-profile--row">
       <span class="bc-profile--tile bc-profile--tile-violet"><Icon name="idCard" size={22} weight={1.8} /></span>
       <span class="bc-profile--texts">
@@ -140,7 +152,7 @@
   </div>
 {/snippet}
 
-<Page class="bc-profile {banded ? 'bc-profile--banded' : ''}" onPageBeforeIn={() => (loadInventory(), loadProfile(), loadTrips().catch((e) => console.error('Reading the trips', e)))} onPageAfterIn={showDefaultPane}>
+<Page class="bc-profile {banded ? 'bc-profile--banded' : ''}" onPageBeforeIn={() => (loadInventory(), loadProfile(), loadTrips().catch((e) => console.error('Reading the trips', e)), speciesPlus() && ensureSpecies())} onPageAfterIn={showDefaultPane}>
   <!-- A top-level destination: no back arrow. -->
   <Navbar class={banded ? 'bc-band-bar bc-band-titled bc-band-hero' : ''} title={t('gear.profile.home')}>
     {#if banded}<NavRight><AccountAvatar /></NavRight>{/if}
@@ -373,6 +385,11 @@
     .bc-profile--tile-teal {
       background: var(--bc-tile-teal);
       color: var(--bc-tile-teal-icon);
+    }
+
+    .bc-profile--tile-green {
+      background: var(--bc-species-tile);
+      color: var(--bc-species-tile-icon);
     }
 
     .bc-profile--tile-red {

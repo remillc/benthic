@@ -23,6 +23,7 @@
   import { tripsLine } from '../lib/trip-text.js';
   import { logTrips, loadTrips, tripsState } from '../lib/trips.svelte.js';
   import { isEmptyTrip } from '../lib/trips.js';
+  import { ensureSpecies, speciesPlus, speciesProfileLine } from '../lib/species.svelte.js';
 
   /** @type {{ section: keyof typeof PROFILE_SECTIONS }} */
   let { section } = $props();
@@ -32,6 +33,7 @@
     if (!diver.ready) loadProfile().catch((e) => console.error('Reading the profile', e));
     if (!gear.ready) loadInventory().catch((e) => console.error('Reading the inventory', e));
     if (!tripsState.ready && !profileWindow) loadTrips().catch((e) => console.error('Reading the trips', e));
+    if (!profileWindow && speciesPlus()) ensureSpecies();
   });
 
   // The Mac's profile window does not load the logbook: the main window left the diver's line.
@@ -49,6 +51,7 @@
     gear: gear.ready && visibleGear().length ? `${t('gear.inventory.pieces', { n: visibleGear().length })} · ${t('gear.inventory.kitCount', { n: gear.kits.length })}` : t('gear.profile.noPiece'),
     maintenance: '',
     trips: profileWindow ? '' : tripsLine(logTrips(), tripsState.files.filter(isEmptyTrip).length),
+    species: profileWindow || !speciesPlus() ? '' : speciesProfileLine(),
     certs: accountLock.locked ? '' : documentsLine(diver.certs),
     info: accountLock.locked ? '' : t('gear.profile.informationLineShort'),
   });
@@ -56,6 +59,8 @@
     { id: 'gear', icon: 'briefcase', tone: 'blue', label: 'gear.profile.equipment' },
     { id: 'maintenance', icon: 'wrench', tone: 'amber', label: 'maintenance.entry' },
     { id: 'trips', icon: 'suitcase', tone: 'teal', label: 'trips.entry' },
+    // « Espèces observées » (task 2026-12-22-653): Benthic+ only, under « Voyages ».
+    { id: 'species', icon: 'leaf', tone: 'green', label: 'species.entry' },
     { id: 'certs', icon: 'idCard', tone: 'violet', label: 'gear.profile.certifications' },
     { id: 'info', icon: 'heartCross', tone: 'red', label: 'gear.profile.information' },
   ]);
@@ -78,7 +83,7 @@
   {#if !onIpad}<h2 class="bc-profile-nav--section">{t('gear.profile.keep')}</h2>{/if}
   <div class="bc-profile-nav--list">
     {#each entries as e (e.id)}
-      {#if (e.id !== 'maintenance' || hasActiveMaintenance()) && (e.id !== 'trips' || !profileWindow)}
+      {#if (e.id !== 'maintenance' || hasActiveMaintenance()) && (e.id !== 'trips' || !profileWindow) && (e.id !== 'species' || (!profileWindow && speciesPlus()))}
         <button type="button" class="bc-profile-nav--row" class:bc-profile-nav--on={section === e.id} aria-current={section === e.id ? 'page' : undefined} onclick={() => showProfilePath(PROFILE_SECTIONS[e.id])}>
           <span class="bc-profile-nav--tile bc-profile-nav--tile-{e.tone}"><Icon name={onIpad && e.id === 'info' ? 'heart' : e.icon} size={22} weight={1.8} /></span>
           <span class="bc-profile-nav--texts">
@@ -229,6 +234,10 @@
     .bc-profile-nav--tile-teal {
       background: var(--bc-tile-teal);
       color: var(--bc-tile-teal-icon);
+    }
+    .bc-profile-nav--tile-green {
+      background: var(--bc-species-tile);
+      color: var(--bc-species-tile-icon);
     }
     .bc-profile-nav--tile-violet {
       background: var(--bc-tile-violet);

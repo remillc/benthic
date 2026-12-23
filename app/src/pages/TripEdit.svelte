@@ -35,7 +35,7 @@
   import { diver, loadProfile } from '../lib/profile.svelte.js';
   import { kindLabel, documentTitle } from '../lib/documents-text.js';
   import { t, currentLanguage } from '../lib/i18n.js';
-  import { tripKindOptions, countryCodeOf, countryNamer, countryOptions, cleanList, emptyTripKey, fileIdOfKey } from '../lib/trips.js';
+  import { tripKindOptions, countryCodeOf, countryNamer, countryOptions, cleanList, emptyTripKey, fileIdOfKey, wildlifeIntoNotes } from '../lib/trips.js';
   import { joinDatedDives } from '../lib/trip-joins.svelte.js';
   import SuggestField from '../components/SuggestField.svelte';
   import { completions, countValues } from '../lib/desktop-sites.js';
@@ -101,6 +101,8 @@
     loadProfile();
     const detail = trip ? await BenthicCore.getTrip({ tripId }).catch(() => null) : null;
     notes = startNotes = detail?.notes ?? '';
+    // Task 653: the older « Faune observée » words move into the notes; saving writes them there and drops the field.
+    if (trip && wildlife.length) notes = wildlifeIntoNotes(notes, wildlife, (list) => t('species.wildlifeNote', { list }));
     opened = snapshot();
   });
 
@@ -350,7 +352,8 @@
     // Another zone: the offer is made again for every dive.
     timeZoneChecked: timeZone === (file?.timeZone ?? '') ? !!file?.timeZoneChecked : false,
     zoneCheckedDives: timeZone === (file?.timeZone ?? '') ? (file?.zoneCheckedDives ?? []) : [],
-    wildlife, favoriteDiveId, rating, wouldReturn, companions,
+    // Task 653: a trip of the logbook keeps its older words in its notes; a trip with no dive keeps them until it has notes.
+    wildlife: trip ? [] : wildlife, favoriteDiveId, rating, wouldReturn, companions,
     certificationIds: certificationId ? [certificationId] : [],
     rentedGear, documents, emergencyNumber, chamber, insuranceLine,
   });
@@ -633,7 +636,6 @@
 {#snippet iosMemories()}
   <h2 class="bc-trip-edit--ios-title">{t('trips.memories')}</h2>
   <div class="bc-trip-edit--ios-group">
-    <div class="bc-trip-edit--ios-block"><span class="bc-trip-edit--ios-sub">{t('trips.wildlife')}</span>{@render chipsEditor('wildlife')}</div>
     {@render iosSelect(t('trips.favorite'), favoriteDiveId, dives, (v) => (favoriteDiveId = v))}
     <div class="bc-trip-edit--ios-row"><span class="bc-trip-edit--ios-label">{t('trips.rating')}</span><span class="bc-trip-edit--stars"><StarsInput value={rating} label={t('trips.rating')} onchange={(v) => (rating = v)} size={26} step={28} /></span></div>
     {@render returnRound()}
@@ -710,7 +712,6 @@
 {#snippet mdMemories()}
   <h2 class="bc-trip-edit--title">{t('trips.memories')}</h2>
   <div class="bc-trip-edit--fields">
-    <div class="bc-trip-edit--block"><span class="bc-trip-edit--sub">{t('trips.wildlife')}</span>{@render chipsEditor('wildlife')}</div>
     <SelectField label={t('trips.favorite')} bind:value={favoriteDiveId} options={dives} />
     <div class="bc-trip-edit--block"><span class="bc-trip-edit--sub">{t('trips.rating')}</span><span class="bc-trip-edit--stars"><StarsInput value={rating} label={t('trips.rating')} onchange={(v) => (rating = v)} size={32} step={36} /></span></div>
     {@render returnPill()}
@@ -1452,8 +1453,7 @@
       color: var(--bc-text);
 
       & + &::before,
-      & + .bc-trip-edit--ios-block::before,
-      .bc-trip-edit--ios-block + &::before {
+      & + .bc-trip-edit--ios-block::before {
         content: '';
         position: absolute;
         top: 0;

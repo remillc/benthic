@@ -1,0 +1,289 @@
+[
+ {
+  "name": "android-tablette-detail-onglet-notes-faune-paysage",
+  "mockup": "docs/mockups/android-tablette-detail-onglet-notes-faune-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => {\n  const S = await import('/src/lib/species.svelte.js');\n  const L = await import('/src/lib/logbook.svelte.js');\n  const I = await import('/src/lib/inventory.js');\n  const M = await import('/src/lib/dive-media.svelte.js');\n  for (let i = 0; i < 60 && !L.logbook.dives.length; i++) await new Promise((r) => setTimeout(r, 250));\n  const dives = L.logbook.dives.slice().sort((a, b) => b.date.localeCompare(a.date));\n  const key = (d) => I.diveKeyOf(d);\n  await S.loadSpecies();\n  if (S.speciesState.observations.length) return 'have';\n  const sp = (id, name, sci, family, habitats) => ({ id, name, scientificName: sci, family, habitats, photo: null });\n  const trout = sp('worms:127186', 'Truite brune', 'Salmo trutta', 'Salmonidés', ['freshwater', 'marine']);\n  const eel = sp('worms:298385', 'Anguille à longues nageoires', 'Anguilla dieffenbachii', 'Anguillidae', ['freshwater', 'marine']);\n  const turtle = sp('worms:137206', 'Tortue verte', 'Chelonia mydas', 'Cheloniidae', ['marine']);\n  const ray = sp('worms:105811', 'Raie léopard', 'Aetobatus narinari', 'Aetobatidae', ['marine']);\n  const shark = sp('worms:105838', 'Requin nourrice', 'Ginglymostoma cirratum', 'Ginglymostomatidae', ['marine']);\n  const seal = sp('worms:137080', 'Phoque gris', 'Halichoerus grypus', 'Phocidae', ['marine']);\n  const octo = sp('worms:140605', 'Poulpe commun', 'Octopus vulgaris', 'Octopodidae', ['marine']);\n  const mk = async (i) => {\n    const cv = document.createElement('canvas');\n    cv.width = cv.height = 400;\n    const g = cv.getContext('2d');\n    const gr = g.createLinearGradient(0, 0, 0, 400);\n    gr.addColorStop(0, '#9FC1A8');\n    gr.addColorStop(1, '#3E6B55');\n    g.fillStyle = gr;\n    g.fillRect(0, 0, 400, 400);\n    const bl = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));\n    return new File([bl], `sp${i}.jpg`, { type: 'image/jpeg', lastModified: Date.UTC(2026, 1, 7, 9, 30 + i) });\n  };\n  const first = key(dives[0]);\n  const [item] = await M.addDiveMediaItems(first, [await mk(0)]);\n  const o1 = await S.addObservation({ diveId: first, species: trout, notes: 'Deux grosses au retour, vers 9 m' });\n  if (item) await S.changeObservation(o1.id, { ownPhoto: { hash: item.hash, diveId: first } });\n  await S.addObservation({ diveId: first, species: eel });\n  await S.addOwnSpecies({ diveId: first, name: 'Kōura', notes: 'Sous les roches, près du bord' });\n  for (const d of dives.slice(1, 12)) await S.addObservation({ diveId: key(d), species: trout, notes: d === dives[2] ? 'Une seule, très farouche' : '' });\n  for (const d of dives.slice(3, 12)) await S.addObservation({ diveId: key(d), species: turtle });\n  for (const d of dives.slice(4, 10)) await S.addObservation({ diveId: key(d), species: ray });\n  for (const d of dives.slice(5, 9)) await S.addObservation({ diveId: key(d), species: shark });\n  for (const d of dives.slice(6, 9)) await S.addObservation({ diveId: key(d), species: seal });\n  for (const d of dives.slice(7, 9)) await S.addObservation({ diveId: key(d), species: octo });\n  await S.addOwnSpecies({ diveId: key(dives[1]), name: 'Algue étoilée', notes: 'Prairie dense entre 6 et 10 m' });\n  return 'ok';\n})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "click": ".bc-dive-detail--tabs [data-tab=notes]"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{const e=document.querySelector('.bc-dive-species');if(e)e.scrollIntoView({block:'end'});return !!e})()"
+   },
+   {
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-faune-ajouter-paysage",
+  "mockup": "docs/mockups/android-tablette-faune-ajouter-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => {\n  const S = await import('/src/lib/species.svelte.js');\n  const L = await import('/src/lib/logbook.svelte.js');\n  const I = await import('/src/lib/inventory.js');\n  const M = await import('/src/lib/dive-media.svelte.js');\n  for (let i = 0; i < 60 && !L.logbook.dives.length; i++) await new Promise((r) => setTimeout(r, 250));\n  const dives = L.logbook.dives.slice().sort((a, b) => b.date.localeCompare(a.date));\n  const key = (d) => I.diveKeyOf(d);\n  await S.loadSpecies();\n  if (S.speciesState.observations.length) return 'have';\n  const sp = (id, name, sci, family, habitats) => ({ id, name, scientificName: sci, family, habitats, photo: null });\n  const trout = sp('worms:127186', 'Truite brune', 'Salmo trutta', 'Salmonidés', ['freshwater', 'marine']);\n  const eel = sp('worms:298385', 'Anguille à longues nageoires', 'Anguilla dieffenbachii', 'Anguillidae', ['freshwater', 'marine']);\n  const turtle = sp('worms:137206', 'Tortue verte', 'Chelonia mydas', 'Cheloniidae', ['marine']);\n  const ray = sp('worms:105811', 'Raie léopard', 'Aetobatus narinari', 'Aetobatidae', ['marine']);\n  const shark = sp('worms:105838', 'Requin nourrice', 'Ginglymostoma cirratum', 'Ginglymostomatidae', ['marine']);\n  const seal = sp('worms:137080', 'Phoque gris', 'Halichoerus grypus', 'Phocidae', ['marine']);\n  const octo = sp('worms:140605', 'Poulpe commun', 'Octopus vulgaris', 'Octopodidae', ['marine']);\n  const mk = async (i) => {\n    const cv = document.createElement('canvas');\n    cv.width = cv.height = 400;\n    const g = cv.getContext('2d');\n    const gr = g.createLinearGradient(0, 0, 0, 400);\n    gr.addColorStop(0, '#9FC1A8');\n    gr.addColorStop(1, '#3E6B55');\n    g.fillStyle = gr;\n    g.fillRect(0, 0, 400, 400);\n    const bl = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));\n    return new File([bl], `sp${i}.jpg`, { type: 'image/jpeg', lastModified: Date.UTC(2026, 1, 7, 9, 30 + i) });\n  };\n  const first = key(dives[0]);\n  const [item] = await M.addDiveMediaItems(first, [await mk(0)]);\n  const o1 = await S.addObservation({ diveId: first, species: trout, notes: 'Deux grosses au retour, vers 9 m' });\n  if (item) await S.changeObservation(o1.id, { ownPhoto: { hash: item.hash, diveId: first } });\n  await S.addObservation({ diveId: first, species: eel });\n  await S.addOwnSpecies({ diveId: first, name: 'Kōura', notes: 'Sous les roches, près du bord' });\n  for (const d of dives.slice(1, 12)) await S.addObservation({ diveId: key(d), species: trout, notes: d === dives[2] ? 'Une seule, très farouche' : '' });\n  for (const d of dives.slice(3, 12)) await S.addObservation({ diveId: key(d), species: turtle });\n  for (const d of dives.slice(4, 10)) await S.addObservation({ diveId: key(d), species: ray });\n  for (const d of dives.slice(5, 9)) await S.addObservation({ diveId: key(d), species: shark });\n  for (const d of dives.slice(6, 9)) await S.addObservation({ diveId: key(d), species: seal });\n  for (const d of dives.slice(7, 9)) await S.addObservation({ diveId: key(d), species: octo });\n  await S.addOwnSpecies({ diveId: key(dives[1]), name: 'Algue étoilée', notes: 'Prairie dense entre 6 et 10 m' });\n  return 'ok';\n})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "click": ".bc-dive-detail--tabs [data-tab=notes]"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{const e=document.querySelector('.bc-dive-species');if(e)e.scrollIntoView({block:'end'});return !!e})()"
+   },
+   {
+    "eval": "(() => {\n  localStorage.setItem('__bcTestCredential.server', JSON.stringify({ email: 'diver@benthic.test', repositoryUrl: '', branch: '', sessionToken: 'visual' }));\n  const sp = (id, name, scientificName, habitats, matchedName) => ({ id, name, scientificName, family: '', habitats, photo: null, ...(matchedName ? { matchedName } : {}) });\n  const results = [\n    sp('worms:127186', 'Truite brune', 'Salmo trutta', ['freshwater', 'marine']),\n    sp('worms:127185', 'Truite arc-en-ciel', 'Oncorhynchus mykiss', ['freshwater']),\n    sp('gbif:5204019', 'Omble de fontaine', 'Salvelinus fontinalis', ['freshwater'], 'Truite mouchetée'),\n    sp('gbif:5204034', 'Touladi', 'Salvelinus namaycush', ['freshwater'], 'Truite grise'),\n  ];\n  window.benthicDesktop.server = { request: async (r) => (r.url.includes('/v1/species/search') ? { status: 200, text: JSON.stringify({ results, nextOffset: null }) } : { status: 404, text: '{}' }) };\n  return 1;\n})()"
+   },
+   {
+    "click": ".bc-dive-species--add"
+   },
+   {
+    "wait": 600
+   },
+   {
+    "eval": "(async()=>{const i=document.querySelector('.bc-species-add--input');i.value=\"truite\";i.dispatchEvent(new Event('input',{bubbles:true}));return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-faune-saisie-paysage",
+  "mockup": "docs/mockups/android-tablette-faune-saisie-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => {\n  const S = await import('/src/lib/species.svelte.js');\n  const L = await import('/src/lib/logbook.svelte.js');\n  const I = await import('/src/lib/inventory.js');\n  const M = await import('/src/lib/dive-media.svelte.js');\n  for (let i = 0; i < 60 && !L.logbook.dives.length; i++) await new Promise((r) => setTimeout(r, 250));\n  const dives = L.logbook.dives.slice().sort((a, b) => b.date.localeCompare(a.date));\n  const key = (d) => I.diveKeyOf(d);\n  await S.loadSpecies();\n  if (S.speciesState.observations.length) return 'have';\n  const sp = (id, name, sci, family, habitats) => ({ id, name, scientificName: sci, family, habitats, photo: null });\n  const trout = sp('worms:127186', 'Truite brune', 'Salmo trutta', 'Salmonidés', ['freshwater', 'marine']);\n  const eel = sp('worms:298385', 'Anguille à longues nageoires', 'Anguilla dieffenbachii', 'Anguillidae', ['freshwater', 'marine']);\n  const turtle = sp('worms:137206', 'Tortue verte', 'Chelonia mydas', 'Cheloniidae', ['marine']);\n  const ray = sp('worms:105811', 'Raie léopard', 'Aetobatus narinari', 'Aetobatidae', ['marine']);\n  const shark = sp('worms:105838', 'Requin nourrice', 'Ginglymostoma cirratum', 'Ginglymostomatidae', ['marine']);\n  const seal = sp('worms:137080', 'Phoque gris', 'Halichoerus grypus', 'Phocidae', ['marine']);\n  const octo = sp('worms:140605', 'Poulpe commun', 'Octopus vulgaris', 'Octopodidae', ['marine']);\n  const mk = async (i) => {\n    const cv = document.createElement('canvas');\n    cv.width = cv.height = 400;\n    const g = cv.getContext('2d');\n    const gr = g.createLinearGradient(0, 0, 0, 400);\n    gr.addColorStop(0, '#9FC1A8');\n    gr.addColorStop(1, '#3E6B55');\n    g.fillStyle = gr;\n    g.fillRect(0, 0, 400, 400);\n    const bl = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));\n    return new File([bl], `sp${i}.jpg`, { type: 'image/jpeg', lastModified: Date.UTC(2026, 1, 7, 9, 30 + i) });\n  };\n  const first = key(dives[0]);\n  const [item] = await M.addDiveMediaItems(first, [await mk(0)]);\n  const o1 = await S.addObservation({ diveId: first, species: trout, notes: 'Deux grosses au retour, vers 9 m' });\n  if (item) await S.changeObservation(o1.id, { ownPhoto: { hash: item.hash, diveId: first } });\n  await S.addObservation({ diveId: first, species: eel });\n  await S.addOwnSpecies({ diveId: first, name: 'Kōura', notes: 'Sous les roches, près du bord' });\n  for (const d of dives.slice(1, 12)) await S.addObservation({ diveId: key(d), species: trout, notes: d === dives[2] ? 'Une seule, très farouche' : '' });\n  for (const d of dives.slice(3, 12)) await S.addObservation({ diveId: key(d), species: turtle });\n  for (const d of dives.slice(4, 10)) await S.addObservation({ diveId: key(d), species: ray });\n  for (const d of dives.slice(5, 9)) await S.addObservation({ diveId: key(d), species: shark });\n  for (const d of dives.slice(6, 9)) await S.addObservation({ diveId: key(d), species: seal });\n  for (const d of dives.slice(7, 9)) await S.addObservation({ diveId: key(d), species: octo });\n  await S.addOwnSpecies({ diveId: key(dives[1]), name: 'Algue étoilée', notes: 'Prairie dense entre 6 et 10 m' });\n  return 'ok';\n})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "click": ".bc-dive-detail--tabs [data-tab=notes]"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{const e=document.querySelector('.bc-dive-species');if(e)e.scrollIntoView({block:'end'});return !!e})()"
+   },
+   {
+    "click": ".bc-dive-species--add"
+   },
+   {
+    "wait": 600
+   },
+   {
+    "eval": "(async()=>{const i=document.querySelector('.bc-species-add--input');i.value=\"Algue étoilée\";i.dispatchEvent(new Event('input',{bubbles:true}));return 1})()"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "click": ".bc-species-add--own"
+   },
+   {
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-faune-observation-paysage",
+  "mockup": "docs/mockups/android-tablette-faune-observation-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => {\n  const S = await import('/src/lib/species.svelte.js');\n  const L = await import('/src/lib/logbook.svelte.js');\n  const I = await import('/src/lib/inventory.js');\n  const M = await import('/src/lib/dive-media.svelte.js');\n  for (let i = 0; i < 60 && !L.logbook.dives.length; i++) await new Promise((r) => setTimeout(r, 250));\n  const dives = L.logbook.dives.slice().sort((a, b) => b.date.localeCompare(a.date));\n  const key = (d) => I.diveKeyOf(d);\n  await S.loadSpecies();\n  if (S.speciesState.observations.length) return 'have';\n  const sp = (id, name, sci, family, habitats) => ({ id, name, scientificName: sci, family, habitats, photo: null });\n  const trout = sp('worms:127186', 'Truite brune', 'Salmo trutta', 'Salmonidés', ['freshwater', 'marine']);\n  const eel = sp('worms:298385', 'Anguille à longues nageoires', 'Anguilla dieffenbachii', 'Anguillidae', ['freshwater', 'marine']);\n  const turtle = sp('worms:137206', 'Tortue verte', 'Chelonia mydas', 'Cheloniidae', ['marine']);\n  const ray = sp('worms:105811', 'Raie léopard', 'Aetobatus narinari', 'Aetobatidae', ['marine']);\n  const shark = sp('worms:105838', 'Requin nourrice', 'Ginglymostoma cirratum', 'Ginglymostomatidae', ['marine']);\n  const seal = sp('worms:137080', 'Phoque gris', 'Halichoerus grypus', 'Phocidae', ['marine']);\n  const octo = sp('worms:140605', 'Poulpe commun', 'Octopus vulgaris', 'Octopodidae', ['marine']);\n  const mk = async (i) => {\n    const cv = document.createElement('canvas');\n    cv.width = cv.height = 400;\n    const g = cv.getContext('2d');\n    const gr = g.createLinearGradient(0, 0, 0, 400);\n    gr.addColorStop(0, '#9FC1A8');\n    gr.addColorStop(1, '#3E6B55');\n    g.fillStyle = gr;\n    g.fillRect(0, 0, 400, 400);\n    const bl = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));\n    return new File([bl], `sp${i}.jpg`, { type: 'image/jpeg', lastModified: Date.UTC(2026, 1, 7, 9, 30 + i) });\n  };\n  const first = key(dives[0]);\n  const [item] = await M.addDiveMediaItems(first, [await mk(0)]);\n  const o1 = await S.addObservation({ diveId: first, species: trout, notes: 'Deux grosses au retour, vers 9 m' });\n  if (item) await S.changeObservation(o1.id, { ownPhoto: { hash: item.hash, diveId: first } });\n  await S.addObservation({ diveId: first, species: eel });\n  await S.addOwnSpecies({ diveId: first, name: 'Kōura', notes: 'Sous les roches, près du bord' });\n  for (const d of dives.slice(1, 12)) await S.addObservation({ diveId: key(d), species: trout, notes: d === dives[2] ? 'Une seule, très farouche' : '' });\n  for (const d of dives.slice(3, 12)) await S.addObservation({ diveId: key(d), species: turtle });\n  for (const d of dives.slice(4, 10)) await S.addObservation({ diveId: key(d), species: ray });\n  for (const d of dives.slice(5, 9)) await S.addObservation({ diveId: key(d), species: shark });\n  for (const d of dives.slice(6, 9)) await S.addObservation({ diveId: key(d), species: seal });\n  for (const d of dives.slice(7, 9)) await S.addObservation({ diveId: key(d), species: octo });\n  await S.addOwnSpecies({ diveId: key(dives[1]), name: 'Algue étoilée', notes: 'Prairie dense entre 6 et 10 m' });\n  return 'ok';\n})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "click": ".bc-dive-detail--tabs [data-tab=notes]"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{const e=document.querySelector('.bc-dive-species');if(e)e.scrollIntoView({block:'end'});return !!e})()"
+   },
+   {
+    "click": ".bc-dive-species--row"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-profil-especes-paysage",
+  "mockup": "docs/mockups/android-tablette-profil-especes-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => {\n  const S = await import('/src/lib/species.svelte.js');\n  const L = await import('/src/lib/logbook.svelte.js');\n  const I = await import('/src/lib/inventory.js');\n  const M = await import('/src/lib/dive-media.svelte.js');\n  for (let i = 0; i < 60 && !L.logbook.dives.length; i++) await new Promise((r) => setTimeout(r, 250));\n  const dives = L.logbook.dives.slice().sort((a, b) => b.date.localeCompare(a.date));\n  const key = (d) => I.diveKeyOf(d);\n  await S.loadSpecies();\n  if (S.speciesState.observations.length) return 'have';\n  const sp = (id, name, sci, family, habitats) => ({ id, name, scientificName: sci, family, habitats, photo: null });\n  const trout = sp('worms:127186', 'Truite brune', 'Salmo trutta', 'Salmonidés', ['freshwater', 'marine']);\n  const eel = sp('worms:298385', 'Anguille à longues nageoires', 'Anguilla dieffenbachii', 'Anguillidae', ['freshwater', 'marine']);\n  const turtle = sp('worms:137206', 'Tortue verte', 'Chelonia mydas', 'Cheloniidae', ['marine']);\n  const ray = sp('worms:105811', 'Raie léopard', 'Aetobatus narinari', 'Aetobatidae', ['marine']);\n  const shark = sp('worms:105838', 'Requin nourrice', 'Ginglymostoma cirratum', 'Ginglymostomatidae', ['marine']);\n  const seal = sp('worms:137080', 'Phoque gris', 'Halichoerus grypus', 'Phocidae', ['marine']);\n  const octo = sp('worms:140605', 'Poulpe commun', 'Octopus vulgaris', 'Octopodidae', ['marine']);\n  const mk = async (i) => {\n    const cv = document.createElement('canvas');\n    cv.width = cv.height = 400;\n    const g = cv.getContext('2d');\n    const gr = g.createLinearGradient(0, 0, 0, 400);\n    gr.addColorStop(0, '#9FC1A8');\n    gr.addColorStop(1, '#3E6B55');\n    g.fillStyle = gr;\n    g.fillRect(0, 0, 400, 400);\n    const bl = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));\n    return new File([bl], `sp${i}.jpg`, { type: 'image/jpeg', lastModified: Date.UTC(2026, 1, 7, 9, 30 + i) });\n  };\n  const first = key(dives[0]);\n  const [item] = await M.addDiveMediaItems(first, [await mk(0)]);\n  const o1 = await S.addObservation({ diveId: first, species: trout, notes: 'Deux grosses au retour, vers 9 m' });\n  if (item) await S.changeObservation(o1.id, { ownPhoto: { hash: item.hash, diveId: first } });\n  await S.addObservation({ diveId: first, species: eel });\n  await S.addOwnSpecies({ diveId: first, name: 'Kōura', notes: 'Sous les roches, près du bord' });\n  for (const d of dives.slice(1, 12)) await S.addObservation({ diveId: key(d), species: trout, notes: d === dives[2] ? 'Une seule, très farouche' : '' });\n  for (const d of dives.slice(3, 12)) await S.addObservation({ diveId: key(d), species: turtle });\n  for (const d of dives.slice(4, 10)) await S.addObservation({ diveId: key(d), species: ray });\n  for (const d of dives.slice(5, 9)) await S.addObservation({ diveId: key(d), species: shark });\n  for (const d of dives.slice(6, 9)) await S.addObservation({ diveId: key(d), species: seal });\n  for (const d of dives.slice(7, 9)) await S.addObservation({ diveId: key(d), species: octo });\n  await S.addOwnSpecies({ diveId: key(dives[1]), name: 'Algue étoilée', notes: 'Prairie dense entre 6 et 10 m' });\n  return 'ok';\n})()"
+   },
+   {
+    "wait": 1000
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate(\"/profile/species/\");return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-carnet-espece-paysage",
+  "mockup": "docs/mockups/android-tablette-carnet-espece-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => {\n  const S = await import('/src/lib/species.svelte.js');\n  const L = await import('/src/lib/logbook.svelte.js');\n  const I = await import('/src/lib/inventory.js');\n  const M = await import('/src/lib/dive-media.svelte.js');\n  for (let i = 0; i < 60 && !L.logbook.dives.length; i++) await new Promise((r) => setTimeout(r, 250));\n  const dives = L.logbook.dives.slice().sort((a, b) => b.date.localeCompare(a.date));\n  const key = (d) => I.diveKeyOf(d);\n  await S.loadSpecies();\n  if (S.speciesState.observations.length) return 'have';\n  const sp = (id, name, sci, family, habitats) => ({ id, name, scientificName: sci, family, habitats, photo: null });\n  const trout = sp('worms:127186', 'Truite brune', 'Salmo trutta', 'Salmonidés', ['freshwater', 'marine']);\n  const eel = sp('worms:298385', 'Anguille à longues nageoires', 'Anguilla dieffenbachii', 'Anguillidae', ['freshwater', 'marine']);\n  const turtle = sp('worms:137206', 'Tortue verte', 'Chelonia mydas', 'Cheloniidae', ['marine']);\n  const ray = sp('worms:105811', 'Raie léopard', 'Aetobatus narinari', 'Aetobatidae', ['marine']);\n  const shark = sp('worms:105838', 'Requin nourrice', 'Ginglymostoma cirratum', 'Ginglymostomatidae', ['marine']);\n  const seal = sp('worms:137080', 'Phoque gris', 'Halichoerus grypus', 'Phocidae', ['marine']);\n  const octo = sp('worms:140605', 'Poulpe commun', 'Octopus vulgaris', 'Octopodidae', ['marine']);\n  const mk = async (i) => {\n    const cv = document.createElement('canvas');\n    cv.width = cv.height = 400;\n    const g = cv.getContext('2d');\n    const gr = g.createLinearGradient(0, 0, 0, 400);\n    gr.addColorStop(0, '#9FC1A8');\n    gr.addColorStop(1, '#3E6B55');\n    g.fillStyle = gr;\n    g.fillRect(0, 0, 400, 400);\n    const bl = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));\n    return new File([bl], `sp${i}.jpg`, { type: 'image/jpeg', lastModified: Date.UTC(2026, 1, 7, 9, 30 + i) });\n  };\n  const first = key(dives[0]);\n  const [item] = await M.addDiveMediaItems(first, [await mk(0)]);\n  const o1 = await S.addObservation({ diveId: first, species: trout, notes: 'Deux grosses au retour, vers 9 m' });\n  if (item) await S.changeObservation(o1.id, { ownPhoto: { hash: item.hash, diveId: first } });\n  await S.addObservation({ diveId: first, species: eel });\n  await S.addOwnSpecies({ diveId: first, name: 'Kōura', notes: 'Sous les roches, près du bord' });\n  for (const d of dives.slice(1, 12)) await S.addObservation({ diveId: key(d), species: trout, notes: d === dives[2] ? 'Une seule, très farouche' : '' });\n  for (const d of dives.slice(3, 12)) await S.addObservation({ diveId: key(d), species: turtle });\n  for (const d of dives.slice(4, 10)) await S.addObservation({ diveId: key(d), species: ray });\n  for (const d of dives.slice(5, 9)) await S.addObservation({ diveId: key(d), species: shark });\n  for (const d of dives.slice(6, 9)) await S.addObservation({ diveId: key(d), species: seal });\n  for (const d of dives.slice(7, 9)) await S.addObservation({ diveId: key(d), species: octo });\n  await S.addOwnSpecies({ diveId: key(dives[1]), name: 'Algue étoilée', notes: 'Prairie dense entre 6 et 10 m' });\n  return 'ok';\n})()"
+   },
+   {
+    "wait": 1000
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate(\"/profile/species/\");return 1})()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "click": ".bc-species-page--logbook"
+   },
+   {
+    "wait": 3000
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-profil-voyage-paysage",
+  "mockup": "docs/mockups/android-tablette-profil-voyage-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "note": "the trip of 2025-03-30, its dives seeded with species",
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => {\n  const S = await import('/src/lib/species.svelte.js');\n  const L = await import('/src/lib/logbook.svelte.js');\n  const I = await import('/src/lib/inventory.js');\n  const M = await import('/src/lib/dive-media.svelte.js');\n  for (let i = 0; i < 60 && !L.logbook.dives.length; i++) await new Promise((r) => setTimeout(r, 250));\n  const dives = L.logbook.dives.slice().sort((a, b) => b.date.localeCompare(a.date));\n  const key = (d) => I.diveKeyOf(d);\n  await S.loadSpecies();\n  if (S.speciesState.observations.length) return 'have';\n  const sp = (id, name, sci, family, habitats) => ({ id, name, scientificName: sci, family, habitats, photo: null });\n  const trout = sp('worms:127186', 'Truite brune', 'Salmo trutta', 'Salmonidés', ['freshwater', 'marine']);\n  const eel = sp('worms:298385', 'Anguille à longues nageoires', 'Anguilla dieffenbachii', 'Anguillidae', ['freshwater', 'marine']);\n  const turtle = sp('worms:137206', 'Tortue verte', 'Chelonia mydas', 'Cheloniidae', ['marine']);\n  const ray = sp('worms:105811', 'Raie léopard', 'Aetobatus narinari', 'Aetobatidae', ['marine']);\n  const shark = sp('worms:105838', 'Requin nourrice', 'Ginglymostoma cirratum', 'Ginglymostomatidae', ['marine']);\n  const seal = sp('worms:137080', 'Phoque gris', 'Halichoerus grypus', 'Phocidae', ['marine']);\n  const octo = sp('worms:140605', 'Poulpe commun', 'Octopus vulgaris', 'Octopodidae', ['marine']);\n  const mk = async (i) => {\n    const cv = document.createElement('canvas');\n    cv.width = cv.height = 400;\n    const g = cv.getContext('2d');\n    const gr = g.createLinearGradient(0, 0, 0, 400);\n    gr.addColorStop(0, '#9FC1A8');\n    gr.addColorStop(1, '#3E6B55');\n    g.fillStyle = gr;\n    g.fillRect(0, 0, 400, 400);\n    const bl = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));\n    return new File([bl], `sp${i}.jpg`, { type: 'image/jpeg', lastModified: Date.UTC(2026, 1, 7, 9, 30 + i) });\n  };\n  const first = key(dives[0]);\n  const [item] = await M.addDiveMediaItems(first, [await mk(0)]);\n  const o1 = await S.addObservation({ diveId: first, species: trout, notes: 'Deux grosses au retour, vers 9 m' });\n  if (item) await S.changeObservation(o1.id, { ownPhoto: { hash: item.hash, diveId: first } });\n  await S.addObservation({ diveId: first, species: eel });\n  await S.addOwnSpecies({ diveId: first, name: 'Kōura', notes: 'Sous les roches, près du bord' });\n  for (const d of dives.slice(1, 12)) await S.addObservation({ diveId: key(d), species: trout, notes: d === dives[2] ? 'Une seule, très farouche' : '' });\n  for (const d of dives.slice(3, 12)) await S.addObservation({ diveId: key(d), species: turtle });\n  for (const d of dives.slice(4, 10)) await S.addObservation({ diveId: key(d), species: ray });\n  for (const d of dives.slice(5, 9)) await S.addObservation({ diveId: key(d), species: shark });\n  for (const d of dives.slice(6, 9)) await S.addObservation({ diveId: key(d), species: seal });\n  for (const d of dives.slice(7, 9)) await S.addObservation({ diveId: key(d), species: octo });\n  await S.addOwnSpecies({ diveId: key(dives[1]), name: 'Algue étoilée', notes: 'Prairie dense entre 6 et 10 m' });\n  return 'ok';\n})()"
+   },
+   {
+    "wait": 1000
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate(\"/profile/trips/\");return 1})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(async () => {\n  const S = await import('/src/lib/species.svelte.js');\n  const T = await import('/src/lib/trips.svelte.js');\n  const I = await import('/src/lib/inventory.js');\n  const tr = T.logTrips()[0];\n  const keys = tr.dives.map((d) => I.diveKeyOf(d));\n  if (S.speciesState.observations.some((o) => keys.includes(o.diveId))) return tr.key;\n  const sp = (id, name, sci) => ({ id, name, scientificName: sci, family: '', habitats: ['marine'], photo: null });\n  const all = [sp('worms:137206', 'Tortue verte', 'Chelonia mydas'), sp('worms:105811', 'Raie léopard', 'Aetobatus narinari'), sp('worms:105838', 'Requin nourrice', 'Ginglymostoma cirratum'), sp('worms:159353', 'Mérou de Nassau', 'Epinephelus striatus'), sp('worms:140605', 'Poulpe commun', 'Octopus vulgaris')];\n  for (const [i, s] of all.entries()) for (const k of keys.slice(0, Math.max(1, keys.length - i))) await S.addObservation({ diveId: k, species: s });\n  return tr.key;\n})()"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');const tr=T.logTrips()[0];document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+tr.key);return tr.key})()"
+   },
+   {
+    "wait": 3000
+   }
+  ]
+ }
+]

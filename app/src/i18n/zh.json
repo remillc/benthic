@@ -8370,5 +8370,115 @@
       "one": "已合并{n}次潜水",
       "other": "已合并{n}次潜水"
     }
+  },
+  "species": {
+    "section": "动植物",
+    "add": "添加",
+    "addLabel": "添加物种",
+    "addTitle": "添加物种",
+    "search": "搜索物种",
+    "clear": "清除",
+    "close": "关闭",
+    "catalogue": "目录结果",
+    "common": "常见物种",
+    "yours": "您的物种",
+    "seen": {
+      "one": "已见过 {n} 次",
+      "other": "已见过 {n} 次"
+    },
+    "alsoCalled": "又名 {name}",
+    "offlineList": "离线列表",
+    "credits": "名称：WoRMS 和 GBIF。照片：Wikimedia Commons 和 iNaturalist，附作者姓名。没有网络时，Benthic 在最常见的物种中搜索。",
+    "offline": "没有网络，Benthic 在最常见的物种中搜索。网络恢复后可搜索完整目录。",
+    "addYourself": "自己添加“{text}”",
+    "addYourselfLine": "如果列表中没有该物种",
+    "addYourselfOffline": "以后可以将其关联到目录",
+    "noResult": "未找到物种",
+    "searching": "正在搜索…",
+    "typeName": "请输入俗名或学名。",
+    "newTitle": "新物种",
+    "save": "保存",
+    "divePhoto": "潜水照片",
+    "gallery": "图库",
+    "noPhoto": "无照片",
+    "name": "名称",
+    "scientificName": "学名（可选）",
+    "scientificExample": "例如 Nitellopsis obtusa",
+    "notes": "备注（可选）",
+    "newHint": "以后搜索时会提供此物种。",
+    "nameRequired": "请输入名称",
+    "pickTitle": "潜水照片",
+    "noDivePhoto": "这次潜水还没有照片。",
+    "observation": "观察",
+    "yourPhoto": "您的照片",
+    "changePhoto": "更换照片",
+    "cataloguePhoto": "改用目录照片",
+    "photoThisDive": "所选照片只用于这次潜水。",
+    "remove": "从这次潜水中移除",
+    "removed": "已从潜水中移除物种",
+    "saveFailed": "物种未保存",
+    "addedByYou": "由您添加",
+    "photo": "物种照片",
+    "habitat": {
+      "freshwater": "淡水",
+      "brackish": "咸淡水",
+      "marine": "海水"
+    },
+    "creditPhoto": "照片：{v}",
+    "creditName": "名称：{v}",
+    "entry": "观察到的物种",
+    "line": {
+      "one": "{n} 种 · 最近：{name}",
+      "other": "{n} 种 · 最近：{name}"
+    },
+    "none": "无物种",
+    "title": "观察到的物种",
+    "countSpecies": {
+      "one": "{n} 种",
+      "other": "{n} 种"
+    },
+    "countDives": {
+      "one": "{n} 次潜水",
+      "other": "{n} 次潜水"
+    },
+    "since": "自 {year} 年",
+    "sort": {
+      "most": "最常见",
+      "az": "按名称",
+      "recent": "最近"
+    },
+    "rowLast": "{dives} · 最近一次 {date}",
+    "rowOne": "{dives} · {date}",
+    "rowOwn": "{dives} · 由您添加",
+    "empty": "还没有物种。可在潜水的“备注”标签中添加。",
+    "noMatch": "没有与“{text}”匹配的物种",
+    "divesWord": {
+      "one": "次潜水",
+      "other": "次潜水"
+    },
+    "firstTime": "第一次",
+    "lastTime": "最近一次",
+    "seeInLogbook": "在日志中查看这些潜水",
+    "yourPhotos": "您的照片",
+    "dives": "潜水",
+    "seeAllDives": {
+      "one": "查看潜水",
+      "other": "查看 {n} 次潜水"
+    },
+    "withSpecies": {
+      "one": "有此物种的潜水 {n} 次",
+      "other": "有此物种的潜水 {n} 次"
+    },
+    "clearFilter": "移除物种筛选",
+    "tripLine": {
+      "one": "{n} 种，来自潜水",
+      "other": "{n} 种，来自潜水"
+    },
+    "seeAll": {
+      "one": "查看物种",
+      "other": "查看 {n} 种"
+    },
+    "seeFewer": "收起",
+    "wildlifeNote": "观察到的生物：{list}"
   }
 }

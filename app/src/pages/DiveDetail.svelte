@@ -46,6 +46,8 @@
   import { shownTrip } from '../lib/trip-shown.js';
   import { settings } from '../lib/settings.svelte.js';
   import DiveMediaSection from '../components/DiveMediaSection.svelte';
+  import DiveSpeciesSection from '../components/DiveSpeciesSection.svelte';
+  import { speciesPlus } from '../lib/species.svelte.js';
   import { diveMediaEnabled } from '../lib/dive-media.svelte.js';
   import { offerUndo } from '../lib/undo.js';
   import { confirmAction } from '../lib/dialogs.js';
@@ -893,6 +895,10 @@
 {#snippet media()}
   {#if dive && diveMediaEnabled() && !preview}
     <DiveMediaSection diveId={diveKeyOf(dive)} readOnly={gear.readOnly} dive={{ number: diveNumber, site: dive.site, date: dive.date, samples: dive.samples, siteCoordinates: dive.siteCoordinates }} {prefs} />
+  {/if}
+  <!-- « Faune et flore » (task 2026-12-22-653, Benthic+): after the photos and videos. -->
+  {#if dive && speciesPlus() && !preview}
+    <DiveSpeciesSection diveId={diveKeyOf(dive)} readOnly={gear.readOnly} />
   {/if}
 {/snippet}
 

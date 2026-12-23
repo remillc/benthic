@@ -165,3 +165,14 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **For whom:** Benthic+.
 - **Where it could appear:** the help of the trip's page, the release notes.
 - **Source:** task 2026-12-23-659; `app/src/components/MediaViewerBody.svelte` (`ondownload`, `diveOf`), `app/src/lib/media-share.js` (`downloadPhoto`).
+
+## Species: offline search, a gallery photo joins the dive, the logbook by species
+
+- **What it does:** without network, « Ajouter une espèce » searches the 1,000 most observed species shipped with the app
+  (names only); their photos come when the network is back. A photo chosen from the gallery for a species is added to the
+  dive's « Photos et vidéos » too. A species added by hand (« Ajouter … vous-même ») is offered first in later searches.
+  On a species' page, « Voir ces plongées dans le carnet » filters the logbook to its dives; the × of the chip in the
+  search box ends the filter.
+- **For whom:** Benthic+.
+- **Where it could appear:** the help of the dive's « Faune et flore », the release notes.
+- **Source:** task 2026-12-22-653; `app/src/lib/species.svelte.js` (`searchSpecies`, `filterLogbookBySpecies`), `app/src/components/SpeciesPhotoChoice.svelte`.

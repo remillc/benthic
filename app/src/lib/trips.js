@@ -148,6 +148,23 @@ export function writeTrip({ existing, id, dives, fields, now }) {
   return /** @type {TripFile} */ ({ ...base, ...cleanFields(fields), ...(docs ? { documents: docs } : {}), dives: [...dives], updatedAt: now });
 }
 
+/**
+ * The trip's notes with its older « Faune observée » words added as one last line (task 653, decided on 22 December 2026:
+ * the free-text field gave way to the species of the trip's dives). The notes stay as they are without words, or when they
+ * already end with that line.
+ * @param {string} notes
+ * @param {string[]|undefined} wildlife
+ * @param {(list: string) => string} line the translated line (« Faune observée : {list} »)
+ */
+export function wildlifeIntoNotes(notes, wildlife, line) {
+  const words = cleanList(wildlife);
+  const text = (notes ?? '').trim();
+  if (!words.length) return text;
+  const added = line(words.join(', '));
+  if (text.endsWith(added)) return text;
+  return text ? `${text}\n\n${added}` : added;
+}
+
 /** A trip with no dive yet: its file lists none (never one whose dives left it: that list keeps them). @param {TripFile} file */
 export const isEmptyTrip = (file) => Array.isArray(file.dives) && file.dives.length === 0;
 

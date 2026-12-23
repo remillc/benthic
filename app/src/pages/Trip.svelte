@@ -32,18 +32,22 @@
   import { diver, loadProfile } from '../lib/profile.svelte.js';
   import { kindLabel, documentTitle } from '../lib/documents-text.js';
   import { formatDate, formatDateTime, formatDuration, formatHours, formatNumber, depthUnit, formatDepth } from '../lib/format.js';
-  import { t, tValue } from '../lib/i18n.js';
+  import { t, tValue, currentLanguage } from '../lib/i18n.js';
   import { confirmAction } from '../lib/dialogs.js';
   import { gear } from '../lib/inventory.svelte.js';
   import { fillEmptyTrip } from '../lib/trip-joins.svelte.js';
   import { signalAccountData } from '../lib/account-sync-signal.js';
   import { offerUndo } from '../lib/undo.js';
-  import { tripFigures, tripSitePoints, tripSiteNames, zoneShiftOffer, zoneUnchecked, fileIdOfKey, isEmptyTrip, emptyTripKey, photoTiles, photoDiveOf } from '../lib/trips.js';
+  import { tripFigures, tripSitePoints, tripSiteNames, zoneShiftOffer, zoneUnchecked, fileIdOfKey, isEmptyTrip, emptyTripKey, photoTiles, photoDiveOf, wildlifeIntoNotes } from '../lib/trips.js';
   import { tripsState, loadTrips, tripWithFile, filesByTrip, tripStore, saveTrip, tripPhotos, tripPhotosEnabled, addTripPhotos, openTripDocument } from '../lib/trips.svelte.js';
   import { tripPlace, tripDates, regionLine, dayRange, diveLine, zoneLabel, shiftText } from '../lib/trip-text.js';
   import { mediaState, openOriginal } from '../lib/dive-media.svelte.js';
   import { shareMedia, downloadPhoto } from '../lib/media-share.js';
   import { Share } from '@capacitor/share';
+  import SpeciesThumb from '../components/SpeciesThumb.svelte';
+  import { diveKeyOf } from '../lib/inventory.js';
+  import { tripSpecies, speciesParam } from '../lib/species.js';
+  import { speciesPlus, ensureSpecies, summaries } from '../lib/species.svelte.js';
 
   // `embedded`: no page of its own, the trip shown beside the desktop's list of trips (pages/Trips.svelte, task
   // 2026-12-13-592).
@@ -68,6 +72,7 @@
     readDetail();
     loadTrips();
     loadProfile();
+    if (speciesPlus()) ensureSpecies();
   });
 
   // After an undo of a trip step, the trip again.
@@ -96,7 +101,14 @@
   const file = $derived(entry.file ?? emptyFile);
   const figures = $derived(trip ? tripFigures(trip.dives) : null);
   const region = $derived(regionLine(file));
-  const notes = $derived(detail && detail.tripId === tripId ? detail.notes : '');
+  /** The trip's notes; older « Faune observée » words show at their end until the trip is next saved (task 653). */
+  const notes = $derived(
+    wildlifeIntoNotes(detail && detail.tripId === tripId ? detail.notes : '', file?.wildlife, (list) => t('species.wildlifeNote', { list })),
+  );
+  /** Task 653 (Benthic+): the species of the trip's dives, each once, the most seen first. */
+  const species = $derived(trip && speciesPlus() ? tripSpecies(summaries(), trip.dives.map((d) => diveKeyOf(/** @type {any} */ (d))), currentLanguage()) : []);
+  /** The species shown before « Voir les N espèces ». */
+  const SPECIES_SHOWN = 4;
 
   /** Wide in the profile: the profile's panes, the trip in the right one. */
   const inProfile = $derived(profileWide() && navigation.section === 'profile');
@@ -594,8 +606,22 @@
     <section class="bc-trip--section bc-trip--o4">
       <h2 class="bc-trip--title">{t('trips.memories')}</h2>
       <div class="bc-trip--card">
-        {#if file?.wildlife?.length}
-          <div class="bc-trip--row"><span class="bc-trip--label">{t('trips.wildlife')}</span>{@render chips(file?.wildlife)}</div>
+        {#if species.length}
+          <div class="bc-trip--row bc-trip--species">
+            <span class="bc-trip--label">{t('species.section')} · {t('species.tripLine', { n: species.length })}</span>
+            {#each species.slice(0, SPECIES_SHOWN) as { summary, count } (summary.speciesId)}
+              <a href={`/profile/species/${speciesParam(summary.speciesId)}`} class="bc-trip--species-row">
+                <SpeciesThumb speciesId={summary.speciesId} photo={summary.photo} own={summary.ownPhotos[0] ?? null} size={40} />
+                <span class="bc-trip--texts">
+                  <span class="bc-trip--species-name">{summary.name}</span>
+                  <span class="bc-trip--species-line">{#if summary.scientificName}<i>{summary.scientificName}</i>{:else}{t('species.addedByYou')}{/if} · {t('species.countDives', { n: count })}</span>
+                </span>
+              </a>
+            {/each}
+            {#if species.length > SPECIES_SHOWN}
+              <a href="/profile/species/" class="bc-trip--species-all">{t('species.seeAll', { n: species.length })}</a>
+            {/if}
+          </div>
         {/if}
         {#if favorite}
           {@const fav = favorite}
@@ -1276,6 +1302,39 @@
         right: 0;
         border-top: 1px solid var(--bc-trip-line);
       }
+    }
+
+    .bc-trip--species {
+      gap: 4px;
+      padding-bottom: 8px;
+    }
+
+    .bc-trip--species-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0;
+      color: var(--bc-text);
+      text-decoration: none;
+    }
+
+    .bc-trip--species-name {
+      font-size: 16px;
+      line-height: 21px;
+    }
+
+    .bc-trip--species-line {
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--bc-text-2);
+    }
+
+    .bc-trip--species-all {
+      padding: 6px 0 4px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--bc-secondary);
+      text-decoration: none;
     }
 
     .bc-trip--row-link,

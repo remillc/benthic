@@ -13,11 +13,14 @@
   import ProfileGearList from './ProfileGearList.svelte';
   import ProfileMaintenanceList from './ProfileMaintenanceList.svelte';
   import TripList from './TripList.svelte';
+  import SpeciesList from './SpeciesList.svelte';
+  import { showProfilePath } from '../lib/profile-frame.js';
+  import { speciesParam } from '../lib/species.js';
   import { t } from '../lib/i18n.js';
 
   /**
    * @type {{
-   *   section: 'gear'|'maintenance'|'trips'|'certs'|'info', list?: 'gear'|'maintenance'|'trips'|null, selected?: string|null,
+   *   section: 'gear'|'maintenance'|'trips'|'species'|'certs'|'info', list?: 'gear'|'maintenance'|'trips'|'species'|null, selected?: string|null,
    *   bar?: 'main'|'none'|'dialog'|'steps'|'bottom', size?: 's'|'m'|'l', onclose?: () => void, onpick?: (path: string) => void, behind?: import('svelte').Snippet, children?: import('svelte').Snippet
    * }}
    */
@@ -26,7 +29,7 @@
 
 <div class="bc-pf bc-pf--bar-{bar} bc-pf--size-{size}" class:bc-pf--three={!!list} class:bc-pf--list-trips={list === 'trips'}>
   <ProfileNav {section} />
-  {#if list === 'gear'}<ProfileGearList {selected} />{:else if list === 'maintenance'}<ProfileMaintenanceList {selected} />{:else if list === 'trips'}<TripList pane selected={Number(selected)} {onpick} />{/if}
+  {#if list === 'gear'}<ProfileGearList {selected} />{:else if list === 'maintenance'}<ProfileMaintenanceList {selected} />{:else if list === 'trips'}<TripList pane selected={Number(selected)} {onpick} />{:else if list === 'species'}<SpeciesList pane {selected} onpick={(id) => showProfilePath(`/profile/species/${speciesParam(id)}`)} />{/if}
   {#if bar === 'steps'}
     <div class="bc-pf--main"></div>
     <div class="bc-pf--scrim"></div>

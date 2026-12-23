@@ -8246,5 +8246,115 @@
       "one": "{n} plongée fusionnée",
       "other": "{n} plongées fusionnées"
     }
+  },
+  "species": {
+    "section": "Faune et flore",
+    "add": "Ajouter",
+    "addLabel": "Ajouter une espèce",
+    "addTitle": "Ajouter une espèce",
+    "search": "Chercher une espèce",
+    "clear": "Effacer",
+    "close": "Fermer",
+    "catalogue": "Résultats du catalogue",
+    "common": "Espèces courantes",
+    "yours": "Vos espèces",
+    "seen": {
+      "one": "déjà vue {n} fois",
+      "other": "déjà vue {n} fois"
+    },
+    "alsoCalled": "aussi appelée {name}",
+    "offlineList": "Liste hors ligne",
+    "credits": "Noms : WoRMS et GBIF. Photos : Wikimedia Commons et iNaturalist, avec le nom de leur auteur. Sans réseau, Benthic cherche dans les espèces les plus courantes.",
+    "offline": "Sans réseau, Benthic cherche dans les espèces les plus courantes. Le catalogue complet reviendra avec le réseau.",
+    "addYourself": "Ajouter « {text} » vous-même",
+    "addYourselfLine": "Si l’espèce n’est pas dans la liste",
+    "addYourselfOffline": "Vous pourrez la relier au catalogue plus tard",
+    "noResult": "Aucune espèce trouvée",
+    "searching": "Recherche…",
+    "typeName": "Tapez un nom commun ou scientifique.",
+    "newTitle": "Nouvelle espèce",
+    "save": "Enregistrer",
+    "divePhoto": "Photo de la plongée",
+    "gallery": "Galerie",
+    "noPhoto": "Aucune photo",
+    "name": "Nom",
+    "scientificName": "Nom scientifique (facultatif)",
+    "scientificExample": "Par exemple, Nitellopsis obtusa",
+    "notes": "Notes (facultatif)",
+    "newHint": "Cette espèce vous sera proposée dans vos prochaines recherches.",
+    "nameRequired": "Entrez un nom",
+    "pickTitle": "Photo de la plongée",
+    "noDivePhoto": "Cette plongée n’a pas encore de photo.",
+    "observation": "Observation",
+    "yourPhoto": "Votre photo",
+    "changePhoto": "Changer la photo",
+    "cataloguePhoto": "Reprendre celle du catalogue",
+    "photoThisDive": "La photo choisie ne vaut que pour cette plongée.",
+    "remove": "Retirer de cette plongée",
+    "removed": "Espèce retirée de la plongée",
+    "saveFailed": "L’espèce n’a pas été enregistrée",
+    "addedByYou": "Ajoutée par vous",
+    "photo": "Photo de l’espèce",
+    "habitat": {
+      "freshwater": "eau douce",
+      "brackish": "eau saumâtre",
+      "marine": "eau salée"
+    },
+    "creditPhoto": "Photo : {v}",
+    "creditName": "Nom : {v}",
+    "entry": "Espèces observées",
+    "line": {
+      "one": "{n} espèce · dernière : {name}",
+      "other": "{n} espèces · dernière : {name}"
+    },
+    "none": "Aucune espèce",
+    "title": "Espèces observées",
+    "countSpecies": {
+      "one": "{n} espèce",
+      "other": "{n} espèces"
+    },
+    "countDives": {
+      "one": "{n} plongée",
+      "other": "{n} plongées"
+    },
+    "since": "depuis {year}",
+    "sort": {
+      "most": "Les plus vues",
+      "az": "De A à Z",
+      "recent": "Récentes"
+    },
+    "rowLast": "{dives} · dernière le {date}",
+    "rowOne": "{dives} · le {date}",
+    "rowOwn": "{dives} · ajoutée par vous",
+    "empty": "Aucune espèce pour l’instant. Ajoutez-en dans l’onglet Notes d’une plongée.",
+    "noMatch": "Aucune espèce ne correspond à « {text} »",
+    "divesWord": {
+      "one": "plongée",
+      "other": "plongées"
+    },
+    "firstTime": "première fois",
+    "lastTime": "dernière fois",
+    "seeInLogbook": "Voir ces plongées dans le carnet",
+    "yourPhotos": "Vos photos",
+    "dives": "Plongées",
+    "seeAllDives": {
+      "one": "Voir la plongée",
+      "other": "Voir les {n} plongées"
+    },
+    "withSpecies": {
+      "one": "{n} plongée avec cette espèce",
+      "other": "{n} plongées avec cette espèce"
+    },
+    "clearFilter": "Retirer le filtre d’espèce",
+    "tripLine": {
+      "one": "{n} espèce, d’après les plongées",
+      "other": "{n} espèces, d’après les plongées"
+    },
+    "seeAll": {
+      "one": "Voir l’espèce",
+      "other": "Voir les {n} espèces"
+    },
+    "seeFewer": "Voir moins",
+    "wildlifeNote": "Faune observée : {list}"
   }
 }

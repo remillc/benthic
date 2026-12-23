@@ -231,6 +231,47 @@ export const RELEASE_NOTES = {
       ],
     },
     {
+      title: { fr: 'Faune et flore', en: 'Wildlife', de: 'Tiere und Pflanzen', es: 'Fauna y flora', ja: '動植物', it: 'Fauna e flora', ko: '동식물', zh: '动植物' },
+      lines: [
+        {
+          label: 'new',
+          only: 'plus',
+          fr: 'Notez les espèces vues sur une plongée, avec leur photo et une note. La recherche marche aussi sans réseau pour les espèces courantes.',
+          en: 'Log the species seen on a dive, with their photo and a note. Search also works offline for common species.',
+          de: 'Erfasse die bei einem Tauchgang gesehenen Arten, mit Foto und Notiz. Die Suche funktioniert für häufige Arten auch offline.',
+          es: 'Anota las especies vistas en una inmersión, con su foto y una nota. La búsqueda también funciona sin conexión para las especies comunes.',
+          ja: 'ダイブで見た生き物を写真とメモ付きで記録できます。よく見る種はオフラインでも検索できます。',
+          it: 'Annota le specie viste in un’immersione, con foto e una nota. La ricerca funziona anche offline per le specie comuni.',
+          ko: '다이브에서 본 생물을 사진과 메모와 함께 기록하세요. 흔한 종은 오프라인에서도 검색돼요.',
+          zh: '记录潜水中看到的物种，附照片和备注。常见物种离线也能搜索。',
+        },
+        {
+          label: 'new',
+          only: 'plus',
+          fr: 'Profil : « Espèces observées », avec une page par espèce et ses plongées. Le carnet peut n’afficher que les plongées d’une espèce.',
+          en: 'Profile: « Species seen », with a page for each species and its dives; the logbook can show only the dives with one species.',
+          de: 'Profil: « Gesehene Arten », mit einer Seite pro Art und ihren Tauchgängen; das Logbuch kann nur die Tauchgänge mit einer Art zeigen.',
+          es: 'Perfil: « Especies vistas », con una página por especie y sus inmersiones; el diario puede mostrar solo las inmersiones con una especie.',
+          ja: 'プロフィール：「観察した種」で種ごとのページとそのダイブを表示。ログブックを1つの種のダイブだけに絞れます。',
+          it: 'Profilo: « Specie osservate », con una pagina per specie e le sue immersioni; il logbook può mostrare solo le immersioni con una specie.',
+          ko: '프로필: « 관찰한 종 », 종마다 페이지와 다이브 목록; 로그북에서 한 종의 다이브만 볼 수 있어요.',
+          zh: '个人资料：“观察到的物种”，每个物种一页并列出其潜水；日志可只显示有某个物种的潜水。',
+        },
+        {
+          label: 'improved',
+          only: 'plus',
+          fr: 'Un voyage montre les espèces de ses plongées. Les mots de « Faune observée » passent dans les notes du voyage à son prochain enregistrement.',
+          en: 'A trip shows the species of its dives. The words of « Wildlife seen » move to the trip’s notes the next time it is saved.',
+          de: 'Eine Reise zeigt die Arten ihrer Tauchgänge. Die Wörter unter « Gesehene Tierwelt » wandern beim nächsten Speichern in die Notizen der Reise.',
+          es: 'Un viaje muestra las especies de sus inmersiones. Las palabras de « Fauna observada » pasan a las notas del viaje la próxima vez que se guarde.',
+          ja: '旅行にそのダイブの生き物が表示されます。「見た生物」の言葉は、次に保存したときに旅行のメモへ移ります。',
+          it: 'Un viaggio mostra le specie delle sue immersioni. Le parole di « Fauna avvistata » passano nelle note del viaggio al prossimo salvataggio.',
+          ko: '여행에 그 다이브의 종이 표시돼요. « 본 생물 »의 단어는 다음에 저장할 때 여행 메모로 옮겨져요.',
+          zh: '旅行会显示其潜水中的物种。“见到的生物”中的文字会在下次保存旅行时移到旅行备注中。',
+        },
+      ],
+    },
+    {
       title: OTHER,
       lines: [
         {

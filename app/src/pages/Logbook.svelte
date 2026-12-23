@@ -61,6 +61,7 @@
   import ValidationDialog from '../components/ValidationDialog.svelte';
   import { layout, deviceKind, desktopApp, ipad, iphone } from '../lib/layout.svelte.js';
   import FoldingSearch from '../components/FoldingSearch.svelte';
+  import { speciesFilter, bySpeciesFilter, clearSpeciesFilter } from '../lib/species.svelte.js';
   import { deviceKey } from '../lib/first-launch.js';
   import { navigation, onSectionReset } from '../lib/navigation.svelte.js';
   import { startup } from '../lib/startup.svelte.js';
@@ -121,10 +122,15 @@
     expanded[id] = !isOpen(id);
   }
 
-  const all = $derived([...logbook.dives].sort((a, b) => b.date.localeCompare(a.date)));
+  /** The dives, newest first; only those of one species while the species filter is on (task 653). */
+  const all = $derived(bySpeciesFilter([...logbook.dives]).sort((a, b) => b.date.localeCompare(a.date)));
   /** The dives that match the free filter (all of them without one). */
   const sorted = $derived(filter.ids ? all.filter((d) => filter.ids?.has(d.id)) : all);
   const filtered = $derived(!!filter.ids);
+  // A species filter starts with an empty search: the chip takes the search box's place.
+  $effect(() => {
+    if (speciesFilter.speciesId) untrack(() => (query = ''));
+  });
 
   // The top of the list is kept for the next start (lib/snapshot.js), once the
   // dives are loaded and the screen is at rest.
@@ -1197,7 +1203,9 @@
       ? emptyBand
       : summaryLoading
         ? logbook.preview?.summary || [t('band.dives', { n: 1000 }), t('band.sites', { n: 100 })].join(' · ')
-        : logbookSummary(logbook.dives),
+        : speciesFilter.speciesId
+          ? t('species.withSpecies', { n: all.length })
+          : logbookSummary(logbook.dives),
   );
 
   /** Number of dives shown: follows the search (the filter row counts the filter). */
@@ -1631,7 +1639,16 @@
         <SyncPill icon="offline" text={t('sync.offlinePending', { n: logbook.pending })} />
       {/if}
     {/if}
-    {#if hasSearch && foldSearch}
+    {#if speciesFilter.speciesId}
+      <!-- Task 653: the logbook filtered by a species shows it as a chip in place of the search box. -->
+      <div class="bc-band-search bc-logbook--species-chip">
+        <Icon name="leaf" />
+        <span class="bc-logbook--species-chip-name">{speciesFilter.name}</span>
+        <button type="button" class="bc-icon-button bc-logbook--species-chip-clear" aria-label={t('species.clearFilter')} onclick={clearSpeciesFilter}>
+          <Icon name="close" />
+        </button>
+      </div>
+    {:else if hasSearch && foldSearch}
       <!-- Its place under the summary; the box itself is drawn above the top bar (<FoldingSearch>, below). -->
       <div class="bc-folding-search--slot"></div>
     {:else if hasSearch}
@@ -2025,7 +2042,9 @@
 
   {#snippet fixedContent()}
     {#if foldSearch && hasSearch}
-      <FoldingSearch bind:value={query} label={t('logbook.search')} hidden={selecting} />
+      {#if !speciesFilter.speciesId}
+        <FoldingSearch bind:value={query} label={t('logbook.search')} hidden={selecting} />
+      {/if}
     {/if}
     {#if selecting}
       <!-- Selection mode: the top bar gives way to the number of dives checked. -->
@@ -2093,6 +2112,31 @@
   }
 
   @layer bc.components {
+    .bc-logbook--species-chip {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      height: 56px;
+      margin: 16px 12px 0 0;
+      padding: 0 4px 0 16px;
+      border-radius: 28px;
+      background: var(--bc-band-control);
+      color: var(--bc-on-band-control);
+    }
+    .bc-logbook--species-chip-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 600;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .bc-logbook--species-chip-clear {
+      color: var(--bc-on-band-control-2);
+    }
     .bc-logbook--count {
       margin: 8px 16px 0;
       font-size: 15px;

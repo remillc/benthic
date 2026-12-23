@@ -279,9 +279,9 @@ const PROFILE_FOLDERS = ['profile/', 'certifications/', 'documents/'];
 /**
  * Every folder of the store that belongs to the logbook's Benthic data: what « Remplacer » empties when the file replaces the whole
  * logbook (task 2026-12-11-572), a group the file does not hold included. `media/` (the dives' photos and videos) only where the
- * device keeps them. The device's own state (`meta/`, the settings, the lists of cylinder and weight types) is not the logbook's.
+ * device keeps them. The device's own state (`meta/`, the settings, the lists of cylinder and weight types) is not the logbook's, nor are the diver's own species (`species/`, offered in later searches).
  */
-export const LOGBOOK_DATA_FOLDERS = [...EQUIPMENT_FOLDERS, 'trips/', ...PROFILE_FOLDERS, 'media/'];
+export const LOGBOOK_DATA_FOLDERS = [...EQUIPMENT_FOLDERS, 'trips/', 'observations/', ...PROFILE_FOLDERS, 'media/'];
 
 /**
  * @typedef {Object} StagedData the Benthic data, as the files the store keeps

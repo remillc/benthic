@@ -8370,5 +8370,115 @@
       "one": "다이빙 {n}회 병합됨",
       "other": "다이빙 {n}회 병합됨"
     }
+  },
+  "species": {
+    "section": "동식물",
+    "add": "추가",
+    "addLabel": "종 추가",
+    "addTitle": "종 추가",
+    "search": "종 검색",
+    "clear": "지우기",
+    "close": "닫기",
+    "catalogue": "카탈로그 결과",
+    "common": "흔한 종",
+    "yours": "내 종",
+    "seen": {
+      "one": "이전에 {n}번 봄",
+      "other": "이전에 {n}번 봄"
+    },
+    "alsoCalled": "다른 이름 {name}",
+    "offlineList": "오프라인 목록",
+    "credits": "이름: WoRMS, GBIF. 사진: Wikimedia Commons, iNaturalist(촬영자 이름 포함). 네트워크가 없으면 가장 흔한 종에서 찾습니다.",
+    "offline": "네트워크가 없어 가장 흔한 종에서 찾습니다. 네트워크가 돌아오면 전체 카탈로그를 쓸 수 있습니다.",
+    "addYourself": "“{text}” 직접 추가",
+    "addYourselfLine": "목록에 없는 종이라면",
+    "addYourselfOffline": "나중에 카탈로그와 연결할 수 있습니다",
+    "noResult": "종을 찾지 못했습니다",
+    "searching": "찾는 중…",
+    "typeName": "일반명이나 학명을 입력하세요.",
+    "newTitle": "새 종",
+    "save": "저장",
+    "divePhoto": "다이빙 사진",
+    "gallery": "갤러리",
+    "noPhoto": "사진 없음",
+    "name": "이름",
+    "scientificName": "학명(선택)",
+    "scientificExample": "예: Nitellopsis obtusa",
+    "notes": "메모(선택)",
+    "newHint": "다음 검색부터 이 종이 제안됩니다.",
+    "nameRequired": "이름을 입력하세요",
+    "pickTitle": "다이빙 사진",
+    "noDivePhoto": "이 다이빙에는 아직 사진이 없습니다.",
+    "observation": "관찰",
+    "yourPhoto": "내 사진",
+    "changePhoto": "사진 바꾸기",
+    "cataloguePhoto": "카탈로그 사진으로 되돌리기",
+    "photoThisDive": "고른 사진은 이 다이빙에만 쓰입니다.",
+    "remove": "이 다이빙에서 빼기",
+    "removed": "다이빙에서 종을 뺐습니다",
+    "saveFailed": "종을 저장하지 못했습니다",
+    "addedByYou": "직접 추가함",
+    "photo": "종 사진",
+    "habitat": {
+      "freshwater": "민물",
+      "brackish": "기수",
+      "marine": "바닷물"
+    },
+    "creditPhoto": "사진: {v}",
+    "creditName": "이름: {v}",
+    "entry": "관찰한 종",
+    "line": {
+      "one": "{n}종 · 최근: {name}",
+      "other": "{n}종 · 최근: {name}"
+    },
+    "none": "종 없음",
+    "title": "관찰한 종",
+    "countSpecies": {
+      "one": "{n}종",
+      "other": "{n}종"
+    },
+    "countDives": {
+      "one": "다이빙 {n}회",
+      "other": "다이빙 {n}회"
+    },
+    "since": "{year}년부터",
+    "sort": {
+      "most": "많이 본 순",
+      "az": "가나다순",
+      "recent": "최근 순"
+    },
+    "rowLast": "{dives} · 마지막 {date}",
+    "rowOne": "{dives} · {date}",
+    "rowOwn": "{dives} · 직접 추가함",
+    "empty": "아직 종이 없습니다. 다이빙의 메모 탭에서 추가하세요.",
+    "noMatch": "“{text}”에 맞는 종이 없습니다",
+    "divesWord": {
+      "one": "다이빙",
+      "other": "다이빙"
+    },
+    "firstTime": "처음",
+    "lastTime": "마지막",
+    "seeInLogbook": "이 다이빙을 로그북에서 보기",
+    "yourPhotos": "내 사진",
+    "dives": "다이빙",
+    "seeAllDives": {
+      "one": "다이빙 보기",
+      "other": "다이빙 {n}회 보기"
+    },
+    "withSpecies": {
+      "one": "이 종이 있는 다이빙 {n}회",
+      "other": "이 종이 있는 다이빙 {n}회"
+    },
+    "clearFilter": "종 필터 해제",
+    "tripLine": {
+      "one": "{n}종, 다이빙 기준",
+      "other": "{n}종, 다이빙 기준"
+    },
+    "seeAll": {
+      "one": "종 보기",
+      "other": "{n}종 보기"
+    },
+    "seeFewer": "적게 보기",
+    "wildlifeNote": "관찰한 생물: {list}"
   }
 }

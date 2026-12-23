@@ -19,6 +19,7 @@
   // Dives that come into the logbook join the trip whose dates hold them (task 2026-12-16-610).
   import './lib/trip-joins.svelte.js';
   import { tripsPlus } from './lib/trips.svelte.js';
+  import { speciesPlus } from './lib/species.svelte.js';
   import Sites from './pages/Sites.svelte';
   import Statistics from './pages/Statistics.svelte';
   import StatisticsResult from './pages/StatisticsResult.svelte';
@@ -143,6 +144,8 @@
   const tripFreePage = lazy(() => import('./pages/TripFree.svelte'));
   /** The trip's form, without Benthic+: the page change is refused. @param {{ resolve: Function, reject: Function }} context */
   const tripsPlusGuard = ({ resolve, reject }) => (tripsPlus() ? resolve() : reject());
+  /** @param {{ resolve: () => void, reject: () => void }} o */
+  const speciesPlusGuard = ({ resolve, reject }) => (speciesPlus() ? resolve() : reject());
 
   // Addresses: a resource has no trailing slash, a collection has one (AGENTS.md).
   const appRoutes = [
@@ -193,6 +196,9 @@
           { path: '/profile/gear/:id/maintenance/note', ...lazy(() => import('./pages/ProfileMaintenanceNote.svelte')) },
           { path: '/profile/maintenance/', ...lazy(() => import('./pages/ProfileMaintenance.svelte')) },
           { path: '/profile/trips/', ...lazy(() => import('./pages/Trips.svelte')) },
+          // « Espèces observées » (task 2026-12-22-653): Benthic+ only.
+          { path: '/profile/species/', ...lazy(() => import('./pages/ProfileSpecies.svelte')), beforeEnter: speciesPlusGuard },
+          { path: '/profile/species/:id', ...lazy(() => import('./pages/ProfileSpecies.svelte')), beforeEnter: speciesPlusGuard },
           { path: '/profile/info', ...lazy(() => import('./pages/ProfileInfo.svelte')) },
           { path: '/profile/emergency', ...lazy(() => import('./pages/EmergencySheet.svelte')) },
           { path: '/profile/emergency/content', ...lazy(() => import('./pages/EmergencyContent.svelte')) },
