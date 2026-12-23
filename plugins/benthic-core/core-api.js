@@ -962,8 +962,8 @@ export function withWaterType(result) {
  *   caller deletes it). Rejects BAD_ARGUMENT (not a file of the app's cache), FAILED.
  * @property {(options: {uri: string, name: string, mime: string}) => Promise<{id: string, place: 'photos'|'downloads', name: string}>} savePhoto
  *   « Télécharger » of a trip's photo (inbox task 2026-12-23-659): a file of the app's cache (writeShareFile) copied, unchanged,
- *   where the device keeps photos: Android's Pictures/Benthic (MediaStore, no permission from Android 10; Android 7 to 9 need
- *   the storage permission, which the app does not ask for: FAILED), the iOS photo library (add-only access, asked the first
+ *   where the device keeps photos: Android's Pictures/Benthic (MediaStore, no permission from Android 10; Android 7 to 9 ask
+ *   for the storage permission at the first download: DENIED when refused), the iOS photo library (add-only access, asked the first
  *   time; DENIED when refused), the desktop's Downloads folder (« name (2).ext »… when the name is taken). `id` names the
  *   saved copy for deleteSavedPhoto; `place` is where it went. The cache file stays (the caller deletes it). Rejects
  *   BAD_ARGUMENT (not a file of the app's cache), DENIED, FAILED.

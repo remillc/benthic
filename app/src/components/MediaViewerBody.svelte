@@ -812,15 +812,26 @@
     }
 
     .bc-media-viewer--trip .bc-media-viewer--step {
-      top: calc(50% + (var(--bc-trip-photo-top) - var(--bc-trip-photo-bottom)) / 2);
+      top: calc(50% + (var(--bc-trip-photo-top) - var(--bc-trip-photo-bottom)) / 2 - var(--bc-trip-step-shift));
       background: var(--bc-viewer-step);
     }
 
-    /* The photo's box, clear of the bars and of the ‹ › buttons (the Android phone keeps the whole screen). */
+    /* The photo's box, clear of the bars and of the ‹ › buttons. On the Android phone the photo starts 200 dp from the top
+       (168 dp under the status bar) and keeps to the top of its box, above the caption. */
     .bc-media-viewer--trip {
       --bc-trip-photo-top: 0px;
       --bc-trip-photo-bottom: 0px;
       --bc-trip-photo-side: 0px;
+      --bc-trip-step-shift: 0px;
+    }
+
+    :global(.bc-media-viewer--md:not(.bc-media-viewer--wide)) .bc-media-viewer--trip {
+      --bc-trip-photo-top: calc(var(--f7-safe-area-top, 0px) + 168px);
+      --bc-trip-photo-bottom: calc(var(--f7-safe-area-bottom, 0px) + 130px);
+    }
+
+    :global(.bc-media-viewer--md:not(.bc-media-viewer--wide)) .bc-media-viewer--trip .bc-media-viewer--media {
+      object-position: center top;
     }
 
     :global(.bc-media-viewer--ios) .bc-media-viewer--trip {
@@ -842,6 +853,8 @@
       --bc-trip-photo-top: 88px;
       --bc-trip-photo-bottom: 216px;
       --bc-trip-photo-side: 120px;
+      /* bureau-profil-voyage-photo draws the ‹ › 36 px above the photo's middle. */
+      --bc-trip-step-shift: 36px;
     }
 
     .bc-media-viewer--trip .bc-media-viewer--track,

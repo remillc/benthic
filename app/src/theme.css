@@ -3315,6 +3315,10 @@ html.md {
         min-width: 320px;
         border-radius: 14px;
         background: var(--bc-viewer-snackbar-ios);
+
+        .toast-content {
+          min-height: 44px;
+        }
         box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
       }
 
