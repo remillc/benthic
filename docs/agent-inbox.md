@@ -12723,3 +12723,17 @@ Done in nothing to change: every platform's profile pane (ProfileNav.svelte, Pro
 - [ ] A trip photo opens full screen with Share and Download, and the caption opens its dive.
 - [ ] Download saves the photo; « Annuler » removes the saved copy.
 - [ ] Swiping (arrows on tablets and desktop) moves through all the trip's photos, « n sur N » follows.
+
+## [ ] 2026-12-23-660 Android, Profile: blue header with the diver's name; « N plongées » is the highest dive number
+
+**1. Header.** The Profile page gets the blue header with the wavy bottom edge, like the other main pages (Carnet, Sites, Statistiques): same gradient, paper texture, dive-profile watermark and wave.
+- In the header: « Profil de plongeur », the account avatar on the right (opens the account panel, as on the other main pages), then the diver's name and « 312 plongées depuis 2014 » with the Benthic+ chip (white chip on the blue).
+- The white card with the big avatar, the name and the count is removed; the content below moves up.
+
+**2. The count.** « N plongées depuis AAAA » uses the **highest dive number** in the logbook, not the number of dives stored in it (a diver who starts Benthic at dive 250 has made 312 dives even with 63 in the log). « depuis AAAA » is the year of the dive with the lowest number. Applies wherever the profile shows this line, on every device.
+
+**Mock-ups** (`docs/mockups`): `profil-accueil-android`, `profil-voyages-ligne-android`, `profil-especes-ligne-android`, and the profile behind the sheets and notifications of `compte-autre-*-android` and `sync-acces-*-android`, `sync-premier-envoi-android`.
+
+**Check:**
+- [ ] The Profile page has the blue wavy header with the name, the count and the Benthic+ chip, and no separate card.
+- [ ] With dives numbered 250 to 312 in the log, the line reads « 312 plongées depuis » the year of dive 250.
