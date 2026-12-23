@@ -82,7 +82,7 @@
   {/if}
 
   <a href="/profile/emergency" class="bc-profile--emergency">
-    <span class="bc-profile--emergency-icon"><Icon name="warning" size={22} weight={1.8} /></span>
+    <span class="bc-profile--emergency-icon"><Icon name="asterisk" size={22} weight={1.8} /></span>
     <span class="bc-profile--texts">
       <span class="bc-profile--emergency-label">{t('emergency.entry')}</span>
       <span class="bc-profile--emergency-text">{t('emergency.entryText')}</span>
@@ -129,7 +129,7 @@
       <span class="bc-profile--chevron"><Icon name="chevron" size={20} /></span>
     </a>
     <a href="/profile/info" class="bc-profile--row">
-      <span class="bc-profile--tile bc-profile--tile-red"><Icon name="account" size={22} weight={1.8} /></span>
+      <span class="bc-profile--tile bc-profile--tile-red"><Icon name={theme.ios ? "heart" : "heartCross"} size={22} weight={1.8} /></span>
       <span class="bc-profile--texts">
         <span class="bc-profile--label">{t('gear.profile.information')}</span>
         <span class="bc-profile--supporting">{t('gear.profile.informationLine')}</span>
@@ -164,29 +164,29 @@
 
 <style>
   @layer bc.components {
+    /* « Fiche d’urgence » (task 2026-12-23-660, profil-accueil-android): a pale pink card, the title red, a white asterisk in a
+       red disc, the line in the secondary ink. */
     .bc-profile--emergency {
       margin: 12px 16px 0;
       min-height: 72px;
       padding: 12px 16px;
-      border-radius: 24px;
-      background: var(--bc-emergency);
-      color: var(--bc-on-emergency);
+      box-sizing: border-box;
+      border-radius: 20px;
+      background: var(--bc-emergency-container);
+      color: var(--bc-text);
       display: flex;
       align-items: center;
       gap: 16px;
       text-decoration: none;
-      & .bc-profile--chevron {
-        color: inherit;
-      }
     }
 
     .bc-profile--emergency-icon {
       flex: none;
       width: 40px;
       height: 40px;
-      border-radius: 14px;
-      background: var(--bc-surface);
-      color: var(--bc-emergency);
+      border-radius: 20px;
+      background: var(--bc-emergency);
+      color: var(--bc-on-emergency);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -195,15 +195,16 @@
     .bc-profile--emergency-label {
       display: block;
       font-size: 17px;
-      line-height: 22px;
+      line-height: normal;
       font-weight: 600;
+      color: var(--bc-emergency-title);
     }
 
     .bc-profile--emergency-text {
       display: block;
-      font-size: 14px;
-      line-height: 20px;
-      opacity: 0.95;
+      font-size: 13px;
+      line-height: normal;
+      color: var(--bc-text-2);
     }
 
     /* Fluid layout: the content keeps a readable width on a tablet. With the blue header (Android), only the content under

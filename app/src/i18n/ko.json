@@ -6469,7 +6469,8 @@
       "information": "정보",
       "later": "아직 사용할 수 없음",
       "noPiece": "아직 장비 없음",
-      "informationLine": "비상 연락처, 건강",
+      "informationLine": "비상 연락처, 생년월일, 혈액형",
+      "informationLineShort": "비상 연락처, 혈액형",
       "certificationsLine": "자격증 {n}개",
       "noCertification": "자격증 없음",
       "encrypted": "종단간 암호화",
@@ -7555,7 +7556,7 @@
     },
     "edit": "시트 내용 선택",
     "entry": "응급 카드",
-    "entryText": "연락처, 혈액형, 보험. 네트워크 없이도 볼 수 있어요.",
+    "entryText": "혈액형, 연락처, 보험. 네트워크 없이도 보기.",
     "unknownBlood": "?",
     "open": "{title} 열기",
     "content": {

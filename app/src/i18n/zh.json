@@ -6469,7 +6469,8 @@
       "information": "信息",
       "later": "暂不可用",
       "noPiece": "还没有装备",
-      "informationLine": "紧急联系人、健康",
+      "informationLine": "紧急联系人、出生日期、血型",
+      "informationLineShort": "紧急联系人、血型",
       "certificationsLine": "{n}项认证",
       "noCertification": "没有认证",
       "encrypted": "端到端加密",
@@ -7555,7 +7556,7 @@
     },
     "edit": "选择该页的内容",
     "entry": "紧急卡",
-    "entryText": "联系人、血型、保险。无需网络即可使用。",
+    "entryText": "血型、联系人、保险。无网络也可查看。",
     "unknownBlood": "?",
     "open": "打开{title}",
     "content": {

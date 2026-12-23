@@ -6402,7 +6402,8 @@
       "information": "Information",
       "later": "Not available yet",
       "noPiece": "No piece yet",
-      "informationLine": "Emergency contact, health",
+      "informationLine": "Emergency contact, date of birth, blood type",
+      "informationLineShort": "Emergency contact, blood type",
       "certificationsLine": "{n} certifications",
       "noCertification": "No certification",
       "encrypted": "Encrypted end to end",
@@ -7464,7 +7465,7 @@
     },
     "edit": "Choose the content of the sheet",
     "entry": "Emergency card",
-    "entryText": "Contact, blood type, insurance. Available without a network.",
+    "entryText": "Blood type, contact, insurance. No network needed.",
     "unknownBlood": "?",
     "open": "Open {title}",
     "content": {

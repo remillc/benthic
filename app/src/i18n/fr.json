@@ -6405,7 +6405,8 @@
       "information": "Informations",
       "later": "Pas encore disponible",
       "noPiece": "Aucune pièce",
-      "informationLine": "Contact d’urgence, santé",
+      "informationLine": "Contact d’urgence, date de naissance, groupe sanguin",
+      "informationLineShort": "Contact d’urgence, groupe sanguin",
       "certificationsLine": "{n} brevets",
       "noCertification": "Aucun brevet",
       "encrypted": "Chiffré de bout en bout",
@@ -7467,7 +7468,7 @@
     },
     "edit": "Choisir le contenu de la fiche",
     "entry": "Fiche d’urgence",
-    "entryText": "Contact, groupe sanguin, assurance. Disponible sans réseau.",
+    "entryText": "Groupe sanguin, contact, assurance. Sans réseau.",
     "unknownBlood": "?",
     "open": "Ouvrir {title}",
     "content": {

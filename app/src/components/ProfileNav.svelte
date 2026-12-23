@@ -50,14 +50,14 @@
     maintenance: '',
     trips: profileWindow ? '' : tripsLine(logTrips(), tripsState.files.filter(isEmptyTrip).length),
     certs: accountLock.locked ? '' : documentsLine(diver.certs),
-    info: accountLock.locked ? '' : t('gear.profile.informationLine'),
+    info: accountLock.locked ? '' : t('gear.profile.informationLineShort'),
   });
   const entries = /** @type {const} */ ([
     { id: 'gear', icon: 'briefcase', tone: 'blue', label: 'gear.profile.equipment' },
     { id: 'maintenance', icon: 'wrench', tone: 'amber', label: 'maintenance.entry' },
     { id: 'trips', icon: 'suitcase', tone: 'teal', label: 'trips.entry' },
     { id: 'certs', icon: 'idCard', tone: 'violet', label: 'gear.profile.certifications' },
-    { id: 'info', icon: 'account', tone: 'red', label: 'gear.profile.information' },
+    { id: 'info', icon: 'heartCross', tone: 'red', label: 'gear.profile.information' },
   ]);
 </script>
 
@@ -80,7 +80,7 @@
     {#each entries as e (e.id)}
       {#if (e.id !== 'maintenance' || hasActiveMaintenance()) && (e.id !== 'trips' || !profileWindow)}
         <button type="button" class="bc-profile-nav--row" class:bc-profile-nav--on={section === e.id} aria-current={section === e.id ? 'page' : undefined} onclick={() => showProfilePath(PROFILE_SECTIONS[e.id])}>
-          <span class="bc-profile-nav--tile bc-profile-nav--tile-{e.tone}"><Icon name={e.icon} size={22} weight={1.8} /></span>
+          <span class="bc-profile-nav--tile bc-profile-nav--tile-{e.tone}"><Icon name={onIpad && e.id === 'info' ? 'heart' : e.icon} size={22} weight={1.8} /></span>
           <span class="bc-profile-nav--texts">
             <span class="bc-profile-nav--label">{t(e.label)}</span>
             {#if lines[e.id]}<span class="bc-profile-nav--supporting">{lines[e.id]}</span>{/if}

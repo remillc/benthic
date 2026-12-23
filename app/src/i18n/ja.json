@@ -6469,7 +6469,8 @@
       "information": "情報",
       "later": "まだ利用できません",
       "noPiece": "器材はまだありません",
-      "informationLine": "緊急連絡先、健康",
+      "informationLine": "緊急連絡先、生年月日、血液型",
+      "informationLineShort": "緊急連絡先、血液型",
       "certificationsLine": "認定{n}件",
       "noCertification": "認定なし",
       "encrypted": "エンドツーエンドで暗号化",
@@ -7555,7 +7556,7 @@
     },
     "edit": "シートの内容を選択",
     "entry": "緊急カード",
-    "entryText": "連絡先、血液型、保険。ネットワークなしで利用できます。",
+    "entryText": "血液型、連絡先、保険。圏外でも表示。",
     "unknownBlood": "?",
     "open": "{title}を開く",
     "content": {

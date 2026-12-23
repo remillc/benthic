@@ -6469,7 +6469,8 @@
       "information": "Informazioni",
       "later": "Non ancora disponibile",
       "noPiece": "Ancora nessun articolo",
-      "informationLine": "Contatto di emergenza, salute",
+      "informationLine": "Contatto di emergenza, data di nascita, gruppo sanguigno",
+      "informationLineShort": "Contatto di emergenza, gruppo sanguigno",
       "certificationsLine": "{n} brevetti",
       "noCertification": "Nessun brevetto",
       "encrypted": "Cifrato end-to-end",
@@ -7555,7 +7556,7 @@
     },
     "edit": "Scegli il contenuto della scheda",
     "entry": "Scheda di emergenza",
-    "entryText": "Contatto, gruppo sanguigno, assicurazione. Disponibile senza rete.",
+    "entryText": "Gruppo sanguigno, contatto, assicurazione. Senza rete.",
     "unknownBlood": "?",
     "open": "Apri {title}",
     "content": {

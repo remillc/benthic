@@ -280,6 +280,17 @@ export const RELEASE_NOTES = {
         },
         {
           label: 'improved',
+          fr: 'Profil : la « Fiche d’urgence » est maintenant rose pâle, et la ligne « Informations » dit ce qu’elle contient.',
+          en: 'Profile: the « Emergency card » is now pale pink, and the « Information » row says what it holds.',
+          de: 'Profil: Die « Notfallkarte » ist jetzt blassrosa, und die Zeile « Informationen » sagt, was sie enthält.',
+          es: 'Perfil: la « Ficha de emergencia » ahora es rosa pálido, y la fila « Información » dice lo que contiene.',
+          ja: 'プロフィール：「緊急カード」を淡いピンクにし、「情報」の行に中身を表示します。',
+          it: 'Profilo: la « Scheda di emergenza » ora è rosa chiaro, e la riga « Informazioni » dice cosa contiene.',
+          ko: '프로필: « 응급 카드 »가 연분홍으로 바뀌고, « 정보 » 행에 담긴 내용이 표시돼요.',
+          zh: '个人资料：“紧急卡”改为浅粉色，“信息”一行显示其中的内容。',
+        },
+        {
+          label: 'improved',
           fr: 'Profil : « N plongées depuis » compte jusqu’au plus haut numéro de plongée du carnet, depuis l’année de la plongée au plus petit numéro.',
           en: 'Profile: « N dives since » counts up to the highest dive number in the logbook, since the year of the lowest-numbered dive.',
           de: 'Profil: « N Tauchgänge seit » zählt bis zur höchsten Tauchgangsnummer im Logbuch, seit dem Jahr des Tauchgangs mit der kleinsten Nummer.',
