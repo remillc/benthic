@@ -10,6 +10,10 @@
   //    toolbar (Partager, the camera, the trash); iPad adds ‹ ›.
   //  - Desktop: dark ground under the title bar, ✕, the line, Partager, Retirer, ⋮; ‹ › and the arrow keys; a strip of 64 px
   //    thumbnails; the video's controls over the bottom of the video.
+  // A trip's photos (inbox task 2026-12-23-659, *profil-voyage-photo*): the same viewer with `ondownload`. Partager and
+  // Télécharger only (no ⋮, no trash); the caption names the photo's dive (`diveOf`, a tap opens it: `onopendive`), then date,
+  // time and camera; iPhone and iPad go back to the trip (`back`, its place). Android and the desktop put Télécharger in the
+  // top bar, iPhone and iPad in the toolbar, with the caption between the two buttons.
   // Video: a 48 dp round Lecture/Pause button, elapsed time, seek bar, total time, mute; a play disc only while it is paused.
   import Icon from './Icon.svelte';
   import RowMenu from './RowMenu.svelte';
@@ -28,9 +32,15 @@
    *   onshare: (hashes: string[]) => void,
    *   onremove: (hashes: string[]) => void,
    *   onreplace: (item: import('../lib/dive-media.svelte.js').DiveMediaItem) => void,
+   *   ondownload?: (item: import('../lib/dive-media.svelte.js').DiveMediaItem) => void,
+   *   diveOf?: (item: import('../lib/dive-media.svelte.js').DiveMediaItem) => string,
+   *   onopendive?: (item: import('../lib/dive-media.svelte.js').DiveMediaItem) => void,
+   *   back?: string,
    * }}
    */
-  let { items, start, readOnly = false, load, onclose, onshare, onremove, onreplace } = $props();
+  let { items, start, readOnly = false, load, onclose, onshare, onremove, onreplace, ondownload, diveOf, onopendive, back } = $props();
+  /** A trip's photos: Partager and Télécharger, the dive in the caption. */
+  const trip = $derived(!!ondownload);
 
   // The desktop pattern is the desktop app's wide window (layout.desktop); a narrow window of it follows the phone and tablet looks.
   const desk = $derived(layout.desktop);
@@ -147,11 +157,25 @@
     return iso ? t('detail.mediaTaken', { date: formatWeekdayDate(iso), time: formatTimeOfDay(iso) }) : '';
   });
   const fullLine = $derived([takenLine, item?.camera].filter(Boolean).join(' · '));
+  /** iPhone and iPad, a trip's photo: « jeu. 2026-03-12 · 9 h 22 » under « 3 sur 22 ». */
+  const dateTimeLine = $derived.by(() => {
+    const iso = item ? takenLocalIso(item.takenAt) : '';
+    return iso ? [formatWeekdayDate(iso), formatTimeOfDay(iso)].join(' · ') : '';
+  });
+  /** The dive of a trip's photo: « Palancar Gardens · N° 298 », '' for the trip's own photos. */
+  const diveLabel = $derived(trip && item && diveOf ? diveOf(item) : '');
   const positionText = $derived(t('detail.mediaViewerOf', { n: index + 1, total: items.length }));
   const dots = $derived.by(() => {
     const total = items.length;
     const size = Math.min(total, 9);
     const first = Math.min(Math.max(0, index - 4), total - size);
+    return Array.from({ length: size }, (_, k) => first + k);
+  });
+  /** The desktop's strip: every picture, or in a trip the nine around the current one (bureau-profil-voyage-photo). */
+  const stripItems = $derived.by(() => {
+    if (!trip) return items.map((_, n) => n);
+    const size = Math.min(items.length, 9);
+    const first = Math.min(Math.max(0, index - 1), items.length - size);
     return Array.from({ length: size }, (_, k) => first + k);
   });
   const labelOf = (/** @type {import('../lib/dive-media.svelte.js').DiveMediaItem} */ it, /** @type {number} */ n) => (it.kind === 'video' ? t('detail.mediaVideoLabel', { n: n + 1, duration: durationText(it.durationMs ?? 0) }) : t('detail.mediaPhotoLabel', { n: n + 1 }));
@@ -160,12 +184,12 @@
     ...(item?.kind === 'photo' && !readOnly ? [{ value: 'replace', label: t('detail.mediaReplaceSite') }] : []),
     ...(variant === 'ios' || variant === 'desk' || readOnly ? [] : [{ value: 'remove', label: t('detail.mediaRemoveFromDive') }]),
   ]);
-  const hasMenu = $derived(menuOptions.length > 0);
+  const hasMenu = $derived(!trip && menuOptions.length > 0);
 </script>
 
 <svelte:window onkeydown={key} />
 
-  <div class="bc-media-viewer--root" class:bc-media-viewer--hidden={hidden}>
+  <div class="bc-media-viewer--root" class:bc-media-viewer--hidden={hidden} class:bc-media-viewer--trip={trip}>
     <div
       class="bc-media-viewer--track"
       bind:this={track}
@@ -228,23 +252,30 @@
     <header class="bc-media-viewer--top">
       {#if variant === 'ios'}
         <button type="button" class="bc-media-viewer--back" onclick={onclose}>
-          <span class="bc-media-viewer--flip"><Icon name="chevron" size={22} weight={2.4} /></span>{wide ? t('detail.mediaBackDive') : t('detail.mediaBackPhotos')}
+          {#if trip}<Icon name="chevronBack" size={24} weight={2.2} />{back ?? ''}{:else}<span class="bc-media-viewer--flip"><Icon name="chevron" size={22} weight={2.4} /></span>{wide ? t('detail.mediaBackDive') : t('detail.mediaBackPhotos')}{/if}
         </button>
         <span class="bc-media-viewer--ios-title">
           <span class="bc-media-viewer--ios-count">{positionText}</span>
-          <span class="bc-media-viewer--ios-date bc-value">{takenLine}</span>
+          <span class="bc-media-viewer--ios-date bc-value">{trip ? dateTimeLine : takenLine}</span>
         </span>
         {#if hasMenu}<button type="button" class="bc-media-viewer--icon" aria-label={t('detail.mediaMore')} bind:this={more} onclick={() => (menu = true)}><Icon name={variant === 'ios' ? 'ellipsis' : 'moreCircle'} size={variant === 'ios' ? 28 : 26} weight={1.8} /></button>{:else}<span class="bc-media-viewer--icon"></span>{/if}
       {:else if variant === 'desk'}
         <button type="button" class="bc-media-viewer--icon" aria-label={t('detail.mediaCloseEsc')} title={t('detail.mediaCloseEsc')} onclick={onclose}><Icon name="close" size={22} weight={2} /></button>
+        {#if trip}
+          <span class="bc-media-viewer--desk-title bc-value">{positionText}<span class="bc-media-viewer--desk-line">{#if diveLabel}{' · '}<button type="button" class="bc-media-viewer--desk-dive" onclick={() => item && onopendive?.(item)}>{diveLabel}</button>{/if}{fullLine ? ` · ${fullLine}` : ''}</span></span>
+          <button type="button" class="bc-media-viewer--icon" aria-label={t('detail.mediaShare')} title={t('detail.mediaShare')} onclick={() => item && onshare([item.hash])}><Icon name="shareLine" size={24} weight={1.8} /></button>
+          <button type="button" class="bc-media-viewer--icon" aria-label={t('trips.photoDownload')} title={t('trips.photoDownload')} onclick={() => item && ondownload?.(item)}><Icon name="exportLine" size={24} weight={1.8} /></button>
+        {:else}
         <span class="bc-media-viewer--desk-title bc-value">{[positionText, takenLine, item?.camera].filter(Boolean).join(' · ')}</span>
         <button type="button" class="bc-media-viewer--icon" aria-label={t('detail.mediaShare')} title={t('detail.mediaShare')} onclick={() => item && onshare([item.hash])}><Icon name="share" size={22} weight={2} /></button>
-        {#if !readOnly}<button type="button" class="bc-media-viewer--icon" aria-label={t('detail.mediaRemoveFromDive')} title={t('detail.mediaRemoveFromDive')} onclick={() => item && onremove([item.hash])}><Icon name="trash" size={22} weight={2} /></button>{/if}
+        {/if}
+        {#if !readOnly && !trip}<button type="button" class="bc-media-viewer--icon" aria-label={t('detail.mediaRemoveFromDive')} title={t('detail.mediaRemoveFromDive')} onclick={() => item && onremove([item.hash])}><Icon name="trash" size={22} weight={2} /></button>{/if}
         {#if hasMenu}<button type="button" class="bc-media-viewer--icon" aria-label={t('detail.mediaMore')} bind:this={more} onclick={() => (menu = true)}><Icon name="more" size={22} /></button>{/if}
       {:else}
-        <button type="button" class="bc-media-viewer--icon" aria-label={t('detail.mediaClose')} onclick={onclose}><Icon name="arrowBack" size={24} weight={2} /></button>
+        <button type="button" class="bc-media-viewer--icon" aria-label={t('detail.mediaClose')} onclick={onclose}><Icon name={trip ? 'arrowBackLine' : 'arrowBack'} size={24} weight={2} /></button>
         <span class="bc-media-viewer--count">{positionText}</span>
-        <button type="button" class="bc-media-viewer--icon" aria-label={t('detail.mediaShare')} onclick={() => item && onshare([item.hash])}><Icon name="share" size={24} weight={2} /></button>
+        <button type="button" class="bc-media-viewer--icon" aria-label={t('detail.mediaShare')} onclick={() => item && onshare([item.hash])}><Icon name={trip ? 'shareLine' : 'share'} size={24} weight={trip ? 1.8 : 2} /></button>
+        {#if trip}<button type="button" class="bc-media-viewer--icon" aria-label={t('trips.photoDownload')} onclick={() => item && ondownload?.(item)}><Icon name="exportLine" size={24} weight={1.8} /></button>{/if}
         {#if hasMenu}<button type="button" class="bc-media-viewer--icon" aria-label={t('detail.mediaMore')} bind:this={more} onclick={() => (menu = true)}><Icon name="more" size={24} /></button>{/if}
       {/if}
     </header>
@@ -270,7 +301,12 @@
           </button>
         </div>
       {/if}
-      {#if variant === 'md'}
+      {#if variant === 'md' && trip}
+        <div class="bc-media-viewer--caption">
+          {#if diveLabel}<button type="button" class="bc-media-viewer--dive" onclick={() => item && onopendive?.(item)}>{diveLabel}<Icon name="chevronLine" size={18} weight={2} /></button>{/if}
+          <p class="bc-media-viewer--line bc-value">{fullLine}</p>
+        </div>
+      {:else if variant === 'md'}
         <p class="bc-media-viewer--line bc-value">{fullLine}</p>
         {#if items.length > 1}
           <div class="bc-media-viewer--dots" aria-hidden="true">
@@ -279,14 +315,24 @@
         {/if}
       {:else if variant === 'ios'}
         <div class="bc-media-viewer--toolbar">
+          {#if trip}
+            <button type="button" class="bc-media-viewer--tool" aria-label={t('detail.mediaShare')} onclick={() => item && onshare([item.hash])}><Icon name="shareLine" size={24} weight={1.9} /></button>
+            <span class="bc-media-viewer--ios-caption">
+              {#if diveLabel}<button type="button" class="bc-media-viewer--dive" onclick={() => item && onopendive?.(item)}>{diveLabel}<Icon name="chevronLine" size={16} weight={2} /></button>{/if}
+              {#if item?.camera}<span class="bc-media-viewer--camera bc-value">{item.camera}</span>{/if}
+            </span>
+            <button type="button" class="bc-media-viewer--tool" aria-label={t('trips.photoDownload')} onclick={() => item && ondownload?.(item)}><Icon name="exportLine" size={24} weight={1.8} /></button>
+          {:else}
           <button type="button" class="bc-media-viewer--tool" aria-label={t('detail.mediaShare')} onclick={() => item && onshare([item.hash])}><Icon name="share" size={24} weight={1.8} /></button>
           <span class="bc-media-viewer--camera bc-value">{item?.camera ?? ''}</span>
           {#if !readOnly}<button type="button" class="bc-media-viewer--tool" aria-label={t('detail.mediaRemoveFromDive')} onclick={() => item && onremove([item.hash])}><Icon name="trash" size={24} weight={1.8} /></button>{:else}<span class="bc-media-viewer--tool"></span>{/if}
+          {/if}
         </div>
       {:else}
         {#if items.length > 1}
           <div class="bc-media-viewer--strip" role="list">
-            {#each items as it, n (it.hash)}
+            {#each stripItems as n (items[n].hash)}
+              {@const it = items[n]}
               <button type="button" class="bc-media-viewer--thumb" class:bc-media-viewer--thumb-on={n === index} role="listitem" aria-label={t('detail.mediaStripItem', { label: labelOf(it, n) })} aria-current={n === index} onclick={() => (index = n)}>
                 {#if it.thumbSrc}<img src={it.thumbSrc} alt="" draggable="false" />{/if}
               </button>
@@ -739,6 +785,207 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    /* ---------- A trip's photos (inbox task 2026-12-23-659, *profil-voyage-photo*) ---------- */
+    .bc-media-viewer--dive {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      width: auto;
+      max-width: 100%;
+      border: 0;
+      background: none;
+      padding: 0;
+      color: var(--bc-viewer-on);
+      font: inherit;
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 600;
+      text-align: start;
+    }
+
+    .bc-media-viewer--caption {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .bc-media-viewer--trip .bc-media-viewer--step {
+      top: calc(50% + (var(--bc-trip-photo-top) - var(--bc-trip-photo-bottom)) / 2 - var(--bc-trip-step-shift));
+      background: var(--bc-viewer-step);
+    }
+
+    /* The photo's box, clear of the bars and of the ‹ › buttons. On the Android phone the photo starts 200 dp from the top
+       (168 dp under the status bar) and keeps to the top of its box, above the caption. */
+    .bc-media-viewer--trip {
+      --bc-trip-photo-top: 0px;
+      --bc-trip-photo-bottom: 0px;
+      --bc-trip-photo-side: 0px;
+      --bc-trip-step-shift: 0px;
+    }
+
+    :global(.bc-media-viewer--md:not(.bc-media-viewer--wide)) .bc-media-viewer--trip {
+      --bc-trip-photo-top: calc(var(--f7-safe-area-top, 0px) + 168px);
+      --bc-trip-photo-bottom: calc(var(--f7-safe-area-bottom, 0px) + 130px);
+    }
+
+    :global(.bc-media-viewer--md:not(.bc-media-viewer--wide)) .bc-media-viewer--trip .bc-media-viewer--media {
+      object-position: center top;
+    }
+
+    :global(.bc-media-viewer--ios) .bc-media-viewer--trip {
+      --bc-trip-photo-top: calc(var(--f7-safe-area-top, 0px) + 64px);
+      --bc-trip-photo-bottom: 160px;
+    }
+
+    :global(.bc-media-viewer--wide.bc-media-viewer--ios) .bc-media-viewer--trip,
+    :global(.bc-media-viewer--wide.bc-media-viewer--md) .bc-media-viewer--trip {
+      --bc-trip-photo-side: 104px;
+    }
+
+    :global(.bc-media-viewer--wide.bc-media-viewer--md) .bc-media-viewer--trip {
+      --bc-trip-photo-top: calc(var(--f7-safe-area-top, 0px) + 92px);
+      --bc-trip-photo-bottom: 130px;
+    }
+
+    :global(.bc-media-viewer--desk) .bc-media-viewer--trip {
+      --bc-trip-photo-top: 88px;
+      --bc-trip-photo-bottom: 216px;
+      --bc-trip-photo-side: 120px;
+    }
+
+    .bc-media-viewer--trip .bc-media-viewer--track,
+    :global(.bc-media-viewer--desk) .bc-media-viewer--trip .bc-media-viewer--track {
+      top: var(--bc-trip-photo-top);
+      bottom: var(--bc-trip-photo-bottom);
+      left: var(--bc-trip-photo-side);
+      right: var(--bc-trip-photo-side);
+    }
+
+    .bc-media-viewer--trip .bc-media-viewer--media {
+      background: transparent;
+    }
+
+    :global(.bc-media-viewer--desk) .bc-media-viewer--trip .bc-media-viewer--prev {
+      left: 40px;
+    }
+
+    :global(.bc-media-viewer--desk) .bc-media-viewer--trip .bc-media-viewer--next {
+      right: 40px;
+    }
+
+    /* Android, phone and tablet: « 3 sur 22 » as a title, the caption at the bottom left. */
+    :global(.bc-media-viewer--md) .bc-media-viewer--trip .bc-media-viewer--top {
+      box-sizing: border-box;
+      min-height: calc(var(--f7-safe-area-top, 0px) + 80px);
+      padding: calc(var(--f7-safe-area-top, 0px) + 8px) 4px 0;
+      background: linear-gradient(var(--bc-viewer-bar), transparent);
+    }
+
+    :global(.bc-media-viewer--wide.bc-media-viewer--md) .bc-media-viewer--trip .bc-media-viewer--top {
+      min-height: calc(var(--f7-safe-area-top, 0px) + 72px);
+      padding: var(--f7-safe-area-top, 0px) 8px 0;
+      gap: 8px;
+      background: none;
+    }
+
+    :global(.bc-media-viewer--md) .bc-media-viewer--trip .bc-media-viewer--count {
+      min-width: 0;
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 400;
+    }
+
+    :global(.bc-media-viewer--md) .bc-media-viewer--trip .bc-media-viewer--bottom {
+      padding: 16px 24px calc(var(--f7-safe-area-bottom, 0px) + 32px);
+      background: linear-gradient(transparent, rgb(0 0 0 / 60%) 24px);
+    }
+
+    :global(.bc-media-viewer--wide.bc-media-viewer--md) .bc-media-viewer--trip .bc-media-viewer--bottom {
+      padding: 12px 120px calc(var(--f7-safe-area-bottom, 0px) + 24px);
+      background: none;
+    }
+
+    .bc-media-viewer--trip .bc-media-viewer--caption .bc-media-viewer--line {
+      margin: 0;
+      text-align: start;
+      color: var(--bc-viewer-caption);
+    }
+
+    /* iPhone and iPad: plain translucent bars, the caption between Partager and Télécharger. */
+    :global(.bc-media-viewer--ios) .bc-media-viewer--trip .bc-media-viewer--top {
+      min-height: 44px;
+      background: var(--bc-viewer-bar);
+      backdrop-filter: none;
+    }
+
+    :global(.bc-media-viewer--ios) .bc-media-viewer--trip .bc-media-viewer--ios-count {
+      font-size: 17px;
+    }
+
+    :global(.bc-media-viewer--ios) .bc-media-viewer--trip .bc-media-viewer--ios-date {
+      font-size: 12px;
+      color: var(--bc-viewer-dim);
+    }
+
+    :global(.bc-media-viewer--ios) .bc-media-viewer--trip .bc-media-viewer--back {
+      gap: 2px;
+      padding: 0;
+    }
+
+    :global(.bc-media-viewer--ios) .bc-media-viewer--trip .bc-media-viewer--toolbar {
+      padding: 8px 16px max(34px, var(--f7-safe-area-bottom, 0px));
+      background: var(--bc-viewer-bar);
+      backdrop-filter: none;
+    }
+
+    .bc-media-viewer--ios-caption {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .bc-media-viewer--ios-caption .bc-media-viewer--dive {
+      gap: 2px;
+      font-size: 15px;
+      line-height: 20px;
+    }
+
+    .bc-media-viewer--ios-caption .bc-media-viewer--camera {
+      color: var(--bc-viewer-caption);
+    }
+
+    /* Desktop: « 3 sur 22 » then the dive (underlined), the date, the time and the camera, smaller. */
+    :global(.bc-media-viewer--desk) .bc-media-viewer--trip .bc-media-viewer--top {
+      height: 64px;
+      box-sizing: border-box;
+      padding: 0 12px 0 16px;
+      background: var(--bc-viewer-desk);
+    }
+
+    :global(.bc-media-viewer--desk) .bc-media-viewer--trip .bc-media-viewer--desk-title {
+      padding-left: 0;
+      font-size: 18px;
+    }
+
+    .bc-media-viewer--desk-line {
+      font-size: 14px;
+      color: var(--bc-viewer-dim);
+    }
+
+    .bc-media-viewer--desk-dive {
+      width: auto;
+      border: 0;
+      background: none;
+      padding: 0;
+      font: inherit;
+      color: var(--bc-viewer-on);
+      font-weight: 600;
+      text-decoration: underline;
     }
   }
 </style>

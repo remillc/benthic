@@ -5,6 +5,9 @@
          device without a camera still installs the app: the gallery and manual entry work. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- « Télécharger » of a trip's photo on Android 7 to 9 (inbox task 2026-12-23-659): Pictures/Benthic needs it there,
+         asked at the first download; Android 10 and later save through MediaStore without it. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <!-- The share sheet's report of the chosen app (grantShareFile): only a sender signed like this app may deliver it. -->
     <permission android:name="${applicationId}.permission.SHARE_TARGET" android:protectionLevel="signature" />
     <uses-permission android:name="${applicationId}.permission.SHARE_TARGET" />

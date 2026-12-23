@@ -148,13 +148,13 @@ export async function tripPhotos(file, trip) {
   if (!diveMediaEnabled()) return [];
   const { BenthicCore } = await import('benthic-core');
   const core = /** @type {any} */ (BenthicCore);
-  /** @type {{ hash: string, thumbSrc: string, fullSrc: string, own: boolean, item: any }[]} */
+  /** `diveId`: the Benthic id of the dive a photo belongs to (none for the trip's own photos). @type {{ hash: string, thumbSrc: string, fullSrc: string, own: boolean, diveId?: string, item: any }[]} */
   const out = [];
   const add = async (/** @type {string} */ id, /** @type {boolean} */ own) => {
     for (const item of await loadDiveMedia(id).catch(() => [])) {
       if (item.kind !== 'photo' || out.some((p) => p.hash === item.hash)) continue;
       const original = item.hasOriginal ? await core.mediaStat({ hash: item.hash }).catch(() => null) : null;
-      out.push({ hash: item.hash, thumbSrc: item.thumbSrc, fullSrc: original?.exists ? mediaSrc({ hash: item.hash, path: original.path, mime: item.mime }) : item.thumbSrc, own, item });
+      out.push({ hash: item.hash, thumbSrc: item.thumbSrc, fullSrc: original?.exists ? mediaSrc({ hash: item.hash, path: original.path, mime: item.mime }) : item.thumbSrc, own, ...(own ? {} : { diveId: id }), item });
     }
   };
   if (file) await add(tripMediaId(file.id), true);

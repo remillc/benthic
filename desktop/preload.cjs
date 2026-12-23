@@ -133,6 +133,8 @@ if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
   setWideLayout: (on) => invoke('bc:wideLayout', !!on),
   saveAs: (options) => invoke('bc:saveAs', options),
   saveVisible: (options) => invoke('bc:saveVisible', options),
+  /** « Annuler » after a photo saved to Downloads: deletes it, only a file saveVisible wrote during this run. */
+  removeVisible: (options) => invoke('bc:removeVisible', options),
   /** Copy and paste of dives (task 2026-11-15-178): text plus the private type application/x-benthic-dives. */
   clipboard: {
     write: (options) => invoke('bc:clipboard', 'write', options),

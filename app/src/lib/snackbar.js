@@ -51,8 +51,8 @@ function swipeToDismiss(toast) {
  * @property {() => void} [onClosed] the snackbar is gone, whatever the cause
  * @property {number} [timeout] ms; raised to the floor (4 s, 6 s with an action)
  * @property {boolean} [undoable] closed at once when the undo history is cleared
- * @property {'start'|'center'|'column'} [placement] on a tablet, at the bottom left (the first launch), centred, 560 dp wide, or
- *   across the first launch's column (the blue panel left free)
+ * @property {'start'|'center'|'column'|'viewer'} [placement] on a tablet, at the bottom left (the first launch), centred, 560 dp wide, or
+ *   across the first launch's column (the blue panel left free); 'viewer': over a photo in full screen, light and above its caption
  * @property {boolean} [long] up to three lines instead of two
  * @property {boolean} [hasFab] force whether the snackbar floats above a FAB (default: the page has one);
  *   false when the page moves its FAB up itself while the snackbar shows

@@ -38,11 +38,11 @@
   import { fillEmptyTrip } from '../lib/trip-joins.svelte.js';
   import { signalAccountData } from '../lib/account-sync-signal.js';
   import { offerUndo } from '../lib/undo.js';
-  import { tripFigures, tripSitePoints, tripSiteNames, zoneShiftOffer, zoneUnchecked, fileIdOfKey, isEmptyTrip, emptyTripKey, photoTiles } from '../lib/trips.js';
+  import { tripFigures, tripSitePoints, tripSiteNames, zoneShiftOffer, zoneUnchecked, fileIdOfKey, isEmptyTrip, emptyTripKey, photoTiles, photoDiveOf } from '../lib/trips.js';
   import { tripsState, loadTrips, tripWithFile, filesByTrip, tripStore, saveTrip, tripPhotos, tripPhotosEnabled, addTripPhotos, openTripDocument } from '../lib/trips.svelte.js';
   import { tripPlace, tripDates, regionLine, dayRange, diveLine, zoneLabel, shiftText } from '../lib/trip-text.js';
   import { mediaState, openOriginal } from '../lib/dive-media.svelte.js';
-  import { shareMedia } from '../lib/media-share.js';
+  import { shareMedia, downloadPhoto } from '../lib/media-share.js';
   import { Share } from '@capacitor/share';
 
   // `embedded`: no page of its own, the trip shown beside the desktop's list of trips (pages/Trips.svelte, task
@@ -153,6 +153,26 @@
     } catch (e) {
       if (!/cancel|abort|dismiss/i.test(String(/** @type {any} */ (e)?.message))) showSnackbar(t('detail.mediaShareFailed'));
     }
+  }
+
+  /** The dive of a photo in full screen (« Palancar Gardens · N° 298 »), null for the trip's own photos. @param {{ hash: string }} item */
+  const diveOfPhoto = (item) => {
+    const p = photos.find((x) => x.hash === item.hash);
+    return p && trip ? photoDiveOf(p, trip.dives) : null;
+  };
+  /** @param {{ hash: string }} item */
+  function photoDiveLabel(item) {
+    const d = diveOfPhoto(item);
+    if (!d) return '';
+    const site = d.site || t('dive.siteNotSet');
+    return d.number ? t('trips.photoDive', { site, number: d.number }) : site;
+  }
+  /** The caption's dive, tapped: the viewer closes and the dive opens over the trip. @param {{ hash: string }} item */
+  function openPhotoDive(item) {
+    const d = diveOfPhoto(item);
+    if (!d) return;
+    viewer = null;
+    f7router.navigate(`/trips/${tripId}/dives/${diveParamOf(d.id)}`);
   }
 
   // ---- Rows ----
@@ -850,7 +870,21 @@
   }}
   onclose={() => (choosingCover = false)}
 />
-<MediaViewer open={viewer !== null} start={viewer ?? 0} items={photos.map((p) => p.item)} readOnly load={openOriginal} onclose={() => (viewer = null)} onshare={sharePhotos} onremove={() => {}} onreplace={() => {}} />
+<MediaViewer
+  open={viewer !== null}
+  start={viewer ?? 0}
+  items={photos.map((p) => p.item)}
+  readOnly
+  load={openOriginal}
+  onclose={() => (viewer = null)}
+  onshare={sharePhotos}
+  onremove={() => {}}
+  onreplace={() => {}}
+  ondownload={(item) => downloadPhoto(item, openOriginal, { show: (text, options) => showSnackbar(text, { ...options, placement: 'viewer' }) })}
+  diveOf={photoDiveLabel}
+  onopendive={openPhotoDive}
+  back={trip ? tripPlace(trip) : (file?.location ?? '')}
+/>
 
 <style>
   @layer bc.components {

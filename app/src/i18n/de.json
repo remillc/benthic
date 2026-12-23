@@ -47,6 +47,12 @@
       "one": "{n} weiteres Foto",
       "other": "{n} weitere Fotos"
     },
+    "photoDive": "{site} · Nr. {number}",
+    "photoDownload": "Herunterladen",
+    "photoSavedPhotos": "Foto in Fotos gespeichert",
+    "photoSavedDownloads": "Foto in Downloads gespeichert",
+    "photoSaveFailed": "Das Foto wurde nicht gespeichert",
+    "photoUndoFailed": "Die Kopie wurde nicht gelöscht",
     "memories": "Erinnerungen",
     "wildlife": "Gesehene Tierwelt",
     "favorite": "Lieblingstauchgang",

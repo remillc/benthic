@@ -67,3 +67,52 @@ export async function shareMedia(items, source) {
   for (const f of files) await BenthicCore.grantShareFile({ uri: f.uri, mime: f.mime });
   await Share.share({ title: t('detail.mediaGallery'), files: files.map((f) => f.uri), dialogTitle: t('share.title') });
 }
+
+/**
+ * « Télécharger » of a trip's photo (inbox task 2026-12-23-659): its original saved where the device keeps photos (the photo
+ * library or gallery on a phone or a tablet, the Downloads folder on the desktop; core-api.js, savePhoto). `source` gives the
+ * original's address as for shareMedia. Resolves what savePhoto answers: `id` for `deleteSavedPhoto`, `place` for the message.
+ * @param {{ hash: string, mime: string, name?: string }} item
+ * @param {(item: any) => Promise<string>} source
+ * @param {any} [core] the plugin (writeShareFile, savePhoto)
+ * @returns {Promise<{ id: string, place: 'photos'|'downloads', name: string }>}
+ */
+export async function savePhotoToDevice(item, source, core = BenthicCore) {
+  const blob = await (await fetch(await source(item))).blob();
+  const name = shareName(item);
+  const { uri } = await core.writeShareFile({ name, base64: await base64Of(blob) });
+  return core.savePhoto({ uri, name, mime: item.mime });
+}
+
+/**
+ * The words of the snackbar after savePhotoToDevice: « Photo enregistrée dans Photos » or « … dans Téléchargements ».
+ * @param {'photos'|'downloads'} place
+ */
+export const savedPhotoText = (place) => t(place === 'downloads' ? 'trips.photoSavedDownloads' : 'trips.photoSavedPhotos');
+
+/**
+ * « Télécharger » then its snackbar (inbox task 2026-12-23-659): « Photo enregistrée dans Photos » (or « … dans
+ * Téléchargements ») with « Annuler », which deletes the saved copy; a message instead when the photo could not be saved.
+ * Resolves what was saved, null when nothing was.
+ * @param {{ hash: string, mime: string, name?: string }} item
+ * @param {(item: any) => Promise<string>} source
+ * @param {{ show: (text: string, options?: { action?: string, onAction?: () => void }) => void, core?: any }} ui
+ */
+export async function downloadPhoto(item, source, { show, core = BenthicCore }) {
+  let saved;
+  try {
+    saved = await savePhotoToDevice(item, source, core);
+  } catch (e) {
+    const message = String(/** @type {any} */ (e)?.message);
+    show(t(message === 'NOT_ON_SERVER' ? 'detail.mediaNotOnServer' : message === 'OFFLINE' ? 'detail.mediaOffline' : 'trips.photoSaveFailed'));
+    return null;
+  }
+  const { id, place } = saved;
+  show(savedPhotoText(place), {
+    action: t('edit.undo'),
+    onAction: () => {
+      core.deleteSavedPhoto({ id }).catch(() => show(t('trips.photoUndoFailed')));
+    },
+  });
+  return saved;
+}

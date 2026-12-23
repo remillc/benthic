@@ -47,6 +47,12 @@
       "one": "ほか{n}枚の写真",
       "other": "ほか{n}枚の写真"
     },
+    "photoDive": "{site} · No.{number}",
+    "photoDownload": "ダウンロード",
+    "photoSavedPhotos": "写真を「写真」に保存しました",
+    "photoSavedDownloads": "写真を「ダウンロード」に保存しました",
+    "photoSaveFailed": "写真を保存できませんでした",
+    "photoUndoFailed": "コピーを削除できませんでした",
     "memories": "思い出",
     "wildlife": "見た生物",
     "favorite": "お気に入りのダイブ",

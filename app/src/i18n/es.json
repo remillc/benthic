@@ -54,6 +54,12 @@
       "many": "{n} fotos más",
       "other": "{n} fotos más"
     },
+    "photoDive": "{site} · N.º {number}",
+    "photoDownload": "Descargar",
+    "photoSavedPhotos": "Foto guardada en Fotos",
+    "photoSavedDownloads": "Foto guardada en Descargas",
+    "photoSaveFailed": "La foto no se guardó",
+    "photoUndoFailed": "La copia no se eliminó",
     "memories": "Recuerdos",
     "wildlife": "Fauna observada",
     "favorite": "Inmersión favorita",
