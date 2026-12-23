@@ -180,6 +180,18 @@ export const RELEASE_NOTES = {
           ko: '프로필: 여행 수에 목록처럼 다이브가 없는 여행도 포함돼요.',
           zh: '个人资料：旅行数量现在与列表一致，也计入没有潜水的旅行。',
         },
+        {
+          label: 'fixed',
+          only: 'plus',
+          fr: 'Modifier un voyage : Pays, Type de voyage et Fuseau horaire disent « Aucun » quand ils sont vides, et non plus « Aucune ».',
+          en: 'Edit trip: an empty menu now says « None » in the right form for its field.',
+          de: 'Reise bearbeiten: Ein leeres Menü sagt jetzt « Keins », « Keine » oder « Keiner », passend zum Feld.',
+          es: 'Editar viaje: País y Tipo de viaje dicen « Ninguno » cuando están vacíos, y no « Ninguna ».',
+          ja: '旅行の編集：空のメニューの「なし」の表示を見直しました。',
+          it: 'Modifica viaggio: Immersione preferita dice « Nessuna » quando è vuota, e non « Nessuno ».',
+          ko: '여행 편집: 빈 메뉴의 « 없음 » 표시를 바로잡았어요.',
+          zh: '编辑旅行：修正了空菜单中“无”的显示。',
+        },
       ],
     },
     {
