@@ -853,8 +853,6 @@
       --bc-trip-photo-top: 88px;
       --bc-trip-photo-bottom: 216px;
       --bc-trip-photo-side: 120px;
-      /* bureau-profil-voyage-photo draws the ‹ › 36 px above the photo's middle. */
-      --bc-trip-step-shift: 36px;
     }
 
     .bc-media-viewer--trip .bc-media-viewer--track,
