@@ -265,3 +265,13 @@ test('tasks 644 and 645: the photos in 3 columns (photoTiles), and « Supprimer 
   assert.equal(fr.trips.edit.photoDeleted, 'Photo supprimée');
   for (const key of ['trips.edit.deletePhoto', 'trips.edit.photoDeleted', 'trips.edit.photoDeleteFailed']) assert.ok(has(en, key), key);
 });
+
+test('tasks 656 and 657: only the newest trip is a large card, its cover 200 px; a missing cover shows the photo icon; the profile counts every trip', () => {
+  const list = src('components/TripList.svelte');
+  assert.match(list, /\{#if trip\.key === first\}/);
+  assert.match(list, /\.bc-trips--cover \{\s*display: block;\s*width: 100%;\s*height: 200px;/);
+  assert.match(list, /<Icon name="coverPhoto"/);
+  assert.match(src('pages/Trip.svelte'), /bc-trip--cover-icon"><Icon name="coverPhoto"/);
+  assert.match(src('pages/TripEdit.svelte'), /fileOnly\}<Icon name="coverPhoto"/);
+  for (const p of ['components/ProfileNav.svelte', 'pages/ProfileDiver.svelte']) assert.match(src(p), /tripsLine\(logTrips\(\), tripsState\.files\.filter\(isEmptyTrip\)\.length\)/);
+});

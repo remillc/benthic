@@ -21,7 +21,8 @@
   import LockedLine from './LockedLine.svelte';
   import MenuButton from './MenuButton.svelte';
   import { tripsLine } from '../lib/trip-text.js';
-  import { logTrips } from '../lib/trips.svelte.js';
+  import { logTrips, loadTrips, tripsState } from '../lib/trips.svelte.js';
+  import { isEmptyTrip } from '../lib/trips.js';
 
   /** @type {{ section: keyof typeof PROFILE_SECTIONS }} */
   let { section } = $props();
@@ -30,6 +31,7 @@
   onMount(() => {
     if (!diver.ready) loadProfile().catch((e) => console.error('Reading the profile', e));
     if (!gear.ready) loadInventory().catch((e) => console.error('Reading the inventory', e));
+    if (!tripsState.ready && !profileWindow) loadTrips().catch((e) => console.error('Reading the trips', e));
   });
 
   // The Mac's profile window does not load the logbook: the main window left the diver's line.
@@ -46,7 +48,7 @@
   const lines = $derived({
     gear: gear.ready && visibleGear().length ? `${t('gear.inventory.pieces', { n: visibleGear().length })} · ${t('gear.inventory.kitCount', { n: gear.kits.length })}` : t('gear.profile.noPiece'),
     maintenance: '',
-    trips: profileWindow ? '' : tripsLine(logTrips()),
+    trips: profileWindow ? '' : tripsLine(logTrips(), tripsState.files.filter(isEmptyTrip).length),
     certs: accountLock.locked ? '' : documentsLine(diver.certs),
     info: accountLock.locked ? '' : t('gear.profile.informationLine'),
   });

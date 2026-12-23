@@ -12656,7 +12656,9 @@ The species pictures in the mock-ups are drawings standing for real photos.
 - [ ] Every catalogue photo shows its author and licence; no NC content is used.
 - [ ] The trip gathers its dives' species; the species page and the filtered carnet agree on the count.
 
-## [ ] 2026-12-23-656 Profile, Voyages: compact trip cards, photo icon for a missing cover
+## [x] 2026-12-23-656 Profile, Voyages: compact trip cards, photo icon for a missing cover
+
+Done in Show compact cards for older trips and a photo icon for a missing cover
 
 Matches what the Android app already shows (list of trips on phone and tablet); please bring every platform in line with the mock-ups.
 
@@ -12676,7 +12678,9 @@ Matches what the Android app already shows (list of trips on phone and tablet); 
 - [ ] A trip without a cover shows the photo icon, never the suitcase, in its large card, its page and the new-trip form.
 - [ ] The Voyages row's count equals the number of trips in the list.
 
-## [ ] 2026-12-23-657 Profile, Voyages: taller cover on the list's large card; desktop list (correction to task 656)
+## [x] 2026-12-23-657 Profile, Voyages: taller cover on the list's large card; desktop list (correction to task 656)
+
+Done in Make the newest trip's cover 200 px high and align the desktop list
 
 Task 656 stays valid; this task corrects and adds to it.
 

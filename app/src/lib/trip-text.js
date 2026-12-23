@@ -12,12 +12,14 @@ import { countryNamer, utcLabel, zoneCity, zoneOffsetMinutes } from './trips.js'
 export const tripPlace = (trip) => trip.location || t('tripScreen.placeToSpecify');
 
 /**
- * The profile's line under « Voyages »: « 4 voyages · dernier : Cozumel », or « Aucun voyage ».
- * @param {LogTrip[]} trips the newest first
+ * The profile's line under « Voyages »: « 5 voyages · dernier : Cozumel », or « Aucun voyage ». The count is the list's
+ * (task 2026-12-23-656): the logbook's trips and the trips with no dive yet; the place is the newest logbook trip's.
+ * @param {LogTrip[]} trips the newest first @param {number} [noDives] the trips with no dive yet
  */
-export function tripsLine(trips) {
-  if (!trips.length) return t('trips.none');
-  return t('trips.line', { n: trips.length, place: tripPlace(trips[0]) });
+export function tripsLine(trips, noDives = 0) {
+  const n = trips.length + noDives;
+  if (!n) return t('trips.none');
+  return trips.length ? t('trips.line', { n, place: tripPlace(trips[0]) }) : t('trips.count', { n });
 }
 
 /** @param {string} iso YYYY-MM-DD… @returns {Date} */

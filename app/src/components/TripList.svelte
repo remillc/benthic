@@ -11,22 +11,30 @@
   // The trips by year, the newest first (pages/Trips.svelte). `pane`: the desktop's 400 px list beside the trip (task
   // 2026-12-13-592; docs/mockups/bureau-profil-voyage-large.dc.html): one column, the trip shown is ringed, the arrows move
   // through the cards and Enter opens one. `onpick` takes the choice (the edit form asks before its changes are lost).
-  // A trip with no dive yet (task 2026-12-16-610) is a card, its cover pale with a suitcase until it has a photo, « Aucune
-  // plongée » after its dates. `add`: the « + » of « Nouveau voyage » beside the title (the iPad's pane, tablette-profil-voyages).
+  // Only the newest trip is a large card with its cover (task 2026-12-23-656), pale with a photo icon until it has one; every
+  // older trip is a compact card: a grey tile with the suitcase, its place, region and dates, a chevron. A trip with no dive
+  // yet (task 2026-12-16-610) shows « Aucune plongée » after its dates. `add`: the « + » of « Nouveau voyage » beside the title (the iPad's pane, tablette-profil-voyages).
   import { onMount } from 'svelte';
   import Icon from './Icon.svelte';
   import { isEmptyTrip, tripsByYear } from '../lib/trips.js';
   import { tripsState, logTrips, filesByTrip, tripCoverSrc } from '../lib/trips.svelte.js';
   import { tripPlace, dayRange, regionLine } from '../lib/trip-text.js';
   import { t } from '../lib/i18n.js';
+  import { theme } from 'framework7-svelte';
+  import { profileWide } from '../lib/profile-frame.js';
 
   /** @type {{ pane?: boolean, selected?: number|string|null, onpick?: (path: string) => void, add?: boolean }} */
   let { pane = false, selected = null, onpick, add = false } = $props();
 
+  const ios = theme.ios;
+  /** Tablets and desktop: the chevron as their boards draw it, 2 px. */
+  const wide = $derived(profileWide());
   const trips = $derived(logTrips());
   const byTrip = $derived(filesByTrip(trips));
   const empty = $derived(tripsState.files.filter(isEmptyTrip));
   const years = $derived(tripsByYear(trips, byTrip, empty));
+  /** The newest trip, the only large card. */
+  const first = $derived(years[0]?.trips[0]?.trip.key);
   const countries = $derived(new Set([...byTrip.values(), ...empty].map((f) => f.country).filter(Boolean)).size);
   const dives = $derived(trips.reduce((n, trip) => n + trip.dives.length, 0));
   const count = $derived(trips.length + empty.length);
@@ -37,7 +45,7 @@
   /** The covers, by trip file and photo. @type {Record<string, string>} */
   let covers = $state({ ...known });
   $effect(() => {
-    const wanted = years.flatMap((y) => y.trips).filter((e) => e.file?.coverHash);
+    const wanted = years.flatMap((y) => y.trips).filter((e) => e.trip.key === first && e.file?.coverHash);
     tripsState.files;
     (async () => {
       /** @type {Record<string, string>} */
@@ -119,9 +127,9 @@
       {#each list as { trip, file } (trip.key)}
         {@const cover = coverOf(file)}
         {@const region = regionLine(file)}
-        {#if cover || !trip.dives.length}
+        {#if trip.key === first}
           <a href={`/trips/${trip.key}`} class="bc-trips--card" class:prevent-router={pane} data-trip={trip.key} aria-current={isSelected(trip.key) ? 'true' : undefined} onclick={(e) => pick(e, trip.key)}>
-            {#if cover}<img class="bc-trips--cover" src={cover} alt="" />{:else}<span class="bc-trips--cover bc-trips--cover-none"><Icon name="suitcase" size={32} weight={1.6} /></span>{/if}
+            {#if cover}<img class="bc-trips--cover" src={cover} alt="" />{:else}<span class="bc-trips--cover bc-trips--cover-none"><Icon name="coverPhoto" size={32} weight={1.6} /></span>{/if}
             <span class="bc-trips--texts">
               <span class="bc-trips--place" class:bc-trips--not-set={!trip.location}>{tripPlace(trip)}</span>
               {#if region}<span class="bc-trips--region">{region}</span>{/if}
@@ -130,13 +138,13 @@
           </a>
         {:else}
           <a href={`/trips/${trip.key}`} class="bc-trips--row" class:prevent-router={pane} data-trip={trip.key} aria-current={isSelected(trip.key) ? 'true' : undefined} onclick={(e) => pick(e, trip.key)}>
-            <span class="bc-trips--tile"><Icon name="suitcase" size={22} /></span>
+            <span class="bc-trips--tile"><Icon name="suitcase" size={22} weight={1.6} /></span>
             <span class="bc-trips--texts">
               <span class="bc-trips--place" class:bc-trips--not-set={!trip.location}>{tripPlace(trip)}</span>
               {#if region}<span class="bc-trips--region">{region}</span>{/if}
               <span class="bc-trips--line">{datesLine(trip, file)}</span>
             </span>
-            <span class="bc-trips--chevron"><Icon name="chevron" size={20} /></span>
+            <span class="bc-trips--chevron"><Icon name="chevronLine" size={ios ? 16 : 20} weight={ios ? 2.4 : wide ? 2 : 2.2} /></span>
           </a>
         {/if}
       {/each}
@@ -201,10 +209,11 @@
       flex-direction: column;
     }
 
+    /* The newest trip's cover, 200 px on every device (task 2026-12-23-657). */
     .bc-trips--cover {
       display: block;
       width: 100%;
-      height: 112px;
+      height: 200px;
       object-fit: cover;
       background: var(--bc-trip-cover);
     }
@@ -218,26 +227,30 @@
     }
 
     .bc-trips--card .bc-trips--texts {
-      padding: 12px 16px 16px;
+      padding: 12px 16px 14px;
+      gap: 2px;
     }
 
+    /* A compact card (profil-voyages-android, ios-profil-voyages, tablette-profil-voyages): a 52 px grey tile, 17 px place. */
     .bc-trips--row {
       align-items: center;
       gap: 16px;
-      min-height: 76px;
-      padding: 10px 16px;
-      box-sizing: border-box;
+      padding: 12px 14px 12px 12px;
+    }
+
+    .bc-trips--row .bc-trips--texts {
+      gap: 1px;
     }
 
     .bc-trips--tile {
       flex: none;
-      width: 56px;
-      height: 56px;
+      width: 52px;
+      height: 52px;
       border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: var(--bc-trip-doc);
+      background: var(--bc-trip-tile);
       color: var(--bc-text-2);
     }
 
@@ -258,7 +271,8 @@
     }
 
     .bc-trips--row .bc-trips--place {
-      font-size: 16px;
+      font-size: 17px;
+      line-height: 22px;
       font-weight: 400;
     }
 
@@ -268,10 +282,13 @@
     }
 
     .bc-trips--region {
-      margin-top: 2px;
       font-size: 14px;
       line-height: 20px;
       color: var(--bc-text-2);
+    }
+
+    .bc-trips--row .bc-trips--region {
+      line-height: 19px;
     }
 
     .bc-trips--line {
@@ -282,7 +299,16 @@
 
     .bc-trips--chevron {
       flex: none;
+      display: flex;
       color: var(--bc-text);
+    }
+
+    :global(.bc-pf) .bc-trips--chevron {
+      color: var(--bc-text-2);
+    }
+
+    :global(.ios) .bc-trips--chevron {
+      color: var(--bc-ios-chevron);
     }
 
 
@@ -303,6 +329,20 @@
       border-radius: 12px;
     }
 
+    /* iPad (tablette-profil-voyages): the pane's title 28 px bold, its line 15 px. */
+    :global(.ios .bc-pf) {
+      .bc-trips--title {
+        margin-top: 5px;
+        font-size: 28px;
+        line-height: 34px;
+      }
+
+      .bc-trips--summary {
+        font-size: 15px;
+        line-height: 20px;
+      }
+    }
+
     /* Wide pane (tablette-profil-voyages): two columns of cards, the title in the pane. */
     :global(.bc-pf) .bc-trips--content {
       padding: 12px 20px 24px;
@@ -310,6 +350,51 @@
 
     :global(.bc-pf) .bc-trips--grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Android tablet and desktop (android-tablette-profil-voyages-paysage, bureau-profil-voyages): the place 16 px medium. */
+    :global(.md .bc-pf) {
+      /* The title in the pane's 64 px bar, 22 px, as the boards draw it (the same as beside a trip, below). */
+      .bc-trips--content {
+        padding-top: 8px;
+      }
+
+      .bc-trips--title {
+        margin: 0 -4px;
+        font-size: 22px;
+        line-height: 64px;
+      }
+
+      .bc-trips--summary {
+        margin-top: 0;
+        font-size: 14px;
+      }
+
+      .bc-trips--year {
+        margin-top: 16px;
+      }
+
+      .bc-trips--row {
+        padding: 14px 12px 14px 14px;
+      }
+
+      .bc-trips--row .bc-trips--place {
+        font-size: 16px;
+        font-weight: 500;
+      }
+    }
+
+    /* Android tablet only: a 44 px tile, the region 18 px high (the desktop keeps the phone's 52 px tile). */
+    :global(html:not(.bc-desktop-app).md .bc-pf) {
+      .bc-trips--tile {
+        width: 44px;
+        height: 44px;
+        background: var(--bc-trip-tile-wide);
+      }
+
+      .bc-trips--row .bc-trips--region {
+        line-height: 18px;
+      }
     }
 
     /* Beside the trip (bureau-profil-voyage-large): 400 px, one column, a line on its right. */
