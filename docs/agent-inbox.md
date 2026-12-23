@@ -12655,3 +12655,23 @@ The species pictures in the mock-ups are drawings standing for real photos.
 - [ ] Search works online (catalogue) and offline (common species), and « Ajouter … vous-même » keeps the species for later searches.
 - [ ] Every catalogue photo shows its author and licence; no NC content is used.
 - [ ] The trip gathers its dives' species; the species page and the filtered carnet agree on the count.
+
+## [ ] 2026-12-23-656 Profile, Voyages: compact trip cards, photo icon for a missing cover
+
+Matches what the Android app already shows (list of trips on phone and tablet); please bring every platform in line with the mock-ups.
+
+**1. List of trips** (« Profil, Voyages, la liste », every device).
+- Only the most recent trip keeps the large card with its cover photo.
+- Every older trip is a compact card: a grey tile with the suitcase icon, the trip's name, its place, « dates · n plongées », and a chevron. One column on phones; two columns on tablets and desktop.
+- A trip with no place keeps « Lieu à préciser » in italics, same compact card.
+
+**2. Missing cover photo.** Where a trip has no cover photo (the large card of the list, « la fiche sans plongée », « nouveau »), the placeholder shows a photo icon (frame, sun, mountain) instead of the suitcase. Compact cards keep the suitcase.
+
+**3. Android tablet, profile pane.** « Brevets » becomes « Brevets et documents ». The Voyages row's count must match the list (« 5 voyages » in the mock-ups).
+
+**Mock-ups** (`docs/mockups`): `profil-voyages-android`, `ios-profil-voyages`, `android-tablette-profil-voyages-paysage`, `tablette-profil-voyages`, `bureau-profil-voyages`; photo icon also in `*-profil-voyage-vide*` and `*-profil-voyage-nouveau*` for Android, iOS, Android tablet, iPad and desktop.
+
+**Check:**
+- [ ] Only the first trip of the list has a large card; the others are compact, on every device.
+- [ ] A trip without a cover shows the photo icon, never the suitcase, in its large card, its page and the new-trip form.
+- [ ] The Voyages row's count equals the number of trips in the list.
