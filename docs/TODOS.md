@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 408
+Next number: 413
 
 ## List
 
@@ -106,3 +106,4 @@ Next number: 408
 - #409 [serveur] Mise à jour périodique du catalogue des espèces aquatiques (tâche 653) : relancer l’import depuis WoRMS, GBIF et Wikidata (nouvelles espèces, noms communs, synonymes, changements de taxonomie) et les nouvelles photos candidates, qui arrivent « à trier » sans toucher aux décisions déjà prises ; regénérer la liste hors ligne des 1 000 espèces. Périodicité à déterminer (selon les publications de WoRMS et de la taxonomie de GBIF). Prévoir aussi ce que deviennent les observations des plongeurs quand une espèce change de nom ou est fusionnée. Noté le 22 déc. 2026.
 - #410 [design] Voyages : pour les voyages sans photo de couverture, afficher une carte du lieu (plutôt que l’icône photo ou la valise). Idée notée le 23 déc. 2026.
 - #411 [design] [envoyé, tâche 659] Voyages, photos : une maquette pour afficher une photo d’un voyage en plein écran, avec une icône Partager et une icône Télécharger. Noté le 22 déc. 2026 (numéroté #400 par erreur, doublon de l’ASO).
+- #412 [serveur] Photos des espèces : étendre les photos candidates au-delà des 1 000 espèces les plus observées, par exemple aux 14 117 espèces qui ont des observations GBIF (environ 40 000 candidates, quelques heures d’import, environ 2 Go sur R2). À peser : le tri dans la console. Les photos ouvertes non triées s’affichent déjà dans l’app en attendant. Réglage : `--photos N` de l’import. Noté le 23 déc. 2026.
