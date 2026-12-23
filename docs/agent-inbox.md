@@ -12737,3 +12737,29 @@ Done in nothing to change: every platform's profile pane (ProfileNav.svelte, Pro
 **Check:**
 - [x] The Profile page has the blue wavy header with the name, the count and the Benthic+ chip, and no separate card.
 - [x] With dives numbered 250 to 312 in the log, the line reads « 312 plongées depuis » the year of dive 250.
+
+## [ ] 2026-12-23-661 Fauna and flora: species description from Wikipedia; tabs « Description / Plongées » on a species (to-do #414)
+
+**1. Description.** Each species gets a description: the lead section (summary) of its Wikipedia article, in the app's language. Wikidata gives the article for each language from the species' identifier.
+- Licence CC BY-SA: under the text, « Extrait de l'article Wikipédia · CC BY-SA 4.0 », with « l'article Wikipédia » linking to the article (external-link icon after it). The text is shown as is, not rewritten.
+- Store the text with the catalogue so it works offline; refresh it with the catalogue.
+- No article in the app's language: try English, then hide the tab. A species with no article at all has no « Description » tab: only « Plongées », and the tab row is not shown.
+
+**2. Tabs on a species.** Below the name and the three figures, two folder tabs (the active tab is a white card joined to the content below; the other is lower, sand-coloured, set back):
+- « Description » (icon `menuBook` = Material Symbols menu_book, Rounded 400): the whole description, then the attribution. Open by default when there is a description.
+- « Plongées » with a count chip (icon `diver`, new in GearIcon: mask, nose pocket, regulator, hose): up to 5 dives, most recent first, each with its site, number, date and the note on this species. With more than 5, the card is titled « Les 5 plus récentes » and the link « Voir les N plongées dans le carnet → » follows; with 5 or fewer, no title and no link.
+- The former « Voir ces plongées dans le carnet » button is removed (the link replaces it).
+
+**3. Mock-up hygiene.** The « Autre compte » mock-ups no longer show a real address: they use `valerie.tremblay+maison@exemple.com` and `valerie.tremblay+bateau@exemple.com` (long variants: `valerie.tremblay.plongee+…`). Test data in the app and in screenshots must not use a real address either.
+
+**Mock-ups** (`docs/mockups`):
+- Description open: `profil-espece-android`, `ios-profil-espece`, `android-tablette-profil-especes-paysage`, `android-tablette-profil-especes-onglets-paysage`, `tablette-profil-especes`, `bureau-profil-especes`.
+- Plongées open (new): `profil-espece-android-plongees`, `ios-profil-espece-plongees`, `android-tablette-profil-especes-onglets-plongees-paysage`, `tablette-profil-especes-plongees`, `bureau-profil-especes-plongees`.
+- Icons: `icones-gearicon-svelte` (`diver`), `icones-icon-svelte` (`menuBook`).
+- Addresses: `*compte-autre*` on every device.
+
+**Check:**
+- [ ] A species with an article shows « Description » open, with the attribution and a working link.
+- [ ] A species without an article shows no tabs, only its dives.
+- [ ] 12 dives: 5 shown, « Les 5 plus récentes », link to the logbook filtered on the species; 3 dives: 3 shown, no title, no link.
+- [ ] Works offline once the catalogue is downloaded.
