@@ -12656,7 +12656,9 @@ The species pictures in the mock-ups are drawings standing for real photos.
 - [ ] Every catalogue photo shows its author and licence; no NC content is used.
 - [ ] The trip gathers its dives' species; the species page and the filtered carnet agree on the count.
 
-## [ ] 2026-12-23-656 Profile, Voyages: compact trip cards, photo icon for a missing cover
+## [x] 2026-12-23-656 Profile, Voyages: compact trip cards, photo icon for a missing cover
+
+Done in Show compact cards for older trips and a photo icon for a missing cover
 
 Matches what the Android app already shows (list of trips on phone and tablet); please bring every platform in line with the mock-ups.
 

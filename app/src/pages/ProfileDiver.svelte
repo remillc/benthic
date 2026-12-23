@@ -21,7 +21,8 @@
   import { accountLock } from '../lib/locked-data.svelte.js';
   import { profileWide } from '../lib/profile-frame.js';
   import { tripsLine } from '../lib/trip-text.js';
-  import { logTrips } from '../lib/trips.svelte.js';
+  import { logTrips, loadTrips, tripsState } from '../lib/trips.svelte.js';
+  import { isEmptyTrip } from '../lib/trips.js';
   
   /** @type {{ f7router?: any }} */
   let { f7router } = $props();
@@ -32,7 +33,7 @@
   const since = $derived(logbook.dives.reduce((year, d) => Math.min(year, Number(d.date.slice(0, 4)) || year), 9999));
   const divesLine = $derived(total ? t('gear.profile.divesSince', { n: total, year: String(since) }) : t('gear.profile.noDive'));
   const certsLine = $derived(documentsLine(diver.certs));
-  const tripLine = $derived(tripsLine(logTrips()));
+  const tripLine = $derived(tripsLine(logTrips(), tripsState.files.filter(isEmptyTrip).length));
   const overdue = $derived(overdueBadge());
   /** The two lines under « Entretien »: the most overdue piece in red, then what comes up soon. */
   const upkeepText = $derived(upkeepLines(maintenanceSections(), (id) => gear.pieces.find((g) => g.id === id)?.name ?? ''));
@@ -127,7 +128,7 @@
   </div>
 {/snippet}
 
-<Page class="bc-profile" onPageBeforeIn={() => (loadInventory(), loadProfile())} onPageAfterIn={showDefaultPane}>
+<Page class="bc-profile" onPageBeforeIn={() => (loadInventory(), loadProfile(), loadTrips().catch((e) => console.error('Reading the trips', e)))} onPageAfterIn={showDefaultPane}>
   <!-- A top-level destination: no back arrow. -->
   <Navbar title={t('gear.profile.home')} />
   <!-- While this device has no data key, the locked « Mon profil » on every layout (tasks 2026-12-01-467 and 2026-12-05-500). -->

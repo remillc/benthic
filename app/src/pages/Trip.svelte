@@ -763,7 +763,7 @@
   {#if f}
     <div class="bc-trip--body bc-trip--empty-trip" class:bc-trip--wide={wide}>
       <header class="bc-trip--cover" class:bc-trip--cover-photo={!!cover} class:bc-trip--cover-none={!cover}>
-        {#if cover}<img class="bc-trip--cover-image" src={cover} alt={t('trips.coverLabel', { place: f.location ?? '' })} />{:else}<span class="bc-trip--cover-icon"><Icon name="suitcase" size={36} weight={1.6} /></span>{/if}
+        {#if cover}<img class="bc-trip--cover-image" src={cover} alt={t('trips.coverLabel', { place: f.location ?? '' })} />{:else}<span class="bc-trip--cover-icon"><Icon name="coverPhoto" size={36} weight={1.6} /></span>{/if}
         {@render coverButtons()}
         <div class="bc-trip--cover-text">
           {#if f.kind}<p class="bc-trip--kind">{tValue('trips.kinds', f.kind)}</p>{/if}
@@ -887,7 +887,7 @@
       background: var(--bc-trip-cover-light), var(--bc-trip-cover);
     }
 
-    /* A trip without a cover photo and no dive yet (profil-voyage-vide-android): grey-blue, a suitcase in the middle. */
+    /* A trip without a cover photo and no dive yet (profil-voyage-vide-android): grey-blue, a photo in the middle (task 2026-12-23-656). */
     .bc-trip--cover-none {
       background: var(--bc-trip-cover-none);
     }

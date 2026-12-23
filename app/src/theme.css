@@ -624,6 +624,9 @@
     --bc-trip-cover-button: rgb(0 0 0 / 0.28);
     --bc-trip-chip-line: #C9C8C3;
     --bc-trip-doc: #ECEAE5;
+    /* The suitcase tile of a compact trip card (task 2026-12-23-656): phones and iPad, then the Android tablet and desktop. */
+    --bc-trip-tile: #EDECE8;
+    --bc-trip-tile-wide: #EFEEEA;
     /* The trip form's photos (tasks 2026-12-22-644 and 645): « Supprimer la photo » over a photo, the dashed « Ajouter des photos »
        tile (Android and desktop, then iOS). */
     --bc-trip-photo-delete: rgb(0 0 0 / 0.62);
@@ -1027,6 +1030,8 @@
     --bc-trip-cover-button: rgb(0 0 0 / 0.36);
     --bc-trip-chip-line: #5A5D62;
     --bc-trip-doc: #2A2C30;
+    --bc-trip-tile: #2A2C30;
+    --bc-trip-tile-wide: #2A2C30;
     --bc-trip-photo-delete: rgb(0 0 0 / 0.62);
     --bc-on-trip-photo-delete: #FFFFFF;
     --bc-trip-photo-add-line: #8E9196;
