@@ -12704,3 +12704,22 @@ In the iPad profile pane, the row « Brevets » is renamed « Brevets et documen
 - [x] The iPad profile pane reads « Brevets et documents » on every profile screen.
 
 Done in nothing to change: every platform's profile pane (ProfileNav.svelte, ProfileDiver.svelte) already reads gear.profile.certifications, « Brevets et documents »; the iPad capture of task 656 shows it.
+
+## [ ] 2026-12-23-659 Voyages: a trip photo in full screen (Share, Download); photo placeholders in the trip mock-ups
+
+**1. A trip photo in full screen** (to-do #411, Benthic+). Tapping a photo in « Photos » on a trip's page opens it full screen, on every device. Start from each device's dive photo viewer:
+- Top: back to the trip's page (« ‹ Cozumel » on iPhone and iPad; ← on Android; ✕ on desktop), and « n sur N ».
+- Share and Download only (bottom bar on iPhone and iPad, top bar on Android, Android tablet and desktop). No ⋮ menu, no « Retirer de la plongée »: a trip's photos are the photos of its dives.
+- Caption: the dive the photo belongs to (« Palancar Gardens · N° 298 », tap to open that dive), then date, time and camera.
+- Download saves the original to the device (Photos on phones and tablets, the Downloads folder on desktop), then a snackbar « Photo enregistrée dans Photos » (desktop: « … dans Téléchargements ») with « Annuler », which deletes the saved copy.
+
+**2. Mock-up placeholders.** In every trip mock-up, the coloured gradients that stood for photos are now plain cards with a camera icon (dark grey under white text, light grey in the photo grids). This is a mock-up convention only: the app shows the real photos. Trips without a cover keep the photo-frame icon (task 656) on a plain background.
+
+**Mock-ups** (`docs/mockups`):
+- New: `profil-voyage-photo-android`, `profil-voyage-photo-telechargee-android`, `ios-profil-voyage-photo`, `ios-profil-voyage-photo-telechargee`, `android-tablette-profil-voyage-photo-paysage`, `android-tablette-profil-voyage-photo-telechargee-paysage`, `ipad-profil-voyage-photo`, `ipad-profil-voyage-photo-telechargee`, `bureau-profil-voyage-photo`, `bureau-profil-voyage-photo-telechargee`.
+- Placeholders only: the other `*profil-voyage*`, `*voyage-plongees*` and `*profil-voyages*` mock-ups of every device.
+
+**Check:**
+- [ ] A trip photo opens full screen with Share and Download, and the caption opens its dive.
+- [ ] Download saves the photo; « Annuler » removes the saved copy.
+- [ ] Swiping (arrows on tablets and desktop) moves through all the trip's photos, « n sur N » follows.
