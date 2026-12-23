@@ -27,7 +27,8 @@
       "cruise": "Kreuzfahrt",
       "centre": "Aufenthalt im Tauchcenter",
       "shore": "Ufertauchen",
-      "expedition": "Expedition"
+      "expedition": "Expedition",
+      "certification": "Brevetkurs"
     },
     "figureDives": {
       "one": "Tauchgang",

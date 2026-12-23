@@ -27,7 +27,8 @@
       "cruise": "邮轮",
       "centre": "潜水中心驻留",
       "shore": "岸潜",
-      "expedition": "探险"
+      "expedition": "探险",
+      "certification": "考证"
     },
     "figureDives": {
       "one": "次潜水",

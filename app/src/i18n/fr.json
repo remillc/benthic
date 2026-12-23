@@ -27,7 +27,8 @@
       "cruise": "Croisière",
       "centre": "Séjour en centre de plongée",
       "shore": "Plongée du bord",
-      "expedition": "Expédition"
+      "expedition": "Expédition",
+      "certification": "Certification"
     },
     "figureDives": {
       "one": "plongée",

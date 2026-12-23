@@ -27,7 +27,8 @@
       "cruise": "Cruise",
       "centre": "Dive centre stay",
       "shore": "Shore diving",
-      "expedition": "Expedition"
+      "expedition": "Expedition",
+      "certification": "Certification"
     },
     "figureDives": {
       "one": "dive",

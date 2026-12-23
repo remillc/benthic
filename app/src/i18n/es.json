@@ -31,7 +31,8 @@
       "cruise": "Crucero",
       "centre": "Estancia en centro de buceo",
       "shore": "Buceo desde la orilla",
-      "expedition": "Expedición"
+      "expedition": "Expedición",
+      "certification": "Certificación"
     },
     "figureDives": {
       "one": "inmersión",

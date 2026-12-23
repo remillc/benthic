@@ -93,7 +93,7 @@ test('every translation key of the trip screens exists in French and in English'
   const files = ['pages/Trip.svelte', 'pages/Trips.svelte', 'components/TripList.svelte', 'pages/TripEdit.svelte', 'components/TripDocTile.svelte', 'components/TripCoverSheet.svelte', 'lib/trip-text.js', 'components/ProfileNav.svelte', 'pages/ProfileDiver.svelte'];
   const keys = new Set();
   for (const f of files) for (const m of src(f).matchAll(/\bt\('([a-zA-Z][\w.]+)'/g)) keys.add(m[1]);
-  for (const k of ['trips.kinds.cruise', 'trips.kinds.centre', 'trips.kinds.shore', 'trips.kinds.expedition']) keys.add(k);
+  for (const k of ['trips.kinds.cruise', 'trips.kinds.centre', 'trips.kinds.shore', 'trips.kinds.expedition', 'trips.kinds.certification']) keys.add(k);
   const missing = [...keys].filter((k) => !has(fr, k) || !has(en, k));
   assert.deepEqual(missing, []);
 });
