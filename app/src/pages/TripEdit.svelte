@@ -141,9 +141,10 @@
   const inProfile = profileWide() && navigation.section === 'profile';
 
   // ---- Choices ----
-  const none = $derived({ value: '', label: t('trips.edit.none') });
+  // « Aucun » or « Aucune »: each menu says it in its field's gender.
+  const none = (key) => ({ value: '', label: t(`trips.edit.${key}`) });
   const worldCountries = $derived(countryOptions(currentLanguage()));
-  const countries = $derived([none, ...worldCountries]);
+  const countries = $derived([none('noneCountry'), ...worldCountries]);
   // Desktop: the country is typed, completed from the trips' countries first, then the world's. The trip keeps its code: a text
   // that names no country is an error and cannot be saved.
   /** The text typed in Pays while it is not exactly a country's name; null: the field shows the name of `country`. */
@@ -164,9 +165,9 @@
   const siteRegions = $derived(countValues([...deskSites.regions.values()], currentLanguage()).map((x) => x.value));
   const completeRegion = (/** @type {string} */ text) => completions(text, regionCounts, siteRegions);
   if (desktopApp) cachedSites().then((/** @type {any[]} */ list) => loadRegions(list, logbook.sitesVersion)).catch((/** @type {unknown} */ e) => console.error('Sites', e));
-  const kinds = $derived([none, ...TRIP_KINDS.map((k) => ({ value: k, label: t(`trips.kinds.${k}`) }))]);
-  const zones = $derived([none, ...zoneOptions(trip?.start ?? arrivesOn)]);
-  const dives = $derived([none, ...(trip?.dives ?? []).filter((d) => d.benthicId).map((d) => ({ value: d.benthicId, label: [d.site || t('dive.siteNotSet'), d.number ? t('detail.number', { number: d.number }) : ''].filter(Boolean).join(' · ') }))]);
+  const kinds = $derived([none('noneKind'), ...TRIP_KINDS.map((k) => ({ value: k, label: t(`trips.kinds.${k}`) }))]);
+  const zones = $derived([none('noneTimeZone'), ...zoneOptions(trip?.start ?? arrivesOn)]);
+  const dives = $derived([none('noneDive'), ...(trip?.dives ?? []).filter((d) => d.benthicId).map((d) => ({ value: d.benthicId, label: [d.site || t('dive.siteNotSet'), d.number ? t('detail.number', { number: d.number }) : ''].filter(Boolean).join(' · ') }))]);
   const certs = $derived([{ value: '', label: t('trips.edit.noCert') }, ...diver.certs.filter((c) => c.kind === 'certification').map((c) => ({ value: c.id, label: `${kindLabel(c)} ${documentTitle(c)}`.trim() }))]);
 
   // ---- Photos and the cover ----
