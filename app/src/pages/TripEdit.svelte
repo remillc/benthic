@@ -35,7 +35,7 @@
   import { diver, loadProfile } from '../lib/profile.svelte.js';
   import { kindLabel, documentTitle } from '../lib/documents-text.js';
   import { t, currentLanguage } from '../lib/i18n.js';
-  import { TRIP_KINDS, countryCodeOf, countryNamer, countryOptions, cleanList, emptyTripKey, fileIdOfKey } from '../lib/trips.js';
+  import { tripKindOptions, countryCodeOf, countryNamer, countryOptions, cleanList, emptyTripKey, fileIdOfKey } from '../lib/trips.js';
   import { joinDatedDives } from '../lib/trip-joins.svelte.js';
   import SuggestField from '../components/SuggestField.svelte';
   import { completions, countValues } from '../lib/desktop-sites.js';
@@ -165,7 +165,7 @@
   const siteRegions = $derived(countValues([...deskSites.regions.values()], currentLanguage()).map((x) => x.value));
   const completeRegion = (/** @type {string} */ text) => completions(text, regionCounts, siteRegions);
   if (desktopApp) cachedSites().then((/** @type {any[]} */ list) => loadRegions(list, logbook.sitesVersion)).catch((/** @type {unknown} */ e) => console.error('Sites', e));
-  const kinds = $derived([none('noneKind'), ...TRIP_KINDS.map((k) => ({ value: k, label: t(`trips.kinds.${k}`) }))]);
+  const kinds = $derived([none('noneKind'), ...tripKindOptions((k) => t(`trips.kinds.${k}`), currentLanguage())]);
   const zones = $derived([none('noneTimeZone'), ...zoneOptions(trip?.start ?? arrivesOn)]);
   const dives = $derived([none('noneDive'), ...(trip?.dives ?? []).filter((d) => d.benthicId).map((d) => ({ value: d.benthicId, label: [d.site || t('dive.siteNotSet'), d.number ? t('detail.number', { number: d.number }) : ''].filter(Boolean).join(' · ') }))]);
   const certs = $derived([{ value: '', label: t('trips.edit.noCert') }, ...diver.certs.filter((c) => c.kind === 'certification').map((c) => ({ value: c.id, label: `${kindLabel(c)} ${documentTitle(c)}`.trim() }))]);

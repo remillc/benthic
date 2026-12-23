@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   assignFiles, cleanFields, combineTrips, currentTripSafety, planReconcile, tripDays, tripFigures, tripPath, tripSitePoints, tripsByYear, tripsOf,
-  utcLabel, writeTrip, zoneOffsetMinutes, zoneShiftOffer, zoneUnchecked,countryCodeOf, countryOptions, isBare, isEmptyTrip, planJoins, emptyTripOf, fileIdOfKey, emptyTripKey,
+  utcLabel, writeTrip, zoneOffsetMinutes, zoneShiftOffer, zoneUnchecked,countryCodeOf, countryOptions, isBare, isEmptyTrip, planJoins, emptyTripOf, fileIdOfKey, emptyTripKey, tripKindOptions,
 } from '../../app/src/lib/trips.js';
 
 const NOW = '2026-12-06T10:00:00.000Z';
@@ -267,4 +267,15 @@ test('dates take the dives in no trip within them, both days included, never one
   assert.deepEqual(planJoins([later, empty], new Map(), dives).map((j) => [j.file.id, j.diveIds]), [['roatan', [2, 3]], ['later', [5]]]);
   // A departure before the arrival counts as the arrival day only.
   assert.deepEqual(planJoins([file('odd', [], { arrivesOn: '2027-04-12', leavesOn: '2027-04-01' })], new Map(), dives)[0].diveIds, [2]);
+});
+
+test('the trip types are offered in the alphabetical order of their names, in every language', async () => {
+  for (const lang of ['fr', 'en', 'de', 'es', 'it', 'ja', 'ko', 'zh']) {
+    const names = (await import(`../../app/src/i18n/${lang}.json`)).default.trips.kinds;
+    const labels = tripKindOptions((k) => names[k], lang).map((o) => o.label);
+    assert.equal(labels.length, 5);
+    assert.deepEqual(labels, [...labels].sort(new Intl.Collator(lang, { sensitivity: 'base' }).compare), lang);
+  }
+  assert.deepEqual(tripKindOptions((k) => ({ cruise: 'Croisière', centre: 'Séjour en centre de plongée', shore: 'Plongée du bord', expedition: 'Expédition', certification: 'Certification' })[k], 'fr').map((o) => o.value),
+    ['certification', 'cruise', 'expedition', 'shore', 'centre']);   // Certification, Croisière, Expédition, Plongée du bord, Séjour…
 });

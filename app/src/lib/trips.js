@@ -24,6 +24,15 @@ import { normalise } from './site-search.js';
 /** « Croisière », « Séjour en centre de plongée », « Plongée du bord », « Expédition ». @type {TripKind[]} */
 export const TRIP_KINDS = ['cruise', 'centre', 'shore', 'expedition', 'certification'];
 
+/**
+ * The trip types as menu options, in the alphabetical order of their names in the app's language (Christian, 23 December 2026).
+ * @param {(kind: TripKind) => string} label @param {string} lang
+ */
+export function tripKindOptions(label, lang) {
+  const collator = new Intl.Collator(lang, { sensitivity: 'base' });
+  return TRIP_KINDS.map((k) => ({ value: k, label: label(k) })).sort((a, b) => collator.compare(a.label, b.label));
+}
+
 /** The folder of the trip files on the branch and in the device's store. */
 export const TRIPS_FOLDER = 'trips/';
 
