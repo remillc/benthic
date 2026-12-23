@@ -10,11 +10,12 @@
   // `sparkle`: the tablet offer's panel (task 2026-12-07-533, android-tablette-btplus-offre-paysage): the four-pointed star, 14 dp, 12 dp after the text.
   // `star`: the four-pointed star in place of the mark (the document's move to Benthic+, bureau-transfert-*).
   // `ios`: the iPhone free account sheet (ios-compte-gratuit.dc.html): « + Benthic+ », 18 pt high, bold.
-  /** @type {{ onLight?: boolean, onSheet?: boolean, label?: string, large?: boolean, strong?: boolean, ios?: boolean, sparkle?: boolean, star?: boolean }} */
-  let { onLight = false, onSheet = false, label = '', large = false, strong = false, ios = false, sparkle = false, star = false } = $props();
+  // `onBand`: the white chip on Android's blue Profile header (task 2026-12-23-660, profil-accueil-android), ink of the avatar.
+  /** @type {{ onLight?: boolean, onSheet?: boolean, onBand?: boolean, label?: string, large?: boolean, strong?: boolean, ios?: boolean, sparkle?: boolean, star?: boolean }} */
+  let { onLight = false, onSheet = false, onBand = false, label = '', large = false, strong = false, ios = false, sparkle = false, star = false } = $props();
 </script>
 
-<span class="bc-plus-chip" class:bc-plus-chip--on-light={onLight} class:bc-plus-chip--on-sheet={onSheet} class:bc-plus-chip--large={large} class:bc-plus-chip--strong={strong} class:bc-plus-chip--ios={ios} class:bc-plus-chip--sparkle={sparkle}>
+<span class="bc-plus-chip" class:bc-plus-chip--on-band={onBand} class:bc-plus-chip--on-light={onLight} class:bc-plus-chip--on-sheet={onSheet} class:bc-plus-chip--large={large} class:bc-plus-chip--strong={strong} class:bc-plus-chip--ios={ios} class:bc-plus-chip--sparkle={sparkle}>
   {#if sparkle}
     <svg class="bc-plus-chip--star" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z" fill="currentColor" /></svg>
   {:else if strong || star}
@@ -91,6 +92,11 @@
     .bc-plus-chip--on-light {
       background: var(--bc-release-note);
       color: var(--bc-release-chip-text);
+    }
+
+    .bc-plus-chip--on-band {
+      background: var(--bc-band-control);
+      color: var(--bc-nav-avatar-ink);
     }
   }
 </style>

@@ -15,13 +15,15 @@
   import SyncProfileLine from './SyncProfileLine.svelte';
 
   /**
-   * @type {{ syncLine?: boolean, pill?: boolean, short?: boolean, group?: { year: number, month: number, count: number } }}
+   * @type {{ syncLine?: boolean, pill?: boolean, short?: boolean, hero?: boolean, group?: { year: number, month: number, count: number } }}
    * `pill`: the taller band (a sync pill), its gradient is longer.
    * `short`: the plain band of Statistics and Tools (no search bar): its gradient is the top bar's.
+   * `hero`: with `short`, the Profile's band on Android (the diver's name, dives line and chip; task 2026-12-23-660): a
+   * longer gradient.
    * `group`: the month at the top of the list, once the list has passed the band.
    * `syncLine`: draws the sync progress line on the faint profile (the Carnet).
    */
-  let { pill = false, short = false, group, syncLine = false } = $props();
+  let { pill = false, short = false, hero = false, group, syncLine = false } = $props();
 
   const PROFILE = BAND_PROFILE;
   /** Height of the band once collapsed, wave included: room for the month (Carnet), or the wave alone. */
@@ -73,7 +75,7 @@
 </script>
 
 <div class="bc-band-backdrop bc-band-backdrop--holder" bind:this={holder}>
-  <div class="bc-band-backdrop--layer" class:bc-band-backdrop--layer-pill={pill} class:bc-band-backdrop--layer-short={short} bind:this={panel}>
+  <div class="bc-band-backdrop--layer" class:bc-band-backdrop--layer-pill={pill} class:bc-band-backdrop--layer-short={short} class:bc-band-backdrop--layer-hero={hero} bind:this={panel}>
     <div class="bc-band-backdrop--fill"></div>
     <svg class="bc-band-backdrop--profile" width="300" height="34" viewBox="0 0 300 140" preserveAspectRatio="none" aria-hidden="true">
       <path d="{PROFILE} V140 H0 Z" class="bc-band-backdrop--area" />
@@ -124,6 +126,10 @@
 
       &.bc-band-backdrop--layer-short {
         --bc-band-h: calc(var(--f7-safe-area-top) + 120px);
+      }
+
+      &.bc-band-backdrop--layer-hero {
+        --bc-band-h: calc(var(--f7-safe-area-top) + 176px);
       }
     }
 

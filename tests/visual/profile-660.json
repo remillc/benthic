@@ -1,0 +1,27 @@
+[
+ {
+  "name": "profil-accueil-android",
+  "mockup": "docs/mockups/profil-accueil-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [{ "click": ".bc-navigation-bar--item", "text": "Profil" }, { "wait": 800 }]
+ },
+ {
+  "name": "profil-voyages-ligne-android",
+  "mockup": "docs/mockups/profil-voyages-ligne-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [{ "click": ".bc-navigation-bar--item", "text": "Profil" }, { "wait": 800 }]
+ },
+ {
+  "name": "ios-profil-accueil",
+  "mockup": "docs/mockups/ios-profil-accueil.dc.html",
+  "device": "iphone",
+  "route": "/profile",
+  "plus": true
+ }
+]

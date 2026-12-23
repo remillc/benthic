@@ -3,10 +3,16 @@
   // The home page of the Profil section (task 2026-11-23-347, was « Mon profil de plongeur », task 2026-11-17-267, docs/mockups-release/profil-plongeur-android.dc.html): the
   // diver's initial, name, number of dives and the Benthic+ chip, then three entries: « Équipement », « Brevets » and
   // « Informations » (task 2026-11-18-272).
+  // Android (task 2026-12-23-660, docs/mockups/profil-accueil-android.dc.html): the blue header of the other main pages, the
+  // account avatar in its bar, the diver's name, the dives line and the Benthic+ chip in the band; no separate card.
   import { untrack } from 'svelte';
-  import { Page, Navbar, Link } from 'framework7-svelte';
+  import { Page, Navbar, NavRight, theme } from 'framework7-svelte';
   import Icon from '../components/Icon.svelte';
   import BenthicPlusChip from '../components/BenthicPlusChip.svelte';
+  import AccountAvatar from '../components/AccountAvatar.svelte';
+  import SectionBand from '../components/SectionBand.svelte';
+  import BandBackdrop from '../components/BandBackdrop.svelte';
+  import { diveTally } from '../lib/dive-tally.js';
   import { gear, loadInventory, visibleGear, overdueBadge, hasActiveMaintenance, maintenanceSections } from '../lib/inventory.svelte.js';
   import { upkeepLines } from '../lib/upkeep-lines.js';
   import { logbook } from '../lib/logbook.svelte.js';
@@ -29,9 +35,13 @@
 
   const name = $derived(diverName() || accountEmail(benthicPlusAccount, logbook) || t('gear.profile.defaultName'));
   const initial = $derived(name.trim().charAt(0).toLocaleUpperCase());
-  const total = $derived(logbook.dives.length);
-  const since = $derived(logbook.dives.reduce((year, d) => Math.min(year, Number(d.date.slice(0, 4)) || year), 9999));
+  // The highest dive number, since the year of the lowest-numbered dive (task 2026-12-23-660).
+  const tally = $derived(diveTally(logbook.dives));
+  const total = $derived(tally.total);
+  const since = $derived(tally.since);
   const divesLine = $derived(total ? t('gear.profile.divesSince', { n: total, year: String(since) }) : t('gear.profile.noDive'));
+  /** Android, the one-column page: the blue header holds the diver (task 2026-12-23-660). */
+  const banded = $derived(!theme.ios && !accountLock.locked && !profileWide());
   const certsLine = $derived(documentsLine(diver.certs));
   const tripLine = $derived(tripsLine(logTrips(), tripsState.files.filter(isEmptyTrip).length));
   const overdue = $derived(overdueBadge());
@@ -60,14 +70,16 @@
 </script>
 
 {#snippet body()}
-  <div class="bc-profile--hero">
-    <span class="bc-profile--initial" aria-hidden="true">{initial}</span>
-    <span class="bc-profile--who">
-      <span class="bc-profile--name">{name}</span>
-      <span class="bc-profile--line">{divesLine}</span>
-      <BenthicPlusChip onLight />
-    </span>
-  </div>
+  {#if !banded}
+    <div class="bc-profile--hero">
+      <span class="bc-profile--initial" aria-hidden="true">{initial}</span>
+      <span class="bc-profile--who">
+        <span class="bc-profile--name">{name}</span>
+        <span class="bc-profile--line">{divesLine}</span>
+        <BenthicPlusChip onLight />
+      </span>
+    </div>
+  {/if}
 
   <a href="/profile/emergency" class="bc-profile--emergency">
     <span class="bc-profile--emergency-icon"><Icon name="warning" size={22} weight={1.8} /></span>
@@ -128,14 +140,23 @@
   </div>
 {/snippet}
 
-<Page class="bc-profile" onPageBeforeIn={() => (loadInventory(), loadProfile(), loadTrips().catch((e) => console.error('Reading the trips', e)))} onPageAfterIn={showDefaultPane}>
+<Page class="bc-profile {banded ? 'bc-profile--banded' : ''}" onPageBeforeIn={() => (loadInventory(), loadProfile(), loadTrips().catch((e) => console.error('Reading the trips', e)))} onPageAfterIn={showDefaultPane}>
   <!-- A top-level destination: no back arrow. -->
-  <Navbar title={t('gear.profile.home')} />
+  <Navbar class={banded ? 'bc-band-bar bc-band-titled bc-band-hero' : ''} title={t('gear.profile.home')}>
+    {#if banded}<NavRight><AccountAvatar /></NavRight>{/if}
+  </Navbar>
   <!-- While this device has no data key, the locked « Mon profil » on every layout (tasks 2026-12-01-467 and 2026-12-05-500). -->
   {#if accountLock.locked}
     <LockedProfile />
   {:else if profileWide()}
     <ProfileFrame section="gear" list="gear" bar="none" />
+  {:else if banded}
+    <BandBackdrop short hero />
+    <SectionBand bare class="bc-profile--band">
+      <p class="bc-profile--band-name">{name}</p>
+      <p class="bc-profile--band-line bc-value">{divesLine}<BenthicPlusChip onBand star /></p>
+    </SectionBand>
+    <div class="bc-profile--content">{@render body()}</div>
   {:else}
     {@render body()}
   {/if}
@@ -185,9 +206,49 @@
       opacity: 0.95;
     }
 
-    /* Fluid layout: the content keeps a readable width on a tablet. */
-    :global(.bc-profile .page-content) {
+    /* Fluid layout: the content keeps a readable width on a tablet. With the blue header (Android), only the content under
+       it: the band spans the page. */
+    :global(.bc-profile:not(.bc-profile--banded) .page-content),
+    .bc-profile--content {
       padding-inline: max(0px, calc((100% - 720px) / 2));
+    }
+
+    /* Android's header (profil-accueil-android): 4 dp under the bar, 20 dp from the edge, the name 20/26, 6 dp, the dives
+       line 14/20 beside the chip, then 52 dp of blue down to the wave's bottom. The emergency card 8 dp under the wave. */
+    :global(.bc-profile .bc-section-band--band.bc-profile--band) {
+      padding: 4px max(20px, calc((100% - 720px) / 2 + 20px)) 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .bc-profile--content .bc-profile--emergency {
+      margin-top: 8px;
+    }
+
+    .bc-profile--band-name {
+      position: relative;
+      max-width: 100%;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 20px;
+      line-height: 26px;
+      font-weight: 500;
+      color: var(--bc-on-band);
+    }
+
+    .bc-profile--band-line {
+      position: relative;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--bc-on-band-2);
     }
 
     .bc-profile--hero {

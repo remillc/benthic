@@ -3173,6 +3173,11 @@ html.md {
     --bc-band-h: calc(var(--f7-safe-area-top) + 242px);
   }
 
+  /* Android's Profile: the diver's name, dives line and chip under the bar (task 2026-12-23-660). */
+  &.bc-band-hero {
+    --bc-band-h: calc(var(--f7-safe-area-top) + 176px);
+  }
+
   & .navbar-bg {
     background-image: var(--bc-band-grain), var(--bc-band-gradient);
     background-size: 256px 256px, 100% var(--bc-band-h);
