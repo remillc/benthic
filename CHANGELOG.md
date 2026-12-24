@@ -48,6 +48,10 @@ in fewer words.
 
 ### Changed
 
+- iPad: a dive's page is wider (a 640 pt column with 24 pt margins, the same for every tab); « Photos et vidéos » is an iOS
+  grouped block with the photo count on its own line and « Tout voir ».
+- Fauna and flora on Android phones, iPhone and iPad follow their mock-ups (sheet heights, header drawings, « Votre
+  photo, de cette plongée » pill, catalogue drawing can be taken back, outline bin also on Android tablets).
 - Trip photos are larger, in a 3-column grid, on the trip and in « Modifier le voyage »; a trip with exactly six photos
   shows all six.
 - Trip list (tasks 656 and 657): only the newest trip keeps its large card, with a 200 px cover; older trips are compact
