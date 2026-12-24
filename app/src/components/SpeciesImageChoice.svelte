@@ -275,7 +275,9 @@
         margin-top: 0;
       }
 
+      /* 8 px under the button (faune-saisie-image-android). */
       & .bc-species-image-choice--menu {
+        top: calc(100% + 8px);
         left: 50%;
         transform: translateX(-50%);
       }
@@ -362,7 +364,7 @@
       }
 
       & .bc-species-image-choice--menu {
-        top: calc(100% + 14px);
+        top: calc(100% + 7px);
         left: 50%;
         transform: translateX(-50%);
       }
@@ -374,6 +376,11 @@
 
       & .bc-species-image-choice--texts {
         gap: 6px;
+      }
+
+      /* 10 px under the link (tablette-faune-saisie-image). */
+      & .bc-species-image-choice--menu {
+        top: calc(100% + 10px);
       }
     }
   }

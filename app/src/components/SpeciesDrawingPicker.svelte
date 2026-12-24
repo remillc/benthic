@@ -163,5 +163,10 @@
       padding: 0 20px 24px;
       gap: 18px 28px;
     }
+
+    /* The board's sheet ends 24 px under the last drawing (tablette-faune-saisie-dessins): no padding of the sheet's own under it. */
+    :global(.bc-species-dialog--ios-pad.bc-species-drawings .bc-species-dialog--body) {
+      padding-bottom: 0;
+    }
   }
 </style>

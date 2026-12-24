@@ -1558,8 +1558,29 @@
    },
    {
     "wait": 1000
+   },
+   {
+    "click": ".bc-species-drawings--tile",
+    "text": "Algue"
+   },
+   {
+    "wait": 1000
+   },
+   {
+    "click": ".bc-species-image-choice--button"
+   },
+   {
+    "wait": 600
+   },
+   {
+    "click": ".bc-species-image-choice--item",
+    "text": "Dessin"
+   },
+   {
+    "wait": 1000
    }
-  ]
+  ],
+  "note": "The board shows the picker opened again after « Algue, plante » was chosen: the current choice outlined."
  },
  {
   "name": "saisie-dessins__iphone",
@@ -1626,8 +1647,29 @@
    },
    {
     "wait": 1000
+   },
+   {
+    "click": ".bc-species-drawings--tile",
+    "text": "Algue"
+   },
+   {
+    "wait": 1000
+   },
+   {
+    "click": ".bc-species-image-choice--button"
+   },
+   {
+    "wait": 600
+   },
+   {
+    "click": ".bc-species-image-choice--item",
+    "text": "Dessin"
+   },
+   {
+    "wait": 1000
    }
-  ]
+  ],
+  "note": "The board shows the picker opened again after « Algue, plante » was chosen: the current choice outlined."
  },
  {
   "name": "saisie-dessins__ipad",
@@ -1697,8 +1739,29 @@
    },
    {
     "wait": 1000
+   },
+   {
+    "click": ".bc-species-drawings--tile",
+    "text": "Algue"
+   },
+   {
+    "wait": 1000
+   },
+   {
+    "click": ".bc-species-image-choice--button"
+   },
+   {
+    "wait": 600
+   },
+   {
+    "click": ".bc-species-image-choice--item",
+    "text": "Dessin"
+   },
+   {
+    "wait": 1000
    }
-  ]
+  ],
+  "note": "The board shows the picker opened again after « Algue, plante » was chosen: the current choice outlined."
  },
  {
   "name": "saisie-dessin-choisi__phone",
@@ -2513,6 +2576,9 @@
     "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
    },
    {
+    "eval": "(async () => { const S = await import('/src/lib/species.svelte.js'); await S.keepDescription('worms:127186', 'fr', {\"lang\":\"fr\",\"title\":\"Truite brune\",\"text\":\"La truite brune est un poisson de la famille des salmonidés, originaire d’Europe, d’Afrique du Nord et d’Asie occidentale. Elle a été introduite dans de nombreux pays pour la pêche sportive, dont la Nouvelle-Zélande, le Canada et l’Australie, où elle s’est souvent bien établie. Elle vit dans les rivières, les ruisseaux et les lacs aux eaux fraîches, claires et bien oxygénées, et se tient volontiers à l’abri des berges, des rochers et des racines. Sa robe varie du brun au doré, piquetée de points noirs et de points rouges cerclés de clair ; le ventre est jaunâtre ou blanc. Elle mesure le plus souvent de 30 à 60 cm.\\nCertaines populations, appelées truites de mer, descendent vers l’estuaire ou la mer pour se nourrir et remontent les rivières pour frayer. La fraie a lieu en automne et au début de l’hiver, sur des fonds de gravier où la femelle creuse un nid.\\nCarnivore, elle se nourrit d’insectes aquatiques, de larves, de crustacés et, chez les grands individus, de petits poissons. Prudente et farouche, elle est plus active à l’aube et au crépuscule.\",\"url\":\"https://fr.wikipedia.org/wiki/Truite_brune\",\"license\":\"CC BY-SA 4.0\"}); return 1; })()"
+   },
+   {
     "wait": 2500
    },
    {
@@ -2577,7 +2643,7 @@
     "wait": 800
    },
    {
-    "eval": "(()=>{const e=document.querySelector('.page-current .bc-species-page--about');if(e)e.scrollIntoView({block:'start'});return !!e})()"
+    "eval": "(()=>{const e=document.querySelector('.page-current .bc-species-page--name');if(e)e.scrollIntoView({block:'start'});return !!e})()"
    },
    {
     "wait": 300

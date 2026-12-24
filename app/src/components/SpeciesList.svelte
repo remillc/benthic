@@ -290,7 +290,9 @@
         margin: 12px 16px 12px;
       }
 
+      /* 32 px inside the border, as the board draws it: 34 px. */
       & .bc-species-list--chip {
+        height: 34px;
         padding: 0 14px;
       }
 
