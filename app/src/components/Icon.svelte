@@ -6,7 +6,11 @@
 
   /**
    * @type {{
+<<<<<<< HEAD
    *   name: 'cloudOutline'|'person'|'logbook'|'sites'|'profile'|'pinOff'|'statistics'|'tools'|'plus'|'copy'|'check'|'checkCircle'|'offline'|'device'|'computer'|'desktop'|'expand'|'settings'|'edit'|'more'|'moreCircle'|'ellipsis'|'plan'|'menu'|'sync'|'close'|'download'|'file'|'account'|'personAdd'|'login'|'logout'|'wristComputer'|'cloud'|'warning'|'lock'|'blank'|'locate'|'fullscreen'|'exitFullscreen'|'place'|'search'|'git'|'openInNew'|'filter'|'info'|'error'|'visibility'|'visibilityOff'|'refresh'|'delete'|'chevron'|'bluetooth'|'bluetoothOff'|'merge'|'split'|'ungroup'|'remove'|'arrowRight'|'arrowBack'|'arrowUp'|'arrowDown'|'undo'|'redo'|'renumber'|'tripRemove'|'mail'|'desaturation'|'depthGauge'|'bestMix'|'blender'|'tune'|'simplifyProfile'|'share'|'image'|'document'|'map'|'calendar'|'clock'|'keyboard'|'camera'|'link'|'lightbulb'|'plane'|'qr'|'cloudUpload'|'tablet'|'folderDownload'|'server'|'upload'|'globe'|'trip'|'suitcase'|'coverPhoto'|'export'|'columns'|'idCard'|'briefcase'|'phone'|'cloudDownload'|'plusMark'|'bell'|'history'|'trash'|'book'|'cloudCheck'|'archive'|'wrench'|'notebook'|'seal'|'key'|'folder'|'people'|'star'|'tag'|'waves'|'directions'|'flag'|'addLocation'|'shieldCheck'|'handset'|'keyLine'|'keyTilted'|'padlock'|'tick'|'chevronLine'|'cart'|'sampleBook'|'wifiOff'|'monitor'|'monitorPlus'|'renew'|'accountSwitch'|'signOutLine'|'syncArrows'|'backupShield'|'cylinderTag'|'certCard'|'offerBackup'|'offerGear'|'offerCert'|'offerBell'|'bluetoothLock'|'bluetoothCrossed'|'encryptedLock'|'kitLayers'|'undergarment'|'foldedMap'|'photo'|'gasCylinder'|'thumbUp'|'handsetPlus'|'fileDownload'|'benthicFile'|'swapArrows'|'fileCode'|'table'|'pictureSquare'|'picture'|'qrPhone'|'qrLine'|'qrRounded'|'qrCard'|'pinLine'|'globeLine'|'pageLine'|'branchLine'|'globeWide'|'chevronThin'|'eyeLine'|'eyeLineOff'|'codeMarks'|'eye'|'eyeSlash'|'cloudLine'|'phoneLine'|'warningLine'|'historyLine'|'exportLine'|'usb'|'usbOff'|'mergeDown'|'pencilLine'|'arrowDownLine'|'renumberFrom'|'planIos'|'shareIos'|'eventBookmark'|'eventCylinder'|'eventAscent'|'eventMissedStop'|'eventExclaim'|'eventDeco'|'eventSafetyStop'|'eventBattery'|'eventSignal'|'eventClock'|'eventDepth'|'eventHeading'|'eventSurface'|'eventInfo'|'arrowBackLine'|'chevronBack'|'shareLine'|'leaf'|'fish'|'cameraLine'|'menuBook'|'globeThin'|'externalLine'|'arrowForwardLine',
+=======
+   *   name: 'cloudOutline'|'person'|'logbook'|'sites'|'profile'|'pinOff'|'statistics'|'tools'|'plus'|'copy'|'check'|'checkCircle'|'offline'|'device'|'computer'|'desktop'|'expand'|'settings'|'edit'|'more'|'moreCircle'|'ellipsis'|'plan'|'menu'|'sync'|'close'|'download'|'file'|'account'|'personAdd'|'login'|'logout'|'wristComputer'|'cloud'|'warning'|'lock'|'blank'|'locate'|'fullscreen'|'exitFullscreen'|'place'|'search'|'git'|'openInNew'|'filter'|'info'|'error'|'visibility'|'visibilityOff'|'refresh'|'delete'|'chevron'|'bluetooth'|'bluetoothOff'|'merge'|'split'|'ungroup'|'remove'|'arrowRight'|'arrowBack'|'arrowUp'|'arrowDown'|'undo'|'redo'|'renumber'|'tripRemove'|'mail'|'desaturation'|'depthGauge'|'bestMix'|'blender'|'tune'|'simplifyProfile'|'share'|'image'|'document'|'map'|'calendar'|'clock'|'keyboard'|'camera'|'link'|'lightbulb'|'plane'|'qr'|'cloudUpload'|'tablet'|'folderDownload'|'server'|'upload'|'globe'|'trip'|'suitcase'|'coverPhoto'|'export'|'columns'|'idCard'|'briefcase'|'phone'|'cloudDownload'|'plusMark'|'bell'|'history'|'trash'|'book'|'cloudCheck'|'archive'|'wrench'|'notebook'|'seal'|'key'|'folder'|'people'|'star'|'tag'|'waves'|'directions'|'flag'|'addLocation'|'shieldCheck'|'handset'|'keyLine'|'keyTilted'|'padlock'|'tick'|'chevronLine'|'cart'|'sampleBook'|'wifiOff'|'monitor'|'monitorPlus'|'renew'|'accountSwitch'|'signOutLine'|'syncArrows'|'backupShield'|'cylinderTag'|'certCard'|'offerBackup'|'offerGear'|'offerCert'|'offerBell'|'bluetoothLock'|'bluetoothCrossed'|'encryptedLock'|'kitLayers'|'undergarment'|'foldedMap'|'photo'|'gasCylinder'|'thumbUp'|'handsetPlus'|'fileDownload'|'benthicFile'|'swapArrows'|'fileCode'|'table'|'pictureSquare'|'picture'|'qrPhone'|'qrLine'|'qrRounded'|'qrCard'|'pinLine'|'globeLine'|'pageLine'|'branchLine'|'globeWide'|'chevronThin'|'eyeLine'|'eyeLineOff'|'codeMarks'|'eye'|'eyeSlash'|'cloudLine'|'phoneLine'|'warningLine'|'historyLine'|'exportLine'|'usb'|'usbOff'|'mergeDown'|'pencilLine'|'arrowDownLine'|'renumberFrom'|'planIos'|'shareIos'|'eventBookmark'|'eventCylinder'|'eventAscent'|'eventExclaim'|'eventBattery'|'eventSafetyStop'|'eventDeepStop'|'eventMissedStop'|'eventCeiling'|'eventNdl'|'eventDepth'|'eventClock'|'eventRbt'|'eventGauge'|'eventSignal'|'eventWorkload'|'eventHeading'|'eventSurface'|'eventInfo'|'arrowBackLine'|'chevronBack'|'shareLine',
+>>>>>>> origin/main
    *   size?: number,
    *   weight?: number,
    * }}
@@ -43,25 +47,32 @@
     arrowDownLine: 'M12 4v16M7 15l5 5 5-5',
     // Task 2026-12-18-622 (validation-menu-android, detail2-ios-menu): « Renuméroter à partir d’ici », a # and an arrow down.
     renumberFrom: 'M4 9h11M4 15h11M8 4L6 20M13 4l-2 16M19 8v11M16 16l3 3 3-3',
-    // Task 2026-12-21-639 (bureau-profil-evenements, detail-zoom-plein-ecran-evenements-android): the dive computer's events on
-    // the profile, one icon per kind: a bookmark, a cylinder (gas change), a double arrow up (ascent too fast), an arrow up
-    // through a stop line (missed stop), « ! » (ppO₂ and other alarms), an arrow down onto a stop line (deco stop), an
-    // hourglass (safety stop), a battery, a signal (transmitter), a clock (time alerts), an arrow down from the surface (depth
-    // alerts), a compass (heading), waves (surface) and « i » (the computer's other notes).
+    // Tasks 2026-12-21-639 and 2026-12-24-672 (icones-graphique, bureau-profil-evenements, detail-zoom-plein-ecran-evenements-
+    // android): the dive computer's events on the profile, one icon per kind: a bookmark, a cylinder with its valve (gas
+    // change), a double arrow up (ascent too fast), « ! » (ppO₂), a battery, pause bars (safety or deco stop), pause bars over an
+    // arrow down (deep stop), pause bars struck through (missed stop), a line with an arrow up through it (ceiling), an
+    // hourglass (no-deco limit), an arrow down to a floor (depth), a clock (dive time), a cylinder with « ! » (remaining time),
+    // a gauge (oxygen toxicity), a signal struck through (transmitter lost), a heart (workload), a compass (heading), a wave
+    // with an arrow up (surface) and « i » in a circle (the computer's other notes).
     eventBookmark: 'M8 5h8v14l-4-3-4 3z',
-    eventCylinder: 'M9 7h6v12H9z M10 7V5h4v2',
+    eventCylinder: 'M10.9 4.6 L10.9 5.6 C8.8 5.9 7.1 7.2 7.1 9.0 L7.1 18.5 C7.1 20.3 9.0 21.6 12.0 21.6 C15.0 21.6 16.9 20.3 16.9 18.5 L16.9 9.0 C16.9 7.2 15.2 5.9 13.1 5.6 L13.1 4.6ZM12 4.6V2.6M9.6 2.6h4.8M13 3.6h1.8',
     eventAscent: 'M12 18V6 M7 11l5-5 5 5 M7 17l5-5 5 5',
-    eventMissedStop: 'M5 14h14 M12 20V5 M8 9l4-4 4 4',
     eventExclaim: 'M12 6v7 M12 17v.5',
-    eventDeco: 'M12 4v10 M7 9l5 5 5-5 M5 19h14',
-    eventSafetyStop: 'M7 4h10 M7 20h10 M8 4c0 4 8 5 8 8s-8 4-8 8 M16 4c0 4-8 5-8 8s8 4 8 8',
     eventBattery: 'M5 9h12v6H5z M17 11h2v2h-2 M7 11v2',
-    eventSignal: 'M12 20v-7 M8.5 10a5 5 0 0 1 7 0 M5.5 7a9 9 0 0 1 13 0',
-    eventClock: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16 M12 8v4l3 2',
-    eventDepth: 'M4 5h16 M12 8v11 M8 15l4 4 4-4',
-    eventHeading: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16 M14.5 9.5l-1.5 4-3.5 1 1.5-4z',
-    eventSurface: 'M3 10c2-2 4-2 6 0s4 2 6 0 4-2 6 0 M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0',
-    eventInfo: 'M12 11v6 M12 7.5v.5',
+    eventSafetyStop: 'M9 7v10 M15 7v10',
+    eventDeepStop: 'M9 4v9 M15 4v9 M12 16v4 M9.5 17.5l2.5 2.5 2.5-2.5',
+    eventMissedStop: 'M9 7v10 M15 7v10 M5 19L19 5',
+    eventCeiling: 'M4 8h16 M12 19v-7.5 M8.5 15l3.5-3.5 3.5 3.5',
+    eventNdl: 'M7 4h10 M7 20h10 M8 4c0 5 8 5 8 8s-8 3-8 8 M16 4c0 5-8 5-8 8s8 3 8 8',
+    eventDepth: 'M12 4v10 M8 10l4 4 4-4 M5 19h14',
+    eventClock: 'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z M12 7.5v4.5l3 2',
+    eventRbt: 'M10.9 4.6 L10.9 5.6 C8.8 5.9 7.1 7.2 7.1 9.0 L7.1 18.5 C7.1 20.3 9.0 21.6 12.0 21.6 C15.0 21.6 16.9 20.3 16.9 18.5 L16.9 9.0 C16.9 7.2 15.2 5.9 13.1 5.6 L13.1 4.6ZM12 4.6V2.6M9.6 2.6h4.8M13 3.6h1.8M12 10.6v4.6M12 17.8v.01',
+    eventGauge: 'M4.5 17a7.5 7.5 0 1 1 15 0 M12 17l3.5-5',
+    eventSignal: 'M7.5 9.5a6.5 6.5 0 0 1 9 0 M9.8 12.4a3.2 3.2 0 0 1 4.4 0 M12 15.8v.01 M5 19L19 5',
+    eventWorkload: 'M12 19.5s-7-4.3-7-9.3a3.8 3.8 0 0 1 7-2a3.8 3.8 0 0 1 7 2c0 5-7 9.3-7 9.3z',
+    eventHeading: 'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z M15.5 8.5l-2.3 4.7-4.7 2.3 2.3-4.7z',
+    eventSurface: 'M3 9c2-1.5 4-1.5 6 0s4 1.5 6 0s4-1.5 6 0 M12 20v-7 M9 16l3-3 3 3',
+    eventInfo: 'M12 4.5a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15z M12 11v4.5 M12 8.2v.01',
     // The full-screen profile's back button on phones and tablets (task 2026-12-21-639): Android's arrow, iOS's chevron.
     arrowBackLine: 'M19 12H5 M11 6l-6 6 6 6',
     chevronBack: 'M15 5l-7 7 7 7',

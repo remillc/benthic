@@ -115,7 +115,7 @@ function toastText(text) {
 export function announceFirstLaunch(kind) {
   const keys = desktopApp ? FIRST_LAUNCH_SNACKBARS_DESKTOP : layout.narrow ? FIRST_LAUNCH_SNACKBARS : FIRST_LAUNCH_SNACKBARS_TABLET;
   // On a tablet it sits at the bottom left, 24 dp from the content's edge (task 2026-11-16-239).
-  setTimeout(() => showSnackbar(t(keys[kind]), { placement: 'start' }), 400);
+  setTimeout(() => showSnackbar(t(keys[kind])), 400);
 }
 
 /** Alpha first launch on Android, phone or tablet: the new screens and snackbars. */

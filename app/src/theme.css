@@ -3311,7 +3311,8 @@ html.md {
     inset: auto 16px calc(var(--bc-snackbar-bottom) + var(--f7-safe-area-bottom)) 16px;
     width: auto;
     max-width: 568px;
-    margin: 0;
+    /* Every snackbar is centred across the window (Christian, 24 December 2026), at most 568 dp wide. */
+    margin: 0 auto;
     border-radius: 4px;
     background: var(--bc-inverse-surface);
     color: var(--bc-inverse-on-surface);
@@ -3322,16 +3323,6 @@ html.md {
     &.modal-in,
     &.modal-out {
       transform: scale(1);
-    }
-
-    /* The first launch's snackbar on a tablet (task 2026-11-16-239): bottom left, 24 dp from the rail's edge. */
-    @media (min-width: 768px) {
-      &.bc-snackbar-start {
-        left: calc(var(--bc-rail-room, 96px) + 24px);
-        right: auto;
-        bottom: calc(24px + var(--f7-safe-area-bottom));
-        width: max-content;
-      }
     }
 
     /* « Carnet exporté » on the first launch (inbox task 2026-12-15-603): across the column, 76 dp above the foot (the help link's row
@@ -3353,13 +3344,6 @@ html.md {
         max-width: none;
         margin: 0 auto;
       }
-    }
-
-    /* The desktop app (to-do #376): every snackbar is centred in the window, the first launch's too. */
-    html.bc-desktop-app & {
-      left: 16px;
-      right: 16px;
-      margin-inline: auto;
     }
 
     /* Over a photo in full screen (inbox task 2026-12-23-659, *profil-voyage-photo-telechargee*): light on the black ground,
