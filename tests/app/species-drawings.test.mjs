@@ -1,4 +1,4 @@
-// Species drawings (task 2026-12-24-665, to-do #416; follow-up 2026-12-24-666): the 23 drawings and their gradients are the
+// Species drawings (task 2026-12-24-665, to-do #416; follow-up 2026-12-24-666): the 26 drawings (23, then the salamander, the isopod and the dolphin of tasks 667, 669, 671) and their gradients are the
 // board's (docs/mockups/icones-especes), a species with no photo shows its group's drawing (no « Votre photo », no credit), a
 // photo replaces it, a key the app does not know shows the leaf on grey, and the credits screen names the artwork used.
 import test from 'node:test';
@@ -12,15 +12,15 @@ const root = new URL('../../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
 const board = read('docs/mockups/icones-especes.dc.html');
 const theme = read('app/src/theme.css');
-const KEYS = ['grouper', 'eel', 'seahorse', 'flatfish', 'shark', 'ray', 'crab', 'shrimp', 'lobster', 'octopus', 'nudibranch', 'shell', 'seastar',
-  'urchin', 'cucumber', 'coral', 'anemone', 'jellyfish', 'sponge', 'worm', 'turtle', 'seal', 'alga'];
+const KEYS = ['grouper', 'eel', 'seahorse', 'flatfish', 'shark', 'ray', 'crab', 'shrimp', 'lobster', 'isopod', 'octopus', 'nudibranch', 'shell', 'seastar',
+  'urchin', 'cucumber', 'coral', 'anemone', 'jellyfish', 'sponge', 'worm', 'salamander', 'turtle', 'seal', 'dolphin', 'alga'];
 /** The board's cards, in order: [label, from, to, path]. */
 const cards = [...board.matchAll(/aria-label="([^"]+)" style="[^"]*linear-gradient\(160deg,(#[0-9A-Fa-f]+),(#[0-9A-Fa-f]+)\)[^"]*"><svg[^>]*><path d="([^"]+)"><\/path><\/svg>/g)].map((m) => m.slice(1));
 /** A gradient of theme.css's light block: [from, to]. */
 const gradient = (name) => /linear-gradient\(160deg, (#[0-9A-F]+), (#[0-9A-F]+)\)/i.exec(theme.slice(theme.indexOf(`${name}:`)))?.slice(1);
 
-test('the 23 drawings are the board’s, path and gradient, in its order', () => {
-  assert.equal(cards.length, 23);
+test('the 26 drawings are the board’s, path and gradient, in its order', () => {
+  assert.equal(cards.length, 26);
   assert.deepEqual(Object.keys(SPECIES_DRAWINGS), KEYS);
   cards.forEach(([label, from, to, path], i) => {
     assert.equal(SPECIES_DRAWINGS[KEYS[i]], path, label);
@@ -40,6 +40,21 @@ test('a trout with no photo shows the grouper on the blue gradient; the grey sea
   assert.deepEqual(gradient('--bc-species-art-grouper'), ['#7FB3D5', '#1F5C99']);
   assert.equal(speciesDrawing(of(seal.id).drawing).path, cards.find((c) => c[0] === 'Phoque gris')[3]);
   assert.deepEqual(gradient('--bc-species-art-seal'), ['#B7C4CF', '#56677A']);
+});
+
+test('a mudpuppy, a gammarid, a dolphin and a beluga with no photo show their new drawings; the harbour seal keeps the seal (tasks 667, 669, 671)', () => {
+  const card = (label) => cards.find((c) => c[0] === label);
+  for (const [key, label] of [['salamander', 'Nectures et salamandres'], ['isopod', 'Isopodes et amphipodes'], ['dolphin', 'Cétacés']]) {
+    assert.deepEqual(speciesDrawing(key), { key, path: card(label)[3], background: `var(--bc-species-art-${key})` }, label);
+    assert.deepEqual(gradient(`--bc-species-art-${key}`), card(label).slice(1, 3), label);
+  }
+  const of = (id, family, drawing) => newObservation({ id, diveId: 'd1', now: 'n', species: { id, name: id, scientificName: id, family, habitats: [], drawing, photo: null } }).drawing;
+  assert.equal(of('Necturus maculosus', 'Proteidae', 'salamander'), 'salamander');
+  assert.equal(of('Gammarus pulex', 'Gammaridae', 'isopod'), 'isopod');
+  assert.equal(of('Asellus aquaticus', 'Asellidae', 'isopod'), 'isopod');
+  assert.equal(of('Tursiops truncatus', 'Delphinidae', 'dolphin'), 'dolphin');
+  assert.equal(of('Delphinapterus leucas', 'Monodontidae', 'dolphin'), 'dolphin');
+  assert.equal(of('Phoca vitulina', 'Phocidae', 'seal'), 'seal');
 });
 
 test('no group, or a key the app does not know: the section’s leaf on grey', () => {
@@ -74,6 +89,9 @@ test('the drawing is about 60 % of the tile, as the mock-ups draw it, and never 
   assert.deepEqual([48, 72, 128, 240].map((s) => drawingSize(s)), [29, 44, 84, 148]);
   assert.equal(drawingSize(456, 282), 282);
   assert.equal(drawingSize(40), 24);
+  // the search results draw it at about 80 % (task 670), tiles unchanged
+  assert.deepEqual([48, 52, 56].map((s) => drawingSize(s, s, { results: true })), [39, 43, 46]);
+  assert.match(read('app/src/components/SpeciesAddBody.svelte'), /<SpeciesThumb [^>]*size=\{tile\}[^>]* results \/>/);
   const thumb = read('app/src/components/SpeciesThumb.svelte');
   assert.match(thumb, /\{#if shown && own && label\}/);
   assert.match(thumb, /\{:else if shown && own && badge\}/);
