@@ -12740,7 +12740,7 @@ Done in nothing to change: every platform's profile pane (ProfileNav.svelte, Pro
 - [x] The Profile page has the blue wavy header with the name, the count and the Benthic+ chip, and no separate card.
 - [x] With dives numbered 250 to 312 in the log, the line reads « 312 plongées depuis » the year of dive 250.
 
-## [ ] 2026-12-23-661 Fauna and flora: species description from Wikipedia; tabs « Description / Plongées » on a species (to-do #414)
+## [x] 2026-12-23-661 Fauna and flora: species description from Wikipedia; tabs « Description / Plongées » on a species (to-do #414)
 
 **1. Description.** Each species gets a description: the lead section (summary) of its Wikipedia article, in the app's language. Wikidata gives the article for each language from the species' identifier.
 - Licence CC BY-SA: under the text, « Extrait de l'article Wikipédia · CC BY-SA 4.0 », with « l'article Wikipédia » linking to the article (external-link icon after it). The text is shown as is, not rewritten.
@@ -12766,9 +12766,9 @@ Done in nothing to change: every platform's profile pane (ProfileNav.svelte, Pro
 - [ ] 12 dives: 5 shown, « Les 5 plus récentes », link to the logbook filtered on the species; 3 dives: 3 shown, no title, no link.
 - [ ] Works offline once the catalogue is downloaded.
 
-Phone, iPhone and iPad part done in feature/fauna-phone-ios: compared side by side with their mock-ups (tests/visual/species-phone-ios.json). Kept as the app does, by Christian's choice of 24 December 2026: the back arrow ← on Android species pages, the app's date format in « Espèces observées », family names in Latin, the feminine agreement, one Notes example for every species, the iOS 26 back pill on iPhone, the header photo at the top of the iPad « Plongées » tab. The task stays open for its other platforms.
+Phone, iPhone and iPad part done in feature/fauna-phone-ios: compared side by side with their mock-ups (tests/visual/species-phone-ios.json). Kept as the app does, by Christian's choice of 24 December 2026: the back arrow ← on Android species pages, the app's date format in « Espèces observées », family names in Latin, the feminine agreement, one Notes example for every species, the iOS 26 back pill on iPhone, the header photo at the top of the iPad « Plongées » tab. Tablet and desktop parts were done earlier: task done.
 
-## [ ] 2026-12-24-662 Fauna and flora: species description on the observation screen (follow-up to 661)
+## [x] 2026-12-24-662 Fauna and flora: species description on the observation screen (follow-up to 661)
 
 On « une observation dans une plongée », add a « Description » section below Notes, above « Retirer de cette plongée »:
 - Heading « Description » with the `menuBook` icon (Android, tablets, desktop); on iOS, an uppercase section header like « NOTES ».
@@ -12784,7 +12784,7 @@ On « une observation dans une plongée », add a « Description » section belo
 - [ ] The Wikipedia link opens the article.
 - [ ] Without an article, the section is hidden.
 
-Phone, iPhone and iPad part done in feature/fauna-phone-ios: compared side by side with their mock-ups (tests/visual/species-phone-ios.json). Kept as the app does, by Christian's choice of 24 December 2026: the back arrow ← on Android species pages, the app's date format in « Espèces observées », family names in Latin, the feminine agreement, one Notes example for every species, the iOS 26 back pill on iPhone, the header photo at the top of the iPad « Plongées » tab. The task stays open for its other platforms.
+Phone, iPhone and iPad part done in feature/fauna-phone-ios: compared side by side with their mock-ups (tests/visual/species-phone-ios.json). Kept as the app does, by Christian's choice of 24 December 2026: the back arrow ← on Android species pages, the app's date format in « Espèces observées », family names in Latin, the feminine agreement, one Notes example for every species, the iOS 26 back pill on iPhone, the header photo at the top of the iPad « Plongées » tab. Tablet and desktop parts were done earlier: task done.
 
 ## [x] 2026-12-24-663 iPad: observation sheet scrolls (follow-up to 662)
 
@@ -12798,7 +12798,7 @@ With the « Description » section from 662, the iPad « Observation » sheet is
 
 Done in feature/fauna-phone-ios: checked side by side with both mock-ups (tests/visual/species-phone-ios.json).
 
-## [ ] 2026-12-24-664 Fauna and flora: « Ajouter une espèce » without network on tablets and desktop
+## [x] 2026-12-24-664 Fauna and flora: « Ajouter une espèce » without network on tablets and desktop
 
 The phones already have the offline state of « Ajouter une espèce » (`faune-ajouter-hors-ligne-android`, `ios-faune-ajouter-hors-ligne`). Do the same in the tablet and desktop dialogs:
 - Yellow banner under the search field: « Sans réseau, Benthic cherche dans les espèces les plus courantes. Le catalogue complet reviendra avec le réseau. » (no-wifi icon).
@@ -12813,9 +12813,9 @@ The phones already have the offline state of « Ajouter une espèce » (`faune-a
 - [ ] With no network, each dialog shows the banner and only the offline list.
 - [ ] When the network comes back, the full catalogue results return.
 
-Phone, iPhone and iPad part done in feature/fauna-phone-ios: compared side by side with their mock-ups (tests/visual/species-phone-ios.json). Kept as the app does, by Christian's choice of 24 December 2026: the back arrow ← on Android species pages, the app's date format in « Espèces observées », family names in Latin, the feminine agreement, one Notes example for every species, the iOS 26 back pill on iPhone, the header photo at the top of the iPad « Plongées » tab. The task stays open for its other platforms.
+Phone, iPhone and iPad part done in feature/fauna-phone-ios: compared side by side with their mock-ups (tests/visual/species-phone-ios.json). Kept as the app does, by Christian's choice of 24 December 2026: the back arrow ← on Android species pages, the app's date format in « Espèces observées », family names in Latin, the feminine agreement, one Notes example for every species, the iOS 26 back pill on iPhone, the header photo at the top of the iPad « Plongées » tab. Tablet and desktop parts were done earlier: task done.
 
-## [ ] 2026-12-24-665 Fauna and flora: drawing per taxon for species with no photo (to-do #416)
+## [x] 2026-12-24-665 Fauna and flora: drawing per taxon for species with no photo (to-do #416)
 
 A species with no photo (no catalogue photo and none of the user's) shows a drawing instead: white line art (stroke 1.4 on a 24 grid) on a 160° gradient, one gradient per drawing. The drawing must not look like a photo: no « Votre photo » badge, no photo credit.
 
@@ -12862,7 +12862,7 @@ No match at all: the Faune et flore section icon on a neutral grey gradient. Com
 - [ ] As soon as a photo exists (catalogue or the user's), the photo replaces the drawing.
 - [ ] The credits screen lists game-icons.net (CC BY 3.0) and Fluent Emoji (MIT).
 
-Phone, iPhone and iPad part done in feature/fauna-phone-ios: compared side by side with their mock-ups (tests/visual/species-phone-ios.json). Kept as the app does, by Christian's choice of 24 December 2026: the back arrow ← on Android species pages, the app's date format in « Espèces observées », family names in Latin, the feminine agreement, one Notes example for every species, the iOS 26 back pill on iPhone, the header photo at the top of the iPad « Plongées » tab. The task stays open for its other platforms.
+Phone, iPhone and iPad part done in feature/fauna-phone-ios: compared side by side with their mock-ups (tests/visual/species-phone-ios.json). Kept as the app does, by Christian's choice of 24 December 2026: the back arrow ← on Android species pages, the app's date format in « Espèces observées », family names in Latin, the feminine agreement, one Notes example for every species, the iOS 26 back pill on iPhone, the header photo at the top of the iPad « Plongées » tab. Tablet and desktop parts were done earlier: task done.
 
 ## [ ] 2026-12-24-666 Fauna and flora: mock-ups now use the 665 drawings
 
@@ -12887,7 +12887,7 @@ Add a 24th drawing to the 665 table, in a new group « Amphibiens »: « Necture
 **Check:**
 - [ ] A mudpuppy (Necturus maculosus) with no photo shows the salamander drawing.
 
-## [ ] 2026-12-24-668 Fauna and flora: a genus or family name is not the species' name
+## [x] 2026-12-24-668 Fauna and flora: a genus or family name is not the species' name
 
 When a species has no common name in the user's language, the server sends the common name of its genus or family (for example « Sébaste » for a *Sebastes*). The app must not present it as the species' name.
 
@@ -12904,7 +12904,7 @@ When a species has no common name in the user's language, the server sends the c
 - [ ] The species page shows the « Pas de nom en français… » line; a species with its own name does not.
 - [ ] An English extract carries « (en anglais) » in the attribution.
 
-Phone, iPhone and iPad part done in feature/fauna-phone-ios: compared side by side with their mock-ups (tests/visual/species-phone-ios.json). Kept as the app does, by Christian's choice of 24 December 2026: the back arrow ← on Android species pages, the app's date format in « Espèces observées », family names in Latin, the feminine agreement, one Notes example for every species, the iOS 26 back pill on iPhone, the header photo at the top of the iPad « Plongées » tab. The task stays open for its other platforms.
+Phone, iPhone and iPad part done in feature/fauna-phone-ios: compared side by side with their mock-ups (tests/visual/species-phone-ios.json). Kept as the app does, by Christian's choice of 24 December 2026: the back arrow ← on Android species pages, the app's date format in « Espèces observées », family names in Latin, the feminine agreement, one Notes example for every species, the iOS 26 back pill on iPhone, the header photo at the top of the iPad « Plongées » tab. Tablet and desktop parts were done earlier: task done.
 
 ## [ ] 2026-12-24-669 Fauna and flora: isopod and amphipod drawing (correction to 665)
 
@@ -12921,7 +12921,7 @@ The mock-up's cards are now a little narrower so the 10 groups fit on 4 rows; no
 **Check:**
 - [ ] A gammarid (Gammarus) or an isopod (Asellus) with no photo shows the isopod drawing, not the shrimp.
 
-## [ ] 2026-12-24-670 Fauna and flora: larger drawings in search results; back to the results from the observation
+## [x] 2026-12-24-670 Fauna and flora: larger drawings in search results; back to the results from the observation
 
 **1. Search results of « Ajouter une espèce »** (normal, offline and genus-name cases): the species drawing fills about 80 % of its tile (40 px in a 48 px tile, 46 px in a 56 px tile), instead of the 60 % given in 665 for that list. Tiles keep their size. Photos are unchanged. Other lists keep the 665 sizes.
 
@@ -12939,7 +12939,7 @@ The mock-up's cards are now a little narrower so the 10 groups fit on 4 rows; no
 - [ ] Result drawings are visibly larger, tiles unchanged.
 - [ ] From the results, the back control returns to the same results; from a dive, the header is unchanged.
 
-Phone, iPhone and iPad part done in feature/fauna-phone-ios: compared side by side with their mock-ups (tests/visual/species-phone-ios.json). Kept as the app does, by Christian's choice of 24 December 2026: the back arrow ← on Android species pages, the app's date format in « Espèces observées », family names in Latin, the feminine agreement, one Notes example for every species, the iOS 26 back pill on iPhone, the header photo at the top of the iPad « Plongées » tab. The task stays open for its other platforms.
+Phone, iPhone and iPad part done in feature/fauna-phone-ios: compared side by side with their mock-ups (tests/visual/species-phone-ios.json). Kept as the app does, by Christian's choice of 24 December 2026: the back arrow ← on Android species pages, the app's date format in « Espèces observées », family names in Latin, the feminine agreement, one Notes example for every species, the iOS 26 back pill on iPhone, the header photo at the top of the iPad « Plongées » tab. Tablet and desktop parts were done earlier: task done.
 
 ## [ ] 2026-12-24-671 Fauna and flora: cetacean drawing (correction to 665)
 
