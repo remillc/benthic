@@ -11,6 +11,7 @@
   import SpeciesDrawingPicker from './SpeciesDrawingPicker.svelte';
   import { t, currentLanguage } from '../lib/i18n.js';
   import { SPECIES_DRAWINGS } from '../lib/species-drawings.js';
+  import { layout, desktopApp } from '../lib/layout.svelte.js';
 
   // The boards' line glyphs (24 grid): the plus, the menu's caret, the gallery's picture.
   const PLUS = 'M12 5v14M5 12h14';
@@ -91,7 +92,8 @@
   <svg class="bc-species-image-choice--glyph" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: {weight}"><path {d} /></svg>
 {/snippet}
 
-<div class="bc-species-image-choice">
+<!-- A phone (faune-saisie-android): the tile above, the line and the control centred under it. -->
+<div class="bc-species-image-choice" class:bc-species-image-choice--stacked={layout.phone && !desktopApp}>
   {#if chosen}
     <SpeciesThumb speciesId="own:new" own={photo} {drawing} size={140} radius={20} badge={false} />
   {:else}
@@ -128,6 +130,19 @@
       display: flex;
       align-items: center;
       gap: 16px;
+    }
+
+    .bc-species-image-choice--stacked {
+      flex-direction: column;
+      text-align: center;
+
+      & .bc-species-image-choice--texts {
+        align-items: center;
+      }
+
+      & .bc-species-image-choice--title {
+        display: none;
+      }
     }
 
     .bc-species-image-choice--empty {

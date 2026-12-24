@@ -14,7 +14,7 @@
   import { t, currentLanguage } from '../lib/i18n.js';
   import { creditLine, descriptionLines, groupNameLine, habitatsText } from '../lib/species.js';
   import { speciesDescription } from '../lib/species.svelte.js';
-  import { phoneDevice } from '../lib/layout.svelte.js';
+  import { phoneDevice, layout, desktopApp } from '../lib/layout.svelte.js';
 
   /**
    * @type {{ row: import('../lib/species.js').ResultRow, diveId: string, notes: string, ownPhoto: import('../lib/species.js').OwnPhoto|null }}
@@ -22,6 +22,8 @@
   let { row, diveId, notes = $bindable(''), ownPhoto = $bindable(null) } = $props();
 
   const lang = $derived(currentLanguage());
+  /** A phone (faune-ajouter-fiche-android): the picture across the page, the names under it. */
+  const stacked = $derived(layout.phone && !desktopApp);
   const species = $derived(row.species);
   const own = $derived(row.own);
   const speciesId = $derived(row.key);
@@ -49,9 +51,9 @@
 </script>
 
 <div class="bc-species-preview">
-  <div class="bc-species-preview--top">
+  <div class="bc-species-preview--top" class:bc-species-preview--stacked={stacked}>
     <div class="bc-species-preview--picture">
-      <SpeciesThumb {speciesId} {photo} own={ownPhoto ?? own?.photo ?? null} drawing={drawing ?? null} size={240} radius={20} full label badge={false} />
+      <SpeciesThumb {speciesId} {photo} own={ownPhoto ?? own?.photo ?? null} drawing={drawing ?? null} size={stacked ? 294 : 240} height={stacked ? 200 : 0} radius={20} full label badge={false} />
       {#if offline && !ownPhoto}<span class="bc-species-preview--drawing-note">{t('species.drawingOffline')}</span>{/if}
     </div>
     <div class="bc-species-preview--texts">
@@ -86,6 +88,11 @@
       margin: 0 24px;
       display: flex;
       gap: 20px;
+    }
+
+    .bc-species-preview--stacked {
+      flex-direction: column;
+      gap: 16px;
     }
 
     .bc-species-preview--picture {
