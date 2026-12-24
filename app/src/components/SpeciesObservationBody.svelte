@@ -45,7 +45,7 @@
 <div class="bc-species-obs bc-species-obs--{look}" class:bc-species-obs--ios={iosLook}>
   <div class="bc-species-obs--top" class:bc-species-obs--stacked={stacked}>
     <div class="bc-species-obs--picture">
-      <SpeciesThumb speciesId={observation.speciesId} photo={observation.photo ?? null} own={ownPhoto} drawing={observation.drawing ?? null} size={picture.w} height={picture.h} radius={picture.r} full label badge={false} />
+      <SpeciesThumb speciesId={observation.speciesId} photo={observation.photo ?? null} own={ownPhoto} drawing={observation.drawing ?? null} size={picture.w} height={picture.h} radius={picture.r} full label badge={false} pill={stacked ? t('species.yourPhotoThisDive') : ''} bigPill={look === 'page' ? 'md' : look === 'ios-phone' ? 'ios' : ''} />
     </div>
     <div class="bc-species-obs--texts">
       <div class="bc-species-obs--name">{observation.name}<SpeciesNameTag source={observation.nameSource} /></div>
@@ -98,7 +98,7 @@
     </div>
   {:else}
     <div class="bc-species-obs--remove-row" class:bc-species-obs--remove-row-after={!!description}>
-      <button type="button" class="bc-species-obs--remove" disabled={busy} onclick={onremove}><Icon name="trash" size={look === 'page' ? 22 : 20} />{t('species.remove')}</button>
+      <button type="button" class="bc-species-obs--remove" disabled={busy} onclick={onremove}>{#if look === 'page'}<svg class="bc-species-obs--trash" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></svg>{:else}<Icon name="trash" size={20} />{/if}{t('species.remove')}</button>
     </div>
   {/if}
 </div>
@@ -109,6 +109,16 @@
       margin: 0 24px;
       display: flex;
       gap: 20px;
+    }
+
+    /* The phone's outlined bin (faune-observation-android). */
+    .bc-species-obs--trash {
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .bc-species-obs--texts {
@@ -395,7 +405,8 @@
       & .bc-species-obs--notes-cell {
         margin-top: 0;
         min-height: 66px;
-        box-sizing: border-box;
+        /* The text's height, under the 11 px paddings (as the boards draw it). */
+        box-sizing: content-box;
         padding: 11px 16px;
       }
 

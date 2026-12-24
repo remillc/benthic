@@ -1345,7 +1345,9 @@
         font-weight: 600;
       }
 
-      :global(.bc-dive-media) {
+      /* The iPad's « FAUNE ET FLORE » (tablette-plongee-notes-faune) lines up with « Photos et vidéos ». */
+      :global(.bc-dive-media),
+      :global(.bc-dive-species--ios-pad) {
         max-width: 640px;
         margin-inline: auto;
         padding-inline: 16px;

@@ -471,7 +471,8 @@
       }
 
       & .bc-species-add--own {
-        min-height: 44px;
+        /* 44 px for the texts, under the 10 px paddings: 64 px, as the boards draw it. */
+        min-height: 64px;
         padding: 10px 16px;
 
         & .bc-species-add--name {

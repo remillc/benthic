@@ -288,6 +288,11 @@
         gap: 0;
       }
 
+      /* The boards' tag sits in a line of text: 3 px more under it. */
+      & .bc-species-preview--offline {
+        margin-bottom: 3px;
+      }
+
       & .bc-species-preview--sci {
         line-height: 22px;
       }
@@ -379,8 +384,9 @@
 
       & .bc-species-preview--notes-cell {
         margin-top: 0;
+        /* The boards' height is the text's: 66 px (44 on an iPad) under the 11 px paddings. */
         min-height: 66px;
-        box-sizing: border-box;
+        box-sizing: content-box;
         padding: 11px 16px;
       }
 
@@ -427,6 +433,11 @@
       & .bc-species-preview--texts {
         padding: 12px 16px 14px;
         gap: 0;
+      }
+
+      /* The boards' tag sits in a line of text: 3 px more under it. */
+      & .bc-species-preview--offline {
+        margin-bottom: 3px;
       }
     }
 

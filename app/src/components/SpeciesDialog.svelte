@@ -383,8 +383,9 @@
 
     .bc-species-dialog--ios-bar {
       flex: none;
+      /* 56 px and the hairline under it, as the boards draw it. */
       height: 56px;
-      box-sizing: border-box;
+      box-sizing: content-box;
       padding: 0 16px;
       display: grid;
       grid-template-columns: 1fr auto 1fr;

@@ -223,7 +223,8 @@
 
       & .bc-species-new--notes-cell {
         min-height: 88px;
-        box-sizing: border-box;
+        /* The text's height, under the 11 px paddings (as the boards draw it). */
+        box-sizing: content-box;
         padding: 11px 16px;
 
         & .bc-species-new--area {

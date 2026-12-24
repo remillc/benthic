@@ -21,6 +21,7 @@
   import SpeciesPreviewBody from './SpeciesPreviewBody.svelte';
   import { t } from '../lib/i18n.js';
   import { ios, layout } from '../lib/layout.svelte.js';
+  import { speciesLook } from '../lib/species-look.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { addObservation, addOwnSpecies, changeObservation, ensureSpecies, removeObservation, speciesState } from '../lib/species.svelte.js';
   import { diveObservations, isOwnSpecies } from '../lib/species.js';
@@ -31,6 +32,8 @@
   ensureSpecies();
 
   const list = $derived(diveObservations(speciesState.observations, diveId));
+  /** iPad (tablette-plongee-notes-faune): an iOS grouped section, its uppercase header with « B+ » and « Ajouter », then the rows. */
+  const iosPad = $derived(speciesLook() === 'ios-pad');
 
   /** @type {'add'|'new'|null} */
   let dialog = $state(null);
@@ -175,12 +178,16 @@
   }
 </script>
 
-<section class="bc-dive-species" aria-labelledby="bc-dive-species-title-{diveId}">
+<section class="bc-dive-species" class:bc-dive-species--ios-pad={iosPad} aria-labelledby="bc-dive-species-title-{diveId}">
   <div class="bc-dive-species--head">
-    <span class="bc-dive-species--icon" aria-hidden="true"><Icon name="leaf" size={22} weight={1.8} /></span>
-    <h3 class="bc-dive-species--title" id="bc-dive-species-title-{diveId}">{t('species.section')}</h3>
+    {#if iosPad}
+      <h3 class="bc-dive-species--title" id="bc-dive-species-title-{diveId}"><Icon name="leaf" size={15} weight={2.2} />{t('species.section')}<span class="bc-dive-species--plus" title={t('benthicPlus.chipName')}>B+</span></h3>
+    {:else}
+      <span class="bc-dive-species--icon" aria-hidden="true"><Icon name="leaf" size={22} weight={1.8} /></span>
+      <h3 class="bc-dive-species--title" id="bc-dive-species-title-{diveId}">{t('species.section')}</h3>
+    {/if}
     {#if !readOnly}
-      <button type="button" class="bc-dive-species--add" aria-label={t('species.addLabel')} onclick={() => (dialog = 'add')}><Icon name="plus" size={20} weight={2} />{t('species.add')}</button>
+      <button type="button" class="bc-dive-species--add" aria-label={t('species.addLabel')} onclick={() => (dialog = 'add')}>{#if !iosPad}<Icon name="plus" size={20} weight={2} />{/if}{t('species.add')}</button>
     {/if}
   </div>
   {#if list.length}
@@ -194,7 +201,8 @@
             {:else if isOwnSpecies(o.speciesId)}<span class="bc-dive-species--sci">{t('species.addedByYou')}</span>{/if}
             {#if o.notes}<span class="bc-dive-species--note">{o.notes}</span>{/if}
           </span>
-          {#if !readOnly}<span class="bc-dive-species--chevron" aria-hidden="true"><Icon name="chevron" size={20} /></span>{/if}
+          {#if !readOnly && iosPad}<svg class="bc-dive-species--chevron-ios" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+          {:else if !readOnly}<span class="bc-dive-species--chevron" aria-hidden="true"><Icon name="chevron" size={20} /></span>{/if}
         </button>
       {/each}
     </div>
@@ -332,6 +340,104 @@
     .bc-dive-species--chevron {
       display: flex;
       color: var(--bc-text-2);
+    }
+
+    /* ---- iPad (tablette-plongee-notes-faune): an iOS grouped section ---- */
+    .bc-dive-species--ios-pad {
+      margin: 28px 16px 0;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+
+      & .bc-dive-species--head {
+        min-height: 18px;
+        margin: 0 16px 8px;
+        gap: 6px;
+      }
+
+      & .bc-dive-species--title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 600;
+        color: var(--bc-species-accent);
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+      }
+
+      & .bc-dive-species--plus {
+        margin-left: 4px;
+        padding: 1px 6px;
+        border-radius: 6px;
+        background: var(--bc-species-plus-chip);
+        color: var(--bc-species-accent);
+        font-size: 11px;
+        line-height: 16px;
+        letter-spacing: 0;
+      }
+
+      & .bc-dive-species--add {
+        height: 18px;
+        padding: 0;
+        border-radius: 0;
+        font-size: 15px;
+        line-height: 18px;
+        font-weight: 400;
+      }
+
+      & .bc-dive-species--list {
+        margin-top: 0;
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--bc-surface);
+      }
+
+      & .bc-dive-species--row {
+        position: relative;
+        padding: 8px 16px;
+
+        & + .bc-dive-species--row {
+          border-top: none;
+
+          &::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 80px;
+            right: 0;
+            height: 0.5px;
+            background: var(--bc-species-ios-row-line);
+          }
+        }
+      }
+
+      & .bc-dive-species--name {
+        font-size: 17px;
+        line-height: 22px;
+        font-weight: 400;
+      }
+
+      & .bc-dive-species--sci {
+        font-size: 15px;
+        line-height: 20px;
+        color: var(--bc-species-ios-secondary);
+      }
+
+      & .bc-dive-species--note {
+        font-size: 15px;
+        line-height: 20px;
+      }
+    }
+
+    .bc-dive-species--chevron-ios {
+      flex: none;
+      fill: none;
+      stroke: var(--bc-species-ios-chevron);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
   }
 </style>
