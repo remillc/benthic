@@ -334,6 +334,18 @@ export const RELEASE_NOTES = {
         },
         {
           label: 'fixed',
+          only: 'mobile',
+          fr: 'Tablette Android : le bas d’une plongée ouverte n’est plus caché par le bouton « + » du carnet.',
+          en: 'Android tablet: the bottom of an open dive is no longer hidden by the logbook’s « + » button.',
+          de: 'Android-Tablet: Das Ende eines geöffneten Tauchgangs wird nicht mehr von der Schaltfläche « + » des Logbuchs verdeckt.',
+          es: 'Tableta Android: el final de una inmersión abierta ya no queda tapado por el botón « + » del diario.',
+          ja: 'Android タブレット：開いたダイブの下部が、ログブックの「+」ボタンで隠れなくなりました。',
+          it: 'Tablet Android: la parte bassa di un’immersione aperta non è più nascosta dal pulsante « + » del logbook.',
+          ko: 'Android 태블릿: 열린 다이브의 아래쪽이 더 이상 로그북의 « + » 버튼에 가려지지 않아요.',
+          zh: 'Android 平板：打开的潜水底部不再被日志的「+」按钮遮住。',
+        },
+        {
+          label: 'fixed',
           fr: 'Profil de plongée : la courbe ppO₂ ne part plus de zéro quand l’ordinateur n’a pas encore de valeur.',
           en: 'Dive profile: the ppO₂ curve no longer starts at zero when the computer has no value yet.',
           de: 'Tauchprofil: Die ppO₂-Kurve beginnt nicht mehr bei null, wenn der Computer noch keinen Wert hat.',

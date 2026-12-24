@@ -1505,6 +1505,12 @@
       height: 32px;
     }
 
+    /* The logbook's split view (Android tablet, desktop): the list's « + » (FabMenu, 56 dp at 24 dp from the bottom) floats
+       over the pane's bottom right; the last block of every tab scrolls clear of it, with 16 dp of air above it. */
+    :global(.view-master-detail:has(> .page-master .bc-fab-menu)) .bc-dive-detail--end {
+      height: calc(96px + var(--bc-bottom-nav-room, 0px) + var(--f7-safe-area-bottom, 0px));
+    }
+
   }
 
   :global(.bc-dive-detail.bc-dive-detail--on-image > .navbar) {
