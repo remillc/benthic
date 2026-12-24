@@ -20,6 +20,7 @@
   import BandBackdrop from '../components/BandBackdrop.svelte';
   import Icon from '../components/Icon.svelte';
   import FabMenu from '../components/FabMenu.svelte';
+  import { logbookAdd } from '../lib/logbook-add.svelte.js';
   import { scanQr } from '../lib/qr-receive.svelte.js';
   import { benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
   import MenuItem from '../components/MenuItem.svelte';
@@ -1420,6 +1421,20 @@
     });
   }
 
+  /** The « + » is shown (the Android tablet's dive page, opened over the logbook in portrait, shows it too). */
+  const addShown = $derived(!theme.ios && !!logbook.dives.length && !selecting && !desktopReadOnly() && !navigation.downloadPanes);
+
+  // The dive page shown over this one keeps the « + » (lib/logbook-add.svelte.js): its choices lead here.
+  $effect(() => {
+    logbookAdd.shown = addShown;
+    logbookAdd.choices = addChoices;
+    logbookAdd.choose = choose;
+  });
+  onDestroy(() => {
+    logbookAdd.shown = false;
+    logbookAdd.choose = null;
+  });
+
   // Import a file: the WebView's own file picker, no native code; the core
   // reads the file and merges it into the logbook as one undoable step.
   /** @type {HTMLInputElement|undefined} */
@@ -2061,11 +2076,9 @@
         </a>
       </div>
     {/if}
-    {#if !theme.ios && logbook.dives.length && !selecting && !desktopReadOnly()}
-      <!-- Hidden while the download pane shows: it is the task the + opened, and it covered "Retry". -->
-      {#if !navigation.downloadPanes}
-        <FabMenu choices={addChoices} onchoose={choose} />
-      {/if}
+    <!-- Hidden while the download pane shows: it is the task the + opened, and it covered "Retry". -->
+    {#if addShown}
+      <FabMenu choices={addChoices} onchoose={choose} />
     {/if}
   {/snippet}
 </Page>
