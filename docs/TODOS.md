@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 415
+Next number: 417
 
 ## List
 
@@ -107,6 +107,7 @@ Next number: 415
 - #410 [design] Voyages : pour les voyages sans photo de couverture, afficher une carte du lieu (plutôt que l’icône photo ou la valise). Idée notée le 23 déc. 2026.
 - #411 [design] [envoyé, tâche 659] Voyages, photos : une maquette pour afficher une photo d’un voyage en plein écran, avec une icône Partager et une icône Télécharger. Noté le 22 déc. 2026 (numéroté #400 par erreur, doublon de l’ASO).
 - #412 [serveur] Photos des espèces : étendre les photos candidates au-delà des 1 000 espèces les plus observées, par exemple aux 14 117 espèces qui ont des observations GBIF (environ 40 000 candidates, quelques heures d’import, environ 2 Go sur R2). À peser : le tri dans la console. Les photos ouvertes non triées s’affichent déjà dans l’app en attendant. Réglage : `--photos N` de l’import. Noté le 23 déc. 2026.
-- #413 [design] Ajouter une capture d’écran d’une série d’espèces, dont l’Hippocampe, dans un voyage, aux captures d’écran des stores et du site Web. Noté le 23 déc. 2026.
+- #413 [design] Ajouter une capture d’écran d’une série d’espèces, dont l’Hippocampe, dans un voyage, aux captures d’écran des stores et du site Web. Suggestion : utiliser la vue de la maquette « Faune et flore, une observation dans une plongée (Benthic+) · iPad, paysage » (`tablette-faune-observation`). Noté le 23 déc. 2026.
 - #414 [design] [envoyé, tâche 661] Faune et flore : description de chaque espèce, tirée du résumé de son article Wikipédia (Wikidata donne l’article de chaque langue ; CC BY-SA : nommer Wikipédia, lien vers l’article, même licence pour le texte). Beaucoup d’espèces rares n’ont pas d’article. Maquette à faire : où le texte s’affiche dans la fiche de l’espèce. Noté le 23 déc. 2026.
 - #415 [design] Faune et flore : évaluer un réglage pour masquer la rubrique « Espèces observées » du Profil. Les espèces ne paraîtraient alors que dans un voyage et une plongée. Noté le 23 déc. 2026.
+- #416 [design] [envoyé, tâche 665] Faune et flore : image générique par taxon pour les espèces sans photo, dans le style des dessins des maquettes. L’app prend le dessin le plus précis qui existe : famille (hippocampes), sinon ordre (crabes), sinon classe (poissons osseux). Une vingtaine de dessins couvriraient presque tout : poissons, requins et raies, hippocampes, crabes, crevettes, homards et écrevisses, étoiles de mer, oursins, holothuries, coraux, anémones, méduses, éponges, nudibranches, pieuvres et seiches, coquillages, vers, tortues, mammifères marins, algues et plantes aquatiques. Le dessin doit se distinguer d’une vraie photo. Noté le 24 déc. 2026.

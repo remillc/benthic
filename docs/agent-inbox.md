@@ -12779,3 +12779,85 @@ On « une observation dans une plongée », add a « Description » section belo
 - [ ] The text is clamped and expands in place.
 - [ ] The Wikipedia link opens the article.
 - [ ] Without an article, the section is hidden.
+
+## [ ] 2026-12-24-663 iPad: observation sheet scrolls (follow-up to 662)
+
+With the « Description » section from 662, the iPad « Observation » sheet is taller than its maximum height. The sheet keeps its size and its content scrolls under the « Annuler / Observation / OK » bar, with a scroll indicator. « Retirer de cette plongée » stays at the end of the content: it is not pinned.
+
+**Mock-ups** (`docs/mockups`): `tablette-faune-observation` (top of the sheet), `tablette-faune-observation-defilee` (new, scrolled to the bottom).
+
+**Check:**
+- [ ] The sheet scrolls; the top bar stays in place.
+- [ ] Scrolled to the bottom, « Retirer de cette plongée » is fully visible.
+
+## [ ] 2026-12-24-664 Fauna and flora: « Ajouter une espèce » without network on tablets and desktop
+
+The phones already have the offline state of « Ajouter une espèce » (`faune-ajouter-hors-ligne-android`, `ios-faune-ajouter-hors-ligne`). Do the same in the tablet and desktop dialogs:
+- Yellow banner under the search field: « Sans réseau, Benthic cherche dans les espèces les plus courantes. Le catalogue complet reviendra avec le réseau. » (no-wifi icon).
+- The list heading becomes « Espèces courantes »; results come from the offline list only and show « Liste hors ligne » (plus « déjà vue N fois » when it applies).
+- The credits line (WoRMS, GBIF…) is hidden.
+- « Ajouter « … » vous-même » reads « Vous pourrez la relier au catalogue plus tard ».
+- When the network comes back, the dialog returns to the full catalogue.
+
+**Mock-ups** (`docs/mockups`, new): `android-tablette-faune-ajouter-hors-ligne-paysage`, `tablette-faune-ajouter-hors-ligne`, `bureau-faune-ajouter-hors-ligne`.
+
+**Check:**
+- [ ] With no network, each dialog shows the banner and only the offline list.
+- [ ] When the network comes back, the full catalogue results return.
+
+## [ ] 2026-12-24-665 Fauna and flora: drawing per taxon for species with no photo (to-do #416)
+
+A species with no photo (no catalogue photo and none of the user's) shows a drawing instead: white line art (stroke 1.4 on a 24 grid) on a 160° gradient, one gradient per drawing. The drawing must not look like a photo: no « Votre photo » badge, no photo credit.
+
+**Choosing the drawing.** Use the most specific match in the species' WoRMS classification: family, then order, then class, then phylum or kingdom.
+
+| Drawing | Taxa |
+|---|---|
+| Mérou (default fish) | Actinopterygii, and any fish with no closer match |
+| Anguille | Anguilliformes |
+| Hippocampe | Syngnathidae |
+| Poisson plat | Pleuronectiformes |
+| Requin | Selachii (sharks) |
+| Raie | Batoidea |
+| Crabe | Brachyura, Anomura |
+| Crevette | Caridea, Dendrobranchiata |
+| Kōura (lobsters, crayfish) | Astacidea, Achelata |
+| Poulpe | Cephalopoda |
+| Nudibranche | Nudibranchia |
+| Coquillage | Bivalvia, other Gastropoda |
+| Étoile de mer | Asteroidea, Ophiuroidea |
+| Oursin | Echinoidea |
+| Holothurie | Holothuroidea |
+| Corail | Scleractinia, Octocorallia, Antipatharia |
+| Anémone | Actiniaria |
+| Méduse | Scyphozoa, Cubozoa |
+| Éponge | Porifera |
+| Ver | Annelida |
+| Tortue | Testudines |
+| Phoque (marine mammals) | Mammalia |
+| Algue | Plantae, Phaeophyceae, Rhodophyta, Chlorophyta |
+
+No match at all: the Faune et flore section icon on a neutral grey gradient. Compute the drawing once, when the species enters the catalogue or the user adds it, and store it with the species.
+
+**Sizes.** The drawing scales with the tile: about 60 % of the tile's side (29 px in a 48 px row tile, 84 px in a 128 px card, 221 px in the observation header).
+
+**Credits.** Two drawings are based on third-party artwork. Add both to the app's credits / licences screen:
+- seahorse and flatfish: game-icons.net, CC BY 3.0 (attribution required);
+- seal: Fluent Emoji, Microsoft, MIT.
+
+**Mock-up** (`docs/mockups`): `icones-especes` (all 23 drawings, by group, with their paths and gradient colours). The existing screens still show the earlier placeholders; take the drawings and colours from this board.
+
+**Check:**
+- [ ] A species with no photo shows the drawing of its closest group (for example: a sole shows the flatfish, a trout shows the grouper, a blue crab shows the crab).
+- [ ] As soon as a photo exists (catalogue or the user's), the photo replaces the drawing.
+- [ ] The credits screen lists game-icons.net (CC BY 3.0) and Fluent Emoji (MIT).
+
+## [ ] 2026-12-24-666 Fauna and flora: mock-ups now use the 665 drawings
+
+Follow-up to 665: the Fauna and flora and species mock-ups now show the final drawings. Trout, char and lake trout use the default fish (grouper, blue gradient `#7FB3D5 → #1F5C99`); the grey seal uses the new seal. Nothing else changes on these screens. Use them to check the drawing choice from 665.
+
+**Mock-ups** (`docs/mockups`, updated): `faune-*`, `ios-faune-*`, `tablette-faune-*`, `android-tablette-faune-*`, `bureau-faune-*`, `profil-espece*-android`, `profil-especes-android`, `ios-profil-espece*`, `tablette-profil-especes*`, `android-tablette-profil-especes*`, `bureau-profil-especes*`, `detail3-android-suite-faune`, `detail3-ios-faune`, `tablette-plongee-notes-faune`, `android-tablette-detail-onglet-notes-faune-paysage`, `bureau-carnet-onglet-notes-faune`.
+
+**Check:**
+- [ ] A trout with no photo shows the grouper drawing on the blue gradient.
+- [ ] The grey seal shows the new seal drawing.
