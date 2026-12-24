@@ -9,9 +9,10 @@
 /* Outside the layers: these rules restyle the components of the detail, whatever their own order. */
 .bc-desktop-dive-fields--reading {
   --bc-reading-inset: 16px;
-  max-width: 640px;
+  /* 640 pt of content, 24 pt on each side (tablette-plongee-*). */
+  max-width: 688px;
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 24px;
   box-sizing: border-box;
   font-size: 17px;
 
@@ -493,6 +494,11 @@
 
 .bc-dive-detail--bar-solid .bc-dive-detail--tabs-wrap {
   border-bottom: 0.5px solid var(--bc-separator);
+}
+
+/* Pinned, the line runs under the whole bar and the column's own line goes (tablette-plongee-notes-faune). */
+.bc-dive-detail--bar-solid .bc-dive-detail--tabs {
+  border-bottom-color: transparent;
 }
 
 /* Équipement (task 2026-12-01-470, tablette-plongee-equipement): the weights as rows: « Lest total » in bold, one row per

@@ -1312,30 +1312,40 @@
       }
     }
 
-    /* iPad, reading style (task 2026-12-01-470): the tabs centred in the 640 pt column, 15 pt labels, the line under them as
-       wide as the column; the bar's title, once the header has scrolled away, 17 pt semibold in the middle of the bar. */
+    /* iPad, reading style (task 2026-12-01-470; tablette-plongee-*): the tabs from the start of the centred column (640 pt of
+       content, 24 pt on each side), 15 pt labels 14 pt apart, the line under them as wide as the column; the bar's title, once
+       the header has scrolled away, 17 pt semibold in the middle of the bar. */
     :global(.bc-dive-detail--reading) {
       .bc-dive-detail--tabs {
         max-width: 640px;
         margin: 0 auto;
+        padding: 0;
         box-sizing: border-box;
-        justify-content: center;
+        justify-content: flex-start;
         border-bottom: 0.5px solid var(--bc-separator);
 
         & button {
           height: 44px;
+          padding: 0 14px;
           font-size: 15px;
+
+          &[aria-selected='true']::after {
+            left: 10px;
+            right: 10px;
+          }
         }
       }
 
+      /* The first section title 28 pt under the tabs, as in every tablette-plongee-* mock-up. */
       .bc-dive-detail--tabs-wrap {
-        margin-bottom: 20px;
+        margin-bottom: 27px;
+        padding-inline: 24px;
       }
 
       /* Équipement in two columns (task 2026-12-02-478, Christian's choice on 2 December 2026; tablette-plongee-equipement-
          large): the tabs widen with the content to 1040 pt and start at its left edge (DesktopDiveFields tells, readingWide). */
       .bc-dive-detail--tabs.bc-dive-detail--tabs-wide {
-        width: calc(100% - 48px);
+        width: 100%;
         max-width: 1040px;
         justify-content: flex-start;
       }
@@ -1345,12 +1355,12 @@
         font-weight: 600;
       }
 
-      /* The iPad's « FAUNE ET FLORE » (tablette-plongee-notes-faune) lines up with « Photos et vidéos ». */
+      /* The iPad's « PHOTOS ET VIDÉOS » and « FAUNE ET FLORE » (tablette-plongee-notes-faune) in the same column as the notes. */
       :global(.bc-dive-media),
       :global(.bc-dive-species--ios-pad) {
-        max-width: 640px;
+        max-width: 688px;
         margin-inline: auto;
-        padding-inline: 16px;
+        padding-inline: 24px;
         box-sizing: border-box;
       }
     }

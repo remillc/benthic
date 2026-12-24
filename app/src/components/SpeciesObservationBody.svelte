@@ -15,7 +15,7 @@
   import { t, currentLanguage } from '../lib/i18n.js';
   import { descriptionLines, habitatsText, isOwnSpecies } from '../lib/species.js';
   import { speciesDescription } from '../lib/species.svelte.js';
-  import { phoneDevice } from '../lib/layout.svelte.js';
+  import { desktopApp, phoneDevice } from '../lib/layout.svelte.js';
   import { speciesLook } from '../lib/species-look.js';
 
   /**
@@ -30,6 +30,8 @@
   /** The picture, as « Espèce » draws it on each device. */
   const picture = $derived(look === 'page' ? { w: 358, h: 240, r: 0 } : look === 'ios-phone' ? { w: 358, h: 220, r: 0 } : look === 'ios-pad' ? { w: 200, h: 200, r: 12 } : { w: 240, h: 0, r: 20 });
   const own = $derived(isOwnSpecies(observation.speciesId));
+  /** The catalogue has a photo or a drawing to go back to (not a species of the diver's own). */
+  const catalogueImage = $derived(!own && !!(observation.photo || observation.drawing));
   /** @type {import('../lib/species.js').SpeciesDescription|null} */
   let description = $state(null);
   $effect(() => {
@@ -55,7 +57,7 @@
       {#if !iosLook}
         <div class="bc-species-obs--photo-buttons">
           <SpeciesPhotoChoice diveId={observation.diveId} change onchosen={(p) => (ownPhoto = p)} />
-          {#if ownPhoto && observation.photo}
+          {#if ownPhoto && catalogueImage}
             <button type="button" class="bc-species-obs--text-button" onclick={() => (ownPhoto = null)}>{t('species.cataloguePhoto')}</button>
           {/if}
         </div>
@@ -66,7 +68,7 @@
   {#if iosLook}
     <div class="bc-species-obs--cells">
       <SpeciesPhotoChoice diveId={observation.diveId} change cell label={t('species.iosChangePhoto')} onchosen={(p) => (ownPhoto = p)} />
-      {#if ownPhoto && observation.photo}
+      {#if ownPhoto && catalogueImage}
         <button type="button" class="bc-species-obs--cell" onclick={() => (ownPhoto = null)}>{t('species.iosCataloguePhoto')}</button>
       {/if}
     </div>
@@ -98,7 +100,7 @@
     </div>
   {:else}
     <div class="bc-species-obs--remove-row" class:bc-species-obs--remove-row-after={!!description}>
-      <button type="button" class="bc-species-obs--remove" disabled={busy} onclick={onremove}>{#if look === 'page'}<svg class="bc-species-obs--trash" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></svg>{:else}<Icon name="trash" size={20} />{/if}{t('species.remove')}</button>
+      <button type="button" class="bc-species-obs--remove" disabled={busy} onclick={onremove}>{#if look === 'page' || !desktopApp}<svg class="bc-species-obs--trash" width={look === 'page' ? 22 : 20} height={look === 'page' ? 22 : 20} viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></svg>{:else}<Icon name="trash" size={20} />{/if}{t('species.remove')}</button>
     </div>
   {/if}
 </div>

@@ -852,6 +852,8 @@
     "mediaBoth": "{photos}和{videos}",
     "mediaSynced": "{counts}，在你的所有设备上",
     "mediaEmpty": "没有照片或视频，在你的所有设备上",
+    "mediaEverywhere": "在你的所有设备上。",
+    "mediaNone": "没有照片或视频",
     "mediaAdd": "添加",
     "mediaAddLabel": "添加照片或视频",
     "mediaSeeAll": "查看全部",

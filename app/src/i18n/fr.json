@@ -849,6 +849,8 @@
     "mediaBoth": "{photos} et {videos}",
     "mediaSynced": "{counts}, sur tous vos appareils",
     "mediaEmpty": "Aucune photo ni vidéo, sur tous vos appareils",
+    "mediaEverywhere": "Sur tous vos appareils.",
+    "mediaNone": "Aucune photo ni vidéo",
     "mediaAdd": "Ajouter",
     "mediaAddLabel": "Ajouter des photos ou des vidéos",
     "mediaSeeAll": "Tout voir",

@@ -97,7 +97,12 @@ export async function diveMediaFlows(h) {
       const add = root.querySelector('.bc-dive-media--add');
       return {
         present: true,
-        title: root.querySelector('.bc-dive-media--title')?.textContent.trim(),
+        // The title's own words (the iPad adds its « B+ » chip after them).
+        title: [...(root.querySelector('.bc-dive-media--title')?.childNodes ?? [])].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim(),
+        // iPad (tablette-plongee-notes-faune): the counts on their row, « Tout voir » at its end, the line under the group.
+        ipad: root.classList.contains('bc-dive-media--ios-pad'),
+        counts: root.querySelector('.bc-dive-media--counts')?.textContent.trim() ?? null,
+        foot: (root.querySelector('.bc-dive-media--foot')?.textContent ?? '').replace(/[\s  ]+/g, ' ').trim(),
         tiles: tiles.length,
         tileBox: box(tiles[0]),
         loaded: tiles.filter((t) => t.querySelector('img')?.naturalWidth > 0).length,
@@ -105,7 +110,7 @@ export async function diveMediaFlows(h) {
         durations: [...root.querySelectorAll('.bc-dive-media--duration')].map((e) => e.textContent.trim()),
         add: add ? { text: add.textContent.trim(), ...box(add), dashed: getComputedStyle(add).borderTopStyle } : null,
         summary: (root.querySelector('.bc-dive-media--summary')?.firstChild?.textContent ?? '').replace(/[\s  ]+/g, ' ').trim(),
-        all: root.querySelector('.bc-dive-media--all')?.textContent.trim() ?? null,
+        all: root.querySelector('.bc-dive-media--all, .bc-dive-media--all-label')?.textContent.trim() ?? null,
         old: document.body.textContent.includes('seule leur référence'),
         radius: tiles[0] ? getComputedStyle(tiles[0]).borderTopLeftRadius : '',
       };
@@ -268,7 +273,7 @@ export async function diveMediaFlows(h) {
     await sleep(600);
 
     // « Tout voir ».
-    await tab.run(() => document.querySelector('.bc-dive-media--all').click());
+    await tab.run(() => document.querySelector('.bc-dive-media--all, .bc-dive-media--all-row').click());
     await sleep(1500);
     const g = await readGallery(tab);
     check(`${name}: « Tout voir » opens the gallery, ${columns} columns, gaps of ${gap}`, { present: true, cells: g.cells >= 4, columns, gap, title: 'Photos et vidéos' }, { present: g.present, cells: g.cells >= 4, columns: g.columns, gap: g.gap, title: g.title });
@@ -536,7 +541,8 @@ export async function diveMediaFlows(h) {
     const empty = await read(tab);
     expect(`${c.name}: Benthic+, the section and its « Ajouter » tile`, { present: true, title: 'Photos et vidéos', tiles: 0, old: false }, empty);
     expect(`${c.name}: the « Ajouter » tile is 76 dp and dashed`, { w: 76, h: 76, dashed: 'dashed', text: 'Ajouter' }, empty.add ?? {});
-    expect(`${c.name}: nothing yet, the line says so`, { summary: 'Aucune photo ni vidéo, sur tous vos appareils', all: null }, empty);
+    if (empty.ipad) expect(`${c.name}: nothing yet, the row says so`, { counts: 'Aucune photo ni vidéo', foot: 'Sur tous vos appareils.', all: null }, empty);
+    else expect(`${c.name}: nothing yet, the line says so`, { summary: 'Aucune photo ni vidéo, sur tous vos appareils', all: null }, empty);
 
     await choose(tab, 3, 1);
     await sleep(4000);
@@ -545,7 +551,8 @@ export async function diveMediaFlows(h) {
     expect(`${c.name}: three photos and a video, as thumbnails of 76 dp with 12 dp corners`, { tiles: 4, loaded: 4, discs: 1, radius: '12px' }, full);
     expect(`${c.name}: a tile is 76 dp`, { w: 76, h: 76 }, full.tileBox ?? {});
     expect(`${c.name}: the video shows its length at the bottom right`, { n: 1, ok: /^0:\d\d$/.test(full.durations[0] ?? '') }, { n: full.durations.length, ok: /^0:\d\d$/.test(full.durations[0] ?? '') });
-    expect(`${c.name}: the cloud line`, { summary: '3 photos et 1 vidéo, sur tous vos appareils', all: 'Tout voir' }, full);
+    if (full.ipad) expect(`${c.name}: the counts row and the line under the group`, { counts: '3 photos et 1 vidéo', foot: /^Sur tous vos appareils\./.test(full.foot), all: 'Tout voir' }, { ...full, foot: /^Sur tous vos appareils\./.test(full.foot) });
+    else expect(`${c.name}: the cloud line`, { summary: '3 photos et 1 vidéo, sur tous vos appareils', all: 'Tout voir' }, full);
     if (process.env.BC_SHOTS) await shot(tab, `359-${c.name}-${suffix}-plus`);
 
     // The thumbnails are small JPEGs of their own, not the originals.
@@ -566,9 +573,11 @@ export async function diveMediaFlows(h) {
     await scrollToSection(tab);
     const dark = await tab.run(() => {
       const css = (sel, prop) => getComputedStyle(document.querySelector(sel))[prop];
+      if (document.querySelector('.bc-dive-media--ios-pad')) return { ipad: true, card: css('.bc-dive-media--card', 'backgroundColor'), add: css('.bc-dive-media--add', 'color') };
       return { card: css('.bc-dive-media--card', 'backgroundColor'), cloud: css('.bc-dive-media--cloud', 'color'), all: css('.bc-dive-media--all', 'color') };
     });
-    expect(`${c.name}: dark mode uses the dark tokens (not the light card, green and link)`, { card: true, cloud: true, all: true }, {
+    if (dark.ipad) expect(`${c.name}: dark mode uses the dark tokens (not the light card and tint)`, { card: true, add: true }, { card: dark.card !== 'rgb(255, 255, 255)', add: dark.add !== 'rgb(31, 92, 153)' });
+    else expect(`${c.name}: dark mode uses the dark tokens (not the light card, green and link)`, { card: true, cloud: true, all: true }, {
       card: dark.card !== 'rgb(255, 255, 255)',
       cloud: dark.cloud !== 'rgb(30, 107, 58)',
       all: dark.all !== 'rgb(31, 92, 153)',

@@ -2631,7 +2631,7 @@
     "wait": 2000
    },
    {
-    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate(\"/profile/species/\");return 1})()"
+    "eval": "(async()=>{const until=async(f,ms)=>{for(let t=0;t<ms;t+=200){if(f())return true;await new Promise(r=>setTimeout(r,200))}return false};const tab=()=>document.querySelector('.page-current .bc-species-page--tab[data-tab=dives]');for(let i=0;i<6&&!tab();i++){document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/species/');await until(tab,2500)}return !!tab()})()"
    },
    {
     "wait": 2500
@@ -2862,7 +2862,10 @@
     "wait": 1500
    },
    {
-    "eval": "(()=>{const e=[...document.querySelectorAll('.bc-dive-species')].pop();if(e)e.scrollIntoView({block:'end'});return !!e})()"
+    "eval": "(async()=>{const w=document.querySelector('.page-current .bc-dive-detail--tabs-wrap');const c=w&&w.closest('.page-content');if(!c)return false;for(let k=0;k<3;k++){const nb=c.closest('.page').querySelector('.navbar');const top=nb?nb.getBoundingClientRect().bottom:c.getBoundingClientRect().top;c.scrollTop+=w.getBoundingClientRect().top-top;await new Promise(r=>setTimeout(r,250))}return c.scrollTop})()"
+   },
+   {
+    "wait": 600
    }
   ]
  }

@@ -852,6 +852,8 @@
     "mediaBoth": "{photos}, {videos}",
     "mediaSynced": "{counts}, 모든 기기에 동기화됨",
     "mediaEmpty": "사진과 동영상 없음, 모든 기기에 동기화됨",
+    "mediaEverywhere": "모든 기기에 동기화됨.",
+    "mediaNone": "사진과 동영상 없음",
     "mediaAdd": "추가",
     "mediaAddLabel": "사진 또는 동영상 추가",
     "mediaSeeAll": "모두 보기",

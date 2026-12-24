@@ -185,6 +185,12 @@
         font-size: 17px;
         color: var(--bc-species-ios-ink);
 
+        /* The separator takes its own 0.5 pt above the row, as in ios-faune-saisie. */
+        & + .bc-species-new--cell {
+          height: 44.5px;
+          padding-top: 0.5px;
+        }
+
         & + .bc-species-new--cell::before {
           content: '';
           position: absolute;

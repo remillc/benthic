@@ -675,6 +675,9 @@
     --bc-species-ios-menu: rgb(249 249 249 / 0.97);
     --bc-species-ios-menu-line: #D1D1D6;
     --bc-species-ios-row-line: #E3E1DC;
+    /* iPad « PHOTOS ET VIDÉOS » (tablette-plongee-notes-faune): the « Ajouter » tile, its text and its dashed outline. */
+    --bc-media-ipad-add: #1F5C99;
+    --bc-media-ipad-add-line: #75787C;
     --bc-species-ios-dashed: #A8A8AD;
     /* The iOS segmented control of « Espèces observées » (ios-profil-especes): the chosen segment and its shadow. */
     --bc-species-ios-segment-on: #FFFFFF;
@@ -1137,6 +1140,8 @@
     --bc-species-ios-menu: rgb(44 44 46 / 0.97);
     --bc-species-ios-menu-line: #48484A;
     --bc-species-ios-row-line: #3A3C40;
+    --bc-media-ipad-add: #8FB6E6;
+    --bc-media-ipad-add-line: #8E9196;
     --bc-species-ios-dashed: #636366;
     --bc-species-ios-segment-on: #636366;
     --bc-species-ios-segment-shadow: 0 1px 3px rgb(0 0 0 / 0.3);

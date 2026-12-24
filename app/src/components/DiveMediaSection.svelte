@@ -17,6 +17,7 @@
   import { countsOf, depthAtOffset, durationText, offsetInDive } from '../lib/dive-media.js';
   import { countsText } from '../lib/dive-media-text.js';
   import { formatDate, formatDepth } from '../lib/format.js';
+  import { speciesLook } from '../lib/species-look.js';
 
   /**
    * `dive`: what the gallery says of the dive (its number, site and date, its profile for the depth under each picture) and
@@ -61,6 +62,15 @@
     const photos = counts.photos ? t('detail.mediaPhotos', { n: counts.photos }) : '';
     const videos = counts.videos ? t('detail.mediaVideos', { n: counts.videos }) : '';
     return t('detail.mediaSynced', { counts: photos && videos ? t('detail.mediaBoth', { photos, videos }) : photos || videos });
+  });
+  /** iPad (tablette-plongee-notes-faune): an iOS grouped section, its uppercase header with « B+ », the thumbnails, then a
+   * « 3 photos et 1 vidéo » row that opens the gallery, and « Sur tous vos appareils. » under the group. */
+  const iosPad = $derived(speciesLook() === 'ios-pad');
+  const countsLine = $derived.by(() => {
+    if (!items.length) return t('detail.mediaNone');
+    const photos = counts.photos ? t('detail.mediaPhotos', { n: counts.photos }) : '';
+    const videos = counts.videos ? t('detail.mediaVideos', { n: counts.videos }) : '';
+    return photos && videos ? t('detail.mediaBoth', { photos, videos }) : photos || videos;
   });
   // The row follows the order of the dive (time taken), as the gallery does.
   const ordered = $derived(items);
@@ -152,8 +162,14 @@
     item.kind === 'video' ? t('detail.mediaVideoLabel', { n: index + 1, duration: durationText(item.durationMs ?? 0) }) : t('detail.mediaPhotoLabel', { n: index + 1 });
 </script>
 
-<section class="bc-dive-media">
-  <h2 class="bc-dive-media--title">{t('detail.photos')}</h2>
+<section class="bc-dive-media" class:bc-dive-media--ios-pad={iosPad}>
+  {#if iosPad}
+    <h2 class="bc-dive-media--title">
+      <svg class="bc-dive-media--title-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2" /><circle cx="12" cy="13" r="3.5" /><path d="M8 6l2-3h4l2 3" /></svg>{t('detail.photos')}<span class="bc-dive-media--plus" title={t('benthicPlus.chipName')}>B+</span>
+    </h2>
+  {:else}
+    <h2 class="bc-dive-media--title">{t('detail.photos')}</h2>
+  {/if}
   <div class="bc-dive-media--card">
     <div class="bc-dive-media--row" role="list">
       {#each ordered as item, index (item.hash)}
@@ -179,6 +195,15 @@
       {/if}
     </div>
     <input bind:this={input} class="bc-dive-media--file" type="file" accept="image/*,video/*" multiple tabindex="-1" aria-hidden="true" onchange={chosen} />
+    {#if iosPad}
+      <button type="button" class="bc-dive-media--all-row" disabled={!items.length} onclick={() => (gallery = true)}>
+        <span class="bc-dive-media--counts">{countsLine}</span>
+        {#if items.length}
+          <span class="bc-dive-media--all-label">{t('detail.mediaSeeAll')}</span>
+          <svg class="bc-dive-media--chevron" width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6" /></svg>
+        {/if}
+      </button>
+    {:else}
     <div class="bc-dive-media--line">
       <span class="bc-dive-media--cloud" aria-hidden="true"><Icon name="cloudCheck" size={20} weight={2} /></span>
       <span class="bc-dive-media--summary">
@@ -190,7 +215,15 @@
         <button type="button" class="bc-dive-media--all" onclick={() => (gallery = true)}>{t('detail.mediaSeeAll')}</button>
       {/if}
     </div>
+    {/if}
   </div>
+  {#if iosPad}
+    <p class="bc-dive-media--foot">
+      {#if mediaState.quotaFull}{t('detail.mediaFull')}
+      {:else if mediaState.pending > 0}{t('detail.mediaEverywhere')} {t('detail.mediaPending', { n: mediaState.pending })}
+      {:else}{t('detail.mediaEverywhere')}{/if}
+    </p>
+  {/if}
 </section>
 
 <DiveGallery open={gallery} {items} {title} {subtitle} {depthOf} {readOnly} {adding} onclose={() => (gallery = false)} onopen={(i) => (viewer = i)} onadd={() => input?.click()} onshare={share} onremove={askRemove} />
@@ -362,6 +395,140 @@
       color: var(--bc-release-link);
       font: inherit;
       font-weight: 500;
+    }
+
+    /* ---- iPad (tablette-plongee-notes-faune): an iOS grouped section, as « FAUNE ET FLORE » under it ---- */
+    .bc-dive-media--ios-pad {
+      margin-top: 28px;
+
+      & .bc-dive-media--title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0 16px 8px;
+        font-family: inherit;
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 600;
+        color: var(--bc-species-accent);
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+      }
+
+      & .bc-dive-media--title-icon {
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      & .bc-dive-media--plus {
+        margin-left: 4px;
+        padding: 1px 6px;
+        border-radius: 6px;
+        background: var(--bc-species-plus-chip);
+        color: var(--bc-species-accent);
+        font-size: 11px;
+        line-height: 16px;
+        letter-spacing: 0;
+      }
+
+      & .bc-dive-media--card {
+        border-radius: 12px;
+        padding: 0;
+      }
+
+      & .bc-dive-media--row {
+        gap: 6px;
+        padding: 12px 12px 12px;
+      }
+
+      & .bc-dive-media--play {
+        width: 32px;
+        height: 32px;
+        margin: -16px 0 0 -16px;
+        background: rgb(0 0 0 / 45%);
+      }
+
+      & .bc-dive-media--duration {
+        right: 6px;
+        bottom: 4px;
+        padding: 0;
+        border-radius: 0;
+        background: none;
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 600;
+        text-shadow: 0 1px 2px rgb(0 0 0 / 50%);
+      }
+
+      & .bc-dive-media--add {
+        border: 1px dashed var(--bc-media-ipad-add-line);
+        color: var(--bc-media-ipad-add);
+        font-size: 13px;
+        font-weight: 600;
+      }
+    }
+
+    .bc-dive-media--all-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 48px;
+      box-sizing: border-box;
+      padding: 10px 16px;
+      border: 0;
+      background: none;
+      color: var(--bc-text);
+      font: inherit;
+      font-size: 17px;
+      line-height: 22px;
+      text-align: start;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 16px;
+        right: 0;
+        height: 0.5px;
+        background: var(--bc-species-ios-row-line);
+      }
+
+      &:disabled {
+        opacity: 1;
+      }
+    }
+
+    .bc-dive-media--counts {
+      flex: none;
+    }
+
+    .bc-dive-media--all-label {
+      flex: 1;
+      min-width: 0;
+      text-align: right;
+      color: var(--bc-species-ios-secondary);
+    }
+
+    .bc-dive-media--chevron {
+      flex: none;
+      fill: none;
+      stroke: var(--bc-species-ios-chevron);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .bc-dive-media--foot {
+      margin: 8px 16px 0;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--bc-species-ios-secondary);
     }
   }
 </style>
