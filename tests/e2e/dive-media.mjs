@@ -101,8 +101,8 @@ export async function diveMediaFlows(h) {
         title: [...(root.querySelector('.bc-dive-media--title')?.childNodes ?? [])].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim(),
         // iPad (tablette-plongee-notes-faune): the counts on their row, « Tout voir » at its end, the line under the group.
         ipad: root.classList.contains('bc-dive-media--ios-pad'),
-        counts: root.querySelector('.bc-dive-media--counts')?.textContent.trim() ?? null,
-        foot: (root.querySelector('.bc-dive-media--foot')?.textContent ?? '').replace(/[\s  ]+/g, ' ').trim(),
+        counts: root.querySelector('.bc-dive-media--counts')?.textContent.replace(/[\s  ]+/g, ' ').trim() ?? null,
+        foot: (root.querySelector('.bc-dive-media--foot')?.textContent ?? '').replace(/[\s  ]+/g, ' ').trim(),
         tiles: tiles.length,
         tileBox: box(tiles[0]),
         loaded: tiles.filter((t) => t.querySelector('img')?.naturalWidth > 0).length,
