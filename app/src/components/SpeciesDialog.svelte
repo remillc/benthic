@@ -1,21 +1,22 @@
 <script>
   // @ts-check
   // The dialogs of « Faune et flore » on a tablet and a computer (task 2026-12-22-653; android-tablette-faune-ajouter-paysage,
-  // -saisie-, -observation-): a box 72 px from the top, centred, 28 px corners, its title then « Enregistrer » (when `onsave`) and the
-  // close button; the content scrolls under them. Moved under <body> so that no page transform clips it; Escape and the system Back
+  // -saisie-, -observation-): a box 72 px from the top, centred, 28 px corners, its title then its main action (when `onaction`:
+  // `actionLabel`, with a + when `actionPlus`; task 2026-12-24-673: « + Ajouter à la plongée », « + Ajouter ») and the close button; the content scrolls under them. Moved under <body> so that no page transform clips it; Escape and the system Back
   // close it (lib/back-button.js: `bc-md3-dialog` answers « bc-cancel »).
   // `onback` (task 2026-12-24-670: the observation opened from the search results): a ← at the left of the title goes back to the
   // dialog under it, and Escape and the system Back do the same; the ✕ stays and closes everything, except on an Android phone where
   // the ← replaces it. `hidden`: the dialog stays mounted, out of sight, so that its content keeps its state (the results' query
-  // and scroll position) while another dialog is over it.
+  // and scroll position) while another dialog is over it. `top`: the box's distance from under the status bar (48 px; the drawing
+  // picker's 16 px, with `compact` for its tighter header). `closeButton` false: no ✕ (the picker has its ← only).
   import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';
   import { ios, desktopApp, layout } from '../lib/layout.svelte.js';
 
   /**
-   * @type {{ title: string, width?: number, onclose: () => void, onback?: (() => void)|null, backLabel?: string, hidden?: boolean, onsave?: (() => void)|null, saveDisabled?: boolean, class?: string, children: import('svelte').Snippet }}
+   * @type {{ title: string, width?: number, top?: number, compact?: boolean, onclose: () => void, onback?: (() => void)|null, backLabel?: string, hidden?: boolean, onaction?: (() => void)|null, actionLabel?: string, actionPlus?: boolean, actionDisabled?: boolean, closeButton?: boolean, class?: string, children: import('svelte').Snippet }}
    */
-  let { title, width = 560, onclose, onback = null, backLabel = '', hidden = false, onsave = null, saveDisabled = false, class: extra = '', children } = $props();
+  let { title, width = 560, top = 48, compact = false, onclose, onback = null, backLabel = '', hidden = false, onaction = null, actionLabel = '', actionPlus = false, actionDisabled = false, closeButton = true, class: extra = '', children } = $props();
 
   /** Android phone: the ← takes the ✕'s place. */
   const backOnly = $derived(!!onback && layout.phone && !ios && !desktopApp);
@@ -63,16 +64,18 @@
 <div class="bc-md3-dialog bc-species-dialog {extra}" class:modal-in={!hidden} class:bc-species-dialog--hidden={hidden} inert={hidden} use:portal onkeydown={keydown}>
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <div class="bc-species-dialog--scrim" onclick={dismiss}></div>
-  <div class="bc-species-dialog--box" role="dialog" aria-modal="true" aria-labelledby={id} tabindex="-1" bind:this={box} style="width: min({width}px, calc(100% - 48px))">
-    <div class="bc-species-dialog--head" class:bc-species-dialog--with-back={!!onback}>
+  <div class="bc-species-dialog--box" role="dialog" aria-modal="true" aria-labelledby={id} tabindex="-1" bind:this={box} style="width: min({width}px, calc(100% - 48px)); --bc-species-dialog-top: {top}px">
+    <div class="bc-species-dialog--head" class:bc-species-dialog--with-back={!!onback} class:bc-species-dialog--compact={compact}>
       {#if onback}
         <button type="button" class="bc-species-dialog--back" aria-label={backLabel || t('species.backToResults')} onclick={onback}><Icon name="arrowBackLine" size={24} weight={2} /></button>
       {/if}
       <h2 {id} class="bc-species-dialog--title">{title}</h2>
-      {#if onsave}
-        <button type="button" class="bc-species-dialog--save" disabled={saveDisabled} onclick={onsave}>{t('species.save')}</button>
+      {#if onaction}
+        <button type="button" class="bc-species-dialog--save" class:bc-species-dialog--save-plus={actionPlus} disabled={actionDisabled} onclick={onaction}>
+          {#if actionPlus}<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>{/if}{actionLabel}
+        </button>
       {/if}
-      {#if !backOnly}
+      {#if !backOnly && closeButton}
         <button type="button" class="bc-species-dialog--close" aria-label={t('species.close')} onclick={onclose}><Icon name="close" size={24} weight={2} /></button>
       {/if}
     </div>
@@ -102,9 +105,9 @@
     .bc-species-dialog--box {
       position: absolute;
       left: 50%;
-      top: calc(var(--bc-safe-top, 0px) + 48px);
+      top: calc(var(--bc-safe-top, 0px) + var(--bc-species-dialog-top, 48px));
       transform: translateX(-50%);
-      max-height: calc(100% - var(--bc-safe-top, 0px) - var(--bc-safe-bottom, 0px) - 80px);
+      max-height: calc(100% - var(--bc-safe-top, 0px) - var(--bc-safe-bottom, 0px) - var(--bc-species-dialog-top, 48px) - 32px);
       box-sizing: border-box;
       display: flex;
       flex-direction: column;
@@ -146,6 +149,12 @@
       padding-left: 8px;
     }
 
+    /* The drawing picker's header (*-faune-saisie-dessins): 12 px above, 4 px under. */
+    .bc-species-dialog--compact {
+      padding-top: 12px;
+      padding-bottom: 4px;
+    }
+
     .bc-species-dialog--back {
       flex: none;
       width: 48px;
@@ -182,6 +191,22 @@
       &:disabled {
         opacity: 0.38;
       }
+
+      & svg {
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+      }
+    }
+
+    /* « + Ajouter à la plongée », « + Ajouter »: the plus 14 px from the left edge, 8 px before the label. */
+    .bc-species-dialog--save-plus {
+      padding: 0 20px 0 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .bc-species-dialog--close {

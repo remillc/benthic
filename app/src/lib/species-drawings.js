@@ -37,6 +37,25 @@ export const SPECIES_DRAWINGS = Object.freeze({
   alga: 'M12 21V9M12 14c-3-.5-5.5-3-6-7c3 .5 5.5 2.5 6 7zM12 11c2.5-.5 4.5-2.5 5-6c-2.5.5-4.5 2.5-5 6zM8 21h8', // Algue étoilée
 });
 
+/**
+ * « Choisir un dessin » (task 2026-12-24-673, *-faune-saisie-dessins): the drawings by group, in the board's order. A diver adding a
+ * species picks the one closest to it; each group and drawing has a short label (i18n `species.drawingGroup.<group>`,
+ * `species.drawingName.<key>`).
+ * @type {ReadonlyArray<{ group: string, keys: readonly string[] }>}
+ */
+export const DRAWING_GROUPS = Object.freeze([
+  { group: 'fish', keys: ['grouper', 'eel', 'seahorse', 'flatfish'] },
+  { group: 'sharks', keys: ['shark', 'ray'] },
+  { group: 'crustaceans', keys: ['crab', 'shrimp', 'lobster', 'isopod'] },
+  { group: 'molluscs', keys: ['octopus', 'nudibranch', 'shell'] },
+  { group: 'echinoderms', keys: ['seastar', 'urchin', 'cucumber'] },
+  { group: 'cnidarians', keys: ['coral', 'anemone', 'jellyfish'] },
+  { group: 'spongesWorms', keys: ['sponge', 'worm'] },
+  { group: 'amphibians', keys: ['salamander'] },
+  { group: 'reptilesMammals', keys: ['turtle', 'seal', 'dolphin'] },
+  { group: 'algae', keys: ['alga'] },
+]);
+
 /** The section's leaf (Icon.svelte `leaf`), the drawing of a species that matches no group. */
 export const FALLBACK_DRAWING = 'M5 19c0-8 5-13 14-14c-1 9-6 14-14 14zM5 19l7-7';
 
@@ -52,8 +71,9 @@ export function speciesDrawing(key) {
   return k ? { key: k, path: SPECIES_DRAWINGS[k], background: `var(--bc-species-art-${k})` } : { key: null, path: FALLBACK_DRAWING, background: 'var(--bc-species-placeholder)' };
 }
 
-/** The sides the mock-ups draw, by tile side: a 48 px row, a 72 px thumbnail, a 128 px card, the 240 px observation photo. */
-const DRAWN = new Map([[48, 29], [72, 44], [128, 84], [240, 148]]);
+/** The sides the mock-ups draw, by tile side: a 48 px row, a 72 px thumbnail, a 128 px card, the 140 px tile of « Nouvelle espèce »
+ * (task 2026-12-24-673), the 240 px observation photo. */
+const DRAWN = new Map([[48, 29], [72, 44], [128, 84], [140, 88], [240, 148]]);
 
 /** The search results of « Ajouter une espèce » (task 2026-12-24-670): about 80 % of the tile, as the boards draw it. */
 const RESULTS = new Map([[48, 39], [52, 43], [56, 46]]);

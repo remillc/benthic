@@ -189,3 +189,13 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **Where it could appear:** the help of « Espèces observées », the release notes.
 - **Source:** tasks 2026-12-23-661 and 2026-12-24-662; `app/src/lib/species.svelte.js` (`speciesDescription`,
   `refreshDescriptions`), benthic-server `docs/species-catalogue.md` (« Descriptions »).
+
+## Species: an observation saves itself; a drawing for your own species
+
+- **What it does:** an observation of a dive has no « Enregistrer » button: a note or a photo changed there is kept as it is
+  typed or chosen, and when the observation closes. A species you add yourself can take a generic drawing (« Choisir une
+  image », « Dessin générique »: a fish, a crab, a seaweed…) that shows wherever the species shows, until you give it a photo.
+- **For whom:** Benthic+.
+- **Where it could appear:** a tip on the first observation, the help of the dive's « Faune et flore », the release notes.
+- **Source:** task 2026-12-24-673; `app/src/components/DiveSpeciesSection.svelte` (`flushObservation`),
+  `app/src/components/SpeciesImageChoice.svelte`, `app/src/components/SpeciesDrawingPicker.svelte`.

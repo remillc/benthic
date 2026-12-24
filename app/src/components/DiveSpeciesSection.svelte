@@ -5,8 +5,12 @@
   // is the diver's own), the common name, the scientific name in italics (or « Ajoutée par vous ») and the note. A row opens
   // « Observation »; « Ajouter » opens « Ajouter une espèce », whose last row opens « Nouvelle espèce ». Dialogs on a tablet and a
   // computer. The free version and the demo logbook never get this component (pages/DiveDetail.svelte).
-  // An observation opened from the results (task 2026-12-24-670) keeps « Ajouter une espèce » mounted under it, hidden, and gets a
-  // ← back to it: the same query and scroll position. Opened from the dive's list, it has no ←.
+  // Task 2026-12-24-673 (replaces point 2 of 670): a result opens « Espèce », the species' page, over « Ajouter une espèce », which stays
+  // mounted under it, hidden, so that its ← returns to the same query and scroll position; « + Ajouter à la plongée » adds the
+  // observation with the notes and photo entered there, closes the search and returns to the dive. « Observation » (opened from the
+  // dive's list) has no « Enregistrer »: a changed photo is saved at once, the notes as they are typed (a short pause) and when it
+  // closes, whatever closes it (✕, Escape, the system Back, the scrim, the page leaving).
+  import { onDestroy } from 'svelte';
   import Icon from './Icon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
   import SpeciesNameTag from './SpeciesNameTag.svelte';
@@ -14,7 +18,9 @@
   import SpeciesAddBody from './SpeciesAddBody.svelte';
   import SpeciesNewBody from './SpeciesNewBody.svelte';
   import SpeciesObservationBody from './SpeciesObservationBody.svelte';
+  import SpeciesPreviewBody from './SpeciesPreviewBody.svelte';
   import { t } from '../lib/i18n.js';
+  import { ios, layout } from '../lib/layout.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { addObservation, addOwnSpecies, changeObservation, ensureSpecies, removeObservation, speciesState } from '../lib/species.svelte.js';
   import { diveObservations, isOwnSpecies } from '../lib/species.js';
@@ -31,8 +37,13 @@
   /** The observation open in « Observation ». @type {import('../lib/species.js').Observation|null} */
   let open = $state(null);
   let busy = $state(false);
-  /** « Observation » was opened from the search results, which wait under it. */
-  let fromResults = $state(false);
+  /** The result open in « Espèce », over the results. @type {import('../lib/species.js').ResultRow|null} */
+  let preview = $state(null);
+  let previewNotes = $state('');
+  /** @type {import('../lib/species.js').OwnPhoto|null} */
+  let previewPhoto = $state(null);
+  /** Phones and iOS: « + Ajouter »; tablets and computers: « + Ajouter à la plongée ». */
+  const addLabel = $derived(layout.phone || ios ? t('species.add') : t('species.addToDive'));
 
   // « Nouvelle espèce »
   let newName = $state('');
@@ -40,18 +51,61 @@
   let newNotes = $state('');
   /** @type {import('../lib/species.js').OwnPhoto|null} */
   let newPhoto = $state(null);
+  /** @type {string|null} */
+  let newDrawing = $state(null);
 
   // « Observation »
   let obsNotes = $state('');
   /** @type {import('../lib/species.js').OwnPhoto|null} */
   let obsPhoto = $state(null);
 
+  /** What « Observation » last wrote (or read): a change is written only when it differs. */
+  let savedNotes = '';
+  /** @type {import('../lib/species.js').OwnPhoto|null} */
+  let savedPhoto = null;
+  /** @type {ReturnType<typeof setTimeout>|null} */
+  let notesTimer = null;
+
   /** @param {import('../lib/species.js').Observation} o */
   function openObservation(o) {
     open = o;
     obsNotes = o.notes ?? '';
     obsPhoto = o.ownPhoto ?? null;
+    savedNotes = obsNotes.trim();
+    savedPhoto = obsPhoto;
   }
+
+  /** Writes the open observation's changes, if any (the notes trimmed, as the file keeps them). */
+  function flushObservation() {
+    if (notesTimer) clearTimeout(notesTimer);
+    notesTimer = null;
+    const o = open;
+    if (!o) return;
+    /** @type {{ notes?: string, ownPhoto?: import('../lib/species.js').OwnPhoto|null }} */
+    const changes = {};
+    if (obsNotes.trim() !== savedNotes) changes.notes = obsNotes;
+    if (obsPhoto?.hash !== savedPhoto?.hash) changes.ownPhoto = obsPhoto;
+    if (!Object.keys(changes).length) return;
+    savedNotes = obsNotes.trim();
+    savedPhoto = obsPhoto;
+    changeObservation(o.id, changes).catch((e) => {
+      console.error('Faune et flore', e);
+      showSnackbar(t('species.saveFailed'));
+    });
+  }
+
+  // The notes are written after a short pause in the typing; the photo at once.
+  $effect(() => {
+    if (!open) return;
+    const notes = obsNotes;
+    if (notes.trim() === savedNotes) return;
+    if (notesTimer) clearTimeout(notesTimer);
+    notesTimer = setTimeout(flushObservation, 700);
+  });
+  $effect(() => {
+    if (open && obsPhoto?.hash !== savedPhoto?.hash) flushObservation();
+  });
+  onDestroy(flushObservation);
 
   /** @param {() => Promise<void>} work */
   async function run(work) {
@@ -66,26 +120,28 @@
     }
   }
 
-  /** @param {import('../lib/species.js').ResultRow} row */
+  /** A result opens its page; nothing is added yet. @param {import('../lib/species.js').ResultRow} row */
   function picked(row) {
+    preview = row;
+    previewNotes = '';
+    previewPhoto = null;
+  }
+
+  /** « Ajouter à la plongée »: the observation, with the notes and photo of the page; the search closes, back to the dive. */
+  function addPreview() {
+    const row = preview;
+    if (!row) return;
     run(async () => {
-      const o = await addObservation({ diveId, species: row.species, own: row.own });
-      fromResults = true;
-      openObservation(o);
+      await addObservation({ diveId, species: row.species, own: row.own, notes: previewNotes, ownPhoto: previewPhoto });
+      preview = null;
+      dialog = null;
     });
   }
 
-  /** « Observation » and the results under it close: back to the dive. */
-  function closeAll() {
+  /** « Observation » closes, its changes written. */
+  function closeObservation() {
+    flushObservation();
     open = null;
-    if (fromResults) dialog = null;
-    fromResults = false;
-  }
-
-  /** The ← of an observation opened from the results: back to them, its unsaved changes dropped (as the ✕ does). */
-  function backToResults() {
-    open = null;
-    fromResults = false;
   }
 
   /** @param {string} text */
@@ -94,32 +150,26 @@
     newSci = '';
     newNotes = '';
     newPhoto = null;
+    newDrawing = null;
     dialog = 'new';
   }
 
   function saveNew() {
     if (!newName.trim()) return;
     run(async () => {
-      await addOwnSpecies({ diveId, name: newName, scientificName: newSci, notes: newNotes, photo: newPhoto });
+      await addOwnSpecies({ diveId, name: newName, scientificName: newSci, notes: newNotes, photo: newPhoto, drawing: newPhoto ? null : newDrawing });
       dialog = null;
-    });
-  }
-
-  function saveObservation() {
-    const o = open;
-    if (!o) return;
-    run(async () => {
-      await changeObservation(o.id, { notes: obsNotes, ownPhoto: obsPhoto });
-      closeAll();
     });
   }
 
   function removeOpen() {
     const o = open;
     if (!o) return;
+    if (notesTimer) clearTimeout(notesTimer);
+    notesTimer = null;
     run(async () => {
       await removeObservation(o.id);
-      closeAll();
+      open = null;
       showSnackbar(t('species.removed'));
     });
   }
@@ -152,17 +202,23 @@
 </section>
 
 {#if dialog === 'add'}
-  <SpeciesDialog title={t('species.addTitle')} hidden={!!open && fromResults} onclose={() => (dialog = null)}>
+  <SpeciesDialog title={t('species.addTitle')} hidden={!!preview} onclose={() => (dialog = null)}>
     <SpeciesAddBody {busy} onpick={picked} onown={ownStarted} />
   </SpeciesDialog>
 {:else if dialog === 'new'}
-  <SpeciesDialog title={t('species.newTitle')} onclose={() => (dialog = null)} onsave={saveNew} saveDisabled={busy || !newName.trim()}>
-    <SpeciesNewBody {diveId} bind:name={newName} bind:scientificName={newSci} bind:notes={newNotes} bind:photo={newPhoto} />
+  <SpeciesDialog title={t('species.newTitle')} onclose={() => (dialog = null)} onaction={saveNew} actionLabel={t('species.add')} actionPlus actionDisabled={busy || !newName.trim()}>
+    <SpeciesNewBody {diveId} bind:name={newName} bind:scientificName={newSci} bind:notes={newNotes} bind:photo={newPhoto} bind:drawing={newDrawing} />
+  </SpeciesDialog>
+{/if}
+
+{#if preview && dialog === 'add'}
+  <SpeciesDialog title={t('species.speciesTitle')} width={620} onclose={() => { preview = null; dialog = null; }} onback={() => (preview = null)} backLabel={t('species.backToResults')} onaction={addPreview} actionLabel={addLabel} actionPlus actionDisabled={busy}>
+    <SpeciesPreviewBody row={preview} {diveId} bind:notes={previewNotes} bind:ownPhoto={previewPhoto} />
   </SpeciesDialog>
 {/if}
 
 {#if open}
-  <SpeciesDialog title={t('species.observation')} width={620} onclose={closeAll} onback={fromResults ? backToResults : null} onsave={saveObservation} saveDisabled={busy}>
+  <SpeciesDialog title={t('species.observation')} width={620} onclose={closeObservation}>
     <SpeciesObservationBody observation={open} bind:notes={obsNotes} bind:ownPhoto={obsPhoto} onremove={removeOpen} {busy} />
   </SpeciesDialog>
 {/if}

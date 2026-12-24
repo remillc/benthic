@@ -99,7 +99,7 @@ test('the drawing is about 60 % of the tile, as the mock-ups draw it, and never 
 });
 
 test('every species tile passes its drawing', () => {
-  for (const f of ['components/DiveSpeciesSection.svelte', 'components/SpeciesAddBody.svelte', 'components/SpeciesList.svelte', 'components/SpeciesObservationBody.svelte', 'components/SpeciesPage.svelte', 'pages/Trip.svelte']) {
+  for (const f of ['components/DiveSpeciesSection.svelte', 'components/SpeciesAddBody.svelte', 'components/SpeciesList.svelte', 'components/SpeciesObservationBody.svelte', 'components/SpeciesPage.svelte', 'components/SpeciesPreviewBody.svelte', 'pages/Trip.svelte']) {
     const src = read(`app/src/${f}`);
     for (const m of src.matchAll(/<SpeciesThumb [^>]*>/g)) if (!m[0].includes('speciesId="own:new"')) assert.match(m[0], /drawing=\{/, `${f}: ${m[0]}`);
   }

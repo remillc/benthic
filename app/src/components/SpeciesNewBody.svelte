@@ -1,31 +1,23 @@
 <script>
   // @ts-check
-  // « Nouvelle espèce » (task 2026-12-22-653; android-tablette-faune-saisie-paysage): the photo (from the dive's photos or the
-  // gallery), Nom, Nom scientifique (facultatif), Notes (facultatif), and the line that says the species will be offered again. The
-  // fields are bound to the caller, which saves (the dialog's « Enregistrer »).
-  import Icon from './Icon.svelte';
-  import SpeciesThumb from './SpeciesThumb.svelte';
-  import SpeciesPhotoChoice from './SpeciesPhotoChoice.svelte';
+  // « Nouvelle espèce » (task 2026-12-22-653; android-tablette-faune-saisie-paysage): the image (task 2026-12-24-673: one control,
+  // « Choisir une image », for a photo of the dive, one from the gallery or a generic drawing; SpeciesImageChoice.svelte), Nom, Nom
+  // scientifique (facultatif), Notes (facultatif), and the line that says the species will be offered again. The fields are bound to
+  // the caller, which adds the species (the dialog's « + Ajouter »).
+  import SpeciesImageChoice from './SpeciesImageChoice.svelte';
   import { t } from '../lib/i18n.js';
 
   /**
-   * @type {{ diveId: string, name: string, scientificName: string, notes: string, photo: import('../lib/species.js').OwnPhoto|null }}
+   * @type {{ diveId: string, name: string, scientificName: string, notes: string, photo: import('../lib/species.js').OwnPhoto|null, drawing: string|null }}
    */
-  let { diveId, name = $bindable(''), scientificName = $bindable(''), notes = $bindable(''), photo = $bindable(null) } = $props();
-  // Live validation: the name is asked for once the diver has typed in it and emptied it (« Enregistrer » waits for a name).
+  let { diveId, name = $bindable(''), scientificName = $bindable(''), notes = $bindable(''), photo = $bindable(null), drawing = $bindable(null) } = $props();
+  // Live validation: the name is asked for once the diver has typed in it and emptied it (« Ajouter » waits for a name).
   let touched = $state(false);
   const nameMissing = $derived(touched && !name.trim());
 </script>
 
 <div class="bc-species-new">
-  <div class="bc-species-new--photo-row">
-    {#if photo}
-      <SpeciesThumb speciesId="own:new" own={photo} size={140} radius={20} badge={false} />
-    {:else}
-      <div class="bc-species-new--empty" role="img" aria-label={t('species.noPhoto')}><Icon name="leaf" size={40} weight={1.4} /></div>
-    {/if}
-    <SpeciesPhotoChoice {diveId} onchosen={(p) => (photo = p)} />
-  </div>
+  <SpeciesImageChoice {diveId} {name} bind:photo bind:drawing />
   <div class="bc-species-new--fields">
     <label class="bc-species-new--field" class:bc-species-new--invalid={nameMissing}>
       <span class="bc-species-new--label">{t('species.name')}</span>
@@ -46,27 +38,6 @@
 
 <style>
   @layer bc.components {
-    .bc-species-new--photo-row {
-      margin: 0 24px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .bc-species-new--empty {
-      flex: none;
-      width: 140px;
-      height: 140px;
-      box-sizing: border-box;
-      border: 1px dashed var(--bc-outline);
-      border-radius: 20px;
-      background: var(--bc-surface);
-      color: var(--bc-text-2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
     .bc-species-new--fields {
       margin: 16px 24px 0;
       display: flex;
