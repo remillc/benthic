@@ -654,5 +654,39 @@
    }
   ],
   "note": "Task 662 check: « Lire la suite » opens the whole description in place (the board shows it closed)."
+ },
+ {
+  "name": "android-tablette-bibliotheques-paysage",
+  "mockup": "docs/mockups/android-tablette-bibliotheques-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "note": "Task 665: the « Dessins d’espèces » group (game-icons.net, Fluent Emoji) is not in the mock-up yet.",
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "navigate": "/about"
+   },
+   {
+    "wait": 1000
+   },
+   {
+    "navigate": "/about/libraries"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{const p=[...document.querySelectorAll('.bc-about-libraries .page-content, .bc-about-libraries')].find(x=>x.scrollHeight>x.clientHeight);if(p)p.scrollTop=1e5;return !!p})()"
+   },
+   {
+    "wait": 500
+   }
+  ]
  }
 ]
