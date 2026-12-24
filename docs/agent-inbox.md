@@ -12891,3 +12891,18 @@ When a species has no common name in the user's language, the server sends the c
 - [ ] The tag also shows in the dive's Fauna and flora block, the observation, the species page and the Profil list.
 - [ ] The species page shows the « Pas de nom en français… » line; a species with its own name does not.
 - [ ] An English extract carries « (en anglais) » in the attribution.
+
+## [ ] 2026-12-24-669 Fauna and flora: isopod and amphipod drawing (correction to 665)
+
+Add a 25th drawing to the 665 table, in the « Crustacés » group: « Isopodes et amphipodes », an isopod seen from above (segmented oval, antennae, short legs, two tail points). Gradient `#C9C3D6 → #5F5878`; path in the mock-up. It covers the small cave and freshwater crustaceans (aselles, gammares, caprelles, cirolanidés…).
+
+| Drawing | Taxa |
+|---|---|
+| Isopode, amphipode | Isopoda, Amphipoda |
+
+The mock-up's cards are now a little narrower so the 10 groups fit on 4 rows; nothing else changes.
+
+**Mock-up** (`docs/mockups`): `icones-especes` (25 drawings).
+
+**Check:**
+- [ ] A gammarid (Gammarus) or an isopod (Asellus) with no photo shows the isopod drawing, not the shrimp.
