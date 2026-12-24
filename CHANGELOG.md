@@ -8,8 +8,26 @@ in fewer words.
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-24
+
 ### Added
 
+- Fauna and flora (Benthic+ only): the species seen on a dive and on a trip, and the « Espèces observées » list. A
+  catalogue of aquatic species searched on the server, with an offline list of the 1,200 most observed
+  (`app/src/assets/species-offline.json`) for searches without a network; photos with their credits; descriptions from
+  Wikipedia, with AI translations into French, German and Spanish; a drawing per group of species when there is no photo;
+  a genus or family name tag for species without a common name; a species page before adding it to the dive; adding a
+  species yourself, with a photo or a drawing.
+- Five new equipment types, each with its icon: Boots, Slate, Snorkel, Speargun and Transmitter (task 652); the
+  equipment import of other logbooks recognises them too. The site's Synchro slide shows pictures of the app.
+- Trip photo in full screen (task 659): a photo of a trip opens full screen with Share and Download; its dive, under the
+  photo, opens the dive; a swipe shows the trip's other photos; the desktop has arrows. Download saves the original to
+  Photos (to Downloads on a computer) with « Annuler », which deletes the copy; Android 7 to 9 asks for storage access.
+- Edit trip (tasks 644 and 645): a photo's « × » deletes it from the logbook on every device, with « Annuler »; the
+  original stays in the gallery or folder.
+- Trips: the trip type « Certification ».
+- Dive profile: an icon for every dive computer event type (task 672): deep stop, ceiling broken, no-deco limit, oxygen
+  toxicity, workload and more; a gas change shows a redrawn cylinder.
 - Benthic+ for life at 30 % off for Benthic Desktop buyers: 34.99 USD instead of 49.99 USD, through a second product,
   `app.benthicdivelog.plus.lifetime.desktop` (App Store non-consumable, Google Play one-time product; the Android plugin
   treats it as INAPP like the first). The server says whether the account owns Benthic Desktop (`GET /v1/account`
@@ -30,6 +48,26 @@ in fewer words.
 
 ### Changed
 
+- iPad: a dive's page is wider (a 640 pt column with 24 pt margins, the same for every tab); « Photos et vidéos » is an iOS
+  grouped block with the photo count on its own line and « Tout voir ».
+- Fauna and flora on Android phones, iPhone and iPad follow their mock-ups (sheet heights, header drawings, « Votre
+  photo, de cette plongée » pill, catalogue drawing can be taken back, outline bin also on Android tablets).
+- Trip photos are larger, in a 3-column grid, on the trip and in « Modifier le voyage »; a trip with exactly six photos
+  shows all six.
+- Trip list (tasks 656 and 657): only the newest trip keeps its large card, with a 200 px cover; older trips are compact
+  cards; a trip without a cover shows a photo icon. The desktop list is aligned the same way.
+- Trips: the trip types are offered in alphabetical order, in every language.
+- Dive profile: the « Plafond calculé » layer fills the area above the computed ceiling in violet, as « Déco » does in red
+  (task 646).
+- Profile on Android (task 660): the diver's name, dive count and Benthic+ are in the blue header, as on the other pages;
+  « N plongées depuis » counts up to the highest dive number of the logbook, since the year of the lowest-numbered dive;
+  the emergency card is pale pink and the « Informations » row says what it holds.
+- Snackbars are centred across the window, on tablets too.
+- Feedback: the description is required again.
+- The Subsurface pin moves from a156ece90 to e6ebf3c5e (December 2026); the roundtrip suite gains two sample logs (100).
+- Site: the Synchro slide names Benthic+, which syncs, in every language; Benthic Desktop's « Taille réelle » slide shows
+  the MacDive dive Rockport Wall captured from the desktop app; the carousels' text and picture are centred with a fixed
+  gap.
 - Benthic+ costs 12.99 USD a year (was 14.99): the app's fallback prices read « 12,99 $ US (environ 1 $ par mois) » in
   every language, as do the site's plan cards, the comparison and the store listings.
 - The desktop app sold alone is renamed « Benthic Desktop » (was « Benthic Bureau ») in the app, the site, the privacy
@@ -43,6 +81,18 @@ in fewer words.
   its CI job, entitlements, StoreKit helper, `desktop/mas-store.cjs` and `desktop/mas-access.cjs`, the app's
   `lib/desktop-store*.js`, « Restaurer les achats » on the Mac, the « Merci ! » and « Benthic Desktop est à vous » screens,
   « Achat unique dans l’App Store » and their strings and tests.
+
+### Fixed
+
+- Downloaded dives: the time to surface (TTS) and the remaining bottom time (RBT) no longer drop to zero at dive computer
+  events (from the Subsurface pin).
+- Dive profile: ppO₂ samples with no value are left out of the curve instead of being drawn at 0.
+- Dive profile: the first gas change in the dive's first minute is the start gas, not a gas change.
+- Dive profile: an event's bubble goes below its icon when the chart has no room above (low battery near the surface).
+- Profile: the number of trips also counts trips with no dive, as the list does.
+- Edit trip: an empty menu says « Aucun » or « Aucune » in its field's gender (country, type and time zone).
+- Navigation tests: the e2e flows follow the current screens (the site edit form from the Android sheet's ⋮ menu, the
+  tablet's master column, the units saved with the logbook reset between blocks).
 
 ## [0.16.1] - 2026-12-21
 
