@@ -12,6 +12,12 @@ in fewer words.
 
 ### Added
 
+- Fauna and flora (Benthic+ only): the species seen on a dive and on a trip, and the « Espèces observées » list. A
+  catalogue of aquatic species searched on the server, with an offline list of the 1,200 most observed
+  (`app/src/assets/species-offline.json`) for searches without a network; photos with their credits; descriptions from
+  Wikipedia, with AI translations into French, German and Spanish; a drawing per group of species when there is no photo;
+  a genus or family name tag for species without a common name; a species page before adding it to the dive; adding a
+  species yourself, with a photo or a drawing.
 - Five new equipment types, each with its icon: Boots, Slate, Snorkel, Speargun and Transmitter (task 652); the
   equipment import of other logbooks recognises them too. The site's Synchro slide shows pictures of the app.
 - Trip photo in full screen (task 659): a photo of a trip opens full screen with Share and Download; its dive, under the
