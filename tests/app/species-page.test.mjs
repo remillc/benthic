@@ -66,7 +66,7 @@ test('the screens: a result ends with a chevron and opens « Espèce »; the obs
   const section = read('app/src/components/DiveSpeciesSection.svelte');
   assert.match(section, /function picked\(row\) \{\n    preview = row;/, 'a result opens its page, nothing is added');
   assert.match(section, /<SpeciesDialog title=\{t\('species\.speciesTitle'\)\}[^\n]*onback=/);
-  assert.match(section, /<SpeciesDialog title=\{t\('species\.observation'\)\} width=\{620\} onclose=\{closeObservation\}>/, 'no action, no ← on the observation');
+  assert.match(section, /<SpeciesDialog title=\{t\('species\.observation'\)\} width=\{620\} done onclose=\{closeObservation\}>/, 'no action, no ← on the observation (iOS: « OK » only)');
   assert.match(section, /onDestroy\(flushObservation\)/, 'a note is written when the dive closes too');
   assert.match(section, /function closeObservation\(\) \{\n    flushObservation\(\);/);
   const body = read('app/src/components/SpeciesNewBody.svelte');

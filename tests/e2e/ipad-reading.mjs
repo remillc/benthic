@@ -138,7 +138,8 @@ export async function ipadReadingFlows(h) {
       reading: page.classList.contains('bc-dive-detail--reading'),
       siteSize: site ? getComputedStyle(site).fontSize : '',
       heroFull: !!hero && Math.abs(hero.width - pr.width) <= 1,
-      column: !!fr && Math.round(fr.width) <= 640,
+      // The column's content (its 24 pt side margins are inside the element).
+      column: !!fr && Math.round(fr.width - parseFloat(getComputedStyle(fields).paddingLeft) - parseFloat(getComputedStyle(fields).paddingRight)) <= 640,
       centred: !!fr && Math.abs(fr.left - pr.left - (pr.right - fr.right)) <= 2,
       tabsCentred: !!tr && Math.abs(tr.left - pr.left - (pr.right - tr.right)) <= 2,
       tabsCut: !tabs || tabs.scrollWidth > tabs.clientWidth + 1,

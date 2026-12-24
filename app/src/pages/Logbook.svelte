@@ -2137,6 +2137,10 @@
       background: var(--bc-band-control);
       color: var(--bc-on-band-control);
     }
+    /* iPhone (ios-carnet-espece): where the search box is, 8 pt under the summary and as wide. */
+    :global(html.ios:not(.bc-ipad)) .bc-logbook--species-chip {
+      margin: 8px 0 0;
+    }
     .bc-logbook--species-chip-name {
       flex: 1;
       min-width: 0;

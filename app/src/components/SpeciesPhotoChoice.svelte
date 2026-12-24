@@ -5,7 +5,8 @@
   // (lib/dive-media.svelte.js), which sync with the account: the species keeps its hash, never a copy.
   // `label`: the first button's text when it is not « Photo de la plongée » / « Changer la photo » (« Ajouter une photo » of the species
   // page, task 2026-12-24-673). `buttons` false draws no button: « Choisir une image » (SpeciesImageChoice.svelte) opens the dive's
-  // photos or the gallery from its menu through pickDivePhoto() and pickGallery().
+  // photos or the gallery from its menu through pickDivePhoto() and pickGallery(). `cell`: the first button is an iOS row
+  // (ios-faune-ajouter-fiche, ios-faune-observation: « Ajouter une photo… », « Changer la photo… »), the parent draws its group.
   import Icon from './Icon.svelte';
   import SpeciesDialog from './SpeciesDialog.svelte';
   import { t } from '../lib/i18n.js';
@@ -13,9 +14,9 @@
   import { showSnackbar } from '../lib/snackbar.js';
 
   /**
-   * @type {{ diveId: string, onchosen: (photo: import('../lib/species.js').OwnPhoto) => void, change?: boolean, gallery?: boolean, label?: string, buttons?: boolean }}
+   * @type {{ diveId: string, onchosen: (photo: import('../lib/species.js').OwnPhoto) => void, change?: boolean, gallery?: boolean, label?: string, buttons?: boolean, cell?: boolean }}
    */
-  let { diveId, onchosen, change = false, gallery = true, label = '', buttons = true } = $props();
+  let { diveId, onchosen, change = false, gallery = true, label = '', buttons = true, cell = false } = $props();
 
   let picking = $state(false);
   /** @type {import('../lib/dive-media.svelte.js').DiveMediaItem[]} */
@@ -57,13 +58,15 @@
   }
 </script>
 
-<div class="bc-species-photo-choice" class:bc-species-photo-choice--bare={!buttons}>
-  {#if buttons}
+<div class="bc-species-photo-choice" class:bc-species-photo-choice--bare={!buttons || cell}>
+  {#if cell}
+  <button type="button" class="bc-species-photo-choice--cell" disabled={adding} onclick={openPicker}>{label}</button>
+  {:else if buttons}
   <button type="button" class="bc-species-photo-choice--button" disabled={adding} onclick={openPicker}>
     <Icon name="cameraLine" size={18} weight={1.8} />{label || (change ? t('species.changePhoto') : t('species.divePhoto'))}
   </button>
   {/if}
-  {#if buttons && gallery && !change}
+  {#if buttons && !cell && gallery && !change}
     <button type="button" class="bc-species-photo-choice--button" disabled={adding} onclick={() => input?.click()}>
       <Icon name="image" size={18} />{t('species.gallery')}
     </button>
@@ -115,6 +118,25 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
+
+      &:disabled {
+        opacity: 0.38;
+      }
+    }
+
+    .bc-species-photo-choice--cell {
+      width: 100%;
+      height: 44px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--bc-species-accent);
+      font: inherit;
+      font-size: 17px;
+      text-align: start;
+      display: flex;
+      align-items: center;
 
       &:disabled {
         opacity: 0.38;

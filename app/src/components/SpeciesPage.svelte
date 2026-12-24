@@ -6,6 +6,9 @@
   // folder tabs: « Description » (the lead of its Wikipedia article, with the attribution; open first) and « Plongées » with its count
   // (the 5 most recent dives with their notes; with more, « Les 5 plus récentes » and « Voir les N plongées dans le carnet », the
   // logbook filtered by the species). A species with no article has no tabs: only its dives. A row opens the dive.
+  // On a phone (profil-espece-android, ios-profil-espece) the picture spans the top of a card that holds the names, the credit and
+  // the three figures; « Vos photos » and the tabs follow. The iPhone takes the iOS type: bold titles, an uppercase header, the
+  // chevron and inset separators of an iOS list.
   import Icon from './Icon.svelte';
   import GearIcon from './GearIcon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
@@ -18,6 +21,7 @@
   import { diveParamOf } from '../lib/dive-id.js';
   import { filterLogbookBySpecies, speciesDescription } from '../lib/species.svelte.js';
   import { chooseSection } from '../lib/navigation.svelte.js';
+  import { speciesLook } from '../lib/species-look.js';
 
   /** @type {{ summary: import('../lib/species.js').SpeciesSummary, f7router: any }} */
   let { summary, f7router } = $props();
@@ -27,6 +31,14 @@
   const recent = $derived(recentDives(summary));
   // A name that is its genus's or family's (task 2026-12-24-668): « Pas de nom en français pour cette espèce ; Sébaste est le nom de son genre. »
   const groupLine = $derived(groupNameLine(summary, currentLanguage(), (source, params) => t(`species.groupNameLine.${source}`, params)));
+
+  const look = $derived(speciesLook());
+  const iosPhone = $derived(look === 'ios-phone');
+  /** The phone's card: the picture across its top. */
+  const hero = $derived(look === 'page' || iosPhone);
+  /** The iPad's picture (tablette-profil-especes): 420 by 260. */
+  const pad = $derived(look === 'ios-pad');
+  let heroWidth = $state(0);
 
   /** undefined while it is read, null without an article. @type {import('../lib/species.js').SpeciesDescription|null|undefined} */
   let description = $state(undefined);
@@ -59,28 +71,54 @@
   }
 </script>
 
-<div class="bc-species-page">
-  <div class="bc-species-page--media">
-    <SpeciesThumb speciesId={summary.speciesId} photo={summary.photo} own={summary.photo ? null : (summary.ownPhotos[0] ?? null)} drawing={summary.drawing} size={456} height={282} radius={24} full badge={false} class="bc-species-page--photo" />
-    {#if credit}<p class="bc-species-page--credit">{credit}</p>{/if}
-    {#if summary.ownPhotos.length}
-      <p class="bc-species-page--heading">{t('species.yourPhotos')}</p>
-      <div class="bc-species-page--photos">
-        {#each summary.ownPhotos as p (p.hash)}
-          <SpeciesThumb speciesId={summary.speciesId} own={p} drawing={summary.drawing} size={72} radius={12} />
-        {/each}
-      </div>
-    {/if}
+{#snippet names()}
+  <h2 class="bc-species-page--name" class:bc-species-page--name-title={look !== 'dialog'}>{summary.name}<SpeciesNameTag source={summary.nameSource} large={phoneDevice && !ios} /></h2>
+  <div class="bc-species-page--sci">{summary.scientificName || (summary.own ? t('species.addedByYou') : '')}</div>
+  {#if groupLine}<p class="bc-species-page--group-line">{groupLine}</p>{/if}
+{/snippet}
+
+{#snippet figures()}
+  <div class="bc-species-page--figures">
+    <div class="bc-species-page--figure"><span class="bc-species-page--value">{formatNumber(summary.count, 0)}</span><span class="bc-species-page--label">{t('species.divesWord', { n: summary.count })}</span></div>
+    <div class="bc-species-page--figure"><span class="bc-species-page--value">{times.first}</span><span class="bc-species-page--label">{t('species.firstTime')}</span></div>
+    <div class="bc-species-page--figure"><span class="bc-species-page--value">{times.last}</span><span class="bc-species-page--label">{t('species.lastTime')}</span></div>
   </div>
-  <div class="bc-species-page--about">
-    <h2 class="bc-species-page--name">{summary.name}<SpeciesNameTag source={summary.nameSource} large={phoneDevice && !ios} /></h2>
-    <div class="bc-species-page--sci">{summary.scientificName || (summary.own ? t('species.addedByYou') : '')}</div>
-    {#if groupLine}<p class="bc-species-page--group-line">{groupLine}</p>{/if}
-    <div class="bc-species-page--figures">
-      <div class="bc-species-page--figure"><span class="bc-species-page--value">{formatNumber(summary.count, 0)}</span><span class="bc-species-page--label">{t('species.divesWord', { n: summary.count })}</span></div>
-      <div class="bc-species-page--figure"><span class="bc-species-page--value">{times.first}</span><span class="bc-species-page--label">{t('species.firstTime')}</span></div>
-      <div class="bc-species-page--figure"><span class="bc-species-page--value">{times.last}</span><span class="bc-species-page--label">{t('species.lastTime')}</span></div>
+{/snippet}
+
+{#snippet photos()}
+  {#if summary.ownPhotos.length}
+    <p class="bc-species-page--heading">{t('species.yourPhotos')}</p>
+    <div class="bc-species-page--photos">
+      {#each summary.ownPhotos as p (p.hash)}
+        <SpeciesThumb speciesId={summary.speciesId} own={p} drawing={summary.drawing} size={hero ? 76 : 72} radius={iosPhone ? 10 : 12} />
+      {/each}
     </div>
+  {/if}
+{/snippet}
+
+<div class="bc-species-page" class:bc-species-page--phone={hero} class:bc-species-page--ios={iosPhone}>
+  {#if hero}
+    <div class="bc-species-page--hero" bind:clientWidth={heroWidth}>
+      <SpeciesThumb speciesId={summary.speciesId} photo={summary.photo} own={summary.photo ? null : (summary.ownPhotos[0] ?? null)} drawing={summary.drawing} size={heroWidth || 358} height={iosPhone ? 210 : 220} radius={0} full badge={false} class="bc-species-page--photo" />
+      <div class="bc-species-page--hero-body">
+        {@render names()}
+        {#if credit}<p class="bc-species-page--credit">{credit}</p>{/if}
+        {@render figures()}
+      </div>
+    </div>
+    {@render photos()}
+  {:else}
+    <div class="bc-species-page--media" class:bc-species-page--media-pad={pad}>
+      <SpeciesThumb speciesId={summary.speciesId} photo={summary.photo} own={summary.photo ? null : (summary.ownPhotos[0] ?? null)} drawing={summary.drawing} size={pad ? 420 : 456} height={pad ? 260 : 282} radius={24} full badge={false} class="bc-species-page--photo" />
+      {#if credit}<p class="bc-species-page--credit">{credit}</p>{/if}
+      {@render photos()}
+    </div>
+  {/if}
+  <div class="bc-species-page--about">
+    {#if !hero}
+      {@render names()}
+      {@render figures()}
+    {/if}
     {#if tabs.length}
       <div class="bc-species-page--tabs" role="tablist">
         {#each tabs as k, i (k)}
@@ -127,7 +165,7 @@
                   <span class="bc-species-page--dive-line">{[d.dive.number ? t('detail.number', { number: formatNumber(d.dive.number, 0) }) : '', dayOf(d.dive.date)].filter(Boolean).join(' · ')}</span>
                   {#if d.observation.notes}<span class="bc-species-page--dive-note">{d.observation.notes}</span>{/if}
                 </span>
-                <Icon name="chevronThin" size={20} weight={2} />
+                {#if iosPhone}<Icon name="chevronLine" size={12} weight={2} />{:else}<Icon name="chevronThin" size={20} weight={2} />{/if}
               </button>
             {/each}
           </div>
@@ -154,6 +192,10 @@
 
     .bc-species-page--media {
       max-width: 456px;
+    }
+
+    .bc-species-page--media-pad {
+      max-width: 420px;
     }
 
     .bc-species-page--media :global(.bc-species-page--photo) {
@@ -186,6 +228,11 @@
       font-size: 28px;
       line-height: 34px;
       font-weight: 500;
+    }
+
+    /* Phones and iPad (profil-espece*-android, ios-profil-espece*, tablette-profil-especes-*): the name in the title font. */
+    .bc-species-page--name-title {
+      font-family: var(--bc-title-font);
     }
 
     .bc-species-page--sci {
@@ -398,6 +445,177 @@
 
     .bc-species-page--dive-note {
       font-size: 14px;
+    }
+    /* Phones (profil-espece-android, ios-profil-espece): the picture across a white card that holds the names, the credit and
+       the figures; « Vos photos » under it; the tabs a little wider than the card. */
+    .bc-species-page--phone {
+      padding: 0 0 24px;
+      gap: 0;
+
+      /* The mock-ups' 8 px (16 px on iOS) above the tabs collapses into their 20 px. */
+      & .bc-species-page--about {
+        margin: 0 12px;
+      }
+
+      & .bc-species-page--tabs {
+        margin-top: 20px;
+      }
+
+      & .bc-species-page--heading {
+        margin: 16px 20px 8px;
+        line-height: 20px;
+      }
+
+      & .bc-species-page--photos {
+        margin: 0 16px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+      }
+
+      & .bc-species-page--dives {
+        padding-bottom: 4px;
+      }
+
+      & .bc-species-page--dive {
+        padding: 12px 16px;
+        color: var(--bc-text-2);
+
+        & .bc-species-page--dive-texts {
+          color: var(--bc-text);
+        }
+      }
+
+      & .bc-species-page--dive-line {
+        line-height: 18px;
+      }
+
+      & .bc-species-page--dive-note {
+        line-height: 20px;
+      }
+
+      & .bc-species-page--logbook {
+        margin-top: 12px;
+      }
+    }
+
+    .bc-species-page--hero {
+      margin: 0 16px;
+      border-radius: 24px;
+      overflow: hidden;
+      background: var(--bc-surface);
+
+      & :global(.bc-species-page--photo) {
+        display: flex;
+      }
+    }
+
+    .bc-species-page--hero-body {
+      padding: 14px 16px 16px;
+
+      & .bc-species-page--name {
+        font-size: 26px;
+        line-height: 32px;
+      }
+
+      & .bc-species-page--sci {
+        font-size: 16px;
+        line-height: 22px;
+      }
+
+      & .bc-species-page--credit {
+        margin: 6px 0 0;
+      }
+    }
+
+    /* iPhone (ios-profil-espece): a 12 px card, bold names and figures, the iOS grey, an uppercase header, iOS list rows. */
+    .bc-species-page--ios {
+      color: var(--bc-species-ios-ink);
+
+      & .bc-species-page--hero {
+        margin-top: 4px;
+        border-radius: 12px;
+      }
+
+      & .bc-species-page--hero-body {
+        padding: 12px 16px 14px;
+
+        & .bc-species-page--name {
+          font-size: 28px;
+          line-height: 34px;
+          font-weight: 700;
+        }
+
+        & .bc-species-page--sci {
+          font-size: 17px;
+          line-height: normal;
+        }
+      }
+
+      & .bc-species-page--sci,
+      & .bc-species-page--credit,
+      & .bc-species-page--label {
+        color: var(--bc-species-ios-secondary);
+      }
+
+      & .bc-species-page--figures {
+        margin-top: 12px;
+      }
+
+      & .bc-species-page--value {
+        font-weight: 700;
+      }
+
+      & .bc-species-page--heading {
+        margin: 20px 32px 6px;
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 400;
+        color: var(--bc-species-ios-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+      }
+
+      & .bc-species-page--about {
+        margin: 0 16px;
+      }
+
+      & .bc-species-page--dive {
+        position: relative;
+        padding: 10px 16px;
+        color: var(--bc-species-ios-search-icon);
+
+        & + .bc-species-page--dive {
+          border-top: none;
+        }
+
+        /* The inset separator of an iOS list. */
+        & + .bc-species-page--dive::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 16px;
+          right: 0;
+          height: 0.5px;
+          background: var(--bc-species-ios-row-line);
+        }
+
+        & .bc-species-page--dive-texts {
+          color: var(--bc-species-ios-ink);
+        }
+      }
+
+      & .bc-species-page--dive-site {
+        font-size: 17px;
+        font-weight: 400;
+      }
+
+      & .bc-species-page--dive-line {
+        color: var(--bc-species-ios-secondary);
+      }
+
+      & .bc-species-page--dive-note {
+        font-size: 15px;
+      }
     }
   }
 </style>

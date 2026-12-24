@@ -9,17 +9,26 @@
   // the ← replaces it. `hidden`: the dialog stays mounted, out of sight, so that its content keeps its state (the results' query
   // and scroll position) while another dialog is over it. `top`: the box's distance from under the status bar (48 px; the drawing
   // picker's 16 px, with `compact` for its tighter header). `closeButton` false: no ✕ (the picker has its ← only).
+  // Its look follows the device (lib/species-look.js): on an Android phone a full page (faune-*-android: the top app bar, its leading
+  // ✕, ‹ for « Ajouter une espèce » (`lead` 'chevron') or ← when it goes back, the title, the main action as a filled pill, no ✕ on
+  // the right); on an iPhone an iOS page sheet (ios-faune-*: from 2 px under the status bar to the bottom, its bar « Annuler » /
+  // title / action, « ‹ Résultats » or « ‹ Retour » when it goes back, « OK » alone when `done`: an observation, saved as it
+  // changes); on an iPad the same bar on a 540 px form sheet (tablette-faune-*). The bodies read the same look for their own layout.
   import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';
-  import { ios, desktopApp, layout } from '../lib/layout.svelte.js';
+  import { speciesLook } from '../lib/species-look.js';
 
   /**
-   * @type {{ title: string, width?: number, top?: number, compact?: boolean, onclose: () => void, onback?: (() => void)|null, backLabel?: string, hidden?: boolean, onaction?: (() => void)|null, actionLabel?: string, actionPlus?: boolean, actionDisabled?: boolean, closeButton?: boolean, class?: string, children: import('svelte').Snippet }}
+   * @type {{ title: string, width?: number, top?: number, compact?: boolean, onclose: () => void, onback?: (() => void)|null, backLabel?: string, hidden?: boolean, onaction?: (() => void)|null, actionLabel?: string, iosActionLabel?: string, actionPlus?: boolean, actionDisabled?: boolean, closeButton?: boolean, lead?: 'close'|'chevron', done?: boolean, iosBackLabel?: string, iosWidth?: number, iosTop?: number, class?: string, children: import('svelte').Snippet }}
    */
-  let { title, width = 560, top = 48, compact = false, onclose, onback = null, backLabel = '', hidden = false, onaction = null, actionLabel = '', actionPlus = false, actionDisabled = false, closeButton = true, class: extra = '', children } = $props();
+  let { title, width = 560, top = 48, compact = false, onclose, onback = null, backLabel = '', hidden = false, onaction = null, actionLabel = '', iosActionLabel = '', actionPlus = false, actionDisabled = false, closeButton = true, lead = 'close', done = false, iosBackLabel = '', iosWidth = 540, iosTop = 36, class: extra = '', children } = $props();
 
+  const look = $derived(speciesLook());
+  const iosLook = $derived(look === 'ios-phone' || look === 'ios-pad');
   /** Android phone: the ← takes the ✕'s place. */
-  const backOnly = $derived(!!onback && layout.phone && !ios && !desktopApp);
+  const backOnly = $derived(!!onback && look === 'page');
+  /** The box's place and size: the dialog's, the iPad form sheet's; a page and the iPhone sheet fill the window (CSS). */
+  const boxStyle = $derived(look === 'ios-pad' ? `width: min(${iosWidth}px, calc(100% - 48px)); --bc-species-dialog-top: ${iosTop}px` : look === 'dialog' ? `width: min(${width}px, calc(100% - 48px)); --bc-species-dialog-top: ${top}px` : '');
   /** Escape, the system Back and the scrim: one step back when there is one. */
   const dismiss = () => (onback ? onback() : onclose());
   /** @type {HTMLElement|null} */
@@ -61,24 +70,48 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="bc-md3-dialog bc-species-dialog {extra}" class:modal-in={!hidden} class:bc-species-dialog--hidden={hidden} inert={hidden} use:portal onkeydown={keydown}>
+<div class="bc-md3-dialog bc-species-dialog bc-species-dialog--{look} {extra}" class:modal-in={!hidden} class:bc-species-dialog--hidden={hidden} inert={hidden} use:portal onkeydown={keydown}>
   <!-- svelte-ignore a11y_click_events_have_key_events -->
-  <div class="bc-species-dialog--scrim" onclick={dismiss}></div>
-  <div class="bc-species-dialog--box" role="dialog" aria-modal="true" aria-labelledby={id} tabindex="-1" bind:this={box} style="width: min({width}px, calc(100% - 48px)); --bc-species-dialog-top: {top}px">
-    <div class="bc-species-dialog--head" class:bc-species-dialog--with-back={!!onback} class:bc-species-dialog--compact={compact}>
-      {#if onback}
-        <button type="button" class="bc-species-dialog--back" aria-label={backLabel || t('species.backToResults')} onclick={onback}><Icon name="arrowBackLine" size={24} weight={2} /></button>
-      {/if}
-      <h2 {id} class="bc-species-dialog--title">{title}</h2>
-      {#if onaction}
-        <button type="button" class="bc-species-dialog--save" class:bc-species-dialog--save-plus={actionPlus} disabled={actionDisabled} onclick={onaction}>
-          {#if actionPlus}<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>{/if}{actionLabel}
-        </button>
-      {/if}
-      {#if !backOnly && closeButton}
-        <button type="button" class="bc-species-dialog--close" aria-label={t('species.close')} onclick={onclose}><Icon name="close" size={24} weight={2} /></button>
-      {/if}
-    </div>
+  <div class="bc-species-dialog--scrim" onclick={look === 'page' || look === 'ios-phone' ? undefined : dismiss}></div>
+  <div class="bc-species-dialog--box" role="dialog" aria-modal="true" aria-labelledby={id} tabindex="-1" bind:this={box} style={boxStyle}>
+    {#if iosLook}
+      <div class="bc-species-dialog--ios-bar">
+        <span class="bc-species-dialog--ios-start">
+          {#if onback}
+            <button type="button" class="bc-species-dialog--ios-link bc-species-dialog--ios-back" aria-label={backLabel || t('species.backToResults')} onclick={onback}><svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 3L3 10l7 7" /></svg>{iosBackLabel || t('species.back')}</button>
+          {:else if !done && closeButton}
+            <button type="button" class="bc-species-dialog--ios-link" onclick={onclose}>{t('species.cancel')}</button>
+          {/if}
+        </span>
+        <h2 {id} class="bc-species-dialog--ios-title">{title}</h2>
+        <span class="bc-species-dialog--ios-end">
+          {#if onaction}
+            <button type="button" class="bc-species-dialog--ios-link bc-species-dialog--ios-strong bc-species-dialog--save" disabled={actionDisabled} onclick={onaction}>{iosActionLabel || actionLabel}</button>
+          {:else if done}
+            <button type="button" class="bc-species-dialog--ios-link bc-species-dialog--ios-strong" onclick={onclose}>{t('species.done')}</button>
+          {/if}
+        </span>
+      </div>
+    {:else}
+      <div class="bc-species-dialog--head" class:bc-species-dialog--with-back={!!onback} class:bc-species-dialog--compact={compact}>
+        {#if look === 'page' && !onback}
+          <button type="button" class="bc-species-dialog--back" aria-label={lead === 'chevron' ? t('species.back') : t('species.close')} onclick={onclose}>
+            {#if lead === 'chevron'}<svg class="bc-species-dialog--chevron" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>{:else}<Icon name="close" size={24} weight={2} />{/if}
+          </button>
+        {:else if onback}
+          <button type="button" class="bc-species-dialog--back" aria-label={backLabel || t('species.backToResults')} onclick={onback}><Icon name="arrowBackLine" size={24} weight={2} /></button>
+        {/if}
+        <h2 {id} class="bc-species-dialog--title">{title}</h2>
+        {#if onaction}
+          <button type="button" class="bc-species-dialog--save" class:bc-species-dialog--save-plus={actionPlus} disabled={actionDisabled} onclick={onaction}>
+            {#if actionPlus}<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>{/if}{actionLabel}
+          </button>
+        {/if}
+        {#if look !== 'page' && !backOnly && closeButton}
+          <button type="button" class="bc-species-dialog--close" aria-label={t('species.close')} onclick={onclose}><Icon name="close" size={24} weight={2} /></button>
+        {/if}
+      </div>
+    {/if}
     <div class="bc-species-dialog--body" data-bc-scroll>{@render children()}</div>
   </div>
 </div>
@@ -228,6 +261,198 @@
       min-height: 0;
       overflow-y: auto;
       padding: 0 0 20px;
+    }
+
+    /* ---- An Android phone (faune-*-android): a full page, the top app bar under the status bar ---- */
+    .bc-species-dialog--page {
+      & .bc-species-dialog--scrim {
+        background: var(--bc-background);
+      }
+
+      & .bc-species-dialog--box {
+        inset: 0;
+        transform: none;
+        width: auto;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      & .bc-species-dialog--head {
+        height: 64px;
+        box-sizing: content-box;
+        padding: var(--bc-safe-top, 0px) 4px 0;
+        gap: 0;
+      }
+
+      & .bc-species-dialog--title {
+        margin-left: 4px;
+        font-family: var(--bc-title-font);
+        font-size: 22px;
+        line-height: 28px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      & .bc-species-dialog--save,
+      & .bc-species-dialog--save-plus {
+        flex: none;
+        margin-right: 8px;
+        padding: 0 16px 0 12px;
+        gap: 6px;
+      }
+
+      & .bc-species-dialog--body {
+        padding-bottom: calc(var(--bc-safe-bottom, 0px) + 24px);
+      }
+    }
+
+    :global(.md) .bc-species-dialog--page .bc-species-dialog--box {
+      animation: bc-species-dialog-rise var(--bc-motion-effects-default-ms) var(--bc-motion-effects-default) backwards;
+    }
+
+    @keyframes bc-species-dialog-rise {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+    }
+
+    .bc-species-dialog--chevron {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ---- iPhone and iPad (ios-faune-*, tablette-faune-*): an iOS sheet and its bar ---- */
+    .bc-species-dialog--ios-phone {
+      & .bc-species-dialog--scrim {
+        background: var(--bc-species-ios-behind);
+      }
+
+      & .bc-species-dialog--box {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: calc(var(--bc-safe-top, 0px) + 2px);
+        transform: none;
+        width: auto;
+        max-height: none;
+        border-radius: 12px 12px 0 0;
+        box-shadow: none;
+        animation: bc-species-dialog-sheet 0.35s cubic-bezier(0.32, 0.72, 0, 1) backwards;
+      }
+
+      & .bc-species-dialog--body {
+        padding-bottom: calc(var(--bc-safe-bottom, 0px) + 24px);
+      }
+    }
+
+    @keyframes bc-species-dialog-sheet {
+      from {
+        transform: translateY(100%);
+      }
+    }
+
+    .bc-species-dialog--ios-pad {
+      & .bc-species-dialog--scrim {
+        background: var(--bc-species-ios-scrim);
+      }
+
+      & .bc-species-dialog--box {
+        max-height: calc(100% - var(--bc-safe-top, 0px) - var(--bc-species-dialog-top, 36px) - 40px);
+        border-radius: 14px;
+        box-shadow: 0 10px 40px rgb(0 0 0 / 0.25);
+      }
+    }
+
+    .bc-species-dialog--ios-phone,
+    .bc-species-dialog--ios-pad {
+      & .bc-species-dialog--box {
+        color: var(--bc-species-ios-ink);
+      }
+
+      & .bc-species-dialog--body {
+        padding-bottom: 20px;
+      }
+    }
+
+    .bc-species-dialog--ios-bar {
+      flex: none;
+      /* 56 px and the hairline under it, as the boards draw it. */
+      height: 56px;
+      box-sizing: content-box;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      border-bottom: 0.5px solid var(--bc-separator);
+      background: var(--bc-ios-bar);
+    }
+
+    .bc-species-dialog--ios-start {
+      display: flex;
+      min-width: 0;
+    }
+
+    .bc-species-dialog--ios-end {
+      display: flex;
+      justify-content: flex-end;
+      min-width: 0;
+    }
+
+    .bc-species-dialog--ios-title {
+      margin: 0;
+      padding: 0 8px;
+      font-family: inherit;
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bc-species-dialog--ios-link {
+      width: auto;
+      height: 44px;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--bc-species-accent);
+      font: inherit;
+      font-size: 17px;
+      font-weight: 400;
+      white-space: nowrap;
+
+      &:disabled {
+        opacity: 0.38;
+      }
+    }
+
+    .bc-species-dialog--ios-strong {
+      font-weight: 600;
+    }
+
+    .bc-species-dialog--ios-back {
+      margin-left: -6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+
+      & svg {
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
     }
   }
 </style>

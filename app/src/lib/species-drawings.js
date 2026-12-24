@@ -78,13 +78,18 @@ const DRAWN = new Map([[48, 29], [72, 44], [128, 84], [140, 88], [240, 148]]);
 /** The search results of « Ajouter une espèce » (task 2026-12-24-670): about 80 % of the tile, as the boards draw it. */
 const RESULTS = new Map([[48, 39], [52, 43], [56, 46]]);
 
+/** The wide headers of the phones, by width: the 358 px picture across the card (faune-*-fiche-android, ios-faune-*-fiche,
+ * faune-observation-android, profil-espece-android, ios-profil-espece: 240, 220 or 210 px high) draws it at 221 px. */
+const WIDE = new Map([[358, 221]]);
+
 /**
  * The side of the drawing in a tile: about 60 % of the tile's shorter side, as the mock-ups draw it (DRAWN), or about 80 % in the
- * search results (`results`, RESULTS); a wide header (the species page's 456 × 282) draws it at its height.
+ * search results (`results`, RESULTS); a wide header draws it at its height (the species page's 456 × 282), or at the side the
+ * phones' boards give it (WIDE).
  * @param {number} width @param {number} [height] @param {{ results?: boolean }} [options]
  */
 export function drawingSize(width, height = width, { results = false } = {}) {
-  if (width > height * 1.4) return height;
+  if (width > height * 1.4) return WIDE.get(width) ?? height;
   const side = Math.min(width, height);
   if (results) return RESULTS.get(side) ?? Math.round(side * 0.82);
   return DRAWN.get(side) ?? Math.round(side * 0.6);
