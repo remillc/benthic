@@ -6,6 +6,10 @@
   // names (a genus or family name tagged, task 668, with its line), the family and habitats, « Ajouter une photo » (one of this dive's
   // photos, optional), Notes (empty, an example as placeholder) and the Description (task 661). Nothing is added here: the dialog's
   // « Ajouter à la plongée » adds the observation with the notes and the photo bound to the caller.
+  // Each device's look (lib/species-look.js): an Android phone's page (faune-ajouter*-fiche-android: the picture across a white card
+  // that holds the names and « Ajouter une photo », then Notes, the photo's line and the Description); the iOS groups of the iPhone
+  // (ios-faune-ajouter*-fiche: the same card, then « Ajouter une photo… » as a row, NOTES and DESCRIPTION as section headers) and of
+  // the iPad (tablette-faune-ajouter*-fiche: a 200 px picture beside the names, then the same rows).
   import Icon from './Icon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
   import SpeciesNameTag from './SpeciesNameTag.svelte';
@@ -14,7 +18,8 @@
   import { t, currentLanguage } from '../lib/i18n.js';
   import { creditLine, descriptionLines, groupNameLine, habitatsText } from '../lib/species.js';
   import { speciesDescription } from '../lib/species.svelte.js';
-  import { phoneDevice, layout, desktopApp } from '../lib/layout.svelte.js';
+  import { phoneDevice } from '../lib/layout.svelte.js';
+  import { speciesLook } from '../lib/species-look.js';
 
   /**
    * @type {{ row: import('../lib/species.js').ResultRow, diveId: string, notes: string, ownPhoto: import('../lib/species.js').OwnPhoto|null }}
@@ -22,8 +27,12 @@
   let { row, diveId, notes = $bindable(''), ownPhoto = $bindable(null) } = $props();
 
   const lang = $derived(currentLanguage());
-  /** A phone (faune-ajouter-fiche-android): the picture across the page, the names under it. */
-  const stacked = $derived(layout.phone && !desktopApp);
+  const look = $derived(speciesLook());
+  const iosLook = $derived(look === 'ios-phone' || look === 'ios-pad');
+  /** A phone (faune-ajouter-fiche-android, ios-faune-ajouter-fiche): the picture across a card, the names under it. */
+  const stacked = $derived(look === 'page' || look === 'ios-phone');
+  /** The picture: 358 × 240 on an Android phone, 358 × 220 on an iPhone (both as wide as the card), 200 on an iPad, 240 in a dialog. */
+  const picture = $derived(look === 'page' ? { w: 358, h: 240, r: 0 } : look === 'ios-phone' ? { w: 358, h: 220, r: 0 } : look === 'ios-pad' ? { w: 200, h: 200, r: 12 } : { w: 240, h: 0, r: 20 });
   const species = $derived(row.species);
   const own = $derived(row.own);
   const speciesId = $derived(row.key);
@@ -50,10 +59,10 @@
   });
 </script>
 
-<div class="bc-species-preview">
+<div class="bc-species-preview bc-species-preview--{look}" class:bc-species-preview--ios={iosLook}>
   <div class="bc-species-preview--top" class:bc-species-preview--stacked={stacked}>
     <div class="bc-species-preview--picture">
-      <SpeciesThumb {speciesId} {photo} own={ownPhoto ?? own?.photo ?? null} drawing={drawing ?? null} size={stacked ? 294 : 240} height={stacked ? 200 : 0} radius={20} full label badge={false} />
+      <SpeciesThumb {speciesId} {photo} own={ownPhoto ?? own?.photo ?? null} drawing={drawing ?? null} size={picture.w} height={picture.h} radius={picture.r} full label badge={false} />
       {#if offline && !ownPhoto}<span class="bc-species-preview--drawing-note">{t('species.drawingOffline')}</span>{/if}
     </div>
     <div class="bc-species-preview--texts">
@@ -64,20 +73,38 @@
       {#if offline}<div class="bc-species-preview--offline"><Icon name="wifiOff" size={14} weight={2} />{t('species.offlineList')}</div>{/if}
       {#if groupLine}<div class="bc-species-preview--group">{groupLine}</div>{/if}
       {#if credit}<div class="bc-species-preview--credit">{credit}</div>{/if}
-      <div class="bc-species-preview--photo-buttons">
-        <SpeciesPhotoChoice {diveId} change label={ownPhoto ? t('species.changePhoto') : t('species.addPhoto')} onchosen={(p) => (ownPhoto = p)} />
-      </div>
-      <p class="bc-species-preview--hint">{t('species.addPhotoLine')}</p>
+      {#if !iosLook}
+        <div class="bc-species-preview--photo-buttons">
+          <SpeciesPhotoChoice {diveId} change label={ownPhoto ? t('species.changePhoto') : t('species.addPhoto')} onchosen={(p) => (ownPhoto = p)} />
+        </div>
+      {/if}
+      {#if look === 'dialog'}<p class="bc-species-preview--hint">{t('species.addPhotoLine')}</p>{/if}
     </div>
   </div>
-  <label class="bc-species-preview--field">
-    <span class="bc-species-preview--label">{t('species.notes')}</span>
-    <textarea class="bc-species-preview--area" rows="1" placeholder={t('species.notesExample')} bind:value={notes}></textarea>
-  </label>
+  {#if iosLook}
+    <div class="bc-species-preview--cells">
+      <SpeciesPhotoChoice {diveId} change cell label={ownPhoto ? t('species.iosChangePhoto') : t('species.iosAddPhoto')} onchosen={(p) => (ownPhoto = p)} />
+    </div>
+    <p class="bc-species-preview--foot">{t('species.addPhotoLine')}</p>
+    <p class="bc-species-preview--section">{t('species.notesHeading')}</p>
+    <label class="bc-species-preview--cells bc-species-preview--notes-cell">
+      <textarea class="bc-species-preview--area" rows="1" aria-label={t('species.notes')} placeholder={t('species.notesExample')} bind:value={notes}></textarea>
+    </label>
+  {:else}
+    <label class="bc-species-preview--field">
+      <span class="bc-species-preview--label">{t('species.notes')}</span>
+      <textarea class="bc-species-preview--area" rows="1" placeholder={t('species.notesExample')} bind:value={notes}></textarea>
+    </label>
+    {#if look === 'page'}<p class="bc-species-preview--foot">{t('species.addPhotoLine')}</p>{/if}
+  {/if}
   {#if description}
     <div class="bc-species-preview--about">
-      <div class="bc-species-preview--about-title"><Icon name="menuBook" size={20} />{t('species.description')}</div>
-      <div class="bc-species-preview--about-card"><SpeciesDescription {description} lines={descriptionLines(phoneDevice)} /></div>
+      {#if iosLook}
+        <p class="bc-species-preview--section">{t('species.description')}</p>
+      {:else}
+        <div class="bc-species-preview--about-title"><Icon name="menuBook" size={20} />{t('species.description')}</div>
+      {/if}
+      <div class="bc-species-preview--about-card"><SpeciesDescription {description} lines={descriptionLines(phoneDevice)} ios={iosLook} /></div>
     </div>
   {/if}
 </div>
@@ -235,6 +262,210 @@
       padding: 14px 18px 12px;
       border-radius: 16px;
       background: var(--bc-surface);
+    }
+
+    /* ---- An Android phone (faune-ajouter*-fiche-android) ---- */
+    .bc-species-preview--page {
+      & .bc-species-preview--top {
+        margin: 0 16px;
+        border-radius: 24px;
+        overflow: hidden;
+        background: var(--bc-surface);
+        gap: 0;
+      }
+
+      & .bc-species-preview--picture {
+        border-radius: 0;
+        display: flex;
+
+        & > :global(.bc-species-thumb) {
+          width: 100% !important;
+        }
+      }
+
+      & .bc-species-preview--texts {
+        padding: 14px 16px 16px;
+        gap: 0;
+      }
+
+      & .bc-species-preview--sci {
+        line-height: 22px;
+      }
+
+      & .bc-species-preview--detail {
+        margin-top: 4px;
+        line-height: 18px;
+      }
+
+      & .bc-species-preview--group {
+        margin-top: 4px;
+      }
+
+      & .bc-species-preview--photo-buttons {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      & .bc-species-preview--field {
+        margin: 16px 16px 0;
+        min-height: 88px;
+        padding: 8px 12px 8px 16px;
+      }
+
+      & .bc-species-preview--foot {
+        margin: 8px 20px 0;
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--bc-text-2);
+      }
+
+      & .bc-species-preview--about {
+        margin: 20px 16px 0;
+      }
+
+      & .bc-species-preview--about-card {
+        padding: 16px 18px 12px;
+      }
+    }
+
+    /* ---- iPhone and iPad (ios-faune-ajouter*-fiche, tablette-faune-ajouter*-fiche) ---- */
+    .bc-species-preview--ios {
+      --bc-species-preview-inset: 16px;
+      --bc-species-preview-label: 32px;
+
+      & .bc-species-preview--name {
+        font-weight: 700;
+      }
+
+      & .bc-species-preview--sci {
+        font-size: 17px;
+        line-height: 22px;
+        color: var(--bc-species-ios-secondary);
+      }
+
+      & .bc-species-preview--detail {
+        margin-top: 2px;
+        color: var(--bc-species-ios-secondary);
+      }
+
+      & .bc-species-preview--group {
+        margin-top: 4px;
+      }
+
+      & .bc-species-preview--cells {
+        margin: 12px var(--bc-species-preview-inset) 0;
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--bc-surface);
+        display: block;
+      }
+
+      & .bc-species-preview--foot {
+        margin: 6px var(--bc-species-preview-label) 0;
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--bc-species-ios-secondary);
+      }
+
+      & .bc-species-preview--section {
+        margin: 20px var(--bc-species-preview-label) 6px;
+        font-size: 13px;
+        line-height: 18px;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: var(--bc-species-ios-secondary);
+      }
+
+      & .bc-species-preview--notes-cell {
+        margin-top: 0;
+        min-height: 66px;
+        box-sizing: border-box;
+        padding: 11px 16px;
+      }
+
+      & .bc-species-preview--area {
+        font-size: 17px;
+        line-height: 22px;
+        min-height: 22px;
+        color: var(--bc-species-ios-ink);
+
+        &::placeholder {
+          color: var(--bc-species-ios-placeholder);
+        }
+      }
+
+      & .bc-species-preview--about {
+        margin: 0;
+      }
+
+      & .bc-species-preview--about-card {
+        margin: 0 var(--bc-species-preview-inset);
+        padding: 11px 16px 10px;
+        border-radius: 12px;
+      }
+    }
+
+    .bc-species-preview--ios-phone {
+      & .bc-species-preview--top {
+        margin: 16px 16px 0;
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--bc-surface);
+        gap: 0;
+      }
+
+      & .bc-species-preview--picture {
+        border-radius: 0;
+        display: flex;
+
+        & > :global(.bc-species-thumb) {
+          width: 100% !important;
+        }
+      }
+
+      & .bc-species-preview--texts {
+        padding: 12px 16px 14px;
+        gap: 0;
+      }
+    }
+
+    .bc-species-preview--ios-pad {
+      --bc-species-preview-inset: 20px;
+      --bc-species-preview-label: 36px;
+
+      & .bc-species-preview--top {
+        margin: 0;
+        padding: 16px 20px 0;
+        gap: 16px;
+      }
+
+      & .bc-species-preview--picture {
+        border-radius: 12px;
+      }
+
+      & .bc-species-preview--texts {
+        gap: 0;
+      }
+
+      & .bc-species-preview--cells {
+        margin-top: 14px;
+      }
+
+      & .bc-species-preview--notes-cell {
+        margin-top: 0;
+        min-height: 44px;
+      }
+
+      & .bc-species-preview--section {
+        margin-top: 18px;
+        letter-spacing: 0;
+      }
+
+      & .bc-species-preview--about .bc-species-preview--section {
+        margin-top: 20px;
+        letter-spacing: 0.02em;
+      }
     }
   }
 </style>

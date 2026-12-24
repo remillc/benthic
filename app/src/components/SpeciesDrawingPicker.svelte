@@ -2,6 +2,8 @@
   // @ts-check
   // « Choisir un dessin » (task 2026-12-24-673; *-faune-saisie-dessins): the species drawings (tasks 665–671) by group, each with its
   // short label, the current choice outlined. A touch chooses and goes back to « Nouvelle espèce »; the ← goes back without a change.
+  // A full page on an Android phone (faune-saisie-dessins-android), an iOS sheet with « ‹ Retour » on an iPhone and an iPad
+  // (ios-faune-saisie-dessins, tablette-faune-saisie-dessins: uppercase group names): SpeciesDialog.svelte draws each.
   import SpeciesDialog from './SpeciesDialog.svelte';
   import { t } from '../lib/i18n.js';
   import { DRAWING_GROUPS, speciesDrawing } from '../lib/species-drawings.js';
@@ -10,7 +12,7 @@
   let { name, value, onpick, onback } = $props();
 </script>
 
-<SpeciesDialog title={t('species.pickDrawingTitle')} width={860} top={16} compact closeButton={false} class="bc-species-drawings" onclose={onback} {onback} backLabel={t('species.back')}>
+<SpeciesDialog title={t('species.pickDrawingTitle')} width={860} top={16} compact closeButton={false} class="bc-species-drawings" iosWidth={880} iosTop={6} onclose={onback} {onback} backLabel={t('species.back')} iosBackLabel={t('species.back')}>
   <p class="bc-species-drawings--line">{name.trim() ? t('species.pickDrawingLine', { name: name.trim() }) : t('species.pickDrawingLineNoName')}</p>
   <div class="bc-species-drawings--groups">
     {#each DRAWING_GROUPS as g (g.group)}
@@ -109,6 +111,57 @@
         color: var(--bc-species-accent);
         font-weight: 600;
       }
+    }
+
+    /* An Android phone (faune-saisie-dessins-android) */
+    :global(.bc-species-dialog--page) {
+      & .bc-species-drawings--line {
+        margin: 4px 20px 16px;
+      }
+
+      & .bc-species-drawings--groups {
+        padding: 0 16px 24px;
+        gap: 18px 20px;
+      }
+
+      & .bc-species-drawings--row {
+        flex-wrap: wrap;
+      }
+    }
+
+    /* iPhone and iPad (ios-faune-saisie-dessins, tablette-faune-saisie-dessins) */
+    :global(.bc-species-dialog--ios-phone),
+    :global(.bc-species-dialog--ios-pad) {
+      & .bc-species-drawings--line {
+        margin: 12px 20px 14px;
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--bc-species-ios-secondary);
+      }
+
+      & .bc-species-drawings--heading {
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 400;
+        text-transform: uppercase;
+        color: var(--bc-species-ios-secondary);
+      }
+    }
+
+    :global(.bc-species-dialog--ios-phone) {
+      & .bc-species-drawings--groups {
+        padding: 0 16px 24px;
+        gap: 18px 20px;
+      }
+
+      & .bc-species-drawings--row {
+        flex-wrap: wrap;
+      }
+    }
+
+    :global(.bc-species-dialog--ios-pad) .bc-species-drawings--groups {
+      padding: 0 20px 24px;
+      gap: 18px 28px;
     }
   }
 </style>

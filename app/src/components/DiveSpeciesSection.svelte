@@ -202,7 +202,7 @@
 </section>
 
 {#if dialog === 'add'}
-  <SpeciesDialog title={t('species.addTitle')} hidden={!!preview} onclose={() => (dialog = null)}>
+  <SpeciesDialog title={t('species.addTitle')} hidden={!!preview} lead="chevron" onclose={() => (dialog = null)}>
     <SpeciesAddBody {busy} onpick={picked} onown={ownStarted} />
   </SpeciesDialog>
 {:else if dialog === 'new'}
@@ -212,13 +212,13 @@
 {/if}
 
 {#if preview && dialog === 'add'}
-  <SpeciesDialog title={t('species.speciesTitle')} width={620} onclose={() => { preview = null; dialog = null; }} onback={() => (preview = null)} backLabel={t('species.backToResults')} onaction={addPreview} actionLabel={addLabel} actionPlus actionDisabled={busy}>
+  <SpeciesDialog title={t('species.speciesTitle')} width={620} onclose={() => { preview = null; dialog = null; }} onback={() => (preview = null)} backLabel={t('species.backToResults')} iosBackLabel={t('species.resultsShort')} iosActionLabel={t('species.add')} onaction={addPreview} actionLabel={addLabel} actionPlus actionDisabled={busy}>
     <SpeciesPreviewBody row={preview} {diveId} bind:notes={previewNotes} bind:ownPhoto={previewPhoto} />
   </SpeciesDialog>
 {/if}
 
 {#if open}
-  <SpeciesDialog title={t('species.observation')} width={620} onclose={closeObservation}>
+  <SpeciesDialog title={t('species.observation')} width={620} done onclose={closeObservation}>
     <SpeciesObservationBody observation={open} bind:notes={obsNotes} bind:ownPhoto={obsPhoto} onremove={removeOpen} {busy} />
   </SpeciesDialog>
 {/if}

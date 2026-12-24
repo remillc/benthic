@@ -270,7 +270,7 @@ test('the species page and the observation show the description as the mock-ups 
   const about = body.indexOf('{#if description}');
   const remove = body.indexOf('bc-species-obs--remove-row"');
   assert.ok(notes < about && about < remove, 'Description between Notes and « Retirer de cette plongée »');
-  assert.match(body, /<SpeciesDescription \{description\} lines=\{descriptionLines\(phoneDevice\)\} \/>/);
+  assert.match(body, /<SpeciesDescription \{description\} lines=\{descriptionLines\(phoneDevice\)\} ios=\{iosLook\} \/>/);
   const text = read('components/SpeciesDescription.svelte');
   assert.match(text, /href=\{description\.url\} target="_blank" rel="noopener"/);
   assert.match(text, /\{#if overflows\}[\s\S]*?species\.readMore/);

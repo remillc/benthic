@@ -3,13 +3,14 @@
   // A species' description (tasks 2026-12-23-661 and 2026-12-24-662; *-profil-especes-onglets-*, *-faune-observation*): the lead of
   // its Wikipedia article as is, then « Extrait de l'article Wikipédia · CC BY-SA 4.0 », the link opening the article in the
   // browser. `lines` clamps the text (the observation: 5 lines on phones, 4 in the dialogs) with « Lire la suite », which opens it
-  // in place; without it every paragraph shows. The parent draws the card.
+  // in place; without it every paragraph shows. The parent draws the card. `ios`: the iOS boards' sizes (ios-faune-*,
+  // tablette-faune-*: the text 17 px, « Lire la suite » in the body's weight, the source line 13 px).
   import Icon from './Icon.svelte';
   import { t, currentLanguage } from '../lib/i18n.js';
   import { descriptionOtherLang, descriptionParagraphs, languageName, splitAround } from '../lib/species.js';
 
-  /** @type {{ description: import('../lib/species.js').SpeciesDescription, lines?: number }} */
-  let { description, lines = 0 } = $props();
+  /** @type {{ description: import('../lib/species.js').SpeciesDescription, lines?: number, ios?: boolean }} */
+  let { description, lines = 0, ios = false } = $props();
 
   let open = $state(false);
   let overflows = $state(false);
@@ -35,7 +36,7 @@
   });
 </script>
 
-<div class="bc-species-description">
+<div class="bc-species-description" class:bc-species-description--ios={ios}>
   {#if shut}
     <p class="bc-species-description--text bc-species-description--clamped" lang={description.lang || undefined} style:-webkit-line-clamp={lines} bind:this={clamped}>{paragraphs.join(' ')}</p>
     {#if overflows}
@@ -110,6 +111,24 @@
 
       & :global(.bc-icon) {
         display: inline-block;
+      }
+    }
+
+    .bc-species-description--ios {
+      & .bc-species-description--text {
+        font-size: 17px;
+        line-height: 22px;
+      }
+
+      & .bc-species-description--more {
+        margin-top: 2px;
+        font-size: 17px;
+        font-weight: 400;
+      }
+
+      & .bc-species-description--source {
+        font-size: 13px;
+        color: var(--bc-species-ios-secondary);
       }
     }
   }

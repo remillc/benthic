@@ -7,6 +7,9 @@
   // (components/SpeciesDialog.svelte), a page on a phone.
   // Task 2026-12-24-673: each result ends with a chevron › (dark grey; the system's light grey on iOS): touching it opens the species'
   // page (« Espèce »), which adds it; nothing is added from the list.
+  // Each device's look (lib/species-look.js): the Android phone's page (faune-ajouter*-android: a 56 px search field, cards 16 px from
+  // the edges, the short credits), the iOS lists of the iPhone and the iPad (ios-faune-ajouter*, tablette-faune-ajouter*: the
+  // system's search field, uppercase headings, inset grouped rows, « Ajouter … vous-même » as a blue row).
   import Icon from './Icon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
   import SpeciesNameTag from './SpeciesNameTag.svelte';
@@ -14,7 +17,7 @@
   import { searchSpecies } from '../lib/species.svelte.js';
   import { habitatsText } from '../lib/species.js';
   import { connection } from '../lib/online.svelte.js';
-  import { ios, desktopApp, layout } from '../lib/layout.svelte.js';
+  import { speciesLook } from '../lib/species-look.js';
 
   /**
    * `onpick`: a result opened (its page); `onown`: « Ajouter … vous-même » with the text typed.
@@ -55,8 +58,12 @@
   });
 
   const lang = $derived(currentLanguage());
+  const look = $derived(speciesLook());
+  const iosLook = $derived(look === 'ios-phone' || look === 'ios-pad');
+  /** A phone's board gives the credits without the offline sentence (faune-ajouter-android, ios-faune-ajouter). */
+  const phone = $derived(look === 'page' || look === 'ios-phone');
   /** The results' tile, as the boards draw it: 56 px on an Android phone, 52 on an iPhone, 48 on a tablet and a computer. */
-  const tile = $derived(layout.phone && !desktopApp ? (ios ? 52 : 56) : 48);
+  const tile = $derived(look === 'page' ? 56 : look === 'ios-phone' ? 52 : 48);
   const ownRows = $derived(rows.filter((r) => r.own));
   const catalogueRows = $derived(rows.filter((r) => r.species));
 
@@ -90,7 +97,7 @@
       {#if sci}<span class="bc-species-add--sci">{sci}</span>{/if}
       <span class="bc-species-add--line">{lineOf(r)}</span>
     </span>
-    {#if ios}
+    {#if iosLook}
       <svg class="bc-species-add--next bc-species-add--next-ios" width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M3 3l7 7-7 7" /></svg>
     {:else}
       <svg class="bc-species-add--next" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
@@ -98,12 +105,18 @@
   </button>
 {/snippet}
 
-<div class="bc-species-add">
+<div class="bc-species-add bc-species-add--{look}" class:bc-species-add--ios={iosLook}>
   <label class="bc-species-add--search">
-    <Icon name="search" size={22} />
+    {#if iosLook}
+      <svg class="bc-species-add--glass" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0 -13zM15.5 15.5L20 20" /></svg>
+    {:else}
+      <Icon name="search" size={look === 'page' ? 24 : 22} weight={look === 'page' ? 1.8 : undefined} />
+    {/if}
     <input class="bc-species-add--input" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder={t('species.search')} aria-label={t('species.search')} bind:value={query} use:focus />
     {#if query}
-      <button type="button" class="bc-species-add--clear" aria-label={t('species.clear')} onclick={() => (query = '')}><Icon name="close" size={22} weight={2} /></button>
+      <button type="button" class="bc-species-add--clear" aria-label={t('species.clear')} onclick={() => (query = '')}>
+        {#if iosLook}<span class="bc-species-add--clear-ios"><svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></span>{:else}<Icon name="close" size={look === 'page' ? 20 : 22} weight={2} />{/if}
+      </button>
     {/if}
   </label>
 
@@ -122,15 +135,23 @@
       <p class="bc-species-add--empty" role="status">{t('species.noResult')}</p>
     {/if}
     {#if searching && !rows.length}<p class="bc-species-add--empty" role="status">{t('species.searching')}</p>{/if}
-    {#if !offline}<p class="bc-species-add--credits">{t('species.credits')}</p>{/if}
+    {#if !offline}<p class="bc-species-add--credits">{phone ? t('species.creditsShort') : t('species.credits')}</p>{/if}
     <div class="bc-species-add--card bc-species-add--own-card">
       <button type="button" class="bc-species-add--own" disabled={busy} onclick={() => onown(query.trim())}>
-        <span class="bc-species-add--pen" aria-hidden="true"><Icon name="pencilLine" size={20} weight={1.8} /></span>
+        {#if iosLook}
+          <span class="bc-species-add--pen-ios" aria-hidden="true"><Icon name="pencilLine" size={22} weight={1.8} /></span>
+        {:else}
+          <span class="bc-species-add--pen" aria-hidden="true"><Icon name="pencilLine" size={20} weight={1.8} /></span>
+        {/if}
         <span class="bc-species-add--texts">
           <span class="bc-species-add--name">{t('species.addYourself', { text: query.trim() })}</span>
           <span class="bc-species-add--own-line">{offline ? t('species.addYourselfOffline') : t('species.addYourselfLine')}</span>
         </span>
-        <span class="bc-species-add--chevron" aria-hidden="true"><Icon name="chevron" size={20} /></span>
+        {#if iosLook}
+          <svg class="bc-species-add--own-next" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" /></svg>
+        {:else}
+          <span class="bc-species-add--chevron" aria-hidden="true"><Icon name="chevron" size={20} /></span>
+        {/if}
       </button>
     </div>
   {:else}
@@ -309,6 +330,228 @@
       margin: 16px 28px 0;
       font-size: 14px;
       color: var(--bc-text-2);
+    }
+
+    /* ---- An Android phone (faune-ajouter*-android) ---- */
+    .bc-species-add--page {
+      & .bc-species-add--search {
+        margin: 0 16px;
+        height: 56px;
+        border-radius: 28px;
+        padding: 0 8px 0 16px;
+      }
+
+      & .bc-species-add--offline {
+        margin: 16px 16px 0;
+      }
+
+      & .bc-species-add--heading {
+        margin: 20px 20px 8px;
+        line-height: 20px;
+      }
+
+      & .bc-species-add--card {
+        margin: 0 16px;
+        border-radius: 20px;
+      }
+
+      & .bc-species-add--row {
+        padding: 10px 16px;
+      }
+
+      & .bc-species-add--own {
+        padding: 14px 16px;
+      }
+
+      & .bc-species-add--own-card {
+        margin-top: 16px;
+      }
+
+      & .bc-species-add--credits {
+        margin: 8px 20px 0;
+      }
+
+      & .bc-species-add--empty,
+      & .bc-species-add--hint {
+        margin: 16px 20px 0;
+      }
+    }
+
+    /* ---- iPhone and iPad (ios-faune-ajouter*, tablette-faune-ajouter*): 16 px from the edges on an iPhone, 20 on an iPad ---- */
+    .bc-species-add--ios {
+      --bc-species-add-inset: 16px;
+      --bc-species-add-label: 32px;
+
+      & .bc-species-add--search {
+        margin: 12px var(--bc-species-add-inset) 0;
+        height: 36px;
+        border-radius: 10px;
+        padding: 0 8px;
+        gap: 6px;
+        background: var(--bc-species-ios-search);
+        color: var(--bc-species-ios-search-icon);
+      }
+
+      & .bc-species-add--input {
+        font-size: 17px;
+        color: var(--bc-species-ios-ink);
+      }
+
+      & .bc-species-add--clear {
+        width: 28px;
+        height: 28px;
+      }
+
+      & .bc-species-add--offline {
+        margin: 12px var(--bc-species-add-inset) 0;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+
+      & .bc-species-add--heading {
+        margin: 20px var(--bc-species-add-label) 6px;
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 400;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: var(--bc-species-ios-secondary);
+      }
+
+      & .bc-species-add--card {
+        margin: 0 var(--bc-species-add-inset);
+        border-radius: 12px;
+      }
+
+      & .bc-species-add--row {
+        position: relative;
+        padding: 8px 16px;
+
+        & + .bc-species-add--row {
+          border-top: none;
+
+          &::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 80px;
+            right: 0;
+            height: 0.5px;
+            background: var(--bc-species-ios-row-line);
+          }
+        }
+      }
+
+      & .bc-species-add--name {
+        font-size: 17px;
+        font-weight: 400;
+        color: var(--bc-species-ios-ink);
+      }
+
+      & .bc-species-add--sci {
+        font-size: 15px;
+        color: var(--bc-species-ios-secondary);
+      }
+
+      & .bc-species-add--line {
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--bc-species-ios-secondary);
+      }
+
+      & .bc-species-add--credits {
+        margin: 6px var(--bc-species-add-label) 0;
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--bc-species-ios-secondary);
+      }
+
+      & .bc-species-add--own-card {
+        margin-top: 20px;
+      }
+
+      & .bc-species-add--own {
+        min-height: 44px;
+        padding: 10px 16px;
+
+        & .bc-species-add--name {
+          color: var(--bc-species-accent);
+        }
+      }
+
+      & .bc-species-add--own-line {
+        color: var(--bc-species-ios-secondary);
+      }
+
+      & .bc-species-add--empty,
+      & .bc-species-add--hint {
+        margin: 16px var(--bc-species-add-label) 0;
+        font-size: 15px;
+        color: var(--bc-species-ios-secondary);
+      }
+    }
+
+    .bc-species-add--ios-pad {
+      --bc-species-add-inset: 20px;
+      --bc-species-add-label: 36px;
+
+      & .bc-species-add--search {
+        margin-top: 14px;
+      }
+
+      & .bc-species-add--heading {
+        margin-top: 18px;
+        letter-spacing: 0;
+      }
+
+      & .bc-species-add--own-card {
+        margin-top: 18px;
+      }
+
+      & .bc-species-add--own-next {
+        stroke: var(--bc-species-ios-chevron);
+      }
+    }
+
+    .bc-species-add--glass {
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .bc-species-add--clear-ios {
+      width: 18px;
+      height: 18px;
+      border-radius: 9px;
+      background: var(--bc-species-ios-search-icon);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      & svg {
+        fill: none;
+        stroke: var(--bc-surface);
+        stroke-width: 3;
+        stroke-linecap: round;
+      }
+    }
+
+    .bc-species-add--pen-ios {
+      flex: none;
+      display: flex;
+      color: var(--bc-species-accent);
+    }
+
+    .bc-species-add--own-next {
+      flex: none;
+      fill: none;
+      stroke: var(--bc-species-ios-search-icon);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
   }
 </style>

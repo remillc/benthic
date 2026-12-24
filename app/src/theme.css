@@ -660,6 +660,23 @@
     --bc-species-empty-icon: #9A988F;
     --bc-species-offline-tag: #6B4E00;
     --bc-species-ios-chevron: #C7C7CC;
+    /* iPhone and iPad (ios-faune-*, tablette-faune-*): behind the page sheet, the form sheet's scrim, the ink, the secondary text,
+       the placeholder, the search field, the red of « Retirer » and the menu of « Choisir une image ». */
+    --bc-species-ios-behind: #1F2124;
+    --bc-species-ios-scrim: rgb(0 0 0 / 0.25);
+    --bc-species-ios-ink: #000000;
+    --bc-species-ios-secondary: #6C6C70;
+    --bc-species-ios-placeholder: #C4C4C6;
+    --bc-species-ios-search: rgb(118 118 128 / 0.12);
+    --bc-species-ios-search-icon: #8E8E93;
+    --bc-species-ios-danger: #FF3B30;
+    --bc-species-ios-menu: rgb(249 249 249 / 0.97);
+    --bc-species-ios-menu-line: #D1D1D6;
+    --bc-species-ios-row-line: #E3E1DC;
+    --bc-species-ios-dashed: #A8A8AD;
+    /* The iOS segmented control of « Espèces observées » (ios-profil-especes): the chosen segment and its shadow. */
+    --bc-species-ios-segment-on: #FFFFFF;
+    --bc-species-ios-segment-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
     --bc-trip-return: #1D6B63;
     /* « J’y retournerais » in editing (task 2026-12-07-530): the toggle on (tonal fill) and off (outline, grey text). */
     --bc-trip-return-container: #DDF0EE;
@@ -1106,6 +1123,20 @@
     --bc-species-empty-icon: #8A8D91;
     --bc-species-offline-tag: #F6E3A6;
     --bc-species-ios-chevron: #5B5B60;
+    --bc-species-ios-behind: #000000;
+    --bc-species-ios-scrim: rgb(0 0 0 / 0.45);
+    --bc-species-ios-ink: #FFFFFF;
+    --bc-species-ios-secondary: #AEAEB2;
+    --bc-species-ios-placeholder: #636366;
+    --bc-species-ios-search: rgb(118 118 128 / 0.24);
+    --bc-species-ios-search-icon: #8E8E93;
+    --bc-species-ios-danger: #FF453A;
+    --bc-species-ios-menu: rgb(44 44 46 / 0.97);
+    --bc-species-ios-menu-line: #48484A;
+    --bc-species-ios-row-line: #3A3C40;
+    --bc-species-ios-dashed: #636366;
+    --bc-species-ios-segment-on: #636366;
+    --bc-species-ios-segment-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
     --bc-trip-return: #7FCFC4;
     --bc-trip-return-container: #1C3A37;
     --bc-trip-return-off-line: #8E9196;
