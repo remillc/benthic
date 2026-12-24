@@ -12789,3 +12789,18 @@ With the « Description » section from 662, the iPad « Observation » sheet is
 **Check:**
 - [ ] The sheet scrolls; the top bar stays in place.
 - [ ] Scrolled to the bottom, « Retirer de cette plongée » is fully visible.
+
+## [ ] 2026-12-24-664 Fauna and flora: « Ajouter une espèce » without network on tablets and desktop
+
+The phones already have the offline state of « Ajouter une espèce » (`faune-ajouter-hors-ligne-android`, `ios-faune-ajouter-hors-ligne`). Do the same in the tablet and desktop dialogs:
+- Yellow banner under the search field: « Sans réseau, Benthic cherche dans les espèces les plus courantes. Le catalogue complet reviendra avec le réseau. » (no-wifi icon).
+- The list heading becomes « Espèces courantes »; results come from the offline list only and show « Liste hors ligne » (plus « déjà vue N fois » when it applies).
+- The credits line (WoRMS, GBIF…) is hidden.
+- « Ajouter « … » vous-même » reads « Vous pourrez la relier au catalogue plus tard ».
+- When the network comes back, the dialog returns to the full catalogue.
+
+**Mock-ups** (`docs/mockups`, new): `android-tablette-faune-ajouter-hors-ligne-paysage`, `tablette-faune-ajouter-hors-ligne`, `bureau-faune-ajouter-hors-ligne`.
+
+**Check:**
+- [ ] With no network, each dialog shows the banner and only the offline list.
+- [ ] When the network comes back, the full catalogue results return.
