@@ -12874,3 +12874,20 @@ Add a 24th drawing to the 665 table, in a new group « Amphibiens »: « Necture
 
 **Check:**
 - [ ] A mudpuppy (Necturus maculosus) with no photo shows the salamander drawing.
+
+## [ ] 2026-12-24-668 Fauna and flora: a genus or family name is not the species' name
+
+When a species has no common name in the user's language, the server sends the common name of its genus or family (for example « Sébaste » for a *Sebastes*). The app must not present it as the species' name.
+
+1. **Display.** Keep that name as the title, followed by a small grey tag `genre` (or `famille` when the name comes from the family), and the species' full scientific name below it, as for any species: **Sébaste** `genre` / *Sebastes fasciatus*. Same everywhere the name appears: search results, the Fauna and flora block of a dive, the observation, the species page and the species list in Profil. Tag: 11 px, semibold, `#4B4A47` on `#E7E4DD`, radius 4, 18 px high, 6 px after the name. Never add an article (« un sébaste »): it would need each name's grammatical gender in every language.
+2. **Species page only:** one line under the names, « Pas de nom en français pour cette espèce ; Sébaste est le nom de son genre. » (« … de sa famille » for a family name; the language name follows the app's language).
+3. **Description (task 661):** such species often have no article in the app's language. When the extract comes from another language (English first, as in 661), keep the text in that language (`lang` set on the paragraph) and add « (en anglais) » after the link in the attribution line.
+4. The server must say where the name comes from (species, genus or family). If it does not yet, add the field; the tag never guesses.
+
+**Mock-ups** (`docs/mockups`, new, « nom de genre »): `faune-ajouter-genre-android`, `profil-espece-genre-android`, `faune-observation-genre-android`, `ios-faune-ajouter-genre`, `ios-profil-espece-genre`, `ios-faune-observation-genre`, `android-tablette-faune-ajouter-genre-paysage`, `android-tablette-profil-especes-genre-paysage`, `android-tablette-faune-observation-genre-paysage`, `tablette-faune-ajouter-genre`, `tablette-profil-especes-genre`, `tablette-faune-observation-genre`, `bureau-faune-ajouter-genre`, `bureau-profil-especes-genre`, `bureau-faune-observation-genre`.
+
+**Check:**
+- [ ] Searching « sébaste » lists Grand sébaste (its own name, no tag) and the *Sebastes* with no French name as « Sébaste `genre` ».
+- [ ] The tag also shows in the dive's Fauna and flora block, the observation, the species page and the Profil list.
+- [ ] The species page shows the « Pas de nom en français… » line; a species with its own name does not.
+- [ ] An English extract carries « (en anglais) » in the attribution.
