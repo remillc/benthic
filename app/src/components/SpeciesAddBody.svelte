@@ -429,6 +429,8 @@
 
         & + .bc-species-add--row {
           border-top: none;
+          /* The separator takes its own 0.5 pt above the row (ios-faune-ajouter*). */
+          padding-top: 8.5px;
 
           &::before {
             content: '';
