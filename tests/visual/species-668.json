@@ -41,7 +41,7 @@
     "wait": 700
    },
    {
-    "eval": "(async()=>{const i=[...document.querySelectorAll('.bc-species-add--input')].pop();i.value='sébaste';i.dispatchEvent(new Event('input',{bubbles:true}));i.blur();return 1})()"
+    "eval": "(async()=>{const i=[...document.querySelectorAll('.bc-species-add--input')].pop();if(!i)return 0;i.value='sébaste';i.dispatchEvent(new Event('input',{bubbles:true}));i.blur();return 1})()"
    },
    {
     "wait": 2500
@@ -164,7 +164,7 @@
     "wait": 700
    },
    {
-    "eval": "(async()=>{const i=[...document.querySelectorAll('.bc-species-add--input')].pop();i.value='sébaste';i.dispatchEvent(new Event('input',{bubbles:true}));i.blur();return 1})()"
+    "eval": "(async()=>{const i=[...document.querySelectorAll('.bc-species-add--input')].pop();if(!i)return 0;i.value='sébaste';i.dispatchEvent(new Event('input',{bubbles:true}));i.blur();return 1})()"
    },
    {
     "wait": 2500
@@ -287,7 +287,7 @@
     "wait": 700
    },
    {
-    "eval": "(async()=>{const i=[...document.querySelectorAll('.bc-species-add--input')].pop();i.value='sébaste';i.dispatchEvent(new Event('input',{bubbles:true}));i.blur();return 1})()"
+    "eval": "(async()=>{const i=[...document.querySelectorAll('.bc-species-add--input')].pop();if(!i)return 0;i.value='sébaste';i.dispatchEvent(new Event('input',{bubbles:true}));i.blur();return 1})()"
    },
    {
     "wait": 2500
@@ -383,6 +383,9 @@
   "direct": true,
   "setup": [
    {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');return 1})()"
+   },
+   {
     "wait": 2500
    },
    {
@@ -413,7 +416,7 @@
     "wait": 700
    },
    {
-    "eval": "(async()=>{const i=[...document.querySelectorAll('.bc-species-add--input')].pop();i.value='sébaste';i.dispatchEvent(new Event('input',{bubbles:true}));i.blur();return 1})()"
+    "eval": "(async()=>{const i=[...document.querySelectorAll('.bc-species-add--input')].pop();if(!i)return 0;i.value='sébaste';i.dispatchEvent(new Event('input',{bubbles:true}));i.blur();return 1})()"
    },
    {
     "wait": 2500
@@ -429,6 +432,9 @@
   "plus": true,
   "direct": true,
   "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');return 1})()"
+   },
    {
     "wait": 2500
    },
@@ -464,6 +470,9 @@
   "plus": true,
   "direct": true,
   "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');return 1})()"
+   },
    {
     "wait": 2500
    },
@@ -503,6 +512,9 @@
   "direct": true,
   "setup": [
    {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');return 1})()"
+   },
+   {
     "wait": 2500
    },
    {
@@ -513,6 +525,13 @@
    },
    {
     "wait": 1500
+   },
+   {
+    "click": "[role=tab], .tab-link, button, a",
+    "text": "^\\s*Notes\\s*$"
+   },
+   {
+    "wait": 1200
    },
    {
     "click": ".page-current .bc-dive-detail--tabs [data-tab=notes], .bc-dive-detail--tabs [data-tab=notes]"
@@ -533,7 +552,7 @@
     "wait": 700
    },
    {
-    "eval": "(async()=>{const i=[...document.querySelectorAll('.bc-species-add--input')].pop();i.value='sébaste';i.dispatchEvent(new Event('input',{bubbles:true}));i.blur();return 1})()"
+    "eval": "(async()=>{const i=[...document.querySelectorAll('.bc-species-add--input')].pop();if(!i)return 0;i.value='sébaste';i.dispatchEvent(new Event('input',{bubbles:true}));i.blur();return 1})()"
    },
    {
     "wait": 2500
@@ -549,6 +568,9 @@
   "plus": true,
   "direct": true,
   "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');return 1})()"
+   },
    {
     "wait": 2500
    },
@@ -585,6 +607,9 @@
   "direct": true,
   "setup": [
    {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');return 1})()"
+   },
+   {
     "wait": 2500
    },
    {
@@ -595,6 +620,13 @@
    },
    {
     "wait": 1500
+   },
+   {
+    "click": "[role=tab], .tab-link, button, a",
+    "text": "^\\s*Notes\\s*$"
+   },
+   {
+    "wait": 1200
    },
    {
     "click": ".page-current .bc-dive-detail--tabs [data-tab=notes], .bc-dive-detail--tabs [data-tab=notes]"
