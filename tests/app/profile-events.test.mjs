@@ -199,3 +199,11 @@ test('the event badge goes between the diver’s values and the computer’s', (
   assert.equal(eventBadgeIndex([{ key: 'depth' }, { key: 'deco' }, { key: 'stop' }]), 1);
   assert.equal(eventBadgeIndex([{ key: 'depth' }]), 1);
 });
+
+test('the first gas change in the first minute is the start gas, a later one a change', () => {
+  // Dive 1387: « Air » a few seconds after the first sample, about 1.5 m down, is the gas the dive starts on.
+  assert.deepEqual(profileEvents([ev(25, 'gaschange', 20, 1)], samples), []);
+  // The same gas change after the first minute is a change; so is a second one in the first minute.
+  assert.deepEqual(profileEvents([ev(25, 'gaschange', 90, 1)], samples).map((m) => m.timeSeconds), [90]);
+  assert.deepEqual(profileEvents([ev(25, 'gaschange', 20, 1), ev(25, 'gaschange', 50, 2)], samples).map((m) => m.timeSeconds), [50]);
+});
