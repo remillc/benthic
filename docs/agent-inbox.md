@@ -12941,7 +12941,7 @@ The mock-up's cards are a little narrower so the groups still fit on 4 rows; not
 **Check:**
 - [ ] A bottlenose dolphin (Tursiops truncatus) or a beluga with no photo shows the dolphin; a harbour seal still shows the seal.
 
-## [ ] 2026-12-24-672 Dive profile: icon set for computer events (follow-up to 639)
+## [x] 2026-12-24-672 Dive profile: icon set for computer events (follow-up to 639)
 
 Task 639 drew five event types (bookmark, gas change, ascent too fast, ppO₂, low battery). This gives every libdivecomputer event type its icon, and redraws the gas change cylinder.
 
@@ -12976,5 +12976,5 @@ The marks on the curve (dot, red stretch for events with a duration, amber count
 **Mock-ups** (`docs/mockups`): `icones-graphique` (new, Thème canvas: all icons and marks); `bureau-profil-evenements`, `detail-zoom-plein-ecran-evenements-android`, `android-tablette-profil-plein-ecran-evenements-paysage` (new gas cylinder).
 
 **Check:**
-- [ ] Each event type shows its own icon; an unknown type shows « i » and its name in the bubble.
-- [ ] The gas change mark is the new cylinder on every platform.
+- [x] Each event type shows its own icon; an unknown type shows « i » and its name in the bubble.
+- [x] The gas change mark is the new cylinder on every platform.

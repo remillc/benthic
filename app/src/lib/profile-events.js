@@ -53,54 +53,68 @@ const SURFACE_MM = 750;
 const START_GAS_SECONDS = 60;
 
 /**
- * Each kind of event: its icon (Icon.svelte), whether it is an alert (amber), and whether its stretch is drawn in red when
- * it lasts. `other`: the computer's own words, an alert when its severity says so.
+ * Each kind of event: its icon (Icon.svelte; icones-graphique, task 2026-12-24-672), whether it is an alert (amber), and
+ * whether its stretch is drawn in red when it lasts. `other`: the computer's own words, an alert when its severity says so.
+ * `mode` and `tissue` have no icon of their own: « i », with their own words.
  * @type {Record<string, { icon: string, alert: boolean, red?: boolean }>}
  */
 export const EVENT_KINDS = {
   bookmark: { icon: 'eventBookmark', alert: false },
   gas: { icon: 'eventCylinder', alert: false },
-  mode: { icon: 'eventCylinder', alert: false },
+  mode: { icon: 'eventInfo', alert: false },
   ascent: { icon: 'eventAscent', alert: true, red: true },
   violation: { icon: 'eventMissedStop', alert: true, red: true },
+  ceiling: { icon: 'eventCeiling', alert: true, red: true },
   ppo2: { icon: 'eventExclaim', alert: true, red: true },
-  deco: { icon: 'eventDeco', alert: false },
+  deco: { icon: 'eventSafetyStop', alert: false },
   safetyStop: { icon: 'eventSafetyStop', alert: false },
+  deepStop: { icon: 'eventDeepStop', alert: false },
   battery: { icon: 'eventBattery', alert: true },
-  transmitter: { icon: 'eventSignal', alert: true },
-  time: { icon: 'eventClock', alert: true },
+  ndl: { icon: 'eventNdl', alert: true },
   depth: { icon: 'eventDepth', alert: true },
-  tissue: { icon: 'eventExclaim', alert: true },
+  time: { icon: 'eventClock', alert: true },
+  rbt: { icon: 'eventRbt', alert: true },
+  oxygen: { icon: 'eventGauge', alert: true },
+  transmitter: { icon: 'eventSignal', alert: true },
+  workload: { icon: 'eventWorkload', alert: true },
+  tissue: { icon: 'eventInfo', alert: true },
   heading: { icon: 'eventHeading', alert: false },
   surface: { icon: 'eventSurface', alert: false },
   other: { icon: 'eventInfo', alert: false },
 };
 
 /**
- * The kind of an event, from libdivecomputer's type and Subsurface's name (or the computer's own text); null for what is
- * never drawn as an event (a setpoint change).
+ * The kind of an event, from libdivecomputer's type and Subsurface's name (core/libdivecomputer.cpp, get_event_name: « deco
+ * stop », « rbt », « ceiling (safety stop) », « OLF », …) or the computer's own text (type 26, SAMPLE_EVENT_STRING: « Low
+ * battery », « Approaching NDL », …); null for what is never drawn as an event (a setpoint change).
  * @param {import('benthic-core').ComputerEvent} ev
  * @returns {keyof typeof EVENT_KINDS|null}
  */
 export function eventKind(ev) {
   const name = (ev.name ?? '').toLowerCase();
+  const t = ev.type;
   if (name === 'sp change') return null;
-  if (ev.type === EV.GASCHANGE || ev.type === EV.GASCHANGE2 || name === 'gaschange') return 'gas';
+  if (t === EV.GASCHANGE || t === EV.GASCHANGE2 || name === 'gaschange') return 'gas';
   if (name === 'modechange') return 'mode';
-  if (ev.type === EV.BOOKMARK || name === 'bookmark' || name === 'marker') return 'bookmark';
-  if (ev.type === EV.ASCENT || /ascen|speed/.test(name)) return 'ascent';
-  if (ev.type === EV.VIOLATION || ev.type === EV.CEILING || /violation|missed|ceiling broken/.test(name)) return 'violation';
-  if (ev.type === EV.PO2 || /p\s?o₂|ppo2|po2/.test(name)) return 'ppo2';
+  if (t === EV.BOOKMARK || name === 'bookmark' || name === 'marker') return 'bookmark';
+  if (t === EV.ASCENT || /ascen|speed/.test(name)) return 'ascent';
+  if (t === EV.VIOLATION || /violation|missed/.test(name)) return 'violation';
+  if (t === EV.CEILING || t === EV.CEILING_SAFETYSTOP || /ceiling/.test(name)) return 'ceiling';
+  if (t === EV.PO2 || /p\s?o₂|ppo2|po2/.test(name)) return 'ppo2';
   if (/batter/.test(name)) return 'battery';
-  if (ev.type === EV.TRANSMITTER || /transmitter|tank pressure|tank data/.test(name)) return 'transmitter';
-  if (ev.type === EV.SAFETYSTOP || ev.type === EV.SAFETYSTOP_VOLUNTARY || ev.type === EV.SAFETYSTOP_MANDATORY || ev.type === EV.CEILING_SAFETYSTOP || /safety stop/.test(name))
-    return 'safetyStop';
-  if (ev.type === EV.DECOSTOP || ev.type === EV.DEEPSTOP || ev.type === EV.FLOOR || /deco|deepstop/.test(name)) return 'deco';
-  if (ev.type === EV.RBT || ev.type === EV.AIRTIME || ev.type === EV.DIVETIME || /\brgt\b|\brbt\b|airtime|dive ?time/.test(name)) return 'time';
-  if (ev.type === EV.MAXDEPTH || /depth/.test(name)) return 'depth';
-  if (ev.type === EV.TISSUELEVEL || ev.type === EV.OLF || ev.type === EV.RGBM || /tissue/.test(name)) return 'tissue';
-  if (ev.type === EV.HEADING || name === 'heading') return 'heading';
-  if (ev.type === EV.SURFACE || name === 'surface') return 'surface';
+  if (t === EV.TRANSMITTER || /transmitter|tank pressure|tank data/.test(name)) return 'transmitter';
+  if (t === EV.SAFETYSTOP || t === EV.SAFETYSTOP_VOLUNTARY || t === EV.SAFETYSTOP_MANDATORY || /safety stop/.test(name)) return 'safetyStop';
+  if (t === EV.DEEPSTOP || /deep ?stop/.test(name)) return 'deepStop';
+  if (/\bndl\b|no[- ]?deco|no[- ]?stop/.test(name)) return 'ndl';
+  if (t === EV.DECOSTOP || t === EV.FLOOR || /deco|below floor/.test(name)) return 'deco';
+  if (t === EV.RBT || t === EV.AIRTIME || /\brgt\b|\brbt\b|airtime/.test(name)) return 'rbt';
+  if (t === EV.DIVETIME || /dive ?time/.test(name)) return 'time';
+  if (t === EV.MAXDEPTH || /depth/.test(name)) return 'depth';
+  if (t === EV.OLF || /\bolf\b|\bcns\b|\botu\b/.test(name)) return 'oxygen';
+  if (t === EV.WORKLOAD || /workload/.test(name)) return 'workload';
+  if (t === EV.TISSUELEVEL || t === EV.RGBM || /tissue/.test(name)) return 'tissue';
+  if (t === EV.HEADING || name === 'heading') return 'heading';
+  if (t === EV.SURFACE || name === 'surface') return 'surface';
   return 'other';
 }
 
