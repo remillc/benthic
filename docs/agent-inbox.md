@@ -12906,3 +12906,21 @@ The mock-up's cards are now a little narrower so the 10 groups fit on 4 rows; no
 
 **Check:**
 - [ ] A gammarid (Gammarus) or an isopod (Asellus) with no photo shows the isopod drawing, not the shrimp.
+
+## [ ] 2026-12-24-670 Fauna and flora: larger drawings in search results; back to the results from the observation
+
+**1. Search results of « Ajouter une espèce »** (normal, offline and genus-name cases): the species drawing fills about 80 % of its tile (40 px in a 48 px tile, 46 px in a 56 px tile), instead of the 60 % given in 665 for that list. Tiles keep their size. Photos are unchanged. Other lists keep the 665 sizes.
+
+**2. Observation opened from the search results:** the screen gets a way back to the results, which stay as they were (query and scroll position).
+- Android phone: the ✕ at the left becomes ←.
+- Android tablet and desktop: ← at the left of the title « Observation »; the ✕ at the right stays (closes everything).
+- iPhone and iPad: « Annuler » becomes « ‹ Résultats »; « OK » stays.
+- Opened from a dive's Fauna and flora block, the observation keeps its current header (✕ or « Annuler »): there are no results to go back to.
+
+**Mock-ups** (`docs/mockups`, updated):
+- Results: `faune-ajouter-android`, `faune-ajouter-hors-ligne-android`, `faune-ajouter-genre-android`, the `ios-faune-ajouter*`, `android-tablette-faune-ajouter*-paysage`, `tablette-faune-ajouter*` and `bureau-faune-ajouter*` boards.
+- Observation: `faune-observation-android`, `faune-observation-genre-android`, `ios-faune-observation`, `ios-faune-observation-genre`, `android-tablette-faune-observation-paysage`, `android-tablette-faune-observation-genre-paysage`, `tablette-faune-observation`, `tablette-faune-observation-defilee`, `tablette-faune-observation-genre`, `bureau-faune-observation`, `bureau-faune-observation-genre`.
+
+**Check:**
+- [ ] Result drawings are visibly larger, tiles unchanged.
+- [ ] From the results, the back control returns to the same results; from a dive, the header is unchanged.
