@@ -414,6 +414,33 @@ export const RELEASE_NOTES = {
         },
       ],
     },
+    {
+      title: { fr: 'Profil de plongée', en: 'Dive profile', de: 'Tauchprofil', es: 'Perfil de inmersión', ja: 'ダイブプロファイル', it: 'Profilo dell’immersione', ko: '다이브 프로필', zh: '潜水曲线' },
+      lines: [
+        {
+          label: 'fixed',
+          fr: 'La bulle d’un événement près de la surface, comme la batterie faible, n’est plus coupée par le haut du graphique.',
+          en: 'The bubble of an event near the surface, such as low battery, is no longer cut by the top of the chart.',
+          de: 'Die Blase eines Ereignisses nahe der Oberfläche, etwa schwache Batterie, wird nicht mehr am oberen Rand des Diagramms abgeschnitten.',
+          es: 'La burbuja de un evento cerca de la superficie, como batería baja, ya no se corta en la parte superior del gráfico.',
+          ja: '水面近くのイベント（バッテリー低下など）の吹き出しが、グラフの上端で切れなくなりました。',
+          it: 'Il fumetto di un evento vicino alla superficie, come la batteria scarica, non viene più tagliato dal bordo superiore del grafico.',
+          ko: '배터리 부족처럼 수면 가까이에서 생긴 이벤트의 말풍선이 더 이상 그래프 위쪽에서 잘리지 않아요.',
+          zh: '靠近水面的事件（如电量低）的提示框不再被图表顶部截断。',
+        },
+        {
+          label: 'fixed',
+          fr: 'Le gaz du début de la plongée n’est plus montré comme un changement de gaz.',
+          en: 'The gas a dive starts on is no longer shown as a gas change.',
+          de: 'Das Gas zu Beginn des Tauchgangs wird nicht mehr als Gaswechsel angezeigt.',
+          es: 'El gas con el que empieza la inmersión ya no se muestra como un cambio de gas.',
+          ja: 'ダイブ開始時のガスがガス切り替えとして表示されなくなりました。',
+          it: 'Il gas con cui inizia l’immersione non viene più mostrato come cambio di gas.',
+          ko: '다이빙을 시작할 때의 기체가 더 이상 기체 변경으로 표시되지 않아요.',
+          zh: '潜水开始时使用的气体不再显示为换气。',
+        },
+      ],
+    },
   ],
   '0.16.1': [
     {

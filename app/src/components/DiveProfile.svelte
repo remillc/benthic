@@ -1376,12 +1376,17 @@
       {@const g = eventGroups.find((group) => group.marks.length === 1 && group.marks[0].key === tipMark.key)}
       {#if g}
         {@const place = markPlace(g)}
+        <!-- Above the icon; below it when the frame has no room above (an event near the surface, dive 1385's
+             low battery: the bubble was cut by the frame's top). -->
+        {@const above = place.top - EVENT_ICON / 2 - 6}
+        {@const below = above < ((w.value || w.during ? 2 : 1) * 18 + 12)}
         <div
           class="bc-dive-profile--event-tip"
           class:bc-dive-profile--event-tip-start={place.left < 100}
           class:bc-dive-profile--event-tip-end={place.left > frameScreenWidth - 100}
+          class:bc-dive-profile--event-tip-below={below}
           style:left="{place.left}px"
-          style:top="{place.top - EVENT_ICON / 2 - 6}px"
+          style:top="{below ? place.top + EVENT_ICON / 2 + 6 : above}px"
           aria-hidden="true"
         >
           <strong>{w.title}</strong>
@@ -2282,7 +2287,7 @@
     .bc-dive-profile--event-tip {
       position: absolute;
       z-index: 3;
-      transform: translate(-50%, -100%);
+      transform: translate(var(--bc-tip-x, -50%), var(--bc-tip-y, -100%));
       display: flex;
       flex-direction: column;
       padding: 6px 10px;
@@ -2304,10 +2309,13 @@
       }
     }
     .bc-dive-profile--event-tip-start {
-      transform: translate(-16px, -100%);
+      --bc-tip-x: -16px;
     }
     .bc-dive-profile--event-tip-end {
-      transform: translate(calc(-100% + 16px), -100%);
+      --bc-tip-x: calc(-100% + 16px);
+    }
+    .bc-dive-profile--event-tip-below {
+      --bc-tip-y: 0;
     }
     /* The list of a count badge: under it, Material's menu surface (iOS: its own corners). */
     .bc-dive-profile--event-list {

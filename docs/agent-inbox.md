@@ -12861,3 +12861,120 @@ Follow-up to 665: the Fauna and flora and species mock-ups now show the final dr
 **Check:**
 - [ ] A trout with no photo shows the grouper drawing on the blue gradient.
 - [ ] The grey seal shows the new seal drawing.
+
+## [ ] 2026-12-24-667 Fauna and flora: amphibian drawing (correction to 665)
+
+Add a 24th drawing to the 665 table, in a new group « Amphibiens »: « Nectures et salamandres », a salamander seen from above with feathery gills (mudpuppy, olm…). Gradient `#B8A27C → #5E4A2C`; path in the mock-up.
+
+| Drawing | Taxa |
+|---|---|
+| Necture, salamandre | Amphibia (Caudata first; frogs and toads use it too until they get their own drawing) |
+
+**Mock-up** (`docs/mockups`): `icones-especes` (group « Amphibiens », 24 drawings).
+
+**Check:**
+- [ ] A mudpuppy (Necturus maculosus) with no photo shows the salamander drawing.
+
+## [ ] 2026-12-24-668 Fauna and flora: a genus or family name is not the species' name
+
+When a species has no common name in the user's language, the server sends the common name of its genus or family (for example « Sébaste » for a *Sebastes*). The app must not present it as the species' name.
+
+1. **Display.** Keep that name as the title, followed by a small grey tag `genre` (or `famille` when the name comes from the family), and the species' full scientific name below it, as for any species: **Sébaste** `genre` / *Sebastes fasciatus*. Same everywhere the name appears: search results, the Fauna and flora block of a dive, the observation, the species page and the species list in Profil. Tag: 11 px, semibold, `#4B4A47` on `#E7E4DD`, radius 4, 18 px high, 6 px after the name. Never add an article (« un sébaste »): it would need each name's grammatical gender in every language.
+2. **Species page only:** one line under the names, « Pas de nom en français pour cette espèce ; Sébaste est le nom de son genre. » (« … de sa famille » for a family name; the language name follows the app's language).
+3. **Description (task 661):** such species often have no article in the app's language. When the extract comes from another language (English first, as in 661), keep the text in that language (`lang` set on the paragraph) and add « (en anglais) » after the link in the attribution line.
+4. The server must say where the name comes from (species, genus or family). If it does not yet, add the field; the tag never guesses.
+
+**Mock-ups** (`docs/mockups`, new, « nom de genre »): `faune-ajouter-genre-android`, `profil-espece-genre-android`, `faune-observation-genre-android`, `ios-faune-ajouter-genre`, `ios-profil-espece-genre`, `ios-faune-observation-genre`, `android-tablette-faune-ajouter-genre-paysage`, `android-tablette-profil-especes-genre-paysage`, `android-tablette-faune-observation-genre-paysage`, `tablette-faune-ajouter-genre`, `tablette-profil-especes-genre`, `tablette-faune-observation-genre`, `bureau-faune-ajouter-genre`, `bureau-profil-especes-genre`, `bureau-faune-observation-genre`.
+
+**Check:**
+- [ ] Searching « sébaste » lists Grand sébaste (its own name, no tag) and the *Sebastes* with no French name as « Sébaste `genre` ».
+- [ ] The tag also shows in the dive's Fauna and flora block, the observation, the species page and the Profil list.
+- [ ] The species page shows the « Pas de nom en français… » line; a species with its own name does not.
+- [ ] An English extract carries « (en anglais) » in the attribution.
+
+## [ ] 2026-12-24-669 Fauna and flora: isopod and amphipod drawing (correction to 665)
+
+Add a 25th drawing to the 665 table, in the « Crustacés » group: « Isopodes et amphipodes », an isopod seen from above (segmented oval, antennae, short legs, two tail points). Gradient `#C9C3D6 → #5F5878`; path in the mock-up. It covers the small cave and freshwater crustaceans (aselles, gammares, caprelles, cirolanidés…).
+
+| Drawing | Taxa |
+|---|---|
+| Isopode, amphipode | Isopoda, Amphipoda |
+
+The mock-up's cards are now a little narrower so the 10 groups fit on 4 rows; nothing else changes.
+
+**Mock-up** (`docs/mockups`): `icones-especes` (25 drawings).
+
+**Check:**
+- [ ] A gammarid (Gammarus) or an isopod (Asellus) with no photo shows the isopod drawing, not the shrimp.
+
+## [ ] 2026-12-24-670 Fauna and flora: larger drawings in search results; back to the results from the observation
+
+**1. Search results of « Ajouter une espèce »** (normal, offline and genus-name cases): the species drawing fills about 80 % of its tile (40 px in a 48 px tile, 46 px in a 56 px tile), instead of the 60 % given in 665 for that list. Tiles keep their size. Photos are unchanged. Other lists keep the 665 sizes.
+
+**2. Observation opened from the search results:** the screen gets a way back to the results, which stay as they were (query and scroll position).
+- Android phone: the ✕ at the left becomes ←.
+- Android tablet and desktop: ← at the left of the title « Observation »; the ✕ at the right stays (closes everything).
+- iPhone and iPad: « Annuler » becomes « ‹ Résultats »; « OK » stays.
+- Opened from a dive's Fauna and flora block, the observation keeps its current header (✕ or « Annuler »): there are no results to go back to.
+
+**Mock-ups** (`docs/mockups`, updated):
+- Results: `faune-ajouter-android`, `faune-ajouter-hors-ligne-android`, `faune-ajouter-genre-android`, the `ios-faune-ajouter*`, `android-tablette-faune-ajouter*-paysage`, `tablette-faune-ajouter*` and `bureau-faune-ajouter*` boards.
+- Observation: `faune-observation-android`, `faune-observation-genre-android`, `ios-faune-observation`, `ios-faune-observation-genre`, `android-tablette-faune-observation-paysage`, `android-tablette-faune-observation-genre-paysage`, `tablette-faune-observation`, `tablette-faune-observation-defilee`, `tablette-faune-observation-genre`, `bureau-faune-observation`, `bureau-faune-observation-genre`.
+
+**Check:**
+- [ ] Result drawings are visibly larger, tiles unchanged.
+- [ ] From the results, the back control returns to the same results; from a dive, the header is unchanged.
+
+## [ ] 2026-12-24-671 Fauna and flora: cetacean drawing (correction to 665)
+
+Add a 26th drawing to the 665 table, in the « Reptiles et mammifères marins » group: « Cétacés », a dolphin in side view, horizontal, facing left (beak, melon, dorsal fin, pectoral fin, horizontal flukes). Gradient `#8FA9D6 → #2E3F7A`; path in the mock-up.
+
+| Drawing | Taxa |
+|---|---|
+| Dauphin, baleine | Cetacea (checked before Mammalia) |
+| Phoque, otarie | other Mammalia (seals, sea lions, otters, manatees) |
+
+The mock-up's cards are a little narrower so the groups still fit on 4 rows; nothing else changes. The seal is the only drawing based on Fluent Emoji (MIT); the dolphin is original.
+
+**Mock-up** (`docs/mockups`): `icones-especes` (26 drawings).
+
+**Check:**
+- [ ] A bottlenose dolphin (Tursiops truncatus) or a beluga with no photo shows the dolphin; a harbour seal still shows the seal.
+
+## [ ] 2026-12-24-672 Dive profile: icon set for computer events (follow-up to 639)
+
+Task 639 drew five event types (bookmark, gas change, ascent too fast, ppO₂, low battery). This gives every libdivecomputer event type its icon, and redraws the gas change cylinder.
+
+**Style (as in 639):** stroke 2.2 on a 24 grid, 6 px white halo, about 26 px on desktop/tablet and 22 px on phones; amber `#9A5B00` for alerts, near-black `#1F2124` for the rest; the icon carries the meaning.
+
+**Icons** (paths in the mock-up):
+
+| Event type | Icon | Colour |
+|---|---|---|
+| bookmark | bookmark | black |
+| gaschange, gaschange2 | cylinder (CylinderIcon shape, with valve) — **redrawn** | black |
+| ascent | double up-arrow | amber |
+| po2 | « ! » | amber |
+| battery (low) | battery | amber |
+| safetystop, safetystop_voluntary, safetystop_mandatory | pause bars | black |
+| deepstop | pause bars over a down arrow | black |
+| violation, decostop missed | pause bars, struck through | amber |
+| ceiling, ceiling_safetystop | line with an arrow up through it | amber |
+| ndl reached | hourglass | amber |
+| maxdepth | arrow down to a floor | amber |
+| divetime | clock | amber |
+| rbt | cylinder with « ! » | amber |
+| OLF / CNS | gauge | amber |
+| transmitter lost | signal struck through | amber |
+| workload | heart | amber |
+| heading | compass | black |
+| surface | wave with arrow up | black |
+| anything else | « i » in a circle; its bubble shows the computer's own event name | black |
+
+The marks on the curve (dot, red stretch for events with a duration, amber count badge, details-bar badge) are unchanged from 639; the mock-up shows them again for reference.
+
+**Mock-ups** (`docs/mockups`): `icones-graphique` (new, Thème canvas: all icons and marks); `bureau-profil-evenements`, `detail-zoom-plein-ecran-evenements-android`, `android-tablette-profil-plein-ecran-evenements-paysage` (new gas cylinder).
+
+**Check:**
+- [ ] Each event type shows its own icon; an unknown type shows « i » and its name in the bubble.
+- [ ] The gas change mark is the new cylinder on every platform.
