@@ -45,6 +45,7 @@
   import { shareMedia, downloadPhoto } from '../lib/media-share.js';
   import { Share } from '@capacitor/share';
   import SpeciesThumb from '../components/SpeciesThumb.svelte';
+  import SpeciesNameTag from '../components/SpeciesNameTag.svelte';
   import { diveKeyOf } from '../lib/inventory.js';
   import { tripSpecies, speciesParam } from '../lib/species.js';
   import { speciesPlus, ensureSpecies, summaries } from '../lib/species.svelte.js';
@@ -613,7 +614,7 @@
               <a href={`/profile/species/${speciesParam(summary.speciesId)}`} class="bc-trip--species-row">
                 <SpeciesThumb speciesId={summary.speciesId} photo={summary.photo} own={summary.ownPhotos[0] ?? null} drawing={summary.drawing} size={40} />
                 <span class="bc-trip--texts">
-                  <span class="bc-trip--species-name">{summary.name}</span>
+                  <span class="bc-trip--species-name">{summary.name}<SpeciesNameTag source={summary.nameSource} /></span>
                   <span class="bc-trip--species-line">{#if summary.scientificName}<i>{summary.scientificName}</i>{:else}{t('species.addedByYou')}{/if} · {t('species.countDives', { n: count })}</span>
                 </span>
               </a>

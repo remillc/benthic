@@ -6,6 +6,7 @@
   // article), and « Retirer de cette plongée ». No count field. The notes and the photo are bound to the caller, which saves.
   import Icon from './Icon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
+  import SpeciesNameTag from './SpeciesNameTag.svelte';
   import SpeciesPhotoChoice from './SpeciesPhotoChoice.svelte';
   import SpeciesDescription from './SpeciesDescription.svelte';
   import { t, currentLanguage } from '../lib/i18n.js';
@@ -36,7 +37,7 @@
   <div class="bc-species-obs--top">
     <SpeciesThumb speciesId={observation.speciesId} photo={observation.photo ?? null} own={ownPhoto} drawing={observation.drawing ?? null} size={240} radius={20} full label badge={false} />
     <div class="bc-species-obs--texts">
-      <div class="bc-species-obs--name">{observation.name}</div>
+      <div class="bc-species-obs--name">{observation.name}<SpeciesNameTag source={observation.nameSource} /></div>
       {#if observation.scientificName}<div class="bc-species-obs--sci">{observation.scientificName}</div>
       {:else if own}<div class="bc-species-obs--sci">{t('species.addedByYou')}</div>{/if}
       {#if detail}<div class="bc-species-obs--detail">{detail}</div>{/if}

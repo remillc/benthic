@@ -8765,6 +8765,15 @@
     },
     "sourceLine": "Extracto del {link}",
     "sourceLink": "artículo de Wikipedia",
+    "sourceInLanguage": "(en {language})",
+    "nameTag": {
+      "genus": "género",
+      "family": "familia"
+    },
+    "groupNameLine": {
+      "genus": "Esta especie no tiene nombre en {language}; {name} es el nombre de su género.",
+      "family": "Esta especie no tiene nombre en {language}; {name} es el nombre de su familia."
+    },
     "readMore": "Leer más",
     "withSpecies": {
       "one": "{n} inmersión con esta especie",

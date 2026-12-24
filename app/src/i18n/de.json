@@ -8469,6 +8469,15 @@
     },
     "sourceLine": "Auszug aus dem {link}",
     "sourceLink": "Wikipedia-Artikel",
+    "sourceInLanguage": "(auf {language})",
+    "nameTag": {
+      "genus": "Gattung",
+      "family": "Familie"
+    },
+    "groupNameLine": {
+      "genus": "Kein Name auf {language} für diese Art; {name} ist der Name ihrer Gattung.",
+      "family": "Kein Name auf {language} für diese Art; {name} ist der Name ihrer Familie."
+    },
     "readMore": "Weiterlesen",
     "withSpecies": {
       "one": "{n} Tauchgang mit dieser Art",

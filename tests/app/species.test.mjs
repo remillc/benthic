@@ -13,6 +13,7 @@ import {
   sortSpecies, filterSpecies, profileLine, tripSpecies, diveObservations, habitatsText, creditLine, firstAndLast, speciesParam,
   speciesIdOfParam, observationPath, ownSpeciesPath,
   speciesDescriptionOf, descriptionParagraphs, speciesTabs, recentDives, RECENT_DIVES, splitAround, descriptionFresh, DESCRIPTION_REFRESH_MS, descriptionLines,
+  offlineNameOf, nameSourceOf, groupNameLine, descriptionOtherLang, languageName,
 } from '../../app/src/lib/species.js';
 import { SYNCED_PREFIXES, isSyncedPath } from '../../app/src/lib/account-sync.js';
 import { createServerApi } from '../../app/src/lib/server-api.js';
@@ -289,6 +290,64 @@ test('the species lookup reads the descriptions; search results carry theirs', a
   const found = await api.speciesSearch('tok', { q: 'trut', lang: 'fr' });
   assert.equal(found.results[0].description, null);                                       // not a Wikipedia address
   assert.ok(!('description' in found.results[1]));                                          // an older server: unknown, asked later
+});
+
+// --- A genus or family name (task 2026-12-24-668) ----------------------------------------------------------
+
+const REDFISH = { id: 'worms:127252', scientificName: 'Sebastes fasciatus', names: { en: 'Acadian redfish' }, groupNames: { fr: { rank: 'genus', name: 'Sébaste' }, de: { rank: 'order', name: 'Drachenkopfartige' } }, family: 'Sebastidae', habitats: ['marine'] };
+const OCEAN_PERCH = { id: 'worms:127254', scientificName: 'Sebastes norvegicus', names: { fr: 'Grand sébaste', en: 'Golden redfish' }, family: 'Sebastidae', habitats: ['marine'] };
+
+test('a genus or family name is shown with where it comes from, before the English name; an order or a guess never', () => {
+  assert.deepEqual(offlineNameOf(REDFISH, 'fr-CA'), { name: 'Sébaste', nameSource: 'genus' });
+  assert.deepEqual(offlineNameOf(REDFISH, 'de'), { name: 'Acadian redfish' });                 // an order: no tag for it, English
+  assert.deepEqual(offlineNameOf(REDFISH, 'en'), { name: 'Acadian redfish' });
+  assert.deepEqual(offlineNameOf(OCEAN_PERCH, 'fr'), { name: 'Grand sébaste' });
+  const found = searchOffline([OCEAN_PERCH, REDFISH], 'sébaste', 'fr');
+  assert.deepEqual(found.map((s) => [s.name, s.nameSource ?? null]), [['Grand sébaste', null], ['Sébaste', 'genus']]);
+  assert.equal(nameSourceOf('species'), undefined);
+  assert.equal(nameSourceOf('family'), 'family');
+  // the observation keeps it, the summary and the profile list read it; an own species never has it
+  const o = newObservation({ id: 'o', diveId: 'd1', now: '2026-12-24T10:00:00Z', species: found[1] });
+  assert.equal(o.nameSource, 'genus');
+  assert.ok(!('nameSource' in newObservation({ id: 'p', diveId: 'd1', now: '2026-12-24T10:00:00Z', species: found[0] })));
+  const [summary] = speciesSummaries([o], [{ benthicId: 'd1', date: '2026-08-02' }]);
+  assert.equal(summary.nameSource, 'genus');
+  // the species page's line, in the app's language
+  const line = (source, p) => `Pas de nom en ${p.language} pour cette espèce ; ${p.name} est le nom de ${source === 'genus' ? 'son genre' : 'sa famille'}.`;
+  assert.equal(groupNameLine(summary, 'fr-CA', line), 'Pas de nom en français pour cette espèce ; Sébaste est le nom de son genre.');
+  assert.equal(groupNameLine({ name: 'Grand sébaste' }, 'fr', line), '');
+  assert.equal(groupNameLine({ name: 'Rotbarsche', nameSource: 'family' }, 'de', (s, p) => `${p.language} ${s}`), 'Deutsch family');
+});
+
+test('the server says where the name comes from; an older server or an unknown value: the species\' own', async () => {
+  const answers = [{ status: 200, text: JSON.stringify({ results: [
+    { id: 'worms:127252', name: 'Sébaste', nameSource: 'genus', scientificName: 'Sebastes fasciatus' },
+    { id: 'worms:127254', name: 'Grand sébaste', nameSource: 'species', scientificName: 'Sebastes norvegicus' },
+    { id: 'worms:1', name: 'X', nameSource: 'order', scientificName: 'X y' },
+    { id: 'worms:2', name: 'Y', scientificName: 'Y z' },
+  ] }) }];
+  const api = createServerApi({ baseUrl: 'https://server.example', transport: async () => answers.shift() });
+  const { results } = await api.speciesSearch('tok', { q: 'seb', lang: 'fr' });
+  assert.deepEqual(results.map((s) => s.nameSource ?? null), ['genus', null, null, null]);
+});
+
+test('an extract in another language than the app\'s says so after the link; a translated one is in the app\'s language', () => {
+  assert.equal(descriptionOtherLang({ ...DESC_FR, lang: 'en' }, 'fr-CA'), 'en');
+  assert.equal(descriptionOtherLang(DESC_FR, 'fr-CA'), '');
+  assert.equal(descriptionOtherLang({ ...DESC_FR, lang: '' }, 'fr'), '');
+  assert.equal(languageName('en', 'fr'), 'anglais');
+  const fr = JSON.parse(read('i18n/fr.json')).species;
+  assert.equal(fr.sourceInLanguage.replace('{language}', languageName('en', 'fr')), '(en anglais)');
+  assert.equal(fr.nameTag.genus, 'genre');
+  assert.equal(fr.nameTag.family, 'famille');
+  const text = read('components/SpeciesDescription.svelte');
+  assert.match(text, /\{after\}\{#if inLanguage\}\{' '\}\{inLanguage\}\{\/if\} · \{description\.license\}/);
+  // the tag follows the name on every screen that shows one
+  for (const [file, name] of [['components/SpeciesAddBody.svelte', 'bc-species-add--name'], ['components/DiveSpeciesSection.svelte', 'bc-dive-species--name'],
+    ['components/SpeciesObservationBody.svelte', 'bc-species-obs--name'], ['components/SpeciesPage.svelte', 'bc-species-page--name'],
+    ['components/SpeciesList.svelte', 'bc-species-list--name'], ['pages/Trip.svelte', 'bc-trip--species-name']]) {
+    assert.match(read(file), new RegExp(`class="${name}">\\{[^}]+\\}<SpeciesNameTag source=`), file);
+  }
 });
 
 // --- The trip's older words -------------------------------------------------------------------------------

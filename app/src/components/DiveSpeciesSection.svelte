@@ -7,6 +7,7 @@
   // computer. The free version and the demo logbook never get this component (pages/DiveDetail.svelte).
   import Icon from './Icon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
+  import SpeciesNameTag from './SpeciesNameTag.svelte';
   import SpeciesDialog from './SpeciesDialog.svelte';
   import SpeciesAddBody from './SpeciesAddBody.svelte';
   import SpeciesNewBody from './SpeciesNewBody.svelte';
@@ -121,7 +122,7 @@
         <button type="button" class="bc-dive-species--row" disabled={readOnly} onclick={() => openObservation(o)}>
           <SpeciesThumb speciesId={o.speciesId} photo={o.photo ?? null} own={o.ownPhoto ?? null} drawing={o.drawing ?? null} size={48} />
           <span class="bc-dive-species--texts">
-            <span class="bc-dive-species--name">{o.name}</span>
+            <span class="bc-dive-species--name">{o.name}<SpeciesNameTag source={o.nameSource} /></span>
             {#if o.scientificName}<span class="bc-dive-species--sci">{o.scientificName}</span>
             {:else if isOwnSpecies(o.speciesId)}<span class="bc-dive-species--sci">{t('species.addedByYou')}</span>{/if}
             {#if o.notes}<span class="bc-dive-species--note">{o.notes}</span>{/if}

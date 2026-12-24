@@ -10,9 +10,11 @@
   import GearIcon from './GearIcon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
   import SpeciesDescription from './SpeciesDescription.svelte';
-  import { t, currentLocale } from '../lib/i18n.js';
+  import SpeciesNameTag from './SpeciesNameTag.svelte';
+  import { t, currentLocale, currentLanguage } from '../lib/i18n.js';
   import { dateFormatOf, formatNumber } from '../lib/format.js';
-  import { creditLine, firstAndLast, recentDives, speciesTabs } from '../lib/species.js';
+  import { creditLine, firstAndLast, groupNameLine, recentDives, speciesTabs } from '../lib/species.js';
+  import { ios, phoneDevice } from '../lib/layout.svelte.js';
   import { diveParamOf } from '../lib/dive-id.js';
   import { filterLogbookBySpecies, speciesDescription } from '../lib/species.svelte.js';
   import { chooseSection } from '../lib/navigation.svelte.js';
@@ -23,6 +25,8 @@
   const credit = $derived(creditLine(summary.photo, summary.speciesId, { photo: (v) => t('species.creditPhoto', { v }), name: (v) => t('species.creditName', { v }) }));
   const times = $derived(firstAndLast(summary, currentLocale()));
   const recent = $derived(recentDives(summary));
+  // A name that is its genus's or family's (task 2026-12-24-668): « Pas de nom en français pour cette espèce ; Sébaste est le nom de son genre. »
+  const groupLine = $derived(groupNameLine(summary, currentLanguage(), (source, params) => t(`species.groupNameLine.${source}`, params)));
 
   /** undefined while it is read, null without an article. @type {import('../lib/species.js').SpeciesDescription|null|undefined} */
   let description = $state(undefined);
@@ -69,8 +73,9 @@
     {/if}
   </div>
   <div class="bc-species-page--about">
-    <h2 class="bc-species-page--name">{summary.name}</h2>
+    <h2 class="bc-species-page--name">{summary.name}<SpeciesNameTag source={summary.nameSource} large={phoneDevice && !ios} /></h2>
     <div class="bc-species-page--sci">{summary.scientificName || (summary.own ? t('species.addedByYou') : '')}</div>
+    {#if groupLine}<p class="bc-species-page--group-line">{groupLine}</p>{/if}
     <div class="bc-species-page--figures">
       <div class="bc-species-page--figure"><span class="bc-species-page--value">{formatNumber(summary.count, 0)}</span><span class="bc-species-page--label">{t('species.divesWord', { n: summary.count })}</span></div>
       <div class="bc-species-page--figure"><span class="bc-species-page--value">{times.first}</span><span class="bc-species-page--label">{t('species.firstTime')}</span></div>
@@ -187,6 +192,13 @@
       font-size: 17px;
       font-style: italic;
       color: var(--bc-text-2);
+    }
+
+    .bc-species-page--group-line {
+      margin: 6px 0 0;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--bc-text);
     }
 
     .bc-species-page--figures {

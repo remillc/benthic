@@ -8342,6 +8342,15 @@
     },
     "sourceLine": "Excerpt from the {link}",
     "sourceLink": "Wikipedia article",
+    "sourceInLanguage": "(in {language})",
+    "nameTag": {
+      "genus": "genus",
+      "family": "family"
+    },
+    "groupNameLine": {
+      "genus": "No {language} name for this species; {name} is the name of its genus.",
+      "family": "No {language} name for this species; {name} is the name of its family."
+    },
     "readMore": "Read more",
     "withSpecies": {
       "one": "{n} dive with this species",

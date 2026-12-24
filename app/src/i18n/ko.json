@@ -8468,6 +8468,15 @@
     },
     "sourceLine": "{link}에서 발췌",
     "sourceLink": "위키백과 문서",
+    "sourceInLanguage": "({language})",
+    "nameTag": {
+      "genus": "속",
+      "family": "과"
+    },
+    "groupNameLine": {
+      "genus": "이 종은 {language} 이름이 없습니다. {name}은(는) 속의 이름입니다.",
+      "family": "이 종은 {language} 이름이 없습니다. {name}은(는) 과의 이름입니다."
+    },
     "readMore": "더 보기",
     "withSpecies": {
       "one": "이 종이 있는 다이빙 {n}회",

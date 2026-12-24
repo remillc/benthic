@@ -8468,6 +8468,15 @@
     },
     "sourceLine": "{link}より抜粋",
     "sourceLink": "ウィキペディアの記事",
+    "sourceInLanguage": "（{language}）",
+    "nameTag": {
+      "genus": "属",
+      "family": "科"
+    },
+    "groupNameLine": {
+      "genus": "この種には{language}の名前がありません。{name}は属の名前です。",
+      "family": "この種には{language}の名前がありません。{name}は科の名前です。"
+    },
     "readMore": "続きを読む",
     "withSpecies": {
       "one": "この種がいたダイビング {n}本",

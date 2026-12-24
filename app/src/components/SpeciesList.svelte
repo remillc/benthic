@@ -6,6 +6,7 @@
   // 360 px list beside the species' page on a wide screen, the species shown lit; `onpick` takes the choice.
   import Icon from './Icon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
+  import SpeciesNameTag from './SpeciesNameTag.svelte';
   import { t, currentLanguage } from '../lib/i18n.js';
   import { formatDate } from '../lib/format.js';
   import { deviceStore } from '../lib/device-store.js';
@@ -71,7 +72,7 @@
         <a href={`/profile/species/${speciesParam(s.speciesId)}`} class="bc-species-list--row" class:prevent-router={!!onpick} class:bc-species-list--on={pane && selected === s.speciesId} aria-current={pane && selected === s.speciesId ? 'true' : undefined} onclick={(e) => pick(e, s.speciesId)}>
           <SpeciesThumb speciesId={s.speciesId} photo={s.photo} own={s.ownPhotos[0] ?? null} drawing={s.drawing} size={48} />
           <span class="bc-species-list--texts">
-            <span class="bc-species-list--name">{s.name}</span>
+            <span class="bc-species-list--name">{s.name}<SpeciesNameTag source={s.nameSource} /></span>
             {#if s.scientificName}<span class="bc-species-list--sci">{s.scientificName}</span>{/if}
             <span class="bc-species-list--meta">{rowLine(s)}</span>
           </span>

@@ -8468,6 +8468,15 @@
     },
     "sourceLine": "摘自{link}",
     "sourceLink": "维基百科条目",
+    "sourceInLanguage": "（{language}）",
+    "nameTag": {
+      "genus": "属",
+      "family": "科"
+    },
+    "groupNameLine": {
+      "genus": "此物种没有{language}名称；{name}是其所在属的名称。",
+      "family": "此物种没有{language}名称；{name}是其所在科的名称。"
+    },
     "readMore": "阅读全文",
     "withSpecies": {
       "one": "有此物种的潜水 {n} 次",

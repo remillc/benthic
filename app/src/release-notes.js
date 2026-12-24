@@ -234,6 +234,18 @@ export const RELEASE_NOTES = {
       title: { fr: 'Faune et flore', en: 'Wildlife', de: 'Tiere und Pflanzen', es: 'Fauna y flora', ja: '動植物', it: 'Fauna e flora', ko: '동식물', zh: '动植物' },
       lines: [
         {
+          label: 'improved',
+          only: 'plus',
+          fr: 'Une espèce sans nom dans votre langue montre celui de son genre ou de sa famille, marqué « genre » ou « famille ».',
+          en: 'A species with no name in your language shows the name of its genus or family, marked « genus » or « family ».',
+          de: 'Eine Art ohne Namen in Ihrer Sprache zeigt den Namen ihrer Gattung oder Familie, markiert mit « Gattung » oder « Familie ».',
+          es: 'Una especie sin nombre en su idioma muestra el de su género o su familia, marcado « género » o « familia ».',
+          ja: 'あなたの言語で名前のない種には、属または科の名前が「属」「科」の印付きで表示されます。',
+          it: 'Una specie senza nome nella tua lingua mostra quello del suo genere o della sua famiglia, segnato « genere » o « famiglia ».',
+          ko: '사용하는 언어로 된 이름이 없는 종은 속이나 과의 이름을 « 속 » 또는 « 과 » 표시와 함께 보여줘요.',
+          zh: '在您的语言中没有名称的物种会显示其属或科的名称，并标注“属”或“科”。',
+        },
+        {
           label: 'new',
           only: 'plus',
           fr: 'Notez les espèces vues sur une plongée, avec leur photo et une note. La recherche marche aussi sans réseau pour les espèces courantes.',

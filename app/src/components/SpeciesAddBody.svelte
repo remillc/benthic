@@ -7,6 +7,7 @@
   // (components/SpeciesDialog.svelte), a page on a phone.
   import Icon from './Icon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
+  import SpeciesNameTag from './SpeciesNameTag.svelte';
   import { t, currentLanguage } from '../lib/i18n.js';
   import { searchSpecies } from '../lib/species.svelte.js';
   import { habitatsText } from '../lib/species.js';
@@ -80,7 +81,7 @@
   <button type="button" class="bc-species-add--row" disabled={busy} onclick={() => onpick(r)}>
     <SpeciesThumb speciesId={r.key} photo={r.species?.photo ?? null} own={r.own?.photo ?? null} drawing={r.species?.drawing ?? r.own?.drawing ?? null} size={48} />
     <span class="bc-species-add--texts">
-      <span class="bc-species-add--name">{name}</span>
+      <span class="bc-species-add--name">{name}<SpeciesNameTag source={r.own ? null : r.species?.nameSource} /></span>
       {#if sci}<span class="bc-species-add--sci">{sci}</span>{/if}
       <span class="bc-species-add--line">{lineOf(r)}</span>
     </span>

@@ -5,15 +5,17 @@
 //
 // Files of the `benthic` branch (docs/account-sync.md, « Species »), one file per observation so that two devices adding species
 // to the same dive merge cleanly:
-//   observations/<id>.json  { format: 1, id, diveId, speciesId, name, scientificName, family, habitats, drawing?, photo, ownPhoto?,
-//                             notes?, createdAt, updatedAt }
+//   observations/<id>.json  { format: 1, id, diveId, speciesId, name, nameSource?, scientificName, family, habitats, drawing?, photo,
+//                             ownPhoto?, notes?, createdAt, updatedAt }
 //   species/<id>.json       { format: 1, id, name, scientificName?, notes?, photo?, catalogueId?, drawing?, createdAt, updatedAt }
 // `diveId` is the dive's Benthic id. `speciesId` is the catalogue id (`worms:<AphiaID>` or `gbif:<taxonKey>`, kept so that names can
 // be refreshed and translated) or `own:<id>` for a species the diver added. The names, family, habitats, drawing and catalogue photo
 // are a copy taken when the species was added, so that the screens work without a network. `drawing` (task 2026-12-24-665) is the
 // key of the drawing shown when there is no photo (lib/species-drawings.js), chosen by the catalogue; an own species has one only
 // when it is linked to a catalogue species. `ownPhoto` (`{ hash, diveId }`) is one of the
-// dive's photos (lib/dive-media.js), chosen for this observation only.
+// dive's photos (lib/dive-media.js), chosen for this observation only. `nameSource` (task 2026-12-24-668) is `genus` or `family`
+// when `name` is the common name of the species' genus or family (it had none of its own in the language it was added in): the
+// screens tag it (« Sébaste `genre` »), never show it as the species' own name; absent for the species' own name.
 
 import { normalise } from './site-search.js';
 import { drawingKey } from './species-drawings.js';
@@ -38,12 +40,17 @@ export const HABITATS = /** @type {const} */ (['freshwater', 'brackish', 'marine
  * @typedef {{ url: string, thumbUrl: string, author: string, license: string, licenseUrl?: string|null, source: string, sourceUrl?: string|null }} CataloguePhoto
  */
 /**
- * A species of the catalogue, with its common name in the app's language.
- * @typedef {{ id: string, name: string, scientificName: string, family: string, habitats: string[], drawing?: string|null, photo: CataloguePhoto|null, alias?: string, description?: SpeciesDescription|null }} CatalogueSpecies
+ * Where a shown name comes from when it is not the species' own (task 2026-12-24-668): its genus's or its family's common name.
+ * @typedef {'genus'|'family'} NameSource
  */
 /**
- * One species of the offline list (names in every language, no photo).
- * @typedef {{ id: string, scientificName: string, names: Record<string, string>, family?: string, habitats?: string[], drawing?: string }} OfflineSpecies
+ * A species of the catalogue, with its common name in the app's language (`nameSource`: that name is its genus's or family's).
+ * @typedef {{ id: string, name: string, nameSource?: NameSource, scientificName: string, family: string, habitats: string[], drawing?: string|null, photo: CataloguePhoto|null, alias?: string, description?: SpeciesDescription|null }} CatalogueSpecies
+ */
+/**
+ * One species of the offline list (names in every language, no photo; `groupNames`: per language with no name of the species, its
+ * genus's or family's).
+ * @typedef {{ id: string, scientificName: string, names: Record<string, string>, groupNames?: Record<string, { rank: string, name: string }>, family?: string, habitats?: string[], drawing?: string }} OfflineSpecies
  */
 /**
  * A species' description (task 2026-12-23-661): the lead of its Wikipedia article in `lang` (the app's language, else English),
@@ -59,6 +66,7 @@ export const HABITATS = /** @type {const} */ (['freshwater', 'brackish', 'marine
  * @property {string} diveId
  * @property {string} speciesId
  * @property {string} name
+ * @property {NameSource} [nameSource] `name` is the genus's or family's
  * @property {string} [scientificName]
  * @property {string} [family]
  * @property {string[]} [habitats]
@@ -91,16 +99,29 @@ export const isObservation = (f) => !!f && typeof f.id === 'string' && typeof f.
 /** @param {any} f @returns {f is OwnSpecies} */
 export const isOwnSpeciesFile = (f) => !!f && typeof f.id === 'string' && typeof f.name === 'string' && f.name.trim() !== '';
 
+/** A name source the screens know, else none (the species' own name). @param {unknown} v @returns {NameSource|undefined} */
+export const nameSourceOf = (v) => (v === 'genus' || v === 'family' ? v : undefined);
+
 /**
- * The common name of an offline species in the app's language: its own, then the base language (fr-CA reads fr), then English,
+ * The common name of an offline species in the app's language, as the server chooses it (benthic-server docs/species-catalogue.md,
+ * « Which name »): its own (fr-CA reads fr), then its genus's or family's in that language (`nameSource`), then its English name,
  * else the scientific name.
  * @param {OfflineSpecies} s @param {string} lang
+ * @returns {{ name: string, nameSource?: NameSource }}
  */
-export function offlineName(s, lang) {
+export function offlineNameOf(s, lang) {
   const names = s.names ?? {};
   const base = lang.split('-')[0];
-  return text(names[lang]) || text(names[base]) || text(names.en) || s.scientificName;
+  const own = text(names[lang]) || text(names[base]);
+  if (own) return { name: own };
+  const group = s.groupNames?.[lang] ?? s.groupNames?.[base];
+  const source = nameSourceOf(group?.rank);
+  if (source && text(group?.name)) return { name: text(group?.name), nameSource: source };
+  return { name: text(names.en) || s.scientificName };
 }
+
+/** The name alone of offlineNameOf. @param {OfflineSpecies} s @param {string} lang */
+export const offlineName = (s, lang) => offlineNameOf(s, lang).name;
 
 /**
  * How well a name answers the search: 0 it starts with the text (or one of its words does), 1 it contains it, -1 no.
@@ -125,7 +146,7 @@ export function searchOffline(list, query, lang, limit = 20) {
   /** @type {{ s: CatalogueSpecies, r: number, i: number }[]} */
   const hits = [];
   list.forEach((s, i) => {
-    const shown = offlineName(s, lang);
+    const { name: shown, nameSource } = offlineNameOf(s, lang);
     let best = rank(normalise(shown), q);
     let alias = '';
     const sci = rank(normalise(s.scientificName), q);
@@ -138,7 +159,7 @@ export function searchOffline(list, query, lang, limit = 20) {
       }
     }
     if (best < 0) return;
-    hits.push({ s: { id: s.id, name: shown, scientificName: s.scientificName, family: s.family ?? '', habitats: s.habitats ?? [], drawing: drawingKey(s.drawing), photo: null, ...(alias ? { alias: alias.toLocaleLowerCase(lang) } : {}) }, r: best, i });
+    hits.push({ s: { id: s.id, name: shown, ...(nameSource ? { nameSource } : {}), scientificName: s.scientificName, family: s.family ?? '', habitats: s.habitats ?? [], drawing: drawingKey(s.drawing), photo: null, ...(alias ? { alias: alias.toLocaleLowerCase(lang) } : {}) }, r: best, i });
   });
   return hits
     .sort((a, b) => a.r - b.r || a.i - b.i)
@@ -209,7 +230,8 @@ export function newObservation({ id, diveId, now, species = null, own = null, no
   }
   if (!species) throw new Error('NO_SPECIES');
   return {
-    format: 1, id, diveId, speciesId: species.id, name: species.name, scientificName: species.scientificName,
+    format: 1, id, diveId, speciesId: species.id, name: species.name, ...(nameSourceOf(species.nameSource) ? { nameSource: species.nameSource } : {}),
+    scientificName: species.scientificName,
     ...(species.family ? { family: species.family } : {}), habitats: [...(species.habitats ?? [])],
     ...(drawingKey(species.drawing) ? { drawing: /** @type {string} */ (species.drawing) } : {}), photo: species.photo ?? null,
     ...(n ? { notes: n } : {}), createdAt: now, updatedAt: now,
@@ -267,6 +289,7 @@ export function newOwnSpecies({ id, now, name, scientificName = '', notes = '', 
  * @typedef {Object} SpeciesSummary
  * @property {string} speciesId
  * @property {string} name
+ * @property {NameSource} [nameSource] `name` is the genus's or family's (never for an own species)
  * @property {string} scientificName
  * @property {string} family
  * @property {string[]} habitats
@@ -313,6 +336,7 @@ export function speciesSummaries(observations, dives, own = []) {
     out.push({
       speciesId,
       name: ownFile?.name ?? newest.name,
+      ...(!ownFile && nameSourceOf(newest.nameSource) ? { nameSource: newest.nameSource } : {}),
       scientificName: (ownFile ? ownFile.scientificName : newest.scientificName) ?? '',
       family: newest.family ?? '',
       habitats: newest.habitats ?? [],
@@ -399,7 +423,7 @@ export function habitatsText(habitats, word, lang) {
 }
 
 /** The source of a species' names, from its id: WoRMS or GBIF (an own species has none). @param {string} speciesId */
-export function nameSource(speciesId) {
+export function namesProvider(speciesId) {
   if (speciesId.startsWith('worms:')) return 'WoRMS';
   if (speciesId.startsWith('gbif:')) return 'GBIF';
   return '';
@@ -421,7 +445,7 @@ export function photoSourceName(source) {
 export function creditLine(photo, speciesId, labels) {
   const parts = [];
   if (photo) parts.push(labels.photo([photo.author, photo.license, photoSourceName(photo.source)].filter(Boolean).join(', ')));
-  const names = nameSource(speciesId);
+  const names = namesProvider(speciesId);
   if (names) parts.push(labels.name(names));
   return parts.join(' · ');
 }
@@ -452,6 +476,38 @@ export function speciesDescriptionOf(d) {
     lang: typeof d.lang === 'string' ? d.lang : '', title: typeof d.title === 'string' ? d.title : '', text: d.text.trim(), url: d.url,
     license: typeof d.license === 'string' && d.license ? d.license : 'CC BY-SA 4.0',
   };
+}
+
+/**
+ * The language a description is in, when it is not the app's (task 2026-12-24-668: « (en anglais) » after the link), else ''.
+ * A machine translation is in the app's language: none.
+ * @param {SpeciesDescription} d @param {string} appLang
+ */
+export function descriptionOtherLang(d, appLang) {
+  const lang = (d.lang ?? '').split('-')[0].toLowerCase();
+  return lang && lang !== appLang.split('-')[0].toLowerCase() ? lang : '';
+}
+
+/**
+ * The species page's line under the names when its name is its genus's or family's (task 2026-12-24-668), from the text given by
+ * `line` (« Pas de nom en {language} pour cette espèce ; {name} est le nom de son genre. »), the language named in the app's language.
+ * '' for a species' own name.
+ * @param {{ name: string, nameSource?: NameSource }} s @param {string} appLang
+ * @param {(source: NameSource, params: { language: string, name: string }) => string} line
+ */
+export function groupNameLine(s, appLang, line) {
+  const source = nameSourceOf(s.nameSource);
+  if (!source) return '';
+  return line(source, { language: languageName(appLang.split('-')[0], appLang), name: s.name });
+}
+
+/** A language's name in the app's language, as a phrase uses it (« anglais », « English »). @param {string} lang @param {string} appLang */
+export function languageName(lang, appLang) {
+  try {
+    return new Intl.DisplayNames([appLang], { type: 'language' }).of(lang) ?? lang;
+  } catch {
+    return lang;
+  }
 }
 
 /** The paragraphs of a description. @param {string} text */

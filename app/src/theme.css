@@ -645,6 +645,9 @@
     --bc-species-tab-off: #E7E4DD;
     --bc-species-count-off: #FFFFFF;
     --bc-species-divider: #E3E1DC;
+    /* The tag after a name that is the species' genus's or family's (task 2026-12-24-668, *-genre boards): « Sébaste `genre` ». */
+    --bc-species-name-tag: #E7E4DD;
+    --bc-on-species-name-tag: #4B4A47;
     --bc-trip-return: #1D6B63;
     /* « J’y retournerais » in editing (task 2026-12-07-530): the toggle on (tonal fill) and off (outline, grey text). */
     --bc-trip-return-container: #DDF0EE;
@@ -1083,6 +1086,8 @@
     --bc-species-tab-off: #2E3033;
     --bc-species-count-off: #1C1D1F;
     --bc-species-divider: #3A3C40;
+    --bc-species-name-tag: #2E3033;
+    --bc-on-species-name-tag: #B5B8BC;
     --bc-trip-return: #7FCFC4;
     --bc-trip-return-container: #1C3A37;
     --bc-trip-return-off-line: #8E9196;

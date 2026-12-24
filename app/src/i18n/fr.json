@@ -8345,6 +8345,15 @@
     },
     "sourceLine": "Extrait de {link}",
     "sourceLink": "l’article Wikipédia",
+    "sourceInLanguage": "(en {language})",
+    "nameTag": {
+      "genus": "genre",
+      "family": "famille"
+    },
+    "groupNameLine": {
+      "genus": "Pas de nom en {language} pour cette espèce ; {name} est le nom de son genre.",
+      "family": "Pas de nom en {language} pour cette espèce ; {name} est le nom de sa famille."
+    },
     "readMore": "Lire la suite",
     "withSpecies": {
       "one": "{n} plongée avec cette espèce",

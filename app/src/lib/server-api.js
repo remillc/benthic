@@ -202,6 +202,8 @@ function catalogueSpecies(list, lang) {
     .map((/** @type {any} */ s) => ({
       id: s.id,
       name: typeof s.name === 'string' && s.name ? s.name : s.scientificName,
+      // The name is its genus's or family's (task 2026-12-24-668): the screens tag it. A server that does not say: the species' own.
+      ...(s.name && (s.nameSource === 'genus' || s.nameSource === 'family') ? { nameSource: /** @type {'genus'|'family'} */ (s.nameSource) } : {}),
       scientificName: s.scientificName,
       family: typeof s.family === 'string' ? s.family : '',
       habitats: Array.isArray(s.habitats) ? s.habitats.filter((/** @type {unknown} */ h) => typeof h === 'string') : [],

@@ -5,8 +5,8 @@
   // browser. `lines` clamps the text (the observation: 5 lines on phones, 4 in the dialogs) with « Lire la suite », which opens it
   // in place; without it every paragraph shows. The parent draws the card.
   import Icon from './Icon.svelte';
-  import { t } from '../lib/i18n.js';
-  import { descriptionParagraphs, splitAround } from '../lib/species.js';
+  import { t, currentLanguage } from '../lib/i18n.js';
+  import { descriptionOtherLang, descriptionParagraphs, languageName, splitAround } from '../lib/species.js';
 
   /** @type {{ description: import('../lib/species.js').SpeciesDescription, lines?: number }} */
   let { description, lines = 0 } = $props();
@@ -19,6 +19,9 @@
   const paragraphs = $derived(descriptionParagraphs(description.text));
   const shut = $derived(lines > 0 && !open);
   const [before, after] = $derived(splitAround(t('species.sourceLine')));
+  // An extract in another language than the app's (task 2026-12-24-668): « (en anglais) » after the link.
+  const otherLang = $derived(descriptionOtherLang(description, currentLanguage()));
+  const inLanguage = $derived(otherLang ? t('species.sourceInLanguage', { language: languageName(otherLang, currentLanguage()) }) : '');
 
   // « Lire la suite » only when the text is longer than its lines.
   $effect(() => {
@@ -43,7 +46,7 @@
   {/if}
   <div class="bc-species-description--source">
     <Icon name="globeThin" size={14} weight={1.8} />
-    <span>{before}<a class="bc-species-description--link external" href={description.url} target="_blank" rel="noopener">{t('species.sourceLink')}<span class="bc-species-description--external"><Icon name="externalLine" size={13} weight={2} /></span><span class="bc-sr-only">, {t('common.opensAnotherApp')}</span></a>{after} · {description.license}</span>
+    <span>{before}<a class="bc-species-description--link external" href={description.url} target="_blank" rel="noopener">{t('species.sourceLink')}<span class="bc-species-description--external"><Icon name="externalLine" size={13} weight={2} /></span><span class="bc-sr-only">, {t('common.opensAnotherApp')}</span></a>{after}{#if inLanguage}{' '}{inLanguage}{/if} · {description.license}</span>
   </div>
 </div>
 
