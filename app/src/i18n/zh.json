@@ -3340,7 +3340,8 @@
     "librariesText": "Subsurface、libdivecomputer、Capacitor、Framework7、Svelte",
     "librariesGroups": {
       "core": "潜水核心",
-      "app": "应用"
+      "app": "应用",
+      "drawings": "物种插图：海马、比目鱼、海豹"
     },
     "maps": "地图",
     "mapsText": "© OpenFreeMap, OpenMapTiles, OpenStreetMap contributors, ODbL",

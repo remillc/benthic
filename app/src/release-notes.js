@@ -293,6 +293,18 @@ export const RELEASE_NOTES = {
           ko: '다이브의 관찰 기록에 종 설명의 앞부분이 표시돼요. « 더 보기 »로 전체를 열 수 있어요.',
           zh: '潜水中的观察记录显示物种简介的开头；“阅读全文”可展开全部。',
         },
+        {
+          label: 'new',
+          only: 'plus',
+          fr: 'Une espèce sans photo montre un dessin de son groupe : poisson, crabe, requin, algue et 19 autres.',
+          en: 'A species with no photo shows a drawing of its group: fish, crab, shark, seaweed and 19 more.',
+          de: 'Eine Art ohne Foto zeigt eine Zeichnung ihrer Gruppe: Fisch, Krebs, Hai, Alge und 19 weitere.',
+          es: 'Una especie sin foto muestra un dibujo de su grupo: pez, cangrejo, tiburón, alga y 19 más.',
+          ja: '写真のない種には、そのグループのイラスト（魚、カニ、サメ、海藻など23種類）が表示されます。',
+          it: 'Una specie senza foto mostra un disegno del suo gruppo: pesce, granchio, squalo, alga e altri 19.',
+          ko: '사진이 없는 종에는 그 무리의 그림이 표시돼요: 물고기, 게, 상어, 해조류 등 23가지.',
+          zh: '没有照片的物种会显示其类群的插图：鱼、蟹、鲨鱼、海藻等共23种。',
+        },
       ],
     },
     {

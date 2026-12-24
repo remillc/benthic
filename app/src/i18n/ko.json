@@ -3340,7 +3340,8 @@
     "librariesText": "Subsurface, libdivecomputer, Capacitor, Framework7, Svelte",
     "librariesGroups": {
       "core": "다이빙 코어",
-      "app": "앱"
+      "app": "앱",
+      "drawings": "생물 그림: 해마, 넙치, 물범"
     },
     "maps": "지도",
     "mapsText": "© OpenFreeMap, OpenMapTiles, OpenStreetMap contributors, ODbL",

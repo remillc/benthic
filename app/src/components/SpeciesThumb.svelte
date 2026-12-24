@@ -1,20 +1,26 @@
 <script>
   // @ts-check
   // The picture of a species (task 2026-12-22-653, the *-faune-* boards): the diver's own photo with a small camera badge, else the
-  // catalogue's photo (kept on the device, lib/species.svelte.js), else a fish on green water. `size` is its side in px; `radius`
-  // its corners; `badge` false hides the camera; `label` true shows « Votre photo » as a pill instead (the observation's big photo).
+  // catalogue's photo (kept on the device, lib/species.svelte.js), else the drawing of its group on its gradient (task 2026-12-24-665,
+  // lib/species-drawings.js; the leaf on grey when it has none), with no badge: a drawing never passes for a photo. `size` is its
+  // side in px; `radius` its corners; `badge` false hides the camera; `label` true shows « Votre photo » as a pill instead (the
+  // observation's big photo).
   import Icon from './Icon.svelte';
   import { cataloguePhotoSrc, ownPhotoSrc } from '../lib/species.svelte.js';
+  import { speciesDrawing, drawingSize } from '../lib/species-drawings.js';
   import { t } from '../lib/i18n.js';
 
   /**
    * @type {{ speciesId: string, photo?: import('../lib/species.js').CataloguePhoto|null, own?: import('../lib/species.js').OwnPhoto|null,
-   *   size?: number, height?: number, radius?: number, full?: boolean, badge?: boolean, label?: boolean, class?: string }}
+   *   drawing?: string|null, size?: number, height?: number, radius?: number, full?: boolean, badge?: boolean, label?: boolean, class?: string }}
    */
-  let { speciesId, photo = null, own = null, size = 48, height = 0, radius = 10, full = false, badge = true, label = false, class: extra = '' } = $props();
+  let { speciesId, photo = null, own = null, drawing = null, size = 48, height = 0, radius = 10, full = false, badge = true, label = false, class: extra = '' } = $props();
 
   let src = $state('');
   let failed = $state(false);
+  const art = $derived(speciesDrawing(drawing));
+  /** A photo is on screen; else the drawing, which carries no « Votre photo ». */
+  const shown = $derived(!!src && !failed);
 
   $effect(() => {
     const ownPhoto = own;
@@ -33,15 +39,16 @@
   });
 </script>
 
-<span class="bc-species-thumb {extra}" role="img" aria-label={t('species.photo')} style="width: {size}px; height: {height || size}px; border-radius: {radius}px">
-  {#if src && !failed}
+<span class="bc-species-thumb {extra}" role="img" aria-label={t('species.photo')} style="width: {size}px; height: {height || size}px; border-radius: {radius}px; background: {art.background}" data-drawing={shown ? null : (art.key ?? 'none')}>
+  {#if shown}
     <img class="bc-species-thumb--image" {src} alt="" loading="lazy" onerror={() => (failed = true)} />
   {:else}
-    <span class="bc-species-thumb--fish"><Icon name="fish" size={Math.round(Math.min(size, height || size) * 0.6)} weight={Math.min(size, height || size) > 100 ? 1.2 : 1.4} /></span>
+    {@const side = drawingSize(size, height || size)}
+    <svg class="bc-species-thumb--drawing" width={side} height={side} viewBox="0 0 24 24" aria-hidden="true"><path d={art.path} /></svg>
   {/if}
-  {#if own && label}
+  {#if shown && own && label}
     <span class="bc-species-thumb--pill"><Icon name="cameraLine" size={14} weight={2} />{t('species.yourPhoto')}</span>
-  {:else if own && badge}
+  {:else if shown && own && badge}
     <span class="bc-species-thumb--badge" title={t('species.yourPhoto')}><Icon name="cameraLine" size={12} weight={2} /></span>
   {/if}
 </span>
@@ -67,8 +74,13 @@
       object-fit: cover;
     }
 
-    .bc-species-thumb--fish {
-      display: flex;
+    .bc-species-thumb--drawing {
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .bc-species-thumb--badge {

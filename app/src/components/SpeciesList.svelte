@@ -69,7 +69,7 @@
     <div class="bc-species-list--rows">
       {#each shown as s (s.speciesId)}
         <a href={`/profile/species/${speciesParam(s.speciesId)}`} class="bc-species-list--row" class:prevent-router={!!onpick} class:bc-species-list--on={pane && selected === s.speciesId} aria-current={pane && selected === s.speciesId ? 'true' : undefined} onclick={(e) => pick(e, s.speciesId)}>
-          <SpeciesThumb speciesId={s.speciesId} photo={s.photo} own={s.ownPhotos[0] ?? null} size={48} />
+          <SpeciesThumb speciesId={s.speciesId} photo={s.photo} own={s.ownPhotos[0] ?? null} drawing={s.drawing} size={48} />
           <span class="bc-species-list--texts">
             <span class="bc-species-list--name">{s.name}</span>
             {#if s.scientificName}<span class="bc-species-list--sci">{s.scientificName}</span>{/if}

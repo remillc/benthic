@@ -3507,7 +3507,8 @@
     "librariesText": "Subsurface, libdivecomputer, Capacitor, Framework7, Svelte",
     "librariesGroups": {
       "core": "Núcleo de buceo",
-      "app": "App"
+      "app": "App",
+      "drawings": "Dibujos de especies: caballito de mar, pez plano, foca"
     },
     "maps": "Mapas",
     "mapsText": "© OpenFreeMap, OpenMapTiles, OpenStreetMap contributors, ODbL",

@@ -611,7 +611,7 @@
             <span class="bc-trip--label">{t('species.section')} · {t('species.tripLine', { n: species.length })}</span>
             {#each species.slice(0, SPECIES_SHOWN) as { summary, count } (summary.speciesId)}
               <a href={`/profile/species/${speciesParam(summary.speciesId)}`} class="bc-trip--species-row">
-                <SpeciesThumb speciesId={summary.speciesId} photo={summary.photo} own={summary.ownPhotos[0] ?? null} size={40} />
+                <SpeciesThumb speciesId={summary.speciesId} photo={summary.photo} own={summary.ownPhotos[0] ?? null} drawing={summary.drawing} size={40} />
                 <span class="bc-trip--texts">
                   <span class="bc-trip--species-name">{summary.name}</span>
                   <span class="bc-trip--species-line">{#if summary.scientificName}<i>{summary.scientificName}</i>{:else}{t('species.addedByYou')}{/if} · {t('species.countDives', { n: count })}</span>

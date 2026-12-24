@@ -89,7 +89,7 @@ export async function addObservation(o) {
 export const changeObservation = (id, changes) => writing(() => speciesStore().change(id, changes));
 /** @param {string} id */
 export const removeObservation = (id) => writing(() => speciesStore().remove(id));
-/** @param {{ diveId: string, name: string, scientificName?: string, notes?: string, photo?: OwnPhoto|null }} o */
+/** @param {{ diveId: string, name: string, scientificName?: string, notes?: string, photo?: OwnPhoto|null, linked?: { id: string, drawing?: string|null }|null }} o */
 export const addOwnSpecies = (o) => writing(() => speciesStore().addOwn(o));
 
 // ---- What the screens show ----

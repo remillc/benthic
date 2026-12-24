@@ -2,13 +2,15 @@
   // @ts-check
   // « Ajouter une espèce » (task 2026-12-22-653; android-tablette-faune-ajouter-paysage, faune-ajouter-hors-ligne-android): the
   // search field, the results (the diver's own species first, then the catalogue, or without a network the offline list under its
-  // notice), the sources' credit, and « Ajouter « … » vous-même » last. The body only: a dialog on a tablet and a computer
+  // notice: task 2026-12-24-664, android-tablette-faune-ajouter-hors-ligne-paysage), the sources' credit, and « Ajouter « … »
+  // vous-même » last. The search runs again when the network comes or goes, so the full catalogue comes back by itself. The body only: a dialog on a tablet and a computer
   // (components/SpeciesDialog.svelte), a page on a phone.
   import Icon from './Icon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
   import { t, currentLanguage } from '../lib/i18n.js';
   import { searchSpecies } from '../lib/species.svelte.js';
   import { habitatsText } from '../lib/species.js';
+  import { connection } from '../lib/online.svelte.js';
 
   /**
    * `onpick`: a result chosen; `onown`: « Ajouter … vous-même » with the text typed.
@@ -25,6 +27,7 @@
 
   $effect(() => {
     const q = query.trim();
+    void connection.online;   // read: a network that comes back brings the catalogue back
     if (!q) {
       rows = [];
       searching = false;
@@ -75,7 +78,7 @@
   {@const name = r.own ? r.own.name : (r.species?.name ?? '')}
   {@const sci = r.own ? (r.own.scientificName ?? '') : (r.species?.scientificName ?? '')}
   <button type="button" class="bc-species-add--row" disabled={busy} onclick={() => onpick(r)}>
-    <SpeciesThumb speciesId={r.key} photo={r.species?.photo ?? null} own={r.own?.photo ?? null} size={48} />
+    <SpeciesThumb speciesId={r.key} photo={r.species?.photo ?? null} own={r.own?.photo ?? null} drawing={r.species?.drawing ?? r.own?.drawing ?? null} size={48} />
     <span class="bc-species-add--texts">
       <span class="bc-species-add--name">{name}</span>
       {#if sci}<span class="bc-species-add--sci">{sci}</span>{/if}
@@ -95,7 +98,7 @@
   </label>
 
   {#if query.trim()}
-    {#if offline && rows.length}
+    {#if offline}
       <div class="bc-species-add--offline" role="status"><Icon name="wifiOff" size={22} weight={1.8} /><span>{t('species.offline')}</span></div>
     {/if}
     {#if ownRows.length}

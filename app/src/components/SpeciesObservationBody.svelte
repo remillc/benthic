@@ -34,7 +34,7 @@
 
 <div class="bc-species-obs">
   <div class="bc-species-obs--top">
-    <SpeciesThumb speciesId={observation.speciesId} photo={observation.photo ?? null} own={ownPhoto} size={240} radius={20} full label badge={false} />
+    <SpeciesThumb speciesId={observation.speciesId} photo={observation.photo ?? null} own={ownPhoto} drawing={observation.drawing ?? null} size={240} radius={20} full label badge={false} />
     <div class="bc-species-obs--texts">
       <div class="bc-species-obs--name">{observation.name}</div>
       {#if observation.scientificName}<div class="bc-species-obs--sci">{observation.scientificName}</div>

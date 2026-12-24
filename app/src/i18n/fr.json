@@ -3312,7 +3312,8 @@
     "librariesText": "Subsurface, libdivecomputer, Capacitor, Framework7, Svelte",
     "librariesGroups": {
       "core": "Cœur de calcul",
-      "app": "Application"
+      "app": "Application",
+      "drawings": "Dessins d’espèces : hippocampe, poisson plat, phoque"
     },
     "maps": "Cartes",
     "mapsText": "© OpenFreeMap, OpenMapTiles, contributeurs OpenStreetMap, ODbL",

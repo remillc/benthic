@@ -75,14 +75,15 @@ export function createSpeciesStore(store, { now = () => new Date(), newId = make
 
     /**
      * « Nouvelle espèce »: the species is kept in the account and added to the dive in one change.
-     * @param {{ diveId: string, name: string, scientificName?: string, notes?: string, photo?: OwnPhoto|null }} o
+     * `linked`: the catalogue species it stands for, when the diver links it (its drawing is taken then).
+     * @param {{ diveId: string, name: string, scientificName?: string, notes?: string, photo?: OwnPhoto|null, linked?: { id: string, drawing?: string|null }|null }} o
      * @returns {Promise<{ species: OwnSpecies, observation: Observation }>}
      */
-    async addOwn({ diveId, name, scientificName = '', notes = '', photo = null }) {
+    async addOwn({ diveId, name, scientificName = '', notes = '', photo = null, linked = null }) {
       if (!diveId) throw new Error('NO_DIVE');
       const at = stamp();
       // The species' notes describe it; the observation starts with the same text, as the diver wrote it on this dive.
-      const species = newOwnSpecies({ id: newId(), now: at, name, scientificName, notes, photo });
+      const species = newOwnSpecies({ id: newId(), now: at, name, scientificName, notes, photo, linked });
       const observation = newObservation({ id: newId(), diveId, now: at, own: species, notes });
       await commit([[ownSpeciesPath(species.id), species], [observationPath(observation.id), observation]]);
       return { species, observation };

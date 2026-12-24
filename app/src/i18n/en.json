@@ -3312,7 +3312,8 @@
     "librariesText": "Subsurface, libdivecomputer, Capacitor, Framework7, Svelte",
     "librariesGroups": {
       "core": "Dive core",
-      "app": "App"
+      "app": "App",
+      "drawings": "Species drawings: seahorse, flatfish, seal"
     },
     "maps": "Maps",
     "mapsText": "© OpenFreeMap, OpenMapTiles, OpenStreetMap contributors, ODbL",

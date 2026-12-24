@@ -5,15 +5,18 @@
 //
 // Files of the `benthic` branch (docs/account-sync.md, « Species »), one file per observation so that two devices adding species
 // to the same dive merge cleanly:
-//   observations/<id>.json  { format: 1, id, diveId, speciesId, name, scientificName, family, habitats, photo, ownPhoto?, notes?,
-//                             createdAt, updatedAt }
-//   species/<id>.json       { format: 1, id, name, scientificName?, notes?, photo?, catalogueId?, createdAt, updatedAt }
+//   observations/<id>.json  { format: 1, id, diveId, speciesId, name, scientificName, family, habitats, drawing?, photo, ownPhoto?,
+//                             notes?, createdAt, updatedAt }
+//   species/<id>.json       { format: 1, id, name, scientificName?, notes?, photo?, catalogueId?, drawing?, createdAt, updatedAt }
 // `diveId` is the dive's Benthic id. `speciesId` is the catalogue id (`worms:<AphiaID>` or `gbif:<taxonKey>`, kept so that names can
-// be refreshed and translated) or `own:<id>` for a species the diver added. The names, family, habitats and catalogue photo are a
-// copy taken when the species was added, so that the screens work without a network. `ownPhoto` (`{ hash, diveId }`) is one of the
+// be refreshed and translated) or `own:<id>` for a species the diver added. The names, family, habitats, drawing and catalogue photo
+// are a copy taken when the species was added, so that the screens work without a network. `drawing` (task 2026-12-24-665) is the
+// key of the drawing shown when there is no photo (lib/species-drawings.js), chosen by the catalogue; an own species has one only
+// when it is linked to a catalogue species. `ownPhoto` (`{ hash, diveId }`) is one of the
 // dive's photos (lib/dive-media.js), chosen for this observation only.
 
 import { normalise } from './site-search.js';
+import { drawingKey } from './species-drawings.js';
 
 export const OBSERVATIONS_FOLDER = 'observations/';
 export const OWN_SPECIES_FOLDER = 'species/';
@@ -36,11 +39,11 @@ export const HABITATS = /** @type {const} */ (['freshwater', 'brackish', 'marine
  */
 /**
  * A species of the catalogue, with its common name in the app's language.
- * @typedef {{ id: string, name: string, scientificName: string, family: string, habitats: string[], photo: CataloguePhoto|null, alias?: string, description?: SpeciesDescription|null }} CatalogueSpecies
+ * @typedef {{ id: string, name: string, scientificName: string, family: string, habitats: string[], drawing?: string|null, photo: CataloguePhoto|null, alias?: string, description?: SpeciesDescription|null }} CatalogueSpecies
  */
 /**
  * One species of the offline list (names in every language, no photo).
- * @typedef {{ id: string, scientificName: string, names: Record<string, string>, family?: string, habitats?: string[] }} OfflineSpecies
+ * @typedef {{ id: string, scientificName: string, names: Record<string, string>, family?: string, habitats?: string[], drawing?: string }} OfflineSpecies
  */
 /**
  * A species' description (task 2026-12-23-661): the lead of its Wikipedia article in `lang` (the app's language, else English),
@@ -59,6 +62,7 @@ export const HABITATS = /** @type {const} */ (['freshwater', 'brackish', 'marine
  * @property {string} [scientificName]
  * @property {string} [family]
  * @property {string[]} [habitats]
+ * @property {string} [drawing] the catalogue's drawing key
  * @property {CataloguePhoto|null} [photo]
  * @property {OwnPhoto} [ownPhoto]
  * @property {string} [notes]
@@ -74,6 +78,7 @@ export const HABITATS = /** @type {const} */ (['freshwater', 'brackish', 'marine
  * @property {string} [notes]
  * @property {OwnPhoto} [photo]
  * @property {string} [catalogueId] the catalogue species it was linked to later
+ * @property {string} [drawing] that species' drawing, taken when it was linked
  * @property {string} createdAt
  * @property {string} updatedAt
  */
@@ -133,7 +138,7 @@ export function searchOffline(list, query, lang, limit = 20) {
       }
     }
     if (best < 0) return;
-    hits.push({ s: { id: s.id, name: shown, scientificName: s.scientificName, family: s.family ?? '', habitats: s.habitats ?? [], photo: null, ...(alias ? { alias: alias.toLocaleLowerCase(lang) } : {}) }, r: best, i });
+    hits.push({ s: { id: s.id, name: shown, scientificName: s.scientificName, family: s.family ?? '', habitats: s.habitats ?? [], drawing: drawingKey(s.drawing), photo: null, ...(alias ? { alias: alias.toLocaleLowerCase(lang) } : {}) }, r: best, i });
   });
   return hits
     .sort((a, b) => a.r - b.r || a.i - b.i)
@@ -199,13 +204,14 @@ export function newObservation({ id, diveId, now, species = null, own = null, no
   if (own) {
     return {
       format: 1, id, diveId, speciesId: OWN_PREFIX + own.id, name: own.name, ...(own.scientificName ? { scientificName: own.scientificName } : {}),
-      ...(own.photo ? { ownPhoto: own.photo } : {}), ...(n ? { notes: n } : {}), createdAt: now, updatedAt: now,
+      ...(drawingKey(own.drawing) ? { drawing: own.drawing } : {}), ...(own.photo ? { ownPhoto: own.photo } : {}), ...(n ? { notes: n } : {}), createdAt: now, updatedAt: now,
     };
   }
   if (!species) throw new Error('NO_SPECIES');
   return {
     format: 1, id, diveId, speciesId: species.id, name: species.name, scientificName: species.scientificName,
-    ...(species.family ? { family: species.family } : {}), habitats: [...(species.habitats ?? [])], photo: species.photo ?? null,
+    ...(species.family ? { family: species.family } : {}), habitats: [...(species.habitats ?? [])],
+    ...(drawingKey(species.drawing) ? { drawing: /** @type {string} */ (species.drawing) } : {}), photo: species.photo ?? null,
     ...(n ? { notes: n } : {}), createdAt: now, updatedAt: now,
   };
 }
@@ -232,15 +238,20 @@ export function changeObservation(o, changes, now) {
 
 /**
  * A species the diver adds (« Nouvelle espèce »).
- * @param {{ id: string, now: string, name: string, scientificName?: string, notes?: string, photo?: OwnPhoto|null }} o
+ * @param {{ id: string, now: string, name: string, scientificName?: string, notes?: string, photo?: OwnPhoto|null, linked?: { id: string, drawing?: string|null }|null }} o
  * @returns {OwnSpecies}
  */
-export function newOwnSpecies({ id, now, name, scientificName = '', notes = '', photo = null }) {
+export function newOwnSpecies({ id, now, name, scientificName = '', notes = '', photo = null, linked = null }) {
   const n = text(name);
   if (!n) throw new Error('NAME_REQUIRED');
   const sci = text(scientificName);
   const note = text(notes);
-  return { format: 1, id, name: n, ...(sci ? { scientificName: sci } : {}), ...(note ? { notes: note } : {}), ...(photo ? { photo } : {}), createdAt: now, updatedAt: now };
+  // Linked to a catalogue species: its drawing is taken now, once (task 2026-12-24-665); else the leaf.
+  const drawing = linked ? drawingKey(linked.drawing) : null;
+  return {
+    format: 1, id, name: n, ...(sci ? { scientificName: sci } : {}), ...(note ? { notes: note } : {}), ...(photo ? { photo } : {}),
+    ...(linked?.id ? { catalogueId: linked.id } : {}), ...(drawing ? { drawing } : {}), createdAt: now, updatedAt: now,
+  };
 }
 
 /**
@@ -260,6 +271,7 @@ export function newOwnSpecies({ id, now, name, scientificName = '', notes = '', 
  * @property {string} family
  * @property {string[]} habitats
  * @property {CataloguePhoto|null} photo the catalogue's
+ * @property {string|null} drawing the drawing shown when there is no photo (lib/species-drawings.js), null: the leaf
  * @property {boolean} own added by the diver
  * @property {SpeciesDive[]} dives newest first, one per dive
  * @property {number} count dives
@@ -305,6 +317,7 @@ export function speciesSummaries(observations, dives, own = []) {
       family: newest.family ?? '',
       habitats: newest.habitats ?? [],
       photo: list.find((o) => o.photo)?.photo ?? null,
+      drawing: drawingKey(ownFile ? ownFile.drawing : [...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).find((o) => drawingKey(o.drawing))?.drawing),
       own: isOwnSpecies(speciesId),
       dives: diveList,
       count: diveList.length,

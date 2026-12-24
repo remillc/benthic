@@ -3340,7 +3340,8 @@
     "librariesText": "Subsurface、libdivecomputer、Capacitor、Framework7、Svelte",
     "librariesGroups": {
       "core": "ダイブコア",
-      "app": "アプリ"
+      "app": "アプリ",
+      "drawings": "生き物のイラスト：タツノオトシゴ、カレイ、アザラシ"
     },
     "maps": "地図",
     "mapsText": "© OpenFreeMap, OpenMapTiles, OpenStreetMap contributors, ODbL",

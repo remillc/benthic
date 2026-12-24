@@ -599,14 +599,39 @@
     --bc-tile-teal: #DDF0EE;
     --bc-tile-teal-icon: #1D6B63;
     /* « Faune et flore » (task 2026-12-22-653, the *-faune-* boards): the leaf tile of the profile, the section's round icon, a species
-       with no photo (a green water drawn behind a fish), the badge of the diver's own photo over a picture, the offline notice of the search. */
+       with no photo and no group (the leaf on a neutral grey), the badge of the diver's own photo over a picture, the offline notice of the search. */
     --bc-species-tile: #E3F0DC;
     --bc-species-tile-icon: #2F5D3A;
     --bc-species-icon-circle: #D4E2F2;
     --bc-species-accent: #114477;
     --bc-on-species-accent: #FFFFFF;
-    --bc-species-placeholder: linear-gradient(160deg, #9FC1A8, #3E6B55);
+    --bc-species-placeholder: linear-gradient(160deg, #C2C5C9, #62666C);
     --bc-on-species-placeholder: rgb(255 255 255 / 0.92);
+    /* The drawings of species with no photo (task 2026-12-24-665, docs/mockups/icones-especes, lib/species-drawings.js): one gradient
+       each, under white line art; the same in dark mode (an illustration, not a surface). */
+    --bc-species-art-grouper: linear-gradient(160deg, #7FB3D5, #1F5C99);
+    --bc-species-art-eel: linear-gradient(160deg, #A8B89A, #4E5E3F);
+    --bc-species-art-seahorse: linear-gradient(160deg, #E6C27A, #8A6420);
+    --bc-species-art-flatfish: linear-gradient(160deg, #CDB88C, #6E5A32);
+    --bc-species-art-shark: linear-gradient(160deg, #9AB8D2, #304F70);
+    --bc-species-art-ray: linear-gradient(160deg, #7FC6E6, #1E5F8A);
+    --bc-species-art-crab: linear-gradient(160deg, #E8A48C, #9A3E2A);
+    --bc-species-art-shrimp: linear-gradient(160deg, #F0B8A8, #B0584A);
+    --bc-species-art-lobster: linear-gradient(160deg, #D6B29A, #7A4B2E);
+    --bc-species-art-octopus: linear-gradient(160deg, #D9A6A0, #8A3F37);
+    --bc-species-art-nudibranch: linear-gradient(160deg, #F0A0C8, #9A2E6E);
+    --bc-species-art-shell: linear-gradient(160deg, #EAD9C2, #9A7E5E);
+    --bc-species-art-seastar: linear-gradient(160deg, #F2B07A, #B05A1E);
+    --bc-species-art-urchin: linear-gradient(160deg, #B9A6D6, #5A3F82);
+    --bc-species-art-cucumber: linear-gradient(160deg, #C9B59A, #6E5A3E);
+    --bc-species-art-coral: linear-gradient(160deg, #F2A3B3, #A8405A);
+    --bc-species-art-anemone: linear-gradient(160deg, #9CD6B8, #2E7A56);
+    --bc-species-art-jellyfish: linear-gradient(160deg, #B5B8F0, #4A4CA0);
+    --bc-species-art-sponge: linear-gradient(160deg, #E8D27A, #9A7E1E);
+    --bc-species-art-worm: linear-gradient(160deg, #C8C2A8, #6A6448);
+    --bc-species-art-turtle: linear-gradient(160deg, #8FD0C8, #1E7268);
+    --bc-species-art-seal: linear-gradient(160deg, #B7C4CF, #56677A);
+    --bc-species-art-alga: linear-gradient(160deg, #A9D19B, #3F7A35);
     --bc-species-badge: rgb(0 0 0 / 0.5);
     --bc-on-species-badge: #FFFFFF;
     --bc-species-chip-on: #D4E2F2;
@@ -1045,7 +1070,7 @@
     --bc-species-icon-circle: #1E3552;
     --bc-species-accent: #8FB6E6;
     --bc-on-species-accent: #0B2340;
-    --bc-species-placeholder: linear-gradient(160deg, #4E7A5E, #1F3A2C);
+    --bc-species-placeholder: linear-gradient(160deg, #5C6066, #2C2F33);
     --bc-on-species-placeholder: rgb(255 255 255 / 0.9);
     --bc-species-badge: rgb(0 0 0 / 0.6);
     --bc-on-species-badge: #FFFFFF;

@@ -3340,7 +3340,8 @@
     "librariesText": "Subsurface, libdivecomputer, Capacitor, Framework7, Svelte",
     "librariesGroups": {
       "core": "Nucleo per le immersioni",
-      "app": "App"
+      "app": "App",
+      "drawings": "Disegni delle specie: cavalluccio marino, pesce piatto, foca"
     },
     "maps": "Mappe",
     "mapsText": "© OpenFreeMap, OpenMapTiles, collaboratori di OpenStreetMap, ODbL",

@@ -4,6 +4,7 @@
 // screens show their own translated text for each `code`.
 
 import { speciesDescriptionOf } from './species.js';
+import { drawingKey } from './species-drawings.js';
 
 /** The codes the screens know. */
 export const SERVER_ERRORS = /** @type {const} */ (['INVALID_ADDRESS', 'WRONG_CODE', 'CODE_EXPIRED', 'TOO_MANY_ATTEMPTS', 'RESEND_TOO_SOON', 'UNREACHABLE']);
@@ -204,6 +205,8 @@ function catalogueSpecies(list, lang) {
       scientificName: s.scientificName,
       family: typeof s.family === 'string' ? s.family : '',
       habitats: Array.isArray(s.habitats) ? s.habitats.filter((/** @type {unknown} */ h) => typeof h === 'string') : [],
+      // The drawing shown when there is no photo (task 2026-12-24-665): a key the app knows, else none.
+      drawing: drawingKey(s.drawing),
       // The name the text matched when it is not the one shown (« aussi appelée … »), from a server that gives it.
       ...(typeof s.matchedName === 'string' && s.matchedName && s.matchedName !== s.name ? { alias: s.matchedName.toLocaleLowerCase(lang) } : {}),
       photo: s.photo && typeof s.photo.url === 'string' ? {

@@ -3340,7 +3340,8 @@
     "librariesText": "Subsurface, libdivecomputer, Capacitor, Framework7, Svelte",
     "librariesGroups": {
       "core": "Tauchkern",
-      "app": "App"
+      "app": "App",
+      "drawings": "Artenzeichnungen: Seepferdchen, Plattfisch, Robbe"
     },
     "maps": "Karten",
     "mapsText": "© OpenFreeMap, OpenMapTiles, OpenStreetMap contributors, ODbL",

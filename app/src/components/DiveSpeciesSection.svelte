@@ -119,7 +119,7 @@
     <div class="bc-dive-species--list">
       {#each list as o (o.id)}
         <button type="button" class="bc-dive-species--row" disabled={readOnly} onclick={() => openObservation(o)}>
-          <SpeciesThumb speciesId={o.speciesId} photo={o.photo ?? null} own={o.ownPhoto ?? null} size={48} />
+          <SpeciesThumb speciesId={o.speciesId} photo={o.photo ?? null} own={o.ownPhoto ?? null} drawing={o.drawing ?? null} size={48} />
           <span class="bc-dive-species--texts">
             <span class="bc-dive-species--name">{o.name}</span>
             {#if o.scientificName}<span class="bc-dive-species--sci">{o.scientificName}</span>

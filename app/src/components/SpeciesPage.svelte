@@ -57,13 +57,13 @@
 
 <div class="bc-species-page">
   <div class="bc-species-page--media">
-    <SpeciesThumb speciesId={summary.speciesId} photo={summary.photo} own={summary.photo ? null : (summary.ownPhotos[0] ?? null)} size={456} height={282} radius={24} full badge={false} class="bc-species-page--photo" />
+    <SpeciesThumb speciesId={summary.speciesId} photo={summary.photo} own={summary.photo ? null : (summary.ownPhotos[0] ?? null)} drawing={summary.drawing} size={456} height={282} radius={24} full badge={false} class="bc-species-page--photo" />
     {#if credit}<p class="bc-species-page--credit">{credit}</p>{/if}
     {#if summary.ownPhotos.length}
       <p class="bc-species-page--heading">{t('species.yourPhotos')}</p>
       <div class="bc-species-page--photos">
         {#each summary.ownPhotos as p (p.hash)}
-          <SpeciesThumb speciesId={summary.speciesId} own={p} size={72} radius={12} />
+          <SpeciesThumb speciesId={summary.speciesId} own={p} drawing={summary.drawing} size={72} radius={12} />
         {/each}
       </div>
     {/if}
