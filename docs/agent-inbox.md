@@ -12861,3 +12861,16 @@ Follow-up to 665: the Fauna and flora and species mock-ups now show the final dr
 **Check:**
 - [ ] A trout with no photo shows the grouper drawing on the blue gradient.
 - [ ] The grey seal shows the new seal drawing.
+
+## [ ] 2026-12-24-667 Fauna and flora: amphibian drawing (correction to 665)
+
+Add a 24th drawing to the 665 table, in a new group « Amphibiens »: « Nectures et salamandres », a salamander seen from above with feathery gills (mudpuppy, olm…). Gradient `#B8A27C → #5E4A2C`; path in the mock-up.
+
+| Drawing | Taxa |
+|---|---|
+| Necture, salamandre | Amphibia (Caudata first; frogs and toads use it too until they get their own drawing) |
+
+**Mock-up** (`docs/mockups`): `icones-especes` (group « Amphibiens », 24 drawings).
+
+**Check:**
+- [ ] A mudpuppy (Necturus maculosus) with no photo shows the salamander drawing.
