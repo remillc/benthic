@@ -270,7 +270,7 @@ test('the species page and the observation show the description as the mock-ups 
   const about = body.indexOf('{#if description}');
   const remove = body.indexOf('bc-species-obs--remove-row"');
   assert.ok(notes < about && about < remove, 'Description between Notes and « Retirer de cette plongée »');
-  assert.match(body, /<SpeciesDescription \{description\} lines=\{descriptionLines\(phoneDevice\)\} \/>/);
+  assert.match(body, /<SpeciesDescription \{description\} lines=\{descriptionLines\(phoneDevice\)\} ios=\{iosLook\} \/>/);
   const text = read('components/SpeciesDescription.svelte');
   assert.match(text, /href=\{description\.url\} target="_blank" rel="noopener"/);
   assert.match(text, /\{#if overflows\}[\s\S]*?species\.readMore/);
@@ -346,7 +346,7 @@ test('an extract in another language than the app\'s says so after the link; a t
   for (const [file, name] of [['components/SpeciesAddBody.svelte', 'bc-species-add--name'], ['components/DiveSpeciesSection.svelte', 'bc-dive-species--name'],
     ['components/SpeciesObservationBody.svelte', 'bc-species-obs--name'], ['components/SpeciesPage.svelte', 'bc-species-page--name'],
     ['components/SpeciesList.svelte', 'bc-species-list--name'], ['pages/Trip.svelte', 'bc-trip--species-name']]) {
-    assert.match(read(file), new RegExp(`class="${name}">\\{[^}]+\\}<SpeciesNameTag source=`), file);
+    assert.match(read(file), new RegExp(`class="${name}"[^>]*>\\{[^}]+\\}<SpeciesNameTag source=`), file);
   }
 });
 

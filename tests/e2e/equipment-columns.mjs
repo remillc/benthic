@@ -53,7 +53,8 @@ export async function equipmentColumnsFlows(h) {
       topsAligned: rightCol.length ? Math.abs(rightCol[0].r.top - leftCol[0].r.top) < 1 : false,
       equalWidths: rightCol.length ? Math.abs(rightCol[0].r.width - leftCol[0].r.width) < 1 : false,
       content: Math.round((rightCol.length ? rightCol[0].r.right : leftCol[0].r.right) - leftCol[0].r.left),
-      fields: Math.round(fields?.getBoundingClientRect().width ?? 0),
+      // The content of the column, without its side margins.
+      fields: Math.round(fields ? fields.getBoundingClientRect().width - parseFloat(getComputedStyle(fields).paddingLeft) - parseFloat(getComputedStyle(fields).paddingRight) : 0),
       pane: Math.round(page?.getBoundingClientRect().width ?? 0),
       contentLeft: Math.round(leftCol[0].r.left),
       tabsLeft: Math.round(page?.querySelector('.bc-dive-detail--tabs')?.getBoundingClientRect().left ?? -1),

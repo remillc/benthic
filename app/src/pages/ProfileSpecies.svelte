@@ -14,6 +14,7 @@
   import { ensureSpecies, summaries, summaryOf } from '../lib/species.svelte.js';
   import { SPECIES_SORTS, sortSpecies, speciesIdOfParam } from '../lib/species.js';
   import { t, currentLanguage } from '../lib/i18n.js';
+  import { speciesLook } from '../lib/species-look.js';
 
   /** @type {{ f7router: any, f7route: { params: { id?: string } } }} */
   let { f7router, f7route } = $props();
@@ -29,12 +30,14 @@
   });
   const shownId = $derived(chosen ?? (profileWide() ? first : null));
   const summary = $derived(shownId ? summaryOf(shownId) : null);
+  /** iPhone (ios-profil-especes, ios-profil-espece): the Back button reads « ‹ Profil », « ‹ Espèces ». */
+  const iosPhone = $derived(speciesLook() === 'ios-phone');
 </script>
 
 <Page class="bc-species-screen" onPageBeforeIn={ensureSpecies}>
   <Navbar>
     {#snippet left()}
-      <BackLink label={chosen ? t('species.title') : t('gear.profile.short')} name={summary?.name ?? t('species.title')} />
+      <BackLink label={chosen ? (iosPhone ? t('species.backShort') : t('species.title')) : iosPhone ? t('tabs.profile') : t('gear.profile.short')} name={summary?.name ?? t('species.title')} />
     {/snippet}
   </Navbar>
   {#if profileWide()}

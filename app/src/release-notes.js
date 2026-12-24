@@ -373,6 +373,18 @@ export const RELEASE_NOTES = {
       lines: [
         {
           label: 'improved',
+          only: 'mobile',
+          fr: 'iPad : la page d’une plongée est un peu plus large. « Photos et vidéos » montre le nombre de photos sur sa propre ligne, avec « Tout voir ».',
+          en: 'iPad: a dive’s page is a little wider. “Photos and videos” shows the number of photos on its own line, with “See all”.',
+          de: 'iPad: Die Seite eines Tauchgangs ist etwas breiter. „Fotos und Videos“ zeigt die Anzahl der Fotos in einer eigenen Zeile, mit „Alle anzeigen“.',
+          es: 'iPad: la página de una inmersión es un poco más ancha. «Fotos y vídeos» muestra el número de fotos en su propia línea, con «Ver todo».',
+          ja: 'iPad：ダイブのページが少し広くなりました。「写真と動画」は枚数を専用の行に表示し、「すべて表示」を添えます。',
+          it: 'iPad: la pagina di un’immersione è un po’ più larga. «Foto e video» mostra il numero di foto su una riga a parte, con «Vedi tutto».',
+          ko: 'iPad: 다이브 페이지가 조금 넓어졌어요. 「사진 및 동영상」은 사진 수를 별도 줄에 「모두 보기」와 함께 표시해요.',
+          zh: 'iPad：潜水页面稍宽了一些。「照片和视频」在单独一行显示照片数量，并附「查看全部」。',
+        },
+        {
+          label: 'improved',
           fr: 'Les messages en bas de l’écran sont centrés, aussi sur tablette.',
           en: 'Messages at the bottom of the screen are centred, on tablets too.',
           de: 'Meldungen unten am Bildschirm sind zentriert, auch auf dem Tablet.',

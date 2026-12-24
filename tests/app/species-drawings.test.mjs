@@ -88,6 +88,8 @@ test('the offline list and the server carry the drawing key', async () => {
 test('the drawing is about 60 % of the tile, as the mock-ups draw it, and never carries « Votre photo »', () => {
   assert.deepEqual([48, 72, 128, 240].map((s) => drawingSize(s)), [29, 44, 84, 148]);
   assert.equal(drawingSize(456, 282), 282);
+  // The phones' 358 px headers (faune-ajouter-fiche-android, ios-faune-observation, ios-profil-espece…) draw it at 221.
+  assert.deepEqual([240, 220, 210].map((h) => drawingSize(358, h)), [221, 221, 221]);
   assert.equal(drawingSize(40), 24);
   // the search results draw it at about 80 % (task 670), tiles unchanged
   assert.deepEqual([48, 52, 56].map((s) => drawingSize(s, s, { results: true })), [39, 43, 46]);
