@@ -3,7 +3,7 @@
 //
 //   node tests/visual/compare.mjs --list tests/visual/settings.json [--only <text>[,<text>…]] [--out <folder>]
 //   node tests/visual/compare.mjs --mockup docs/mockups/reglages-unites-android.dc.html [--frame 0] \
-//        --route /settings/units --device phone|iphone|tablet|ipad|desktop [--out <folder>]
+//        --route /settings/units --device phone|iphone|tablet|tablet-portrait|ipad|desktop [--out <folder>]
 //
 // For each entry it renders one frame of a mock-up board (a .dc.html file of docs/mockups*) in Chrome, the app at the
 // same CSS size on the device asked, and writes three PNGs to the output folder (outside the repository by default,
@@ -108,6 +108,7 @@ const DEVICES = {
   'phone-landscape': { width: 844, height: 390, theme: 'md', mobile: true, desktop: false, scale: 2, inset: 0 },
   'iphone-landscape': { width: 852, height: 393, theme: 'ios', mobile: true, desktop: false, scale: 2, inset: 0 },
   tablet: { width: 1280, height: 800, theme: 'md', mobile: false, desktop: false, scale: 1, inset: 24 },
+  'tablet-portrait': { width: 800, height: 1280, theme: 'md', mobile: false, desktop: false, scale: 1, inset: 24 },
   ipad: { width: 1180, height: 820, theme: 'ios', mobile: false, desktop: false, scale: 1, inset: 24 },
   desktop: { width: 1440, height: 900, theme: 'md', mobile: false, desktop: true, scale: 1, inset: 0 },
 };
@@ -207,7 +208,7 @@ async function setUp(tab, /** @type {Entry} */ e, device) {
   // `direct`: the steps alone open the screen (a page reached from another section, as the planner's settings).
   if (e.direct) {
     // nothing before the steps
-  } else if (device === 'tablet' || device === 'ipad') {
+  } else if (device === 'tablet' || device === 'tablet-portrait' || device === 'ipad') {
     await go('/settings/');
     await sleep(900);
     if (e.route !== '/settings/') {
