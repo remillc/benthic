@@ -8331,13 +8331,17 @@
     },
     "firstTime": "first time",
     "lastTime": "last time",
-    "seeInLogbook": "Show these dives in the logbook",
     "yourPhotos": "Your photos",
     "dives": "Dives",
-    "seeAllDives": {
-      "one": "Show the dive",
-      "other": "Show the {n} dives"
+    "description": "Description",
+    "recentDives": "The {n} most recent",
+    "seeDivesInLogbook": {
+      "one": "Show the dive in the logbook",
+      "other": "Show the {n} dives in the logbook"
     },
+    "sourceLine": "Excerpt from the {link}",
+    "sourceLink": "Wikipedia article",
+    "readMore": "Read more",
     "withSpecies": {
       "one": "{n} dive with this species",
       "other": "{n} dives with this species"

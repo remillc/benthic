@@ -8458,13 +8458,16 @@
     },
     "firstTime": "第一次",
     "lastTime": "最近一次",
-    "seeInLogbook": "在日志中查看这些潜水",
     "yourPhotos": "您的照片",
     "dives": "潜水",
-    "seeAllDives": {
-      "one": "查看潜水",
-      "other": "查看 {n} 次潜水"
+    "description": "简介",
+    "recentDives": "最近 {n} 次",
+    "seeDivesInLogbook": {
+      "other": "在日志中查看 {n} 次潜水"
     },
+    "sourceLine": "摘自{link}",
+    "sourceLink": "维基百科条目",
+    "readMore": "阅读全文",
     "withSpecies": {
       "one": "有此物种的潜水 {n} 次",
       "other": "有此物种的潜水 {n} 次"

@@ -1,13 +1,17 @@
 <script>
   // @ts-check
   // « Observation » (task 2026-12-22-653; android-tablette-faune-observation-paysage): the photo (the catalogue's, or the diver's for
-  // this dive only: « Changer la photo », « Reprendre celle du catalogue »), the names, family and habitats, Notes, and « Retirer de
-  // cette plongée ». No count field. The notes and the photo are bound to the caller, which saves.
+  // this dive only: « Changer la photo », « Reprendre celle du catalogue »), the names, family and habitats, Notes, the species'
+  // « Description » (task 2026-12-24-662: the start of its Wikipedia lead, « Lire la suite » opening it in place; none without an
+  // article), and « Retirer de cette plongée ». No count field. The notes and the photo are bound to the caller, which saves.
   import Icon from './Icon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
   import SpeciesPhotoChoice from './SpeciesPhotoChoice.svelte';
+  import SpeciesDescription from './SpeciesDescription.svelte';
   import { t, currentLanguage } from '../lib/i18n.js';
-  import { habitatsText, isOwnSpecies } from '../lib/species.js';
+  import { descriptionLines, habitatsText, isOwnSpecies } from '../lib/species.js';
+  import { speciesDescription } from '../lib/species.svelte.js';
+  import { phoneDevice } from '../lib/layout.svelte.js';
 
   /**
    * @type {{ observation: import('../lib/species.js').Observation, notes: string, ownPhoto: import('../lib/species.js').OwnPhoto|null, onremove: () => void, busy?: boolean }}
@@ -16,6 +20,15 @@
 
   const lang = $derived(currentLanguage());
   const own = $derived(isOwnSpecies(observation.speciesId));
+  /** @type {import('../lib/species.js').SpeciesDescription|null} */
+  let description = $state(null);
+  $effect(() => {
+    const id = observation.speciesId;
+    description = null;
+    speciesDescription(id).then((d) => {
+      if (observation.speciesId === id) description = d;
+    });
+  });
   const detail = $derived([observation.family ?? '', habitatsText(observation.habitats ?? [], (h) => t(`species.habitat.${h}`), lang).toLocaleLowerCase(lang)].filter(Boolean).join(' · '));
 </script>
 
@@ -38,9 +51,15 @@
   </div>
   <label class="bc-species-obs--field">
     <span class="bc-species-obs--label">{t('species.notes')}</span>
-    <textarea class="bc-species-obs--area" rows="2" bind:value={notes}></textarea>
+    <textarea class="bc-species-obs--area" rows="1" bind:value={notes}></textarea>
   </label>
-  <div class="bc-species-obs--remove-row">
+  {#if description}
+    <div class="bc-species-obs--about">
+      <div class="bc-species-obs--about-title"><Icon name="menuBook" size={20} />{t('species.description')}</div>
+      <div class="bc-species-obs--about-card"><SpeciesDescription {description} lines={descriptionLines(phoneDevice)} /></div>
+    </div>
+  {/if}
+  <div class="bc-species-obs--remove-row" class:bc-species-obs--remove-row-after={!!description}>
     <button type="button" class="bc-species-obs--remove" disabled={busy} onclick={onremove}><Icon name="trash" size={20} />{t('species.remove')}</button>
   </div>
 </div>
@@ -137,10 +156,37 @@
       font: inherit;
       font-size: 16px;
       line-height: 24px;
+      /* One line as the mock-up draws it, growing with the text. */
+      field-sizing: content;
+      min-height: 24px;
+    }
+
+    .bc-species-obs--about {
+      margin: 16px 24px 0;
+    }
+
+    .bc-species-obs--about-title {
+      margin: 0 4px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--bc-species-accent);
+    }
+
+    .bc-species-obs--about-card {
+      padding: 14px 18px 12px;
+      border-radius: 16px;
+      background: var(--bc-surface);
     }
 
     .bc-species-obs--remove-row {
       margin: 8px 12px 0;
+    }
+
+    .bc-species-obs--remove-row-after {
+      margin-top: 12px;
     }
 
     .bc-species-obs--remove {

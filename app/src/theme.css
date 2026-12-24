@@ -615,6 +615,11 @@
     --bc-species-offline: #FCEFC7;
     --bc-on-species-offline: #4A3700;
     --bc-species-danger: #B3261E;
+    /* A species' folder tabs (task 2026-12-23-661, *-profil-especes-onglets-*): the tab set back (sand), its count chip, and the
+       line above the Wikipedia attribution. */
+    --bc-species-tab-off: #E7E4DD;
+    --bc-species-count-off: #FFFFFF;
+    --bc-species-divider: #E3E1DC;
     --bc-trip-return: #1D6B63;
     /* « J’y retournerais » in editing (task 2026-12-07-530): the toggle on (tonal fill) and off (outline, grey text). */
     --bc-trip-return-container: #DDF0EE;
@@ -1050,6 +1055,9 @@
     --bc-species-offline: #3D3210;
     --bc-on-species-offline: #F6E3A6;
     --bc-species-danger: #F2B8B5;
+    --bc-species-tab-off: #2E3033;
+    --bc-species-count-off: #1C1D1F;
+    --bc-species-divider: #3A3C40;
     --bc-trip-return: #7FCFC4;
     --bc-trip-return-container: #1C3A37;
     --bc-trip-return-off-line: #8E9196;

@@ -8334,13 +8334,17 @@
     },
     "firstTime": "première fois",
     "lastTime": "dernière fois",
-    "seeInLogbook": "Voir ces plongées dans le carnet",
     "yourPhotos": "Vos photos",
     "dives": "Plongées",
-    "seeAllDives": {
-      "one": "Voir la plongée",
-      "other": "Voir les {n} plongées"
+    "description": "Description",
+    "recentDives": "Les {n} plus récentes",
+    "seeDivesInLogbook": {
+      "one": "Voir la plongée dans le carnet",
+      "other": "Voir les {n} plongées dans le carnet"
     },
+    "sourceLine": "Extrait de {link}",
+    "sourceLink": "l’article Wikipédia",
+    "readMore": "Lire la suite",
     "withSpecies": {
       "one": "{n} plongée avec cette espèce",
       "other": "{n} plongées avec cette espèce"

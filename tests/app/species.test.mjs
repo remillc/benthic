@@ -12,6 +12,7 @@ import {
   searchOffline, offlineName, searchOwn, seenCounts, resultRows, newObservation, changeObservation, newOwnSpecies, speciesSummaries,
   sortSpecies, filterSpecies, profileLine, tripSpecies, diveObservations, habitatsText, creditLine, firstAndLast, speciesParam,
   speciesIdOfParam, observationPath, ownSpeciesPath,
+  speciesDescriptionOf, descriptionParagraphs, speciesTabs, recentDives, RECENT_DIVES, splitAround, descriptionFresh, DESCRIPTION_REFRESH_MS, descriptionLines,
 } from '../../app/src/lib/species.js';
 import { SYNCED_PREFIXES, isSyncedPath } from '../../app/src/lib/account-sync.js';
 import { createServerApi } from '../../app/src/lib/server-api.js';
@@ -186,6 +187,108 @@ test('the species search and the offline list are read from the server with the 
   const list = await api.speciesOfflineList('tok');
   assert.match(calls[1].url, /\/v1\/species\/offline-list$/);
   assert.equal(list.species.length, 3);
+});
+
+// --- Descriptions (tasks 2026-12-23-661 and 2026-12-24-662) ----------------------------------------------
+
+const DESC_TEXT = 'La truite brune est un poisson.\nElle vit dans les rivières.';
+const DESC_FR = { lang: 'fr', title: 'Truite brune', text: DESC_TEXT, url: 'https://fr.wikipedia.org/wiki/Truite_brune', license: 'CC BY-SA 4.0' };
+
+test('a description is a text with a Wikipedia address, never another link; it is never written to the observation', () => {
+  assert.deepEqual(speciesDescriptionOf({ ...DESC_FR, text: `  ${DESC_TEXT} ` }), DESC_FR);
+  assert.equal(speciesDescriptionOf({ ...DESC_FR, url: 'https://evil.example/wiki/x' }), null);
+  assert.equal(speciesDescriptionOf({ ...DESC_FR, url: 'javascript:alert(1)' }), null);
+  assert.equal(speciesDescriptionOf({ ...DESC_FR, text: '  ' }), null);
+  assert.equal(speciesDescriptionOf(null), null);
+  assert.equal(speciesDescriptionOf({ text: 'x', url: 'https://ja.wikipedia.org/wiki/x' }).license, 'CC BY-SA 4.0');
+  assert.deepEqual(descriptionParagraphs('Un.\n\n Deux. \n'), ['Un.', 'Deux.']);
+  const o = newObservation({ id: 'o', diveId: 'd', now: '2026-12-24T10:00:00.000Z', species: { ...DESC_SPECIES, description: DESC_FR } });
+  assert.ok(!('description' in o));
+  assert.ok(!JSON.stringify(o).includes('rivières'));
+});
+const DESC_SPECIES = { id: 'worms:127186', name: 'Truite brune', scientificName: 'Salmo trutta', family: 'Salmonidae', habitats: ['freshwater'], photo: null };
+
+test('a species with an article has the tabs « Description » then « Plongées »; without one, no tabs', () => {
+  assert.deepEqual(speciesTabs(DESC_FR), ['description', 'dives']);
+  assert.deepEqual(speciesTabs(null), []);
+});
+
+test('« Plongées » lists the 5 most recent; 12 dives: titled, with the link to the logbook; 3 dives: no title, no link', () => {
+  assert.equal(RECENT_DIVES, 5);
+  const dives = (n) => ({ dives: Array.from({ length: n }, (_, i) => ({ diveId: `d${i}` })) });
+  const twelve = recentDives(/** @type {any} */ (dives(12)));
+  assert.deepEqual(twelve.dives.map((d) => d.diveId), ['d0', 'd1', 'd2', 'd3', 'd4']);   // newest first, as the summary gives them
+  assert.equal(twelve.titled, true);
+  assert.equal(twelve.link, true);
+  assert.equal(twelve.total, 12);
+  const three = recentDives(/** @type {any} */ (dives(3)));
+  assert.equal(three.dives.length, 3);
+  assert.equal(three.titled, false);
+  assert.equal(three.link, false);
+  const five = recentDives(/** @type {any} */ (dives(5)));
+  assert.deepEqual([five.dives.length, five.titled, five.link], [5, false, false]);
+});
+
+test('the attribution reads around its link in every language', () => {
+  assert.deepEqual(splitAround('Extrait de {link}'), ['Extrait de ', '']);
+  assert.deepEqual(splitAround('{link}より抜粋'), ['', 'より抜粋']);
+  for (const lang of ['fr', 'en', 'de', 'es', 'it', 'ja', 'ko', 'zh']) {
+    const sp = JSON.parse(read(`i18n/${lang}.json`)).species;
+    for (const k of ['description', 'recentDives', 'seeDivesInLogbook', 'sourceLine', 'sourceLink', 'readMore']) assert.ok(sp[k], `${lang}: species.${k}`);
+    assert.match(sp.sourceLine, /\{link\}/, lang);
+    assert.match(sp.recentDives, /\{n\}/, lang);
+    assert.ok(!('seeInLogbook' in sp) && !('seeAllDives' in sp), `${lang}: the former button's texts are gone`);
+  }
+});
+
+test('the device keeps a description a week, in the language asked; the observation clamps it to 5 lines on phones, 4 in dialogs', () => {
+  const now = Date.parse('2026-12-24T10:00:00Z');
+  assert.equal(descriptionFresh({ lang: 'fr', at: now - 3600e3, description: DESC_FR }, 'fr', now), true);
+  assert.equal(descriptionFresh({ lang: 'fr', at: now - 3600e3, description: null }, 'fr', now), true);   // « no article » is kept too
+  assert.equal(descriptionFresh({ lang: 'fr', at: now - DESCRIPTION_REFRESH_MS - 1, description: DESC_FR }, 'fr', now), false);
+  assert.equal(descriptionFresh({ lang: 'en', at: now, description: DESC_FR }, 'fr', now), false);
+  assert.equal(descriptionFresh(null, 'fr', now), false);
+  assert.equal(descriptionLines(true), 5);
+  assert.equal(descriptionLines(false), 4);
+  // The description is kept as soon as a species from the search is added, and the logbook's species are brought up to date.
+  const store = read('lib/species.svelte.js');
+  assert.match(store, /if \(o\.species && o\.species\.description !== undefined\) keepDescription\(/);
+  assert.match(store, /loadSpecies\(\)\.then\(\(\) => refreshDescriptions\(\)\)/);
+});
+
+test('the species page and the observation show the description as the mock-ups do', () => {
+  const page = read('components/SpeciesPage.svelte');
+  assert.match(page, /role="tablist"/);
+  assert.match(page, /<Icon name="menuBook" size=\{20\} \/>\{t\('species\.description'\)\}/);
+  assert.match(page, /<GearIcon type="diver" size=\{22\} \/>\{t\('species\.dives'\)\}<span class="bc-species-page--count">/);
+  assert.match(page, /\{#if recent\.titled\}<p class="bc-species-page--recent">/);
+  assert.match(page, /\{#if recent\.link\}[\s\S]*?filterLogbookBySpecies|showInLogbook/);
+  assert.doesNotMatch(page, /seeInLogbook|seeAllDives/);                                   // the former button is gone
+  const body = read('components/SpeciesObservationBody.svelte');
+  const notes = body.indexOf('bc-species-obs--field');
+  const about = body.indexOf('{#if description}');
+  const remove = body.indexOf('bc-species-obs--remove-row"');
+  assert.ok(notes < about && about < remove, 'Description between Notes and « Retirer de cette plongée »');
+  assert.match(body, /<SpeciesDescription \{description\} lines=\{descriptionLines\(phoneDevice\)\} \/>/);
+  const text = read('components/SpeciesDescription.svelte');
+  assert.match(text, /href=\{description\.url\} target="_blank" rel="noopener"/);
+  assert.match(text, /\{#if overflows\}[\s\S]*?species\.readMore/);
+});
+
+test('the species lookup reads the descriptions; search results carry theirs', async () => {
+  const calls = [];
+  const answers = [
+    { status: 200, text: JSON.stringify({ species: [{ ...DESC_SPECIES, description: DESC_FR }, { id: 'worms:3', scientificName: 'Hippocampus guttulatus', description: null }, { bad: 1 }] }) },
+    { status: 200, text: JSON.stringify({ results: [{ ...DESC_SPECIES, description: { ...DESC_FR, url: 'http://x' } }, { id: 'worms:9', scientificName: 'X y' }] }) },
+  ];
+  const api = createServerApi({ baseUrl: 'https://server.example', transport: async (r) => (calls.push(r), answers.shift()) });
+  const { species } = await api.speciesLookup('tok', { ids: ['worms:127186', 'worms:3'], lang: 'fr' });
+  assert.match(calls[0].url, /\/v1\/species\/lookup\?ids=worms%3A127186%2Cworms%3A3&lang=fr$/);
+  assert.equal(calls[0].headers.Authorization, 'Bearer tok');
+  assert.deepEqual(species.map((s) => [s.id, s.description?.lang ?? null]), [['worms:127186', 'fr'], ['worms:3', null]]);
+  const found = await api.speciesSearch('tok', { q: 'trut', lang: 'fr' });
+  assert.equal(found.results[0].description, null);                                       // not a Wikipedia address
+  assert.ok(!('description' in found.results[1]));                                          // an older server: unknown, asked later
 });
 
 // --- The trip's older words -------------------------------------------------------------------------------

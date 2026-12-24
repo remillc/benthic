@@ -14,7 +14,7 @@
    * for the model; a model without a photo keeps the icon. `tile`: the side in px of the tile the photo fills (the
    * size of the icon it replaces); `radius`: its corner.
    * `suitType`: a suit's kind (`wet`, `semi`, `dry`), read from `piece.details` when not given: a wet or semi-dry suit has the wetsuit's drawing (to-do 225).
-   * @type {{ type: import('../lib/inventory.js').GearType|'kit'|'buoy', name?: string, size?: number, piece?: { brand?: string, model?: string, computerModel?: string, name?: string, photoId?: string, details?: Record<string, string> }, tile?: number, radius?: number, suitType?: string }}
+   * @type {{ type: import('../lib/inventory.js').GearType|'kit'|'buoy'|'diver', name?: string, size?: number, piece?: { brand?: string, model?: string, computerModel?: string, name?: string, photoId?: string, details?: Record<string, string> }, tile?: number, radius?: number, suitType?: string }}
    */
   let { type, name = '', size = 24, piece, tile = 0, radius = ios ? 8 : 10, suitType } = $props();
 
@@ -66,6 +66,8 @@
     snorkel: 'M14 2.5h3.5v1.5l-.5 1h-2.5l-.5 -1zM14.75 5v9M17 5v9a5 5 0 0 1 -5 5h-1M14.75 14a2.75 2.75 0 0 1 -2.75 2.75h-1M8.5 15.25h2.5v5h-2.5a1.25 1.25 0 0 1 -1.25 -1.25v-2.5a1.25 1.25 0 0 1 1.25 -1.25zM17 8h1.25v3h-1.25',
     speargun: 'M3 10.5h12.5M15.5 9.25h2v2.5h-2zM17.5 10.5h4.5M20.5 9l1.5 1.5l-1.5 1.5M5.5 10.5l-1.5 7.5h2.5l1.2 -5.5M7.7 12.5h2.3v1.2c0 .6 -.4 1 -1 1M16.5 11.75c-1.5 2 -4 2.2 -5.5 -1.25',
     transmitter: 'M9.5 8h5a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1 -1.5 1.5h-5a1.5 1.5 0 0 1 -1.5 -1.5v-7a1.5 1.5 0 0 1 1.5 -1.5zM10.5 18v3h3v-3M10.5 19.5h3M14.5 5.25a3 3 0 0 1 2.5 1.5M15 2.5a6 6 0 0 1 4.75 3',
+    // A diver's face: the mask with its nose pocket, the regulator and its hose (task 2026-12-23-661, a species' « Plongées » tab).
+    diver: 'M11.3 7 C9.5 6.4 4.8 6 3.7 8 C2.7 10.4 4.2 14.2 7.2 14.4 C9.1 14.5 9.9 13.2 10.4 11.8 ZM12.7 7C14.5 6.4 19.2 6 20.3 8C21.3 10.4 19.8 14.2 16.8 14.4C14.9 14.5 14.1 13.2 13.6 11.8ZM10.4 11.8l.3 2.9a.9 .9 0 0 0 .9 .8h.8a.9 .9 0 0 0 .9 -.8l.3 -2.9M1.8 9h1.8M20.4 9h1.8M9.5 20a2.5 1.9 0 1 0 5 0a2.5 1.9 0 1 0 -5 0M14.5 20c3 0 4.5 .9 5.5 2.4',
     other: 'M10.7 5.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0M10.7 12a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0M10.7 18.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0',
   };
   // The solid parts, drawn after the stroked path and filled with the stroke colour (task 2026-11-30-453): the roll of the ankle weight.

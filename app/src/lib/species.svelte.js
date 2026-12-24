@@ -1,7 +1,7 @@
 // @ts-check
 // « Faune et flore » on screen (task 2026-12-22-653, Benthic+): the observations and the diver's own species read from the device's
 // store (lib/species-store.js) into one reactive object, the catalogue's search (the server when there is a network, else the
-// offline list shipped with the app), the catalogue photos kept on the device, and the logbook filtered by a species.
+// offline list shipped with the app), the catalogue photos and descriptions kept on the device, and the logbook filtered by a species.
 // Benthic+ only: without it no screen shows any of this (`speciesPlus`), and nothing writes the files, which stay as they are until
 // Benthic+ comes back (read only 30 days after the end of a subscription, then deleted with the rest of the Benthic+ data).
 import { BenthicCore } from 'benthic-core';
@@ -19,7 +19,7 @@ import { serverTransport } from './server-transport.js';
 import { createSpeciesStore } from './species-store.js';
 import { loadDiveMedia } from './dive-media.svelte.js';
 import { diveKeyOf } from './inventory.js';
-import { profileLine, resultRows, searchOffline, searchOwn, seenCounts, speciesSummaries } from './species.js';
+import { descriptionFresh, isOwnSpecies, profileLine, resultRows, searchOffline, searchOwn, seenCounts, speciesSummaries } from './species.js';
 
 /** @typedef {import('./species.js').Observation} Observation */
 /** @typedef {import('./species.js').OwnSpecies} OwnSpecies */
@@ -57,9 +57,9 @@ export async function loadSpecies() {
   speciesState.ready = true;
 }
 
-/** Loads once, for the first screen that needs it. */
+/** Loads once, for the first screen that needs it; then the descriptions of the logbook's species are brought up to date. */
 export function ensureSpecies() {
-  if (!speciesState.ready) loadSpecies().catch((e) => console.error('Reading the species', e));
+  if (!speciesState.ready) loadSpecies().then(() => refreshDescriptions()).catch((e) => console.error('Reading the species', e));
 }
 
 /** @param {() => Promise<any>} write */
@@ -80,6 +80,8 @@ async function writing(write) {
 export async function addObservation(o) {
   const file = await writing(() => speciesStore().add(o));
   if (o.species?.photo) keepPhoto(o.species.id, o.species.photo);
+  // A species from the server's search comes with its description (or null: no article): kept at once, like the photo.
+  if (o.species && o.species.description !== undefined) keepDescription(o.species.id, descriptionLang(), o.species.description ?? null);
   return file;
 }
 
@@ -237,6 +239,94 @@ export async function cataloguePhotoSrc(speciesId, photo, size) {
   return size === 'thumb' ? photo.thumbUrl : photo.url;
 }
 
+// ---- Descriptions (task 2026-12-23-661) ----
+
+/** The language descriptions are asked in: the app's, without its region (fr-CA is fr). */
+const descriptionLang = () => currentLanguage().split('-')[0];
+const descriptionKey = (/** @type {string} */ speciesId, /** @type {string} */ lang) => `/bc-species/description/${encodeURIComponent(speciesId)}/${lang}`;
+/** @type {Map<string, import('./species.js').KeptDescription>} */
+const keptDescriptions = new Map();
+
+/**
+ * Keeps a species' description on the device (Cache Storage), null when the catalogue has no article for it: the species' page
+ * and the observation then show it without a network. Never fails.
+ * @param {string} speciesId @param {string} lang @param {import('./species.js').SpeciesDescription|null} description
+ */
+export async function keepDescription(speciesId, lang, description) {
+  const kept = { lang, at: Date.now(), description };
+  keptDescriptions.set(descriptionKey(speciesId, lang), kept);
+  try {
+    await (await cacheStorage())?.put(descriptionKey(speciesId, lang), new Response(JSON.stringify(kept), { headers: { 'Content-Type': 'application/json' } }));
+  } catch {
+    // Kept for this session only.
+  }
+}
+
+/** @param {string} speciesId @param {string} lang @returns {Promise<import('./species.js').KeptDescription|null>} */
+async function keptDescription(speciesId, lang) {
+  const key = descriptionKey(speciesId, lang);
+  const known = keptDescriptions.get(key);
+  if (known) return known;
+  try {
+    const hit = await (await cacheStorage())?.match(key);
+    if (!hit) return null;
+    const kept = /** @type {import('./species.js').KeptDescription} */ (await hit.json());
+    keptDescriptions.set(key, kept);
+    return kept;
+  } catch {
+    return null;
+  }
+}
+
+/** Asks the server for the descriptions of some species (100 at a time) and keeps them. Never fails. @param {string[]} ids @param {string} lang */
+async function fetchDescriptions(ids, lang) {
+  const token = await sessionToken();
+  if (!token) return;
+  for (let i = 0; i < ids.length; i += 100) {
+    const part = ids.slice(i, i + 100);
+    try {
+      const { species } = await api().speciesLookup(token, { ids: part, lang });
+      for (const sp of species) await keepDescription(sp.id, lang, sp.description ?? null);
+    } catch {
+      return;   // the network, an older server: next time
+    }
+  }
+}
+
+/**
+ * A species' description in the app's language (else English): the one kept on the device, asked again from the server at most
+ * once a week while there is a network. null: no article (or none known yet without a network); the screens then show no tab
+ * and no section. An own species has none.
+ * @param {string} speciesId
+ * @returns {Promise<import('./species.js').SpeciesDescription|null>}
+ */
+export async function speciesDescription(speciesId) {
+  if (!speciesId || isOwnSpecies(speciesId)) return null;
+  const lang = descriptionLang();
+  const kept = await keptDescription(speciesId, lang);
+  if (!descriptionFresh(kept, lang, Date.now()) && connection.online) {
+    await fetchDescriptions([speciesId], lang);
+    return (await keptDescription(speciesId, lang))?.description ?? null;
+  }
+  return kept?.description ?? null;
+}
+
+let refreshedIn = '';
+/**
+ * Once per session and language, while there is a network: the descriptions of the logbook's catalogue species that the device
+ * does not have, or has for more than a week, so that they are there without a network. Never fails.
+ */
+export async function refreshDescriptions() {
+  const lang = descriptionLang();
+  if (refreshedIn === lang || !connection.online || !speciesPlus()) return;
+  refreshedIn = lang;
+  const ids = [...new Set(speciesState.observations.map((o) => o.speciesId).filter((id) => !isOwnSpecies(id)))];
+  const now = Date.now();
+  const stale = [];
+  for (const id of ids) if (!descriptionFresh(await keptDescription(id, lang), lang, now)) stale.push(id);
+  if (stale.length) await fetchDescriptions(stale, lang);
+}
+
 /**
  * The thumbnail of one of the diver's own photos (a photo of a dive, lib/dive-media.svelte.js).
  * @param {OwnPhoto} photo @returns {Promise<string>}
@@ -250,7 +340,7 @@ export async function ownPhotoSrc(photo) {
   }
 }
 
-// ---- The logbook filtered by a species (« Voir ces plongées dans le carnet ») ----
+// ---- The logbook filtered by a species (« Voir les N plongées dans le carnet ») ----
 
 /** The species the logbook shows the dives of, or none. */
 export const speciesFilter = $state({

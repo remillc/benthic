@@ -8458,13 +8458,16 @@
     },
     "firstTime": "처음",
     "lastTime": "마지막",
-    "seeInLogbook": "이 다이빙을 로그북에서 보기",
     "yourPhotos": "내 사진",
     "dives": "다이빙",
-    "seeAllDives": {
-      "one": "다이빙 보기",
-      "other": "다이빙 {n}회 보기"
+    "description": "설명",
+    "recentDives": "최근 {n}회",
+    "seeDivesInLogbook": {
+      "other": "로그북에서 다이빙 {n}회 보기"
     },
+    "sourceLine": "{link}에서 발췌",
+    "sourceLink": "위키백과 문서",
+    "readMore": "더 보기",
     "withSpecies": {
       "one": "이 종이 있는 다이빙 {n}회",
       "other": "이 종이 있는 다이빙 {n}회"

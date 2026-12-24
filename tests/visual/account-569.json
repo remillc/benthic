@@ -13,7 +13,7 @@
     "wait": 500
    },
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -25,7 +25,7 @@
     "wait": 2500
    },
    {
-    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"valerie.tremblay+bateau@exemple.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
    },
    {
     "wait": 1500
@@ -73,7 +73,7 @@
   "direct": true,
   "setup": [
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -133,7 +133,7 @@
   "direct": true,
   "setup": [
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -145,7 +145,7 @@
     "wait": 2500
    },
    {
-    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"valerie.tremblay+bateau@exemple.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
    },
    {
     "wait": 1500
@@ -160,7 +160,7 @@
   "direct": true,
   "setup": [
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -172,7 +172,7 @@
     "wait": 2500
    },
    {
-    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"valerie.tremblay+bateau@exemple.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
    },
    {
     "wait": 1500
@@ -193,7 +193,7 @@
     "wait": 500
    },
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -205,7 +205,7 @@
     "wait": 2500
    },
    {
-    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"valerie.tremblay+bateau@exemple.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
    },
    {
     "wait": 1500
@@ -253,7 +253,7 @@
   "direct": true,
   "setup": [
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -313,7 +313,7 @@
   "direct": true,
   "setup": [
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -325,7 +325,7 @@
     "wait": 2500
    },
    {
-    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"valerie.tremblay+bateau@exemple.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
    },
    {
     "wait": 1500
@@ -340,7 +340,7 @@
   "direct": true,
   "setup": [
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -352,7 +352,7 @@
     "wait": 2500
    },
    {
-    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"valerie.tremblay+bateau@exemple.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
    },
    {
     "wait": 1500
@@ -370,7 +370,7 @@
     "eval": "(document.documentElement.style.setProperty('--bc-safe-bottom','24px'),1)"
    },
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -382,7 +382,7 @@
     "wait": 2500
    },
    {
-    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"valerie.tremblay+bateau@exemple.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
    },
    {
     "wait": 1500
@@ -472,7 +472,7 @@
     "eval": "(document.documentElement.style.setProperty('--bc-safe-bottom','24px'),1)"
    },
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -502,7 +502,7 @@
     "eval": "(document.documentElement.style.setProperty('--bc-safe-bottom','34px'),1)"
    },
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -532,7 +532,7 @@
     "eval": "(document.documentElement.style.setProperty('--bc-safe-bottom','34px'),1)"
    },
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -544,7 +544,7 @@
     "wait": 2500
    },
    {
-    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"valerie.tremblay+bateau@exemple.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
    },
    {
     "wait": 1500
@@ -565,7 +565,7 @@
     "wait": 500
    },
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard.plon+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay.plongee+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -577,7 +577,7 @@
     "wait": 2500
    },
    {
-    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard.plon+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"valerie.tremblay.plongee+bateau@exemple.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
    },
    {
     "wait": 1500
@@ -597,7 +597,7 @@
   "direct": true,
   "setup": [
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard.plon+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay.plongee+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -609,7 +609,7 @@
     "wait": 2500
    },
    {
-    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard.plon+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"valerie.tremblay.plongee+bateau@exemple.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
    },
    {
     "wait": 1500
@@ -632,7 +632,7 @@
     "eval": "(document.documentElement.style.setProperty('--bc-safe-bottom','24px'),1)"
    },
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -644,7 +644,7 @@
     "wait": 2500
    },
    {
-    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"valerie.tremblay+bateau@exemple.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
    },
    {
     "wait": 1500
@@ -734,7 +734,7 @@
     "eval": "(document.documentElement.style.setProperty('--bc-safe-bottom','34px'),1)"
    },
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -746,7 +746,7 @@
     "wait": 2500
    },
    {
-    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"valerie.tremblay+bateau@exemple.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
    },
    {
     "wait": 1500
@@ -767,7 +767,7 @@
     "wait": 500
    },
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard.plon+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay.plongee+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -779,7 +779,7 @@
     "wait": 2500
    },
    {
-    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard.plon+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"valerie.tremblay.plongee+bateau@exemple.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
    },
    {
     "wait": 1500
@@ -794,7 +794,7 @@
   "direct": true,
   "setup": [
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard.plon+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay.plongee+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -806,7 +806,7 @@
     "wait": 2500
    },
    {
-    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard.plon+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"valerie.tremblay.plongee+bateau@exemple.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
    },
    {
     "wait": 1500
@@ -827,7 +827,7 @@
     "wait": 500
    },
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -839,7 +839,7 @@
     "wait": 2500
    },
    {
-    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"valerie.tremblay+bateau@exemple.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
    },
    {
     "wait": 1500
@@ -887,7 +887,7 @@
   "direct": true,
   "setup": [
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -947,7 +947,7 @@
   "direct": true,
   "setup": [
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -959,7 +959,7 @@
     "wait": 2500
    },
    {
-    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"valerie.tremblay+bateau@exemple.com\";s.unsentItems=6;s.differentAccount=true;return 1})()"
    },
    {
     "wait": 1500
@@ -974,7 +974,7 @@
   "direct": true,
   "setup": [
    {
-    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"christian.remillard+test2@gmail.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"valerie.tremblay+maison@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
    },
    {
     "wait": 800
@@ -986,7 +986,7 @@
     "wait": 2500
    },
    {
-    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"christian.remillard+test4@gmail.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
+    "eval": "(async()=>{const s=(await import(\"/src/lib/account-sync.svelte.js\")).accountSync;s.status=\"idle\";s.otherEmail=\"valerie.tremblay+bateau@exemple.com\";s.unsentItems=0;s.differentAccount=true;return 1})()"
    },
    {
     "wait": 1500

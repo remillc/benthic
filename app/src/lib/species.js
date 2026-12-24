@@ -36,11 +36,17 @@ export const HABITATS = /** @type {const} */ (['freshwater', 'brackish', 'marine
  */
 /**
  * A species of the catalogue, with its common name in the app's language.
- * @typedef {{ id: string, name: string, scientificName: string, family: string, habitats: string[], photo: CataloguePhoto|null, alias?: string }} CatalogueSpecies
+ * @typedef {{ id: string, name: string, scientificName: string, family: string, habitats: string[], photo: CataloguePhoto|null, alias?: string, description?: SpeciesDescription|null }} CatalogueSpecies
  */
 /**
  * One species of the offline list (names in every language, no photo).
  * @typedef {{ id: string, scientificName: string, names: Record<string, string>, family?: string, habitats?: string[] }} OfflineSpecies
+ */
+/**
+ * A species' description (task 2026-12-23-661): the lead of its Wikipedia article in `lang` (the app's language, else English),
+ * plain text with one paragraph per line, shown as is under its attribution. Never written to the files: the device keeps it
+ * (lib/species.svelte.js), and the server gives it with the species (search, lookup).
+ * @typedef {{ lang: string, title: string, text: string, url: string, license: string }} SpeciesDescription
  */
 /** @typedef {{ hash: string, diveId: string }} OwnPhoto */
 /**
@@ -423,3 +429,53 @@ export function firstAndLast(s, locale) {
 export const speciesParam = (speciesId) => speciesId.replace(':', '-');
 /** The species id of an address' parameter. @param {string} param */
 export const speciesIdOfParam = (param) => decodeURIComponent(param).replace('-', ':');
+
+// ---- Descriptions (task 2026-12-23-661) ----
+
+/** The description of a server's answer, or null: a text, and an address on a Wikipedia (the only link it may open). @param {any} d @returns {SpeciesDescription|null} */
+export function speciesDescriptionOf(d) {
+  if (!d || typeof d.text !== 'string' || !d.text.trim() || typeof d.url !== 'string' || !/^https:\/\/[a-z-]+\.(m\.)?wikipedia\.org\//.test(d.url)) return null;
+  return {
+    lang: typeof d.lang === 'string' ? d.lang : '', title: typeof d.title === 'string' ? d.title : '', text: d.text.trim(), url: d.url,
+    license: typeof d.license === 'string' && d.license ? d.license : 'CC BY-SA 4.0',
+  };
+}
+
+/** The paragraphs of a description. @param {string} text */
+export const descriptionParagraphs = (text) => text.split(/\n+/).map((p) => p.trim()).filter(Boolean);
+
+/** The tabs of a species' page: « Description » and « Plongées » when there is a description, else none (only its dives). @param {SpeciesDescription|null} description */
+export const speciesTabs = (description) => /** @type {('description'|'dives')[]} */ (description ? ['description', 'dives'] : []);
+
+/** How many dives the « Plongées » tab lists. */
+export const RECENT_DIVES = 5;
+
+/**
+ * The dives the « Plongées » tab lists, most recent first: at most RECENT_DIVES; with more, the card is titled
+ * « Les 5 plus récentes » and « Voir les N plongées dans le carnet » follows.
+ * @param {SpeciesSummary} s
+ */
+export function recentDives(s) {
+  const more = s.dives.length > RECENT_DIVES;
+  return { dives: s.dives.slice(0, RECENT_DIVES), titled: more, link: more, total: s.dives.length };
+}
+
+/** A text around its « {link} »: [before, after] (« Extrait de {link} », « {link}より抜粋 »). @param {string} text @param {string} [token] */
+export function splitAround(text, token = '{link}') {
+  const i = text.indexOf(token);
+  return i < 0 ? [text, ''] : [text.slice(0, i), text.slice(i + token.length)];
+}
+
+/** How long a kept description is used before the device asks the server again (while there is a network). */
+export const DESCRIPTION_REFRESH_MS = 7 * 24 * 3600 * 1000;
+
+/**
+ * What the device keeps per species and language: `description` null when the catalogue has no article (no tab, no section).
+ * @typedef {{ lang: string, at: number, description: SpeciesDescription|null }} KeptDescription
+ */
+
+/** Whether a kept description is the one to show without asking the server. @param {KeptDescription|null|undefined} kept @param {string} lang @param {number} now */
+export const descriptionFresh = (kept, lang, now) => !!kept && kept.lang === lang && typeof kept.at === 'number' && now - kept.at < DESCRIPTION_REFRESH_MS;
+
+/** The lines a description is clamped to before « Lire la suite »: 5 on phones, 4 in the tablet and desktop dialogs. @param {boolean} phone */
+export const descriptionLines = (phone) => (phone ? 5 : 4);

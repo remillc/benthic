@@ -8458,13 +8458,17 @@
     },
     "firstTime": "erstes Mal",
     "lastTime": "letztes Mal",
-    "seeInLogbook": "Diese Tauchgänge im Logbuch zeigen",
     "yourPhotos": "Ihre Fotos",
     "dives": "Tauchgänge",
-    "seeAllDives": {
-      "one": "Tauchgang zeigen",
-      "other": "Die {n} Tauchgänge zeigen"
+    "description": "Beschreibung",
+    "recentDives": "Die {n} neuesten",
+    "seeDivesInLogbook": {
+      "one": "Den Tauchgang im Logbuch zeigen",
+      "other": "Die {n} Tauchgänge im Logbuch zeigen"
     },
+    "sourceLine": "Auszug aus dem {link}",
+    "sourceLink": "Wikipedia-Artikel",
+    "readMore": "Weiterlesen",
     "withSpecies": {
       "one": "{n} Tauchgang mit dieser Art",
       "other": "{n} Tauchgänge mit dieser Art"

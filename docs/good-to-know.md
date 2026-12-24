@@ -171,8 +171,19 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **What it does:** without network, « Ajouter une espèce » searches the 1,000 most observed species shipped with the app
   (names only); their photos come when the network is back. A photo chosen from the gallery for a species is added to the
   dive's « Photos et vidéos » too. A species added by hand (« Ajouter … vous-même ») is offered first in later searches.
-  On a species' page, « Voir ces plongées dans le carnet » filters the logbook to its dives; the × of the chip in the
-  search box ends the filter.
+  On a species' page, « Voir les N plongées dans le carnet » (under « Plongées », past 5 dives) filters the logbook to its
+  dives; the × of the chip in the search box ends the filter.
 - **For whom:** Benthic+.
 - **Where it could appear:** the help of the dive's « Faune et flore », the release notes.
 - **Source:** task 2026-12-22-653; `app/src/lib/species.svelte.js` (`searchSpecies`, `filterLogbookBySpecies`), `app/src/components/SpeciesPhotoChoice.svelte`.
+
+## Species: the Wikipedia description stays on the device
+
+- **What it does:** the description of every species of the logbook (the start of its Wikipedia article, in the app's
+  language, else English) is downloaded by itself as soon as the species is added to a dive, and refreshed once a week with
+  a network: a species' page and its observations show it without a network. A species without an article has no
+  « Description » tab and no section.
+- **For whom:** Benthic+.
+- **Where it could appear:** the help of « Espèces observées », the release notes.
+- **Source:** tasks 2026-12-23-661 and 2026-12-24-662; `app/src/lib/species.svelte.js` (`speciesDescription`,
+  `refreshDescriptions`), benthic-server `docs/species-catalogue.md` (« Descriptions »).

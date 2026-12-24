@@ -238,8 +238,8 @@ test('listCloudDives: cached, development credentials, none', async () => {
 
 test('signIn lowercases the email, stores the account when its logbook exists, keeps it in memory otherwise', async () => {
   install({ setCloudTestEmail: null, cloudConfigure: null, cloudProbe: '{"exists":true}' });
-  assert.deepEqual(await plugin.signIn({ email: '  Me@Mail.COM ', password: 'pw' }), { exists: true, email: 'me@mail.com' });
-  assert.deepEqual(bridge.secrets.cloud, { email: 'me@mail.com', password: 'pw' });
+  assert.deepEqual(await plugin.signIn({ email: '  Me@Example.COM ', password: 'pw' }), { exists: true, email: 'me@example.com' });
+  assert.deepEqual(bridge.secrets.cloud, { email: 'me@example.com', password: 'pw' });
   install({ setCloudTestEmail: null, cloudConfigure: null, cloudProbe: '{"exists":false}' });
   assert.deepEqual(await plugin.signIn({ email: 'x@y.z', password: 'pw' }), { exists: false, email: 'x@y.z' });
   assert.equal(bridge.secrets.cloud, undefined);

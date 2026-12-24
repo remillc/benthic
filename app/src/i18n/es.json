@@ -8754,13 +8754,17 @@
     },
     "firstTime": "primera vez",
     "lastTime": "última vez",
-    "seeInLogbook": "Ver estas inmersiones en el diario",
     "yourPhotos": "Sus fotos",
     "dives": "Inmersiones",
-    "seeAllDives": {
-      "one": "Ver la inmersión",
-      "other": "Ver las {n} inmersiones"
+    "description": "Descripción",
+    "recentDives": "Las {n} más recientes",
+    "seeDivesInLogbook": {
+      "one": "Ver la inmersión en el diario",
+      "other": "Ver las {n} inmersiones en el diario"
     },
+    "sourceLine": "Extracto del {link}",
+    "sourceLink": "artículo de Wikipedia",
+    "readMore": "Leer más",
     "withSpecies": {
       "one": "{n} inmersión con esta especie",
       "other": "{n} inmersiones con esta especie"

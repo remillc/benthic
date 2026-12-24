@@ -3,6 +3,8 @@
 // from the transport it is given, so that node:test can drive it. The `message` of an error is for logs only; the
 // screens show their own translated text for each `code`.
 
+import { speciesDescriptionOf } from './species.js';
+
 /** The codes the screens know. */
 export const SERVER_ERRORS = /** @type {const} */ (['INVALID_ADDRESS', 'WRONG_CODE', 'CODE_EXPIRED', 'TOO_MANY_ATTEMPTS', 'RESEND_TOO_SOON', 'UNREACHABLE']);
 
@@ -186,6 +188,30 @@ export function overviewOf(r) {
     if (typeof st.limitBytes === 'number' && st.limitBytes > 0) out.storage.limitBytes = st.limitBytes;
   }
   return out;
+}
+
+/**
+ * The catalogue species of a server's answer (search, lookup; benthic-server docs/species-catalogue.md), checked field by field.
+ * @param {any[]} list @param {string} lang
+ * @returns {import('./species.js').CatalogueSpecies[]}
+ */
+function catalogueSpecies(list, lang) {
+  return list
+    .filter((/** @type {any} */ s) => s && typeof s.id === 'string' && typeof s.scientificName === 'string')
+    .map((/** @type {any} */ s) => ({
+      id: s.id,
+      name: typeof s.name === 'string' && s.name ? s.name : s.scientificName,
+      scientificName: s.scientificName,
+      family: typeof s.family === 'string' ? s.family : '',
+      habitats: Array.isArray(s.habitats) ? s.habitats.filter((/** @type {unknown} */ h) => typeof h === 'string') : [],
+      // The name the text matched when it is not the one shown (« aussi appelée … »), from a server that gives it.
+      ...(typeof s.matchedName === 'string' && s.matchedName && s.matchedName !== s.name ? { alias: s.matchedName.toLocaleLowerCase(lang) } : {}),
+      photo: s.photo && typeof s.photo.url === 'string' ? {
+        url: s.photo.url, thumbUrl: typeof s.photo.thumbUrl === 'string' ? s.photo.thumbUrl : s.photo.url, author: String(s.photo.author ?? ''),
+        license: String(s.photo.license ?? ''), licenseUrl: s.photo.licenseUrl ?? null, source: String(s.photo.source ?? ''), sourceUrl: s.photo.sourceUrl ?? null,
+      } : null,
+      ...('description' in s ? { description: speciesDescriptionOf(s.description) } : {}),
+    }));
 }
 
 /**
@@ -471,22 +497,20 @@ export function createServerApi({ baseUrl, transport }) {
       const query = new URLSearchParams({ q, lang, limit: String(limit), offset: String(offset) });
       const r = await call('GET', `/v1/species/search?${query}`, undefined, { Authorization: `Bearer ${sessionToken}` });
       if (!Array.isArray(r.results)) throw unusableAnswer();
-      const results = r.results
-        .filter((/** @type {any} */ s) => s && typeof s.id === 'string' && typeof s.scientificName === 'string')
-        .map((/** @type {any} */ s) => ({
-          id: s.id,
-          name: typeof s.name === 'string' && s.name ? s.name : s.scientificName,
-          scientificName: s.scientificName,
-          family: typeof s.family === 'string' ? s.family : '',
-          habitats: Array.isArray(s.habitats) ? s.habitats.filter((/** @type {unknown} */ h) => typeof h === 'string') : [],
-          // The name the text matched when it is not the one shown (« aussi appelée … »), from a server that gives it.
-          ...(typeof s.matchedName === 'string' && s.matchedName && s.matchedName !== s.name ? { alias: s.matchedName.toLocaleLowerCase(lang) } : {}),
-          photo: s.photo && typeof s.photo.url === 'string' ? {
-            url: s.photo.url, thumbUrl: typeof s.photo.thumbUrl === 'string' ? s.photo.thumbUrl : s.photo.url, author: String(s.photo.author ?? ''),
-            license: String(s.photo.license ?? ''), licenseUrl: s.photo.licenseUrl ?? null, source: String(s.photo.source ?? ''), sourceUrl: s.photo.sourceUrl ?? null,
-          } : null,
-        }));
-      return { results, nextOffset: Number.isInteger(r.nextOffset) ? r.nextOffset : null };
+      return { results: catalogueSpecies(r.results, lang), nextOffset: Number.isInteger(r.nextOffset) ? r.nextOffset : null };
+    },
+
+    /**
+     * Species the app already has, by their catalogue ids (1 to 100; task 2026-12-23-661): the same objects as search, with the
+     * description in `lang` (else English, else null). Unknown ids are left out.
+     * @param {string} sessionToken @param {{ ids: string[], lang: string }} o
+     * @returns {Promise<{ species: import('./species.js').CatalogueSpecies[] }>}
+     */
+    async speciesLookup(sessionToken, { ids, lang }) {
+      const query = new URLSearchParams({ ids: ids.join(','), lang });
+      const r = await call('GET', `/v1/species/lookup?${query}`, undefined, { Authorization: `Bearer ${sessionToken}` });
+      if (!Array.isArray(r.species)) throw unusableAnswer();
+      return { species: catalogueSpecies(r.species, lang) };
     },
 
     /**

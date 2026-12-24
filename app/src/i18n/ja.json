@@ -8458,13 +8458,16 @@
     },
     "firstTime": "初めて",
     "lastTime": "最後",
-    "seeInLogbook": "これらのダイビングをログブックで見る",
     "yourPhotos": "あなたの写真",
     "dives": "ダイビング",
-    "seeAllDives": {
-      "one": "ダイビングを見る",
-      "other": "{n}本のダイビングを見る"
+    "description": "説明",
+    "recentDives": "最新の{n}本",
+    "seeDivesInLogbook": {
+      "other": "{n}本のダイビングをログブックで見る"
     },
+    "sourceLine": "{link}より抜粋",
+    "sourceLink": "ウィキペディアの記事",
+    "readMore": "続きを読む",
     "withSpecies": {
       "one": "この種がいたダイビング {n}本",
       "other": "この種がいたダイビング {n}本"
