@@ -12851,3 +12851,13 @@ No match at all: the Faune et flore section icon on a neutral grey gradient. Com
 - [ ] A species with no photo shows the drawing of its closest group (for example: a sole shows the flatfish, a trout shows the grouper, a blue crab shows the crab).
 - [ ] As soon as a photo exists (catalogue or the user's), the photo replaces the drawing.
 - [ ] The credits screen lists game-icons.net (CC BY 3.0) and Fluent Emoji (MIT).
+
+## [ ] 2026-12-24-666 Fauna and flora: mock-ups now use the 665 drawings
+
+Follow-up to 665: the Fauna and flora and species mock-ups now show the final drawings. Trout, char and lake trout use the default fish (grouper, blue gradient `#7FB3D5 → #1F5C99`); the grey seal uses the new seal. Nothing else changes on these screens. Use them to check the drawing choice from 665.
+
+**Mock-ups** (`docs/mockups`, updated): `faune-*`, `ios-faune-*`, `tablette-faune-*`, `android-tablette-faune-*`, `bureau-faune-*`, `profil-espece*-android`, `profil-especes-android`, `ios-profil-espece*`, `tablette-profil-especes*`, `android-tablette-profil-especes*`, `bureau-profil-especes*`, `detail3-android-suite-faune`, `detail3-ios-faune`, `tablette-plongee-notes-faune`, `android-tablette-detail-onglet-notes-faune-paysage`, `bureau-carnet-onglet-notes-faune`.
+
+**Check:**
+- [ ] A trout with no photo shows the grouper drawing on the blue gradient.
+- [ ] The grey seal shows the new seal drawing.
