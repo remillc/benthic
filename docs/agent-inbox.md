@@ -12779,3 +12779,13 @@ On « une observation dans une plongée », add a « Description » section belo
 - [ ] The text is clamped and expands in place.
 - [ ] The Wikipedia link opens the article.
 - [ ] Without an article, the section is hidden.
+
+## [ ] 2026-12-24-663 iPad: observation sheet scrolls (follow-up to 662)
+
+With the « Description » section from 662, the iPad « Observation » sheet is taller than its maximum height. The sheet keeps its size and its content scrolls under the « Annuler / Observation / OK » bar, with a scroll indicator. « Retirer de cette plongée » stays at the end of the content: it is not pinned.
+
+**Mock-ups** (`docs/mockups`): `tablette-faune-observation` (top of the sheet), `tablette-faune-observation-defilee` (new, scrolled to the bottom).
+
+**Check:**
+- [ ] The sheet scrolls; the top bar stays in place.
+- [ ] Scrolled to the bottom, « Retirer de cette plongée » is fully visible.
