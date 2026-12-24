@@ -388,6 +388,13 @@
         }
       }
 
+      /* Under « Changer la photo… », the separator takes its own 0.5 pt above the row (ios-faune-observation). */
+      & :global(.bc-species-photo-choice + .bc-species-obs--cell) {
+        box-sizing: border-box;
+        height: 44.5px;
+        padding-top: 0.5px;
+      }
+
       & .bc-species-obs--foot {
         margin: 6px var(--bc-species-obs-label) 0;
         font-size: 13px;
