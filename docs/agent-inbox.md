@@ -12940,3 +12940,41 @@ The mock-up's cards are a little narrower so the groups still fit on 4 rows; not
 
 **Check:**
 - [ ] A bottlenose dolphin (Tursiops truncatus) or a beluga with no photo shows the dolphin; a harbour seal still shows the seal.
+
+## [ ] 2026-12-24-672 Dive profile: icon set for computer events (follow-up to 639)
+
+Task 639 drew five event types (bookmark, gas change, ascent too fast, ppO₂, low battery). This gives every libdivecomputer event type its icon, and redraws the gas change cylinder.
+
+**Style (as in 639):** stroke 2.2 on a 24 grid, 6 px white halo, about 26 px on desktop/tablet and 22 px on phones; amber `#9A5B00` for alerts, near-black `#1F2124` for the rest; the icon carries the meaning.
+
+**Icons** (paths in the mock-up):
+
+| Event type | Icon | Colour |
+|---|---|---|
+| bookmark | bookmark | black |
+| gaschange, gaschange2 | cylinder (CylinderIcon shape, with valve) — **redrawn** | black |
+| ascent | double up-arrow | amber |
+| po2 | « ! » | amber |
+| battery (low) | battery | amber |
+| safetystop, safetystop_voluntary, safetystop_mandatory | pause bars | black |
+| deepstop | pause bars over a down arrow | black |
+| violation, decostop missed | pause bars, struck through | amber |
+| ceiling, ceiling_safetystop | line with an arrow up through it | amber |
+| ndl reached | hourglass | amber |
+| maxdepth | arrow down to a floor | amber |
+| divetime | clock | amber |
+| rbt | cylinder with « ! » | amber |
+| OLF / CNS | gauge | amber |
+| transmitter lost | signal struck through | amber |
+| workload | heart | amber |
+| heading | compass | black |
+| surface | wave with arrow up | black |
+| anything else | « i » in a circle; its bubble shows the computer's own event name | black |
+
+The marks on the curve (dot, red stretch for events with a duration, amber count badge, details-bar badge) are unchanged from 639; the mock-up shows them again for reference.
+
+**Mock-ups** (`docs/mockups`): `icones-graphique` (new, Thème canvas: all icons and marks); `bureau-profil-evenements`, `detail-zoom-plein-ecran-evenements-android`, `android-tablette-profil-plein-ecran-evenements-paysage` (new gas cylinder).
+
+**Check:**
+- [ ] Each event type shows its own icon; an unknown type shows « i » and its name in the bubble.
+- [ ] The gas change mark is the new cylinder on every platform.
