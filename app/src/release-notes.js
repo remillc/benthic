@@ -313,6 +313,22 @@ export const RELEASE_NOTES = {
         },
       ],
     },
+    {
+      title: { fr: 'Profil de plongée', en: 'Dive profile', de: 'Tauchprofil', es: 'Perfil de inmersión', ja: 'ダイブプロファイル', it: 'Profilo dell’immersione', ko: '다이브 프로필', zh: '潜水曲线' },
+      lines: [
+        {
+          label: 'fixed',
+          fr: 'La bulle d’un événement près de la surface, comme la batterie faible, n’est plus coupée par le haut du graphique.',
+          en: 'The bubble of an event near the surface, such as low battery, is no longer cut by the top of the chart.',
+          de: 'Die Blase eines Ereignisses nahe der Oberfläche, etwa schwache Batterie, wird nicht mehr am oberen Rand des Diagramms abgeschnitten.',
+          es: 'La burbuja de un evento cerca de la superficie, como batería baja, ya no se corta en la parte superior del gráfico.',
+          ja: '水面近くのイベント（バッテリー低下など）の吹き出しが、グラフの上端で切れなくなりました。',
+          it: 'Il fumetto di un evento vicino alla superficie, come la batteria scarica, non viene più tagliato dal bordo superiore del grafico.',
+          ko: '배터리 부족처럼 수면 가까이에서 생긴 이벤트의 말풍선이 더 이상 그래프 위쪽에서 잘리지 않아요.',
+          zh: '靠近水面的事件（如电量低）的提示框不再被图表顶部截断。',
+        },
+      ],
+    },
   ],
   '0.16.1': [
     {
