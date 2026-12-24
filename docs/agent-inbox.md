@@ -12763,3 +12763,19 @@ Done in nothing to change: every platform's profile pane (ProfileNav.svelte, Pro
 - [ ] A species without an article shows no tabs, only its dives.
 - [ ] 12 dives: 5 shown, « Les 5 plus récentes », link to the logbook filtered on the species; 3 dives: 3 shown, no title, no link.
 - [ ] Works offline once the catalogue is downloaded.
+
+## [ ] 2026-12-24-662 Fauna and flora: species description on the observation screen (follow-up to 661)
+
+On « une observation dans une plongée », add a « Description » section below Notes, above « Retirer de cette plongée »:
+- Heading « Description » with the `menuBook` icon (Android, tablets, desktop); on iOS, an uppercase section header like « NOTES ».
+- A card with the start of the Wikipedia summary (same text and source as in 661), clamped to 5 lines on phones and 4 in the tablet and desktop dialogs; « Lire la suite » expands it in place.
+- Attribution line as in 661: « Extrait de l'article Wikipédia » (external-link icon) · CC BY-SA 4.0.
+- No article: no section.
+- On iPad the sheet scrolls; its content may go past the bottom edge.
+
+**Mock-ups** (`docs/mockups`): `faune-observation-android`, `ios-faune-observation`, `android-tablette-faune-observation-paysage`, `tablette-faune-observation`, `bureau-faune-observation`.
+
+**Check:**
+- [ ] The text is clamped and expands in place.
+- [ ] The Wikipedia link opens the article.
+- [ ] Without an article, the section is hidden.
