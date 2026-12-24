@@ -3346,7 +3346,8 @@
     "librariesText": "Subsurface、libdivecomputer、Capacitor、Framework7、Svelte",
     "librariesGroups": {
       "core": "ダイブコア",
-      "app": "アプリ"
+      "app": "アプリ",
+      "drawings": "生き物のイラスト：タツノオトシゴ、カレイ、アザラシ"
     },
     "maps": "地図",
     "mapsText": "© OpenFreeMap, OpenMapTiles, OpenStreetMap contributors, ODbL",
@@ -8375,6 +8376,185 @@
     "merged": {
       "one": "ダイブ{n}本を統合しました",
       "other": "ダイブ{n}本を統合しました"
+    }
+  },
+  "species": {
+    "section": "生き物",
+    "add": "追加",
+    "addLabel": "種を追加",
+    "addTitle": "種を追加",
+    "search": "種を検索",
+    "clear": "消去",
+    "close": "閉じる",
+    "backToResults": "結果に戻る",
+    "catalogue": "カタログの結果",
+    "common": "よく見られる種",
+    "yours": "あなたの種",
+    "seen": {
+      "one": "これまで{n}回",
+      "other": "これまで{n}回"
+    },
+    "alsoCalled": "別名 {name}",
+    "offlineList": "オフラインリスト",
+    "credits": "名前：WoRMS と GBIF。写真：Wikimedia Commons と iNaturalist（撮影者名つき）。ネットワークがないときは、よく見られる種から検索します。",
+    "offline": "ネットワークがないため、よく見られる種から検索します。ネットワークが戻るとカタログ全体を検索できます。",
+    "addYourself": "「{text}」を自分で追加",
+    "addYourselfLine": "リストにない種の場合",
+    "addYourselfOffline": "あとでカタログと結びつけられます",
+    "noResult": "種が見つかりません",
+    "searching": "検索中…",
+    "typeName": "和名または学名を入力してください。",
+    "newTitle": "新しい種",
+    "divePhoto": "ダイビングの写真",
+    "gallery": "ギャラリー",
+    "noPhoto": "写真なし",
+    "name": "名前",
+    "scientificName": "学名（任意）",
+    "scientificExample": "例：Nitellopsis obtusa",
+    "notes": "メモ（任意）",
+    "newHint": "この種は次回からの検索に表示されます。",
+    "nameRequired": "名前を入力してください",
+    "pickTitle": "ダイビングの写真",
+    "noDivePhoto": "このダイビングにはまだ写真がありません。",
+    "observation": "観察",
+    "yourPhoto": "あなたの写真",
+    "changePhoto": "写真を変更",
+    "cataloguePhoto": "カタログの写真に戻す",
+    "photoThisDive": "選んだ写真はこのダイビングだけに使われます。",
+    "remove": "このダイビングから外す",
+    "removed": "ダイビングから種を外しました",
+    "saveFailed": "種を保存できませんでした",
+    "addedByYou": "あなたが追加",
+    "photo": "種の写真",
+    "habitat": {
+      "freshwater": "淡水",
+      "brackish": "汽水",
+      "marine": "海水"
+    },
+    "creditPhoto": "写真：{v}",
+    "creditName": "名前：{v}",
+    "entry": "観察した種",
+    "line": {
+      "one": "{n}種・最新：{name}",
+      "other": "{n}種・最新：{name}"
+    },
+    "none": "種なし",
+    "title": "観察した種",
+    "countSpecies": {
+      "one": "{n}種",
+      "other": "{n}種"
+    },
+    "countDives": {
+      "one": "{n}本",
+      "other": "{n}本"
+    },
+    "since": "{year}年から",
+    "sort": {
+      "most": "多い順",
+      "az": "名前順",
+      "recent": "新しい順"
+    },
+    "rowLast": "{dives}・最後は{date}",
+    "rowOne": "{dives}・{date}",
+    "rowOwn": "{dives}・あなたが追加",
+    "empty": "まだ種がありません。ダイビングの「メモ」タブで追加できます。",
+    "noMatch": "「{text}」に一致する種はありません",
+    "divesWord": {
+      "one": "本",
+      "other": "本"
+    },
+    "firstTime": "初めて",
+    "lastTime": "最後",
+    "yourPhotos": "あなたの写真",
+    "dives": "ダイビング",
+    "description": "説明",
+    "recentDives": "最新の{n}本",
+    "seeDivesInLogbook": {
+      "other": "{n}本のダイビングをログブックで見る"
+    },
+    "sourceLine": "{link}より抜粋",
+    "sourceLink": "ウィキペディアの記事",
+    "sourceInLanguage": "（{language}）",
+    "nameTag": {
+      "genus": "属",
+      "family": "科"
+    },
+    "groupNameLine": {
+      "genus": "この種には{language}の名前がありません。{name}は属の名前です。",
+      "family": "この種には{language}の名前がありません。{name}は科の名前です。"
+    },
+    "readMore": "続きを読む",
+    "withSpecies": {
+      "one": "この種がいたダイビング {n}本",
+      "other": "この種がいたダイビング {n}本"
+    },
+    "clearFilter": "種のフィルターを外す",
+    "tripLine": {
+      "one": "{n}種（ダイビングから）",
+      "other": "{n}種（ダイビングから）"
+    },
+    "seeAll": {
+      "one": "種を見る",
+      "other": "{n}種を見る"
+    },
+    "seeFewer": "少なく表示",
+    "wildlifeNote": "見た生き物：{list}",
+    "speciesTitle": "種",
+    "addToDive": "ダイブに追加",
+    "addPhoto": "写真を追加",
+    "addPhotoLine": "このダイブの写真があれば選べます。",
+    "notesExample": "例：ドロップオフで大きいのが1匹、水深約25 m",
+    "drawingOffline": "イラスト：図鑑の写真は接続時に表示されます",
+    "imageTitle": "種の画像",
+    "imageLine": "ダイブの写真、ギャラリーの画像、または汎用イラスト。",
+    "imagePhotoLine": "写真を選択済み：この種が表示されるすべての場所に表示されます。",
+    "chooseImage": "画像を選ぶ",
+    "changeImage": "画像を変更",
+    "genericDrawing": "汎用イラスト",
+    "drawingChosen": "汎用イラスト：{name}。写真を追加するとそれに置き換わります。",
+    "pickDrawingTitle": "イラストを選ぶ",
+    "pickDrawingLine": "「{name}」に最も近いイラストを選んでください。後で追加した写真に置き換わります。",
+    "pickDrawingLineNoName": "この種に最も近いイラストを選んでください。後で追加した写真に置き換わります。",
+    "back": "戻る",
+    "drawingGroup": {
+      "fish": "魚類",
+      "sharks": "サメとエイ",
+      "crustaceans": "甲殻類",
+      "molluscs": "軟体動物",
+      "echinoderms": "棘皮動物",
+      "cnidarians": "刺胞動物",
+      "spongesWorms": "海綿とゴカイ",
+      "amphibians": "両生類",
+      "reptilesMammals": "爬虫類と哺乳類",
+      "algae": "藻類と植物"
+    },
+    "drawingName": {
+      "grouper": "魚",
+      "eel": "ウナギ",
+      "seahorse": "タツノオトシゴ",
+      "flatfish": "カレイ・ヒラメ",
+      "shark": "サメ",
+      "ray": "エイ",
+      "crab": "カニ",
+      "shrimp": "エビ",
+      "lobster": "ロブスター・ザリガニ",
+      "isopod": "等脚類・端脚類",
+      "octopus": "タコ・イカ",
+      "nudibranch": "ウミウシ",
+      "shell": "貝",
+      "seastar": "ヒトデ",
+      "urchin": "ウニ",
+      "cucumber": "ナマコ",
+      "coral": "サンゴ",
+      "anemone": "イソギンチャク",
+      "jellyfish": "クラゲ",
+      "sponge": "海綿",
+      "worm": "ゴカイ",
+      "salamander": "マッドパピー・サンショウウオ",
+      "turtle": "カメ",
+      "seal": "アザラシ・アシカ",
+      "dolphin": "イルカ・クジラ",
+      "alga": "藻・植物"
     }
   }
 }

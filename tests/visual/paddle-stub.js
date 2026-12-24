@@ -24,12 +24,12 @@
     '.spin{width:32px;height:32px;border-radius:50%;border:3px solid #E6EEF7;border-top-color:#1F5C99;box-sizing:border-box}';
   var lock = '<svg width="18" height="18" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
   var field = function (label, value, cls) { return '<div class="group"><span class="label">' + label + '</span><div class="field ' + (cls || '') + '">' + value + '</div></div>'; };
-  var CONTACT = field('Courriel', 'marie@exemple.ca', 'focus') +
+  var CONTACT = field('Courriel', 'marie@exemple.com', 'focus') +
     '<div class="row"><div><span class="label">Pays</span><div class="field" style="justify-content:space-between">Canada<svg width="16" height="16" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>' +
     '<div><span class="label">Code postal</span><div class="field empty">Code postal</div></div></div>' +
     '<div class="button">Continuer</div><div class="small">Paiement traité par Paddle.com</div>';
   var payment = function (declined, veil) {
-    return '<div class="who"><span>marie@exemple.ca · Canada, H2X 1Y4</span><span>Modifier</span></div>' +
+    return '<div class="who"><span>marie@exemple.com · Canada, H2X 1Y4</span><span>Modifier</span></div>' +
       '<div class="wallets"><div class="wallet">Apple Pay</div><div class="wallet light">Google Pay</div><div class="wallet light">PayPal</div></div>' +
       '<div class="or">ou payer par carte</div>' +
       (declined ? '<div class="msg"><svg width="24" height="24" viewBox="0 0 24 24" style="flex:none"><path d="M12 7v6 M12 17h.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Carte refusée. Essayez une autre carte ou un autre moyen de paiement.</span></div>' : '') +
@@ -47,7 +47,7 @@
   var data = function (withCountry) {
     return {
       transaction_id: 'txn_stub', currency_code: withCountry ? 'CAD' : 'USD',
-      customer: withCountry ? { email: 'marie@exemple.ca', address: { country_code: 'CA', postal_code: 'H2X 1Y4' } } : { email: null, address: null },
+      customer: withCountry ? { email: 'marie@exemple.com', address: { country_code: 'CA', postal_code: 'H2X 1Y4' } } : { email: null, address: null },
       totals: withCountry ? { subtotal: 39.99, tax: 5.99, total: 45.98, discount: 0 } : { subtotal: 29.99, tax: 0, total: 29.99, discount: 0 },
     };
   };

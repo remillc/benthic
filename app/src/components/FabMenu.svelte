@@ -17,6 +17,8 @@
    * }}
    */
   let { choices, onchoose } = $props();
+  /** Two can be in the page at once: the logbook's, and the dive page's over it (lib/logbook-add.svelte.js). */
+  const uid = $props.id();
 
   let open = $state(false);
   /** @type {HTMLElement|undefined} */
@@ -110,7 +112,7 @@
 >
   <!-- A tap outside closes the menu; the keyboard has the close button and Escape. -->
   <div class="bc-fab-menu--scrim" onclick={() => setOpen(false)} role="presentation"></div>
-  <div class="bc-fab-menu--items" id="bc-fab-menu-items" role="menu" aria-label={t('logbook.add')}>
+  <div class="bc-fab-menu--items" id="bc-fab-menu-items-{uid}" role="menu" aria-label={t('logbook.add')}>
     {#each choices as choice, i (choice.key)}
       <button
         type="button"
@@ -140,7 +142,7 @@
     class="bc-fab-menu--button"
     aria-haspopup="menu"
     aria-expanded={open}
-    aria-controls="bc-fab-menu-items"
+    aria-controls="bc-fab-menu-items-{uid}"
     bind:this={button}
     onclick={() => setOpen(!open)}
   >

@@ -1,0 +1,403 @@
+<script>
+  // @ts-check
+  // A species' page (tasks 2026-12-22-653 and 2026-12-23-661, Benthic+; android-tablette-profil-especes-paysage,
+  // android-tablette-profil-especes-onglets-*, profil-espece-android): the photo with its credit (author, licence, source, and the
+  // source of the name), « Vos photos » (the diver's photos of it), the names, the number of dives, the first and last time, then two
+  // folder tabs: « Description » (the lead of its Wikipedia article, with the attribution; open first) and « Plongées » with its count
+  // (the 5 most recent dives with their notes; with more, « Les 5 plus récentes » and « Voir les N plongées dans le carnet », the
+  // logbook filtered by the species). A species with no article has no tabs: only its dives. A row opens the dive.
+  import Icon from './Icon.svelte';
+  import GearIcon from './GearIcon.svelte';
+  import SpeciesThumb from './SpeciesThumb.svelte';
+  import SpeciesDescription from './SpeciesDescription.svelte';
+  import SpeciesNameTag from './SpeciesNameTag.svelte';
+  import { t, currentLocale, currentLanguage } from '../lib/i18n.js';
+  import { dateFormatOf, formatNumber } from '../lib/format.js';
+  import { creditLine, firstAndLast, groupNameLine, recentDives, speciesTabs } from '../lib/species.js';
+  import { ios, phoneDevice } from '../lib/layout.svelte.js';
+  import { diveParamOf } from '../lib/dive-id.js';
+  import { filterLogbookBySpecies, speciesDescription } from '../lib/species.svelte.js';
+  import { chooseSection } from '../lib/navigation.svelte.js';
+
+  /** @type {{ summary: import('../lib/species.js').SpeciesSummary, f7router: any }} */
+  let { summary, f7router } = $props();
+
+  const credit = $derived(creditLine(summary.photo, summary.speciesId, { photo: (v) => t('species.creditPhoto', { v }), name: (v) => t('species.creditName', { v }) }));
+  const times = $derived(firstAndLast(summary, currentLocale()));
+  const recent = $derived(recentDives(summary));
+  // A name that is its genus's or family's (task 2026-12-24-668): « Pas de nom en français pour cette espèce ; Sébaste est le nom de son genre. »
+  const groupLine = $derived(groupNameLine(summary, currentLanguage(), (source, params) => t(`species.groupNameLine.${source}`, params)));
+
+  /** undefined while it is read, null without an article. @type {import('../lib/species.js').SpeciesDescription|null|undefined} */
+  let description = $state(undefined);
+  /** @type {'description'|'dives'} */
+  let tab = $state('description');
+  const tabs = $derived(description === undefined ? [] : speciesTabs(description));
+
+  // Another species: its description, and « Description » open again.
+  $effect(() => {
+    const id = summary.speciesId;
+    description = undefined;
+    tab = 'description';
+    speciesDescription(id).then((d) => {
+      if (summary.speciesId === id) description = d;
+    });
+  });
+
+  /** « 20 déc. 2026 » @param {string} iso */
+  const dayOf = (iso) => dateFormatOf({ day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso.slice(0, 19)}Z`));
+
+  async function showInLogbook() {
+    filterLogbookBySpecies(summary);
+    await chooseSection('logbook');
+  }
+
+  /** @param {import('../lib/species.js').SpeciesDive} d */
+  function openDive(d) {
+    if (d.dive.id === undefined) return;
+    f7router.navigate(`/dives/${diveParamOf(d.dive.id)}`);
+  }
+</script>
+
+<div class="bc-species-page">
+  <div class="bc-species-page--media">
+    <SpeciesThumb speciesId={summary.speciesId} photo={summary.photo} own={summary.photo ? null : (summary.ownPhotos[0] ?? null)} drawing={summary.drawing} size={456} height={282} radius={24} full badge={false} class="bc-species-page--photo" />
+    {#if credit}<p class="bc-species-page--credit">{credit}</p>{/if}
+    {#if summary.ownPhotos.length}
+      <p class="bc-species-page--heading">{t('species.yourPhotos')}</p>
+      <div class="bc-species-page--photos">
+        {#each summary.ownPhotos as p (p.hash)}
+          <SpeciesThumb speciesId={summary.speciesId} own={p} drawing={summary.drawing} size={72} radius={12} />
+        {/each}
+      </div>
+    {/if}
+  </div>
+  <div class="bc-species-page--about">
+    <h2 class="bc-species-page--name">{summary.name}<SpeciesNameTag source={summary.nameSource} large={phoneDevice && !ios} /></h2>
+    <div class="bc-species-page--sci">{summary.scientificName || (summary.own ? t('species.addedByYou') : '')}</div>
+    {#if groupLine}<p class="bc-species-page--group-line">{groupLine}</p>{/if}
+    <div class="bc-species-page--figures">
+      <div class="bc-species-page--figure"><span class="bc-species-page--value">{formatNumber(summary.count, 0)}</span><span class="bc-species-page--label">{t('species.divesWord', { n: summary.count })}</span></div>
+      <div class="bc-species-page--figure"><span class="bc-species-page--value">{times.first}</span><span class="bc-species-page--label">{t('species.firstTime')}</span></div>
+      <div class="bc-species-page--figure"><span class="bc-species-page--value">{times.last}</span><span class="bc-species-page--label">{t('species.lastTime')}</span></div>
+    </div>
+    {#if tabs.length}
+      <div class="bc-species-page--tabs" role="tablist">
+        {#each tabs as k, i (k)}
+          {@const on = tab === k}
+          <button
+            type="button"
+            role="tab"
+            id="bc-species-tab-{k}"
+            aria-selected={on}
+            aria-controls="bc-species-panel"
+            data-tab={k}
+            class="bc-species-page--tab"
+            class:bc-species-page--tab-on={on}
+            class:bc-species-page--tab-before={!on && tabs.indexOf(tab) > i}
+            class:bc-species-page--tab-after={!on && tabs.indexOf(tab) < i}
+            onclick={() => (tab = k)}
+          >
+            {#if on && i > 0}<span class="bc-species-page--flare bc-species-page--flare-left" aria-hidden="true"></span>{/if}
+            {#if k === 'description'}
+              <Icon name="menuBook" size={20} />{t('species.description')}
+            {:else}
+              <GearIcon type="diver" size={22} />{t('species.dives')}<span class="bc-species-page--count">{formatNumber(summary.count, 0)}</span>
+            {/if}
+            {#if on}<span class="bc-species-page--flare bc-species-page--flare-right" aria-hidden="true"></span>{/if}
+          </button>
+        {/each}
+      </div>
+    {:else if description === null}
+      <p class="bc-species-page--heading bc-species-page--dives-title">{t('species.dives')}</p>
+    {/if}
+    {#if description !== undefined}
+      <div id="bc-species-panel" role={tabs.length ? 'tabpanel' : undefined} aria-labelledby={tabs.length ? `bc-species-tab-${tab}` : undefined}>
+        {#if description && tab === 'description'}
+          <div class="bc-species-page--card bc-species-page--card-joined bc-species-page--about-card">
+            <SpeciesDescription {description} />
+          </div>
+        {:else}
+          <div class="bc-species-page--card bc-species-page--dives">
+            {#if recent.titled}<p class="bc-species-page--recent">{t('species.recentDives', { n: recent.dives.length })}</p>{/if}
+            {#each recent.dives as d (d.diveId)}
+              <button type="button" class="bc-species-page--dive" onclick={() => openDive(d)}>
+                <span class="bc-species-page--dive-texts">
+                  <span class="bc-species-page--dive-site">{d.dive.site || t('dive.siteNotSet')}</span>
+                  <span class="bc-species-page--dive-line">{[d.dive.number ? t('detail.number', { number: formatNumber(d.dive.number, 0) }) : '', dayOf(d.dive.date)].filter(Boolean).join(' · ')}</span>
+                  {#if d.observation.notes}<span class="bc-species-page--dive-note">{d.observation.notes}</span>{/if}
+                </span>
+                <Icon name="chevronThin" size={20} weight={2} />
+              </button>
+            {/each}
+          </div>
+          {#if recent.link}
+            <button type="button" class="bc-species-page--logbook" onclick={showInLogbook}>{t('species.seeDivesInLogbook', { n: recent.total })}<Icon name="arrowForwardLine" size={18} weight={2} /></button>
+          {/if}
+        {/if}
+      </div>
+    {/if}
+  </div>
+</div>
+
+<style>
+  @layer bc.components {
+    .bc-species-page {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      color: var(--bc-text);
+      /* The mock-ups set no line height: the font's own. */
+      line-height: normal;
+    }
+
+    .bc-species-page--media {
+      max-width: 456px;
+    }
+
+    .bc-species-page--media :global(.bc-species-page--photo) {
+      max-width: 100%;
+    }
+
+    .bc-species-page--credit {
+      margin: 6px 4px 0;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--bc-text-2);
+    }
+
+    .bc-species-page--heading {
+      margin: 16px 4px 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--bc-text-2);
+    }
+
+    .bc-species-page--photos {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .bc-species-page--name {
+      margin: 0;
+      font-family: inherit;
+      font-size: 28px;
+      line-height: 34px;
+      font-weight: 500;
+    }
+
+    .bc-species-page--sci {
+      font-size: 17px;
+      font-style: italic;
+      color: var(--bc-text-2);
+    }
+
+    .bc-species-page--group-line {
+      margin: 6px 0 0;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--bc-text);
+    }
+
+    .bc-species-page--figures {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .bc-species-page--figure {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bc-species-page--value {
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 500;
+    }
+
+    .bc-species-page--label {
+      font-size: 13px;
+      color: var(--bc-text-2);
+    }
+
+    .bc-species-page--tabs {
+      margin-top: 20px;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    /* The tab set back: lower, sand-coloured. */
+    .bc-species-page--tab {
+      width: auto;
+      position: relative;
+      height: 42px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 14px 14px 0 0;
+      background: var(--bc-species-tab-off);
+      color: var(--bc-text-2);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      & :global(.bc-icon),
+      & :global(.bc-gear-icon) {
+        flex: none;
+      }
+
+      & :global(.bc-gear-icon) {
+        stroke-width: 1.8;
+      }
+    }
+
+    .bc-species-page--tab-before {
+      margin-right: 10px;
+    }
+
+    .bc-species-page--tab-after {
+      margin-left: 10px;
+    }
+
+    /* The open tab: a white card joined to the content below, its foot curving into it. */
+    .bc-species-page--tab-on {
+      height: 50px;
+      padding: 0 22px;
+      border-radius: 16px 16px 0 0;
+      background: var(--bc-surface);
+      color: var(--bc-species-accent);
+      font-weight: 600;
+    }
+
+    .bc-species-page--flare {
+      position: absolute;
+      bottom: 0;
+      width: 16px;
+      height: 16px;
+    }
+
+    .bc-species-page--flare-left {
+      left: -16px;
+      background: radial-gradient(circle at 0 0, transparent 15.5px, var(--bc-surface) 16px);
+    }
+
+    .bc-species-page--flare-right {
+      right: -16px;
+      background: radial-gradient(circle at 100% 0, transparent 15.5px, var(--bc-surface) 16px);
+    }
+
+    .bc-species-page--count {
+      min-width: 22px;
+      height: 20px;
+      padding: 0 6px;
+      box-sizing: border-box;
+      border-radius: 10px;
+      background: var(--bc-species-count-off);
+      color: var(--bc-text-2);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+
+      .bc-species-page--tab-on & {
+        background: var(--bc-species-chip-on);
+        color: var(--bc-on-species-chip-on);
+      }
+    }
+
+    .bc-species-page--card {
+      border-radius: 16px;
+      background: var(--bc-surface);
+    }
+
+    /* Under the first tab, open: its corner is the tab's. */
+    .bc-species-page--card-joined {
+      border-top-left-radius: 0;
+    }
+
+    .bc-species-page--about-card {
+      padding: 18px 20px 14px;
+    }
+
+    .bc-species-page--dives-title {
+      margin-top: 20px;
+    }
+
+    .bc-species-page--dives {
+      overflow: hidden;
+      padding-bottom: 6px;
+    }
+
+    .bc-species-page--recent {
+      margin: 0;
+      padding: 14px 16px 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--bc-text-2);
+    }
+
+    /* « Voir les N plongées dans le carnet → ». */
+    .bc-species-page--logbook {
+      width: auto;
+      margin: 10px 4px 0;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--bc-species-accent);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bc-species-page--dive {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border: none;
+      background: transparent;
+      color: var(--bc-text-2);
+      font: inherit;
+      text-align: start;
+
+      & + .bc-species-page--dive {
+        border-top: 1px solid var(--bc-species-divider);
+      }
+    }
+
+    .bc-species-page--dive-texts {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      color: var(--bc-text);
+    }
+
+    .bc-species-page--dive-site {
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 500;
+    }
+
+    .bc-species-page--dive-line {
+      font-size: 13px;
+      color: var(--bc-text-2);
+    }
+
+    .bc-species-page--dive-note {
+      font-size: 14px;
+    }
+  }
+</style>

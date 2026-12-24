@@ -23,7 +23,7 @@
 
   /**
    * An address cut in the middle, never at its start or its end: the part from the « + » tag (or the last 15 characters when
-   * there is none) stays whole, the part before it shrinks with « … » (`christian.remillard… +test2@gmail.com`).
+   * there is none) stays whole, the part before it shrinks with « … » (`valerie.tremblay… +maison@exemple.com`).
    * @param {string} address
    */
   const split = (address) => {

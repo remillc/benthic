@@ -9,7 +9,7 @@
   import { ios } from '../lib/layout.svelte.js';
   import { t } from '../lib/i18n.js';
 
-  /** The dive core and its native libraries, then the app's web layer. */
+  /** The dive core and its native libraries, the app's web layer, then the artwork some species drawings are based on. */
   const groups = [
     {
       title: 'core',
@@ -36,6 +36,15 @@
         ['Natural Earth (simplified world map)', 'Public domain', 'https://www.naturalearthdata.com'],
         ['Source Sans 3', 'SIL Open Font License 1.1', 'https://github.com/adobe-fonts/source-sans'],
         ['Outfit (the name « Benthic »)', 'SIL Open Font License 1.1', 'https://github.com/Outfitio/Outfit-Fonts'],
+      ],
+    },
+    {
+      // The species drawings based on third-party artwork (task 2026-12-24-665, lib/species-drawings.js): the seahorse and the
+      // flatfish (game-icons.net, attribution required), the seal (Fluent Emoji).
+      title: 'drawings',
+      rows: [
+        ['game-icons.net', 'CC BY 3.0', 'https://game-icons.net'],
+        ['Fluent Emoji (Microsoft)', 'MIT', 'https://github.com/microsoft/fluentui-emoji'],
       ],
     },
   ];

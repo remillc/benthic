@@ -3346,7 +3346,8 @@
     "librariesText": "Subsurface、libdivecomputer、Capacitor、Framework7、Svelte",
     "librariesGroups": {
       "core": "潜水核心",
-      "app": "应用"
+      "app": "应用",
+      "drawings": "物种插图：海马、比目鱼、海豹"
     },
     "maps": "地图",
     "mapsText": "© OpenFreeMap, OpenMapTiles, OpenStreetMap contributors, ODbL",
@@ -8375,6 +8376,185 @@
     "merged": {
       "one": "已合并{n}次潜水",
       "other": "已合并{n}次潜水"
+    }
+  },
+  "species": {
+    "section": "动植物",
+    "add": "添加",
+    "addLabel": "添加物种",
+    "addTitle": "添加物种",
+    "search": "搜索物种",
+    "clear": "清除",
+    "close": "关闭",
+    "backToResults": "返回结果",
+    "catalogue": "目录结果",
+    "common": "常见物种",
+    "yours": "您的物种",
+    "seen": {
+      "one": "已见过 {n} 次",
+      "other": "已见过 {n} 次"
+    },
+    "alsoCalled": "又名 {name}",
+    "offlineList": "离线列表",
+    "credits": "名称：WoRMS 和 GBIF。照片：Wikimedia Commons 和 iNaturalist，附作者姓名。没有网络时，Benthic 在最常见的物种中搜索。",
+    "offline": "没有网络，Benthic 在最常见的物种中搜索。网络恢复后可搜索完整目录。",
+    "addYourself": "自己添加“{text}”",
+    "addYourselfLine": "如果列表中没有该物种",
+    "addYourselfOffline": "以后可以将其关联到目录",
+    "noResult": "未找到物种",
+    "searching": "正在搜索…",
+    "typeName": "请输入俗名或学名。",
+    "newTitle": "新物种",
+    "divePhoto": "潜水照片",
+    "gallery": "图库",
+    "noPhoto": "无照片",
+    "name": "名称",
+    "scientificName": "学名（可选）",
+    "scientificExample": "例如 Nitellopsis obtusa",
+    "notes": "备注（可选）",
+    "newHint": "以后搜索时会提供此物种。",
+    "nameRequired": "请输入名称",
+    "pickTitle": "潜水照片",
+    "noDivePhoto": "这次潜水还没有照片。",
+    "observation": "观察",
+    "yourPhoto": "您的照片",
+    "changePhoto": "更换照片",
+    "cataloguePhoto": "改用目录照片",
+    "photoThisDive": "所选照片只用于这次潜水。",
+    "remove": "从这次潜水中移除",
+    "removed": "已从潜水中移除物种",
+    "saveFailed": "物种未保存",
+    "addedByYou": "由您添加",
+    "photo": "物种照片",
+    "habitat": {
+      "freshwater": "淡水",
+      "brackish": "咸淡水",
+      "marine": "海水"
+    },
+    "creditPhoto": "照片：{v}",
+    "creditName": "名称：{v}",
+    "entry": "观察到的物种",
+    "line": {
+      "one": "{n} 种 · 最近：{name}",
+      "other": "{n} 种 · 最近：{name}"
+    },
+    "none": "无物种",
+    "title": "观察到的物种",
+    "countSpecies": {
+      "one": "{n} 种",
+      "other": "{n} 种"
+    },
+    "countDives": {
+      "one": "{n} 次潜水",
+      "other": "{n} 次潜水"
+    },
+    "since": "自 {year} 年",
+    "sort": {
+      "most": "最常见",
+      "az": "按名称",
+      "recent": "最近"
+    },
+    "rowLast": "{dives} · 最近一次 {date}",
+    "rowOne": "{dives} · {date}",
+    "rowOwn": "{dives} · 由您添加",
+    "empty": "还没有物种。可在潜水的“备注”标签中添加。",
+    "noMatch": "没有与“{text}”匹配的物种",
+    "divesWord": {
+      "one": "次潜水",
+      "other": "次潜水"
+    },
+    "firstTime": "第一次",
+    "lastTime": "最近一次",
+    "yourPhotos": "您的照片",
+    "dives": "潜水",
+    "description": "简介",
+    "recentDives": "最近 {n} 次",
+    "seeDivesInLogbook": {
+      "other": "在日志中查看 {n} 次潜水"
+    },
+    "sourceLine": "摘自{link}",
+    "sourceLink": "维基百科条目",
+    "sourceInLanguage": "（{language}）",
+    "nameTag": {
+      "genus": "属",
+      "family": "科"
+    },
+    "groupNameLine": {
+      "genus": "此物种没有{language}名称；{name}是其所在属的名称。",
+      "family": "此物种没有{language}名称；{name}是其所在科的名称。"
+    },
+    "readMore": "阅读全文",
+    "withSpecies": {
+      "one": "有此物种的潜水 {n} 次",
+      "other": "有此物种的潜水 {n} 次"
+    },
+    "clearFilter": "移除物种筛选",
+    "tripLine": {
+      "one": "{n} 种，来自潜水",
+      "other": "{n} 种，来自潜水"
+    },
+    "seeAll": {
+      "one": "查看物种",
+      "other": "查看 {n} 种"
+    },
+    "seeFewer": "收起",
+    "wildlifeNote": "观察到的生物：{list}",
+    "speciesTitle": "物种",
+    "addToDive": "添加到潜水",
+    "addPhoto": "添加照片",
+    "addPhotoLine": "这次潜水的照片（如有）。",
+    "notesExample": "例如：在陡坡上一条大的，约 25 m",
+    "drawingOffline": "插图：目录照片将在联网后显示",
+    "imageTitle": "物种图片",
+    "imageLine": "潜水照片、图库中的图片或通用插图。",
+    "imagePhotoLine": "已选照片：该物种出现的所有地方都会显示。",
+    "chooseImage": "选择图片",
+    "changeImage": "更换图片",
+    "genericDrawing": "通用插图",
+    "drawingChosen": "通用插图：{name}。添加照片后将由照片替代。",
+    "pickDrawingTitle": "选择插图",
+    "pickDrawingLine": "选择最像“{name}”的插图。之后添加的照片会替代它。",
+    "pickDrawingLineNoName": "选择最像该物种的插图。之后添加的照片会替代它。",
+    "back": "返回",
+    "drawingGroup": {
+      "fish": "鱼类",
+      "sharks": "鲨鱼和鳐鱼",
+      "crustaceans": "甲壳类",
+      "molluscs": "软体动物",
+      "echinoderms": "棘皮动物",
+      "cnidarians": "刺胞动物",
+      "spongesWorms": "海绵和蠕虫",
+      "amphibians": "两栖类",
+      "reptilesMammals": "爬行类和哺乳类",
+      "algae": "藻类和植物"
+    },
+    "drawingName": {
+      "grouper": "鱼",
+      "eel": "鳗鱼",
+      "seahorse": "海马",
+      "flatfish": "比目鱼",
+      "shark": "鲨鱼",
+      "ray": "鳐鱼",
+      "crab": "蟹",
+      "shrimp": "虾",
+      "lobster": "龙虾、小龙虾",
+      "isopod": "等足类、端足类",
+      "octopus": "章鱼、乌贼",
+      "nudibranch": "海蛞蝓",
+      "shell": "贝壳",
+      "seastar": "海星",
+      "urchin": "海胆",
+      "cucumber": "海参",
+      "coral": "珊瑚",
+      "anemone": "海葵",
+      "jellyfish": "水母",
+      "sponge": "海绵",
+      "worm": "蠕虫",
+      "salamander": "泥螈、蝾螈",
+      "turtle": "海龟",
+      "seal": "海豹、海狮",
+      "dolphin": "海豚、鲸",
+      "alga": "藻类、植物"
     }
   }
 }

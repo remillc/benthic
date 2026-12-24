@@ -13,20 +13,23 @@
   import ProfileGearList from './ProfileGearList.svelte';
   import ProfileMaintenanceList from './ProfileMaintenanceList.svelte';
   import TripList from './TripList.svelte';
+  import SpeciesList from './SpeciesList.svelte';
+  import { showProfilePath } from '../lib/profile-frame.js';
+  import { speciesParam } from '../lib/species.js';
   import { t } from '../lib/i18n.js';
 
   /**
    * @type {{
-   *   section: 'gear'|'maintenance'|'trips'|'certs'|'info', list?: 'gear'|'maintenance'|'trips'|null, selected?: string|null,
+   *   section: 'gear'|'maintenance'|'trips'|'species'|'certs'|'info', list?: 'gear'|'maintenance'|'trips'|'species'|null, selected?: string|null,
    *   bar?: 'main'|'none'|'dialog'|'steps'|'bottom', size?: 's'|'m'|'l', onclose?: () => void, onpick?: (path: string) => void, behind?: import('svelte').Snippet, children?: import('svelte').Snippet
    * }}
    */
   let { section, list = null, selected = null, bar = 'main', size = 'm', onclose, onpick, behind, children } = $props();
 </script>
 
-<div class="bc-pf bc-pf--bar-{bar} bc-pf--size-{size}" class:bc-pf--three={!!list} class:bc-pf--list-trips={list === 'trips'}>
+<div class="bc-pf bc-pf--bar-{bar} bc-pf--size-{size}" class:bc-pf--three={!!list} class:bc-pf--list-trips={list === 'trips'} class:bc-pf--list-species={list === 'species'}>
   <ProfileNav {section} />
-  {#if list === 'gear'}<ProfileGearList {selected} />{:else if list === 'maintenance'}<ProfileMaintenanceList {selected} />{:else if list === 'trips'}<TripList pane selected={Number(selected)} {onpick} />{/if}
+  {#if list === 'gear'}<ProfileGearList {selected} />{:else if list === 'maintenance'}<ProfileMaintenanceList {selected} />{:else if list === 'trips'}<TripList pane selected={Number(selected)} {onpick} />{:else if list === 'species'}<SpeciesList pane {selected} onpick={(id) => showProfilePath(`/profile/species/${speciesParam(id)}`)} />{/if}
   {#if bar === 'steps'}
     <div class="bc-pf--main"></div>
     <div class="bc-pf--scrim"></div>
@@ -177,6 +180,13 @@
     @media (orientation: landscape) and (min-width: 1200px) {
       :global(html:not(.bc-desktop-app) .page:has(.bc-pf)) {
         --bc-pf-nav-width: 350px;
+      }
+    }
+    /* « Espèces observées » beside a species (android-tablette-profil-especes-*): the profile 320 px wide, as at less than 1200 px,
+       so that the species' page keeps the width of its description. */
+    @media (orientation: landscape) and (min-width: 1200px) {
+      :global(html:not(.bc-desktop-app) .page:has(.bc-pf--list-species)) {
+        --bc-pf-nav-width: 320px;
       }
     }
     :global(.page:has(.bc-pf--bar-main) > .navbar .left:not(:has(.bc-profile-info--cancel-edit, .bc-piece-edit--pane-back, .bc-computer-edit--pane-back, .bc-trip-edit--pane-close, .bc-cert--back))) {

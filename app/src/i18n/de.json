@@ -3346,7 +3346,8 @@
     "librariesText": "Subsurface, libdivecomputer, Capacitor, Framework7, Svelte",
     "librariesGroups": {
       "core": "Tauchkern",
-      "app": "App"
+      "app": "App",
+      "drawings": "Artenzeichnungen: Seepferdchen, Plattfisch, Robbe"
     },
     "maps": "Karten",
     "mapsText": "© OpenFreeMap, OpenMapTiles, OpenStreetMap contributors, ODbL",
@@ -8375,6 +8376,186 @@
     "merged": {
       "one": "{n} Tauchgang zusammengeführt",
       "other": "{n} Tauchgänge zusammengeführt"
+    }
+  },
+  "species": {
+    "section": "Tiere und Pflanzen",
+    "add": "Hinzufügen",
+    "addLabel": "Art hinzufügen",
+    "addTitle": "Art hinzufügen",
+    "search": "Art suchen",
+    "clear": "Löschen",
+    "close": "Schließen",
+    "backToResults": "Zurück zu den Ergebnissen",
+    "catalogue": "Ergebnisse aus dem Katalog",
+    "common": "Häufige Arten",
+    "yours": "Ihre Arten",
+    "seen": {
+      "one": "schon {n}-mal gesehen",
+      "other": "schon {n}-mal gesehen"
+    },
+    "alsoCalled": "auch {name} genannt",
+    "offlineList": "Offline-Liste",
+    "credits": "Namen: WoRMS und GBIF. Fotos: Wikimedia Commons und iNaturalist, mit dem Namen ihres Urhebers. Ohne Netz sucht Benthic in den häufigsten Arten.",
+    "offline": "Ohne Netz sucht Benthic in den häufigsten Arten. Der ganze Katalog ist wieder da, sobald das Netz zurück ist.",
+    "addYourself": "„{text}“ selbst hinzufügen",
+    "addYourselfLine": "Wenn die Art nicht in der Liste ist",
+    "addYourselfOffline": "Sie können sie später mit dem Katalog verknüpfen",
+    "noResult": "Keine Art gefunden",
+    "searching": "Suche …",
+    "typeName": "Geben Sie einen deutschen oder wissenschaftlichen Namen ein.",
+    "newTitle": "Neue Art",
+    "divePhoto": "Foto vom Tauchgang",
+    "gallery": "Galerie",
+    "noPhoto": "Kein Foto",
+    "name": "Name",
+    "scientificName": "Wissenschaftlicher Name (optional)",
+    "scientificExample": "Zum Beispiel Nitellopsis obtusa",
+    "notes": "Notizen (optional)",
+    "newHint": "Diese Art wird Ihnen bei den nächsten Suchen angeboten.",
+    "nameRequired": "Geben Sie einen Namen ein",
+    "pickTitle": "Foto vom Tauchgang",
+    "noDivePhoto": "Dieser Tauchgang hat noch kein Foto.",
+    "observation": "Beobachtung",
+    "yourPhoto": "Ihr Foto",
+    "changePhoto": "Foto ändern",
+    "cataloguePhoto": "Foto aus dem Katalog nehmen",
+    "photoThisDive": "Das gewählte Foto gilt nur für diesen Tauchgang.",
+    "remove": "Aus diesem Tauchgang entfernen",
+    "removed": "Art aus dem Tauchgang entfernt",
+    "saveFailed": "Die Art wurde nicht gespeichert",
+    "addedByYou": "Von Ihnen hinzugefügt",
+    "photo": "Foto der Art",
+    "habitat": {
+      "freshwater": "Süßwasser",
+      "brackish": "Brackwasser",
+      "marine": "Salzwasser"
+    },
+    "creditPhoto": "Foto: {v}",
+    "creditName": "Name: {v}",
+    "entry": "Gesehene Arten",
+    "line": {
+      "one": "{n} Art · zuletzt: {name}",
+      "other": "{n} Arten · zuletzt: {name}"
+    },
+    "none": "Keine Art",
+    "title": "Gesehene Arten",
+    "countSpecies": {
+      "one": "{n} Art",
+      "other": "{n} Arten"
+    },
+    "countDives": {
+      "one": "{n} Tauchgang",
+      "other": "{n} Tauchgänge"
+    },
+    "since": "seit {year}",
+    "sort": {
+      "most": "Am häufigsten",
+      "az": "A bis Z",
+      "recent": "Zuletzt"
+    },
+    "rowLast": "{dives} · zuletzt am {date}",
+    "rowOne": "{dives} · am {date}",
+    "rowOwn": "{dives} · von Ihnen hinzugefügt",
+    "empty": "Noch keine Art. Fügen Sie Arten im Tab Notizen eines Tauchgangs hinzu.",
+    "noMatch": "Keine Art passt zu „{text}“",
+    "divesWord": {
+      "one": "Tauchgang",
+      "other": "Tauchgänge"
+    },
+    "firstTime": "erstes Mal",
+    "lastTime": "letztes Mal",
+    "yourPhotos": "Ihre Fotos",
+    "dives": "Tauchgänge",
+    "description": "Beschreibung",
+    "recentDives": "Die {n} neuesten",
+    "seeDivesInLogbook": {
+      "one": "Den Tauchgang im Logbuch zeigen",
+      "other": "Die {n} Tauchgänge im Logbuch zeigen"
+    },
+    "sourceLine": "Auszug aus dem {link}",
+    "sourceLink": "Wikipedia-Artikel",
+    "sourceInLanguage": "(auf {language})",
+    "nameTag": {
+      "genus": "Gattung",
+      "family": "Familie"
+    },
+    "groupNameLine": {
+      "genus": "Kein Name auf {language} für diese Art; {name} ist der Name ihrer Gattung.",
+      "family": "Kein Name auf {language} für diese Art; {name} ist der Name ihrer Familie."
+    },
+    "readMore": "Weiterlesen",
+    "withSpecies": {
+      "one": "{n} Tauchgang mit dieser Art",
+      "other": "{n} Tauchgänge mit dieser Art"
+    },
+    "clearFilter": "Artfilter entfernen",
+    "tripLine": {
+      "one": "{n} Art, aus den Tauchgängen",
+      "other": "{n} Arten, aus den Tauchgängen"
+    },
+    "seeAll": {
+      "one": "Art zeigen",
+      "other": "Die {n} Arten zeigen"
+    },
+    "seeFewer": "Weniger zeigen",
+    "wildlifeNote": "Gesehene Tiere: {list}",
+    "speciesTitle": "Art",
+    "addToDive": "Zum Tauchgang hinzufügen",
+    "addPhoto": "Foto hinzufügen",
+    "addPhotoLine": "Ein Foto von diesem Tauchgang, falls Sie eines haben.",
+    "notesExample": "Zum Beispiel ein großes an der Steilwand, bei etwa 25 m",
+    "drawingOffline": "Zeichnung: Das Katalogfoto kommt mit dem Netz",
+    "imageTitle": "Bild der Art",
+    "imageLine": "Ein Foto vom Tauchgang, ein Bild aus der Galerie oder eine allgemeine Zeichnung.",
+    "imagePhotoLine": "Foto gewählt: Es erscheint überall, wo die Art erscheint.",
+    "chooseImage": "Bild wählen",
+    "changeImage": "Bild ändern",
+    "genericDrawing": "Allgemeine Zeichnung",
+    "drawingChosen": "Allgemeine Zeichnung: {name}. Ein Foto ersetzt sie, wenn Sie eines hinzufügen.",
+    "pickDrawingTitle": "Zeichnung wählen",
+    "pickDrawingLine": "Wählen Sie die Zeichnung, die „{name}“ am ähnlichsten ist. Ein später hinzugefügtes Foto ersetzt sie.",
+    "pickDrawingLineNoName": "Wählen Sie die Zeichnung, die der Art am ähnlichsten ist. Ein später hinzugefügtes Foto ersetzt sie.",
+    "back": "Zurück",
+    "drawingGroup": {
+      "fish": "Fische",
+      "sharks": "Haie und Rochen",
+      "crustaceans": "Krebstiere",
+      "molluscs": "Weichtiere",
+      "echinoderms": "Stachelhäuter",
+      "cnidarians": "Nesseltiere",
+      "spongesWorms": "Schwämme und Würmer",
+      "amphibians": "Amphibien",
+      "reptilesMammals": "Reptilien und Säugetiere",
+      "algae": "Algen und Pflanzen"
+    },
+    "drawingName": {
+      "grouper": "Fisch",
+      "eel": "Aal",
+      "seahorse": "Seepferdchen",
+      "flatfish": "Plattfisch",
+      "shark": "Hai",
+      "ray": "Rochen",
+      "crab": "Krabbe",
+      "shrimp": "Garnele",
+      "lobster": "Hummer, Flusskrebs",
+      "isopod": "Assel, Flohkrebs",
+      "octopus": "Krake, Sepia",
+      "nudibranch": "Nacktschnecke",
+      "shell": "Muschel",
+      "seastar": "Seestern",
+      "urchin": "Seeigel",
+      "cucumber": "Seegurke",
+      "coral": "Koralle",
+      "anemone": "Anemone",
+      "jellyfish": "Qualle",
+      "sponge": "Schwamm",
+      "worm": "Wurm",
+      "salamander": "Furchenmolch, Salamander",
+      "turtle": "Schildkröte",
+      "seal": "Robbe, Seelöwe",
+      "dolphin": "Delfin, Wal",
+      "alga": "Alge, Pflanze"
     }
   }
 }

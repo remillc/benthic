@@ -3346,7 +3346,8 @@
     "librariesText": "Subsurface, libdivecomputer, Capacitor, Framework7, Svelte",
     "librariesGroups": {
       "core": "Nucleo per le immersioni",
-      "app": "App"
+      "app": "App",
+      "drawings": "Disegni delle specie: cavalluccio marino, pesce piatto, foca"
     },
     "maps": "Mappe",
     "mapsText": "© OpenFreeMap, OpenMapTiles, collaboratori di OpenStreetMap, ODbL",
@@ -8375,6 +8376,186 @@
     "merged": {
       "one": "{n} immersione unita",
       "other": "{n} immersioni unite"
+    }
+  },
+  "species": {
+    "section": "Fauna e flora",
+    "add": "Aggiungi",
+    "addLabel": "Aggiungi una specie",
+    "addTitle": "Aggiungi una specie",
+    "search": "Cerca una specie",
+    "clear": "Cancella",
+    "close": "Chiudi",
+    "backToResults": "Torna ai risultati",
+    "catalogue": "Risultati del catalogo",
+    "common": "Specie comuni",
+    "yours": "Le tue specie",
+    "seen": {
+      "one": "già vista {n} volta",
+      "other": "già vista {n} volte"
+    },
+    "alsoCalled": "detta anche {name}",
+    "offlineList": "Elenco offline",
+    "credits": "Nomi: WoRMS e GBIF. Foto: Wikimedia Commons e iNaturalist, con il nome del loro autore. Senza rete, Benthic cerca tra le specie più comuni.",
+    "offline": "Senza rete, Benthic cerca tra le specie più comuni. Il catalogo completo tornerà con la rete.",
+    "addYourself": "Aggiungi «{text}» tu stesso",
+    "addYourselfLine": "Se la specie non è nell’elenco",
+    "addYourselfOffline": "Potrai collegarla al catalogo più tardi",
+    "noResult": "Nessuna specie trovata",
+    "searching": "Ricerca…",
+    "typeName": "Scrivi un nome comune o scientifico.",
+    "newTitle": "Nuova specie",
+    "divePhoto": "Foto dell’immersione",
+    "gallery": "Galleria",
+    "noPhoto": "Nessuna foto",
+    "name": "Nome",
+    "scientificName": "Nome scientifico (facoltativo)",
+    "scientificExample": "Per esempio, Nitellopsis obtusa",
+    "notes": "Note (facoltative)",
+    "newHint": "Questa specie ti verrà proposta nelle prossime ricerche.",
+    "nameRequired": "Scrivi un nome",
+    "pickTitle": "Foto dell’immersione",
+    "noDivePhoto": "Questa immersione non ha ancora foto.",
+    "observation": "Osservazione",
+    "yourPhoto": "La tua foto",
+    "changePhoto": "Cambia la foto",
+    "cataloguePhoto": "Riprendi quella del catalogo",
+    "photoThisDive": "La foto scelta vale solo per questa immersione.",
+    "remove": "Togli da questa immersione",
+    "removed": "Specie tolta dall’immersione",
+    "saveFailed": "La specie non è stata salvata",
+    "addedByYou": "Aggiunta da te",
+    "photo": "Foto della specie",
+    "habitat": {
+      "freshwater": "acqua dolce",
+      "brackish": "acqua salmastra",
+      "marine": "acqua salata"
+    },
+    "creditPhoto": "Foto: {v}",
+    "creditName": "Nome: {v}",
+    "entry": "Specie osservate",
+    "line": {
+      "one": "{n} specie · ultima: {name}",
+      "other": "{n} specie · ultima: {name}"
+    },
+    "none": "Nessuna specie",
+    "title": "Specie osservate",
+    "countSpecies": {
+      "one": "{n} specie",
+      "other": "{n} specie"
+    },
+    "countDives": {
+      "one": "{n} immersione",
+      "other": "{n} immersioni"
+    },
+    "since": "dal {year}",
+    "sort": {
+      "most": "Le più viste",
+      "az": "Dalla A alla Z",
+      "recent": "Recenti"
+    },
+    "rowLast": "{dives} · ultima il {date}",
+    "rowOne": "{dives} · il {date}",
+    "rowOwn": "{dives} · aggiunta da te",
+    "empty": "Ancora nessuna specie. Aggiungile nella scheda Note di un’immersione.",
+    "noMatch": "Nessuna specie corrisponde a «{text}»",
+    "divesWord": {
+      "one": "immersione",
+      "other": "immersioni"
+    },
+    "firstTime": "prima volta",
+    "lastTime": "ultima volta",
+    "yourPhotos": "Le tue foto",
+    "dives": "Immersioni",
+    "description": "Descrizione",
+    "recentDives": "Le {n} più recenti",
+    "seeDivesInLogbook": {
+      "one": "Vedi l’immersione nel logbook",
+      "other": "Vedi le {n} immersioni nel logbook"
+    },
+    "sourceLine": "Estratto dall’{link}",
+    "sourceLink": "articolo di Wikipedia",
+    "sourceInLanguage": "(in {language})",
+    "nameTag": {
+      "genus": "genere",
+      "family": "famiglia"
+    },
+    "groupNameLine": {
+      "genus": "Nessun nome in {language} per questa specie; {name} è il nome del suo genere.",
+      "family": "Nessun nome in {language} per questa specie; {name} è il nome della sua famiglia."
+    },
+    "readMore": "Continua a leggere",
+    "withSpecies": {
+      "one": "{n} immersione con questa specie",
+      "other": "{n} immersioni con questa specie"
+    },
+    "clearFilter": "Togli il filtro della specie",
+    "tripLine": {
+      "one": "{n} specie, dalle immersioni",
+      "other": "{n} specie, dalle immersioni"
+    },
+    "seeAll": {
+      "one": "Vedi la specie",
+      "other": "Vedi le {n} specie"
+    },
+    "seeFewer": "Vedi meno",
+    "wildlifeNote": "Fauna osservata: {list}",
+    "speciesTitle": "Specie",
+    "addToDive": "Aggiungi all’immersione",
+    "addPhoto": "Aggiungi una foto",
+    "addPhotoLine": "Una foto di questa immersione, se ne hai una.",
+    "notesExample": "Per esempio, uno grosso sulla parete, verso 25 m",
+    "drawingOffline": "Disegno: la foto del catalogo arriverà con la rete",
+    "imageTitle": "Immagine della specie",
+    "imageLine": "Una foto dell’immersione, un’immagine della galleria o un disegno generico.",
+    "imagePhotoLine": "Foto scelta: appare ovunque compaia la specie.",
+    "chooseImage": "Scegli un’immagine",
+    "changeImage": "Cambia immagine",
+    "genericDrawing": "Disegno generico",
+    "drawingChosen": "Disegno generico: {name}. Una foto lo sostituirà se ne aggiungi una.",
+    "pickDrawingTitle": "Scegli un disegno",
+    "pickDrawingLine": "Scegli il disegno più simile a «{name}». Una foto aggiunta più tardi lo sostituirà.",
+    "pickDrawingLineNoName": "Scegli il disegno più simile alla specie. Una foto aggiunta più tardi lo sostituirà.",
+    "back": "Indietro",
+    "drawingGroup": {
+      "fish": "Pesci",
+      "sharks": "Squali e razze",
+      "crustaceans": "Crostacei",
+      "molluscs": "Molluschi",
+      "echinoderms": "Echinodermi",
+      "cnidarians": "Cnidari",
+      "spongesWorms": "Spugne e vermi",
+      "amphibians": "Anfibi",
+      "reptilesMammals": "Rettili e mammiferi",
+      "algae": "Alghe e piante"
+    },
+    "drawingName": {
+      "grouper": "Pesce",
+      "eel": "Anguilla",
+      "seahorse": "Cavalluccio marino",
+      "flatfish": "Pesce piatto",
+      "shark": "Squalo",
+      "ray": "Razza",
+      "crab": "Granchio",
+      "shrimp": "Gambero",
+      "lobster": "Astice, gambero di fiume",
+      "isopod": "Isopode, anfipode",
+      "octopus": "Polpo, seppia",
+      "nudibranch": "Nudibranco",
+      "shell": "Conchiglia",
+      "seastar": "Stella marina",
+      "urchin": "Riccio di mare",
+      "cucumber": "Oloturia",
+      "coral": "Corallo",
+      "anemone": "Anemone",
+      "jellyfish": "Medusa",
+      "sponge": "Spugna",
+      "worm": "Verme",
+      "salamander": "Necturo, salamandra",
+      "turtle": "Tartaruga",
+      "seal": "Foca, otaria",
+      "dolphin": "Delfino, balena",
+      "alga": "Alga, pianta"
     }
   }
 }

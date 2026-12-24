@@ -3318,7 +3318,8 @@
     "librariesText": "Subsurface, libdivecomputer, Capacitor, Framework7, Svelte",
     "librariesGroups": {
       "core": "Dive core",
-      "app": "App"
+      "app": "App",
+      "drawings": "Species drawings: seahorse, flatfish, seal"
     },
     "maps": "Maps",
     "mapsText": "© OpenFreeMap, OpenMapTiles, OpenStreetMap contributors, ODbL",
@@ -8248,6 +8249,186 @@
     "merged": {
       "one": "{n} dive merged",
       "other": "{n} dives merged"
+    }
+  },
+  "species": {
+    "section": "Wildlife",
+    "add": "Add",
+    "addLabel": "Add a species",
+    "addTitle": "Add a species",
+    "search": "Search a species",
+    "clear": "Clear",
+    "close": "Close",
+    "backToResults": "Back to results",
+    "catalogue": "Catalogue results",
+    "common": "Common species",
+    "yours": "Your species",
+    "seen": {
+      "one": "seen once before",
+      "other": "seen {n} times before"
+    },
+    "alsoCalled": "also called {name}",
+    "offlineList": "Offline list",
+    "credits": "Names: WoRMS and GBIF. Photos: Wikimedia Commons and iNaturalist, with their author’s name. Without a network, Benthic searches the most common species.",
+    "offline": "Without a network, Benthic searches the most common species. The full catalogue comes back with the network.",
+    "addYourself": "Add “{text}” yourself",
+    "addYourselfLine": "If the species is not in the list",
+    "addYourselfOffline": "You can link it to the catalogue later",
+    "noResult": "No species found",
+    "searching": "Searching…",
+    "typeName": "Type a common or scientific name.",
+    "newTitle": "New species",
+    "divePhoto": "Photo from the dive",
+    "gallery": "Gallery",
+    "noPhoto": "No photo",
+    "name": "Name",
+    "scientificName": "Scientific name (optional)",
+    "scientificExample": "For example, Nitellopsis obtusa",
+    "notes": "Notes (optional)",
+    "newHint": "This species will be offered in your next searches.",
+    "nameRequired": "Enter a name",
+    "pickTitle": "Photo from the dive",
+    "noDivePhoto": "This dive has no photo yet.",
+    "observation": "Sighting",
+    "yourPhoto": "Your photo",
+    "changePhoto": "Change the photo",
+    "cataloguePhoto": "Use the catalogue’s photo",
+    "photoThisDive": "The photo you choose is for this dive only.",
+    "remove": "Remove from this dive",
+    "removed": "Species removed from the dive",
+    "saveFailed": "The species was not saved",
+    "addedByYou": "Added by you",
+    "photo": "Photo of the species",
+    "habitat": {
+      "freshwater": "fresh water",
+      "brackish": "brackish water",
+      "marine": "salt water"
+    },
+    "creditPhoto": "Photo: {v}",
+    "creditName": "Name: {v}",
+    "entry": "Species seen",
+    "line": {
+      "one": "{n} species · last: {name}",
+      "other": "{n} species · last: {name}"
+    },
+    "none": "No species",
+    "title": "Species seen",
+    "countSpecies": {
+      "one": "{n} species",
+      "other": "{n} species"
+    },
+    "countDives": {
+      "one": "{n} dive",
+      "other": "{n} dives"
+    },
+    "since": "since {year}",
+    "sort": {
+      "most": "Most seen",
+      "az": "A to Z",
+      "recent": "Recent"
+    },
+    "rowLast": "{dives} · last on {date}",
+    "rowOne": "{dives} · on {date}",
+    "rowOwn": "{dives} · added by you",
+    "empty": "No species yet. Add them in a dive’s Notes tab.",
+    "noMatch": "No species matches “{text}”",
+    "divesWord": {
+      "one": "dive",
+      "other": "dives"
+    },
+    "firstTime": "first time",
+    "lastTime": "last time",
+    "yourPhotos": "Your photos",
+    "dives": "Dives",
+    "description": "Description",
+    "recentDives": "The {n} most recent",
+    "seeDivesInLogbook": {
+      "one": "Show the dive in the logbook",
+      "other": "Show the {n} dives in the logbook"
+    },
+    "sourceLine": "Excerpt from the {link}",
+    "sourceLink": "Wikipedia article",
+    "sourceInLanguage": "(in {language})",
+    "nameTag": {
+      "genus": "genus",
+      "family": "family"
+    },
+    "groupNameLine": {
+      "genus": "No {language} name for this species; {name} is the name of its genus.",
+      "family": "No {language} name for this species; {name} is the name of its family."
+    },
+    "readMore": "Read more",
+    "withSpecies": {
+      "one": "{n} dive with this species",
+      "other": "{n} dives with this species"
+    },
+    "clearFilter": "Remove the species filter",
+    "tripLine": {
+      "one": "{n} species, from the dives",
+      "other": "{n} species, from the dives"
+    },
+    "seeAll": {
+      "one": "Show the species",
+      "other": "Show the {n} species"
+    },
+    "seeFewer": "Show fewer",
+    "wildlifeNote": "Wildlife seen: {list}",
+    "speciesTitle": "Species",
+    "addToDive": "Add to the dive",
+    "addPhoto": "Add a photo",
+    "addPhotoLine": "A photo from this dive, if you have one.",
+    "notesExample": "For example, a big one on the drop-off, around 25 m",
+    "drawingOffline": "Drawing: the catalogue photo comes with the network",
+    "imageTitle": "Species image",
+    "imageLine": "A photo from the dive, an image from the gallery or a generic drawing.",
+    "imagePhotoLine": "Photo chosen: it shows wherever the species appears.",
+    "chooseImage": "Choose an image",
+    "changeImage": "Change the image",
+    "genericDrawing": "Generic drawing",
+    "drawingChosen": "Generic drawing: {name}. A photo replaces it if you add one.",
+    "pickDrawingTitle": "Choose a drawing",
+    "pickDrawingLine": "Choose the drawing closest to “{name}”. A photo added later replaces it.",
+    "pickDrawingLineNoName": "Choose the drawing closest to the species. A photo added later replaces it.",
+    "back": "Back",
+    "drawingGroup": {
+      "fish": "Fish",
+      "sharks": "Sharks and rays",
+      "crustaceans": "Crustaceans",
+      "molluscs": "Molluscs",
+      "echinoderms": "Echinoderms",
+      "cnidarians": "Cnidarians",
+      "spongesWorms": "Sponges and worms",
+      "amphibians": "Amphibians",
+      "reptilesMammals": "Reptiles and mammals",
+      "algae": "Algae and plants"
+    },
+    "drawingName": {
+      "grouper": "Fish",
+      "eel": "Eel",
+      "seahorse": "Seahorse",
+      "flatfish": "Flatfish",
+      "shark": "Shark",
+      "ray": "Ray",
+      "crab": "Crab",
+      "shrimp": "Shrimp",
+      "lobster": "Lobster, crayfish",
+      "isopod": "Isopod, amphipod",
+      "octopus": "Octopus, cuttlefish",
+      "nudibranch": "Nudibranch",
+      "shell": "Shell",
+      "seastar": "Sea star",
+      "urchin": "Sea urchin",
+      "cucumber": "Sea cucumber",
+      "coral": "Coral",
+      "anemone": "Anemone",
+      "jellyfish": "Jellyfish",
+      "sponge": "Sponge",
+      "worm": "Worm",
+      "salamander": "Mudpuppy, salamander",
+      "turtle": "Turtle",
+      "seal": "Seal, sea lion",
+      "dolphin": "Dolphin, whale",
+      "alga": "Alga, plant"
     }
   }
 }

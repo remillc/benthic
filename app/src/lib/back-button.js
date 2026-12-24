@@ -86,6 +86,9 @@ function dispatch(layersOnly) {
   if (eventList) return cancel(eventList, 'profile-events');
   const fullProfile = document.querySelector('.bc-profile-fullscreen');
   if (fullProfile) return cancel(fullProfile, 'profile-fullscreen');
+  // 0a'. The image menu of « Nouvelle espèce » (components/SpeciesImageChoice.svelte, task 2026-12-24-673) closes before its dialog.
+  const imageMenu = document.querySelector('.bc-species-image-choice--menu');
+  if (imageMenu) return cancel(imageMenu, 'species-image-menu');
   // 0a. An open Settings row menu (components/RowMenu.svelte) closes first.
   const rowMenu = document.querySelector('.bc-row-menu');
   if (rowMenu) return cancel(rowMenu, 'row-menu');

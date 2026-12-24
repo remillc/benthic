@@ -27,6 +27,8 @@ const KEYS = {
   visibility: 'visibility', visibilityOff: 'visibility_off', warning: 'warning', wrench: 'build',
   // Desktop dive detail, Informations tab (task 2026-11-23-376).
   people: 'group', star: 'star', tag: 'sell', waves: 'waves',
+  // A species' Description tab (task 2026-12-23-661, icones-icon-svelte).
+  menuBook: 'menu_book',
 };
 
 const file = new URL('../app/src/components/Icon.svelte', import.meta.url);

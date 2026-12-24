@@ -149,6 +149,14 @@ export const countsOfItems = (items) => countsOf(items);
  * @param {string} diveId @param {File[]} files @returns {Promise<number>} how many were added
  */
 export async function addDiveMedia(diveId, files) {
+  return (await addDiveMediaItems(diveId, files)).length;
+}
+
+/**
+ * The same, giving the items added (« Faune et flore » keeps the hash of a photo chosen for a species, task 2026-12-22-653).
+ * @param {string} diveId @param {File[]} files @returns {Promise<import('./dive-media.js').MediaItem[]>}
+ */
+export async function addDiveMediaItems(diveId, files) {
   const core = /** @type {any} */ (BenthicCore);
   const { store } = accountDataDeps();
   /** @type {import('./dive-media.js').MediaItem[]} */
@@ -174,14 +182,14 @@ export async function addDiveMedia(diveId, files) {
       name: file.name || '',
     });
   }
-  if (!items.length) return 0;
+  if (!items.length) return [];
   const path = mediaPathOf(diveId);
   const next = withItems(await store.read(path), diveId, items, new Date().toISOString());
   await store.trackedBatch({ writes: [[path, next]] });
   bump();
   signalAccountData('edit');
   runMediaSync();
-  return items.length;
+  return items;
 }
 
 /**

@@ -26,11 +26,11 @@ function table(source) {
 
 test('the 26 gear types, and the wetsuit, are drawn as the type board of « Nouvelle pièce » draws them (circles and rectangles are written as paths)', () => {
   const gear = table(read('app/src/components/GearIcon.svelte'));
-  const types = ['computer', 'regulator', 'suit', 'wetsuit', 'undersuit', 'heatedUndersuit', 'hood', 'rebreather', 'o2Cells', 'bcd', 'light', 'weights', 'ankleWeights', 'mask', 'fins', 'wetGloves', 'dryGloves', 'heatedGloves', 'heatedSocks', 'scooter', 'camera', 'dsmb', 'floatBuoy', 'knife', 'diveKnife', 'compass', 'boots', 'slate', 'snorkel', 'speargun', 'transmitter', 'other'];
+  const types = ['computer', 'regulator', 'suit', 'wetsuit', 'undersuit', 'heatedUndersuit', 'hood', 'rebreather', 'o2Cells', 'bcd', 'light', 'weights', 'ankleWeights', 'mask', 'fins', 'wetGloves', 'dryGloves', 'heatedGloves', 'heatedSocks', 'scooter', 'camera', 'dsmb', 'floatBuoy', 'knife', 'diveKnife', 'compass', 'boots', 'slate', 'snorkel', 'speargun', 'transmitter', 'diver', 'other'];
   assert.deepEqual(Object.keys(gear), types);
   // Task 2026-12-22-652: the five new types are the paths of « Icônes de GearIcon.svelte · Android », copied as they are.
   const icons = readFileSync(new URL('icones-gearicon-svelte.dc.html', mockups), 'utf8');
-  for (const type of ['boots', 'slate', 'snorkel', 'speargun', 'transmitter']) assert.ok(icons.includes(`<path d="${gear[type]}">`), `${type}: the board's path`);
+  for (const type of ['boots', 'slate', 'snorkel', 'speargun', 'transmitter', 'diver']) assert.ok(icons.includes(`<path d="${gear[type]}">`), `${type}: the board's path`);
   // Task 2026-11-30-452: the cylinder piece is no longer a path of the table (the board's stroked drawing): GearIcon draws
   // CylinderIcon, the gas rows' cylinder, filled white with the ink outline.
   const source = read('app/src/components/GearIcon.svelte');

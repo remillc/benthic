@@ -165,3 +165,37 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **For whom:** Benthic+.
 - **Where it could appear:** the help of the trip's page, the release notes.
 - **Source:** task 2026-12-23-659; `app/src/components/MediaViewerBody.svelte` (`ondownload`, `diveOf`), `app/src/lib/media-share.js` (`downloadPhoto`).
+
+## Species: offline search, a gallery photo joins the dive, the logbook by species
+
+- **What it does:** without network, « Ajouter une espèce » searches the 1,200 most observed species shipped with the app
+  (names only); their photos come when the network is back. When the network comes back while the dialog is open, the
+  results switch to the full catalogue by themselves (task 2026-12-24-664). A photo chosen from the gallery for a species is added to the
+  dive's « Photos et vidéos » too. A species added by hand (« Ajouter … vous-même ») is offered first in later searches.
+  On a species' page, « Voir les N plongées dans le carnet » (under « Plongées », past 5 dives) filters the logbook to its
+  dives; the × of the chip in the search box ends the filter.
+- **For whom:** Benthic+.
+- **Where it could appear:** the help of the dive's « Faune et flore », the release notes.
+- **Source:** tasks 2026-12-22-653 and 2026-12-24-664; `app/src/lib/species.svelte.js` (`searchSpecies`, `filterLogbookBySpecies`),
+  `app/src/components/SpeciesAddBody.svelte`, `app/src/components/SpeciesPhotoChoice.svelte`.
+
+## Species: the Wikipedia description stays on the device
+
+- **What it does:** the description of every species of the logbook (the start of its Wikipedia article, in the app's
+  language, else English) is downloaded by itself as soon as the species is added to a dive, and refreshed once a week with
+  a network: a species' page and its observations show it without a network. A species without an article has no
+  « Description » tab and no section.
+- **For whom:** Benthic+.
+- **Where it could appear:** the help of « Espèces observées », the release notes.
+- **Source:** tasks 2026-12-23-661 and 2026-12-24-662; `app/src/lib/species.svelte.js` (`speciesDescription`,
+  `refreshDescriptions`), benthic-server `docs/species-catalogue.md` (« Descriptions »).
+
+## Species: an observation saves itself; a drawing for your own species
+
+- **What it does:** an observation of a dive has no « Enregistrer » button: a note or a photo changed there is kept as it is
+  typed or chosen, and when the observation closes. A species you add yourself can take a generic drawing (« Choisir une
+  image », « Dessin générique »: a fish, a crab, a seaweed…) that shows wherever the species shows, until you give it a photo.
+- **For whom:** Benthic+.
+- **Where it could appear:** a tip on the first observation, the help of the dive's « Faune et flore », the release notes.
+- **Source:** task 2026-12-24-673; `app/src/components/DiveSpeciesSection.svelte` (`flushObservation`),
+  `app/src/components/SpeciesImageChoice.svelte`, `app/src/components/SpeciesDrawingPicker.svelte`.

@@ -1,0 +1,115 @@
+<script>
+  // @ts-check
+  // The picture of a species (task 2026-12-22-653, the *-faune-* boards): the diver's own photo with a small camera badge, else the
+  // catalogue's photo (kept on the device, lib/species.svelte.js), else the drawing of its group on its gradient (task 2026-12-24-665,
+  // lib/species-drawings.js; the leaf on grey when it has none), with no badge: a drawing never passes for a photo. `size` is its
+  // side in px; `radius` its corners; `badge` false hides the camera; `label` true shows « Votre photo » as a pill instead (the
+  // observation's big photo); `results` true draws the drawing larger, for the search results (task 2026-12-24-670).
+  import Icon from './Icon.svelte';
+  import { cataloguePhotoSrc, ownPhotoSrc } from '../lib/species.svelte.js';
+  import { speciesDrawing, drawingSize } from '../lib/species-drawings.js';
+  import { t } from '../lib/i18n.js';
+
+  /**
+   * @type {{ speciesId: string, photo?: import('../lib/species.js').CataloguePhoto|null, own?: import('../lib/species.js').OwnPhoto|null,
+   *   drawing?: string|null, size?: number, height?: number, radius?: number, full?: boolean, badge?: boolean, label?: boolean, results?: boolean, class?: string }}
+   */
+  let { speciesId, photo = null, own = null, drawing = null, size = 48, height = 0, radius = 10, full = false, badge = true, label = false, results = false, class: extra = '' } = $props();
+
+  let src = $state('');
+  let failed = $state(false);
+  const art = $derived(speciesDrawing(drawing));
+  /** A photo is on screen; else the drawing, which carries no « Votre photo ». */
+  const shown = $derived(!!src && !failed);
+
+  $effect(() => {
+    const ownPhoto = own;
+    const cat = photo;
+    const id = speciesId;
+    const big = full;
+    let current = true;
+    failed = false;
+    src = '';
+    (ownPhoto ? ownPhotoSrc(ownPhoto) : cataloguePhotoSrc(id, cat, big ? 'full' : 'thumb')).then((s) => {
+      if (current) src = s;
+    });
+    return () => {
+      current = false;
+    };
+  });
+</script>
+
+<span class="bc-species-thumb {extra}" role="img" aria-label={t('species.photo')} style="width: {size}px; height: {height || size}px; border-radius: {radius}px; background: {art.background}" data-drawing={shown ? null : (art.key ?? 'none')}>
+  {#if shown}
+    <img class="bc-species-thumb--image" {src} alt="" loading="lazy" onerror={() => (failed = true)} />
+  {:else}
+    {@const side = drawingSize(size, height || size, { results })}
+    <svg class="bc-species-thumb--drawing" width={side} height={side} viewBox="0 0 24 24" aria-hidden="true"><path d={art.path} /></svg>
+  {/if}
+  {#if shown && own && label}
+    <span class="bc-species-thumb--pill"><Icon name="cameraLine" size={14} weight={2} />{t('species.yourPhoto')}</span>
+  {:else if shown && own && badge}
+    <span class="bc-species-thumb--badge" title={t('species.yourPhoto')}><Icon name="cameraLine" size={12} weight={2} /></span>
+  {/if}
+</span>
+
+<style>
+  @layer bc.components {
+    .bc-species-thumb {
+      position: relative;
+      flex: none;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bc-species-placeholder);
+      color: var(--bc-on-species-placeholder);
+    }
+
+    .bc-species-thumb--image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .bc-species-thumb--drawing {
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .bc-species-thumb--badge {
+      position: absolute;
+      right: 3px;
+      bottom: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bc-species-badge);
+      color: var(--bc-on-species-badge);
+    }
+
+    .bc-species-thumb--pill {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bc-species-badge);
+      color: var(--bc-on-species-badge);
+      font-size: 12px;
+    }
+  }
+</style>

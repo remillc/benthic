@@ -1,0 +1,269 @@
+[
+ {
+  "name": "android-tablette-profil-especes-paysage",
+  "mockup": "docs/mockups/android-tablette-profil-especes-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => {\n  const S = await import('/src/lib/species.svelte.js');\n  const L = await import('/src/lib/logbook.svelte.js');\n  const I = await import('/src/lib/inventory.js');\n  const M = await import('/src/lib/dive-media.svelte.js');\n  for (let i = 0; i < 60 && !L.logbook.dives.length; i++) await new Promise((r) => setTimeout(r, 250));\n  const dives = L.logbook.dives.slice().sort((a, b) => b.date.localeCompare(a.date));\n  const key = (d) => I.diveKeyOf(d);\n  await S.loadSpecies();\n  if (S.speciesState.observations.length) return 'have';\n  const sp = (id, name, sci, family, habitats) => ({ id, name, scientificName: sci, family, habitats, photo: null });\n  const trout = sp('worms:127186', 'Truite brune', 'Salmo trutta', 'Salmonidés', ['freshwater', 'marine']);\n  const eel = sp('worms:298385', 'Anguille à longues nageoires', 'Anguilla dieffenbachii', 'Anguillidae', ['freshwater', 'marine']);\n  const turtle = sp('worms:137206', 'Tortue verte', 'Chelonia mydas', 'Cheloniidae', ['marine']);\n  const ray = sp('worms:105811', 'Raie léopard', 'Aetobatus narinari', 'Aetobatidae', ['marine']);\n  const shark = sp('worms:105838', 'Requin nourrice', 'Ginglymostoma cirratum', 'Ginglymostomatidae', ['marine']);\n  const seal = sp('worms:137080', 'Phoque gris', 'Halichoerus grypus', 'Phocidae', ['marine']);\n  const octo = sp('worms:140605', 'Poulpe commun', 'Octopus vulgaris', 'Octopodidae', ['marine']);\n  const mk = async (i) => {\n    const cv = document.createElement('canvas');\n    cv.width = cv.height = 400;\n    const g = cv.getContext('2d');\n    const gr = g.createLinearGradient(0, 0, 0, 400);\n    gr.addColorStop(0, '#9FC1A8');\n    gr.addColorStop(1, '#3E6B55');\n    g.fillStyle = gr;\n    g.fillRect(0, 0, 400, 400);\n    const bl = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));\n    return new File([bl], `sp${i}.jpg`, { type: 'image/jpeg', lastModified: Date.UTC(2026, 1, 7, 9, 30 + i) });\n  };\n  const first = key(dives[0]);\n  const [item] = await M.addDiveMediaItems(first, [await mk(0)]);\n  const o1 = await S.addObservation({ diveId: first, species: trout, notes: 'Deux grosses au retour, vers 9 m' });\n  if (item) await S.changeObservation(o1.id, { ownPhoto: { hash: item.hash, diveId: first } });\n  await S.addObservation({ diveId: first, species: eel });\n  await S.addOwnSpecies({ diveId: first, name: 'Kōura', notes: 'Sous les roches, près du bord' });\n  for (const d of dives.slice(1, 12)) await S.addObservation({ diveId: key(d), species: trout, notes: d === dives[2] ? 'Une seule, très farouche' : '' });\n  for (const d of dives.slice(3, 12)) await S.addObservation({ diveId: key(d), species: turtle });\n  for (const d of dives.slice(4, 10)) await S.addObservation({ diveId: key(d), species: ray });\n  for (const d of dives.slice(5, 9)) await S.addObservation({ diveId: key(d), species: shark });\n  for (const d of dives.slice(6, 9)) await S.addObservation({ diveId: key(d), species: seal });\n  for (const d of dives.slice(7, 9)) await S.addObservation({ diveId: key(d), species: octo });\n  await S.addOwnSpecies({ diveId: key(dives[1]), name: 'Algue étoilée', notes: 'Prairie dense entre 6 et 10 m' });\n  return 'ok';\n})()"
+   },
+   {
+    "eval": "(async () => { const S = await import('/src/lib/species.svelte.js'); await S.keepDescription('worms:127186', 'fr', {\"lang\":\"fr\",\"title\":\"Truite brune\",\"text\":\"La truite brune est un poisson de la famille des salmonidés, originaire d’Europe, d’Afrique du Nord et d’Asie occidentale. Elle a été introduite dans de nombreux pays pour la pêche sportive, dont la Nouvelle-Zélande, le Canada et l’Australie, où elle s’est souvent bien établie. Elle vit dans les rivières, les ruisseaux et les lacs aux eaux fraîches, claires et bien oxygénées, et se tient volontiers à l’abri des berges, des rochers et des racines. Sa robe varie du brun au doré, piquetée de points noirs et de points rouges cerclés de clair ; le ventre est jaunâtre ou blanc. Elle mesure le plus souvent de 30 à 60 cm.\\nCertaines populations, appelées truites de mer, descendent vers l’estuaire ou la mer pour se nourrir et remontent les rivières pour frayer. La fraie a lieu en automne et au début de l’hiver, sur des fonds de gravier où la femelle creuse un nid.\\nCarnivore, elle se nourrit d’insectes aquatiques, de larves, de crustacés et, chez les grands individus, de petits poissons. Prudente et farouche, elle est plus active à l’aube et au crépuscule.\",\"url\":\"https://fr.wikipedia.org/wiki/Truite_brune\",\"license\":\"CC BY-SA 4.0\"}); return 1; })()"
+   },
+   {
+    "wait": 1000
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate(\"/profile/species/\");return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ],
+  "note": "Task 661/662: the brown trout (12 dives) has the mock-up’s description, kept on the device as the server gives it."
+ },
+ {
+  "name": "android-tablette-profil-especes-onglets-paysage",
+  "mockup": "docs/mockups/android-tablette-profil-especes-onglets-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => {\n  const S = await import('/src/lib/species.svelte.js');\n  const L = await import('/src/lib/logbook.svelte.js');\n  const I = await import('/src/lib/inventory.js');\n  const M = await import('/src/lib/dive-media.svelte.js');\n  for (let i = 0; i < 60 && !L.logbook.dives.length; i++) await new Promise((r) => setTimeout(r, 250));\n  const dives = L.logbook.dives.slice().sort((a, b) => b.date.localeCompare(a.date));\n  const key = (d) => I.diveKeyOf(d);\n  await S.loadSpecies();\n  if (S.speciesState.observations.length) return 'have';\n  const sp = (id, name, sci, family, habitats) => ({ id, name, scientificName: sci, family, habitats, photo: null });\n  const trout = sp('worms:127186', 'Truite brune', 'Salmo trutta', 'Salmonidés', ['freshwater', 'marine']);\n  const eel = sp('worms:298385', 'Anguille à longues nageoires', 'Anguilla dieffenbachii', 'Anguillidae', ['freshwater', 'marine']);\n  const turtle = sp('worms:137206', 'Tortue verte', 'Chelonia mydas', 'Cheloniidae', ['marine']);\n  const ray = sp('worms:105811', 'Raie léopard', 'Aetobatus narinari', 'Aetobatidae', ['marine']);\n  const shark = sp('worms:105838', 'Requin nourrice', 'Ginglymostoma cirratum', 'Ginglymostomatidae', ['marine']);\n  const seal = sp('worms:137080', 'Phoque gris', 'Halichoerus grypus', 'Phocidae', ['marine']);\n  const octo = sp('worms:140605', 'Poulpe commun', 'Octopus vulgaris', 'Octopodidae', ['marine']);\n  const mk = async (i) => {\n    const cv = document.createElement('canvas');\n    cv.width = cv.height = 400;\n    const g = cv.getContext('2d');\n    const gr = g.createLinearGradient(0, 0, 0, 400);\n    gr.addColorStop(0, '#9FC1A8');\n    gr.addColorStop(1, '#3E6B55');\n    g.fillStyle = gr;\n    g.fillRect(0, 0, 400, 400);\n    const bl = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));\n    return new File([bl], `sp${i}.jpg`, { type: 'image/jpeg', lastModified: Date.UTC(2026, 1, 7, 9, 30 + i) });\n  };\n  const first = key(dives[0]);\n  const [item] = await M.addDiveMediaItems(first, [await mk(0)]);\n  const o1 = await S.addObservation({ diveId: first, species: trout, notes: 'Deux grosses au retour, vers 9 m' });\n  if (item) await S.changeObservation(o1.id, { ownPhoto: { hash: item.hash, diveId: first } });\n  await S.addObservation({ diveId: first, species: eel });\n  await S.addOwnSpecies({ diveId: first, name: 'Kōura', notes: 'Sous les roches, près du bord' });\n  for (const d of dives.slice(1, 12)) await S.addObservation({ diveId: key(d), species: trout, notes: d === dives[2] ? 'Une seule, très farouche' : '' });\n  for (const d of dives.slice(3, 12)) await S.addObservation({ diveId: key(d), species: turtle });\n  for (const d of dives.slice(4, 10)) await S.addObservation({ diveId: key(d), species: ray });\n  for (const d of dives.slice(5, 9)) await S.addObservation({ diveId: key(d), species: shark });\n  for (const d of dives.slice(6, 9)) await S.addObservation({ diveId: key(d), species: seal });\n  for (const d of dives.slice(7, 9)) await S.addObservation({ diveId: key(d), species: octo });\n  await S.addOwnSpecies({ diveId: key(dives[1]), name: 'Algue étoilée', notes: 'Prairie dense entre 6 et 10 m' });\n  return 'ok';\n})()"
+   },
+   {
+    "eval": "(async () => { const S = await import('/src/lib/species.svelte.js'); await S.keepDescription('worms:127186', 'fr', {\"lang\":\"fr\",\"title\":\"Truite brune\",\"text\":\"La truite brune est un poisson de la famille des salmonidés, originaire d’Europe, d’Afrique du Nord et d’Asie occidentale. Elle a été introduite dans de nombreux pays pour la pêche sportive, dont la Nouvelle-Zélande, le Canada et l’Australie, où elle s’est souvent bien établie. Elle vit dans les rivières, les ruisseaux et les lacs aux eaux fraîches, claires et bien oxygénées, et se tient volontiers à l’abri des berges, des rochers et des racines. Sa robe varie du brun au doré, piquetée de points noirs et de points rouges cerclés de clair ; le ventre est jaunâtre ou blanc. Elle mesure le plus souvent de 30 à 60 cm.\\nCertaines populations, appelées truites de mer, descendent vers l’estuaire ou la mer pour se nourrir et remontent les rivières pour frayer. La fraie a lieu en automne et au début de l’hiver, sur des fonds de gravier où la femelle creuse un nid.\\nCarnivore, elle se nourrit d’insectes aquatiques, de larves, de crustacés et, chez les grands individus, de petits poissons. Prudente et farouche, elle est plus active à l’aube et au crépuscule.\",\"url\":\"https://fr.wikipedia.org/wiki/Truite_brune\",\"license\":\"CC BY-SA 4.0\"}); return 1; })()"
+   },
+   {
+    "wait": 1000
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate(\"/profile/species/\");return 1})()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "scroll": ".page-current .bc-pf--main",
+    "y": 500
+   },
+   {
+    "wait": 400
+   }
+  ],
+  "note": "Task 661/662: the brown trout (12 dives) has the mock-up’s description, kept on the device as the server gives it."
+ },
+ {
+  "name": "android-tablette-profil-especes-onglets-plongees-paysage",
+  "mockup": "docs/mockups/android-tablette-profil-especes-onglets-plongees-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => {\n  const S = await import('/src/lib/species.svelte.js');\n  const L = await import('/src/lib/logbook.svelte.js');\n  const I = await import('/src/lib/inventory.js');\n  const M = await import('/src/lib/dive-media.svelte.js');\n  for (let i = 0; i < 60 && !L.logbook.dives.length; i++) await new Promise((r) => setTimeout(r, 250));\n  const dives = L.logbook.dives.slice().sort((a, b) => b.date.localeCompare(a.date));\n  const key = (d) => I.diveKeyOf(d);\n  await S.loadSpecies();\n  if (S.speciesState.observations.length) return 'have';\n  const sp = (id, name, sci, family, habitats) => ({ id, name, scientificName: sci, family, habitats, photo: null });\n  const trout = sp('worms:127186', 'Truite brune', 'Salmo trutta', 'Salmonidés', ['freshwater', 'marine']);\n  const eel = sp('worms:298385', 'Anguille à longues nageoires', 'Anguilla dieffenbachii', 'Anguillidae', ['freshwater', 'marine']);\n  const turtle = sp('worms:137206', 'Tortue verte', 'Chelonia mydas', 'Cheloniidae', ['marine']);\n  const ray = sp('worms:105811', 'Raie léopard', 'Aetobatus narinari', 'Aetobatidae', ['marine']);\n  const shark = sp('worms:105838', 'Requin nourrice', 'Ginglymostoma cirratum', 'Ginglymostomatidae', ['marine']);\n  const seal = sp('worms:137080', 'Phoque gris', 'Halichoerus grypus', 'Phocidae', ['marine']);\n  const octo = sp('worms:140605', 'Poulpe commun', 'Octopus vulgaris', 'Octopodidae', ['marine']);\n  const mk = async (i) => {\n    const cv = document.createElement('canvas');\n    cv.width = cv.height = 400;\n    const g = cv.getContext('2d');\n    const gr = g.createLinearGradient(0, 0, 0, 400);\n    gr.addColorStop(0, '#9FC1A8');\n    gr.addColorStop(1, '#3E6B55');\n    g.fillStyle = gr;\n    g.fillRect(0, 0, 400, 400);\n    const bl = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));\n    return new File([bl], `sp${i}.jpg`, { type: 'image/jpeg', lastModified: Date.UTC(2026, 1, 7, 9, 30 + i) });\n  };\n  const first = key(dives[0]);\n  const [item] = await M.addDiveMediaItems(first, [await mk(0)]);\n  const o1 = await S.addObservation({ diveId: first, species: trout, notes: 'Deux grosses au retour, vers 9 m' });\n  if (item) await S.changeObservation(o1.id, { ownPhoto: { hash: item.hash, diveId: first } });\n  await S.addObservation({ diveId: first, species: eel });\n  await S.addOwnSpecies({ diveId: first, name: 'Kōura', notes: 'Sous les roches, près du bord' });\n  for (const d of dives.slice(1, 12)) await S.addObservation({ diveId: key(d), species: trout, notes: d === dives[2] ? 'Une seule, très farouche' : '' });\n  for (const d of dives.slice(3, 12)) await S.addObservation({ diveId: key(d), species: turtle });\n  for (const d of dives.slice(4, 10)) await S.addObservation({ diveId: key(d), species: ray });\n  for (const d of dives.slice(5, 9)) await S.addObservation({ diveId: key(d), species: shark });\n  for (const d of dives.slice(6, 9)) await S.addObservation({ diveId: key(d), species: seal });\n  for (const d of dives.slice(7, 9)) await S.addObservation({ diveId: key(d), species: octo });\n  await S.addOwnSpecies({ diveId: key(dives[1]), name: 'Algue étoilée', notes: 'Prairie dense entre 6 et 10 m' });\n  return 'ok';\n})()"
+   },
+   {
+    "eval": "(async () => { const S = await import('/src/lib/species.svelte.js'); await S.keepDescription('worms:127186', 'fr', {\"lang\":\"fr\",\"title\":\"Truite brune\",\"text\":\"La truite brune est un poisson de la famille des salmonidés, originaire d’Europe, d’Afrique du Nord et d’Asie occidentale. Elle a été introduite dans de nombreux pays pour la pêche sportive, dont la Nouvelle-Zélande, le Canada et l’Australie, où elle s’est souvent bien établie. Elle vit dans les rivières, les ruisseaux et les lacs aux eaux fraîches, claires et bien oxygénées, et se tient volontiers à l’abri des berges, des rochers et des racines. Sa robe varie du brun au doré, piquetée de points noirs et de points rouges cerclés de clair ; le ventre est jaunâtre ou blanc. Elle mesure le plus souvent de 30 à 60 cm.\\nCertaines populations, appelées truites de mer, descendent vers l’estuaire ou la mer pour se nourrir et remontent les rivières pour frayer. La fraie a lieu en automne et au début de l’hiver, sur des fonds de gravier où la femelle creuse un nid.\\nCarnivore, elle se nourrit d’insectes aquatiques, de larves, de crustacés et, chez les grands individus, de petits poissons. Prudente et farouche, elle est plus active à l’aube et au crépuscule.\",\"url\":\"https://fr.wikipedia.org/wiki/Truite_brune\",\"license\":\"CC BY-SA 4.0\"}); return 1; })()"
+   },
+   {
+    "wait": 1000
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate(\"/profile/species/\");return 1})()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "click": ".bc-species-page--tab[data-tab=dives]"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "scroll": ".page-current .bc-pf--main",
+    "y": 500
+   },
+   {
+    "wait": 300
+   }
+  ],
+  "note": "Task 661/662: the brown trout (12 dives) has the mock-up’s description, kept on the device as the server gives it."
+ },
+ {
+  "name": "android-tablette-faune-observation-paysage",
+  "mockup": "docs/mockups/android-tablette-faune-observation-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => {\n  const S = await import('/src/lib/species.svelte.js');\n  const L = await import('/src/lib/logbook.svelte.js');\n  const I = await import('/src/lib/inventory.js');\n  const M = await import('/src/lib/dive-media.svelte.js');\n  for (let i = 0; i < 60 && !L.logbook.dives.length; i++) await new Promise((r) => setTimeout(r, 250));\n  const dives = L.logbook.dives.slice().sort((a, b) => b.date.localeCompare(a.date));\n  const key = (d) => I.diveKeyOf(d);\n  await S.loadSpecies();\n  if (S.speciesState.observations.length) return 'have';\n  const sp = (id, name, sci, family, habitats) => ({ id, name, scientificName: sci, family, habitats, photo: null });\n  const trout = sp('worms:127186', 'Truite brune', 'Salmo trutta', 'Salmonidés', ['freshwater', 'marine']);\n  const eel = sp('worms:298385', 'Anguille à longues nageoires', 'Anguilla dieffenbachii', 'Anguillidae', ['freshwater', 'marine']);\n  const turtle = sp('worms:137206', 'Tortue verte', 'Chelonia mydas', 'Cheloniidae', ['marine']);\n  const ray = sp('worms:105811', 'Raie léopard', 'Aetobatus narinari', 'Aetobatidae', ['marine']);\n  const shark = sp('worms:105838', 'Requin nourrice', 'Ginglymostoma cirratum', 'Ginglymostomatidae', ['marine']);\n  const seal = sp('worms:137080', 'Phoque gris', 'Halichoerus grypus', 'Phocidae', ['marine']);\n  const octo = sp('worms:140605', 'Poulpe commun', 'Octopus vulgaris', 'Octopodidae', ['marine']);\n  const mk = async (i) => {\n    const cv = document.createElement('canvas');\n    cv.width = cv.height = 400;\n    const g = cv.getContext('2d');\n    const gr = g.createLinearGradient(0, 0, 0, 400);\n    gr.addColorStop(0, '#9FC1A8');\n    gr.addColorStop(1, '#3E6B55');\n    g.fillStyle = gr;\n    g.fillRect(0, 0, 400, 400);\n    const bl = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));\n    return new File([bl], `sp${i}.jpg`, { type: 'image/jpeg', lastModified: Date.UTC(2026, 1, 7, 9, 30 + i) });\n  };\n  const first = key(dives[0]);\n  const [item] = await M.addDiveMediaItems(first, [await mk(0)]);\n  const o1 = await S.addObservation({ diveId: first, species: trout, notes: 'Deux grosses au retour, vers 9 m' });\n  if (item) await S.changeObservation(o1.id, { ownPhoto: { hash: item.hash, diveId: first } });\n  await S.addObservation({ diveId: first, species: eel });\n  await S.addOwnSpecies({ diveId: first, name: 'Kōura', notes: 'Sous les roches, près du bord' });\n  for (const d of dives.slice(1, 12)) await S.addObservation({ diveId: key(d), species: trout, notes: d === dives[2] ? 'Une seule, très farouche' : '' });\n  for (const d of dives.slice(3, 12)) await S.addObservation({ diveId: key(d), species: turtle });\n  for (const d of dives.slice(4, 10)) await S.addObservation({ diveId: key(d), species: ray });\n  for (const d of dives.slice(5, 9)) await S.addObservation({ diveId: key(d), species: shark });\n  for (const d of dives.slice(6, 9)) await S.addObservation({ diveId: key(d), species: seal });\n  for (const d of dives.slice(7, 9)) await S.addObservation({ diveId: key(d), species: octo });\n  await S.addOwnSpecies({ diveId: key(dives[1]), name: 'Algue étoilée', notes: 'Prairie dense entre 6 et 10 m' });\n  return 'ok';\n})()"
+   },
+   {
+    "eval": "(async () => { const S = await import('/src/lib/species.svelte.js'); await S.keepDescription('worms:127186', 'fr', {\"lang\":\"fr\",\"title\":\"Truite brune\",\"text\":\"La truite brune est un poisson de la famille des salmonidés, originaire d’Europe, d’Afrique du Nord et d’Asie occidentale. Elle a été introduite dans de nombreux pays pour la pêche sportive, dont la Nouvelle-Zélande, le Canada et l’Australie, où elle s’est souvent bien établie. Elle vit dans les rivières, les ruisseaux et les lacs aux eaux fraîches, claires et bien oxygénées, et se tient volontiers à l’abri des berges, des rochers et des racines. Sa robe varie du brun au doré, piquetée de points noirs et de points rouges cerclés de clair ; le ventre est jaunâtre ou blanc. Elle mesure le plus souvent de 30 à 60 cm.\\nCertaines populations, appelées truites de mer, descendent vers l’estuaire ou la mer pour se nourrir et remontent les rivières pour frayer. La fraie a lieu en automne et au début de l’hiver, sur des fonds de gravier où la femelle creuse un nid.\\nCarnivore, elle se nourrit d’insectes aquatiques, de larves, de crustacés et, chez les grands individus, de petits poissons. Prudente et farouche, elle est plus active à l’aube et au crépuscule.\",\"url\":\"https://fr.wikipedia.org/wiki/Truite_brune\",\"license\":\"CC BY-SA 4.0\"}); return 1; })()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "click": ".bc-dive-detail--tabs [data-tab=notes]"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{const e=document.querySelector('.bc-dive-species');if(e)e.scrollIntoView({block:'end'});return !!e})()"
+   },
+   {
+    "click": ".bc-dive-species--row"
+   },
+   {
+    "wait": 1500
+   }
+  ],
+  "note": "Task 661/662: the brown trout (12 dives) has the mock-up’s description, kept on the device as the server gives it."
+ },
+ {
+  "name": "species-no-article-3-dives",
+  "mockup": "docs/mockups/android-tablette-profil-especes-onglets-plongees-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => {\n  const S = await import('/src/lib/species.svelte.js');\n  const L = await import('/src/lib/logbook.svelte.js');\n  const I = await import('/src/lib/inventory.js');\n  const M = await import('/src/lib/dive-media.svelte.js');\n  for (let i = 0; i < 60 && !L.logbook.dives.length; i++) await new Promise((r) => setTimeout(r, 250));\n  const dives = L.logbook.dives.slice().sort((a, b) => b.date.localeCompare(a.date));\n  const key = (d) => I.diveKeyOf(d);\n  await S.loadSpecies();\n  if (S.speciesState.observations.length) return 'have';\n  const sp = (id, name, sci, family, habitats) => ({ id, name, scientificName: sci, family, habitats, photo: null });\n  const trout = sp('worms:127186', 'Truite brune', 'Salmo trutta', 'Salmonidés', ['freshwater', 'marine']);\n  const eel = sp('worms:298385', 'Anguille à longues nageoires', 'Anguilla dieffenbachii', 'Anguillidae', ['freshwater', 'marine']);\n  const turtle = sp('worms:137206', 'Tortue verte', 'Chelonia mydas', 'Cheloniidae', ['marine']);\n  const ray = sp('worms:105811', 'Raie léopard', 'Aetobatus narinari', 'Aetobatidae', ['marine']);\n  const shark = sp('worms:105838', 'Requin nourrice', 'Ginglymostoma cirratum', 'Ginglymostomatidae', ['marine']);\n  const seal = sp('worms:137080', 'Phoque gris', 'Halichoerus grypus', 'Phocidae', ['marine']);\n  const octo = sp('worms:140605', 'Poulpe commun', 'Octopus vulgaris', 'Octopodidae', ['marine']);\n  const mk = async (i) => {\n    const cv = document.createElement('canvas');\n    cv.width = cv.height = 400;\n    const g = cv.getContext('2d');\n    const gr = g.createLinearGradient(0, 0, 0, 400);\n    gr.addColorStop(0, '#9FC1A8');\n    gr.addColorStop(1, '#3E6B55');\n    g.fillStyle = gr;\n    g.fillRect(0, 0, 400, 400);\n    const bl = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));\n    return new File([bl], `sp${i}.jpg`, { type: 'image/jpeg', lastModified: Date.UTC(2026, 1, 7, 9, 30 + i) });\n  };\n  const first = key(dives[0]);\n  const [item] = await M.addDiveMediaItems(first, [await mk(0)]);\n  const o1 = await S.addObservation({ diveId: first, species: trout, notes: 'Deux grosses au retour, vers 9 m' });\n  if (item) await S.changeObservation(o1.id, { ownPhoto: { hash: item.hash, diveId: first } });\n  await S.addObservation({ diveId: first, species: eel });\n  await S.addOwnSpecies({ diveId: first, name: 'Kōura', notes: 'Sous les roches, près du bord' });\n  for (const d of dives.slice(1, 12)) await S.addObservation({ diveId: key(d), species: trout, notes: d === dives[2] ? 'Une seule, très farouche' : '' });\n  for (const d of dives.slice(3, 12)) await S.addObservation({ diveId: key(d), species: turtle });\n  for (const d of dives.slice(4, 10)) await S.addObservation({ diveId: key(d), species: ray });\n  for (const d of dives.slice(5, 9)) await S.addObservation({ diveId: key(d), species: shark });\n  for (const d of dives.slice(6, 9)) await S.addObservation({ diveId: key(d), species: seal });\n  for (const d of dives.slice(7, 9)) await S.addObservation({ diveId: key(d), species: octo });\n  await S.addOwnSpecies({ diveId: key(dives[1]), name: 'Algue étoilée', notes: 'Prairie dense entre 6 et 10 m' });\n  return 'ok';\n})()"
+   },
+   {
+    "eval": "(async () => { const S = await import('/src/lib/species.svelte.js'); await S.keepDescription('worms:127186', 'fr', {\"lang\":\"fr\",\"title\":\"Truite brune\",\"text\":\"La truite brune est un poisson de la famille des salmonidés, originaire d’Europe, d’Afrique du Nord et d’Asie occidentale. Elle a été introduite dans de nombreux pays pour la pêche sportive, dont la Nouvelle-Zélande, le Canada et l’Australie, où elle s’est souvent bien établie. Elle vit dans les rivières, les ruisseaux et les lacs aux eaux fraîches, claires et bien oxygénées, et se tient volontiers à l’abri des berges, des rochers et des racines. Sa robe varie du brun au doré, piquetée de points noirs et de points rouges cerclés de clair ; le ventre est jaunâtre ou blanc. Elle mesure le plus souvent de 30 à 60 cm.\\nCertaines populations, appelées truites de mer, descendent vers l’estuaire ou la mer pour se nourrir et remontent les rivières pour frayer. La fraie a lieu en automne et au début de l’hiver, sur des fonds de gravier où la femelle creuse un nid.\\nCarnivore, elle se nourrit d’insectes aquatiques, de larves, de crustacés et, chez les grands individus, de petits poissons. Prudente et farouche, elle est plus active à l’aube et au crépuscule.\",\"url\":\"https://fr.wikipedia.org/wiki/Truite_brune\",\"license\":\"CC BY-SA 4.0\"}); return 1; })()"
+   },
+   {
+    "wait": 1000
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate(\"/profile/species/\");return 1})()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "click": ".page-current .bc-species-list--row",
+    "text": "Phoque gris"
+   },
+   {
+    "wait": 1500
+   }
+  ],
+  "note": "Task 661 check: a species without an article (Phoque gris, 3 dives): no tabs, its 3 dives, no title, no link. The board shows the trout with tabs: only the dives card is compared."
+ },
+ {
+  "name": "observation-read-more",
+  "mockup": "docs/mockups/android-tablette-faune-observation-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => {\n  const S = await import('/src/lib/species.svelte.js');\n  const L = await import('/src/lib/logbook.svelte.js');\n  const I = await import('/src/lib/inventory.js');\n  const M = await import('/src/lib/dive-media.svelte.js');\n  for (let i = 0; i < 60 && !L.logbook.dives.length; i++) await new Promise((r) => setTimeout(r, 250));\n  const dives = L.logbook.dives.slice().sort((a, b) => b.date.localeCompare(a.date));\n  const key = (d) => I.diveKeyOf(d);\n  await S.loadSpecies();\n  if (S.speciesState.observations.length) return 'have';\n  const sp = (id, name, sci, family, habitats) => ({ id, name, scientificName: sci, family, habitats, photo: null });\n  const trout = sp('worms:127186', 'Truite brune', 'Salmo trutta', 'Salmonidés', ['freshwater', 'marine']);\n  const eel = sp('worms:298385', 'Anguille à longues nageoires', 'Anguilla dieffenbachii', 'Anguillidae', ['freshwater', 'marine']);\n  const turtle = sp('worms:137206', 'Tortue verte', 'Chelonia mydas', 'Cheloniidae', ['marine']);\n  const ray = sp('worms:105811', 'Raie léopard', 'Aetobatus narinari', 'Aetobatidae', ['marine']);\n  const shark = sp('worms:105838', 'Requin nourrice', 'Ginglymostoma cirratum', 'Ginglymostomatidae', ['marine']);\n  const seal = sp('worms:137080', 'Phoque gris', 'Halichoerus grypus', 'Phocidae', ['marine']);\n  const octo = sp('worms:140605', 'Poulpe commun', 'Octopus vulgaris', 'Octopodidae', ['marine']);\n  const mk = async (i) => {\n    const cv = document.createElement('canvas');\n    cv.width = cv.height = 400;\n    const g = cv.getContext('2d');\n    const gr = g.createLinearGradient(0, 0, 0, 400);\n    gr.addColorStop(0, '#9FC1A8');\n    gr.addColorStop(1, '#3E6B55');\n    g.fillStyle = gr;\n    g.fillRect(0, 0, 400, 400);\n    const bl = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));\n    return new File([bl], `sp${i}.jpg`, { type: 'image/jpeg', lastModified: Date.UTC(2026, 1, 7, 9, 30 + i) });\n  };\n  const first = key(dives[0]);\n  const [item] = await M.addDiveMediaItems(first, [await mk(0)]);\n  const o1 = await S.addObservation({ diveId: first, species: trout, notes: 'Deux grosses au retour, vers 9 m' });\n  if (item) await S.changeObservation(o1.id, { ownPhoto: { hash: item.hash, diveId: first } });\n  await S.addObservation({ diveId: first, species: eel });\n  await S.addOwnSpecies({ diveId: first, name: 'Kōura', notes: 'Sous les roches, près du bord' });\n  for (const d of dives.slice(1, 12)) await S.addObservation({ diveId: key(d), species: trout, notes: d === dives[2] ? 'Une seule, très farouche' : '' });\n  for (const d of dives.slice(3, 12)) await S.addObservation({ diveId: key(d), species: turtle });\n  for (const d of dives.slice(4, 10)) await S.addObservation({ diveId: key(d), species: ray });\n  for (const d of dives.slice(5, 9)) await S.addObservation({ diveId: key(d), species: shark });\n  for (const d of dives.slice(6, 9)) await S.addObservation({ diveId: key(d), species: seal });\n  for (const d of dives.slice(7, 9)) await S.addObservation({ diveId: key(d), species: octo });\n  await S.addOwnSpecies({ diveId: key(dives[1]), name: 'Algue étoilée', notes: 'Prairie dense entre 6 et 10 m' });\n  return 'ok';\n})()"
+   },
+   {
+    "eval": "(async () => { const S = await import('/src/lib/species.svelte.js'); await S.keepDescription('worms:127186', 'fr', {\"lang\":\"fr\",\"title\":\"Truite brune\",\"text\":\"La truite brune est un poisson de la famille des salmonidés, originaire d’Europe, d’Afrique du Nord et d’Asie occidentale. Elle a été introduite dans de nombreux pays pour la pêche sportive, dont la Nouvelle-Zélande, le Canada et l’Australie, où elle s’est souvent bien établie. Elle vit dans les rivières, les ruisseaux et les lacs aux eaux fraîches, claires et bien oxygénées, et se tient volontiers à l’abri des berges, des rochers et des racines. Sa robe varie du brun au doré, piquetée de points noirs et de points rouges cerclés de clair ; le ventre est jaunâtre ou blanc. Elle mesure le plus souvent de 30 à 60 cm.\\nCertaines populations, appelées truites de mer, descendent vers l’estuaire ou la mer pour se nourrir et remontent les rivières pour frayer. La fraie a lieu en automne et au début de l’hiver, sur des fonds de gravier où la femelle creuse un nid.\\nCarnivore, elle se nourrit d’insectes aquatiques, de larves, de crustacés et, chez les grands individus, de petits poissons. Prudente et farouche, elle est plus active à l’aube et au crépuscule.\",\"url\":\"https://fr.wikipedia.org/wiki/Truite_brune\",\"license\":\"CC BY-SA 4.0\"}); return 1; })()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "click": ".bc-dive-detail--tabs [data-tab=notes]"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{const e=document.querySelector('.bc-dive-species');if(e)e.scrollIntoView({block:'end'});return !!e})()"
+   },
+   {
+    "click": ".bc-dive-species--row"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "click": ".bc-species-description--more"
+   },
+   {
+    "wait": 600
+   }
+  ],
+  "note": "Task 662 check: « Lire la suite » opens the whole description in place (the board shows it closed)."
+ }
+]
