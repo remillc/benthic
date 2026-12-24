@@ -317,6 +317,17 @@ export const RELEASE_NOTES = {
       title: { fr: 'Profil de plongée', en: 'Dive profile', de: 'Tauchprofil', es: 'Perfil de inmersión', ja: 'ダイブプロファイル', it: 'Profilo dell’immersione', ko: '다이브 프로필', zh: '潜水曲线' },
       lines: [
         {
+          label: 'improved',
+          fr: 'Chaque événement de l’ordinateur a maintenant sa propre icône sur le graphique : palier profond, plafond dépassé, limite sans palier, toxicité de l’O₂, effort, etc. Le changement de gaz montre une bouteille redessinée.',
+          en: 'Each dive computer event now has its own icon on the chart: deep stop, ceiling broken, no-deco limit, oxygen toxicity, workload and more. A gas change shows a redrawn cylinder.',
+          de: 'Jedes Ereignis des Tauchcomputers hat jetzt ein eigenes Symbol im Diagramm: Tiefenstopp, Ceiling überschritten, Nullzeit, Sauerstofftoxizität, Belastung und mehr. Ein Gaswechsel zeigt eine neu gezeichnete Flasche.',
+          es: 'Cada evento del ordenador tiene ahora su propio icono en el gráfico: parada profunda, techo superado, límite sin descompresión, toxicidad del oxígeno, esfuerzo y más. Un cambio de gas muestra una botella redibujada.',
+          ja: 'ダイブコンピューターの各イベントに、グラフ上で専用のアイコンが付きました（ディープストップ、シーリング違反、無減圧限界、酸素毒性、負荷など）。ガス切り替えは描き直したタンクで表示されます。',
+          it: 'Ogni evento del computer ha ora la sua icona sul grafico: sosta profonda, tetto superato, limite di non decompressione, tossicità dell’ossigeno, sforzo e altro. Un cambio di gas mostra una bombola ridisegnata.',
+          ko: '다이브 컴퓨터의 각 이벤트가 그래프에 고유한 아이콘으로 표시돼요. 딥 스톱, 실링 위반, 무감압 한계, 산소 독성, 운동량 등이에요. 기체 변경은 새로 그린 실린더로 보여요.',
+          zh: '潜水电脑的每种事件现在在图表上都有自己的图标：深度停留、突破上限、免减压极限、氧中毒、负荷等。换气显示为重新绘制的气瓶。',
+        },
+        {
           label: 'fixed',
           fr: 'La bulle d’un événement près de la surface, comme la batterie faible, n’est plus coupée par le haut du graphique.',
           en: 'The bubble of an event near the surface, such as low battery, is no longer cut by the top of the chart.',
