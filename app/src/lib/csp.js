@@ -8,11 +8,14 @@
 //     MapLibre starts from a blob: URL);
 //   - pictures and videos: the app's files, data: and blob: URLs, the device's files (Capacitor serves them under
 //     'self', /_capacitor_file_/), and on the desktop the media folder at app://media/;
+//   - the species photos of the catalogue (SPECIES_PHOTO_HOST), shown and fetched into the cache;
 //   - the server: reached natively on the phones and through the main process on the desktop (it sends no CORS
 //     headers); listed for the plain browser of the development checks.
 // Nothing else: no frame, no plug-in, no <base>, no form sent anywhere.
 
 export const MAP_HOST = 'https://tiles.openfreemap.org';
+/** The species catalogue's photos (Benthic+, task 653): a public bucket, shown and kept in the Cache Storage for offline use. */
+export const SPECIES_PHOTO_HOST = 'https://species.benthicdivelog.app';
 
 /**
  * @param {{ serverUrl?: string, dev?: boolean }} [options] `serverUrl`: this build's server; `dev`: Vite's development
@@ -33,10 +36,10 @@ export function contentSecurityPolicy({ serverUrl = '', dev = false } = {}) {
     'default-src': ["'self'"],
     'script-src': ["'self'"],
     'style-src': ["'self'", "'unsafe-inline'"],
-    'img-src': ["'self'", 'data:', 'blob:', 'app://media', MAP_HOST, ...loopback],
+    'img-src': ["'self'", 'data:', 'blob:', 'app://media', MAP_HOST, SPECIES_PHOTO_HOST, ...loopback],
     'media-src': ["'self'", 'data:', 'blob:', 'app://media', ...loopback],
     'font-src': ["'self'", 'data:'],
-    'connect-src': ["'self'", 'data:', 'blob:', 'app://media', MAP_HOST, ...server, ...loopback, ...(dev ? ['ws:', 'wss:'] : [])],
+    'connect-src': ["'self'", 'data:', 'blob:', 'app://media', MAP_HOST, SPECIES_PHOTO_HOST, ...server, ...loopback, ...(dev ? ['ws:', 'wss:'] : [])],
     'worker-src': ["'self'", 'blob:'],
     'child-src': ["'self'", 'blob:'],
     'frame-src': ["'none'"],
