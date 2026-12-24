@@ -131,6 +131,11 @@
       gap: 4px;
     }
 
+    /* Phones and iPad (faune-observation-android, ios-faune-observation, tablette-faune-observation): the title font. */
+    .bc-species-obs:not(.bc-species-obs--dialog) .bc-species-obs--name {
+      font-family: var(--bc-title-font);
+    }
+
     .bc-species-obs--name {
       font-size: 22px;
       line-height: 28px;

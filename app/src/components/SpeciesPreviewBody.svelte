@@ -150,6 +150,11 @@
       gap: 4px;
     }
 
+    /* Phones and iPad (faune-ajouter-fiche-android, ios-faune-ajouter-fiche, tablette-faune-ajouter-fiche): the title font. */
+    .bc-species-preview:not(.bc-species-preview--dialog) .bc-species-preview--name {
+      font-family: var(--bc-title-font);
+    }
+
     .bc-species-preview--name {
       font-size: 22px;
       line-height: 28px;

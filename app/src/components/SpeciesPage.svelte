@@ -72,7 +72,7 @@
 </script>
 
 {#snippet names()}
-  <h2 class="bc-species-page--name">{summary.name}<SpeciesNameTag source={summary.nameSource} large={phoneDevice && !ios} /></h2>
+  <h2 class="bc-species-page--name" class:bc-species-page--name-title={look !== 'dialog'}>{summary.name}<SpeciesNameTag source={summary.nameSource} large={phoneDevice && !ios} /></h2>
   <div class="bc-species-page--sci">{summary.scientificName || (summary.own ? t('species.addedByYou') : '')}</div>
   {#if groupLine}<p class="bc-species-page--group-line">{groupLine}</p>{/if}
 {/snippet}
@@ -228,6 +228,11 @@
       font-size: 28px;
       line-height: 34px;
       font-weight: 500;
+    }
+
+    /* Phones and iPad (profil-espece*-android, ios-profil-espece*, tablette-profil-especes-*): the name in the title font. */
+    .bc-species-page--name-title {
+      font-family: var(--bc-title-font);
     }
 
     .bc-species-page--sci {
