@@ -4,8 +4,8 @@
 // when a species enters the catalogue, from its classification (benthic-server api/src/species-drawing.js); the app keeps it with
 // the observation and draws it when the species has neither a catalogue photo nor one of the diver's. A key it does not know, or
 // none, shows the « Faune et flore » leaf on a neutral grey (`--bc-species-placeholder`).
-// Two drawings are based on third-party artwork (credited in « Bibliothèques libres »): the seahorse and the flatfish on
-// game-icons.net (CC BY 3.0), the seal on Microsoft's Fluent Emoji (MIT).
+// Three drawings are based on third-party artwork (credited in « Bibliothèques libres »): the seahorse and the flatfish on
+// game-icons.net (CC BY 3.0), the seal on Microsoft's Fluent Emoji (MIT). The others, the dolphin included (task 671), are original.
 
 /** The path of each drawing, taken as is from the board, in its order. @type {Readonly<Record<string, string>>} */
 export const SPECIES_DRAWINGS = Object.freeze({
@@ -18,6 +18,7 @@ export const SPECIES_DRAWINGS = Object.freeze({
   crab: 'M7 12.5c0-2 2.2-3.5 5-3.5s5 1.5 5 3.5s-2.2 3.5-5 3.5s-5-1.5-5-3.5zM8.3 9.7L6.3 6.8L4 5.6M6.3 6.8L5.1 4.4M15.7 9.7l2-2.9l2.3-1.2M17.7 6.8l1.2-2.4M7.3 13.6l-3 1.2M7.9 15.1l-2.6 2.3M16.7 13.6l3 1.2M16.1 15.1l2.6 2.3M10.5 9.2V7.8M13.5 9.2V7.8', // Crabes
   shrimp: 'M7 7c4-1.5 9 0 10.5 4c1.3 3.5-.7 7-4 7.5M8 10c3-.8 6 .3 7 2.8c.8 2-.2 4-2 4.5M7 7l1 3M13.5 18.5l-2.2 2.2M13.5 18.5l.6 2.8M11.2 7.2l-.5 2.6M14.2 8.2l-1.3 2.4M16.6 10.3l-2 1.7M7.3 7.4C5 6 4 4.2 3.5 3M7.4 8.4C5 8.5 3 7.6 2 6.6M9.6 10.4l-.6 2.1M12.2 11l-.9 1.9M8.6 8.3v.01', // Crevettes
   lobster: 'M12 6v10M9.5 8.5h5M9 11h6M9.5 13.5h5M12 16l-2.5 3.5M12 16l2.5 3.5M9.5 8.5L6 5l-2 1.5 2.5 2.5M14.5 8.5L18 5l2 1.5-2.5 2.5M10 6l-1.5-3M14 6l1.5-3', // Kōura
+  isopod: 'M12 5c2.9 0 4.9 3.4 4.9 7.6S14.9 20 12 20s-4.9-3.2-4.9-7.4S9.1 5 12 5zM7.8 8.8c2.5 0.9 5.9 0.9 8.4 0M7.2 11.4c2.9 0.9 6.7 0.9 9.6 0M7.2 14.1c2.9 0.9 6.7 0.9 9.6 0M7.8 16.8c2.5 0.9 5.9 0.9 8.5 0M11 5.4C9.8 3.6 8 2.8 6.4 3M13 5.4c1.2-1.8 3-2.6 4.6-2.4M7.4 10.1l-1.6 .5M16.6 10.1l1.6 .5M7.1 12.7l-1.6 .5M16.9 12.7l1.6 .5M7.4 15.4l-1.6 .5M16.6 15.4l1.6 .5M10.7 19.6l-1.1 2.3M13.3 19.6l1.1 2.3', // Isopodes et amphipodes (task 669)
   octopus: 'M12 4c3.3 0 5.5 2.5 5.5 5.5c0 2-1 3.3-2 4l1.5 5M12 4C8.7 4 6.5 6.5 6.5 9.5c0 2 1 3.3 2 4l-1.5 5M10.5 13.5l-.8 6M13.5 13.5l.8 6M10 9v.01M14 9v.01', // Poulpe commun
   nudibranch: 'M3 15.5c1.5-3 4-4.5 8-4.5h4c3 0 5 1.3 6 3.5c-1 .7-2 1.2-3 1.5H4.5c-.6 0-1.2-.2-1.5-.5zM6.5 11.6L5.5 8M8.6 11.1V7.5M16 11l1-3M17.2 11.3l2-2.5M18.3 11.9l2.5-1.3M10.5 13.6v.01M13.5 13.4v.01', // Nudibranches
   shell: 'M12 18.5L4.5 9.5C6 6 9 4.5 12 4.5S18 6 19.5 9.5zM12 18.5L7.6 5.5M12 18.5V4.5M12 18.5l4.4-13M10 18.5l-.6 2h5.2l-.6-2', // Coquillages
@@ -29,8 +30,10 @@ export const SPECIES_DRAWINGS = Object.freeze({
   jellyfish: 'M5 11a7 6.5 0 0 1 14 0c-1.2.8-2.3.8-3.5 0c-1.2.8-2.3.8-3.5 0c-1.2.8-2.3.8-3.5 0c-1.2.8-2.3.8-3.5 0zM8.5 12c-.5 2 .8 3.5 0 5.5s.5 3 0 3.5M12 12.2c-.6 2.5.8 4.5 0 8.3M15.5 12c.5 2-.8 3.5 0 5.5s-.5 3 0 3.5', // Méduses
   sponge: 'M7 4.5c1.5 1.2 8.5 1.2 10 0M7 4.5c0 6 .5 11 1.5 15.5h7c1-4.5 1.5-9.5 1.5-15.5M10 9.5v.01M14 10.5v.01M11.8 13.5v.01M10.2 16.6v.01M13.8 16.2v.01M7 20.5h10', // Éponges
   worm: 'M10.8 21v-8.2h2.4V21M12 12.8L4.6 7.2M12 12.8L7 3.8M12 12.8V3M12 12.8l5-9M12 12.8l7.4-5.6M9.5 21h5', // Vers
+  salamander: 'M12.0 2.4C12.9 2.4 14.0 2.8 14.6 3.3C15.2 3.8 15.4 4.5 15.3 5.2C15.2 5.9 14.3 6.6 14.2 7.4C14.1 8.2 14.6 9.2 14.7 10.2C14.8 11.2 14.8 12.5 14.7 13.4C14.5 14.3 14.0 14.9 13.8 15.6C13.6 16.3 13.5 16.9 13.7 17.6C13.9 18.3 14.5 19.1 15.2 19.8C15.9 20.5 17.9 21.4 17.8 21.6C17.7 21.8 15.5 21.3 14.6 20.8C13.7 20.3 12.9 19.5 12.3 18.8C11.7 18.1 11.4 16.9 11.1 16.4C10.8 15.9 10.5 16.1 10.2 15.6C9.9 15.1 9.5 14.3 9.3 13.4C9.2 12.5 9.2 11.2 9.3 10.2C9.4 9.2 9.9 8.2 9.8 7.4C9.7 6.6 8.8 5.9 8.7 5.2C8.6 4.5 8.8 3.8 9.4 3.3C10.0 2.8 11.1 2.4 12.0 2.4zM14.6 11l2.6-1.2M17.2 9.8l.3-1.3M17.2 9.8l1.3-.1M9.4 11L6.8 9.8M6.8 9.8l-.3-1.3M6.8 9.8l-1.3-.1M14.4 14.4l2.4 1.9M16.8 16.3l1.3 0M16.8 16.3l0 1.3M9.6 14.4l-2.4 1.9M7.2 16.3l-1.3 0M7.2 16.3l0 1.3M14.8 6.2l1.8-1.4M14.9 6.9l2.2-.4M14.6 7.6l2 .5M9.2 6.2L7.4 4.8M9.1 6.9l-2.2-.4M9.4 7.6l-2 .5M10.9 4.3v.01M13.1 4.3v.01', // Nectures et salamandres (task 667)
   turtle: 'M12 7c4 0 7 2.5 7 5.5S16 17 12 17s-7-1.5-7-4.5S8 7 12 7zM12 7V4.5M6 9.5L3.5 8M18 9.5l2.5-1.5M6.5 15.5L4 18M17.5 15.5L20 18M9 9.5l3 3 3-3M12 12.5V17', // Tortue verte
   seal: 'M2.1 6.6C1.8 7.1 1.6 7.2 1.5 8.3C1.4 9.5 1.4 12.1 1.5 13.3C1.6 14.4 1.8 14.7 2.0 15.3C2.3 15.9 2.8 16.5 3.0 16.9C3.1 17.4 3.0 17.8 3.0 18.1C2.9 18.5 2.7 18.7 2.4 18.9C2.2 19.1 1.6 19.2 1.5 19.3C1.4 19.5 1.2 19.7 1.7 19.8C2.1 19.9 3.6 19.9 4.2 19.8C4.9 19.7 5.0 19.1 5.7 19.1C6.3 19.1 6.3 19.8 8.0 19.8C9.7 19.9 14.1 19.9 15.9 19.5C17.8 19.2 18.3 18.4 19.1 17.9C19.8 17.3 20.0 17.1 20.4 16.4C20.8 15.8 21.4 14.9 21.7 13.9C22.0 12.9 22.3 11.6 22.5 10.4C22.6 9.1 22.5 7.0 22.5 6.2C22.4 5.5 22.3 5.9 22.1 5.8C21.9 5.8 21.5 5.7 21.2 6.0C20.9 6.2 20.5 7.2 20.2 7.2C19.9 7.2 19.5 6.2 19.2 6.0C18.9 5.7 18.6 5.2 18.3 5.9C18.0 6.5 17.8 9.1 17.5 10.0C17.2 10.9 16.8 10.9 16.3 11.2C15.8 11.4 15.2 11.6 14.7 11.6C14.2 11.7 13.8 11.6 13.4 11.4C12.9 11.2 12.4 11.1 11.9 10.3C11.4 9.5 10.9 7.3 10.5 6.5C10.1 5.6 9.9 5.6 9.5 5.2C9.1 4.9 8.7 4.7 8.3 4.5C7.9 4.3 7.4 4.2 6.9 4.1C6.4 4.1 5.6 4.1 5.1 4.3C4.5 4.4 3.9 4.7 3.4 5.1C2.9 5.5 2.4 6.0 2.1 6.6zM5.6 8v.01M8.2 8v.01M6.6 9.6l.3.3l.3-.3M5.4 10.2l-1.6.3M5.4 10.9l-1.5.8M8.4 10.2l1.4.3', // Phoque gris
+  dolphin: 'M2.0 12.7C2.3 12.5 3.7 12.6 4.2 12.3C4.7 12.0 4.6 11.5 5.0 11.1C5.4 10.7 6.0 10.2 6.8 9.8C7.6 9.5 8.8 9.1 10.0 9.0C11.2 8.9 12.8 8.9 14.0 9.1C15.2 9.3 16.5 9.9 17.5 10.3C18.5 10.7 19.8 11.3 20.2 11.6C20.6 11.9 20.7 11.9 20.2 12.2C19.7 12.5 18.4 12.8 17.0 13.2C15.6 13.5 13.6 14.1 12.0 14.3C10.4 14.5 8.6 14.3 7.4 14.2C6.2 14.1 5.9 13.8 5.0 13.6C4.1 13.4 2.7 13.5 2.2 13.3C1.7 13.2 1.7 12.9 2.0 12.7zM10.6 9.1c1.5-.6 2.8-1.8 3.5-3.4c.6 1.3.7 2.5.3 3.5M20.2 11.9c.9-.8 2-1.2 3-1.1c-.4.6-1 1-1.7 1.1c.7.1 1.3.5 1.7 1.1c-1 .1-2.1-.3-3-1.1M8 14.2c-.2 1-.8 1.9-1.6 2.5c1.3.1 2.5-.6 3.3-1.9M6.6 11.3v.01M2.4 13l2.6.2', // Cétacés (task 671)
   alga: 'M12 21V9M12 14c-3-.5-5.5-3-6-7c3 .5 5.5 2.5 6 7zM12 11c2.5-.5 4.5-2.5 5-6c-2.5.5-4.5 2.5-5 6zM8 21h8', // Algue étoilée
 });
 
@@ -52,13 +55,17 @@ export function speciesDrawing(key) {
 /** The sides the mock-ups draw, by tile side: a 48 px row, a 72 px thumbnail, a 128 px card, the 240 px observation photo. */
 const DRAWN = new Map([[48, 29], [72, 44], [128, 84], [240, 148]]);
 
+/** The search results of « Ajouter une espèce » (task 2026-12-24-670): about 80 % of the tile, as the boards draw it. */
+const RESULTS = new Map([[48, 39], [52, 43], [56, 46]]);
+
 /**
- * The side of the drawing in a tile: about 60 % of the tile's shorter side, as the mock-ups draw it (DRAWN); a wide header (the
- * species page's 456 × 282) draws it at its height.
- * @param {number} width @param {number} [height]
+ * The side of the drawing in a tile: about 60 % of the tile's shorter side, as the mock-ups draw it (DRAWN), or about 80 % in the
+ * search results (`results`, RESULTS); a wide header (the species page's 456 × 282) draws it at its height.
+ * @param {number} width @param {number} [height] @param {{ results?: boolean }} [options]
  */
-export function drawingSize(width, height = width) {
+export function drawingSize(width, height = width, { results = false } = {}) {
   if (width > height * 1.4) return height;
   const side = Math.min(width, height);
+  if (results) return RESULTS.get(side) ?? Math.round(side * 0.82);
   return DRAWN.get(side) ?? Math.round(side * 0.6);
 }

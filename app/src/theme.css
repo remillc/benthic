@@ -618,6 +618,7 @@
     --bc-species-art-crab: linear-gradient(160deg, #E8A48C, #9A3E2A);
     --bc-species-art-shrimp: linear-gradient(160deg, #F0B8A8, #B0584A);
     --bc-species-art-lobster: linear-gradient(160deg, #D6B29A, #7A4B2E);
+    --bc-species-art-isopod: linear-gradient(160deg, #C9C3D6, #5F5878);
     --bc-species-art-octopus: linear-gradient(160deg, #D9A6A0, #8A3F37);
     --bc-species-art-nudibranch: linear-gradient(160deg, #F0A0C8, #9A2E6E);
     --bc-species-art-shell: linear-gradient(160deg, #EAD9C2, #9A7E5E);
@@ -629,8 +630,10 @@
     --bc-species-art-jellyfish: linear-gradient(160deg, #B5B8F0, #4A4CA0);
     --bc-species-art-sponge: linear-gradient(160deg, #E8D27A, #9A7E1E);
     --bc-species-art-worm: linear-gradient(160deg, #C8C2A8, #6A6448);
+    --bc-species-art-salamander: linear-gradient(160deg, #B8A27C, #5E4A2C);
     --bc-species-art-turtle: linear-gradient(160deg, #8FD0C8, #1E7268);
     --bc-species-art-seal: linear-gradient(160deg, #B7C4CF, #56677A);
+    --bc-species-art-dolphin: linear-gradient(160deg, #8FA9D6, #2E3F7A);
     --bc-species-art-alga: linear-gradient(160deg, #A9D19B, #3F7A35);
     --bc-species-badge: rgb(0 0 0 / 0.5);
     --bc-on-species-badge: #FFFFFF;

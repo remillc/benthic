@@ -12,6 +12,7 @@
   import { searchSpecies } from '../lib/species.svelte.js';
   import { habitatsText } from '../lib/species.js';
   import { connection } from '../lib/online.svelte.js';
+  import { ios, desktopApp, layout } from '../lib/layout.svelte.js';
 
   /**
    * `onpick`: a result chosen; `onown`: « Ajouter … vous-même » with the text typed.
@@ -52,6 +53,8 @@
   });
 
   const lang = $derived(currentLanguage());
+  /** The results' tile, as the boards draw it: 56 px on an Android phone, 52 on an iPhone, 48 on a tablet and a computer. */
+  const tile = $derived(layout.phone && !desktopApp ? (ios ? 52 : 56) : 48);
   const ownRows = $derived(rows.filter((r) => r.own));
   const catalogueRows = $derived(rows.filter((r) => r.species));
 
@@ -79,7 +82,7 @@
   {@const name = r.own ? r.own.name : (r.species?.name ?? '')}
   {@const sci = r.own ? (r.own.scientificName ?? '') : (r.species?.scientificName ?? '')}
   <button type="button" class="bc-species-add--row" disabled={busy} onclick={() => onpick(r)}>
-    <SpeciesThumb speciesId={r.key} photo={r.species?.photo ?? null} own={r.own?.photo ?? null} drawing={r.species?.drawing ?? r.own?.drawing ?? null} size={48} />
+    <SpeciesThumb speciesId={r.key} photo={r.species?.photo ?? null} own={r.own?.photo ?? null} drawing={r.species?.drawing ?? r.own?.drawing ?? null} size={tile} radius={tile === 56 ? 12 : 10} results />
     <span class="bc-species-add--texts">
       <span class="bc-species-add--name">{name}<SpeciesNameTag source={r.own ? null : r.species?.nameSource} /></span>
       {#if sci}<span class="bc-species-add--sci">{sci}</span>{/if}

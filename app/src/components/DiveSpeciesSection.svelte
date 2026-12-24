@@ -5,6 +5,8 @@
   // is the diver's own), the common name, the scientific name in italics (or « Ajoutée par vous ») and the note. A row opens
   // « Observation »; « Ajouter » opens « Ajouter une espèce », whose last row opens « Nouvelle espèce ». Dialogs on a tablet and a
   // computer. The free version and the demo logbook never get this component (pages/DiveDetail.svelte).
+  // An observation opened from the results (task 2026-12-24-670) keeps « Ajouter une espèce » mounted under it, hidden, and gets a
+  // ← back to it: the same query and scroll position. Opened from the dive's list, it has no ←.
   import Icon from './Icon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
   import SpeciesNameTag from './SpeciesNameTag.svelte';
@@ -29,6 +31,8 @@
   /** The observation open in « Observation ». @type {import('../lib/species.js').Observation|null} */
   let open = $state(null);
   let busy = $state(false);
+  /** « Observation » was opened from the search results, which wait under it. */
+  let fromResults = $state(false);
 
   // « Nouvelle espèce »
   let newName = $state('');
@@ -66,9 +70,22 @@
   function picked(row) {
     run(async () => {
       const o = await addObservation({ diveId, species: row.species, own: row.own });
-      dialog = null;
+      fromResults = true;
       openObservation(o);
     });
+  }
+
+  /** « Observation » and the results under it close: back to the dive. */
+  function closeAll() {
+    open = null;
+    if (fromResults) dialog = null;
+    fromResults = false;
+  }
+
+  /** The ← of an observation opened from the results: back to them, its unsaved changes dropped (as the ✕ does). */
+  function backToResults() {
+    open = null;
+    fromResults = false;
   }
 
   /** @param {string} text */
@@ -93,7 +110,7 @@
     if (!o) return;
     run(async () => {
       await changeObservation(o.id, { notes: obsNotes, ownPhoto: obsPhoto });
-      open = null;
+      closeAll();
     });
   }
 
@@ -102,7 +119,7 @@
     if (!o) return;
     run(async () => {
       await removeObservation(o.id);
-      open = null;
+      closeAll();
       showSnackbar(t('species.removed'));
     });
   }
@@ -135,7 +152,7 @@
 </section>
 
 {#if dialog === 'add'}
-  <SpeciesDialog title={t('species.addTitle')} onclose={() => (dialog = null)}>
+  <SpeciesDialog title={t('species.addTitle')} hidden={!!open && fromResults} onclose={() => (dialog = null)}>
     <SpeciesAddBody {busy} onpick={picked} onown={ownStarted} />
   </SpeciesDialog>
 {:else if dialog === 'new'}
@@ -145,7 +162,7 @@
 {/if}
 
 {#if open}
-  <SpeciesDialog title={t('species.observation')} width={620} onclose={() => (open = null)} onsave={saveObservation} saveDisabled={busy}>
+  <SpeciesDialog title={t('species.observation')} width={620} onclose={closeAll} onback={fromResults ? backToResults : null} onsave={saveObservation} saveDisabled={busy}>
     <SpeciesObservationBody observation={open} bind:notes={obsNotes} bind:ownPhoto={obsPhoto} onremove={removeOpen} {busy} />
   </SpeciesDialog>
 {/if}
