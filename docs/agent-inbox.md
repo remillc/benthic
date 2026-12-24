@@ -12924,3 +12924,19 @@ The mock-up's cards are now a little narrower so the 10 groups fit on 4 rows; no
 **Check:**
 - [ ] Result drawings are visibly larger, tiles unchanged.
 - [ ] From the results, the back control returns to the same results; from a dive, the header is unchanged.
+
+## [ ] 2026-12-24-671 Fauna and flora: cetacean drawing (correction to 665)
+
+Add a 26th drawing to the 665 table, in the « Reptiles et mammifères marins » group: « Cétacés », a dolphin in side view, horizontal, facing left (beak, melon, dorsal fin, pectoral fin, horizontal flukes). Gradient `#8FA9D6 → #2E3F7A`; path in the mock-up.
+
+| Drawing | Taxa |
+|---|---|
+| Dauphin, baleine | Cetacea (checked before Mammalia) |
+| Phoque, otarie | other Mammalia (seals, sea lions, otters, manatees) |
+
+The mock-up's cards are a little narrower so the groups still fit on 4 rows; nothing else changes. The seal is the only drawing based on Fluent Emoji (MIT); the dolphin is original.
+
+**Mock-up** (`docs/mockups`): `icones-especes` (26 drawings).
+
+**Check:**
+- [ ] A bottlenose dolphin (Tursiops truncatus) or a beluga with no photo shows the dolphin; a harbour seal still shows the seal.
