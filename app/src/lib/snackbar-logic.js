@@ -23,10 +23,9 @@ export function snackbarTimeout(requested, hasAction) {
 
 /**
  * The CSS classes of the snackbar's element.
- * @param {{ hasFab?: boolean, undoable?: boolean, placement?: 'start'|'center'|'column'|'viewer', long?: boolean }} [options]
+ * @param {{ hasFab?: boolean, undoable?: boolean, placement?: 'center'|'column'|'viewer', long?: boolean }} [options]
  *   hasFab: the screen has a FAB, the snackbar floats above it;
  *   undoable: the undo history can clear it (see undo.js)
- *   placement 'start': on a tablet, at the bottom left, 24 dp from the content's edge (the first launch, task 239)
  *   placement 'center': on a tablet and the desktop, centred at the bottom, 560 dp wide (the « modifié sur deux appareils » notice, task 338)
  *   placement 'column': on a tablet, across the first launch's column, right of its blue panel (inbox task 2026-12-15-603)
  *   placement 'viewer': over a photo in full screen, light on the black ground and above its caption (inbox task 2026-12-23-659)
@@ -34,5 +33,5 @@ export function snackbarTimeout(requested, hasAction) {
  * @returns {string}
  */
 export function snackbarClasses({ hasFab = false, undoable = false, placement, long = false } = {}) {
-  return ['bc-snackbar', hasFab ? 'bc-snackbar-above-fab' : '', undoable ? 'bc-undo-toast' : '', placement === 'start' ? 'bc-snackbar-start' : '', placement === 'center' ? 'bc-snackbar-center' : '', placement === 'column' ? 'bc-snackbar-column' : '', placement === 'viewer' ? 'bc-snackbar-viewer' : '', long ? 'bc-snackbar-long' : ''].filter(Boolean).join(' ');
+  return ['bc-snackbar', hasFab ? 'bc-snackbar-above-fab' : '', undoable ? 'bc-undo-toast' : '', placement === 'center' ? 'bc-snackbar-center' : '', placement === 'column' ? 'bc-snackbar-column' : '', placement === 'viewer' ? 'bc-snackbar-viewer' : '', long ? 'bc-snackbar-long' : ''].filter(Boolean).join(' ');
 }

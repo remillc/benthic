@@ -101,7 +101,7 @@ test('task 239: the tablet texts say « cette tablette », picked by deviceKey',
   assert.match(download, /deviceKey\('firstLaunch\.download\.copy', deviceKind\(\)\)/);
 });
 
-test('task 239: the tablet logbook opens with the snackbar at the bottom left and the subtitle of the path', () => {
+test('task 239: the tablet logbook opens with its snackbar (centred since 24 December 2026) and the subtitle of the path', () => {
   assert.deepEqual(Object.keys(FIRST_LAUNCH_SNACKBARS_TABLET).sort(), ['created', 'downloaded', 'gitDownloaded', 'local']);
   assert.equal(get(langs.fr, FIRST_LAUNCH_SNACKBARS_TABLET.gitDownloaded), 'Carnet téléchargé depuis votre dépôt. Il reste sur cette tablette, même sans réseau.');
   assert.equal(get(langs.fr, FIRST_LAUNCH_SNACKBARS_TABLET.downloaded), 'Carnet téléchargé. Il reste sur cette tablette, même sans réseau.');
@@ -109,9 +109,9 @@ test('task 239: the tablet logbook opens with the snackbar at the bottom left an
   assert.equal(get(langs.fr, FIRST_LAUNCH_SNACKBARS_TABLET.local), 'Carnet créé sur cette tablette.');
   for (const key of Object.values(FIRST_LAUNCH_SNACKBARS_TABLET)) assert.ok(get(langs.en, key), key);
   assert.match(read('lib/account.js'), /desktopApp \? FIRST_LAUNCH_SNACKBARS_DESKTOP : layout\.narrow \? FIRST_LAUNCH_SNACKBARS : FIRST_LAUNCH_SNACKBARS_TABLET/);
-  assert.match(read('lib/account.js'), /\{ placement: 'start' \}/);
-  assert.match(read('lib/snackbar-logic.js'), /placement === 'start' \? 'bc-snackbar-start'/);
-  assert.match(read('theme.css'), /&\.bc-snackbar-start \{\s*left: calc\(var\(--bc-rail-room, 96px\) \+ 24px\);\s*right: auto;\s*bottom: calc\(24px \+ var\(--f7-safe-area-bottom\)\);/);
+  // Every snackbar is centred (Christian, 24 December 2026): no bottom-left placement any more.
+  assert.doesNotMatch(read('lib/snackbar-logic.js'), /bc-snackbar-start/);
+  assert.match(read('theme.css'), /max-width: 568px;[\s\S]{0,120}margin: 0 auto;/);
   assert.equal(langs.fr.logbook.emptyLocalTablet, 'Sur cette tablette · aucune plongée');
   assert.ok(langs.en.logbook.emptyLocalTablet);
   assert.equal(langs.fr.logbook.emptyLocalDesktop, 'Sur cet ordinateur · aucune plongée');
@@ -126,7 +126,7 @@ test('the snackbars of the three paths and the empty logbook line, in French and
   }
   assert.equal(langs.fr.logbook.emptyLocal, 'Sur ce téléphone · aucune plongée');
   assert.match(read('pages/Logbook.svelte'), /else if !theme\.ios\}[\s\S]*deviceKey\('logbook\.emptyLocal', deviceKind\(\)\)/);
-  assert.match(read('lib/account.js'), /showSnackbar\(t\(keys\[kind\]\), \{ placement: 'start' \}\)/);
+  assert.match(read('lib/account.js'), /showSnackbar\(t\(keys\[kind\]\)\)/);
 });
 
 test('every new text exists in French and English', () => {

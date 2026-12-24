@@ -235,6 +235,17 @@ export const RELEASE_NOTES = {
       lines: [
         {
           label: 'improved',
+          fr: 'Les messages en bas de l’écran sont centrés, aussi sur tablette.',
+          en: 'Messages at the bottom of the screen are centred, on tablets too.',
+          de: 'Meldungen unten am Bildschirm sind zentriert, auch auf dem Tablet.',
+          es: 'Los mensajes de la parte inferior de la pantalla están centrados, también en la tableta.',
+          ja: '画面下部のメッセージは、タブレットでも中央に表示されます。',
+          it: 'I messaggi in fondo allo schermo sono centrati, anche sul tablet.',
+          ko: '화면 아래의 메시지가 태블릿에서도 가운데에 표시돼요.',
+          zh: '屏幕底部的消息居中显示，平板上也一样。',
+        },
+        {
+          label: 'improved',
           fr: 'Profil de plongée : la couche « Plafond calculé » colore en violet la zone au-dessus du plafond, comme « Déco » en rouge.',
           en: 'Dive profile: the « Computed ceiling » layer shades the area above the ceiling in violet, as « Deco » does in red.',
           de: 'Tauchprofil: Die Ebene « Berechnete Deckelung » färbt den Bereich über der Deckelung violett, wie « Deko » in Rot.',
