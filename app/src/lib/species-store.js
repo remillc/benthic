@@ -45,12 +45,12 @@ export function createSpeciesStore(store, { now = () => new Date(), newId = make
 
     /**
      * Adds a species to a dive: a catalogue species, or one the diver added.
-     * @param {{ diveId: string, species?: CatalogueSpecies|null, own?: OwnSpecies|null, notes?: string }} o
+     * @param {{ diveId: string, species?: CatalogueSpecies|null, own?: OwnSpecies|null, notes?: string, ownPhoto?: OwnPhoto|null }} o
      * @returns {Promise<Observation>}
      */
-    async add({ diveId, species = null, own: mine = null, notes = '' }) {
+    async add({ diveId, species = null, own: mine = null, notes = '', ownPhoto = null }) {
       if (!diveId) throw new Error('NO_DIVE');
-      const file = newObservation({ id: newId(), diveId, now: stamp(), species, own: mine, notes });
+      const file = newObservation({ id: newId(), diveId, now: stamp(), species, own: mine, notes, ownPhoto });
       await commit([[observationPath(file.id), file]]);
       return file;
     },
@@ -76,14 +76,14 @@ export function createSpeciesStore(store, { now = () => new Date(), newId = make
     /**
      * « Nouvelle espèce »: the species is kept in the account and added to the dive in one change.
      * `linked`: the catalogue species it stands for, when the diver links it (its drawing is taken then).
-     * @param {{ diveId: string, name: string, scientificName?: string, notes?: string, photo?: OwnPhoto|null, linked?: { id: string, drawing?: string|null }|null }} o
+     * @param {{ diveId: string, name: string, scientificName?: string, notes?: string, photo?: OwnPhoto|null, drawing?: string|null, linked?: { id: string, drawing?: string|null }|null }} o
      * @returns {Promise<{ species: OwnSpecies, observation: Observation }>}
      */
-    async addOwn({ diveId, name, scientificName = '', notes = '', photo = null, linked = null }) {
+    async addOwn({ diveId, name, scientificName = '', notes = '', photo = null, drawing = null, linked = null }) {
       if (!diveId) throw new Error('NO_DIVE');
       const at = stamp();
       // The species' notes describe it; the observation starts with the same text, as the diver wrote it on this dive.
-      const species = newOwnSpecies({ id: newId(), now: at, name, scientificName, notes, photo, linked });
+      const species = newOwnSpecies({ id: newId(), now: at, name, scientificName, notes, photo, drawing, linked });
       const observation = newObservation({ id: newId(), diveId, now: at, own: species, notes });
       await commit([[ownSpeciesPath(species.id), species], [observationPath(observation.id), observation]]);
       return { species, observation };

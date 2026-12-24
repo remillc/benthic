@@ -5,6 +5,8 @@
   // notice: task 2026-12-24-664, android-tablette-faune-ajouter-hors-ligne-paysage), the sources' credit, and « Ajouter « … »
   // vous-même » last. The search runs again when the network comes or goes, so the full catalogue comes back by itself. The body only: a dialog on a tablet and a computer
   // (components/SpeciesDialog.svelte), a page on a phone.
+  // Task 2026-12-24-673: each result ends with a chevron › (dark grey; the system's light grey on iOS): touching it opens the species'
+  // page (« Espèce »), which adds it; nothing is added from the list.
   import Icon from './Icon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
   import SpeciesNameTag from './SpeciesNameTag.svelte';
@@ -15,7 +17,7 @@
   import { ios, desktopApp, layout } from '../lib/layout.svelte.js';
 
   /**
-   * `onpick`: a result chosen; `onown`: « Ajouter … vous-même » with the text typed.
+   * `onpick`: a result opened (its page); `onown`: « Ajouter … vous-même » with the text typed.
    * @type {{ onpick: (row: import('../lib/species.js').ResultRow) => void, onown: (text: string) => void, busy?: boolean }}
    */
   let { onpick, onown, busy = false } = $props();
@@ -88,7 +90,11 @@
       {#if sci}<span class="bc-species-add--sci">{sci}</span>{/if}
       <span class="bc-species-add--line">{lineOf(r)}</span>
     </span>
-    <span class="bc-species-add--plus" aria-hidden="true"><Icon name="plus" size={24} weight={2} /></span>
+    {#if ios}
+      <svg class="bc-species-add--next bc-species-add--next-ios" width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M3 3l7 7-7 7" /></svg>
+    {:else}
+      <svg class="bc-species-add--next" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+    {/if}
   </button>
 {/snippet}
 
@@ -257,9 +263,18 @@
       color: var(--bc-text-2);
     }
 
-    .bc-species-add--plus {
-      display: flex;
-      color: var(--bc-species-accent);
+    .bc-species-add--next {
+      flex: none;
+      fill: none;
+      stroke: var(--bc-text-2);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .bc-species-add--next-ios {
+      stroke: var(--bc-species-ios-chevron);
+      stroke-width: 2.4;
     }
 
     .bc-species-add--pen {

@@ -1,0 +1,184 @@
+[
+ {
+  "name": "672-a-desk",
+  "mockup": "docs/mockups/bureau-profil-evenements.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.setItem('bc.profileZoomHintSeen','1');})()"
+   },
+   {
+    "eval": "(async()=>{await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('.bc-desktop-logbook--row')];const row=rows.find(e=>[...e.cells].some(c=>c.textContent.trim()==='40'));if(!row)throw new Error('row');row.click();await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const l=[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length);(l.find(e=>e.closest('.page-current'))||l.pop()).click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "dive 40: bookmark to maxdepth (sample logbook with events added: BENTHIC_SAMPLE)"
+ },
+ {
+  "name": "672-a-tablet",
+  "mockup": "docs/mockups/android-tablette-profil-plein-ecran-evenements-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.setItem('bc.profileZoomHintSeen','1');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);const row=rows.find(e=>/N° 40/.test(e.textContent));if(!row)throw new Error('row');row.click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const l=[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length);(l.find(e=>e.closest('.page-current'))||l.pop()).click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "dive 40: bookmark to maxdepth"
+ },
+ {
+  "name": "672-a-phone",
+  "mockup": "docs/mockups/detail-zoom-plein-ecran-evenements-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.setItem('bc.profileZoomHintSeen','1');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);const row=rows.find(e=>/N° 40/.test(e.textContent));if(!row)throw new Error('row');row.click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const l=[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length);(l.find(e=>e.closest('.page-current'))||l.pop()).click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "dive 40: bookmark to maxdepth"
+ },
+ {
+  "name": "672-a-phone-zoom",
+  "mockup": "docs/mockups/detail-zoom-plein-ecran-evenements-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.setItem('bc.profileZoomHintSeen','1');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);const row=rows.find(e=>/N° 40/.test(e.textContent));if(!row)throw new Error('row');row.click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const l=[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length);(l.find(e=>e.closest('.page-current'))||l.pop()).click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<2;i++){const b=[...document.querySelectorAll('.bc-profile-fullscreen--zoom')].filter(e=>e.getClientRects().length)[1];b.click();await new Promise(r=>setTimeout(r,500));}})()"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "dive 40: bookmark to maxdepth, zoomed in twice"
+ },
+ {
+  "name": "672-b-desk",
+  "mockup": "docs/mockups/bureau-profil-evenements.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.setItem('bc.profileZoomHintSeen','1');})()"
+   },
+   {
+    "eval": "(async()=>{await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('.bc-desktop-logbook--row')];const row=rows.find(e=>[...e.cells].some(c=>c.textContent.trim()==='39'));if(!row)throw new Error('row');row.click();await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const l=[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length);(l.find(e=>e.closest('.page-current'))||l.pop()).click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "dive 39: divetime to deco stop missed (sample logbook with events added: BENTHIC_SAMPLE)"
+ },
+ {
+  "name": "672-b-tablet",
+  "mockup": "docs/mockups/android-tablette-profil-plein-ecran-evenements-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.setItem('bc.profileZoomHintSeen','1');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);const row=rows.find(e=>/N° 39/.test(e.textContent));if(!row)throw new Error('row');row.click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const l=[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length);(l.find(e=>e.closest('.page-current'))||l.pop()).click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "dive 39: divetime to deco stop missed"
+ },
+ {
+  "name": "672-b-phone",
+  "mockup": "docs/mockups/detail-zoom-plein-ecran-evenements-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.setItem('bc.profileZoomHintSeen','1');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);const row=rows.find(e=>/N° 39/.test(e.textContent));if(!row)throw new Error('row');row.click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const l=[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length);(l.find(e=>e.closest('.page-current'))||l.pop()).click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "dive 39: divetime to deco stop missed"
+ },
+ {
+  "name": "672-b-phone-zoom",
+  "mockup": "docs/mockups/detail-zoom-plein-ecran-evenements-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/device-store.js');m.deviceStore.setItem('bc.profileZoomHintSeen','1');})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);const row=rows.find(e=>/N° 39/.test(e.textContent));if(!row)throw new Error('row');row.click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const l=[...document.querySelectorAll('.bc-dive-profile--expand')].filter(e=>e.getClientRects().length);(l.find(e=>e.closest('.page-current'))||l.pop()).click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<2;i++){const b=[...document.querySelectorAll('.bc-profile-fullscreen--zoom')].filter(e=>e.getClientRects().length)[1];b.click();await new Promise(r=>setTimeout(r,500));}})()"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "dive 39: divetime to deco stop missed, zoomed in twice"
+ }
+]

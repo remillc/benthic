@@ -22,13 +22,55 @@ test('each kind of event has its own icon; alerts are told apart by kind, not by
   assert.equal(eventKind(ev(26, 'Low battery', 0)), 'battery');
   assert.equal(eventKind(ev(10, 'safety stop', 0)), 'safetyStop');
   assert.equal(eventKind(ev(1, 'deco stop', 0)), 'deco');
-  assert.equal(eventKind(ev(0, 'RGT Alert', 0)), 'time');
+  // Task 2026-12-24-672: remaining gas time has the RBT icon (a cylinder with « ! »), no longer the clock of dive time.
+  assert.equal(eventKind(ev(0, 'RGT Alert', 0)), 'rbt');
   assert.equal(eventKind(ev(0, 'depth alarm', 0)), 'depth');
-  assert.equal(eventKind(ev(26, 'Approaching NDL', 0)), 'other');
+  // Task 2026-12-24-672: the no-deco limit has its own icon (an hourglass), no longer « i ».
+  assert.equal(eventKind(ev(26, 'Approaching NDL', 0)), 'ndl');
   // The setpoint changes belong to the « Consigne » layer.
   assert.equal(eventKind(ev(20, 'SP change', 0)), null);
   for (const k of ['ascent', 'violation', 'ppo2', 'battery']) assert.equal(EVENT_KINDS[k].alert, true, k);
   for (const k of ['bookmark', 'gas', 'safetyStop']) assert.equal(EVENT_KINDS[k].alert, false, k);
+});
+
+test('every libdivecomputer event type has the icon of icones-graphique (task 2026-12-24-672)', () => {
+  // [type, Subsurface's name (core/libdivecomputer.cpp, get_event_name), icon, alert]
+  const table = [
+    [8, 'bookmark', 'eventBookmark', false],
+    [11, 'gaschange', 'eventCylinder', false],
+    [25, 'gaschange', 'eventCylinder', false],
+    [3, 'ascent', 'eventAscent', true],
+    [20, 'pO₂', 'eventExclaim', true],
+    [0, 'battery', 'eventBattery', true],
+    [10, 'safety stop', 'eventSafetyStop', false],
+    [12, 'safety stop (voluntary)', 'eventSafetyStop', false],
+    [13, 'safety stop (mandatory)', 'eventSafetyStop', false],
+    [14, 'deepstop', 'eventDeepStop', false],
+    [7, 'violation', 'eventMissedStop', true],
+    [26, 'Deco stop missed', 'eventMissedStop', true],
+    [4, 'ceiling', 'eventCeiling', true],
+    [15, 'ceiling (safety stop)', 'eventCeiling', true],
+    [26, 'NDL reached', 'eventNdl', true],
+    [18, 'maxdepth', 'eventDepth', true],
+    [17, 'divetime', 'eventClock', true],
+    [2, 'rbt', 'eventRbt', true],
+    [21, 'airtime', 'eventRbt', true],
+    [19, 'OLF', 'eventGauge', true],
+    [26, 'CNS warning', 'eventGauge', true],
+    [6, 'transmitter', 'eventSignal', true],
+    [5, 'workload', 'eventWorkload', true],
+    [23, 'heading', 'eventHeading', false],
+    [9, 'surface', 'eventSurface', false],
+    [26, 'Something new', 'eventInfo', false],
+  ];
+  for (const [type, name, icon, alert] of table) {
+    const look = EVENT_KINDS[eventKind(ev(type, name, 0))];
+    assert.deepEqual([look.icon, look.alert], [icon, alert], name);
+  }
+  // An unknown type: « i », and its bubble shows the computer's own name.
+  const [m] = profileEvents([ev(26, 'Something new', 120)], samples);
+  assert.equal(m.icon, 'eventInfo');
+  assert.equal(eventText(m, { t: (k) => k, depth: String, ppo2: String, minutes: String, times: samples.timeSeconds, depths: samples.depthMm, cylinders: [] }).title, 'Something new');
 });
 
 test('a mark sits at its time on the depth curve; a begin and its end make one event that lasts', () => {
@@ -99,7 +141,9 @@ test('what Subsurface leaves out is left out', () => {
 });
 
 test('the severity makes an alert of the computer’s own words', () => {
-  const marks = profileEvents([ev(26, 'Approaching NDL', 120, 8), ev(26, 'Deco required', 180, 12), ev(26, 'Odd thing', 240, 12)], samples);
+  // Task 2026-12-24-672: « Approaching NDL » is now the no-deco limit kind, an alert by its kind; « Odd news » (severity info)
+  // stays « i » in near-black.
+  const marks = profileEvents([ev(26, 'Odd news', 120, 8), ev(26, 'Deco required', 180, 12), ev(26, 'Odd thing', 240, 12)], samples);
   assert.deepEqual(
     marks.map((m) => [m.kind, m.alert]),
     [

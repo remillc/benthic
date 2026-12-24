@@ -651,6 +651,15 @@
     /* The tag after a name that is the species' genus's or family's (task 2026-12-24-668, *-genre boards): « Sébaste `genre` ». */
     --bc-species-name-tag: #E7E4DD;
     --bc-on-species-name-tag: #4B4A47;
+    /* Task 2026-12-24-673 (*-faune-ajouter-fiche, *-faune-saisie*): the tonal « Choisir une image » (#0B2E52 on #D6E3F5: 11:1), its
+       menu, the dashed tile's leaf, the amber « Liste hors ligne » tag of a species' page (#6B4E00 on #F5F4F0: 7:1), and the iOS
+       chevron of a search result (the system's light grey, decoration only). */
+    --bc-species-tonal: #D6E3F5;
+    --bc-on-species-tonal: #0B2E52;
+    --bc-species-menu: #FFFFFF;
+    --bc-species-empty-icon: #9A988F;
+    --bc-species-offline-tag: #6B4E00;
+    --bc-species-ios-chevron: #C7C7CC;
     --bc-trip-return: #1D6B63;
     /* « J’y retournerais » in editing (task 2026-12-07-530): the toggle on (tonal fill) and off (outline, grey text). */
     --bc-trip-return-container: #DDF0EE;
@@ -1091,6 +1100,12 @@
     --bc-species-divider: #3A3C40;
     --bc-species-name-tag: #2E3033;
     --bc-on-species-name-tag: #B5B8BC;
+    --bc-species-tonal: #1E3552;
+    --bc-on-species-tonal: #D4E2F2;
+    --bc-species-menu: #2B2D30;
+    --bc-species-empty-icon: #8A8D91;
+    --bc-species-offline-tag: #F6E3A6;
+    --bc-species-ios-chevron: #5B5B60;
     --bc-trip-return: #7FCFC4;
     --bc-trip-return-container: #1C3A37;
     --bc-trip-return-off-line: #8E9196;
@@ -3311,7 +3326,8 @@ html.md {
     inset: auto 16px calc(var(--bc-snackbar-bottom) + var(--f7-safe-area-bottom)) 16px;
     width: auto;
     max-width: 568px;
-    margin: 0;
+    /* Every snackbar is centred across the window (Christian, 24 December 2026), at most 568 dp wide. */
+    margin: 0 auto;
     border-radius: 4px;
     background: var(--bc-inverse-surface);
     color: var(--bc-inverse-on-surface);
@@ -3322,16 +3338,6 @@ html.md {
     &.modal-in,
     &.modal-out {
       transform: scale(1);
-    }
-
-    /* The first launch's snackbar on a tablet (task 2026-11-16-239): bottom left, 24 dp from the rail's edge. */
-    @media (min-width: 768px) {
-      &.bc-snackbar-start {
-        left: calc(var(--bc-rail-room, 96px) + 24px);
-        right: auto;
-        bottom: calc(24px + var(--f7-safe-area-bottom));
-        width: max-content;
-      }
     }
 
     /* « Carnet exporté » on the first launch (inbox task 2026-12-15-603): across the column, 76 dp above the foot (the help link's row
@@ -3353,13 +3359,6 @@ html.md {
         max-width: none;
         margin: 0 auto;
       }
-    }
-
-    /* The desktop app (to-do #376): every snackbar is centred in the window, the first launch's too. */
-    html.bc-desktop-app & {
-      left: 16px;
-      right: 16px;
-      margin-inline: auto;
     }
 
     /* Over a photo in full screen (inbox task 2026-12-23-659, *profil-voyage-photo-telechargee*): light on the black ground,
