@@ -345,6 +345,18 @@ export const RELEASE_NOTES = {
           zh: 'Android 平板：打开的潜水底部不再被日志的「+」按钮遮住。',
         },
         {
+          label: 'improved',
+          only: 'mobile',
+          fr: 'Tablette Android en portrait : une plongée ouverte garde le bouton « + » du carnet.',
+          en: 'Android tablet in portrait: an open dive keeps the logbook’s « + » button.',
+          de: 'Android-Tablet im Hochformat: Ein geöffneter Tauchgang behält die Schaltfläche « + » des Logbuchs.',
+          es: 'Tableta Android en vertical: una inmersión abierta conserva el botón « + » del diario.',
+          ja: 'Android タブレット（縦向き）：開いたダイブにもログブックの「+」ボタンが表示されます。',
+          it: 'Tablet Android in verticale: un’immersione aperta mantiene il pulsante « + » del logbook.',
+          ko: 'Android 태블릿 세로 모드: 열린 다이브에도 로그북의 « + » 버튼이 있어요.',
+          zh: 'Android 平板竖屏：打开的潜水也保留日志的「+」按钮。',
+        },
+        {
           label: 'fixed',
           fr: 'Profil de plongée : la courbe ppO₂ ne part plus de zéro quand l’ordinateur n’a pas encore de valeur.',
           en: 'Dive profile: the ppO₂ curve no longer starts at zero when the computer has no value yet.',

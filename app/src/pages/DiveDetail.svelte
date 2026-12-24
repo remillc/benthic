@@ -47,6 +47,8 @@
   import { settings } from '../lib/settings.svelte.js';
   import DiveMediaSection from '../components/DiveMediaSection.svelte';
   import DiveSpeciesSection from '../components/DiveSpeciesSection.svelte';
+  import FabMenu from '../components/FabMenu.svelte';
+  import { logbookAdd } from '../lib/logbook-add.svelte.js';
   import { speciesPlus } from '../lib/species.svelte.js';
   import { diveMediaEnabled } from '../lib/dive-media.svelte.js';
   import { offerUndo } from '../lib/undo.js';
@@ -744,6 +746,10 @@
   const deskTabs = DETAIL_TABS;
   /** iPhone (task 2026-11-24-387): a segmented control « Infos, Équipement, Gaz, Notes, Carte » instead of the Material tabs. */
   const iosPhone = $derived(theme.ios && layout.phone);
+  /* Android tablet, the dive as a full page over the logbook (portrait; mock-ups android-tablette-detail-onglets-portrait,
+     android-petite-tablette-plongee-portrait): the logbook's « + » stays at its place, its choices lead to the logbook
+     (lib/logbook-add.svelte.js). Phones and the iPad have none here. */
+  const ownFab = $derived(!preview && !theme.ios && !layout.phone && !layout.split && !layout.desktop && logbookAdd.shown && f7router?.view?.el?.id === 'view-logbook');
   /** iPad: the Équipement tab is in two columns, the tab row widens with it (task 2026-12-02-478). */
   let tabsWide = $state(false);
   /** @param {import('../lib/detail-tab.js').DetailTab} key */
@@ -903,7 +909,7 @@
 {/snippet}
 
 <!-- no-swipeback: here a swipe to the right shows the previous dive. -->
-<Page data-bc-scroll onPageInit={watchSwipes} class="bc-dive-detail no-swipeback {desk ? 'bc-dive-detail--desk' : ''} {oneColumn ? 'bc-dive-detail--one-column' : ''} {reading ? 'bc-dive-detail--reading' : ''} {reading && titleInBar ? 'bc-dive-detail--bar-solid' : ''} {imageShown && !scrolled ? 'bc-dive-detail--on-image' : ''} {slide ? `bc-slide-${slide}` : ''}">
+<Page data-bc-scroll onPageInit={watchSwipes} class="bc-dive-detail no-swipeback {desk ? 'bc-dive-detail--desk' : ''} {oneColumn ? 'bc-dive-detail--one-column' : ''} {reading ? 'bc-dive-detail--reading' : ''} {reading && titleInBar ? 'bc-dive-detail--bar-solid' : ''} {ownFab ? 'bc-dive-detail--fab' : ''} {imageShown && !scrolled ? 'bc-dive-detail--on-image' : ''} {slide ? `bc-slide-${slide}` : ''}">
   <Navbar>
     <!-- The site's name, shown once the page's own title has scrolled under the bar. -->
     {#snippet title()}
@@ -1139,6 +1145,12 @@
       {/if}
     {/each}
   {/if}
+
+  {#snippet fixedContent()}
+    {#if ownFab}
+      <FabMenu choices={logbookAdd.choices} onchoose={(key) => logbookAdd.choose?.(key)} />
+    {/if}
+  {/snippet}
 </Page>
 
 {#if sharing}
@@ -1505,10 +1517,12 @@
       height: 32px;
     }
 
-    /* The logbook's split view (Android tablet, desktop): the list's « + » (FabMenu, 56 dp at 24 dp from the bottom) floats
-       over the pane's bottom right; the last block of every tab scrolls clear of it, with 16 dp of air above it. */
-    :global(.view-master-detail:has(> .page-master .bc-fab-menu)) .bc-dive-detail--end {
-      height: calc(96px + var(--bc-bottom-nav-room, 0px) + var(--f7-safe-area-bottom, 0px));
+    /* Under the logbook's « + » (FabMenu, 56 dp at 24 dp from the bottom): in the split view (Android tablet, desktop) it
+       floats over the pane's bottom right, on the tablet's full dive page (portrait) it is the page's own. The last block of
+       every tab scrolls clear of it: 120 dp after it, as in the mock-ups (android-tablette-detail-*). */
+    :global(.view-master-detail:has(> .page-master .bc-fab-menu)) .bc-dive-detail--end,
+    :global(.bc-dive-detail--fab) .bc-dive-detail--end {
+      height: calc(120px + var(--bc-bottom-nav-room, 0px) + var(--f7-safe-area-bottom, 0px));
     }
 
   }
