@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 419
+Next number: 420
 
 ## List
 
@@ -113,3 +113,4 @@ Next number: 419
 - #416 [design] [envoyé, tâche 665] Faune et flore : image générique par taxon pour les espèces sans photo, dans le style des dessins des maquettes. L’app prend le dessin le plus précis qui existe : famille (hippocampes), sinon ordre (crabes), sinon classe (poissons osseux). Une vingtaine de dessins couvriraient presque tout : poissons, requins et raies, hippocampes, crabes, crevettes, homards et écrevisses, étoiles de mer, oursins, holothuries, coraux, anémones, méduses, éponges, nudibranches, pieuvres et seiches, coquillages, vers, tortues, mammifères marins, algues et plantes aquatiques. Le dessin doit se distinguer d’une vraie photo. Noté le 24 déc. 2026.
 - #417 [serveur] Faune et flore : récupérer les noms courants (titres des articles Wikipédia, noms vernaculaires GBIF sous CC0 ou CC BY, noms de genre et de famille en repli) pour tout le reste du catalogue, au-delà des 1 200 espèces les plus observées, une fois l’essai sur ces 1 200 jugé bon (branche `feature/species-names` du serveur). Mesurer le gain par langue avant et après. Noté le 24 déc. 2026.
 - #418 [design] Faune et flore : mention de traduction automatique sous une description traduite par IA (français, allemand, espagnol, depuis l’article Wikipédia anglais ; champs `translatedFrom` et `translator` de l’API, branche serveur `feature/species-translations`), par exemple « Traduit par IA de l’article Wikipédia en anglais · CC BY-SA 4.0 ». Maquette à demander à CC. Noté le 24 déc. 2026.
+- #419 [design] Argument de vente Faune et flore (Benthic+) : le nombre d’espèces du catalogue, par exemple « plus de 53 000 animaux et N algues et plantes aquatiques », sur le site Web, les fiches des magasins et la page Benthic+. Les chiffres viennent du serveur au moment de la rédaction (aujourd’hui 53 086 animaux et 201 plantes, avant l’ajout des algues en cours) ; arrondir vers le bas. Noté le 24 déc. 2026.
