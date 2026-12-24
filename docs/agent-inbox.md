@@ -12978,3 +12978,38 @@ The marks on the curve (dot, red stretch for events with a duration, amber count
 **Check:**
 - [x] Each event type shows its own icon; an unknown type shows « i » and its name in the bubble.
 - [x] The gas change mark is the new cylinder on every platform.
+
+## [ ] 2026-12-24-673 Fauna and flora: view a species before adding it; observation without « Enregistrer »; adding a species yourself (corrects 670)
+
+Christian decided this on 24 December 2026. **This replaces point 2 of task 670**: the back-to-results control moves from the observation to the new species page.
+
+**1. Search results.** Each row ends with a chevron › (Android, tablets, desktop: dark grey; iOS/iPadOS: the system's light grey), not a +. Touching a row does not add the species: it opens its page.
+
+**2. Species page before adding** (new screen, opened from the results):
+- Header: back to the results (← on Android and desktop, « ‹ Résultats » on iOS/iPadOS), title « Espèce », and the main action **« + Ajouter à la plongée »** (phones: « + Ajouter »; iOS: « Ajouter » at the right of the bar). The ✕ stays where it was (tablets, desktop).
+- Content: catalogue photo (with its credit) or the drawing (task 665), names, family line, « Ajouter une photo » (a photo from this dive, optional), Notes (empty, placeholder example), Description (661). No « Retirer de cette plongée ».
+- **Offline:** the drawing with « Dessin : la photo du catalogue viendra avec le réseau », and an amber « Liste hors ligne » tag under the names.
+- **Genus name** (668): the `genre` tag and the « Pas de nom en français… » line.
+- « Ajouter à la plongée » adds the observation with the notes and photo entered here, closes the search and returns to the dive.
+
+**3. Observation of a species already in the dive** (opened from the dive's Fauna and flora block, from the logbook): **no « Enregistrer » button**. Changes (photo, notes) are saved as they are made, as in the desktop's grey fields. Android: ✕ only; iOS/iPadOS: « OK » only (no « Annuler »); tablets/desktop: ✕. « Retirer de cette plongée » stays. Species pages opened from Profil or a trip are read-only and have no such button either.
+
+**4. Adding a species yourself** (« Ajouter « … » vous-même »):
+- The two buttons « Photo de la plongée » / « Galerie » become one control « Choisir une image ▾ » with the line « Une photo de la plongée, une image de la galerie ou un dessin générique. ». It opens a menu: Photo de la plongée, Galerie, Dessin générique.
+- « Dessin générique » opens « Choisir un dessin »: the drawings of 665–671 by group (short labels: Poisson, Homard, écrevisse, Dauphin, baleine…), the current choice outlined. The user picks the one closest to the species; a photo added later replaces it.
+- Once chosen, the tile shows the drawing on its gradient, the line reads « Dessin générique : algue, plante. Une photo prendra sa place si vous en ajoutez une. » and the control becomes « Changer l'image ».
+- The main button is **« + Ajouter »** (was « Enregistrer »).
+- Store the chosen drawing with the user's species; it is used wherever that species shows (until a photo exists).
+
+**Mock-ups** (`docs/mockups`), on every platform (`-android`, `ios-`, `android-tablette-…-paysage`, `tablette-` = iPad, `bureau-`):
+- Results (chevron, links): `*faune-ajouter*`, `*faune-ajouter-hors-ligne*`, `*faune-ajouter-genre*`.
+- Species page (new): `*faune-ajouter-fiche*`, `*faune-ajouter-hors-ligne-fiche*`, `*faune-ajouter-genre-fiche*`.
+- Observation (no « Enregistrer », no back to results): `*faune-observation*`, `*faune-observation-genre*`, `tablette-faune-observation-defilee`.
+- Adding yourself: `*faune-saisie*`, `*faune-saisie-image*` (menu), `*faune-saisie-dessins*` (picker), `*faune-saisie-dessin-choisi*`.
+- The Fauna and flora group on each canvas is now in four rows: Profil › Espèces observées; Depuis la plongée; Ajouter une espèce : recherche; Ajouter une espèce : vous-même.
+
+**Check:**
+- [ ] Touching a result opens the species page; nothing is added until « Ajouter à la plongée ».
+- [ ] Back from the species page returns to the same results.
+- [ ] An observation opened from the dive has no « Enregistrer »; a changed note is kept after closing.
+- [ ] « Choisir une image » offers the three choices; a chosen drawing shows on the tile and in the dive's list.
