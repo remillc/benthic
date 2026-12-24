@@ -49,6 +49,8 @@ const SEVERITY_WARN = 3;
 const SEVERITY_ALARM = 4;
 /** Subsurface's SURFACE_THRESHOLD (core/divecomputer.h): only below 75 cm is it diving. */
 const SURFACE_MM = 750;
+/** A dive's first gas change this soon after the first sample is its start gas (dive 1387: « Air » at a few seconds, 1.5 m). */
+const START_GAS_SECONDS = 60;
 
 /**
  * Each kind of event: its icon (Icon.svelte), whether it is an alert (amber), and whether its stretch is drawn in red when
@@ -159,6 +161,8 @@ export function profileEvents(events, samples) {
   const list = [];
   /** An open « begin » per type and name, waiting for its end. @type {Map<string, ProfileEvent>} */
   const open = new Map();
+  /** Whether a gas change came earlier: the first one, in the first minute, is the start gas, not a change. */
+  let gasSeen = false;
   sorted.forEach((ev, n) => {
     const kind = eventKind(ev);
     if (!kind) return;
@@ -168,7 +172,9 @@ export function profileEvents(events, samples) {
     const at = ev.timeSeconds;
     if (at < first || at > last) return;
     const depth = depthAt(times, depths, at);
-    if (gas && (at === 0 || at === first || depth < SURFACE_MM)) return;
+    const startGas = gas && !gasSeen && at - first <= START_GAS_SECONDS;
+    if (gas) gasSeen = true;
+    if (gas && (at === 0 || at === first || depth < SURFACE_MM || startGas)) return;
     if (kind === 'surface' && (at <= 30 || at + 30 >= last)) return;
     const pairKey = `${ev.type}\u0000${ev.name}`;
     if (flags & FLAG_END && !(flags & FLAG_BEGIN)) {
