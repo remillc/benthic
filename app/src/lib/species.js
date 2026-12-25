@@ -19,6 +19,7 @@
 
 import { normalise } from './site-search.js';
 import { drawingKey } from './species-drawings.js';
+import { nearness } from './species-region.js';
 
 export const OBSERVATIONS_FOLDER = 'observations/';
 export const OWN_SPECIES_FOLDER = 'species/';
@@ -49,8 +50,9 @@ export const HABITATS = /** @type {const} */ (['freshwater', 'brackish', 'marine
  */
 /**
  * One species of the offline list (names in the app's language and English, since 25 December 2026; `groupNames`: per language with
- * no name of the species, its genus's or family's; `photo`: the catalogue's, kept on the device by lib/species.svelte.js).
- * @typedef {{ id: string, scientificName: string, names: Record<string, string>, groupNames?: Record<string, { rank: string, name: string }>, family?: string, habitats?: string[], drawing?: string, photo?: CataloguePhoto|null }} OfflineSpecies
+ * no name of the species, its genus's or family's; `photo`: the catalogue's, kept on the device by lib/species.svelte.js; `regions`:
+ * the cells of the 5° grid it was recorded in, coded: lib/species-region.js).
+ * @typedef {{ id: string, scientificName: string, names: Record<string, string>, groupNames?: Record<string, { rank: string, name: string }>, family?: string, habitats?: string[], drawing?: string, photo?: CataloguePhoto|null, regions?: string }} OfflineSpecies
  */
 /**
  * A species' description (task 2026-12-23-661): the lead of its Wikipedia article in `lang` (the app's language, else English),
@@ -135,15 +137,17 @@ function rank(name, q) {
 
 /**
  * The offline list searched as the server searches the catalogue: a name that starts with the text first, then one that contains
- * it; ties keep the list's order (the most observed first). Common names in every language and the scientific name are read; when
- * the match is a name other than the one shown, it is given as `alias` (« aussi appelée … »).
+ * it; within each, with `near` (the dive site's cell, lib/species-region.js), the species recorded in that cell first, then in the
+ * cells around it, then the others; ties keep the list's order (the most observed first). Common names in every language and the
+ * scientific name are read; when the match is a name other than the one shown, it is given as `alias` (« aussi appelée … »).
  * @param {OfflineSpecies[]} list @param {string} query @param {string} lang @param {number} [limit]
+ * @param {import('./species-region.js').Near|null} [near]
  * @returns {CatalogueSpecies[]}
  */
-export function searchOffline(list, query, lang, limit = 20) {
+export function searchOffline(list, query, lang, limit = 20, near = null) {
   const q = normalise(query.trim());
   if (!q) return [];
-  /** @type {{ s: CatalogueSpecies, r: number, i: number }[]} */
+  /** @type {{ s: CatalogueSpecies, r: number, n: number, i: number }[]} */
   const hits = [];
   list.forEach((s, i) => {
     const { name: shown, nameSource } = offlineNameOf(s, lang);
@@ -159,10 +163,10 @@ export function searchOffline(list, query, lang, limit = 20) {
       }
     }
     if (best < 0) return;
-    hits.push({ s: { id: s.id, name: shown, ...(nameSource ? { nameSource } : {}), scientificName: s.scientificName, family: s.family ?? '', habitats: s.habitats ?? [], drawing: drawingKey(s.drawing), photo: s.photo ?? null, ...(alias ? { alias: alias.toLocaleLowerCase(lang) } : {}) }, r: best, i });
+    hits.push({ s: { id: s.id, name: shown, ...(nameSource ? { nameSource } : {}), scientificName: s.scientificName, family: s.family ?? '', habitats: s.habitats ?? [], drawing: drawingKey(s.drawing), photo: s.photo ?? null, ...(alias ? { alias: alias.toLocaleLowerCase(lang) } : {}) }, r: best, n: nearness(s.regions, near), i });
   });
   return hits
-    .sort((a, b) => a.r - b.r || a.i - b.i)
+    .sort((a, b) => a.r - b.r || a.n - b.n || a.i - b.i)
     .slice(0, limit)
     .map((h) => h.s);
 }

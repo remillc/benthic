@@ -502,12 +502,18 @@ export function createServerApi({ baseUrl, transport }) {
 
     /**
      * Searches the species catalogue (task 2026-12-22-653; benthic-server docs/species-catalogue.md): any name, in any language;
-     * the common name comes in `lang`. SUBSCRIPTION_REQUIRED without Benthic+, TOO_MANY_REQUESTS past 120 searches a minute.
-     * @param {string} sessionToken @param {{ q: string, lang: string, limit?: number, offset?: number }} o
+     * the common name comes in `lang`. With `lat` and `lon` (the dive site, rounded: lib/species-region.js searchPosition), the
+     * species living near it come first within each kind of match. SUBSCRIPTION_REQUIRED without Benthic+, TOO_MANY_REQUESTS past 120
+     * searches a minute.
+     * @param {string} sessionToken @param {{ q: string, lang: string, limit?: number, offset?: number, lat?: number|null, lon?: number|null }} o
      * @returns {Promise<{ results: import('./species.js').CatalogueSpecies[], nextOffset: number|null }>}
      */
-    async speciesSearch(sessionToken, { q, lang, limit = 20, offset = 0 }) {
+    async speciesSearch(sessionToken, { q, lang, limit = 20, offset = 0, lat = null, lon = null }) {
       const query = new URLSearchParams({ q, lang, limit: String(limit), offset: String(offset) });
+      if (typeof lat === 'number' && typeof lon === 'number') {
+        query.set('lat', String(lat));
+        query.set('lon', String(lon));
+      }
       const r = await call('GET', `/v1/species/search?${query}`, undefined, { Authorization: `Bearer ${sessionToken}` });
       if (!Array.isArray(r.results)) throw unusableAnswer();
       return { results: catalogueSpecies(r.results, lang), nextOffset: Number.isInteger(r.nextOffset) ? r.nextOffset : null };
