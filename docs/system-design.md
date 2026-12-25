@@ -440,6 +440,10 @@ With a mouse (the desktop app, a tablet with a mouse), **everything that acts sh
 
 **Material Symbols first.** Every icon comes from Google's Material Symbols (Rounded only, weight 400, grade 0, optical size 24; the filled variant for an active or selected state), on every device. A hand-drawn icon is made only when Material Symbols has nothing that fits (the dive profile, the logo, the gas cylinder), and then follows the same grid and weight. When a mock-up or `app/src/components/Icon.svelte` uses a home-made drawing that has a Material Symbols equivalent, the Material Symbols glyph replaces it. First case: the recovery key uses « key » (task 352). Since tasks 364 and 365, 89 keys of `Icon.svelte` are Material Symbols glyphs; 18 stay Benthic drawings for want of a faithful equivalent (the dive computers, the logbook, trips, the planner, gas blending, among others). Mock-up: « Icônes de Icon.svelte · Android ».
 
+### Image formats (decided on 25 December 2026)
+
+**WebP and SVG only.** A raster image the app shows or ships (species photos and their thumbnails from the server, bundled pictures) is WebP, never JPEG or PNG. A drawing (icons, the logo, species drawings, illustrations) is SVG. Exceptions are files a platform requires in another format (launcher icons, splash and store images); they stay in the format the platform asks for. The diver's own photos and videos are kept as they were taken.
+
 ## 9. States and messages
 
 Each screen has five states to build, besides the normal one: loading, empty, error, offline and conflict. They are drawn for phones in the mock-ups.
