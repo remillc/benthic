@@ -2,8 +2,8 @@
 // Christian, 11 December 2026: external testers received only the builds added to their group by hand, so they stayed on 0.4.0.
 // Steps, through the App Store Connect API with the upload's own key:
 //   1. wait until App Store Connect has processed the build (processingState VALID);
-//   2. write « What to Test » in English and French from the app's release notes (app/src/release-notes.js, the
-//      phone and tablet lines);
+//   2. write « What to Test » in English and French from the app's release notes (app/src/release-notes.js, every line:
+//      Christian, 25 December 2026, « le quoi de neuf devrait contenir tous les changements »);
 //   3. add the build to every external beta group of the app;
 //   (an older build still waiting for Beta App Review is expired first: only one may wait)
 //   4. submit it to Beta App Review (Apple then releases it to those groups; a later build of an approved version usually passes
@@ -42,13 +42,30 @@ async function call(method, url, body) {
   return json;
 }
 
-/** « What to Test »: the release notes of the version for a phone or a tablet, by group, one line each (TestFlight allows 4000 characters). */
+/**
+ * « What to Test »: every release note of the version, by group, one line each, none filtered out (decided on 25 December 2026).
+ * TestFlight allows 4000 characters: past that, the last whole lines that fit, then the link to the full notes on the site.
+ */
+/** A line that is not for everyone says for whom, first (Christian, 25 December 2026): « • [Benthic+] Nouveau : … ». */
+const ONLY = { plus: '[Benthic+] ', desktop: '[Benthic Desktop] ', mobile: '' };
 function whatsNew(lang) {
   const labels = JSON.parse(readFileSync(path.join(ROOT, `app/src/i18n/${lang}.json`), 'utf8')).about.releaseLabels;
-  const groups = releaseNotes(VERSION, 'mobile', lang);
+  const groups = releaseNotes(VERSION, 'plus', lang);
+  // Whom a line is for, from the editions that show it: in neither the phone's nor the desktop's notes, Benthic+ only.
+  const texts = (/** @type {string} */ a) => new Set(releaseNotes(VERSION, a, lang).flatMap((g) => g.lines.map((l) => l.text)));
+  const mobile = texts('mobile'), desktop = texts('desktop');
+  const onlyOf = (/** @type {string} */ t) => (mobile.has(t) ? (desktop.has(t) ? '' : 'mobile') : desktop.has(t) ? 'desktop' : 'plus');
   if (!groups.length) console.warn(`app/src/release-notes.js has no entry for ${VERSION}: « What to Test » holds the version only`);
-  const text = groups.map((g) => [g.title, ...g.lines.map((l) => `• ${labels[l.label]}${lang === 'fr' ? '\u00a0' : ''}: ${l.text}`)].join('\n')).join('\n\n');
-  return testFlightSafe(`${VERSION}\n\n${text}`).slice(0, 4000);
+  const blocks = groups.map((g) => [g.title, ...g.lines.map((l) => `• ${ONLY[onlyOf(l.text)] ?? ''}${labels[l.label]}${lang === 'fr' ? '\u00a0' : ''}: ${l.text}`)]);
+  const full = testFlightSafe(`${VERSION}\n\n${blocks.map((b) => b.join('\n')).join('\n\n')}`);
+  if (full.length <= 4000) return full;
+  const more = lang === 'fr' ? '\n\nToutes les nouveautés : https://benthicdivelog.app/fr/quoi-de-neuf' : '\n\nAll the changes: https://benthicdivelog.app/en/whats-new';
+  let out = '';
+  for (const line of full.split('\n')) {
+    if ((out + line + '\n' + more).length > 4000) break;
+    out += line + '\n';
+  }
+  return out.trimEnd() + '\n…' + more;
 }
 
 /**

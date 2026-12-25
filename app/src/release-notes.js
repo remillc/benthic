@@ -44,6 +44,18 @@ export const RELEASE_NOTES = {
         {
           label: 'improved',
           only: 'plus',
+          fr: 'Ajouter une espèce : le champ de recherche reste en haut quand on fait défiler les résultats.',
+          en: 'Add a species: the search field stays at the top while you scroll the results.',
+          de: 'Art hinzufügen: Das Suchfeld bleibt oben, während Sie durch die Ergebnisse scrollen.',
+          es: 'Añadir una especie: el campo de búsqueda se queda arriba al desplazar los resultados.',
+          ja: '種を追加：結果をスクロールしても検索欄が上に残ります。',
+          it: 'Aggiungi una specie: il campo di ricerca resta in alto mentre scorri i risultati.',
+          ko: '종 추가: 결과를 스크롤해도 검색 칸이 위에 그대로 있어요.',
+          zh: '添加物种：滚动结果时，搜索框会停留在顶部。',
+        },
+        {
+          label: 'improved',
+          only: 'plus',
           fr: 'Sans réseau, la recherche d’espèces couvre 3 000 espèces au lieu de 1 200.',
           en: 'Without a network, species search covers 3,000 species instead of 1,200.',
           de: 'Ohne Netz durchsucht die Artensuche 3.000 statt 1.200 Arten.',
