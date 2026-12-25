@@ -1,58 +1,5 @@
 {
   "env": {
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
-  },
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/tools/agent-inbox.mjs\" start",
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/tools/agent-inbox.mjs\" watch",
-            "asyncRewake": true,
-            "timeout": 86400
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/tools/agent-inbox.mjs\" watch",
-            "asyncRewake": true,
-            "timeout": 86400
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/tools/agent-inbox.mjs\" prompt",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/tools/agent-inbox.mjs\" tool",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
   }
 }
