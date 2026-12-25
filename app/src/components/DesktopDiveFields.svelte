@@ -1101,25 +1101,7 @@
         </DesktopEquipmentCard>
       {/if}
 
-      <DesktopEquipmentCard name="computers" title={t('desktopDetail.section.computers')}>
-        {#snippet icon()}<Icon name="diveComputer" size={22} />{/snippet}
-        {#snippet noComputerPhoto()}{/snippet}
-        {#each dive.diveComputers ?? [] as dc, i (i)}
-          <!-- A tap opens « Ordinateurs de cette plongée »: the main computer and the names (Christian, 27 November 2026). -->
-          <button type="button" class="bc-desktop-dive-fields--computer" data-field="computer" aria-haspopup="dialog" disabled={preview} onclick={() => (computersSheet = true)}>
-            <span class="bc-desktop-dive-fields--computer-tile" aria-hidden="true">{#if dc.model}<DcTile model={dc.model} size={48} radius={10} photo={ownComputerPhoto(dc.model, dc.serial)} fallback={dive.diveComputers?.length === 1 ? noComputerPhoto : undefined} />{/if}</span>
-            <span class="bc-desktop-dive-fields--computer-text">
-              <span class="bc-desktop-dive-fields--computer-name">{dc.nickname || dc.model}</span>
-              <span class="bc-desktop-dive-fields--computer-role">{[computerRole(i), dc.serial ? t('desktopDetail.serial', { serial: dc.serial }) : ''].filter(Boolean).join(' · ')}</span>
-            </span>
-            <span class="bc-desktop-dive-fields--computer-chevron" aria-hidden="true"><Icon name="chevron" size={22} /></span>
-          </button>
-          <!-- What this computer stored, read-only (task 2026-12-20-634): a collapsed row under it, none without pairs. -->
-          <DcDataRow computer={dc} />
-        {/each}
-        <!-- Computers join a dive when it is downloaded: nothing to type here. -->
-        <button type="button" class="bc-desktop-dive-fields--text-button bc-desktop-dive-fields--add-computer" data-field="computer-add" disabled title={t('desktopDetail.addComputer')}>{t(computers.length ? 'desktopDetail.addSecondComputer' : 'desktopDetail.addFirstComputer')}</button>
-      </DesktopEquipmentCard>
+      {#if !layout.phone}{@render computersCard()}{/if}
       {#if weightsFirst}{@render weightsCard()}{/if}
       </div>
 
@@ -1155,7 +1137,31 @@
         </div>
       </DesktopEquipmentCard>
       {#if !weightsFirst}{@render weightsCard()}{/if}
+      <!-- Phones (detail3-android-equipement, detail3-ios-equipement): Ordinateurs de plongée after Lest. -->
+      {#if layout.phone}{@render computersCard()}{/if}
       </div>
+
+      {#snippet computersCard()}
+      <DesktopEquipmentCard name="computers" title={t('desktopDetail.section.computers')}>
+        {#snippet icon()}<Icon name="diveComputer" size={22} />{/snippet}
+        {#snippet noComputerPhoto()}{/snippet}
+        {#each dive.diveComputers ?? [] as dc, i (i)}
+          <!-- A tap opens « Ordinateurs de cette plongée »: the main computer and the names (Christian, 27 November 2026). -->
+          <button type="button" class="bc-desktop-dive-fields--computer" data-field="computer" aria-haspopup="dialog" disabled={preview} onclick={() => (computersSheet = true)}>
+            <span class="bc-desktop-dive-fields--computer-tile" aria-hidden="true">{#if dc.model}<DcTile model={dc.model} size={48} radius={10} photo={ownComputerPhoto(dc.model, dc.serial)} fallback={dive.diveComputers?.length === 1 ? noComputerPhoto : undefined} />{/if}</span>
+            <span class="bc-desktop-dive-fields--computer-text">
+              <span class="bc-desktop-dive-fields--computer-name">{dc.nickname || dc.model}</span>
+              <span class="bc-desktop-dive-fields--computer-role">{[computerRole(i), dc.serial ? t('desktopDetail.serial', { serial: dc.serial }) : ''].filter(Boolean).join(' · ')}</span>
+            </span>
+            <span class="bc-desktop-dive-fields--computer-chevron" aria-hidden="true"><Icon name="chevron" size={22} /></span>
+          </button>
+          <!-- What this computer stored, read-only (task 2026-12-20-634): a collapsed row under it, none without pairs. -->
+          <DcDataRow computer={dc} />
+        {/each}
+        <!-- Computers join a dive when it is downloaded: nothing to type here. -->
+        <button type="button" class="bc-desktop-dive-fields--text-button bc-desktop-dive-fields--add-computer" data-field="computer-add" disabled title={t('desktopDetail.addComputer')}>{t(computers.length ? 'desktopDetail.addSecondComputer' : 'desktopDetail.addFirstComputer')}</button>
+      </DesktopEquipmentCard>
+      {/snippet}
 
       <!-- Lest: at the left in two columns and on iPad, after Protection thermique in the desktop's one column. -->
       {#snippet weightsCard()}
@@ -1200,12 +1206,22 @@
     <div class="bc-desktop-dive-fields--equipment bc-desktop-dive-fields--gas">
       <!-- The dive type and the cylinders; the rest beside them on a tablet in landscape (a wider first column, 27 November 2026). -->
       <div class="bc-desktop-dive-fields--gas-main">
+      {#if layout.phone}
+        <!-- Phones (detail3-android-gaz, detail3-ios-gaz): the dive type and the cylinders in cards with their icon and title. -->
+        <DesktopEquipmentCard name="divemode" title={t('desktopDetail.diveType.title')}>
+          {#snippet icon()}<Icon name="tune" size={22} />{/snippet}
+          <div data-field="divemode">
+            <DesktopSegments block options={modeOptions} value={mode} onchange={saveMode} ariaLabel={t('desktopDetail.diveType.title')} />
+          </div>
+        </DesktopEquipmentCard>
+      {:else}
       <section class="bc-desktop-dive-fields--card bc-desktop-dive-fields--type" aria-label={t('desktopDetail.diveType.title')}>
         <h3 class="bc-desktop-dive-fields--card-title">{#if reading}<Icon name="sync" size={14} />{/if}{t('desktopDetail.diveType.title')}</h3>
         <div data-field="divemode">
           <DesktopSegments block segmented={reading} options={modeOptions} value={mode} onchange={saveMode} ariaLabel={t('desktopDetail.diveType.title')} />
         </div>
       </section>
+      {/if}
 
       {#if mode === 'Freedive'}
         <section class="bc-desktop-dive-fields--card bc-desktop-dive-fields--no-gas" data-field="no-gas">
@@ -1214,9 +1230,16 @@
         </section>
       {:else}
         {#if reading}<h3 class="bc-desktop-dive-fields--card-title bc-desktop-dive-fields--reading-title"><GearIcon type="cylinder" size={14} />{t('desktopDetail.reading.cylinders')}</h3>{/if}
+        {#if layout.phone}
+          <DesktopEquipmentCard name="cylinders" title={t('desktopDetail.reading.cylinders')}>
+            {#snippet icon()}<GearIcon type="cylinder" size={22} />{/snippet}
+            <DesktopGasCards {tiles} selected={activeKey} onselect={(key) => (selectedKey = key)} onadd={addCylinderAndSelect} editable={dialogs} chevron onedit={editTile} litres={layout.desktop} />
+          </DesktopEquipmentCard>
+        {:else}
         <div class="bc-desktop-dive-fields--card">
           <DesktopGasCards {tiles} selected={activeKey} onselect={(key) => (selectedKey = key)} onadd={addCylinderAndSelect} editable={dialogs} chevron onedit={editTile} litres={layout.desktop} />
         </div>
+        {/if}
         <!-- The cylinders are edited in their dialogs only (task 2026-11-27-411): no fields under the tiles. -->
       {/if}
       </div>
@@ -1226,7 +1249,8 @@
           <DesktopConsumption data={used} />
         {:else if mode === 'CCR'}
           <DesktopEquipmentCard name="rebreather" title={t('desktopDetail.rebreatherCard.title')}>
-            {#snippet icon()}<Icon name="tune" size={22} />{/snippet}
+            <!-- Phones: the cylinder, as the mock-ups draw it (the sliders are the dive type's there). -->
+            {#snippet icon()}{#if layout.phone}<GearIcon type="cylinder" size={22} />{:else}<Icon name="tune" size={22} />{/if}{/snippet}
             <div class="bc-desktop-dive-fields--two-columns">
               <DesktopEditField stacked kind="text" readonly name="setpoint-low" label={t('desktopDetail.rebreatherCard.low')} value={setpointText(setpoints?.low)} />
               <DesktopEditField stacked kind="text" readonly name="setpoint-high" label={t('desktopDetail.rebreatherCard.high')} value={setpointText(setpoints?.high)} />
@@ -1247,6 +1271,15 @@
         </DesktopEquipmentCard>
         <p class="bc-desktop-dive-fields--kit-note bc-desktop-dive-fields--notes-help">{t('desktopDetail.reading.notesHelp')}</p>
       </div>
+    {:else if layout.phone}
+      <!-- Phones (detail3-android-notes, detail3-ios-notes; task 2026-12-25-674): a « Notes » card, the keyboard line inside it. -->
+      <DesktopEquipmentCard name="notes" title={t('desktopDetail.label.notes')}>
+        {#snippet icon()}<Icon name="document" size={22} />{/snippet}
+        <div class="bc-desktop-dive-fields--phone-notes">
+          <DesktopEditField card noLead name="notes" kind="multiline" label={t('desktopDetail.label.notes')} value={dive.notes} invitation={t('desktopDetail.invitation.notes')} onsave={(v) => save('notes', v)} />
+        </div>
+        <p class="bc-desktop-dive-fields--kit-note">{t('detail.notesKeyboardHelp')}</p>
+      </DesktopEquipmentCard>
     {:else}
     <DesktopEditField name="notes" kind="multiline" label={t('desktopDetail.label.notes')} value={dive.notes} invitation={t('desktopDetail.invitation.notes')} onsave={(v) => save('notes', v)} />
     {/if}
@@ -1433,6 +1466,11 @@
     }
 
     /* One line above the fields: the grey ones can be edited with a click. */
+    /* The phone's notes (detail3-android-notes, detail3-ios-notes): a 220 px field. */
+    .bc-desktop-dive-fields--phone-notes :global(.bc-desktop-edit-field--rest) {
+      min-height: 220px;
+    }
+
     .bc-desktop-dive-fields--hint {
       margin: 16px 0 12px;
       font-size: 13px;

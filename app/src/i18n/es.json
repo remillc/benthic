@@ -736,6 +736,8 @@
     "collapse": "Plegar el viaje"
   },
   "detail": {
+    "fieldsHint": "Toque un campo gris para cambiarlo; todo se guarda al momento.",
+    "notesKeyboardHelp": "El teclado se abre al tocar el texto; «OK» o un toque fuera guarda.",
     "tabs": "Secciones de la inmersión",
     "back": "Volver al diario",
     "loading": "Cargando la inmersión",

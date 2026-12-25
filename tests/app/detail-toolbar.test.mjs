@@ -71,31 +71,31 @@ test('checked dives on a tablet keep their actions in the top menu and add bulk 
   for (const l of ['fr', 'en']) assert.ok(lang(l).detail.deleteSelected);
 });
 
-test('the tablet and the phone show the desktop’s tabs: the chosen one on a tablet, the five groups on a phone with a sticky row', () => {
+test('the tablet and the phone show the desktop’s tabs: the chosen one only, the phone’s row sticky (task 674)', () => {
   // Task 478: the Équipement tab tells the page when it is in two columns (the iPad tab row widens with it).
   assert.ok(src.includes('<DesktopDiveFields {...fieldProps} {tab} bind:readingWide={tabsWide} />'));
-  assert.match(src, /<DesktopDiveFields \{\.\.\.fieldProps\} tab=\{key\} hint=\{false\} \/>/);
-  assert.match(src, /data-group=\{key\}/);
+  assert.ok(src.includes('<DesktopDiveFields {...fieldProps} {tab} hint={false} />'));
+  assert.match(src, /role="tabpanel" data-panel=\{tab\}/);
   assert.match(src, /\.bc-dive-detail--tabs-wrap \{\s*position: sticky;\s*top: 0;/);
-  assert.match(src, /scrollToGroup\(key\)/);
+  assert.match(src, /choosePhoneTab\(key\)/);
   for (const l of ['fr', 'en']) {
     const d = lang(l);
-    assert.ok(d.detail.tabs && d.desktop.tab.infoShort && d.desktopDetail.diveType.title, l);
+    assert.ok(d.detail.tabs && d.detail.fieldsHint && d.desktop.tab.infoShort && d.desktopDetail.diveType.title, l);
   }
 });
 
-// Task 2026-11-26-400: one level-1 section per tab, in the tab's order, under the sticky bar; the groups are level-3 card titles
-// with an icon, never styled like a tab or a section title.
+// Task 2026-11-26-400, then 2026-12-25-674: the phone shows one panel under the sticky bar, with no heading repeating the tab;
+// the groups are level-3 card titles with an icon, never styled like a tab or a section title.
 const fields = readFileSync(new URL('../../app/src/components/DesktopDiveFields.svelte', import.meta.url), 'utf8');
 const detailTab = readFileSync(new URL('../../app/src/lib/detail-tab.js', import.meta.url), 'utf8');
 
-test('the phone page has one h2 section per tab, in the tab order, after the sticky bar', () => {
+test('the phone shows one panel after the sticky bar, the hint line first, no heading repeating the tab', () => {
   assert.match(detailTab, /DETAIL_TABS = .*\['info', 'equipment', 'gas', 'notes', 'map'\]/);
   const bar = src.indexOf('bc-dive-detail--tabs-wrap');
-  const sections = src.indexOf('<section class="bc-dive-detail--group-tab"');
-  assert.ok(bar > 0 && sections > bar, 'the sections come after the tab bar');
-  assert.match(src, /<h2 class="bc-dive-detail--group-title"[^>]*>\{t\(`desktop\.tab\.\$\{key\}`\)\}<\/h2>/);
-  assert.match(src, /\.bc-dive-detail--group-title \{[^}]*font-size: 14px;[^}]*font-weight: 600;/);
+  const panel = src.indexOf('<div class="bc-dive-detail--panel"');
+  assert.ok(bar > 0 && panel > bar, 'the panel comes after the tab bar');
+  assert.ok(src.indexOf("t('detail.fieldsHint')", panel) > panel);
+  assert.equal(src.includes('bc-dive-detail--group-title'), false);
 });
 
 test('the Informations cards come in the mock-up order and every card title is a level-3 heading with an icon', () => {

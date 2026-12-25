@@ -692,6 +692,8 @@
     "collapse": "Reise zuklappen"
   },
   "detail": {
+    "fieldsHint": "Tippen Sie auf ein graues Feld, um es zu ändern; alles wird sofort gespeichert.",
+    "notesKeyboardHelp": "Die Tastatur öffnet sich beim Tippen auf den Text; „OK“ oder ein Tippen daneben speichert.",
     "tabs": "Bereiche des Tauchgangs",
     "back": "Zurück zum Logbuch",
     "loading": "Tauchgang wird geladen",

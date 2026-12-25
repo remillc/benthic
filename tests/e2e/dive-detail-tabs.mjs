@@ -4,8 +4,8 @@
 //  - desktop: the dive type of the Gaz tab (the four modes, the cards that follow, the cylinders kept), the kit menu, « Date et
 //    heure » and the Signatures card of the Informations tab;
 //  - tablet, landscape and portrait: the tabs under the header, every field edited in place, the ⋮ menu without « Modifier la plongée »;
-//  - phone: one page of five groups, the tab row sticky and following the scroll, a tap on a tab scrolling to its group, a list
-//    field opening a bottom sheet, the date picker, the ⋮ menu.
+//  - phone (task 2026-12-25-674): real tabs, one panel at a time under the sticky tab row, a tab chosen while the row is stuck
+//    starting its panel right under it, Faune et flore in Notes, a list field opening a bottom sheet, the date picker, the ⋮ menu.
 // With BC_SHOTS=<folder> the screens are also saved as screenshots, for a visual check.
 
 /**
@@ -213,7 +213,7 @@ export async function diveDetailTabsFlows(h) {
   }
 
   // ================================================================================================================
-  console.log('Phone, 390x844: one page of five groups, the tab row sticky');
+  console.log('Phone, 390x844: real tabs, one panel at a time, the tab row sticky (task 674)');
   const phone = await openTab(390, 844, true, false, false, { theme: 'md' });
   await prepare(phone);
   await phone.run(() => window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'diver@benthic.test' }));
@@ -225,14 +225,15 @@ export async function diveDetailTabsFlows(h) {
   if (process.env.BC_SHOTS) await shot(phone, 'dive-tabs-phone-top');
   state = await phone.run(() => ({
     tabs: [...window.__liveAll('.bc-dive-detail [role="tab"]')].map((x) => x.textContent.trim()).join(','),
-    groups: [...document.querySelectorAll('.bc-dive-detail [data-group]')].map((g) => g.getAttribute('data-group')).join(','),
-    titles: [...document.querySelectorAll('.bc-dive-detail .bc-dive-detail--group-title')].map((g) => g.textContent.trim()).join(','),
+    panels: [...document.querySelectorAll('.bc-dive-detail [role="tabpanel"]')].map((g) => g.getAttribute('data-panel')).join(','),
+    cards: [...document.querySelectorAll('.bc-dive-detail [role="tabpanel"] [data-card]')].map((c) => c.getAttribute('data-card')).join(','),
+    hint: document.querySelector('.bc-dive-detail [role="tabpanel"] .bc-dive-detail--fields-hint')?.textContent.trim() ?? '',
     floating: !!document.querySelector('.bc-floating-toolbar'),
   }));
   if (!state.tabs) console.log('   page logs:', JSON.stringify(phone.logs?.slice(-6)), await phone.run(() => document.querySelector('.page-current')?.className));
-  expect('phone: five tabs and their five groups with their titles, no floating bar', { tabs: 'Informations,Équipement,Gaz,Notes,Carte', groups: 'info,equipment,gas,notes,map', titles: 'Informations,Équipement,Gaz,Notes,Carte', floating: false }, state);
+  expect('phone: five tabs, the Informations panel only, ending after Conditions, its hint line, no floating bar', { tabs: 'Informations,Équipement,Gaz,Notes,Carte', panels: 'info', last: 'conditions', hint: true, floating: false }, { tabs: state.tabs, panels: state.panels, last: state.cards.split(',').at(-1), hint: /champ gris/.test(state.hint), floating: state.floating });
   // Scrolled: the row sticks under the top bar.
-  await phone.run(() => (document.querySelector('.bc-dive-detail .page-content').scrollTo(0, 1200), 1));
+  await phone.run(() => (document.querySelector('.bc-dive-detail .page-content').scrollTo(0, 900), 1));
   await sleep(500);
   console.log('   scroll:', JSON.stringify(await phone.run(() => { const pc = document.querySelector('.bc-dive-detail .page-content'); return { top: pc.scrollTop, sh: pc.scrollHeight, ch: pc.clientHeight, ov: getComputedStyle(pc).overflowY, pos: getComputedStyle(document.querySelector('.bc-dive-detail .bc-dive-detail--tabs-wrap')).position }; })));
   state = await phone.run(() => {
@@ -245,14 +246,20 @@ export async function diveDetailTabsFlows(h) {
   await phone.run(() => (document.querySelector('.bc-dive-detail [role="tab"][data-tab="gas"]').click(), 1));
   await sleep(1200);
   state = await phone.run(() => {
-    const group = document.querySelector('.bc-dive-detail [data-group="gas"]').getBoundingClientRect();
+    const panel = document.querySelector('.bc-dive-detail [role="tabpanel"]');
+    const box = panel.getBoundingClientRect();
     const wrap = document.querySelector('.bc-dive-detail .bc-dive-detail--tabs-wrap').getBoundingClientRect();
-    return { gap: Math.round(group.top - wrap.bottom), reached: group.top >= wrap.bottom - 4 && group.top <= wrap.bottom + 80, selected: document.querySelector('.bc-dive-detail [role="tab"][aria-selected="true"]')?.textContent.trim() };
+    const bar = document.querySelector('.bc-dive-detail .navbar').getBoundingClientRect();
+    return { panel: panel.getAttribute('data-panel'), underBar: Math.abs(box.top - wrap.bottom) <= 2, stuck: Math.abs(wrap.top - bar.bottom) <= 2, selected: document.querySelector('.bc-dive-detail [role="tab"][aria-selected="true"]')?.textContent.trim() };
   });
-  expect('phone: a tap on « Gaz » scrolls to its group and selects the tab', { reached: true, selected: 'Gaz' }, state);
+  expect('phone: scrolled, a tap on « Gaz » shows its panel right under the stuck tab row and selects the tab', { panel: 'gas', underBar: true, stuck: true, selected: 'Gaz' }, state);
+  await phone.run(() => (document.querySelector('.bc-dive-detail [role="tab"][data-tab="notes"]').click(), 1));
+  await sleep(800);
+  state = await phone.run(() => ({ panel: document.querySelector('.bc-dive-detail [role="tabpanel"]')?.getAttribute('data-panel'), species: !!document.querySelector('.bc-dive-detail [role="tabpanel"] .bc-dive-species') }));
+  expect('phone: the Notes panel holds Faune et flore (Benthic+)', { panel: 'notes', species: true }, state);
   if (process.env.BC_SHOTS) await shot(phone, 'dive-tabs-phone-gas');
   // A list field opens a bottom sheet, never a new page; a choice is saved at once.
-  await phone.run(() => (document.querySelector('.bc-dive-detail [data-group="info"]').scrollIntoView(), 1));
+  await phone.run(() => (document.querySelector('.bc-dive-detail [role="tab"][data-tab="info"]').click(), document.querySelector('.bc-dive-detail .page-content').scrollTo(0, 0), 1));
   await sleep(500);
   const page = await phone.run(() => document.querySelector('.bc-dive-detail').f7Page.route.url);
   await phone.run(() => (document.querySelector('.bc-dive-detail [data-card="site"] .bc-desktop-edit-field--rest').click(), 1));

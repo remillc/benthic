@@ -37,7 +37,25 @@ export const PLUS_FIRST = new Map([
 
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
-  next: [],
+  next: [
+    {
+      title: { fr: 'Détail d’une plongée', en: 'Dive details', de: 'Tauchgangsdetails', es: 'Detalle de la inmersión', ja: 'ダイブの詳細', it: 'Dettaglio dell’immersione', ko: '다이브 상세', zh: '潜水详情' },
+      lines: [
+        {
+          label: 'improved',
+          only: 'mobile',
+          fr: 'Sur téléphone, les onglets Informations, Équipement, Gaz, Notes et Carte montrent chacun leur propre contenu, au lieu d’une seule longue page.',
+          en: 'On phones, the Information, Equipment, Gas, Notes and Map tabs each show their own content, instead of one long page.',
+          de: 'Auf dem Telefon zeigen die Tabs Informationen, Ausrüstung, Gas, Notizen und Karte jeweils ihren eigenen Inhalt statt einer langen Seite.',
+          es: 'En el teléfono, las pestañas Información, Equipo, Gas, Notas y Mapa muestran cada una su propio contenido, en lugar de una sola página larga.',
+          ja: 'スマートフォンでは、情報・器材・ガス・メモ・地図の各タブが、1つの長いページではなくそれぞれの内容を表示します。',
+          it: 'Sul telefono, le schede Informazioni, Attrezzatura, Gas, Note e Mappa mostrano ciascuna il proprio contenuto, invece di un’unica pagina lunga.',
+          ko: '휴대폰에서 정보, 장비, 기체, 메모, 지도 탭이 긴 한 페이지 대신 각자의 내용을 보여 줘요.',
+          zh: '在手机上，“信息”“装备”“气体”“笔记”和“地图”标签各自显示自己的内容，不再是一整页长页面。',
+        },
+      ],
+    },
+  ],
   '0.17.0': [
     {
       title: { fr: 'Prix', en: 'Prices', de: 'Preise', es: 'Precios', ja: '価格', it: 'Prezzi', ko: '가격', zh: '价格' },

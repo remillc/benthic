@@ -689,6 +689,8 @@
     "collapse": "Replier le voyage"
   },
   "detail": {
+    "fieldsHint": "Touchez un champ gris pour le modifier ; tout s’enregistre tout de suite.",
+    "notesKeyboardHelp": "Le clavier s’ouvre quand on touche le texte ; « OK » ou un toucher ailleurs enregistre.",
     "tabs": "Rubriques de la plongée",
     "back": "Retour au carnet",
     "loading": "Chargement de la plongée",
