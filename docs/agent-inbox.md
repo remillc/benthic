@@ -13031,3 +13031,29 @@ Christian decided this on 24 December 2026. **This replaces point 2 of task 670*
 - [x] « Choisir une image » offers the three choices; a chosen drawing shows on the tile and in the dive's list.
 
 Done (phone, iPhone and iPad) in feature/fauna-phone-ios: compared side by side with their mock-ups (tests/visual/species-phone-ios.json). Kept as the app does, by Christian's choice of 24 December 2026: the back arrow ← on Android species pages, the app's date format in « Espèces observées », family names in Latin, the feminine agreement, one Notes example for every species, the iOS 26 back pill on iPhone, the header photo at the top of the iPad « Plongées » tab.
+
+## [ ] 2026-12-25-674 Dive detail on phones: real tabs instead of anchors
+
+Christian decided this on 25 December 2026, for Android phones and iPhone.
+
+**1. Real tabs.** The tabs under the dive summary (Informations / Équipement / Gaz / Notes / Carte; « Infos » in the iPhone segmented control) are no longer anchors that scroll the long page to a section. Each tab shows only its own content. The header (map, title, stats), the profile and the data grid stay above the tabs on every tab. The tab bar still sticks to the top when scrolling.
+
+**2. One panel per tab.** Content and section order are unchanged, only split:
+- Informations: Date et heure, Site, Personnes, Signatures, Appréciation, Étiquettes, Conditions. The page ends after Conditions.
+- Équipement: Kit, Protection thermique, Lest, Ordinateurs de plongée, Autre équipement.
+- Gaz: Type de plongée, Bouteilles, Recycleur.
+- Notes: Notes, Photos et vidéos, **Faune et flore** (Benthic+).
+- Carte: Carte, Site, Coordonnées, Ouvrir dans Maps.
+- The « Touchez un champ gris pour le modifier ; tout s'enregistre tout de suite. » line stays at the top of every panel. The small section heading that repeated the tab name (« Informations », « Équipement »…) is removed.
+
+**3. Behaviour.** Switching tabs keeps the scroll position of the header area when the tab bar is stuck at the top (the new panel starts right under the bar). Opening a dive shows Informations. Swiping left/right between panels is optional; follow the platform default.
+
+**Mock-ups** (`docs/mockups`):
+- Android: `detail3-android` (Informations, replaces the long page), `detail3-android-equipement`, `-gaz`, `-notes`, `-carte`.
+- iPhone: `detail3-ios` (Informations, replaces the full page), `detail3-ios-equipement`, `-gaz`, `-notes`, `-carte`.
+- `detail3-android-suite*` and `detail3-ios-sombre` still show the old long page; follow the tab mock-ups.
+
+**Check:**
+- [ ] Each tab shows only its sections; Informations ends after Conditions.
+- [ ] Faune et flore appears in the Notes tab (Benthic+).
+- [ ] The tab bar stays stuck at the top while scrolling a panel.
