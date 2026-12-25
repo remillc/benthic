@@ -168,7 +168,7 @@ When a change makes such a feature, or changes one listed here, add or update it
 
 ## Species: offline search, a gallery photo joins the dive, the logbook by species
 
-- **What it does:** without network, « Ajouter une espèce » searches the 1,200 most observed species shipped with the app
+- **What it does:** without network, « Ajouter une espèce » searches the 3,000 most observed species shipped with the app
   (names only); their photos come when the network is back. When the network comes back while the dialog is open, the
   results switch to the full catalogue by themselves (task 2026-12-24-664). A photo chosen from the gallery for a species is added to the
   dive's « Photos et vidéos » too. A species added by hand (« Ajouter … vous-même ») is offered first in later searches.

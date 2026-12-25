@@ -37,7 +37,25 @@ export const PLUS_FIRST = new Map([
 
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
-  next: [],
+  next: [
+    {
+      title: { fr: 'Faune et flore', en: 'Wildlife', de: 'Tiere und Pflanzen', es: 'Fauna y flora', ja: '動植物', it: 'Fauna e flora', ko: '동식물', zh: '动植物' },
+      lines: [
+        {
+          label: 'improved',
+          only: 'plus',
+          fr: 'Sans réseau, la recherche d’espèces couvre 3 000 espèces au lieu de 1 200.',
+          en: 'Without a network, species search covers 3,000 species instead of 1,200.',
+          de: 'Ohne Netz durchsucht die Artensuche 3.000 statt 1.200 Arten.',
+          es: 'Sin red, la búsqueda de especies abarca 3000 especies en lugar de 1200.',
+          ja: 'オフラインでも、種の検索が1,200種から3,000種に広がりました。',
+          it: 'Senza rete, la ricerca delle specie copre 3.000 specie invece di 1.200.',
+          ko: '네트워크가 없어도 종 검색이 1,200종에서 3,000종으로 늘었어요.',
+          zh: '无网络时，物种搜索范围从1200种扩大到3000种。',
+        },
+      ],
+    },
+  ],
   '0.17.0': [
     {
       title: { fr: 'Prix', en: 'Prices', de: 'Preise', es: 'Precios', ja: '価格', it: 'Prezzi', ko: '가격', zh: '价格' },
