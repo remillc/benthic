@@ -21,6 +21,7 @@ import { stageFile } from './staged-file.js';
 import { makeThumbnail } from './media-thumb.js';
 import { createMediaSync } from './media-sync.js';
 import { readExif } from './exif.js';
+import { largePhotosAllowed } from './species-offline.js';
 import { countsOf, itemsOf, kindOf, mediaPathOf, policyOf, withItems, withoutItems, DEFAULT_POLICY } from './dive-media.js';
 
 /** What the screens read: `rev` changes when the references or the files change; `pending`: objects waiting to leave; `quotaFull`. */
@@ -33,19 +34,18 @@ const bump = () => {
 /** The section and its sync exist only for a Benthic+ account, never in the demo logbook. */
 export const diveMediaEnabled = () => isRelease && benthicPlusSubscriber() && !storedDemo(deviceStore);
 
-/** @returns {Promise<boolean>} whether the connection is one for large downloads (not a metered link) */
-async function onWifi() {
-  const desktop = /** @type {any} */ (globalThis).benthicDesktop;
-  if (desktop) return syncNetwork.cost !== 'metered';
+/** @returns {Promise<boolean>} whether the connection is one for large downloads (not a metered link; lib/species-offline.js) */
+export async function onWifi() {
+  if (/** @type {any} */ (globalThis).benthicDesktop) return largePhotosAllowed({ desktop: true, metered: syncNetwork.cost === 'metered' });
   if (Capacitor.isNativePlatform()) {
     try {
       const status = await Network.getStatus();
-      return status.connected && status.connectionType === 'wifi';
+      return largePhotosAllowed({ native: true, connected: status.connected, connectionType: status.connectionType });
     } catch {
       return false;
     }
   }
-  return /** @type {any} */ (navigator).connection?.type !== 'cellular';
+  return largePhotosAllowed({ browserType: /** @type {any} */ (navigator).connection?.type ?? '' });
 }
 
 /** @returns {Promise<string>} */

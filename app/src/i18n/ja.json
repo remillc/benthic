@@ -8411,6 +8411,7 @@
     "nameShort": "名前",
     "scientificNameShort": "学名",
     "offline": "ネットワークがないため、よく見られる種から検索します。ネットワークが戻るとカタログ全体を検索できます。",
+    "serverDown": "Benthic のサーバーが応答しません。よく見られる種の中から検索します。",
     "addYourself": "「{text}」を自分で追加",
     "addYourselfLine": "リストにない種の場合",
     "addYourselfOffline": "あとでカタログと結びつけられます",

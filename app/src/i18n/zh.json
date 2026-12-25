@@ -8411,6 +8411,7 @@
     "nameShort": "名称",
     "scientificNameShort": "学名",
     "offline": "没有网络，Benthic 在最常见的物种中搜索。网络恢复后可搜索完整目录。",
+    "serverDown": "Benthic 服务器没有响应。Benthic 将在最常见的物种中搜索。",
     "addYourself": "自己添加“{text}”",
     "addYourselfLine": "如果列表中没有该物种",
     "addYourselfOffline": "以后可以将其关联到目录",

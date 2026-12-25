@@ -8411,6 +8411,7 @@
     "nameShort": "Nome",
     "scientificNameShort": "Nome scientifico",
     "offline": "Senza rete, Benthic cerca tra le specie più comuni. Il catalogo completo tornerà con la rete.",
+    "serverDown": "Il server di Benthic non risponde. Benthic cerca tra le specie più comuni.",
     "addYourself": "Aggiungi «{text}» tu stesso",
     "addYourselfLine": "Se la specie non è nell’elenco",
     "addYourselfOffline": "Potrai collegarla al catalogo più tardi",
