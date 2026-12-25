@@ -904,7 +904,7 @@
   {/if}
   <!-- « Faune et flore » (task 2026-12-22-653, Benthic+): after the photos and videos. -->
   {#if dive && speciesPlus() && !preview}
-    <DiveSpeciesSection diveId={diveKeyOf(dive)} readOnly={gear.readOnly} />
+    <DiveSpeciesSection diveId={diveKeyOf(dive)} readOnly={gear.readOnly} siteCoordinates={dive.siteCoordinates ?? null} />
   {/if}
 {/snippet}
 

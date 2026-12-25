@@ -22,6 +22,7 @@ import { benthicPlusSubscriber } from './benthic-plus-state.svelte.js';
 import { loadDiveMedia, onWifi } from './dive-media.svelte.js';
 import { Network } from '@capacitor/network';
 import { MAX_SINGLE_THUMBS, archiveDue, archiveThumbs, listLang, offlineListDue, photoPlan, readTar, sha256Hex } from './species-offline.js';
+import { nearOf, searchPosition } from './species-region.js';
 import { catalogueNotice, descriptionFresh, isOwnSpecies, profileLine, resultRows, searchOffline, searchOwn, seenCounts, speciesSummaries } from './species.js';
 
 /** @typedef {import('./species.js').Observation} Observation */
@@ -344,12 +345,36 @@ export function startOfflineSpecies() {
 }
 
 /**
+ * The phone's position when the app may already read it, else null: never asks for the permission (the species search does not
+ * need it enough), and gives up after 3 s. A position up to 30 minutes old is good enough for a 5° cell.
+ * @returns {Promise<{ latUdeg: number, lonUdeg: number }|null>}
+ */
+export async function knownPosition() {
+  try {
+    if (typeof navigator === 'undefined' || !navigator.geolocation || !navigator.permissions?.query) return null;
+    const state = await navigator.permissions.query({ name: 'geolocation' });
+    if (state.state !== 'granted') return null;
+    return await new Promise((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({ latUdeg: Math.round(pos.coords.latitude * 1e6), lonUdeg: Math.round(pos.coords.longitude * 1e6) }),
+        () => resolve(null),
+        { enableHighAccuracy: false, timeout: 3000, maximumAge: 30 * 60 * 1000 },
+      );
+    });
+  } catch {
+    return null;
+  }
+}
+
+/**
  * The add screen's search: the diver's own species first, then the catalogue (the server, or without a network the offline list).
- * `offline` tells the screen to show its notice, `notice` which one (lib/species.js `catalogueNotice`).
- * @param {string} query
+ * `near` (the dive site's coordinates, else the phone's known position, in micro-degrees) ranks the species living there first, on
+ * the server and in the offline list (lib/species-region.js). `offline` tells the screen to show its notice, `notice` which one
+ * (lib/species.js `catalogueNotice`).
+ * @param {string} query @param {{ latUdeg: number, lonUdeg: number }|null} [near]
  * @returns {Promise<{ rows: import('./species.js').ResultRow[], offline: boolean, notice: 'offline'|'server'|null }>}
  */
-export async function searchSpecies(query) {
+export async function searchSpecies(query, near = null) {
   const lang = currentLanguage();
   const own = searchOwn(speciesState.own, query, lang);
   const seen = seenCounts(speciesState.observations, new Set(logbook.dives.map((d) => diveKeyOf(d))));
@@ -358,7 +383,7 @@ export async function searchSpecies(query) {
   if (connection.online) {
     try {
       const token = await sessionToken();
-      if (token) catalogue = (await api().speciesSearch(token, { q: query.trim(), lang: lang.split('-')[0], limit: 20 })).results;
+      if (token) catalogue = (await api().speciesSearch(token, { q: query.trim(), lang: lang.split('-')[0], limit: 20, ...(searchPosition(near) ?? {}) })).results;
       syncOfflineSpecies();
     } catch {
       // UNREACHABLE, a server without the catalogue, a subscription the server no longer sees: the offline list answers.
@@ -367,7 +392,7 @@ export async function searchSpecies(query) {
   const online = connection.online;
   const notice = catalogueNotice({ online, answered: catalogue !== null });
   const offline = notice !== null;
-  if (offline) catalogue = searchOffline(await offlineSpecies(), query, lang);
+  if (offline) catalogue = searchOffline(await offlineSpecies(), query, lang, 20, nearOf(near));
   return { rows: resultRows({ own, catalogue: catalogue ?? [], seen, offline }), offline, notice };
 }
 

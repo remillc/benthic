@@ -26,8 +26,9 @@
   import { addObservation, addOwnSpecies, changeObservation, ensureSpecies, removeObservation, speciesState } from '../lib/species.svelte.js';
   import { diveObservations, isOwnSpecies } from '../lib/species.js';
 
-  /** @type {{ diveId: string, readOnly?: boolean }} */
-  let { diveId, readOnly = false } = $props();
+  /** `siteCoordinates`: the dive site's position, which orders « Ajouter une espèce » (the species living there first). */
+  /** @type {{ diveId: string, readOnly?: boolean, siteCoordinates?: { latUdeg: number, lonUdeg: number }|null }} */
+  let { diveId, readOnly = false, siteCoordinates = null } = $props();
 
   ensureSpecies();
 
@@ -211,7 +212,7 @@
 
 {#if dialog === 'add'}
   <SpeciesDialog title={t('species.addTitle')} hidden={!!preview} lead="chevron" onclose={() => (dialog = null)}>
-    <SpeciesAddBody {busy} onpick={picked} onown={ownStarted} />
+    <SpeciesAddBody {busy} near={siteCoordinates} onpick={picked} onown={ownStarted} />
   </SpeciesDialog>
 {:else if dialog === 'new'}
   <SpeciesDialog title={t('species.newTitle')} onclose={() => (dialog = null)} onaction={saveNew} actionLabel={t('species.add')} actionPlus actionDisabled={busy || !newName.trim()}>

@@ -10,20 +10,32 @@
   // Each device's look (lib/species-look.js): the Android phone's page (faune-ajouter*-android: a 56 px search field, cards 16 px from
   // the edges, the short credits), the iOS lists of the iPhone and the iPad (ios-faune-ajouter*, tablette-faune-ajouter*: the
   // system's search field, uppercase headings, inset grouped rows, « Ajouter … vous-même » as a blue row).
+  // 25 December 2026: the species living near the dive come first within each kind of match (lib/species-region.js): `near` is the
+  // dive site's position; without one, the phone's position when the app may already read it (never asked for), else none.
   import Icon from './Icon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
   import SpeciesNameTag from './SpeciesNameTag.svelte';
   import { t, currentLanguage } from '../lib/i18n.js';
-  import { searchSpecies } from '../lib/species.svelte.js';
+  import { knownPosition, searchSpecies } from '../lib/species.svelte.js';
   import { habitatsText } from '../lib/species.js';
   import { connection } from '../lib/online.svelte.js';
   import { speciesLook } from '../lib/species-look.js';
 
   /**
-   * `onpick`: a result opened (its page); `onown`: « Ajouter … vous-même » with the text typed.
-   * @type {{ onpick: (row: import('../lib/species.js').ResultRow) => void, onown: (text: string) => void, busy?: boolean }}
+   * `onpick`: a result opened (its page); `onown`: « Ajouter … vous-même » with the text typed; `near`: the dive site's position.
+   * @type {{ onpick: (row: import('../lib/species.js').ResultRow) => void, onown: (text: string) => void, busy?: boolean, near?: { latUdeg: number, lonUdeg: number }|null }}
    */
-  let { onpick, onown, busy = false } = $props();
+  let { onpick, onown, busy = false, near = null } = $props();
+
+  /** The phone's position, read once when the dive has none and the app may already read it. */
+  let phonePosition = $state(/** @type {{ latUdeg: number, lonUdeg: number }|null} */ (null));
+  $effect(() => {
+    if (near) return;
+    let live = true;
+    knownPosition().then((p) => { if (live) phonePosition = p; });
+    return () => { live = false; };
+  });
+  const from = $derived(near ?? phonePosition);
 
   let query = $state('');
   /** @type {import('../lib/species.js').ResultRow[]} */
@@ -37,6 +49,7 @@
   $effect(() => {
     const q = query.trim();
     void connection.online;   // read: a network that comes back brings the catalogue back
+    const position = from;     // read: the phone's position, when it comes, orders the results again
     if (!q) {
       rows = [];
       searching = false;
@@ -46,7 +59,7 @@
     searching = true;
     const timer = setTimeout(async () => {
       try {
-        const r = await searchSpecies(q);
+        const r = await searchSpecies(q, position);
         if (n !== asked) return;
         rows = r.rows;
         notice = r.notice;

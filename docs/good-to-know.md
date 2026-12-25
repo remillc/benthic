@@ -204,3 +204,15 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **Where it could appear:** a tip on the first observation, the help of the dive's « Faune et flore », the release notes.
 - **Source:** task 2026-12-24-673; `app/src/components/DiveSpeciesSection.svelte` (`flushObservation`),
   `app/src/components/SpeciesImageChoice.svelte`, `app/src/components/SpeciesDrawingPicker.svelte`.
+
+## Species: the species of the dive's region come first
+
+- **What it does:** in « Ajouter une espèce », the species recorded near the dive site come first, with or without a network:
+  first those recorded in the site's region (a 5° square, about 550 km), then in the squares around it, then the others. The
+  kind of match still comes first (a name that starts with the text before one that contains it). Without coordinates for the
+  site, the phone's position is used when the app may already read it (it never asks for it); else the order is as before.
+  The offline list learns the regions at its next download (once a week, or when the app's language changes).
+- **For whom:** Benthic+.
+- **Where it could appear:** the help of « Ajouter une espèce », the release notes.
+- **Source:** 25 December 2026; `app/src/lib/species-region.js`, `app/src/lib/species.js` (`searchOffline`),
+  `app/src/components/SpeciesAddBody.svelte`, benthic-server `docs/species-catalogue.md` (« Regions »).
