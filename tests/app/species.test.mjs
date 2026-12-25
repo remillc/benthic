@@ -188,6 +188,7 @@ test('the species search and the offline list are read from the server with the 
   const list = await api.speciesOfflineList('tok', 'fr');
   assert.match(calls[1].url, /\/v1\/species\/offline-list\?lang=fr$/);
   assert.equal(list.thumbs, null);
+  assert.equal(list.seas, null);                                       // an older server: no seas
   assert.equal(list.species.length, 3);
 });
 
