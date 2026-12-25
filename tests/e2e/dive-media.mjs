@@ -97,8 +97,8 @@ export async function diveMediaFlows(h) {
       const add = root.querySelector('.bc-dive-media--add');
       return {
         present: true,
-        // The title's own words (the iPad adds its « B+ » chip after them).
-        title: [...(root.querySelector('.bc-dive-media--title')?.childNodes ?? [])].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim(),
+        // The title's own words (the iPad adds its « B+ » chip after them; phones have it inside the card, task 674).
+        title: [...(root.querySelector('.bc-dive-media--title, .bc-dive-media--heading')?.childNodes ?? [])].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim(),
         // iPad (tablette-plongee-notes-faune): the counts on their row, « Tout voir » at its end, the line under the group.
         ipad: root.classList.contains('bc-dive-media--ios-pad'),
         counts: root.querySelector('.bc-dive-media--counts')?.textContent.replace(/[\s  ]+/g, ' ').trim() ?? null,
@@ -131,8 +131,8 @@ export async function diveMediaFlows(h) {
   };
   const scrollToSection = (tab) =>
     tab.run(async () => {
-      // The tablet's tabs: the pictures belong to Notes (task 2026-11-27-413).
-      if (!document.querySelector('.bc-dive-media') && innerWidth >= 768) {
+      // The tabs: the pictures belong to Notes (task 2026-11-27-413), on phones too since task 2026-12-25-674.
+      if (!document.querySelector('.bc-dive-media')) {
         // The visible one: a second, hidden detail page also holds a Notes tab on the desktop.
         [...document.querySelectorAll('.bc-dive-detail [role="tab"][data-tab="notes"]')].find((x) => x.getClientRects().length)?.click();
         await new Promise((r) => setTimeout(r, 600));

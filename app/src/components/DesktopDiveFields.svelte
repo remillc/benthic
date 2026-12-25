@@ -534,6 +534,7 @@
   // of the Lest card (task 2026-12-02-477): the weight of the latest dive of the logbook with the same suit (by its name), cylinders
   // and water, as the old editor offered it, and only on the logbook's most recent dive.
   const rowsLayout = $derived(layout.phone && !ios);
+  const iosPhone = $derived(layout.phone && ios);
   /** The dive's map keeps a 5:3 ratio on a tablet (task 2026-11-27-416). */
   const tabletMap = $derived(!layout.phone && !desktopApp);
   /** @type {Map<number, import('../lib/weight-suggestion.js').WeightSource>} */
@@ -1108,7 +1109,7 @@
       <div class="bc-desktop-dive-fields--gear-end">
 
       <DesktopEquipmentCard name="protection" title={t('desktopDetail.section.protection')}>
-        {#snippet icon()}<GearIcon type="suit" size={22} />{/snippet}
+        {#snippet icon()}{#if layout.phone}<Icon name="thermalSuit" size={22} />{:else}<GearIcon type="suit" size={22} />{/if}{/snippet}
         <!-- Task 2026-12-02-476: at most one suit, the dive's Subsurface `suit` text, as one row with a ✕, « + Ajouter » only while
              there is none; any number of undergarments for a subscriber (Benthic's own record of what the dive used), each a row
              with a ✕, « + Ajouter » always. iPhone and iPad (Christian, 2 December 2026): iOS rows with a red ⊖ and « Ajouter … » as
@@ -1166,7 +1167,7 @@
       <!-- Lest: at the left in two columns and on iPad, after Protection thermique in the desktop's one column. -->
       {#snippet weightsCard()}
       <DesktopEquipmentCard name="weights" title={t('desktopDetail.label.weights')}>
-        {#snippet icon()}<GearIcon type="weights" size={22} />{/snippet}
+        {#snippet icon()}{#if layout.phone}<Icon name="weightBag" size={22} />{:else}<GearIcon type="weights" size={22} />{/if}{/snippet}
         {#snippet action()}
           {#if weightsShown.total && !reading}<span class="bc-desktop-dive-fields--total">{t('desktopDetail.weightTotal')}<strong>{weightsShown.total}</strong></span>{/if}
         {/snippet}
@@ -1180,8 +1181,9 @@
         {#if plus}
           <div class="bc-desktop-dive-fields--feedback">
             <span class="bc-desktop-dive-fields--feedback-label" id="bc-df-feedback">{t('weightFeedback.title')}</span>
-            <div class="bc-desktop-dive-fields--feedback-group">
-              <ButtonGroup options={feedbackOptions} value={feedback} onchange={(v) => saveFeedback(v)} ariaLabelledby="bc-df-feedback" clearable look={reading ? '' : 'rail'} />
+            <!-- iPhone (detail3-ios-equipement, task 2026-12-25-674): outlined segments, no check; elsewhere the rail. -->
+            <div class="bc-desktop-dive-fields--feedback-group" class:bc-desktop-dive-fields--feedback-outlined={iosPhone}>
+              <ButtonGroup options={feedbackOptions} value={feedback} onchange={(v) => saveFeedback(v)} ariaLabelledby="bc-df-feedback" clearable look={reading ? '' : iosPhone ? 'block' : 'rail'} />
             </div>
           </div>
         {/if}
@@ -1191,7 +1193,7 @@
       <div class="bc-desktop-dive-fields--gear-end">
       {#if plus && equipment}
         <DesktopEquipmentCard name="other-gear" title={t('desktopDetail.section.otherGear')}>
-          {#snippet icon()}<GearIcon type="bcd" size={22} />{/snippet}
+          {#snippet icon()}{#if layout.phone}<Icon name="gearPack" size={22} />{:else}<GearIcon type="bcd" size={22} />{/if}{/snippet}
           {#snippet action()}
             <button type="button" class="bc-desktop-dive-fields--text-button" onclick={() => (addingGear = true)}><Icon name="plus" size={18} />{t('desktopDetail.add')}</button>
           {/snippet}
@@ -1297,13 +1299,14 @@
         {@const { latUdeg, lonUdeg } = dive.siteCoordinates}
         <!-- « Ouvrir dans Maps »: the device's maps app on a phone or tablet, the browser on the desktop. -->
         <a
-          class="bc-desktop-dive-fields--maps-link external"
+          class="bc-desktop-dive-fields--maps-link external" class:bc-desktop-dive-fields--maps-link-phone={layout.phone}
           href={desktopApp ? webMapUrl(latUdeg, lonUdeg) : mapsLink(latUdeg, lonUdeg, dive.site ?? '')}
           target={desktopApp ? '_blank' : undefined}
           rel={desktopApp ? 'noopener' : undefined}
           onclick={ios && !desktopApp ? (e) => (e.preventDefault(), openInMapsApp(latUdeg, lonUdeg, dive.site ?? '')) : undefined}
         >
-          {t(ios ? 'sites.openInPlans' : 'desktopDetail.openInMaps')}<ExternalMark size={18} />
+          <!-- Phones: the icon before the text (detail3-android-carte, detail3-ios-carte); after it elsewhere (task 471). -->
+          {#if layout.phone}<ExternalMark size={18} />{/if}{t(ios ? 'sites.openInPlans' : 'desktopDetail.openInMaps')}{#if !layout.phone}<ExternalMark size={18} />{/if}
         </a>
       {/if}
     {/snippet}
@@ -1803,6 +1806,18 @@
       align-self: center;
     }
 
+    /* iPhone's « Ce lest était »: 1 px #75787C outline, 20 px corners, the chosen segment blue, 500 everywhere, no check. */
+    .bc-desktop-dive-fields--feedback-outlined :global(.bc-button-group--block) {
+      --bc-segmented-line: var(--bc-segmented-outline);
+      & :global(.bc-button-group--check) {
+        display: none;
+      }
+      & :global(.bc-button-group--button) {
+        font-size: 14px;
+        font-weight: 500;
+      }
+    }
+
     .bc-desktop-dive-fields--card {
       box-sizing: border-box;
       padding: 16px;
@@ -1871,6 +1886,11 @@
       :global(.bc-external-mark) {
         margin-inline-start: -2px;
       }
+    }
+
+    /* Phones: the icon before the text, 8 px from it, as the mock-ups draw it. */
+    .bc-desktop-dive-fields--maps-link.bc-desktop-dive-fields--maps-link-phone :global(.bc-external-mark) {
+      margin-inline-start: 0;
     }
 
     /* In the phone and tablet card: 16 px corners, no border (mock-ups detail-onglets-android, android-tablette-detail-onglet-carte-paysage). */
