@@ -552,8 +552,11 @@
     // A .benthic file the system opened in this window (task 2026-12-11-572).
     const stopOpenBenthic = desktopApp ? /** @type {any} */ (window).benthicDesktop?.onOpenBenthic?.(openBenthicInWindow) : undefined;
     applyMotionTokens();
-    // The Benthic+ account of the device (signed in, subscribed), whatever the place of the logbook.
-    void loadBenthicPlusAccount();
+    // The Benthic+ account of the device (signed in, subscribed), whatever the place of the logbook. Once it is known, the offline
+    // species list follows it (downloaded with Benthic+, deleted without; lib/species.svelte.js).
+    loadBenthicPlusAccount().finally(() => {
+      if (isRelease) import('./lib/species.svelte.js').then((m) => m.startOfflineSpecies()).catch((e) => console.error('Offline species', e));
+    });
     void startDesktopAccess();
     // The desktop app's shortcuts and text size; the Mac's profile window stops there (task 2026-11-18-277).
     startDesktopShell();

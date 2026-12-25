@@ -8284,6 +8284,7 @@
     "nameShort": "Name",
     "scientificNameShort": "Scientific name",
     "offline": "Without a network, Benthic searches the most common species. The full catalogue comes back with the network.",
+    "serverDown": "The Benthic server is not responding. Benthic searches the most common species.",
     "addYourself": "Add “{text}” yourself",
     "addYourselfLine": "If the species is not in the list",
     "addYourselfOffline": "You can link it to the catalogue later",

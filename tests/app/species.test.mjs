@@ -185,8 +185,9 @@ test('the species search and the offline list are read from the server with the 
   assert.equal(found.results[0].alias, 'truite de mer');
   assert.equal(found.results[0].photo?.thumbUrl, 'u');
   assert.equal(found.nextOffset, 20);
-  const list = await api.speciesOfflineList('tok');
-  assert.match(calls[1].url, /\/v1\/species\/offline-list$/);
+  const list = await api.speciesOfflineList('tok', 'fr');
+  assert.match(calls[1].url, /\/v1\/species\/offline-list\?lang=fr$/);
+  assert.equal(list.thumbs, null);
   assert.equal(list.species.length, 3);
 });
 

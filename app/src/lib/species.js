@@ -48,9 +48,9 @@ export const HABITATS = /** @type {const} */ (['freshwater', 'brackish', 'marine
  * @typedef {{ id: string, name: string, nameSource?: NameSource, scientificName: string, family: string, habitats: string[], drawing?: string|null, photo: CataloguePhoto|null, alias?: string, description?: SpeciesDescription|null }} CatalogueSpecies
  */
 /**
- * One species of the offline list (names in every language, no photo; `groupNames`: per language with no name of the species, its
- * genus's or family's).
- * @typedef {{ id: string, scientificName: string, names: Record<string, string>, groupNames?: Record<string, { rank: string, name: string }>, family?: string, habitats?: string[], drawing?: string }} OfflineSpecies
+ * One species of the offline list (names in the app's language and English, since 25 December 2026; `groupNames`: per language with
+ * no name of the species, its genus's or family's; `photo`: the catalogue's, kept on the device by lib/species.svelte.js).
+ * @typedef {{ id: string, scientificName: string, names: Record<string, string>, groupNames?: Record<string, { rank: string, name: string }>, family?: string, habitats?: string[], drawing?: string, photo?: CataloguePhoto|null }} OfflineSpecies
  */
 /**
  * A species' description (task 2026-12-23-661): the lead of its Wikipedia article in `lang` (the app's language, else English),
@@ -159,12 +159,24 @@ export function searchOffline(list, query, lang, limit = 20) {
       }
     }
     if (best < 0) return;
-    hits.push({ s: { id: s.id, name: shown, ...(nameSource ? { nameSource } : {}), scientificName: s.scientificName, family: s.family ?? '', habitats: s.habitats ?? [], drawing: drawingKey(s.drawing), photo: null, ...(alias ? { alias: alias.toLocaleLowerCase(lang) } : {}) }, r: best, i });
+    hits.push({ s: { id: s.id, name: shown, ...(nameSource ? { nameSource } : {}), scientificName: s.scientificName, family: s.family ?? '', habitats: s.habitats ?? [], drawing: drawingKey(s.drawing), photo: s.photo ?? null, ...(alias ? { alias: alias.toLocaleLowerCase(lang) } : {}) }, r: best, i });
   });
   return hits
     .sort((a, b) => a.r - b.r || a.i - b.i)
     .slice(0, limit)
     .map((h) => h.s);
+}
+
+/**
+ * Why the add screen searches the offline list (25 December 2026): `offline` without a connection (« Sans réseau… », wifi-off),
+ * `server` connected but the catalogue's search failed (the server unreachable, no catalogue, a subscription it does not see:
+ * « Le serveur de Benthic ne répond pas… », cloud-off), else null (the server answered).
+ * @param {{ online: boolean, answered: boolean }} s
+ * @returns {'offline'|'server'|null}
+ */
+export function catalogueNotice({ online, answered }) {
+  if (!online) return 'offline';
+  return answered ? null : 'server';
 }
 
 /**

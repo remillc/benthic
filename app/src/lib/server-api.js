@@ -192,6 +192,17 @@ export function overviewOf(r) {
 }
 
 /**
+ * A catalogue photo of a server's answer, checked, or null.
+ * @param {any} p @returns {import('./species.js').CataloguePhoto|null}
+ */
+function cataloguePhotoOf(p) {
+  return p && typeof p.url === 'string' ? {
+    url: p.url, thumbUrl: typeof p.thumbUrl === 'string' ? p.thumbUrl : p.url, author: String(p.author ?? ''),
+    license: String(p.license ?? ''), licenseUrl: p.licenseUrl ?? null, source: String(p.source ?? ''), sourceUrl: p.sourceUrl ?? null,
+  } : null;
+}
+
+/**
  * The catalogue species of a server's answer (search, lookup; benthic-server docs/species-catalogue.md), checked field by field.
  * @param {any[]} list @param {string} lang
  * @returns {import('./species.js').CatalogueSpecies[]}
@@ -211,10 +222,7 @@ function catalogueSpecies(list, lang) {
       drawing: drawingKey(s.drawing),
       // The name the text matched when it is not the one shown (« aussi appelée … »), from a server that gives it.
       ...(typeof s.matchedName === 'string' && s.matchedName && s.matchedName !== s.name ? { alias: s.matchedName.toLocaleLowerCase(lang) } : {}),
-      photo: s.photo && typeof s.photo.url === 'string' ? {
-        url: s.photo.url, thumbUrl: typeof s.photo.thumbUrl === 'string' ? s.photo.thumbUrl : s.photo.url, author: String(s.photo.author ?? ''),
-        license: String(s.photo.license ?? ''), licenseUrl: s.photo.licenseUrl ?? null, source: String(s.photo.source ?? ''), sourceUrl: s.photo.sourceUrl ?? null,
-      } : null,
+      photo: cataloguePhotoOf(s.photo),
       ...('description' in s ? { description: speciesDescriptionOf(s.description) } : {}),
     }));
 }
@@ -519,14 +527,24 @@ export function createServerApi({ baseUrl, transport }) {
     },
 
     /**
-     * The catalogue's offline list: the most observed species, names in every language, no photos.
-     * @param {string} sessionToken
-     * @returns {Promise<{ version: number, generatedAt: string, species: import('./species.js').OfflineSpecies[] }>}
+     * The catalogue's offline list: the most observed species, names in `lang` and English, each one's photo, and the archive of
+     * their thumbnails (`thumbs`, null when the server has none).
+     * @param {string} sessionToken @param {string} lang the app's language without its region
+     * @returns {Promise<{ version: number, generatedAt: string, lang: string, species: import('./species.js').OfflineSpecies[], thumbs: { url: string, size: number, sha256: string }|null }>}
      */
-    async speciesOfflineList(sessionToken) {
-      const r = await call('GET', '/v1/species/offline-list', undefined, { Authorization: `Bearer ${sessionToken}` });
+    async speciesOfflineList(sessionToken, lang) {
+      const r = await call('GET', `/v1/species/offline-list?${new URLSearchParams({ lang })}`, undefined, { Authorization: `Bearer ${sessionToken}` });
       if (!Array.isArray(r.species)) throw unusableAnswer();
-      return { version: Number(r.version) || 1, generatedAt: String(r.generatedAt ?? ''), species: r.species };
+      const species = r.species
+        .filter((/** @type {any} */ s) => s && typeof s.id === 'string' && typeof s.scientificName === 'string')
+        .map((/** @type {any} */ s) => {
+          const { photo: raw, ...rest } = s;
+          const photo = cataloguePhotoOf(raw);
+          return { ...rest, names: s.names && typeof s.names === 'object' ? s.names : {}, ...(photo ? { photo } : {}) };
+        });
+      const t = r.thumbs;
+      const thumbs = t && typeof t.url === 'string' && typeof t.sha256 === 'string' && Number.isFinite(Number(t.size)) ? { url: t.url, size: Number(t.size), sha256: t.sha256 } : null;
+      return { version: Number(r.version) || 1, generatedAt: String(r.generatedAt ?? ''), lang: typeof r.lang === 'string' ? r.lang : '', species, thumbs };
     },
 
     /**

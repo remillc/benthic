@@ -28,7 +28,9 @@
   let query = $state('');
   /** @type {import('../lib/species.js').ResultRow[]} */
   let rows = $state([]);
-  let offline = $state(false);
+  /** Why the offline list answers: no connection, or the server did not (lib/species.js catalogueNotice); null: the catalogue. */
+  let notice = $state(/** @type {'offline'|'server'|null} */ (null));
+  const offline = $derived(notice !== null);
   let searching = $state(false);
   let asked = 0;
 
@@ -47,7 +49,7 @@
         const r = await searchSpecies(q);
         if (n !== asked) return;
         rows = r.rows;
-        offline = r.offline;
+        notice = r.notice;
       } catch (e) {
         console.error('Searching species', e);
       } finally {
@@ -122,7 +124,7 @@
 
   {#if query.trim()}
     {#if offline}
-      <div class="bc-species-add--offline" role="status"><Icon name="wifiOff" size={22} weight={1.8} /><span>{t('species.offline')}</span></div>
+      <div class="bc-species-add--offline" role="status">{#if notice === 'server'}<Icon name="offline" size={22} /><span>{t('species.serverDown')}</span>{:else}<Icon name="wifiOff" size={22} weight={1.8} /><span>{t('species.offline')}</span>{/if}</div>
     {/if}
     {#if ownRows.length}
       <p class="bc-species-add--heading">{t('species.yours')}</p>

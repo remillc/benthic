@@ -8411,6 +8411,7 @@
     "nameShort": "Name",
     "scientificNameShort": "Wissenschaftlicher Name",
     "offline": "Ohne Netz sucht Benthic in den häufigsten Arten. Der ganze Katalog ist wieder da, sobald das Netz zurück ist.",
+    "serverDown": "Der Benthic-Server antwortet nicht. Benthic sucht in den häufigsten Arten.",
     "addYourself": "„{text}“ selbst hinzufügen",
     "addYourselfLine": "Wenn die Art nicht in der Liste ist",
     "addYourselfOffline": "Sie können sie später mit dem Katalog verknüpfen",

@@ -1,7 +1,7 @@
 // @ts-check
 // « Faune et flore » on screen (task 2026-12-22-653, Benthic+): the observations and the diver's own species read from the device's
 // store (lib/species-store.js) into one reactive object, the catalogue's search (the server when there is a network, else the
-// offline list shipped with the app), the catalogue photos and descriptions kept on the device, and the logbook filtered by a species.
+// offline list downloaded with Benthic+ and kept on the device, with its photos: lib/species-offline.js), the catalogue photos and descriptions kept on the device, and the logbook filtered by a species.
 // Benthic+ only: without it no screen shows any of this (`speciesPlus`), and nothing writes the files, which stay as they are until
 // Benthic+ comes back (read only 30 days after the end of a subscription, then deleted with the rest of the Benthic+ data).
 import { BenthicCore } from 'benthic-core';
@@ -17,9 +17,12 @@ import { createServerApi } from './server-api.js';
 import { serverUrl } from './server-url.js';
 import { serverTransport } from './server-transport.js';
 import { createSpeciesStore } from './species-store.js';
-import { loadDiveMedia } from './dive-media.svelte.js';
 import { diveKeyOf } from './inventory.js';
-import { descriptionFresh, isOwnSpecies, profileLine, resultRows, searchOffline, searchOwn, seenCounts, speciesSummaries } from './species.js';
+import { benthicPlusSubscriber } from './benthic-plus-state.svelte.js';
+import { loadDiveMedia, onWifi } from './dive-media.svelte.js';
+import { Network } from '@capacitor/network';
+import { MAX_SINGLE_THUMBS, archiveDue, archiveThumbs, listLang, offlineListDue, photoPlan, readTar, sha256Hex } from './species-offline.js';
+import { catalogueNotice, descriptionFresh, isOwnSpecies, profileLine, resultRows, searchOffline, searchOwn, seenCounts, speciesSummaries } from './species.js';
 
 /** @typedef {import('./species.js').Observation} Observation */
 /** @typedef {import('./species.js').OwnSpecies} OwnSpecies */
@@ -115,25 +118,40 @@ export const summaryOf = (speciesId) => summaries().find((s) => s.speciesId === 
 
 /** @type {OfflineSpecies[]|null} */
 let offlineList = null;
+// Where the offline list and its photos live: the WebView's Cache Storage (`bc-species`), as the catalogue photos and descriptions of
+// the logbook's species already do (and the site images, lib/site-image.js). It is the same API on Android's WebView, WKWebView and
+// Electron; it keeps a photo as the response's bytes (no base64 through the Capacitor bridge, as @capacitor/filesystem would need,
+// and the desktop has no such plugin); it is a cache the WebView may clear under storage pressure, which only means a new download.
+// Never localStorage nor the device store: those are for settings (AGENTS.md).
 const OFFLINE_CACHE = 'bc-species';
 const OFFLINE_KEY = '/bc-species/offline-list.json';
-const OFFLINE_REFRESHED = 'bc.speciesOfflineAt';
-/** A newer list from the server at most once a week. */
-const OFFLINE_REFRESH_MS = 7 * 24 * 3600 * 1000;
+/** What the device keeps of the list's photos: { archive: sha256 of the thumbnails' archive, photos: { id: { thumb, full } } }. */
+const PHOTOS_KEY = '/bc-species/offline-photos.json';
+/** The key of the former weekly check (before 25 December 2026), removed. */
+const OLD_REFRESHED = 'bc.speciesOfflineAt';
+const photoKey = (/** @type {string} */ speciesId, /** @type {'thumb'|'full'} */ size) => `/bc-species/photo/${encodeURIComponent(speciesId)}/${size}`;
 
 /** The Cache Storage of the WebView, when it has one. */
 const cacheStorage = () => (typeof caches !== 'undefined' ? caches.open(OFFLINE_CACHE).catch(() => null) : Promise.resolve(null));
 
-/** The offline list: the copy the server last gave, else the one shipped with the app. @returns {Promise<OfflineSpecies[]>} */
+/** @returns {Promise<any>} a JSON entry of the cache, or null */
+async function readJson(/** @type {string} */ key) {
+  try {
+    const hit = await (await cacheStorage())?.match(key);
+    return hit ? await hit.json() : null;
+  } catch {
+    return null;
+  }
+}
+async function writeJson(/** @type {string} */ key, /** @type {unknown} */ value) {
+  await (await cacheStorage())?.put(key, new Response(JSON.stringify(value), { headers: { 'Content-Type': 'application/json' } }));
+}
+
+/** The offline list kept on the device, empty when none was downloaded yet (then the offline search has no results). @returns {Promise<OfflineSpecies[]>} */
 export async function offlineSpecies() {
   if (offlineList) return offlineList;
-  try {
-    const kept = await (await cacheStorage())?.match(OFFLINE_KEY);
-    if (kept) offlineList = /** @type {OfflineSpecies[]} */ ((await kept.json()).species);
-  } catch {
-    // Read the shipped copy.
-  }
-  if (!offlineList) offlineList = /** @type {OfflineSpecies[]} */ (/** @type {any} */ (await import('../assets/species-offline.json')).default.species);
+  const kept = await readJson(OFFLINE_KEY);
+  if (Array.isArray(kept?.species)) offlineList = kept.species;
   return offlineList ?? [];
 }
 
@@ -148,28 +166,188 @@ async function sessionToken() {
 
 const api = () => createServerApi({ baseUrl: serverUrl(), transport: serverTransport });
 
-/** Takes the server's newer offline list, now and then, while there is a network. Never fails. */
-async function refreshOfflineList() {
-  const at = Number(deviceStore.getItem(OFFLINE_REFRESHED) ?? 0);
-  if (Date.now() - at < OFFLINE_REFRESH_MS) return;
+/** @typedef {{ archive: string|null, photos: Record<string, import('./species-offline.js').KeptPhoto> }} KeptPhotos */
+/** @returns {Promise<KeptPhotos>} */
+async function keptPhotos() {
+  const k = await readJson(PHOTOS_KEY);
+  return { archive: typeof k?.archive === 'string' ? k.archive : null, photos: k?.photos && typeof k.photos === 'object' ? k.photos : {} };
+}
+
+/** Forgets the object address of a photo that changed or went. @param {string} key */
+function dropObjectUrl(key) {
+  const url = objectUrls.get(key);
+  if (url) URL.revokeObjectURL(url);
+  objectUrls.delete(key);
+}
+
+/** The catalogue species of the logbook: their photos stay when they leave the list (kept by keepPhoto, as before). */
+async function logbookSpeciesIds() {
   try {
-    const token = await sessionToken();
-    if (!token) return;
-    const list = await api().speciesOfflineList(token);
-    if (!list.species.length) return;
-    await (await cacheStorage())?.put(OFFLINE_KEY, new Response(JSON.stringify(list), { headers: { 'Content-Type': 'application/json' } }));
-    offlineList = list.species;
-    deviceStore.setItem(OFFLINE_REFRESHED, String(Date.now()));
+    const observations = speciesState.ready ? speciesState.observations : await speciesStore().observations();
+    return new Set(observations.map((o) => o.speciesId));
   } catch {
-    // Next time.
+    return new Set();
   }
 }
 
 /**
+ * Unpacks the thumbnails' archive into the cache: checked against the size and SHA-256 the list gives, then each thumbnail of a listed
+ * species whose photo is still the one the archive was made from. Returns the updated record, or null when the download failed.
+ * @param {{ url: string, size: number, sha256: string }} offered @param {OfflineSpecies[]} species @param {KeptPhotos} kept
+ * @param {Cache} store
+ */
+async function unpackThumbs(offered, species, kept, store) {
+  const response = await fetch(offered.url);
+  if (!response.ok) return null;
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.length !== offered.size || (await sha256Hex(bytes)) !== offered.sha256) return null;
+  const files = readTar(bytes);
+  const index = JSON.parse(new TextDecoder().decode(files.get('index.json') ?? new Uint8Array()) || '{}');
+  for (const { id, name, src } of archiveThumbs(index, species)) {
+    const data = files.get(name);
+    if (!data) continue;
+    if (kept.photos[id]?.thumb === src) continue;
+    await store.put(photoKey(id, 'thumb'), new Response(data.slice(), { headers: { 'Content-Type': 'image/webp' } }));
+    dropObjectUrl(photoKey(id, 'thumb'));
+    kept.photos[id] = { ...kept.photos[id], thumb: src };
+  }
+  kept.archive = offered.sha256;
+  return kept;
+}
+
+/** Downloads some photos a few at a time, recording each one; stops when `go()` says no. @param {Cache} store @param {KeptPhotos} kept */
+async function downloadPhotos(/** @type {{ id: string, url: string, src: string }[]} */ items, /** @type {'thumb'|'full'} */ size, store, kept, /** @type {() => Promise<boolean>} */ go) {
+  let next = 0;
+  let since = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      if (!(await go())) return;
+      const { id, url, src } = items[next++];
+      try {
+        const response = await fetch(url);
+        if (!response.ok) continue;
+        await store.put(photoKey(id, size), response);
+        dropObjectUrl(photoKey(id, size));
+        kept.photos[id] = { ...kept.photos[id], [size]: src };
+        if (++since >= 50) {
+          since = 0;
+          await writeJson(PHOTOS_KEY, kept);   // resumable: what is done stays done
+        }
+      } catch {
+        // This one next time.
+      }
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  await writeJson(PHOTOS_KEY, kept);
+}
+
+/** Deletes the list and its photos (Benthic+ lost or signed out); the photos of the logbook's species stay, as before. */
+async function forgetOfflineSpecies() {
+  const store = await cacheStorage();
+  const hadList = !!(await store?.match(OFFLINE_KEY));
+  const kept = await keptPhotos();
+  if (!store || (!hadList && !Object.keys(kept.photos).length)) return;
+  const keep = await logbookSpeciesIds();
+  for (const [id, had] of Object.entries(kept.photos)) {
+    if (keep.has(id)) continue;
+    for (const size of /** @type {const} */ (['thumb', 'full'])) {
+      if (!had[size]) continue;
+      await store.delete(photoKey(id, size));
+      dropObjectUrl(photoKey(id, size));
+    }
+  }
+  await store.delete(OFFLINE_KEY);
+  await store.delete(PHOTOS_KEY);
+  offlineList = null;
+}
+
+let syncing = /** @type {Promise<void>|null} */ (null);
+/**
+ * Brings the offline list and its photos up to date, with Benthic+ and a network: the list when the device has none, the app's language
+ * changed or it is a week old; the thumbnails' archive when it changed (any network); the large photos on Wi-Fi only, a few at a time,
+ * in the background, resumed where they stopped. One run at a time. Never fails.
+ */
+export function syncOfflineSpecies() {
+  if (!syncing) syncing = runSync().catch((e) => console.error('Offline species', e)).finally(() => (syncing = null));
+  return syncing;
+}
+
+async function runSync() {
+  if (!speciesPlus() || !connection.online) return;
+  const store = await cacheStorage();
+  if (!store) return;
+  const appLang = currentLanguage();
+  let list = await readJson(OFFLINE_KEY);
+  if (offlineListDue(list, appLang, Date.now())) {
+    const token = await sessionToken();
+    if (!token) return;
+    try {
+      const fresh = await api().speciesOfflineList(token, listLang(appLang));
+      if (!fresh.species.length) return;
+      list = { ...fresh, askedLang: listLang(appLang), fetchedAt: Date.now() };
+      await writeJson(OFFLINE_KEY, list);
+      offlineList = list.species;
+      deviceStore.removeItem(OLD_REFRESHED);
+    } catch {
+      if (!list) return;   // the network, an older server: next time
+    }
+  }
+  /** @type {OfflineSpecies[]} */
+  const species = list.species;
+  let kept = await keptPhotos();
+  const still = async () => speciesPlus() && connection.online;
+  if (archiveDue(kept.archive, list.thumbs) && (await still())) {
+    try {
+      kept = (await unpackThumbs(list.thumbs, species, kept, store)) ?? kept;
+      await writeJson(PHOTOS_KEY, kept);
+    } catch {
+      // Next time.
+    }
+  }
+  const plan = photoPlan(species, kept.photos, { wifi: await onWifi(), keep: await logbookSpeciesIds() });
+  for (const { id, size } of plan.remove) {
+    await store.delete(photoKey(id, size));
+    dropObjectUrl(photoKey(id, size));
+    const left = { ...kept.photos[id] };
+    delete left[size];
+    if (left.thumb || left.full) kept.photos[id] = left;
+    else delete kept.photos[id];
+  }
+  if (plan.remove.length) await writeJson(PHOTOS_KEY, kept);
+  // Thumbnails the archive does not have (photos changed since it was built), a few only: a larger gap waits for the next archive.
+  if (list.thumbs && plan.thumbs.length <= MAX_SINGLE_THUMBS) await downloadPhotos(plan.thumbs, 'thumb', store, kept, still);
+  if (plan.fulls.length) await downloadPhotos(plan.fulls, 'full', store, kept, async () => (await still()) && (await onWifi()));
+}
+
+let watching = false;
+/**
+ * Watches Benthic+, the network and the app's language once the account is known (App.svelte, after loadBenthicPlusAccount): brings
+ * the list up to date, also when the phone moves to Wi-Fi, and deletes it when the account is no longer a subscriber.
+ */
+export function startOfflineSpecies() {
+  if (watching) return;
+  watching = true;
+  $effect.root(() => {
+    $effect(() => {
+      const subscriber = benthicPlusSubscriber();
+      const on = speciesPlus();
+      connection.online;
+      currentLanguage();
+      if (!subscriber) forgetOfflineSpecies().catch((e) => console.error('Offline species', e));
+      else if (on) syncOfflineSpecies();
+    });
+  });
+  Network.addListener('networkStatusChange', () => {
+    if (speciesPlus()) syncOfflineSpecies();
+  }).catch(() => {});
+}
+
+/**
  * The add screen's search: the diver's own species first, then the catalogue (the server, or without a network the offline list).
- * `offline` tells the screen to show its notice.
+ * `offline` tells the screen to show its notice, `notice` which one (lib/species.js `catalogueNotice`).
  * @param {string} query
- * @returns {Promise<{ rows: import('./species.js').ResultRow[], offline: boolean }>}
+ * @returns {Promise<{ rows: import('./species.js').ResultRow[], offline: boolean, notice: 'offline'|'server'|null }>}
  */
 export async function searchSpecies(query) {
   const lang = currentLanguage();
@@ -181,14 +359,16 @@ export async function searchSpecies(query) {
     try {
       const token = await sessionToken();
       if (token) catalogue = (await api().speciesSearch(token, { q: query.trim(), lang: lang.split('-')[0], limit: 20 })).results;
-      refreshOfflineList();
+      syncOfflineSpecies();
     } catch {
       // UNREACHABLE, a server without the catalogue, a subscription the server no longer sees: the offline list answers.
     }
   }
-  const offline = catalogue === null;
+  const online = connection.online;
+  const notice = catalogueNotice({ online, answered: catalogue !== null });
+  const offline = notice !== null;
   if (offline) catalogue = searchOffline(await offlineSpecies(), query, lang);
-  return { rows: resultRows({ own, catalogue: catalogue ?? [], seen, offline }), offline };
+  return { rows: resultRows({ own, catalogue: catalogue ?? [], seen, offline }), offline, notice };
 }
 
 // ---- Photos ----
@@ -202,7 +382,7 @@ export async function keepPhoto(speciesId, photo) {
   const store = await cacheStorage();
   if (!store) return;
   for (const [size, url] of /** @type {const} */ ([['thumb', photo.thumbUrl], ['full', photo.url]])) {
-    const key = `/bc-species/photo/${encodeURIComponent(speciesId)}/${size}`;
+    const key = photoKey(speciesId, size);
     try {
       if (await store.match(key)) continue;
       const response = await fetch(url);
@@ -215,6 +395,20 @@ export async function keepPhoto(speciesId, photo) {
 
 /** @type {Map<string, string>} */
 const objectUrls = new Map();
+/** The object address of a photo kept on the device, or ''. @param {string} key */
+async function keptPhotoUrl(key) {
+  const known = objectUrls.get(key);
+  if (known) return known;
+  try {
+    const kept = await (await cacheStorage())?.match(key);
+    if (!kept) return '';
+    const url = URL.createObjectURL(await kept.blob());
+    objectUrls.set(key, url);
+    return url;
+  } catch {
+    return '';
+  }
+}
 /**
  * The address a catalogue photo is shown at: the copy kept on the device, else the server's address (then kept for next time).
  * @param {string} speciesId @param {import('./species.js').CataloguePhoto|null} photo @param {'thumb'|'full'} size
@@ -222,21 +416,14 @@ const objectUrls = new Map();
  */
 export async function cataloguePhotoSrc(speciesId, photo, size) {
   if (!photo) return '';
-  const key = `/bc-species/photo/${encodeURIComponent(speciesId)}/${size}`;
-  const known = objectUrls.get(key);
-  if (known) return known;
-  try {
-    const kept = await (await cacheStorage())?.match(key);
-    if (kept) {
-      const url = URL.createObjectURL(await kept.blob());
-      objectUrls.set(key, url);
-      return url;
-    }
-  } catch {
-    // The server's address.
+  const kept = await keptPhotoUrl(photoKey(speciesId, size));
+  if (kept) return kept;
+  if (connection.online) {
+    keepPhoto(speciesId, photo);
+    return size === 'thumb' ? photo.thumbUrl : photo.url;
   }
-  if (connection.online) keepPhoto(speciesId, photo);
-  return size === 'thumb' ? photo.thumbUrl : photo.url;
+  // Without a network, a large photo not downloaded yet (they come on Wi-Fi): its thumbnail, else the drawing.
+  return (size === 'full' && (await keptPhotoUrl(photoKey(speciesId, 'thumb')))) || '';
 }
 
 // ---- Descriptions (task 2026-12-23-661) ----

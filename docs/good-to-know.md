@@ -168,15 +168,20 @@ When a change makes such a feature, or changes one listed here, add or update it
 
 ## Species: offline search, a gallery photo joins the dive, the logbook by species
 
-- **What it does:** without network, « Ajouter une espèce » searches the 3,000 most observed species shipped with the app
-  (names only); their photos come when the network is back. When the network comes back while the dialog is open, the
+- **What it does:** without network, « Ajouter une espèce » searches the 3,000 most observed species. The list is not in
+  the app (since 25 December 2026): Benthic+ downloads it by itself, in the app's language and English, when there is a network
+  (again when the app's language changes, and once a week), with the thumbnails of the species in one archive (about 7 MB). The
+  large photos come down by themselves on Wi-Fi only (about 66 MB), a few at a time, and resume where they stopped; without
+  network a species shows its thumbnail when its large photo is not there yet. Before the first download, the offline search
+  finds nothing but « Ajouter … vous-même ». Losing Benthic+ or signing out deletes the list and its photos (those of the
+  logbook's species stay). When the network comes back while the dialog is open, the
   results switch to the full catalogue by themselves (task 2026-12-24-664). A photo chosen from the gallery for a species is added to the
   dive's « Photos et vidéos » too. A species added by hand (« Ajouter … vous-même ») is offered first in later searches.
   On a species' page, « Voir les N plongées dans le carnet » (under « Plongées », past 5 dives) filters the logbook to its
   dives; the × of the chip in the search box ends the filter.
 - **For whom:** Benthic+.
 - **Where it could appear:** the help of the dive's « Faune et flore », the release notes.
-- **Source:** tasks 2026-12-22-653 and 2026-12-24-664; `app/src/lib/species.svelte.js` (`searchSpecies`, `filterLogbookBySpecies`),
+- **Source:** tasks 2026-12-22-653 and 2026-12-24-664; `app/src/lib/species.svelte.js` (`searchSpecies`, `syncOfflineSpecies`, `filterLogbookBySpecies`), `app/src/lib/species-offline.js`,
   `app/src/components/SpeciesAddBody.svelte`, `app/src/components/SpeciesPhotoChoice.svelte`.
 
 ## Species: the Wikipedia description stays on the device
