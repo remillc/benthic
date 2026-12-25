@@ -7,7 +7,7 @@
   // changes, SAC) and "Equipment" (collapsed: suit, total weight, main computer); photos; notes
   // in full. Edit and an overflow menu in the navbar. A row without a value is
   // never shown.
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import Self from './DiveDetail.svelte';
   import { Page, Navbar, Link, List, Button, Popover, f7, theme } from 'framework7-svelte';
   import { dropPreviousPage, heldBack, heldNavigate, lockRouter } from '../lib/router-guard.js';
@@ -808,53 +808,47 @@
   function tabKey(e) {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
-    const next = stepTab(layout.phone ? phoneTab : tab, e.key);
-    if (layout.phone) scrollToGroup(next);
+    const next = stepTab(tab, e.key);
+    if (layout.phone) choosePhoneTab(next);
     else chooseTab(next);
     /** @type {HTMLElement|null} */ (/** @type {HTMLElement} */ (e.currentTarget).querySelector(`[data-tab="${next}"]`))?.focus();
   }
 
 
-  // --- Tablet and phone (tasks 2026-11-24-382, 386 and 387): the desktop's tabs and cards, edited in place. A tablet shows the
-  // tab chosen (each dive opens on Informations); a phone is one page of five groups, the tab row sticks under the top bar, a tap on a
-  // tab scrolls to its group and the tab of the group in view is the selected one.
+  // --- Tablet and phone (tasks 2026-11-24-382, 386 and 387): the desktop's tabs and cards, edited in place. Every device shows
+  // the tab chosen, each dive opens on Informations (task 2026-12-25-674: the phone's tabs are real tabs, no longer anchors
+  // in one long page). On a phone the tab row sticks under the top bar.
   /** The dive's trip, as the Informations tab's Conditions card names it. */
   const tripText = $derived(trip ? trip.location || t('trip.startingOn', { date: formatDate(logbook.dives.filter((d) => d.trip?.id === trip.id).map((d) => d.date).sort()[0]) }) : '');
-  /** The phone's selected tab: the group nearest the top of the page. */
-  let phoneTab = $state(/** @type {import('../lib/detail-tab.js').DetailTab} */ ('info'));
-  /** @param {import('../lib/detail-tab.js').DetailTab} key */
-  function scrollToGroup(key) {
-    phoneTab = key;
-    document.querySelector(`.page-current [data-group="${key}"]`)?.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
-  }
+  /** @type {HTMLElement|undefined} */
+  let tabsWrap = $state();
+  /** The phone panel's least height once a tab was chosen (px). */
+  let panelMin = $state(0);
   /**
-   * Keeps the selected tab and the tab row's own scroll in step with the groups on a phone.
-   * @param {HTMLElement} node the sticky tab row's box
+   * A phone's tab (task 2026-12-25-674): shows its panel. When the tab row is stuck under the top bar, the new panel starts
+   * right under it; otherwise the header area keeps its scroll. The tab row scrolls sideways to show the tab chosen.
+   * @param {import('../lib/detail-tab.js').DetailTab} key
    */
-  function watchTabs(node) {
-    const scroller = node.closest('.page-content');
-    if (!scroller) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      if (!layout.phone) return;
-      const line = node.getBoundingClientRect().bottom + 8;
-      /** @type {import('../lib/detail-tab.js').DetailTab} */
-      let current = 'info';
-      for (const group of scroller.querySelectorAll('[data-group]')) if (group.getBoundingClientRect().top <= line) current = /** @type {import('../lib/detail-tab.js').DetailTab} */ (group.getAttribute('data-group'));
-      if (current !== phoneTab) {
-        phoneTab = current;
-        const button = /** @type {HTMLElement|null} */ (node.querySelector(`[data-tab="${current}"]`));
-        const row = /** @type {HTMLElement|null} */ (node.firstElementChild);
-        if (button && row) row.scrollTo({ left: button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2, behavior: 'smooth' });
-      }
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    scroller.addEventListener('scroll', schedule, { passive: true });
-    update();
-    return { destroy: () => scroller.removeEventListener('scroll', schedule) };
+  function choosePhoneTab(key) {
+    const scroller = tabsWrap?.closest('.page-content');
+    const gap = tabsWrap?.previousElementSibling;
+    const box = scroller ? getComputedStyle(scroller) : null;
+    // The scroll at which the row sticks: the top of its place (under the gap) reaches the content edge, under the top bar.
+    const stuckAt = scroller && box && gap ? scroller.scrollTop + gap.getBoundingClientRect().bottom - scroller.getBoundingClientRect().top - parseFloat(box.paddingTop) : 0;
+    const stuck = !!scroller && scroller.scrollTop > stuckAt + 1;
+    // A short panel still fills the screen under the stuck row, so that it can start right under it.
+    if (scroller && box && tabsWrap) {
+      panelMin = Math.max(0, scroller.clientHeight - parseFloat(box.paddingTop) - parseFloat(box.paddingBottom) - tabsWrap.offsetHeight);
+    }
+    tab = key;
+    if (stuck && scroller) {
+      tick().then(() => {
+        scroller.scrollTop = stuckAt;
+      });
+    }
+    const row = /** @type {HTMLElement|null|undefined} */ (tabsWrap?.firstElementChild);
+    const button = /** @type {HTMLElement|null|undefined} */ (row?.querySelector(`[data-tab="${key}"]`));
+    if (button && row) row.scrollTo({ left: button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2, behavior: reducedMotion() ? 'auto' : 'smooth' });
   }
 
 
@@ -1099,25 +1093,24 @@
     {/if}
 
     <!-- Tablet and phone (tasks 2026-11-24-382, 386 and 387): the tabs of the desktop detail, every field edited in place.
-         A tablet shows the chosen tab; a phone is one page with the five groups one after the other, the tab row sticky. -->
+         Each shows the chosen tab only (task 2026-12-25-674 for phones); on a phone the tab row is sticky. -->
     {#if !desk}
       {@const fieldProps = { dive, prefs, preview: !!preview, trip: tripText, sac, onsign: startValidation }}
       <div class="bc-dive-detail--tabs-gap"></div>
-      <div class="bc-dive-detail--tabs-wrap" use:watchTabs>
+      <div class="bc-dive-detail--tabs-wrap" bind:this={tabsWrap}>
         <div class="bc-dive-detail--desk-tabs bc-dive-detail--tabs" class:bc-dive-detail--segmented={iosPhone} class:bc-dive-detail--tabs-wide={tabsWide} role="tablist" aria-label={t('detail.tabs')} tabindex="-1" onkeydown={tabKey}>
           {#each deskTabs as key (key)}
-            <button type="button" role="tab" data-tab={key} aria-selected={(layout.phone ? phoneTab : tab) === key} tabindex={(layout.phone ? phoneTab : tab) === key ? 0 : -1} aria-label={iosPhone && key === 'info' ? t('desktop.tab.info') : undefined} onclick={() => (layout.phone ? scrollToGroup(key) : chooseTab(key))}>{iosPhone && key === 'info' ? t('desktop.tab.infoShort') : t(`desktop.tab.${key}`)}</button>
+            <button type="button" role="tab" id="bc-tab-{uid}-{key}" data-tab={key} aria-selected={tab === key} aria-controls={layout.phone ? `bc-panel-${uid}` : undefined} tabindex={tab === key ? 0 : -1} aria-label={iosPhone && key === 'info' ? t('desktop.tab.info') : undefined} onclick={() => (layout.phone ? choosePhoneTab(key) : chooseTab(key))}>{iosPhone && key === 'info' ? t('desktop.tab.infoShort') : t(`desktop.tab.${key}`)}</button>
           {/each}
         </div>
       </div>
       {#if layout.phone}
-        {#each deskTabs as key (key)}
-          <section class="bc-dive-detail--group-tab" data-group={key} aria-labelledby="bc-group-{uid}-{key}">
-            <h2 class="bc-dive-detail--group-title" id="bc-group-{uid}-{key}">{t(`desktop.tab.${key}`)}</h2>
-            <DesktopDiveFields {...fieldProps} tab={key} hint={false} />
-            {#if key === 'notes'}{@render media()}{/if}
-          </section>
-        {/each}
+        <!-- One panel: the « Touchez un champ gris » line, then the tab's cards (detail3-android*, detail3-ios*). -->
+        <div class="bc-dive-detail--panel" id="bc-panel-{uid}" role="tabpanel" data-panel={tab} aria-labelledby="bc-tab-{uid}-{tab}" style:min-height={panelMin ? `${panelMin}px` : null}>
+          <p class="bc-dive-detail--fields-hint">{t('detail.fieldsHint')}</p>
+          <DesktopDiveFields {...fieldProps} {tab} hint={false} />
+          {#if tab === 'notes'}{@render media()}{/if}
+        </div>
       {:else}
         <DesktopDiveFields {...fieldProps} {tab} bind:readingWide={tabsWide} />
       {/if}
@@ -1510,17 +1503,15 @@
       }
     }
 
-    /* A group of the phone's page: its 14 sp title, then its cards. A tap on a tab scrolls here, under the sticky row. */
-    .bc-dive-detail--group-tab {
-      scroll-margin-top: calc(var(--f7-navbar-height) + var(--f7-safe-area-top, 0px) + 56px);
+    /* The phone's panel (task 2026-12-25-674): the line on editing, 12 px under the tab row, 16 px above the first card. */
+    .bc-dive-detail--panel {
+      padding-top: 12px;
     }
 
-    .bc-dive-detail--group-title {
-      margin: 20px 16px 8px;
-      font-family: var(--bc-title-font);
-      font-size: 14px;
-      font-weight: 600;
-      line-height: 20px;
+    .bc-dive-detail--fields-hint {
+      margin: 0 16px 16px;
+      font-size: 13px;
+      line-height: 18px;
       color: var(--bc-text-2);
     }
 

@@ -66,6 +66,8 @@
   /** iPad (tablette-plongee-notes-faune): an iOS grouped section, its uppercase header with « B+ », the thumbnails, then a
    * « 3 photos et 1 vidéo » row that opens the gallery, and « Sur tous vos appareils. » under the group. */
   const iosPad = $derived(speciesLook() === 'ios-pad');
+  /** A phone's dive detail (task 2026-12-25-674): a card with its icon and title. */
+  const phone = $derived(layout.phone && !layout.desktop);
   const countsLine = $derived.by(() => {
     if (!items.length) return t('detail.mediaNone');
     const photos = counts.photos ? t('detail.mediaPhotos', { n: counts.photos }) : '';
@@ -162,8 +164,10 @@
     item.kind === 'video' ? t('detail.mediaVideoLabel', { n: index + 1, duration: durationText(item.durationMs ?? 0) }) : t('detail.mediaPhotoLabel', { n: index + 1 });
 </script>
 
-<section class="bc-dive-media" class:bc-dive-media--ios-pad={iosPad}>
-  {#if iosPad}
+<section class="bc-dive-media" class:bc-dive-media--ios-pad={iosPad} class:bc-dive-media--phone={phone} aria-labelledby={phone ? `bc-dive-media-title-${diveId}` : undefined}>
+  {#if phone}
+    <!-- Phones (detail3-android-notes, detail3-ios-notes; task 2026-12-25-674): the title and its icon inside the card. -->
+  {:else if iosPad}
     <h2 class="bc-dive-media--title">
       <svg class="bc-dive-media--title-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2" /><circle cx="12" cy="13" r="3.5" /><path d="M8 6l2-3h4l2 3" /></svg>{t('detail.photos')}<span class="bc-dive-media--plus" title={t('benthicPlus.chipName')}>B+</span>
     </h2>
@@ -171,6 +175,12 @@
     <h2 class="bc-dive-media--title">{t('detail.photos')}</h2>
   {/if}
   <div class="bc-dive-media--card">
+    {#if phone}
+      <div class="bc-dive-media--head">
+        <span class="bc-dive-media--icon" aria-hidden="true"><Icon name="mediaFrame" size={22} /></span>
+        <h3 class="bc-dive-media--heading" id="bc-dive-media-title-{diveId}">{t('detail.photos')}</h3>
+      </div>
+    {/if}
     <div class="bc-dive-media--row" role="list">
       {#each ordered as item, index (item.hash)}
         <button type="button" class="bc-dive-media--tile" role="listitem" aria-label={labelOf(item, index)} onclick={() => (viewer = index)}>
@@ -261,6 +271,47 @@
       color: var(--bc-text);
       padding: 12px 0 8px;
       overflow: hidden;
+    }
+
+    /* Phones: a card like the others of the panel (16 px inside, the 40 px icon circle, the 16 px title). */
+    .bc-dive-media--phone {
+      margin: 12px 16px 0;
+
+      & .bc-dive-media--card {
+        padding: 16px 0 8px;
+      }
+
+      & .bc-dive-media--row {
+        padding: 12px 16px 4px;
+      }
+    }
+
+    .bc-dive-media--head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 40px;
+      padding: 0 16px;
+    }
+
+    .bc-dive-media--icon {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--bc-secondary-container);
+      color: var(--bc-on-table-selected);
+    }
+
+    .bc-dive-media--heading {
+      flex: 1;
+      margin: 0;
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 600;
+      color: var(--bc-text);
     }
 
     .bc-dive-media--row {

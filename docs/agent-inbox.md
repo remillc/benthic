@@ -12864,17 +12864,17 @@ No match at all: the Faune et flore section icon on a neutral grey gradient. Com
 
 Phone, iPhone and iPad part done in feature/fauna-phone-ios: compared side by side with their mock-ups (tests/visual/species-phone-ios.json). Kept as the app does, by Christian's choice of 24 December 2026: the back arrow ← on Android species pages, the app's date format in « Espèces observées », family names in Latin, the feminine agreement, one Notes example for every species, the iOS 26 back pill on iPhone, the header photo at the top of the iPad « Plongées » tab. Tablet and desktop parts were done earlier: task done.
 
-## [ ] 2026-12-24-666 Fauna and flora: mock-ups now use the 665 drawings
+## [x] 2026-12-24-666 Fauna and flora: mock-ups now use the 665 drawings
 
 Follow-up to 665: the Fauna and flora and species mock-ups now show the final drawings. Trout, char and lake trout use the default fish (grouper, blue gradient `#7FB3D5 → #1F5C99`); the grey seal uses the new seal. Nothing else changes on these screens. Use them to check the drawing choice from 665.
 
 **Mock-ups** (`docs/mockups`, updated): `faune-*`, `ios-faune-*`, `tablette-faune-*`, `android-tablette-faune-*`, `bureau-faune-*`, `profil-espece*-android`, `profil-especes-android`, `ios-profil-espece*`, `tablette-profil-especes*`, `android-tablette-profil-especes*`, `bureau-profil-especes*`, `detail3-android-suite-faune`, `detail3-ios-faune`, `tablette-plongee-notes-faune`, `android-tablette-detail-onglet-notes-faune-paysage`, `bureau-carnet-onglet-notes-faune`.
 
 **Check:**
-- [ ] A trout with no photo shows the grouper drawing on the blue gradient.
-- [ ] The grey seal shows the new seal drawing.
+- [x] A trout with no photo shows the grouper drawing on the blue gradient.
+- [x] The grey seal shows the new seal drawing.
 
-## [ ] 2026-12-24-667 Fauna and flora: amphibian drawing (correction to 665)
+## [x] 2026-12-24-667 Fauna and flora: amphibian drawing (correction to 665)
 
 Add a 24th drawing to the 665 table, in a new group « Amphibiens »: « Nectures et salamandres », a salamander seen from above with feathery gills (mudpuppy, olm…). Gradient `#B8A27C → #5E4A2C`; path in the mock-up.
 
@@ -12885,7 +12885,7 @@ Add a 24th drawing to the 665 table, in a new group « Amphibiens »: « Necture
 **Mock-up** (`docs/mockups`): `icones-especes` (group « Amphibiens », 24 drawings).
 
 **Check:**
-- [ ] A mudpuppy (Necturus maculosus) with no photo shows the salamander drawing.
+- [x] A mudpuppy (Necturus maculosus) with no photo shows the salamander drawing.
 
 ## [x] 2026-12-24-668 Fauna and flora: a genus or family name is not the species' name
 
@@ -12906,7 +12906,7 @@ When a species has no common name in the user's language, the server sends the c
 
 Phone, iPhone and iPad part done in feature/fauna-phone-ios: compared side by side with their mock-ups (tests/visual/species-phone-ios.json). Kept as the app does, by Christian's choice of 24 December 2026: the back arrow ← on Android species pages, the app's date format in « Espèces observées », family names in Latin, the feminine agreement, one Notes example for every species, the iOS 26 back pill on iPhone, the header photo at the top of the iPad « Plongées » tab. Tablet and desktop parts were done earlier: task done.
 
-## [ ] 2026-12-24-669 Fauna and flora: isopod and amphipod drawing (correction to 665)
+## [x] 2026-12-24-669 Fauna and flora: isopod and amphipod drawing (correction to 665)
 
 Add a 25th drawing to the 665 table, in the « Crustacés » group: « Isopodes et amphipodes », an isopod seen from above (segmented oval, antennae, short legs, two tail points). Gradient `#C9C3D6 → #5F5878`; path in the mock-up. It covers the small cave and freshwater crustaceans (aselles, gammares, caprelles, cirolanidés…).
 
@@ -12919,7 +12919,7 @@ The mock-up's cards are now a little narrower so the 10 groups fit on 4 rows; no
 **Mock-up** (`docs/mockups`): `icones-especes` (25 drawings).
 
 **Check:**
-- [ ] A gammarid (Gammarus) or an isopod (Asellus) with no photo shows the isopod drawing, not the shrimp.
+- [x] A gammarid (Gammarus) or an isopod (Asellus) with no photo shows the isopod drawing, not the shrimp.
 
 ## [x] 2026-12-24-670 Fauna and flora: larger drawings in search results; back to the results from the observation
 
@@ -12941,7 +12941,7 @@ The mock-up's cards are now a little narrower so the 10 groups fit on 4 rows; no
 
 Phone, iPhone and iPad part done in feature/fauna-phone-ios: compared side by side with their mock-ups (tests/visual/species-phone-ios.json). Kept as the app does, by Christian's choice of 24 December 2026: the back arrow ← on Android species pages, the app's date format in « Espèces observées », family names in Latin, the feminine agreement, one Notes example for every species, the iOS 26 back pill on iPhone, the header photo at the top of the iPad « Plongées » tab. Tablet and desktop parts were done earlier: task done.
 
-## [ ] 2026-12-24-671 Fauna and flora: cetacean drawing (correction to 665)
+## [x] 2026-12-24-671 Fauna and flora: cetacean drawing (correction to 665)
 
 Add a 26th drawing to the 665 table, in the « Reptiles et mammifères marins » group: « Cétacés », a dolphin in side view, horizontal, facing left (beak, melon, dorsal fin, pectoral fin, horizontal flukes). Gradient `#8FA9D6 → #2E3F7A`; path in the mock-up.
 
@@ -12955,7 +12955,7 @@ The mock-up's cards are a little narrower so the groups still fit on 4 rows; not
 **Mock-up** (`docs/mockups`): `icones-especes` (26 drawings).
 
 **Check:**
-- [ ] A bottlenose dolphin (Tursiops truncatus) or a beluga with no photo shows the dolphin; a harbour seal still shows the seal.
+- [x] A bottlenose dolphin (Tursiops truncatus) or a beluga with no photo shows the dolphin; a harbour seal still shows the seal.
 
 ## [x] 2026-12-24-672 Dive profile: icon set for computer events (follow-up to 639)
 
@@ -13032,7 +13032,7 @@ Christian decided this on 24 December 2026. **This replaces point 2 of task 670*
 
 Done (phone, iPhone and iPad) in feature/fauna-phone-ios: compared side by side with their mock-ups (tests/visual/species-phone-ios.json). Kept as the app does, by Christian's choice of 24 December 2026: the back arrow ← on Android species pages, the app's date format in « Espèces observées », family names in Latin, the feminine agreement, one Notes example for every species, the iOS 26 back pill on iPhone, the header photo at the top of the iPad « Plongées » tab.
 
-## [ ] 2026-12-25-674 Dive detail on phones: real tabs instead of anchors
+## [x] 2026-12-25-674 Dive detail on phones: real tabs instead of anchors
 
 Christian decided this on 25 December 2026, for Android phones and iPhone.
 
@@ -13054,6 +13054,8 @@ Christian decided this on 25 December 2026, for Android phones and iPhone.
 - `detail3-android-suite*` and `detail3-ios-sombre` still show the old long page; follow the tab mock-ups.
 
 **Check:**
-- [ ] Each tab shows only its sections; Informations ends after Conditions.
-- [ ] Faune et flore appears in the Notes tab (Benthic+).
-- [ ] The tab bar stays stuck at the top while scrolling a panel.
+- [x] Each tab shows only its sections; Informations ends after Conditions.
+- [x] Faune et flore appears in the Notes tab (Benthic+).
+- [x] The tab bar stays stuck at the top while scrolling a panel.
+
+Done in feature/t674-detail-tabs: compared side by side with the ten mock-ups (tests/visual/detail-tabs-674.json). On phones the Notes field is now a « Notes » card with its keyboard line, Gaz shows « Type de plongée » and « Bouteilles » as cards, and « Ordinateurs de plongée » comes after Lest, as the tab mock-ups draw them.

@@ -692,6 +692,8 @@
     "collapse": "收起旅行"
   },
   "detail": {
+    "fieldsHint": "点按灰色字段即可修改；所有内容会立即保存。",
+    "notesKeyboardHelp": "点按文字时会打开键盘；点按“确定”或其他位置即可保存。",
     "tabs": "潜水分区",
     "back": "返回日志",
     "loading": "正在加载潜水",

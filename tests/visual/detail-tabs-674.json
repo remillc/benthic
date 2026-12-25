@@ -1,0 +1,190 @@
+[
+ {
+  "name": "674-android-info",
+  "mockup": "docs/mockups/detail3-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Escoumins/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   }
+  ],
+  "note": "task 674: dive detail tab info"
+ },
+ {
+  "name": "674-android-equipement",
+  "mockup": "docs/mockups/detail3-android-equipement.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Escoumins/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"equipment\"]"
+   },
+   {
+    "wait": 800
+   }
+  ],
+  "note": "task 674: dive detail tab equipment"
+ },
+ {
+  "name": "674-android-gaz",
+  "mockup": "docs/mockups/detail3-android-gaz.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Escoumins/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"gas\"]"
+   },
+   {
+    "wait": 800
+   }
+  ],
+  "note": "task 674: dive detail tab gas"
+ },
+ {
+  "name": "674-android-notes",
+  "mockup": "docs/mockups/detail3-android-notes.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Escoumins/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"notes\"]"
+   },
+   {
+    "wait": 800
+   }
+  ],
+  "note": "task 674: dive detail tab notes"
+ },
+ {
+  "name": "674-android-carte",
+  "mockup": "docs/mockups/detail3-android-carte.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Escoumins/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"map\"]"
+   },
+   {
+    "wait": 800
+   }
+  ],
+  "note": "task 674: dive detail tab map"
+ },
+ {
+  "name": "674-ios-info",
+  "mockup": "docs/mockups/detail3-ios.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Escoumins/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   }
+  ],
+  "note": "task 674: dive detail tab info"
+ },
+ {
+  "name": "674-ios-equipement",
+  "mockup": "docs/mockups/detail3-ios-equipement.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Escoumins/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"equipment\"]"
+   },
+   {
+    "wait": 800
+   }
+  ],
+  "note": "task 674: dive detail tab equipment"
+ },
+ {
+  "name": "674-ios-gaz",
+  "mockup": "docs/mockups/detail3-ios-gaz.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Escoumins/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"gas\"]"
+   },
+   {
+    "wait": 800
+   }
+  ],
+  "note": "task 674: dive detail tab gas"
+ },
+ {
+  "name": "674-ios-notes",
+  "mockup": "docs/mockups/detail3-ios-notes.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Escoumins/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"notes\"]"
+   },
+   {
+    "wait": 800
+   }
+  ],
+  "note": "task 674: dive detail tab notes"
+ },
+ {
+  "name": "674-ios-carte",
+  "mockup": "docs/mockups/detail3-ios-carte.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Escoumins/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"map\"]"
+   },
+   {
+    "wait": 800
+   }
+  ],
+  "note": "task 674: dive detail tab map"
+ }
+]

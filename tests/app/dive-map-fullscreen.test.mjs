@@ -34,7 +34,8 @@ test('« Ouvrir dans Maps » is an accent text link with the open-externally ico
   assert.equal(fields.match(/\{@render mapLink\(\)\}/g)?.length, 3);
   // Android and the desktop read « Ouvrir dans Maps » as drawn (task 2026-11-27-416); iOS keeps « Ouvrir dans Plans ».
   // The open-externally icon follows the text since task 2026-12-01-471 (tablette-plongee-carte), with its spoken « Ouvre une autre app ».
-  assert.match(fields, /\{t\(ios \? 'sites\.openInPlans' : 'desktopDetail\.openInMaps'\)\}<ExternalMark size=\{18\} \/>/);
+  // Phones put it before the text (detail3-android-carte, detail3-ios-carte; task 2026-12-25-674).
+  assert.match(fields, /\{#if layout\.phone\}<ExternalMark size=\{18\} \/>\{\/if\}\{t\(ios \? 'sites\.openInPlans' : 'desktopDetail\.openInMaps'\)\}\{#if !layout\.phone\}<ExternalMark size=\{18\} \/>\{\/if\}/);
   assert.match(fields, /\.bc-desktop-dive-fields--maps-link \{[^}]*color: var\(--bc-code-active\)/);
   assert.match(fields, /href=\{desktopApp \? webMapUrl\(latUdeg, lonUdeg\) : mapsLink\(/);
 });

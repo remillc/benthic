@@ -21,7 +21,7 @@ test('the mark is the open-in-new icon with a hidden « Ouvre une autre app » a
 const links = [
   ['pages/SiteSheet.svelte', /\{t\(ios \? 'sites\.openInPlans' : 'sites\.openInMaps'\)\}<ExternalMark size=\{18\} \/>/, '« Ouvrir dans Maps » (Android site sheet)'],
   ['pages/SiteSheet.svelte', /bc-site-sheet--ios-open[\s\S]*?<ExternalMark size=\{16\} row \/>/, '« Ouvrir dans Plans » (iPhone site sheet)'],
-  ['components/DesktopDiveFields.svelte', /'desktopDetail\.openInMaps'\)\}<ExternalMark size=\{18\} \/>/, '« Ouvrir dans Maps / Plans » (dive Carte tab)'],
+  ['components/DesktopDiveFields.svelte', /'desktopDetail\.openInMaps'\)\}\{#if !layout\.phone\}<ExternalMark size=\{18\} \/>/, '« Ouvrir dans Maps / Plans » (dive Carte tab; before the text on phones, task 674)'],
   ['pages/About.svelte', /\{t\('about\.free\.github'\)\}<ExternalMark /, '« Voir sur GitHub »'],
   ['pages/About.svelte', /\{t\('about\.free\.website'\)\}<ExternalMark /, '« Site Web »'],
   ['pages/About.svelte', /\{#if row\.external\}\s*<div class="item-after"><ExternalMark [^>]*row \/><\/div>/, 'About rows that leave the app'],

@@ -692,6 +692,8 @@
     "collapse": "Comprimi il viaggio"
   },
   "detail": {
+    "fieldsHint": "Tocca un campo grigio per modificarlo; tutto viene salvato subito.",
+    "notesKeyboardHelp": "La tastiera si apre toccando il testo; «OK» o un tocco altrove salva.",
     "tabs": "Sezioni dell’immersione",
     "back": "Torna al logbook",
     "loading": "Caricamento dell’immersione",

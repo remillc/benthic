@@ -689,6 +689,8 @@
     "collapse": "Collapse the trip"
   },
   "detail": {
+    "fieldsHint": "Tap a grey field to change it; everything saves right away.",
+    "notesKeyboardHelp": "The keyboard opens when you tap the text; “OK” or a tap elsewhere saves.",
     "tabs": "Dive sections",
     "back": "Back to logbook",
     "loading": "Loading the dive",

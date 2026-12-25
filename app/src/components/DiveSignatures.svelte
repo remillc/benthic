@@ -7,6 +7,7 @@
   // starts a new one (a dialog on a tablet and the desktop, the full screen of the phone elsewhere).
   import DesktopEquipmentCard from './DesktopEquipmentCard.svelte';
   import Icon from './Icon.svelte';
+  import { layout } from '../lib/layout.svelte.js';
   import { validationsOf, removeValidation } from '../lib/validation.svelte.js';
   import { confirmAction } from '../lib/dialogs.js';
   import { showSnackbar } from '../lib/snackbar.js';
@@ -39,7 +40,7 @@
 </script>
 
 <DesktopEquipmentCard name="signatures" title={t('validation.section')}>
-  {#snippet icon()}<Icon name="seal" size={22} />{/snippet}
+  {#snippet icon()}<Icon name={layout.phone ? 'signatureLine' : 'seal'} size={22} />{/snippet}
   {#snippet action()}
     <button type="button" class="bc-dive-signatures--sign" data-field="sign" onclick={onsign}><Icon name="plus" size={18} />{t('validation.add')}</button>
   {/snippet}
