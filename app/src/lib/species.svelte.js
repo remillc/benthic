@@ -119,6 +119,8 @@ export const summaryOf = (speciesId) => summaries().find((s) => s.speciesId === 
 
 /** @type {OfflineSpecies[]|null} */
 let offlineList = null;
+/** The offline list's seas (lib/species-region.js, SeaLookup), null when it has none. @type {unknown} */
+let offlineSeas = null;
 // Where the offline list and its photos live: the WebView's Cache Storage (`bc-species`), as the catalogue photos and descriptions of
 // the logbook's species already do (and the site images, lib/site-image.js). It is the same API on Android's WebView, WKWebView and
 // Electron; it keeps a photo as the response's bytes (no base64 through the Capacitor bridge, as @capacitor/filesystem would need,
@@ -152,7 +154,10 @@ async function writeJson(/** @type {string} */ key, /** @type {unknown} */ value
 export async function offlineSpecies() {
   if (offlineList) return offlineList;
   const kept = await readJson(OFFLINE_KEY);
-  if (Array.isArray(kept?.species)) offlineList = kept.species;
+  if (Array.isArray(kept?.species)) {
+    offlineList = kept.species;
+    offlineSeas = kept.seas ?? null;
+  }
   return offlineList ?? [];
 }
 
@@ -261,6 +266,7 @@ async function forgetOfflineSpecies() {
   await store.delete(OFFLINE_KEY);
   await store.delete(PHOTOS_KEY);
   offlineList = null;
+  offlineSeas = null;
 }
 
 let syncing = /** @type {Promise<void>|null} */ (null);
@@ -289,6 +295,7 @@ async function runSync() {
       list = { ...fresh, askedLang: listLang(appLang), fetchedAt: Date.now() };
       await writeJson(OFFLINE_KEY, list);
       offlineList = list.species;
+      offlineSeas = list.seas ?? null;
       deviceStore.removeItem(OLD_REFRESHED);
     } catch {
       if (!list) return;   // the network, an older server: next time
@@ -392,7 +399,10 @@ export async function searchSpecies(query, near = null) {
   const online = connection.online;
   const notice = catalogueNotice({ online, answered: catalogue !== null });
   const offline = notice !== null;
-  if (offline) catalogue = searchOffline(await offlineSpecies(), query, lang, 20, nearOf(near));
+  if (offline) {
+    const list = await offlineSpecies();
+    catalogue = searchOffline(list, query, lang, 20, nearOf(near, offlineSeas));
+  }
   return { rows: resultRows({ own, catalogue: catalogue ?? [], seen, offline }), offline, notice };
 }
 

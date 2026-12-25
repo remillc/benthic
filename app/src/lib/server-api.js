@@ -534,9 +534,9 @@ export function createServerApi({ baseUrl, transport }) {
 
     /**
      * The catalogue's offline list: the most observed species, names in `lang` and English, each one's photo, and the archive of
-     * their thumbnails (`thumbs`, null when the server has none).
+     * their thumbnails (`thumbs`, null when the server has none), and the seas' lookup for ranking near the dive (`seas`, null likewise).
      * @param {string} sessionToken @param {string} lang the app's language without its region
-     * @returns {Promise<{ version: number, generatedAt: string, lang: string, species: import('./species.js').OfflineSpecies[], thumbs: { url: string, size: number, sha256: string }|null }>}
+     * @returns {Promise<{ version: number, generatedAt: string, lang: string, species: import('./species.js').OfflineSpecies[], thumbs: { url: string, size: number, sha256: string }|null, seas: import('./species-region.js').SeaLookup|null }>}
      */
     async speciesOfflineList(sessionToken, lang) {
       const r = await call('GET', `/v1/species/offline-list?${new URLSearchParams({ lang })}`, undefined, { Authorization: `Bearer ${sessionToken}` });
@@ -550,7 +550,11 @@ export function createServerApi({ baseUrl, transport }) {
         });
       const t = r.thumbs;
       const thumbs = t && typeof t.url === 'string' && typeof t.sha256 === 'string' && Number.isFinite(Number(t.size)) ? { url: t.url, size: Number(t.size), sha256: t.sha256 } : null;
-      return { version: Number(r.version) || 1, generatedAt: String(r.generatedAt ?? ''), lang: typeof r.lang === 'string' ? r.lang : '', species, thumbs };
+      // The seas' lookup (lib/species-region.js): kept as given when it has its parts, else none (an older server).
+      const z = r.seas;
+      const seas = z && Number(z.deg) > 0 && typeof z.grid === 'string' && Array.isArray(z.ids) && Array.isArray(z.neighbours)
+        ? { version: Number(z.version) || 1, deg: Number(z.deg), ids: z.ids.map(Number), grid: z.grid, neighbours: z.neighbours.map(String) } : null;
+      return { version: Number(r.version) || 1, generatedAt: String(r.generatedAt ?? ''), lang: typeof r.lang === 'string' ? r.lang : '', species, thumbs, seas };
     },
 
     /**
