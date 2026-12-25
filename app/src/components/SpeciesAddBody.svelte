@@ -108,6 +108,7 @@
 {/snippet}
 
 <div class="bc-species-add bc-species-add--{look}" class:bc-species-add--ios={iosLook}>
+  <div class="bc-species-add--top">
   <label class="bc-species-add--search">
     {#if iosLook}
       <svg class="bc-species-add--glass" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0 -13zM15.5 15.5L20 20" /></svg>
@@ -121,6 +122,7 @@
       </button>
     {/if}
   </label>
+  </div>
 
   {#if query.trim()}
     {#if offline}
@@ -163,6 +165,18 @@
 
 <style>
   @layer bc.components {
+    /* The search field stays at the top while the results scroll under it (Christian, 25 December 2026). flow-root keeps the
+       field's top margin inside, so nothing shows above it; the negative margin keeps the spacing below as it was. */
+    .bc-species-add--top {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: flow-root;
+      background: var(--bc-background);
+      padding-bottom: 8px;
+      margin-bottom: -8px;
+    }
+
     .bc-species-add--search {
       margin: 4px 24px 0;
       height: 48px;
