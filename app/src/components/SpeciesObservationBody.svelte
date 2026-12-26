@@ -7,11 +7,13 @@
   // Each device's look (lib/species-look.js), as « Espèce » (SpeciesPreviewBody.svelte): the Android phone's card (faune-observation*-
   // android), the iOS groups of the iPhone and the iPad (ios-faune-observation*, tablette-faune-observation*: « Changer la photo… »
   // and « Reprendre la photo du catalogue » as rows, NOTES, DESCRIPTION, « Retirer de cette plongée » as a red row at the end).
+  // Task 2026-12-26-678: « Répartition » after the Description (SpeciesRange.svelte), « ce site » marking this dive's site.
   import Icon from './Icon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
   import SpeciesNameTag from './SpeciesNameTag.svelte';
   import SpeciesPhotoChoice from './SpeciesPhotoChoice.svelte';
   import SpeciesDescription from './SpeciesDescription.svelte';
+  import SpeciesRange from './SpeciesRange.svelte';
   import { t, currentLanguage } from '../lib/i18n.js';
   import { descriptionLines, habitatsText, isOwnSpecies } from '../lib/species.js';
   import { speciesDescription } from '../lib/species.svelte.js';
@@ -19,9 +21,10 @@
   import { speciesLook } from '../lib/species-look.js';
 
   /**
-   * @type {{ observation: import('../lib/species.js').Observation, notes: string, ownPhoto: import('../lib/species.js').OwnPhoto|null, onremove: () => void, busy?: boolean }}
+   * `near`: the dive site's position (« Répartition »'s « ce site »).
+   * @type {{ observation: import('../lib/species.js').Observation, notes: string, ownPhoto: import('../lib/species.js').OwnPhoto|null, onremove: () => void, busy?: boolean, near?: { latUdeg: number, lonUdeg: number }|null }}
    */
-  let { observation, notes = $bindable(''), ownPhoto = $bindable(null), onremove, busy = false } = $props();
+  let { observation, notes = $bindable(''), ownPhoto = $bindable(null), onremove, busy = false, near = null } = $props();
 
   const lang = $derived(currentLanguage());
   const look = $derived(speciesLook());
@@ -94,6 +97,7 @@
       <div class="bc-species-obs--about-card"><SpeciesDescription {description} lines={descriptionLines(phoneDevice)} ios={iosLook} /></div>
     </div>
   {/if}
+  {#if !own && !observation.nameSource}<SpeciesRange speciesId={observation.speciesId} {near} />{/if}
   {#if iosLook}
     <div class="bc-species-obs--cells bc-species-obs--remove-cell">
       <button type="button" class="bc-species-obs--cell bc-species-obs--remove" disabled={busy} onclick={onremove}>{t('species.remove')}</button>

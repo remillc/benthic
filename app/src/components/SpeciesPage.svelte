@@ -9,11 +9,14 @@
   // On a phone (profil-espece-android, ios-profil-espece) the picture spans the top of a card that holds the names, the credit and
   // the three figures; « Vos photos » and the tabs follow. The iPhone takes the iOS type: bold titles, an uppercase header, the
   // chevron and inset separators of an iOS list.
+  // Task 2026-12-26-678: « Répartition » at the bottom (SpeciesRange.svelte), with no « ce site » (no dive here); none for a species
+  // shown by its genus's or family's name, nor for one of the diver's own.
   import Icon from './Icon.svelte';
   import GearIcon from './GearIcon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
   import SpeciesDescription from './SpeciesDescription.svelte';
   import SpeciesNameTag from './SpeciesNameTag.svelte';
+  import SpeciesRange from './SpeciesRange.svelte';
   import { t, currentLocale, currentLanguage } from '../lib/i18n.js';
   import { dateFormatOf, formatNumber } from '../lib/format.js';
   import { creditLine, firstAndLast, groupNameLine, recentDives, speciesTabs } from '../lib/species.js';
@@ -175,6 +178,7 @@
         {/if}
       </div>
     {/if}
+    {#if !summary.own && !summary.nameSource}<SpeciesRange speciesId={summary.speciesId} flush />{/if}
   </div>
 </div>
 

@@ -673,6 +673,13 @@
     --bc-species-ios-menu: rgb(249 249 249 / 0.97);
     --bc-species-ios-menu-line: #D1D1D6;
     --bc-species-ios-row-line: #E3E1DC;
+    /* « Répartition » of a species' page (task 2026-12-26-678, *-faune-ajouter-fiche): the lines between its rows, the « ce site » pill
+       (#114477 on #D4E2F2: 7.6:1; iOS on #E3EDF8: 8.6:1) and the sources' credit (#75787C on white: 4.6:1). */
+    --bc-species-range-line: #EFEDE8;
+    --bc-species-range-pill: #D4E2F2;
+    --bc-on-species-range-pill: #114477;
+    --bc-species-range-ios-pill: #E3EDF8;
+    --bc-species-range-credit: #75787C;
     /* iPad « PHOTOS ET VIDÉOS » (tablette-plongee-notes-faune): the « Ajouter » tile, its text and its dashed outline. */
     --bc-media-ipad-add: #1F5C99;
     --bc-media-ipad-add-line: #75787C;
@@ -1137,6 +1144,11 @@
     --bc-species-ios-menu: rgb(44 44 46 / 0.97);
     --bc-species-ios-menu-line: #48484A;
     --bc-species-ios-row-line: #3A3C40;
+    --bc-species-range-line: #2E3033;
+    --bc-species-range-pill: #1E3552;
+    --bc-on-species-range-pill: #D4E2F2;
+    --bc-species-range-ios-pill: #1E3552;
+    --bc-species-range-credit: #9A9DA1;
     --bc-media-ipad-add: #8FB6E6;
     --bc-media-ipad-add-line: #8E9196;
     --bc-species-ios-dashed: #636366;

@@ -232,6 +232,29 @@ export function resultRows({ own, catalogue, seen, offline }) {
 }
 
 /**
+ * The catalogue's results grouped by the dive's region (task 2026-12-26-678): the results whose own name, scientific name or other
+ * name is the text typed stay on top with no heading (`exact`); the others go under « Signalées dans cette région » (`region`: the
+ * species recorded in the site's sea or freshwater ecoregion) then « Ailleurs » (`elsewhere`), each in the order given (the server's
+ * or the offline search's: the neighbours first, then the most observed). Null when no result is in the region: no heading then.
+ * @param {ResultRow[]} rows the catalogue's rows, in order @param {string} query
+ * @param {(row: ResultRow) => boolean} inRegion
+ * @returns {{ exact: ResultRow[], region: ResultRow[], elsewhere: ResultRow[] }|null}
+ */
+export function regionGroups(rows, query, inRegion) {
+  const q = normalise(query.trim());
+  /** @type {{ exact: ResultRow[], region: ResultRow[], elsewhere: ResultRow[] }} */
+  const out = { exact: [], region: [], elsewhere: [] };
+  for (const r of rows) {
+    const s = r.species;
+    // A genus's or family's name (« Sébaste `genre` ») is not the species' own: it does not make an exact match (*-faune-ajouter-genre).
+    const names = [s?.nameSource ? '' : s?.name, s?.scientificName, s?.alias].filter(Boolean).map((n) => normalise(/** @type {string} */ (n)));
+    if (q && names.includes(q)) out.exact.push(r);
+    else (inRegion(r) ? out.region : out.elsewhere).push(r);
+  }
+  return out.region.length ? out : null;
+}
+
+/**
  * A new observation of a catalogue species or of an own species. `ownPhoto`: one of the dive's photos, chosen on the species' page
  * before adding (task 2026-12-24-673); an own species' observation takes the species' photo otherwise.
  * @param {{ id: string, diveId: string, now: string, species?: CatalogueSpecies|null, own?: OwnSpecies|null, notes?: string, ownPhoto?: OwnPhoto|null }} o

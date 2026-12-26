@@ -13060,7 +13060,9 @@ Christian decided this on 25 December 2026, for Android phones and iPhone.
 
 Done in feature/t674-detail-tabs: compared side by side with the ten mock-ups (tests/visual/detail-tabs-674.json). On phones the Notes field is now a « Notes » card with its keyboard line, Gaz shows « Type de plongée » and « Bouteilles » as cards, and « Ordinateurs de plongée » comes after Lest, as the tab mock-ups draw them.
 
-## [ ] 2026-12-26-678 Fauna and flora: « Répartition » on the species page; search results grouped by the site's region
+## [x] 2026-12-26-678 Fauna and flora: « Répartition » on the species page; search results grouped by the site's region
+
+Done in Add « Répartition » to the species page and group the search results by the site's region
 
 Christian decided this on 25–26 December 2026, on top of the regions decisions (IHO seas and FEOW freshwater ecoregions; search order by match level, then the site's sea or ecoregion, then neighbours, then the rest).
 

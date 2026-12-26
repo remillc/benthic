@@ -177,3 +177,56 @@ export function nearness(ecoregions, near, seas = null) {
   look(ecoregions, near.ecoregion, near.ecoregionAround);
   return best;
 }
+
+// ---- « Répartition » (task 2026-12-26-678) ----
+
+/**
+ * One list of « Répartition »: `freshwater` the FEOW ecoregions, `seas` the IHO seas; each row an area's name in the list's language
+ * (else English), `here` when it is the dive site's.
+ * @typedef {{ kind: 'freshwater'|'seas', rows: { name: string, here: boolean }[] }} RangeList
+ */
+
+/**
+ * « Répartition » of a species' page (task 2026-12-26-678): the freshwater ecoregions and the seas the species was recorded in, from
+ * the offline list (its species' coded `ecoregions` and `seas`, the lookups' `names`). A kind with no area is left out; a list from
+ * before the names (no `names`) gives nothing.
+ * - Order of the lists: a marine or brackish species, the seas first; a freshwater one, the freshwater regions first; a species of
+ *   both, the list that holds the dive site's area first, else the longer one (the server gives no record counts: the number of
+ *   areas stands for them).
+ * - Order in a list: the dive site's area first (`here`), then by name (the offline list gives no record counts either, so
+ *   « most records first » waits for the server to give an order).
+ * @param {{ habitats?: string[], ecoregions?: string, seas?: string }|null|undefined} s the species of the offline list
+ * @param {unknown} seas the list's `seas` (SeaLookup) @param {unknown} ecoregions the list's `ecoregions`
+ * @param {Near|null} near the dive site's areas (nearOf), null outside a dive or without a position
+ * @param {string} lang the app's language, for the order of the names
+ * @returns {RangeList[]}
+ */
+export function speciesRange(s, seas, ecoregions, near, lang) {
+  if (!s) return [];
+  const collator = new Intl.Collator(lang, { sensitivity: 'base' });
+  /** @param {'freshwater'|'seas'} kind @param {unknown} coded @param {unknown} lookup @param {number|null} at @returns {RangeList|null} */
+  const list = (kind, coded, lookup, at) => {
+    const names = /** @type {Partial<SeaLookup>|null} */ (lookup)?.names;
+    if (!Array.isArray(names) || typeof coded !== 'string') return null;
+    const rows = [...new Set(decodeCells(coded))]
+      .filter((i) => typeof names[i] === 'string' && names[i].trim() !== '')
+      .map((i) => ({ name: names[i].trim(), here: at === i }))
+      .sort((a, b) => Number(b.here) - Number(a.here) || collator.compare(a.name, b.name));
+    return rows.length ? { kind, rows } : null;
+  };
+  const fresh = list('freshwater', s.ecoregions, ecoregions, near?.ecoregion ?? null);
+  const salt = list('seas', s.seas, seas, near?.sea ?? null);
+  if (!fresh || !salt) return /** @type {RangeList[]} */ ([fresh ?? salt].filter(Boolean));
+  const habitats = new Set(s.habitats ?? []);
+  const wet = habitats.has('freshwater');
+  const sea = habitats.has('marine') || habitats.has('brackish');
+  let freshFirst;
+  if (wet && !sea) freshFirst = true;
+  else if (sea && !wet) freshFirst = false;
+  else if (fresh.rows[0].here !== salt.rows[0].here) freshFirst = fresh.rows[0].here;
+  else freshFirst = fresh.rows.length >= salt.rows.length;
+  return freshFirst ? [fresh, salt] : [salt, fresh];
+}
+
+/** The rows « Répartition » shows of a list before « Voir les … ». */
+export const RANGE_ROWS = 5;

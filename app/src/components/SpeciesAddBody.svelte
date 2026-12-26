@@ -12,12 +12,14 @@
   // system's search field, uppercase headings, inset grouped rows, « Ajouter … vous-même » as a blue row).
   // 25 December 2026: the species living near the dive come first within each kind of match (lib/species-region.js): `near` is the
   // dive site's position; without one, the phone's position when the app may already read it (never asked for), else none.
+  // Task 2026-12-26-678: the catalogue's results under « Signalées dans cette région » then « Ailleurs » (lib/species.js
+  // regionGroups), the exact name matches on top with no heading; no region heading when no result is in the region.
   import Icon from './Icon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
   import SpeciesNameTag from './SpeciesNameTag.svelte';
   import { t, currentLanguage } from '../lib/i18n.js';
   import { knownPosition, searchSpecies } from '../lib/species.svelte.js';
-  import { habitatsText } from '../lib/species.js';
+  import { habitatsText, regionGroups } from '../lib/species.js';
   import { connection } from '../lib/online.svelte.js';
   import { speciesLook } from '../lib/species-look.js';
 
@@ -40,6 +42,8 @@
   let query = $state('');
   /** @type {import('../lib/species.js').ResultRow[]} */
   let rows = $state([]);
+  /** The catalogue species recorded in the site's region (lib/species.svelte.js searchSpecies). @type {Set<string>} */
+  let regional = $state(new Set());
   /** Why the offline list answers: no connection, or the server did not (lib/species.js catalogueNotice); null: the catalogue. */
   let notice = $state(/** @type {'offline'|'server'|null} */ (null));
   const offline = $derived(notice !== null);
@@ -62,6 +66,7 @@
         const r = await searchSpecies(q, position);
         if (n !== asked) return;
         rows = r.rows;
+        regional = r.regional;
         notice = r.notice;
       } catch (e) {
         console.error('Searching species', e);
@@ -81,6 +86,7 @@
   const tile = $derived(look === 'page' ? 56 : look === 'ios-phone' ? 52 : 48);
   const ownRows = $derived(rows.filter((r) => r.own));
   const catalogueRows = $derived(rows.filter((r) => r.species));
+  const groups = $derived(regionGroups(catalogueRows, query, (r) => regional.has(r.key)));
 
   /** @param {import('../lib/species.js').ResultRow} r */
   function lineOf(r) {
@@ -145,7 +151,15 @@
       <p class="bc-species-add--heading">{t('species.yours')}</p>
       <div class="bc-species-add--card">{#each ownRows as r (r.key)}{@render resultRow(r)}{/each}</div>
     {/if}
-    {#if catalogueRows.length}
+    {#if groups}
+      {#if groups.exact.length}<div class="bc-species-add--exact"><div class="bc-species-add--card">{#each groups.exact as r (r.key)}{@render resultRow(r)}{/each}</div></div>{/if}
+      <p class="bc-species-add--heading" data-group="region">{t('species.inRegion')}</p>
+      <div class="bc-species-add--card">{#each groups.region as r (r.key)}{@render resultRow(r)}{/each}</div>
+      {#if groups.elsewhere.length}
+        <p class="bc-species-add--heading" data-group="elsewhere">{t('species.elsewhere')}</p>
+        <div class="bc-species-add--card">{#each groups.elsewhere as r (r.key)}{@render resultRow(r)}{/each}</div>
+      {/if}
+    {:else if catalogueRows.length}
       <p class="bc-species-add--heading">{offline ? t('species.common') : t('species.catalogue')}</p>
       <div class="bc-species-add--card">{#each catalogueRows as r (r.key)}{@render resultRow(r)}{/each}</div>
     {:else if !searching && !ownRows.length}
@@ -250,6 +264,11 @@
       font-size: 14px;
       font-weight: 600;
       color: var(--bc-text-2);
+    }
+
+    /* The exact matches, on top with no heading (task 2026-12-26-678): the heading's space above them. */
+    .bc-species-add--exact {
+      padding-top: 16px;
     }
 
     .bc-species-add--card {
