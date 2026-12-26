@@ -24,7 +24,7 @@
   import { t } from '../lib/i18n.js';
   import { offerUndo } from '../lib/undo.js';
   import { showSnackbar } from '../lib/snackbar.js';
-  import { chooseSite, createSiteHere, currentPosition } from '../lib/site-choice.js';
+  import { askedPosition, chooseSite, createSiteHere, currentPosition } from '../lib/site-choice.js';
   import { distanceParts, sitesInChoiceOrder } from '../lib/site-distance.js';
   import { SITE_SUGGESTION_LIMIT_M } from '../lib/site-suggestion.js';
 
@@ -114,7 +114,7 @@
 
   async function createHere() {
     creating = true;
-    const here = position ?? (await currentPosition());
+    const here = position ?? (await askedPosition());
     creating = false;
     createSiteHere(f7router, picks, here);
   }

@@ -9,7 +9,7 @@ test('the scan row sits between divelogs.de and the manual entry, with a camera 
   const src = read('app/src/pages/Logbook.svelte');
   const at = (key) => src.indexOf(`key: '${key}', icon:`, src.indexOf('const emptyChoices'));
   assert.ok(at('divelogs') < at('scan') && at('scan') < at('manual'));
-  assert.match(src, /camera\.present && !desktopApp \? \[\{ key: 'scan', icon: \/\*\* @type \{'qr'\} \*\/ \('qr'\), text: t\('logbook\.addScan'\), note: t\('logbook\.emptyScanNote'\) \}\]/);
+  assert.match(src, /camera\.present && !desktopApp \? \[\{ key: 'scan', icon: \/\*\* @type \{'qrMarks'\} \*\/ \('qrMarks'\), text: t\('logbook\.addScan'\), note: t\('logbook\.emptyScanNote'\) \}\]/);
   assert.match(src, /else if \(key === 'scan'\) scanQr\(\);/);
 });
 

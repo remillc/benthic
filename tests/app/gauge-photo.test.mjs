@@ -32,7 +32,7 @@ test('the plugin call carries every text, and a photo with nothing read reopens 
     assert.equal(calls[0].nothingRead, false);
     assert.equal(calls[1].nothingRead, true);
     assert.equal(calls[0].subtitle, 'Bouteille 1 · Air');
-    for (const key of ['title', 'hintMain', 'hintSub', 'flash', 'photos', 'photosDescription', 'shutter', 'manual', 'close', 'nothingTitle', 'nothingText', 'permissionReason', 'permissionButton', 'permissionDenied', 'cameraFailed']) {
+    for (const key of ['title', 'hintMain', 'hintSub', 'flash', 'photos', 'photosDescription', 'shutter', 'manual', 'close', 'nothingTitle', 'nothingText', 'permissionReason', 'permissionButton', 'permissionDenied', 'permissionAction', 'refusedTitle', 'refusedText', 'settings', 'cameraFailed']) {
       assert.equal(typeof calls[0][key], 'string', key);
       assert.ok(calls[0][key].length > 0, key);
     }
@@ -67,10 +67,13 @@ test('iOS plugin: gaugeCamera is registered and answers as Android does, with bo
   assert.match(camera, /"top": clamp\(1 - box\.maxY\)/);
   assert.match(camera, /"bottom": clamp\(1 - box\.minY\)/);
   assert.match(camera, /VNRecognizeTextRequest\(\)/);
-  // Every visible text comes from the page (the keys GaugeCameraOptions documents).
-  for (const key of ['title', 'subtitle', 'hintMain', 'hintSub', 'flash', 'photos', 'photosDescription', 'shutter', 'manual', 'close', 'nothingTitle', 'nothingText', 'permissionReason', 'permissionButton', 'permissionDenied', 'cameraFailed']) {
+  // Every visible text comes from the page (the keys GaugeCameraOptions documents). Task 2026-12-26-679: a refused camera is the
+  // alert « Appareil photo non autorisé » (refusedTitle, refusedText, « Saisir à la main » and settings), no longer the
+  // permissionDenied line, which Android's camera keeps.
+  for (const key of ['title', 'subtitle', 'hintMain', 'hintSub', 'flash', 'photos', 'photosDescription', 'shutter', 'manual', 'close', 'nothingTitle', 'nothingText', 'permissionReason', 'permissionButton', 'permissionAction', 'refusedTitle', 'refusedText', 'settings', 'cameraFailed']) {
     assert.ok(camera.includes(`text("${key}")`), key);
   }
+  assert.match(camera, /options\["askNow"\] as\? Bool/);
   assert.match(camera, /options\["nothingRead"\] as\? Bool/);
   assert.match(read('app/ios/App/App/Info.plist'), /<key>NSCameraUsageDescription<\/key>\s*<string>[^<]*cylinder gauge/);
 });

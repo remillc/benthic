@@ -16,6 +16,7 @@
   import { placeAt } from '../lib/place-lookup.js';
   import { searchPlaces } from '../lib/place-search.js';
   import { showSnackbar } from '../lib/snackbar.js';
+  import { locateDevice } from '../lib/permissions.svelte.js';
   import { offerUndo } from '../lib/undo.js';
   import { currentLanguage, t } from '../lib/i18n.js';
   const language = $derived(currentLanguage());
@@ -67,14 +68,11 @@
     setPosition({ latUdeg: p.latUdeg, lonUdeg: p.lonUdeg });
   }
 
-  function useDevicePosition() {
-    const failed = () => showSnackbar(t('sites.noDevicePosition'));
-    if (!navigator.geolocation) return failed();
-    navigator.geolocation.getCurrentPosition(
-      (pos) => setPosition({ latUdeg: Math.round(pos.coords.latitude * 1e6), lonUdeg: Math.round(pos.coords.longitude * 1e6) }),
-      failed,
-      { enableHighAccuracy: true, timeout: 15000 },
-    );
+  /** « Utiliser ma position »: the permission's explanation at first use (task 2026-12-26-679). */
+  async function useDevicePosition() {
+    const { position, reason } = await locateDevice();
+    if (position) setPosition(position);
+    else if (reason === 'unavailable') showSnackbar(t('sites.noDevicePosition'));
   }
 
   async function save() {

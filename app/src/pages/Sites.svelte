@@ -8,6 +8,7 @@
   import { onDestroy, tick, untrack } from 'svelte';
   import { Page, Navbar, NavRight, Link, List, Popover, f7, theme } from 'framework7-svelte';
   import { showSnackbar } from '../lib/snackbar.js';
+  import { locateDevice } from '../lib/permissions.svelte.js';
   import { BenthicCore } from 'benthic-core';
   import { cachedSites } from '../lib/core-cache.js';
   import Icon from '../components/Icon.svelte';
@@ -524,14 +525,11 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
   /** @param {number} uuid */
   const open = (uuid) => f7.views.current?.router.navigate(`/sites/${uuid}`);
 
-  function centreOnDevice() {
-    const failed = () => showSnackbar(t('sites.noDevicePosition'));
-    if (!navigator.geolocation) return failed();
-    navigator.geolocation.getCurrentPosition(
-      (pos) => siteMap?.centreOn({ latUdeg: Math.round(pos.coords.latitude * 1e6), lonUdeg: Math.round(pos.coords.longitude * 1e6) }),
-      failed,
-      { timeout: 15000 },
-    );
+  /** The position button: the permission's explanation at first use (task 2026-12-26-679), then the map on the diver. */
+  async function centreOnDevice() {
+    const { position, reason } = await locateDevice();
+    if (position) siteMap?.centreOn(position);
+    else if (reason === 'unavailable') showSnackbar(t('sites.noDevicePosition'));
   }
 </script>
 

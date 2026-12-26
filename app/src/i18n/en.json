@@ -528,6 +528,8 @@
     "emptyDivelogsNote": "With your divelogs.de username",
     "emptyManual": "Log a dive by hand",
     "emptyManualNote": "Date, depth and time are enough",
+    "emptySample": "Explore a sample logbook",
+    "emptyFootnote": ".benthic, .ssrf and .xml files, divelogs.de and other logbooks are imported here.",
     "emptyScanNote": "A dive shared by a buddy",
     "noFilterResults": "No dive matches the filter.",
     "imported": {
@@ -570,6 +572,7 @@
     },
     "emptyLocal": "On this phone · no dives",
     "emptyLocalTablet": "On this tablet · no dives",
+    "emptyLocalIphone": "On this iPhone · no dives",
     "emptyLocalDesktop": "On this computer · no dives",
     "emptyServer": "Connected to the Benthic server, no dives",
     "place": {
@@ -2414,6 +2417,7 @@
     "permissionReason": "Benthic uses the camera only to read the pressure on a gauge. The photo stays on this device and is not kept.",
     "permissionButton": "Allow the camera",
     "permissionDenied": "The camera is not allowed. You can choose an existing photo or type the pressure.",
+    "permissionAction": "Tap “Allow the camera” to let Benthic use it.",
     "cameraFailed": "The camera does not answer. You can choose an existing photo or type the pressure.",
     "readOne": "Pressure read",
     "readTwo": "2 pressures read",
@@ -3784,6 +3788,7 @@
     },
     "permission": {
       "title": "Allow Bluetooth",
+      "action": "Tap “Allow” to let Benthic use Bluetooth.",
       "text": {
         "android": "Android asks for the “Nearby devices” permission to find the dive computer. Benthic does not use it for anything else.",
         "ios": "iOS asks for the “Nearby devices” permission to find the dive computer. Benthic does not use it for anything else."
@@ -7591,7 +7596,10 @@
       "answer": "Answer",
       "askTitle": "Get notified of access requests",
       "askText": "When a new device asks for access to your encrypted data, Benthic notifies you on this device, even when it is closed. You compare the code and answer.",
+      "askTextIphone": "When a new device asks for access to your encrypted data, Benthic notifies you on this iPhone, even when it is closed. You compare the code and answer.",
+      "askTextIpad": "When a new device asks for access to your encrypted data, Benthic notifies you on this iPad, even when it is closed. You compare the code and answer.",
       "askNote": "The Benthic server sends no other notification.",
+      "askAction": "Tap “Continue” to allow Benthic to send you notifications.",
       "later": "Later",
       "continue": "Continue",
       "refusedTitle": "Notifications are off for Benthic",
@@ -8459,6 +8467,41 @@
       "seal": "Seal, sea lion",
       "dolphin": "Dolphin, whale",
       "alga": "Alga, plant"
+    }
+  },
+  "permission": {
+    "continue": "Continue",
+    "later": "Later",
+    "settings": "Settings",
+    "location": {
+      "title": "Find the sites around you",
+      "text": "Benthic uses your location to centre the map on you and to place a new site where you are.",
+      "note": "Benthic reads your location only while you use the app, never in the background.",
+      "action": "Tap “Continue” to allow Benthic to use your location.",
+      "refused": "Location not allowed. The map still works.",
+      "refusedTitle": "Location not allowed",
+      "refusedText": "The map still works. To find the sites around you, allow location access in Settings."
+    },
+    "camera": {
+      "title": "Read the gauge from a photo",
+      "text": "Benthic uses the camera to read the pressure shown on your gauge, at the start and at the end of the dive.",
+      "note": "The camera opens only when you tap the gauge photo button.",
+      "action": "Tap “Continue” to allow Benthic to use the camera.",
+      "screenTitle": "Gauge photo",
+      "deniedTitle": "Permission refused",
+      "deniedText": "Without access to the camera, Benthic cannot read the gauge. You can allow it in Android’s settings, under Permissions, or enter the pressure yourself.",
+      "openSettings": "Open settings",
+      "manual": "Enter the pressure by hand",
+      "refusedTitle": "Camera not allowed",
+      "refusedText": "Without the camera, Benthic cannot read the gauge. You can allow it in Settings, or type the pressure."
+    },
+    "bluetooth": {
+      "title": "Find your dive computer",
+      "text": "Benthic uses Bluetooth to find your dive computer and download your dives.",
+      "note": "Benthic does not use it for anything else.",
+      "action": "Tap “Continue” to allow Benthic to use Bluetooth.",
+      "refusedTitle": "Bluetooth not allowed",
+      "refusedText": "Without Bluetooth, Benthic cannot find your dive computer. You can allow it in Settings."
     }
   }
 }

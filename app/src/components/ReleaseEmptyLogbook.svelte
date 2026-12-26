@@ -5,10 +5,12 @@
   // centred column (520 dp of content on Android, 480 pt on iPad) with the title and its line, « Télécharger mes plongées », then a
   // paper with « Importer un fichier », « Télécharger depuis divelogs.de » and « Noter une plongée à la main ». No
   // drawing above the title (task 2026-12-07-546). Every « Créer le carnet » of the first launch lands here. Drawn by
-  // pages/Logbook.svelte over the empty detail pane.
+  // pages/Logbook.svelte over the empty detail pane. Task 2026-12-26-679: « Télécharger mes plongées » filled in Benthic blue,
+  // and « Explorer un carnet d’exemple » under the paper (`sample`), which opens the sample logbook (the demo).
   import { theme } from 'framework7-svelte';
   import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';
+  import { demo, tryDemo } from '../lib/demo.svelte.js';
 
   /**
    * @type {{
@@ -16,9 +18,10 @@
    *   choices: { key: string, icon: 'download'|'cloud'|'edit'|'qr', text: string, note: string }[],
    *   routes: Record<string, string>,
    *   onchoose: (key: string) => void,
+   *   sample?: boolean,
    * }}
    */
-  let { downloadRoute, choices, routes, onchoose } = $props();
+  let { downloadRoute, choices, routes, onchoose, sample = false } = $props();
 </script>
 
 <div class="bc-release-empty">
@@ -40,6 +43,9 @@
         </a>
       {/each}
     </nav>
+    {#if sample}
+      <button type="button" class="bc-release-empty--sample" disabled={demo.busy} onclick={() => void tryDemo()}>{t('logbook.emptySample')}</button>
+    {/if}
   </div>
 </div>
 
@@ -96,8 +102,8 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      background: var(--bc-text);
-      color: var(--bc-background);
+      background: var(--bc-empty-download);
+      color: var(--bc-on-empty-download);
       font-size: 16px;
       font-weight: 600;
       text-decoration: none;
@@ -112,6 +118,25 @@
       &:focus-visible {
         outline: 2px solid var(--bc-release-row-main);
         outline-offset: 2px;
+      }
+    }
+
+    .bc-release-empty--sample {
+      align-self: center;
+      margin-top: 20px;
+      min-height: 40px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 20px;
+      background: none;
+      color: var(--bc-release-link);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+
+      :global(.ios) & {
+        font-size: 17px;
       }
     }
 

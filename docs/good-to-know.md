@@ -225,3 +225,26 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **Source:** 25 December 2026; `app/src/lib/species-region.js`, `app/src/lib/species.js` (`searchOffline`),
   `app/src/lib/species.svelte.js` (the offline list's `seas`),
   `app/src/components/SpeciesAddBody.svelte`, benthic-server `docs/species-catalogue.md` (« Regions »).
+
+---
+
+## A refused permission can be given later
+
+- **What it does:** Benthic asks for the position, the camera or Bluetooth only the first time a feature needs it, after
+  a short explanation. « Plus tard » closes it and the next use asks again. A permission refused for good is given back
+  in the system settings: Benthic's message has a « Réglages » or « Ouvrir les réglages » button that opens them. Back from
+  the settings with the camera allowed, the gauge camera opens by itself (Android).
+- **For whom:** mobile.
+- **Where it could appear:** the help of the gauge photo and of the download, the site's privacy page, the release notes.
+- **Source:** task 2026-12-26-679; `app/src/lib/permissions.svelte.js`, `app/src/components/CameraDeniedScreen.svelte`.
+
+---
+
+## Try the app with the sample logbook
+
+- **What it does:** on an empty logbook, « Explorer un carnet d’exemple » under the ways to add dives opens a sample
+  logbook to look around. « Commencer mon carnet » in its banner leaves it and erases the sample.
+- **For whom:** mobile, without an account.
+- **Where it could appear:** a tip on the empty logbook, the site.
+- **Source:** task 2026-12-26-679; `app/src/pages/Logbook.svelte`, `app/src/components/ReleaseEmptyLogbook.svelte`,
+  `app/src/lib/demo.svelte.js`.

@@ -8,7 +8,8 @@ const read = (f) => readFileSync(new URL(`../../app/src/${f}`, import.meta.url),
 test('the Bluetooth states follow the download flow: a 96 px blue disc with a white icon, a centred title and text, the buttons in the bar', () => {
   const page = read('pages/Download.svelte');
   assert.match(page, /bc-download--disc bc-download--disc-bluetooth/);
-  assert.match(page, /<Icon name=\{phase === 'none' \? 'bluetoothOff' : 'bluetooth'\} size=\{44\} weight=\{2\} \/>/);
+  // 44 px, 48 px on the Android « Autoriser le Bluetooth » (android-telechargement-autorisation, task 679).
+  assert.match(page, /<Icon name=\{phase === 'none' \? 'bluetoothOff' : 'bluetooth'\} size=\{androidPermission \? 48 : 44\} weight=\{2\} \/>/);
   assert.match(page, /\.bc-download--disc \{[^}]*width: 96px;[^}]*height: 96px;/);
   assert.match(page, /\.bc-download--disc-bluetooth \{[^}]*var\(--bc-bluetooth-disc\)/);
   assert.match(read('theme.css'), /--bc-bluetooth-disc: #1F5C99;/);

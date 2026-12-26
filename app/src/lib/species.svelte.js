@@ -14,6 +14,7 @@ import { isRelease } from './edition.js';
 import { connection } from './online.svelte.js';
 import { currentLanguage, t } from './i18n.js';
 import { createServerApi } from './server-api.js';
+import { positionIfAllowed } from './permissions.svelte.js';
 import { serverUrl } from './server-url.js';
 import { serverTransport } from './server-transport.js';
 import { createSpeciesStore } from './species-store.js';
@@ -363,16 +364,7 @@ export function startOfflineSpecies() {
  */
 export async function knownPosition() {
   try {
-    if (typeof navigator === 'undefined' || !navigator.geolocation || !navigator.permissions?.query) return null;
-    const state = await navigator.permissions.query({ name: 'geolocation' });
-    if (state.state !== 'granted') return null;
-    return await new Promise((resolve) => {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => resolve({ latUdeg: Math.round(pos.coords.latitude * 1e6), lonUdeg: Math.round(pos.coords.longitude * 1e6) }),
-        () => resolve(null),
-        { enableHighAccuracy: false, timeout: 3000, maximumAge: 30 * 60 * 1000 },
-      );
-    });
+    return await positionIfAllowed({ highAccuracy: false, timeoutMs: 3000, maximumAgeMs: 30 * 60 * 1000 });
   } catch {
     return null;
   }

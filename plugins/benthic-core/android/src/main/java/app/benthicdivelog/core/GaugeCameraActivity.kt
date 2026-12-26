@@ -19,6 +19,9 @@ import android.graphics.drawable.GradientDrawable
 import android.media.ExifInterface
 import android.net.Uri
 import android.os.Bundle
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.StyleSpan
 import android.util.Base64
 import android.util.Log
 import android.util.TypedValue
@@ -282,7 +285,16 @@ class GaugeCameraActivity : AppCompatActivity() {
 
     private fun showPermissionPanel(denied: Boolean) {
         permissionPanel.visibility = View.VISIBLE
-        permissionText.text = str(if (denied) "permissionDenied" else "permissionReason")
+        // The reason, then in bold the sentence that says what the button does (task 2026-12-26-679).
+        permissionText.text = if (denied || str("permissionAction").isEmpty()) {
+            str(if (denied) "permissionDenied" else "permissionReason")
+        } else {
+            SpannableStringBuilder(str("permissionReason")).append("\n").also { b ->
+                val start = b.length
+                b.append(str("permissionAction"))
+                b.setSpan(StyleSpan(Typeface.BOLD), start, b.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
         permissionButton.visibility = if (denied) View.GONE else View.VISIBLE
         shutter.visibility = View.INVISIBLE
         shutter.isClickable = false

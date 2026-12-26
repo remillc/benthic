@@ -77,6 +77,7 @@
   import { openBenthicInWindow } from './lib/benthic-open.svelte.js';
   import Welcome from './components/Welcome.svelte';
   import DemoHost from './components/DemoHost.svelte';
+  import PermissionHost from './components/PermissionHost.svelte';
   import FeedbackHost from './components/FeedbackHost.svelte';
   import DesktopUpdateNotice from './components/DesktopUpdateNotice.svelte';
   import { watchUpdates } from './lib/desktop-updates.svelte.js';
@@ -675,6 +676,8 @@
   {#if devAccounts}{#await import('./components/DevToolsHost.svelte') then { default: DevToolsHost }}<DevToolsHost />{/await}{/if}
   <Welcome />
   <DemoHost />
+  <!-- A permission's explanation, asked at first use (task 2026-12-26-679), and Android's refused camera. -->
+  <PermissionHost />
   <!-- The « Signaler » tab and dialog (task 2026-12-11-579): in every version, signed in or not (Christian, 11 December 2026). -->
   <FeedbackHost />
   <!-- Desktop: with the logbook closed (« Fermer le carnet ») the window shows its start screen. The release edition shows « Pour commencer » (task 2026-11-16-228). -->

@@ -39,6 +39,64 @@ export const PLUS_FIRST = new Map([
 export const RELEASE_NOTES = {
   next: [
     {
+      title: { fr: 'Autorisations', en: 'Permissions', de: 'Berechtigungen', es: 'Permisos', ja: '許可', it: 'Autorizzazioni', ko: '권한', zh: '权限' },
+      lines: [
+        {
+          label: 'improved',
+          only: 'mobile',
+          fr: 'Benthic ne demande plus rien au premier lancement : la position, l’appareil photo et le Bluetooth sont demandés à la première utilisation, après une courte explication.',
+          en: 'Benthic no longer asks for anything at first launch: location, camera and Bluetooth are asked the first time you use them, after a short explanation.',
+          de: 'Benthic fragt beim ersten Start nichts mehr: Position, Kamera und Bluetooth werden bei der ersten Nutzung angefragt, nach einer kurzen Erklärung.',
+          es: 'Benthic ya no pide nada en el primer inicio: la posición, la cámara y el Bluetooth se piden la primera vez que se usan, tras una breve explicación.',
+          ja: '初回起動時に何も求めなくなりました。位置情報、カメラ、Bluetooth は、初めて使うときに短い説明のあとで求めます。',
+          it: 'Benthic non chiede più nulla al primo avvio: posizione, fotocamera e Bluetooth vengono chiesti al primo utilizzo, dopo una breve spiegazione.',
+          ko: '처음 실행할 때 아무것도 묻지 않아요. 위치, 카메라, 블루투스는 처음 사용할 때 짧은 설명 뒤에 요청해요.',
+          zh: 'Benthic 首次启动时不再请求任何权限：位置、相机和蓝牙会在你首次使用时、简短说明之后才请求。',
+        },
+        {
+          label: 'improved',
+          only: 'mobile',
+          fr: 'Une autorisation refusée : un message dit comment la permettre dans les réglages, ou comment continuer sans elle.',
+          en: 'A refused permission: a message says how to allow it in the settings, or how to go on without it.',
+          de: 'Eine verweigerte Berechtigung: Eine Meldung zeigt, wie sie in den Einstellungen erlaubt wird oder wie es ohne sie weitergeht.',
+          es: 'Un permiso denegado: un mensaje indica cómo permitirlo en los ajustes o cómo seguir sin él.',
+          ja: '許可を拒否したとき、設定で許可する方法か、許可なしで続ける方法を表示します。',
+          it: 'Un’autorizzazione negata: un messaggio spiega come consentirla nelle impostazioni o come proseguire senza.',
+          ko: '권한을 거부하면 설정에서 허용하는 방법이나 권한 없이 계속하는 방법을 알려 줘요.',
+          zh: '权限被拒绝时，会提示如何在设置中允许，或如何在没有该权限时继续。',
+        },
+      ],
+    },
+    {
+      title: { fr: 'Carnet vide', en: 'Empty logbook', de: 'Leeres Logbuch', es: 'Diario vacío', ja: '空のログブック', it: 'Logbook vuoto', ko: '빈 로그북', zh: '空日志' },
+      lines: [
+        {
+          label: 'new',
+          only: 'mobile',
+          fr: '« Explorer un carnet d’exemple » ouvre un carnet d’exemple pour découvrir l’app.',
+          en: '“Explore a sample logbook” opens a sample logbook to discover the app.',
+          de: '„Ein Beispiel-Logbuch ansehen“ öffnet ein Beispiel-Logbuch, um die App kennenzulernen.',
+          es: '“Explorar un diario de ejemplo” abre un diario de ejemplo para descubrir la app.',
+          ja: '「サンプルのログブックを見る」で、アプリを試せるサンプルのログブックが開きます。',
+          it: '“Esplora un logbook di esempio” apre un logbook di esempio per scoprire l’app.',
+          ko: '“샘플 로그북 둘러보기”로 앱을 살펴볼 수 있는 샘플 로그북이 열려요.',
+          zh: '“浏览示例日志”会打开一个示例日志，帮助你了解应用。',
+        },
+        {
+          label: 'improved',
+          only: 'mobile',
+          fr: '« Télécharger mes plongées » est un bouton bleu, plus facile à repérer.',
+          en: '“Download my dives” is a blue button, easier to spot.',
+          de: '„Meine Tauchgänge laden“ ist eine blaue Schaltfläche und leichter zu finden.',
+          es: '“Descargar mis inmersiones” es un botón azul, más fácil de ver.',
+          ja: '「ダイブをダウンロード」は青いボタンになり、見つけやすくなりました。',
+          it: '“Scarica le mie immersioni” è un pulsante blu, più facile da trovare.',
+          ko: '“내 다이빙 내려받기”가 파란 버튼이 되어 찾기 쉬워졌어요.',
+          zh: '“下载我的潜水”现在是蓝色按钮，更容易找到。',
+        },
+      ],
+    },
+    {
       title: { fr: 'Faune et flore', en: 'Wildlife', de: 'Tiere und Pflanzen', es: 'Fauna y flora', ja: '動植物', it: 'Fauna e flora', ko: '동식물', zh: '动植物' },
       lines: [
         {

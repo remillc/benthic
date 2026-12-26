@@ -583,7 +583,10 @@
       "plus": "Benthic+",
       "computer": "이 컴퓨터",
       "phone": "이 휴대폰"
-    }
+    },
+    "emptyLocalIphone": "이 iPhone · 다이빙 없음",
+    "emptySample": "샘플 로그북 둘러보기",
+    "emptyFootnote": ".benthic, .ssrf, .xml 파일, divelogs.de 및 다른 로그북을 여기서 가져올 수 있어요."
   },
   "sync": {
     "failure": {
@@ -2453,7 +2456,8 @@
     "for": "대상",
     "again": "다른 사진",
     "use": "사용",
-    "thumbnail": "게이지 사진"
+    "thumbnail": "게이지 사진",
+    "permissionAction": "“카메라 허용”을 탭하면 카메라를 사용하도록 허용할 수 있어요."
   },
   "edit": {
     "title": "다이빙 수정",
@@ -3816,7 +3820,8 @@
         "android": "다이브 컴퓨터를 찾기 위해 Android가 “근처 기기” 권한을 요청해요. Benthic은 다른 용도로 사용하지 않아요.",
         "ios": "다이브 컴퓨터를 찾기 위해 iOS가 “근처 기기” 권한을 요청해요. Benthic은 다른 용도로 사용하지 않아요."
       },
-      "button": "허용"
+      "button": "허용",
+      "action": "“허용”을 탭하면 블루투스를 사용하도록 허용할 수 있어요."
     },
     "denied": {
       "title": "권한이 거부됐어요",
@@ -7682,6 +7687,8 @@
       "answer": "응답",
       "askTitle": "접근 요청 알림 받기",
       "askText": "새 기기가 암호화된 데이터에 대한 접근을 요청하면, 앱이 닫혀 있어도 Benthic이 이 기기로 알려 드려요. 코드를 비교하고 응답하세요.",
+      "askTextIphone": "새 기기가 암호화된 데이터에 대한 접근을 요청하면, 앱이 닫혀 있어도 Benthic이 이 iPhone으로 알려 드려요. 코드를 비교하고 응답하세요.",
+      "askTextIpad": "새 기기가 암호화된 데이터에 대한 접근을 요청하면, 앱이 닫혀 있어도 Benthic이 이 iPad로 알려 드려요. 코드를 비교하고 응답하세요.",
       "askNote": "Benthic 서버는 다른 알림을 보내지 않아요.",
       "later": "나중에",
       "continue": "계속",
@@ -7689,7 +7696,8 @@
       "refusedTitleIos": "알림이 꺼져 있어요",
       "refusedText": "새 기기의 접근 요청과 미리 알림은 앱이 열려 있을 때만 표시돼요.",
       "openAndroid": "Android 설정 열기",
-      "openIos": "iPhone 설정 열기"
+      "openIos": "iPhone 설정 열기",
+      "askAction": "“계속”을 탭하면 Benthic이 알림을 보내도록 허용할 수 있어요."
     },
     "encrypted": {
       "welcomeTitle": "로그북이 준비됐어요. 암호화된 정보는 아직 열지 않았어요.",
@@ -8585,6 +8593,41 @@
       "seal": "물범, 바다사자",
       "dolphin": "돌고래, 고래",
       "alga": "해조, 식물"
+    }
+  },
+  "permission": {
+    "continue": "계속",
+    "later": "나중에",
+    "settings": "설정",
+    "location": {
+      "title": "주변 다이빙 사이트 찾기",
+      "text": "Benthic은 위치를 사용해 지도를 현재 위치에 맞추고 새 사이트를 현재 위치에 놓아요.",
+      "note": "Benthic은 앱을 사용하는 동안에만 위치를 읽고, 백그라운드에서는 읽지 않아요.",
+      "action": "“계속”을 탭하면 Benthic이 위치를 사용하도록 허용할 수 있어요.",
+      "refused": "위치가 허용되지 않았어요. 지도는 계속 사용할 수 있어요.",
+      "refusedTitle": "위치가 허용되지 않음",
+      "refusedText": "지도는 계속 사용할 수 있어요. 주변 사이트를 찾으려면 설정에서 위치 접근을 허용하세요."
+    },
+    "camera": {
+      "title": "사진으로 게이지 읽기",
+      "text": "Benthic은 카메라로 다이빙 시작과 끝에 게이지에 표시된 압력을 읽어요.",
+      "note": "카메라는 게이지 사진 버튼을 탭할 때만 열려요.",
+      "action": "“계속”을 탭하면 Benthic이 카메라를 사용하도록 허용할 수 있어요.",
+      "screenTitle": "게이지 사진",
+      "deniedTitle": "권한이 거부됨",
+      "deniedText": "카메라에 접근할 수 없으면 Benthic이 게이지를 읽을 수 없어요. Android 설정의 권한에서 허용하거나 압력을 직접 입력하세요.",
+      "openSettings": "설정 열기",
+      "manual": "압력 직접 입력",
+      "refusedTitle": "카메라가 허용되지 않음",
+      "refusedText": "카메라가 없으면 Benthic이 게이지를 읽을 수 없어요. 설정에서 허용하거나 압력을 직접 입력하세요."
+    },
+    "bluetooth": {
+      "title": "다이브 컴퓨터 찾기",
+      "text": "Benthic은 블루투스로 다이브 컴퓨터를 찾고 다이빙을 내려받아요.",
+      "note": "Benthic은 다른 용도로 사용하지 않아요.",
+      "action": "“계속”을 탭하면 Benthic이 블루투스를 사용하도록 허용할 수 있어요.",
+      "refusedTitle": "블루투스가 허용되지 않음",
+      "refusedText": "블루투스가 없으면 Benthic이 다이브 컴퓨터를 찾을 수 없어요. 설정에서 허용할 수 있어요."
     }
   }
 }

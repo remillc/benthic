@@ -70,7 +70,12 @@ export function withWaterType(result) {
  * @property {string} permissionButton
  * @property {string} permissionDenied
  * @property {string} cameraFailed
+ * @property {string} [permissionAction] the bold sentence under permissionReason (task 2026-12-26-679)
+ * @property {string} [refusedTitle] iOS: the alert of a refused camera, « Appareil photo non autorisé »
+ * @property {string} [refusedText] iOS: its text
+ * @property {string} [settings] iOS: its « Réglages » button (the other one is `manual`)
  * @property {boolean} [nothingRead] open on the "nothing read" alert
+ * @property {boolean} [askNow] iOS: Benthic's explanation was shown before, the camera asks at once over its frame (iPad)
  */
 
 /**
@@ -1033,6 +1038,15 @@ export function withWaterType(result) {
  *   The system dialog that turns Bluetooth on.
  * @property {() => Promise<void>} openAppSettings
  *   The app's page of the system settings (a permission refused for good).
+ * @property {(options: {name: 'camera'|'location'}) => Promise<{state: 'granted'|'denied'|'prompt'}>} permissionStatus
+ *   A permission asked at first use, after Benthic's explanation (task 2026-12-26-679); never asks. 'denied': refused, the
+ *   system will not ask again; 'prompt' also covers Android's « refused once ». The position: while the app is in use only.
+ * @property {(options: {name: 'camera'|'location'}) => Promise<{state: 'granted'|'denied'|'prompt'}>} requestAppPermission
+ *   The system's request for it, once the diver chose « Continuer ». Android answers 'denied' for any refusal.
+ * @property {(options?: {highAccuracy?: boolean, timeoutMs?: number, maximumAgeMs?: number}) => Promise<{latUdeg: number, lonUdeg: number}>} currentPosition
+ *   iOS: one reading of the position by CoreLocation (the web view's geolocation would ask again, for the page); rejects
+ *   with NO_POSITION without the permission or a fix in time; never asks. Android rejects with UNIMPLEMENTED: the web view
+ *   reads it (navigator.geolocation).
  * @property {(options: GaugeCameraOptions) => Promise<GaugeCameraResult>} gaugeCamera
  *   The full-screen camera that reads cylinder pressures (see GaugeCameraResult). Android: CameraX and ML Kit;
  *   iOS: AVFoundation and Vision (VNRecognizeTextRequest). Asks the camera permission itself.
@@ -1511,6 +1525,9 @@ export const BenthicCore = {
   requestBluetoothPermission: () => native.requestBluetoothPermission(),
   enableBluetooth: () => native.enableBluetooth(),
   openAppSettings: () => native.openAppSettings(),
+  permissionStatus: (options) => native.permissionStatus(options),
+  requestAppPermission: (options) => native.requestAppPermission(options),
+  currentPosition: (options = {}) => native.currentPosition(options),
   contentShown: () => native.contentShown(),
   readSharedFile: (options) => native.readSharedFile(options),
   gaugeCamera: (options) => native.gaugeCamera(options),

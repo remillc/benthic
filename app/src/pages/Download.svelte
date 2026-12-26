@@ -27,6 +27,7 @@
   import { BenthicCore } from 'benthic-core';
   import ExternalMark from '../components/ExternalMark.svelte';
   import Icon from '../components/Icon.svelte';
+  import PermissionAsk from '../components/PermissionAsk.svelte';
   import ChoiceDialog from '../components/ChoiceDialog.svelte';
   import LoadingIndicator from '../components/LoadingIndicator.svelte';
   import DownloadRing from '../components/DownloadRing.svelte';
@@ -245,6 +246,14 @@
       };
       if (status.permission !== 'granted') {
         if (usbOnly()) return;
+        // iPhone (task 2026-12-26-679, ios-autorisation-bluetooth*): Benthic's explanation over the search, then iOS's
+        // request; a refusal is the alert « Bluetooth non autorisé ».
+        if (system === 'iphone') {
+          phase = 'choose';
+          if (status.permission === 'denied') bluetoothRefused();
+          else bluetoothAsk = true;
+          return;
+        }
         phase = status.permission === 'denied' ? 'denied' : 'permission';
         return;
       }
@@ -265,6 +274,50 @@
       console.error('Bluetooth status', e);
       phase = 'none';
     }
+  }
+
+  /** iPhone: the explanation of the Bluetooth permission is on screen (ios-autorisation-bluetooth). */
+  let bluetoothAsk = $state(false);
+
+  /** « Continuer »: iOS's request; allowed, the search starts. */
+  async function continueBluetooth() {
+    bluetoothAsk = false;
+    try {
+      const status = await BenthicCore.requestBluetoothPermission();
+      if (status.permission === 'granted') check();
+      else bluetoothRefused();
+    } catch (e) {
+      console.error('Bluetooth permission', e);
+      bluetoothRefused();
+    }
+  }
+
+  /** « Plus tard »: the download closes; the next one asks again. */
+  function laterBluetooth() {
+    bluetoothAsk = false;
+    leaving = true;
+    f7router.back();
+  }
+
+  /** iPhone: the alert « Bluetooth non autorisé » (ios-autorisation-bluetooth-refusee); then the refused state's screen. */
+  function bluetoothRefused() {
+    f7.dialog
+      .create({
+        title: t('permission.bluetooth.refusedTitle'),
+        text: t('permission.bluetooth.refusedText'),
+        buttons: [
+          { text: t('dialog.ok'), onClick: () => (phase = 'denied') },
+          {
+            text: t('permission.settings'),
+            bold: true,
+            onClick: () => {
+              phase = 'denied';
+              void BenthicCore.openAppSettings().catch(() => {});
+            },
+          },
+        ],
+      })
+      .open();
   }
 
   async function askPermission() {
@@ -886,6 +939,9 @@
   const kind = $derived(desktopApp ? 'desktop' : !layout.phone ? 'tablet' : theme.ios ? 'iphone' : 'phone');
   /** Which system's words: the permission texts name Android or iOS, the settings are those of the Android device, the iPhone or the iPad. */
   const system = $derived(!theme.ios ? 'android' : layout.split ? 'ipad' : 'iphone');
+  /** The Android phone and tablet « Autoriser le Bluetooth » of task 679 (android-telechargement-autorisation): the bold
+   * line, the 48 px icon and the blue 56 px button; the desktop and iOS keep theirs. */
+  const androidPermission = $derived(phase === 'permission' && !theme.ios && !desktopApp);
   const percent = $derived(Math.round(fraction * 100));
   const product = $derived(computer?.product ?? '');
   /** The hint pill under the ring; none over USB (task 2026-12-05-515). */
@@ -1014,11 +1070,13 @@
 
   <!-- The Bluetooth states (task 2026-11-24-378): the flow's own layout, a blue 96 px disc, a centred title and text; the buttons are the bar's. -->
   {#snippet bluetoothState()}
-    <div class="bc-download--center">
-      <span class="bc-download--disc bc-download--disc-bluetooth" aria-hidden="true"><Icon name={phase === 'none' ? 'bluetoothOff' : 'bluetooth'} size={44} weight={2} /></span>
+    <div class="bc-download--center" class:bc-download--center-permission={phase === 'permission'}>
+      <span class="bc-download--disc bc-download--disc-bluetooth" aria-hidden="true"><Icon name={phase === 'none' ? 'bluetoothOff' : 'bluetooth'} size={androidPermission ? 48 : 44} weight={2} /></span>
       <h1 class="bc-download--title">{t(`download.${phase}.title`)}</h1>
       <p class="bc-download--text">
         {phase === 'permission' ? t(`download.permission.text.${system === 'android' ? 'android' : 'ios'}`) : phase === 'denied' ? t(`download.denied.text.${system}`) : t(`download.${phase}.text`)}
+        <!-- The bold sentence of every permission's explanation (task 2026-12-26-679, android-telechargement-autorisation). -->
+        {#if androidPermission}<br /><strong class="bc-download--text-action">{t('download.permission.action')}</strong>{/if}
       </p>
     </div>
   {/snippet}
@@ -1077,7 +1135,7 @@
   {#snippet actions()}
     <div class="bc-download--actions" class:bc-download--actions-bar={!desktopApp} class:bc-download--actions-hug={phase === 'downloading'}>
       {#if phase === 'permission'}
-        <button type="button" class="bc-download--filled" onclick={askPermission}>{t('download.permission.button')}</button>
+        <button type="button" class="bc-download--filled" class:bc-download--filled-permission={androidPermission} onclick={askPermission}>{t('download.permission.button')}</button>
       {:else if phase === 'denied'}
         <button type="button" class="bc-download--filled" onclick={() => BenthicCore.openAppSettings()}>{t('download.denied.button')}<ExternalMark size={theme.ios ? 17 : 15} /></button>
         <button type="button" class="bc-text-button" onclick={askPermission}>{t('download.denied.again')}</button>
@@ -1443,6 +1501,18 @@
     {#if showActions && !desktopApp}{@render actions()}{/if}
   {/snippet}
 </Page>
+
+{#if bluetoothAsk}
+  <PermissionAsk
+    icon="permissionBluetooth"
+    title={t('permission.bluetooth.title')}
+    text={t('permission.bluetooth.text')}
+    note={t('permission.bluetooth.note')}
+    action={t('permission.bluetooth.action')}
+    oncontinue={continueBluetooth}
+    onlater={laterBluetooth}
+  />
+{/if}
 
 <!-- The Bluetooth chooser; a USB cable's is the page itself (picking). -->
 {#if choosing && !choosing.usb && choosing.step === 'vendor'}
@@ -2100,6 +2170,22 @@
       gap: 8px;
     }
 
+    /* Android phone (android-telechargement-*): the bar's row starts 8 dp under the status bar, as drawn; the page under it
+       does not move. Only this page's bar; the others keep Framework7's. */
+    :global(.md .page.bc-download--phone > .navbar .navbar-inner) {
+      transform: translateY(8px);
+    }
+
+    /* Android phone « Autoriser le Bluetooth » (android-telechargement-autorisation, task 679): the disc 48 px under the bar, the
+       title 20 px under the disc. */
+    :global(.bc-download--phone) .bc-download--center.bc-download--center-permission {
+      margin-top: 56px;
+
+      .bc-download--title {
+        margin-top: 12px;
+      }
+    }
+
     .bc-download--title {
       margin: 16px 0 0;
       font-size: 24px;
@@ -2205,6 +2291,12 @@
         font-size: 17px;
         line-height: 22px;
       }
+    }
+
+    /* « Touchez « Autoriser » pour lui permettre d’utiliser le Bluetooth. » (task 2026-12-26-679). */
+    .bc-download--text-action {
+      font-weight: 600;
+      color: var(--bc-text);
     }
 
     /* The progress (task 2026-12-05-515, mock-ups *-telechargement-encours): what is happening 20 px under the ring
@@ -2618,6 +2710,16 @@
     .bc-download--filled-blue {
       background: var(--bc-bluetooth-action);
       color: var(--bc-on-bluetooth-action);
+    }
+
+    /* Android « Autoriser »: the blue 56 px button of the permission screens (android-telechargement-autorisation). */
+    .bc-download--filled.bc-download--filled-permission {
+      height: 56px;
+      border-radius: 28px;
+      background: var(--bc-bluetooth-action);
+      color: var(--bc-on-bluetooth-action);
+      font-size: 16px;
+      font-weight: 600;
     }
 
     @keyframes bc-download-spin {

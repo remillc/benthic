@@ -125,7 +125,9 @@ test('the snackbars of the three paths and the empty logbook line, in French and
     assert.ok(get(langs.en, key), `${key} in English`);
   }
   assert.equal(langs.fr.logbook.emptyLocal, 'Sur ce téléphone · aucune plongée');
-  assert.match(read('pages/Logbook.svelte'), /else if !theme\.ios\}[\s\S]*deviceKey\('logbook\.emptyLocal', deviceKind\(\)\)/);
+  // Without an account, the line says where the logbook is, on Android and, since task 2026-12-26-679, on the iPhone too.
+  assert.equal(langs.fr.logbook.emptyLocalIphone, 'Sur cet iPhone · aucune plongée');
+  assert.match(read('pages/Logbook.svelte'), /theme\.ios \? 'logbook\.emptyLocalIphone' : deviceKey\('logbook\.emptyLocal', deviceKind\(\)\)/);
   assert.match(read('lib/account.js'), /showSnackbar\(t\(keys\[kind\]\)\)/);
 });
 

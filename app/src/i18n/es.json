@@ -623,7 +623,10 @@
       "plus": "Benthic+",
       "computer": "en este ordenador",
       "phone": "en este teléfono"
-    }
+    },
+    "emptyLocalIphone": "En este iPhone · sin inmersiones",
+    "emptySample": "Explorar un diario de ejemplo",
+    "emptyFootnote": "Aquí se importan archivos .benthic, .ssrf y .xml, divelogs.de y otros diarios."
   },
   "sync": {
     "failure": {
@@ -2580,7 +2583,8 @@
     "for": "Para",
     "again": "Otra foto",
     "use": "Usar",
-    "thumbnail": "Foto del manómetro"
+    "thumbnail": "Foto del manómetro",
+    "permissionAction": "Toque “Permitir la cámara” para permitir que la use."
   },
   "edit": {
     "title": "Editar la inmersión",
@@ -3988,7 +3992,8 @@
         "android": "Android pide el permiso “Dispositivos cercanos” para encontrar el ordenador de buceo. Benthic no lo usa para nada más.",
         "ios": "iOS pide el permiso “Dispositivos cercanos” para encontrar el ordenador de buceo. Benthic no lo usa para nada más."
       },
-      "button": "Permitir"
+      "button": "Permitir",
+      "action": "Toque “Permitir” para permitir que use el Bluetooth."
     },
     "denied": {
       "title": "Permiso rechazado",
@@ -7966,6 +7971,8 @@
       "answer": "Responder",
       "askTitle": "Recibir avisos de solicitudes de acceso",
       "askText": "Cuando un dispositivo nuevo pide acceso a los datos cifrados, Benthic avisa en este dispositivo, incluso con la app cerrada. Se compara el código y se responde.",
+      "askTextIphone": "Cuando un dispositivo nuevo pide acceso a los datos cifrados, Benthic avisa en este iPhone, incluso con la app cerrada. Se compara el código y se responde.",
+      "askTextIpad": "Cuando un dispositivo nuevo pide acceso a los datos cifrados, Benthic avisa en este iPad, incluso con la app cerrada. Se compara el código y se responde.",
       "askNote": "El servidor de Benthic no envía otras notificaciones.",
       "later": "Más tarde",
       "continue": "Continuar",
@@ -7973,7 +7980,8 @@
       "refusedTitleIos": "Las notificaciones están desactivadas",
       "refusedText": "Las solicitudes de acceso de un dispositivo nuevo y los recordatorios solo aparecerán con la app abierta.",
       "openAndroid": "Abrir los ajustes de Android",
-      "openIos": "Abrir los Ajustes del iPhone"
+      "openIos": "Abrir los Ajustes del iPhone",
+      "askAction": "Toque “Continuar” para permitir que Benthic envíe notificaciones."
     },
     "encrypted": {
       "welcomeTitle": "El diario está aquí. Faltan los datos cifrados.",
@@ -8882,6 +8890,41 @@
       "seal": "Foca, león marino",
       "dolphin": "Delfín, ballena",
       "alga": "Alga, planta"
+    }
+  },
+  "permission": {
+    "continue": "Continuar",
+    "later": "Más tarde",
+    "settings": "Ajustes",
+    "location": {
+      "title": "Encontrar los sitios cercanos",
+      "text": "Benthic usa la posición para centrar el mapa en el lugar donde se está y colocar allí un sitio nuevo.",
+      "note": "Benthic solo lee la posición mientras se usa la app, nunca en segundo plano.",
+      "action": "Toque “Continuar” para permitir que Benthic use la posición.",
+      "refused": "Posición no permitida. El mapa sigue funcionando.",
+      "refusedTitle": "Posición no permitida",
+      "refusedText": "El mapa sigue funcionando. Para encontrar los sitios cercanos, permita el acceso a la posición en Ajustes."
+    },
+    "camera": {
+      "title": "Leer el manómetro con una foto",
+      "text": "Benthic usa la cámara para leer la presión del manómetro al principio y al final de la inmersión.",
+      "note": "La cámara solo se abre al tocar el botón de la foto del manómetro.",
+      "action": "Toque “Continuar” para permitir que Benthic use la cámara.",
+      "screenTitle": "Foto del manómetro",
+      "deniedTitle": "Permiso denegado",
+      "deniedText": "Sin acceso a la cámara, Benthic no puede leer el manómetro. Se puede permitir en los ajustes de Android, en Permisos, o escribir la presión a mano.",
+      "openSettings": "Abrir ajustes",
+      "manual": "Escribir la presión a mano",
+      "refusedTitle": "Cámara no permitida",
+      "refusedText": "Sin la cámara, Benthic no puede leer el manómetro. Se puede permitir en Ajustes, o escribir la presión a mano."
+    },
+    "bluetooth": {
+      "title": "Encontrar el ordenador de buceo",
+      "text": "Benthic usa el Bluetooth para encontrar el ordenador de buceo y descargar las inmersiones.",
+      "note": "Benthic no lo usa para nada más.",
+      "action": "Toque “Continuar” para permitir que Benthic use el Bluetooth.",
+      "refusedTitle": "Bluetooth no permitido",
+      "refusedText": "Sin el Bluetooth, Benthic no puede encontrar el ordenador de buceo. Se puede permitir en Ajustes."
     }
   }
 }

@@ -6,6 +6,8 @@
 // « Créer un site à ma position actuelle » (« Nouveau site » opened from it), is given
 // back to it.
 
+import { locateDevice, positionIfAllowed } from './permissions.svelte.js';
+
 /** @typedef {{ uuid: number, name: string }} ChosenSite */
 
 /** @type {((site: ChosenSite) => void)|null} */
@@ -50,16 +52,19 @@ export function forgetSiteChoice() {
 }
 
 /**
- * The phone's position, or null (no permission, no fix within 10 s).
+ * The phone's position when it is already allowed, or null (not allowed yet, no fix within 10 s): the nearest sites of a
+ * choice. Never asks (task 2026-12-26-679: only a position button or « Utiliser ma position » asks, after an explanation).
  * @returns {Promise<{ latUdeg: number, lonUdeg: number }|null>}
  */
 export function currentPosition() {
-  return new Promise((resolve) => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) return resolve(null);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => resolve({ latUdeg: Math.round(pos.coords.latitude * 1e6), lonUdeg: Math.round(pos.coords.longitude * 1e6) }),
-      () => resolve(null),
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
-    );
-  });
+  return positionIfAllowed({ highAccuracy: true, timeoutMs: 10000, maximumAgeMs: 60000 });
+}
+
+/**
+ * « Nouveau site » at the phone's position: the permission's explanation at first use; null when the diver chose « Plus
+ * tard », refused it (the refusal is shown) or the phone has no fix.
+ * @returns {Promise<{ latUdeg: number, lonUdeg: number }|null>}
+ */
+export async function askedPosition() {
+  return (await locateDevice()).position;
 }

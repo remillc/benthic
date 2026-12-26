@@ -21,6 +21,7 @@
   import { Page, Navbar, Link } from 'framework7-svelte';
   import { androidTabletLandscape, ios, layout } from '../lib/layout.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
+  import { locateDevice, positionIfAllowed } from '../lib/permissions.svelte.js';
   import { BenthicCore } from 'benthic-core';
   import Icon from '../components/Icon.svelte';
   import TextField from '../components/TextField.svelte';
@@ -225,15 +226,12 @@
         return;
       }
       // A new site starts where the diver is (often on the boat or the
-      // shore); without a position, the map stays as it is, silently.
-      navigator.geolocation?.getCurrentPosition(
-        (pos) => {
-          if (position) return;
-          start({ latUdeg: Math.round(pos.coords.latitude * 1e6), lonUdeg: Math.round(pos.coords.longitude * 1e6) });
-        },
-        () => {},
-        { enableHighAccuracy: true, timeout: 15000 },
-      );
+      // shore), when the position is already allowed: opening the form never
+      // asks (task 2026-12-26-679, « Utiliser ma position » does). Without a
+      // position, the map stays as it is, silently.
+      positionIfAllowed().then((here) => {
+        if (here && !position) start(here);
+      });
       return;
     }
     const s = await BenthicCore.siteQuery({ kind: 'site', uuid: editing });
@@ -321,14 +319,11 @@
     if (p) setPosition(p);
   }
 
-  function useDevicePosition() {
-    const failed = () => showSnackbar(t('sites.noDevicePosition'));
-    if (!navigator.geolocation) return failed();
-    navigator.geolocation.getCurrentPosition(
-      (pos) => setPosition({ latUdeg: Math.round(pos.coords.latitude * 1e6), lonUdeg: Math.round(pos.coords.longitude * 1e6) }),
-      failed,
-      { enableHighAccuracy: true, timeout: 15000 },
-    );
+  /** « Utiliser ma position »: the permission's explanation at first use (task 2026-12-26-679). */
+  async function useDevicePosition() {
+    const { position, reason } = await locateDevice();
+    if (position) setPosition(position);
+    else if (reason === 'unavailable') showSnackbar(t('sites.noDevicePosition'));
   }
 
   async function save() {
