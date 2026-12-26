@@ -9,8 +9,7 @@
   // with the window and its two handles (two sliders). A phone held upright (detail-plein-ecran-portrait-android,
   // ios-profil-plein-ecran-portrait) stacks it: back, title and Partager; the chips on a row that scrolls sideways; the values
   // (two lines when needed); the chart; the strip; − / + / « Tout voir » at the bottom, within the thumb's reach.
-  // ✕, the back button, Back and Escape (lib/back-button.js sends « bc-cancel ») close it; so does turning a phone back to
-  // portrait when it was opened by turning it to landscape. The zoom is not kept.
+  // ✕, the back button, Back and Escape (lib/back-button.js sends « bc-cancel ») close it. The zoom is not kept.
   import { onMount, tick } from 'svelte';
   import { theme } from 'framework7-svelte';
   import { BenthicCore } from 'benthic-core';
@@ -101,18 +100,8 @@
     tick().then(() => root?.focus({ preventScroll: true }));
     const narrow = () => (upright = !!narrowQuery?.matches);
     narrowQuery?.addEventListener('change', narrow);
-    // A phone turned to landscape opened the view (DiveProfile.svelte): turned back to portrait, it returns to the detail.
-    // Opened upright (⤢), it stays, in the portrait layout.
-    /** @type {MediaQueryList|null} */
-    let portrait = null;
-    const turned = () => portrait?.matches && onclose();
-    if (phoneDevice && typeof matchMedia !== 'undefined' && matchMedia('(orientation: landscape)').matches) {
-      portrait = matchMedia('(orientation: portrait)');
-      portrait.addEventListener('change', turned);
-    }
     return () => {
       narrowQuery?.removeEventListener('change', narrow);
-      portrait?.removeEventListener('change', turned);
     };
   });
   /** The back button closes the view as Back and Escape do: through « bc-cancel » (lib/back-button.js). */
