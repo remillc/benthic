@@ -23,7 +23,7 @@ import { benthicPlusSubscriber } from './benthic-plus-state.svelte.js';
 import { loadDiveMedia, onWifi } from './dive-media.svelte.js';
 import { Network } from '@capacitor/network';
 import { MAX_SINGLE_THUMBS, archiveDue, archiveThumbs, listLang, offlineListDue, photoPlan, readTar, sha256Hex } from './species-offline.js';
-import { nearOf, searchPosition } from './species-region.js';
+import { nearOf, nearness, rangeFromServer, searchPosition, speciesRange } from './species-region.js';
 import { catalogueNotice, descriptionFresh, isOwnSpecies, profileLine, resultRows, searchOffline, searchOwn, seenCounts, speciesSummaries } from './species.js';
 
 /** @typedef {import('./species.js').Observation} Observation */
@@ -122,6 +122,8 @@ export const summaryOf = (speciesId) => summaries().find((s) => s.speciesId === 
 let offlineList = null;
 /** The offline list's seas (lib/species-region.js, SeaLookup), null when it has none. @type {unknown} */
 let offlineSeas = null;
+/** Its freshwater ecoregions, the same shape. @type {unknown} */
+let offlineEcoregions = null;
 // Where the offline list and its photos live: the WebView's Cache Storage (`bc-species`), as the catalogue photos and descriptions of
 // the logbook's species already do (and the site images, lib/site-image.js). It is the same API on Android's WebView, WKWebView and
 // Electron; it keeps a photo as the response's bytes (no base64 through the Capacitor bridge, as @capacitor/filesystem would need,
@@ -158,6 +160,7 @@ export async function offlineSpecies() {
   if (Array.isArray(kept?.species)) {
     offlineList = kept.species;
     offlineSeas = kept.seas ?? null;
+    offlineEcoregions = kept.ecoregions ?? null;
   }
   return offlineList ?? [];
 }
@@ -268,6 +271,7 @@ async function forgetOfflineSpecies() {
   await store.delete(PHOTOS_KEY);
   offlineList = null;
   offlineSeas = null;
+  offlineEcoregions = null;
 }
 
 let syncing = /** @type {Promise<void>|null} */ (null);
@@ -297,6 +301,7 @@ async function runSync() {
       await writeJson(OFFLINE_KEY, list);
       offlineList = list.species;
       offlineSeas = list.seas ?? null;
+      offlineEcoregions = list.ecoregions ?? null;
       deviceStore.removeItem(OLD_REFRESHED);
     } catch {
       if (!list) return;   // the network, an older server: next time
@@ -369,9 +374,11 @@ export async function knownPosition() {
  * The add screen's search: the diver's own species first, then the catalogue (the server, or without a network the offline list).
  * `near` (the dive site's coordinates, else the phone's known position, in micro-degrees) ranks the species living there first, on
  * the server and in the offline list (lib/species-region.js). `offline` tells the screen to show its notice, `notice` which one
- * (lib/species.js `catalogueNotice`).
+ * (lib/species.js `catalogueNotice`). `regional`: the catalogue species recorded in the site's sea or freshwater ecoregion (task
+ * 2026-12-26-678: the results' headings, lib/species.js regionGroups), as the server says (`inRegion`), else as the offline list
+ * knows them (no network, a server from before). The server's `range` of each result is kept for its « Répartition ».
  * @param {string} query @param {{ latUdeg: number, lonUdeg: number }|null} [near]
- * @returns {Promise<{ rows: import('./species.js').ResultRow[], offline: boolean, notice: 'offline'|'server'|null }>}
+ * @returns {Promise<{ rows: import('./species.js').ResultRow[], offline: boolean, notice: 'offline'|'server'|null, regional: Set<string> }>}
  */
 export async function searchSpecies(query, near = null) {
   const lang = currentLanguage();
@@ -391,11 +398,69 @@ export async function searchSpecies(query, near = null) {
   const online = connection.online;
   const notice = catalogueNotice({ online, answered: catalogue !== null });
   const offline = notice !== null;
-  if (offline) {
-    const list = await offlineSpecies();
-    catalogue = searchOffline(list, query, lang, 20, nearOf(near, offlineSeas));
+  const list = await offlineSpecies();
+  const here = nearOf(near, offlineSeas, offlineEcoregions);
+  if (offline) catalogue = searchOffline(list, query, lang, 20, here);
+  /** @type {Set<string>} */
+  const regional = new Set();
+  const byId = offlineById(list);
+  for (const c of catalogue ?? []) {
+    if (c.range) keepRange(c.id, near, lang, c.range, c.habitats);
+    if (c.inRegion === true) regional.add(c.id);
+    else if (c.inRegion === undefined && here) {
+      const s = byId.get(c.id);
+      if (s && nearness(s.ecoregions, here, s.seas) === 0) regional.add(c.id);
+    }
   }
-  return { rows: resultRows({ own, catalogue: catalogue ?? [], seen, offline }), offline, notice };
+  return { rows: resultRows({ own, catalogue: catalogue ?? [], seen, offline }), offline, notice, regional };
+}
+
+/** @type {{ list: OfflineSpecies[], map: Map<string, OfflineSpecies> }|null} */
+let byIdCache = null;
+/** The offline list by species id, built once per list. @param {OfflineSpecies[]} list */
+function offlineById(list) {
+  if (byIdCache?.list !== list) byIdCache = { list, map: new Map(list.map((s) => [s.id, s])) };
+  return byIdCache.map;
+}
+
+/** The server's ranges seen this session (search, lookup), by species, language and rounded position. @type {Map<string, { range: import('./species.js').ServerRange, habitats: string[] }>} */
+const serverRanges = new Map();
+/** @param {string} id @param {{ latUdeg: number, lonUdeg: number }|null} near @param {string} lang */
+const rangeKey = (id, near, lang) => { const p = searchPosition(near); return `${id}|${lang.split('-')[0]}|${p ? `${p.lat},${p.lon}` : ''}`; };
+/** @param {string} id @param {{ latUdeg: number, lonUdeg: number }|null} near @param {string} lang @param {import('./species.js').ServerRange} range @param {string[]} [habitats] */
+function keepRange(id, near, lang, range, habitats = []) {
+  if (serverRanges.size > 500) serverRanges.clear();
+  serverRanges.set(rangeKey(id, near, lang), { range, habitats });
+}
+
+/**
+ * « Répartition » of a species' page (task 2026-12-26-678; lib/species-region.js): the freshwater regions and seas the species was
+ * recorded in, most records first, `near` (the dive site's position) marking the site's own. From the server (the search that found
+ * it, else a lookup while there is a network), else from the offline list. Empty when neither knows the species (a species of the
+ * diver's own; a rare one without a network).
+ * @param {string} speciesId @param {{ latUdeg: number, lonUdeg: number }|null} near @param {string} lang
+ * @returns {Promise<import('./species-region.js').RangeList[]>}
+ */
+export async function speciesRangeOf(speciesId, near, lang) {
+  const list = await offlineSpecies();
+  const s = offlineById(list).get(speciesId);
+  const habitats = s?.habitats;
+  const key = rangeKey(speciesId, near, lang);
+  if (!serverRanges.has(key) && connection.online && !isOwnSpecies(speciesId)) {
+    try {
+      const token = await sessionToken();
+      if (token) {
+        const { species } = await api().speciesLookup(token, { ids: [speciesId], lang: lang.split('-')[0], ...(searchPosition(near) ?? {}) });
+        const sp = species[0];
+        if (sp?.range) keepRange(speciesId, near, lang, sp.range, sp.habitats);
+      }
+    } catch {
+      // the network, a server from before: the offline list answers
+    }
+  }
+  const kept = serverRanges.get(key);
+  if (kept) return rangeFromServer(kept.range, habitats ?? kept.habitats);
+  return s ? speciesRange(s, offlineSeas, offlineEcoregions, nearOf(near, offlineSeas, offlineEcoregions), lang) : [];
 }
 
 // ---- Photos ----

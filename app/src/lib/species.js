@@ -46,13 +46,14 @@ export const HABITATS = /** @type {const} */ (['freshwater', 'brackish', 'marine
  */
 /**
  * A species of the catalogue, with its common name in the app's language (`nameSource`: that name is its genus's or family's).
- * @typedef {{ id: string, name: string, nameSource?: NameSource, scientificName: string, family: string, habitats: string[], drawing?: string|null, photo: CataloguePhoto|null, alias?: string, description?: SpeciesDescription|null }} CatalogueSpecies
+ * @typedef {{ id: string, name: string, nameSource?: NameSource, scientificName: string, family: string, habitats: string[], drawing?: string|null, photo: CataloguePhoto|null, alias?: string, description?: SpeciesDescription|null, range?: ServerRange, inRegion?: boolean }} CatalogueSpecies
+ * @typedef {{ ecoregions: { name: string, here: boolean }[], seas: { name: string, here: boolean }[] }} ServerRange the server's « Répartition » of a species, most records first (task 2026-12-26-678)
  */
 /**
  * One species of the offline list (names in the app's language and English, since 25 December 2026; `groupNames`: per language with
- * no name of the species, its genus's or family's; `photo`: the catalogue's, kept on the device by lib/species.svelte.js; `regions`:
- * the cells of the 5° grid it was recorded in fresh water, `seas`: the seas it was recorded in, both coded: lib/species-region.js).
- * @typedef {{ id: string, scientificName: string, names: Record<string, string>, groupNames?: Record<string, { rank: string, name: string }>, family?: string, habitats?: string[], drawing?: string, photo?: CataloguePhoto|null, regions?: string, seas?: string }} OfflineSpecies
+ * no name of the species, its genus's or family's; `photo`: the catalogue's, kept on the device by lib/species.svelte.js; `ecoregions`:
+ * the freshwater ecoregions it was recorded in, `seas`: the seas it was recorded in, both coded: lib/species-region.js).
+ * @typedef {{ id: string, scientificName: string, names: Record<string, string>, groupNames?: Record<string, { rank: string, name: string }>, family?: string, habitats?: string[], drawing?: string, photo?: CataloguePhoto|null, ecoregions?: string, seas?: string }} OfflineSpecies
  */
 /**
  * A species' description (task 2026-12-23-661): the lead of its Wikipedia article in `lang` (the app's language, else English),
@@ -137,8 +138,8 @@ function rank(name, q) {
 
 /**
  * The offline list searched as the server searches the catalogue: a name that starts with the text first, then one that contains
- * it; within each, with `near` (the dive site's sea and cell, lib/species-region.js), the species recorded in that sea or cell first,
- * then in the seas next to it or the cells around it, then the others; ties keep the list's order (the most observed first). Common names in every language and the
+ * it; within each, with `near` (the dive site's sea and freshwater ecoregion, lib/species-region.js), the species recorded there
+ * first, then in the seas next to it or the ecoregions that touch it, then the others; ties keep the list's order (the most observed first). Common names in every language and the
  * scientific name are read; when the match is a name other than the one shown, it is given as `alias` (« aussi appelée … »).
  * @param {OfflineSpecies[]} list @param {string} query @param {string} lang @param {number} [limit]
  * @param {import('./species-region.js').Near|null} [near]
@@ -163,7 +164,7 @@ export function searchOffline(list, query, lang, limit = 20, near = null) {
       }
     }
     if (best < 0) return;
-    hits.push({ s: { id: s.id, name: shown, ...(nameSource ? { nameSource } : {}), scientificName: s.scientificName, family: s.family ?? '', habitats: s.habitats ?? [], drawing: drawingKey(s.drawing), photo: s.photo ?? null, ...(alias ? { alias: alias.toLocaleLowerCase(lang) } : {}) }, r: best, n: nearness(s.regions, near, s.seas), i });
+    hits.push({ s: { id: s.id, name: shown, ...(nameSource ? { nameSource } : {}), scientificName: s.scientificName, family: s.family ?? '', habitats: s.habitats ?? [], drawing: drawingKey(s.drawing), photo: s.photo ?? null, ...(alias ? { alias: alias.toLocaleLowerCase(lang) } : {}) }, r: best, n: nearness(s.ecoregions, near, s.seas), i });
   });
   return hits
     .sort((a, b) => a.r - b.r || a.n - b.n || a.i - b.i)
@@ -229,6 +230,29 @@ export function resultRows({ own, catalogue, seen, offline }) {
     ...own.map((s) => ({ key: OWN_PREFIX + s.id, own: s, species: null, seen: seen.get(OWN_PREFIX + s.id) ?? 0, offline })),
     ...catalogue.filter((s) => !linked.has(s.id)).map((s) => ({ key: s.id, own: null, species: s, seen: seen.get(s.id) ?? 0, offline })),
   ];
+}
+
+/**
+ * The catalogue's results grouped by the dive's region (task 2026-12-26-678): the results whose own name, scientific name or other
+ * name is the text typed stay on top with no heading (`exact`); the others go under « Signalées dans cette région » (`region`: the
+ * species recorded in the site's sea or freshwater ecoregion) then « Ailleurs » (`elsewhere`), each in the order given (the server's
+ * or the offline search's: the neighbours first, then the most observed). Null when no result is in the region: no heading then.
+ * @param {ResultRow[]} rows the catalogue's rows, in order @param {string} query
+ * @param {(row: ResultRow) => boolean} inRegion
+ * @returns {{ exact: ResultRow[], region: ResultRow[], elsewhere: ResultRow[] }|null}
+ */
+export function regionGroups(rows, query, inRegion) {
+  const q = normalise(query.trim());
+  /** @type {{ exact: ResultRow[], region: ResultRow[], elsewhere: ResultRow[] }} */
+  const out = { exact: [], region: [], elsewhere: [] };
+  for (const r of rows) {
+    const s = r.species;
+    // A genus's or family's name (« Sébaste `genre` ») is not the species' own: it does not make an exact match (*-faune-ajouter-genre).
+    const names = [s?.nameSource ? '' : s?.name, s?.scientificName, s?.alias].filter(Boolean).map((n) => normalise(/** @type {string} */ (n)));
+    if (q && names.includes(q)) out.exact.push(r);
+    else (inRegion(r) ? out.region : out.elsewhere).push(r);
+  }
+  return out.region.length ? out : null;
 }
 
 /**

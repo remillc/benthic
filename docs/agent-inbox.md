@@ -13060,7 +13060,9 @@ Christian decided this on 25 December 2026, for Android phones and iPhone.
 
 Done in feature/t674-detail-tabs: compared side by side with the ten mock-ups (tests/visual/detail-tabs-674.json). On phones the Notes field is now a « Notes » card with its keyboard line, Gaz shows « Type de plongée » and « Bouteilles » as cards, and « Ordinateurs de plongée » comes after Lest, as the tab mock-ups draw them.
 
-## [ ] 2026-12-26-678 Fauna and flora: « Répartition » on the species page; search results grouped by the site's region
+## [x] 2026-12-26-678 Fauna and flora: « Répartition » on the species page; search results grouped by the site's region
+
+Done in Add « Répartition » to the species page and group the search results by the site's region
 
 Christian decided this on 25–26 December 2026, on top of the regions decisions (IHO seas and FEOW freshwater ecoregions; search order by match level, then the site's sea or ecoregion, then neighbours, then the rest).
 
@@ -13175,3 +13177,39 @@ Keep the seen state per device. It does not need to sync.
 - [ ] With « Astuces » off, no tip appears; « Revoir les astuces » brings them all back.
 - [ ] TalkBack and VoiceOver can reach and activate the X.
 - [ ] The permanent captions are gone from every screen.
+
+## [ ] 2026-12-26-681 Kit: update it or create a new one from a dive's equipment
+
+Christian decided this on 26 December 2026 (to-do #424). Today a kit can only be built in Mon profil › Équipement, piece by piece. The dive's Équipement tab now lets the diver save the equipment of the dive as a kit (Benthic+).
+
+**1. When it shows:** only when the dive's equipment **differs from the selected kit** (pieces added or removed). When it matches, nothing extra shows in the Kit card.
+
+**2. In the Kit card**, under the kit selector:
+- a note: « L'équipement de cette plongée diffère du kit : 8 pièces au lieu de 7. »
+- two text buttons aligned right, styled like « + Ajouter » in Protection thermique: **« Mettre à jour »** (sync icon) and **« + Nouveau kit »**.
+- iPad uses its grouped list: blue rows « Mettre à jour le kit » and « Enregistrer comme nouveau kit » in the Kit list, with the note as the list footer.
+
+**3. « Nouveau kit »** opens a dialog (Material on Android and desktop, an alert with a text field on iOS and iPadOS):
+- Title « Nouveau kit ».
+- Text: « Les 8 pièces de cette plongée formeront le kit. Vous pourrez le modifier dans Mon profil › Équipement. » iOS keeps only the first sentence.
+- Field « Nom du kit », prefilled with the selected kit's name plus « 2 », or the next free number. It is selected so it can be retyped.
+- Buttons « Annuler » and « Enregistrer ».
+
+On save, the kit is created with all the dive's pieces and becomes the dive's selected kit. A snackbar says « Kit « … » créé · 8 pièces » with « Annuler », which deletes the new kit and restores the previous selection.
+
+**4. « Mettre à jour »** replaces the selected kit's pieces with the dive's pieces. There is no confirmation dialog. A snackbar says « Kit « … » mis à jour · 8 pièces » with « Annuler », which restores the previous pieces. **Dives that already used the kit keep their own equipment**: only future applications of the kit change.
+
+**5. Tip:** the « kit » tip from task 680 can now ship. It points to the Kit card when the equipment differs.
+
+**Mock-ups** (`docs/mockups`):
+- Android: `kit-enregistrer-android` (differs), `kit-enregistrer-nom-android` (dialog), `kit-enregistrer-fait-android` (created), `kit-maj-android` (updated).
+- iPhone: `ios-kit-enregistrer`, `ios-kit-enregistrer-nom`.
+- iPad: `ipad-kit-enregistrer`, `ipad-kit-enregistrer-nom`.
+- Android tablet: `android-tablette-kit-enregistrer-paysage`, `android-tablette-kit-enregistrer-nom-paysage`.
+- Desktop: `bureau-kit-enregistrer`, `bureau-kit-enregistrer-nom`.
+
+**Check:**
+- [ ] The note and buttons appear only when the equipment differs from the selected kit, and disappear once it matches again.
+- [ ] A new kit appears in Mon profil › Équipement › Kits and in the kit selector.
+- [ ] Updating a kit leaves earlier dives' equipment untouched.
+- [ ] « Annuler » in both snackbars fully undoes the action.

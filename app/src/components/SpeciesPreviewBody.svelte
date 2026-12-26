@@ -10,11 +10,14 @@
   // that holds the names and « Ajouter une photo », then Notes, the photo's line and the Description); the iOS groups of the iPhone
   // (ios-faune-ajouter*-fiche: the same card, then « Ajouter une photo… » as a row, NOTES and DESCRIPTION as section headers) and of
   // the iPad (tablette-faune-ajouter*-fiche: a 200 px picture beside the names, then the same rows).
+  // Task 2026-12-26-678: « Répartition » last (SpeciesRange.svelte), the dive site's area marked « ce site »; none for a species shown
+  // by its genus's or family's name (*-faune-ajouter-genre-fiche) nor for one of the diver's own.
   import Icon from './Icon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
   import SpeciesNameTag from './SpeciesNameTag.svelte';
   import SpeciesPhotoChoice from './SpeciesPhotoChoice.svelte';
   import SpeciesDescription from './SpeciesDescription.svelte';
+  import SpeciesRange from './SpeciesRange.svelte';
   import { t, currentLanguage } from '../lib/i18n.js';
   import { creditLine, descriptionLines, groupNameLine, habitatsText } from '../lib/species.js';
   import { speciesDescription } from '../lib/species.svelte.js';
@@ -22,9 +25,10 @@
   import { speciesLook } from '../lib/species-look.js';
 
   /**
-   * @type {{ row: import('../lib/species.js').ResultRow, diveId: string, notes: string, ownPhoto: import('../lib/species.js').OwnPhoto|null }}
+   * `near`: the dive site's position (« Répartition »'s « ce site »).
+   * @type {{ row: import('../lib/species.js').ResultRow, diveId: string, notes: string, ownPhoto: import('../lib/species.js').OwnPhoto|null, near?: { latUdeg: number, lonUdeg: number }|null }}
    */
-  let { row, diveId, notes = $bindable(''), ownPhoto = $bindable(null) } = $props();
+  let { row, diveId, notes = $bindable(''), ownPhoto = $bindable(null), near = null } = $props();
 
   const lang = $derived(currentLanguage());
   const look = $derived(speciesLook());
@@ -107,6 +111,7 @@
       <div class="bc-species-preview--about-card"><SpeciesDescription {description} lines={descriptionLines(phoneDevice)} ios={iosLook} /></div>
     </div>
   {/if}
+  {#if species && !own && !species.nameSource}<SpeciesRange speciesId={species.id} {near} />{/if}
 </div>
 
 <style>
