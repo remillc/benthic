@@ -61,8 +61,8 @@
   // `onenlarge` (desktop, task 2026-11-15-194): « Agrandir le profil », a double click on the profile (Ctrl+P in the
   // detail pane). Desktop choices are kept between sessions; phone and tablet choices are shared between profiles
   // until the app closes.
-  // `onfullscreen` (task 2026-12-18-626): the ⤢ button in the card's top right corner, and on a phone turning it to landscape,
-  // open the full-screen view (components/ProfileFullscreen.svelte). That view draws this component with `big`: the chart fills
+  // `onfullscreen` (task 2026-12-18-626): the ⤢ button in the card's top right corner opens the full-screen view
+  // (turning a phone to landscape no longer opens it: Christian, 26 December 2026) (components/ProfileFullscreen.svelte). That view draws this component with `big`: the chart fills
   // its frame (`overlay` drawn over it), shows the time window `view` (seconds) with the depth axis fitted to it, reports pinches, drags, double taps
   // and the wheel through `onview`, shows the values bar under its header, and hands its chips to `header`.
   let {
@@ -1002,21 +1002,6 @@
 
   /** @type {HTMLElement|undefined} */
   let rootEl = $state();
-  // A phone turned to landscape while this profile is on screen opens the full-screen view (task 2026-12-18-626); the view
-  // closes itself when the phone turns back (ProfileFullscreen.svelte).
-  $effect(() => {
-    if (!onfullscreen || big || !phoneDevice || typeof matchMedia === 'undefined') return;
-    const landscape = matchMedia('(orientation: landscape)');
-    const turned = () => {
-      const el = rootEl;
-      // Only the profile of the page shown, with nothing open over it.
-      if (!landscape.matches || !el || !el.getClientRects().length || !el.closest('.page-current') || el.closest('.page-previous, .page-next')) return;
-      if (document.querySelector('.modal-in:not(.toast), .bc-map-fullscreen, .bc-profile-fullscreen')) return;
-      onfullscreen();
-    };
-    landscape.addEventListener('change', turned);
-    return () => landscape.removeEventListener('change', turned);
-  });
 </script>
 
 <div class="bc-dive-profile bc-dive-profile--profile bc-block no-swipeback" class:bc-dive-profile--big={big} class:bc-dive-profile--portrait={big && portrait} bind:this={rootEl}>

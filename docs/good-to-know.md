@@ -16,8 +16,8 @@ When a change makes such a feature, or changes one listed here, add or update it
 
 ## Zoom into the dive profile
 
-- **What it does:** the ⤢ button of a dive's profile shows it full screen; on a phone, turning the phone sideways does the
-  same, and turning it back returns to the dive. There, pinch (or the mouse wheel, Ctrl + wheel too) zooms on the time
+- **What it does:** the ⤢ button of a dive's profile shows it full screen (turning a phone sideways
+  no longer does it, since 26 December 2026). There, pinch (or the mouse wheel, Ctrl + wheel too) zooms on the time
   axis and the depths fit the part shown (they stay put while it only slides); a dashed guide always shows the values
   at one time: a press on it and a drag move it, a tap elsewhere puts it there, and it keeps its place while the curve
   slides under it; one finger (or the mouse) drags it sideways; a double tap zooms ×2 where it

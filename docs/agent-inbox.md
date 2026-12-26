@@ -13092,3 +13092,120 @@ Christian decided this on 25–26 December 2026, on top of the regions decisions
 - [ ] « Voir les 37 régions » unfolds in place and « Réduire » folds back.
 - [ ] Searching « truite » at that site: « Truite de mer » under « Ailleurs ».
 - [ ] The genus page has no « Répartition ».
+
+## [ ] 2026-12-26-679 Permissions asked at first use, after an explanation; empty log book
+
+Christian decided this on 26 December 2026 (to-do #421). No onboarding stepper: the first launch stays as it is (step 1, then the terms). **No permission is asked at first launch.** Each one is asked the first time it is needed, after a short Benthic explanation.
+
+**1. Pattern for every permission:**
+- **Explanation** (Benthic's own dialog or sheet): the icon **centred, with no background**, like the system's own; a title that says what the diver gains; one or two sentences on what Benthic does with it and does not do; then, in bold, « Touchez « Continuer » pour autoriser Benthic à … ». Buttons « Plus tard » and « Continuer ». « Continuer » triggers the system request; « Plus tard » closes and asks again at the next use.
+- **System request**: Android's or iOS's own dialog (drawn for reference).
+- **Refused**: Android, a snackbar with « Réglages » when nothing is blocked (location), a full screen with « Ouvrir les réglages » when the feature cannot work (camera, Bluetooth); iOS and iPadOS, an alert « … non autorisé(e) » with « Réglages ».
+
+**2. Permissions:**
+- **Location**: triggered by the position button on Sites (and « Utiliser ma position » for a new site). Text: centre the map and place a new site; **only while the app is in use, never in the background**.
+- **Camera**: triggered by « Photo du manomètre ». Refused: « Ouvrir les réglages » and « Entrer la pression à la main » (iOS: « Saisir à la main »).
+- **Bluetooth**: Android keeps its screen « Autoriser le Bluetooth »; iPhone gets an explanation sheet on « Télécharger des plongées », then iOS's request, then the refused alert.
+- **Notifications**: the existing explanation (Benthic+ access requests) gets the same bold sentence and the centred icon without background.
+- **Photos**: no permission and no screen. Use the system photo picker (Android 13+, iOS PHPicker), which needs no access to the photo library.
+
+**3. Empty log book** (« Carnet vide », all devices):
+- « Télécharger mes plongées » is a filled button in Benthic blue (#114477), not black.
+- New link under the list: « Explorer un carnet d’exemple », opening the sample log book (demo mode).
+- iPhone: the main action becomes the same filled button above the list (Apple's guidance: a prominent button for the most likely action); the subtitle becomes « Sur cet iPhone · aucune plongée ».
+
+**Mock-ups** (`docs/mockups`):
+- Android: `autorisation-localisation-android`, `-systeme-`, `-refusee-`, `autorisation-appareil-photo-android`, `-systeme-`, `-refusee-`; updated `sync-notif-explication-android`, `android-telechargement-autorisation`, `android-etat-vide`.
+- iPhone: `ios-autorisation-localisation`, `-systeme`, `-refusee`, `ios-autorisation-bluetooth`, `-systeme`, `-refusee`, `ios-autorisation-appareil-photo-systeme`, `-refusee`; updated `ios-manometre-autorisation`, `ios-sync-notif-explication`, `ios-etat-vide`.
+- iPad: `tablette-autorisation-localisation`, `-systeme`, `-refusee`, `tablette-autorisation-appareil-photo`, `-systeme`, `-refusee`; updated `ipad-carnet-vide`.
+- Android tablet: `android-tablette-autorisation-localisation-paysage`, `-systeme-`, `-refusee-`, `android-tablette-autorisation-appareil-photo-paysage`, `-systeme-`, `-refusee-`; updated `android-tablette-sync-notif-explication-paysage`, `android-tablette-telechargement-autorisation-paysage`, `android-tablette-carnet-vide-paysage` (and its `-menu-` and `-compte-` variants).
+
+**Check:**
+- [ ] A fresh install asks for no permission until a feature needs it.
+- [ ] The app never reads the location in the background (no background location permission in the manifest or Info.plist).
+- [ ] Adding photos uses the system picker and asks for no photo-library permission.
+- [ ] « Plus tard » asks again at the next use; a refusal shows the matching screen or alert.
+
+## [ ] 2026-12-26-680 Tips: a one-time bubble that points to a hidden feature; "Simplifier le profil" in the planner
+
+Christian decided this on 26 December 2026 (to-do #401). There is no tutorial or carousel at first launch. Instead, a **tip** points out a feature the diver cannot guess, once, at the moment it is useful.
+
+**1. Rules**
+- One tip per screen at most. Never two in a row in the same session.
+- Never at first launch. A tip appears from the **second visit** of its screen, and only if the diver has not used the feature yet.
+- Once closed, a tip never comes back, unless the diver chooses « Revoir les astuces ».
+- It closes with the **X** (44–48 px touch area, accessible label « Fermer l'astuce ») or with a touch or click anywhere else.
+
+**2. Look**, the same on every device: a bubble in dark Benthic blue (#0B3157), 16 px corners, a soft shadow and an arrow toward the element. It holds a yellow light-bulb outline (#FFD27A) on the left, white 14 px text with the key action in bold, and a white X at the top right. Typical width: the screen minus 16 px margins on phones, about 340 px on tablets and desktop.
+
+**3. Tips**
+
+| Tip | Where | Text (phone wording) |
+|---|---|---|
+| Multi-select | Log book, first dive row | « **Appuyez longuement** sur une plongée pour en sélectionner plusieurs et les modifier ensemble. » iPhone/iPad: « Touchez longuement ». Desktop: « **Ctrl-clic** (⌘-clic sur Mac) ou **Maj-clic** pour sélectionner plusieurs plongées… » |
+| Kit | Dive detail, Équipement, on the Kit control | « Enregistrez cet équipement comme **kit** pour le réutiliser en un geste à vos prochaines plongées. » (desktop: « en un clic »). Show it only once to-do #424 (create a kit from a dive's equipment) exists. |
+| Maintenance reminder | Equipment item page with no reminder (Benthic+) | « **Ajoutez un rappel** : Benthic vous avertira avant la date de révision. » That page now shows « Aucun rappel programmé » and the button « Ajouter un rappel ». |
+| Profile values | Dive detail, on the profile graph | « **Touchez le profil** et glissez le doigt pour lire les valeurs à chaque instant. » Desktop: « **Survolez le profil** avec la souris… » |
+| Grey fields | Dive detail, Informations, on the first grey field | « **Touchez un champ gris** pour le modifier ; tout s'enregistre tout de suite. » Desktop: « **Cliquez un champ gris**… » |
+
+**The last two replace permanent text.** Remove everywhere in the app (all devices) the captions « Touchez le profil pour lire les valeurs », « Survolez le profil pour lire les valeurs », « Touchez un champ gris pour le modifier ; tout s'enregistre tout de suite. » and « Les champs gris se modifient d'un clic et s'enregistrent tout de suite. ». The mock-ups other than the tip ones still show them; ignore that.
+
+A future tip (camera reading of the pressure gauge) will come with that feature.
+
+**4. Setting**: Réglages › Affichage gets a new section « Aide » with:
+- the switch « Astuces » (on by default), subtitle « Une bulle signale une fonction utile, une seule fois »;
+- the row « Revoir les astuces », subtitle « Les astuces déjà vues réapparaîtront ». It resets the "seen" state of every tip.
+
+Keep the seen state per device. It does not need to sync.
+
+**5. Planner**: in the planner opened from a dive (Android), the button « Modifier le profil » becomes **« Simplifier le profil »**. Its pencil icon becomes a dive profile drawn as straight segments with dots at the vertices.
+
+**Mock-ups** (`docs/mockups`):
+- Android: `astuce-selection-android`, `astuce-kit-android`, `astuce-rappel-android`, `astuce-profil-android`, `astuce-champ-android`; updated `reglages-affichage-android`, `android-planificateur`, `android-planificateur-menu`, `android-planificateur-quitter`.
+- iPhone: `ios-astuce-selection`, `ios-astuce-kit`, `ios-astuce-profil`, `ios-astuce-champ`; updated `ios-reglages-affichage`.
+- iPad: `ipad-astuce-selection`, `ipad-astuce-profil`, `ipad-astuce-kit`; updated `tablette-reglages`.
+- Android tablet: `android-tablette-astuce-{selection,profil,champ,kit,rappel}-paysage`; updated `android-tablette-reglages-paysage`.
+- Desktop: `bureau-astuce-{selection,profil,champ,kit,rappel}`; updated `bureau-reglages-affichage`.
+
+**Check:**
+- [ ] A fresh install shows no tip on the first visit of any screen.
+- [ ] A tip disappears for good once closed or once its feature has been used.
+- [ ] With « Astuces » off, no tip appears; « Revoir les astuces » brings them all back.
+- [ ] TalkBack and VoiceOver can reach and activate the X.
+- [ ] The permanent captions are gone from every screen.
+
+## [ ] 2026-12-26-681 Kit: update it or create a new one from a dive's equipment
+
+Christian decided this on 26 December 2026 (to-do #424). Today a kit can only be built in Mon profil › Équipement, piece by piece. The dive's Équipement tab now lets the diver save the equipment of the dive as a kit (Benthic+).
+
+**1. When it shows:** only when the dive's equipment **differs from the selected kit** (pieces added or removed). When it matches, nothing extra shows in the Kit card.
+
+**2. In the Kit card**, under the kit selector:
+- a note: « L'équipement de cette plongée diffère du kit : 8 pièces au lieu de 7. »
+- two text buttons aligned right, styled like « + Ajouter » in Protection thermique: **« Mettre à jour »** (sync icon) and **« + Nouveau kit »**.
+- iPad uses its grouped list: blue rows « Mettre à jour le kit » and « Enregistrer comme nouveau kit » in the Kit list, with the note as the list footer.
+
+**3. « Nouveau kit »** opens a dialog (Material on Android and desktop, an alert with a text field on iOS and iPadOS):
+- Title « Nouveau kit ».
+- Text: « Les 8 pièces de cette plongée formeront le kit. Vous pourrez le modifier dans Mon profil › Équipement. » iOS keeps only the first sentence.
+- Field « Nom du kit », prefilled with the selected kit's name plus « 2 », or the next free number. It is selected so it can be retyped.
+- Buttons « Annuler » and « Enregistrer ».
+
+On save, the kit is created with all the dive's pieces and becomes the dive's selected kit. A snackbar says « Kit « … » créé · 8 pièces » with « Annuler », which deletes the new kit and restores the previous selection.
+
+**4. « Mettre à jour »** replaces the selected kit's pieces with the dive's pieces. There is no confirmation dialog. A snackbar says « Kit « … » mis à jour · 8 pièces » with « Annuler », which restores the previous pieces. **Dives that already used the kit keep their own equipment**: only future applications of the kit change.
+
+**5. Tip:** the « kit » tip from task 680 can now ship. It points to the Kit card when the equipment differs.
+
+**Mock-ups** (`docs/mockups`):
+- Android: `kit-enregistrer-android` (differs), `kit-enregistrer-nom-android` (dialog), `kit-enregistrer-fait-android` (created), `kit-maj-android` (updated).
+- iPhone: `ios-kit-enregistrer`, `ios-kit-enregistrer-nom`.
+- iPad: `ipad-kit-enregistrer`, `ipad-kit-enregistrer-nom`.
+- Android tablet: `android-tablette-kit-enregistrer-paysage`, `android-tablette-kit-enregistrer-nom-paysage`.
+- Desktop: `bureau-kit-enregistrer`, `bureau-kit-enregistrer-nom`.
+
+**Check:**
+- [ ] The note and buttons appear only when the equipment differs from the selected kit, and disappear once it matches again.
+- [ ] A new kit appears in Mon profil › Équipement › Kits and in the kit selector.
+- [ ] Updating a kit leaves earlier dives' equipment untouched.
+- [ ] « Annuler » in both snackbars fully undoes the action.
