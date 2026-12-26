@@ -3170,8 +3170,8 @@ async function maintenanceEntryFlows(expect) {
     await sleep(900);
     expect(`${label}: equipment hides Maintenance without a reminder`, { visible: false }, { visible: await gearEntry() });
     await tab.run(async (id) => { (await import('/src/lib/navigation.svelte.js')).openOver(`/profile/gear/${id}`); }, id);
-    await waitIn(tab, () => !!document.querySelector('.page-current .bc-piece-page--maintenance'));
-    expect(`${label}: the piece still offers its maintenance page`, { visible: true }, { visible: await tab.run(() => !!document.querySelector('.page-current .bc-piece-page--maintenance')) });
+    await waitIn(tab, () => !!document.querySelector('.page-current :is(.bc-piece-page--maintenance, .bc-piece-page--reminder-open)'));
+    expect(`${label}: the piece still offers its maintenance page`, { visible: true }, { visible: await tab.run(() => !!document.querySelector('.page-current :is(.bc-piece-page--maintenance, .bc-piece-page--reminder-open)')) });
     await tab.run(() => {
       const view = document.querySelector('.views .tab-active.view, .views > .view.tab-active') || document.querySelector('.view-main');
       view.f7View.router.back();
@@ -3247,7 +3247,7 @@ async function maintenanceDialogFlows(expect) {
       // The page that holds the dialog, not the page under it (the stack keeps the piece's own page in the DOM).
       const pane = document.querySelector('.bc-pf--box-bottom')?.closest('.page')?.querySelector('.bc-pf--main');
       const page = document.querySelector('.page-current');
-      return { url, behind: !!pane?.querySelector('.bc-piece-maintenance--head'), screen: !!document.querySelector('.page-current .bc-piece-maintenance--head'), dialog: !!document.querySelector('.bc-pf--box-bottom'), list: !!document.querySelector('.bc-maintenance-list') };
+      return { url, behind: !!pane?.querySelector(':is(.bc-piece-maintenance--head, .bc-piece-maintenance--hero)'), screen: !!document.querySelector('.page-current :is(.bc-piece-maintenance--head, .bc-piece-maintenance--hero)'), dialog: !!document.querySelector('.bc-pf--box-bottom'), list: !!document.querySelector('.bc-maintenance-list') };
     }, ids.piece);
     const pieceUrl = '/maintenance'; // the address carries the piece's short id: only its end is compared
     const tail = (u) => u.split('?')[0].replace(/^.*?(\/maintenance(\/note)?)$/, '$1');

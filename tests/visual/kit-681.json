@@ -1,0 +1,565 @@
+[
+ {
+  "direct": true,
+  "route": "/",
+  "plus": true,
+  "name": "681-phone-enregistrer",
+  "mockup": "docs/mockups/kit-enregistrer-android.dc.html",
+  "device": "phone",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!(lb.dives.length);i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');const I=await import('/src/lib/inventory.js');await inv.loadInventory();const mk=async(type,name)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const ids=[await mk('suit','Santi E.Lite'),await mk('undersuit','Santi Flex 190'),await mk('regulator','Apeks XTX50'),await mk('bcd','Hollis ST Elite'),await mk('fins','Scubapro Jet Fin'),await mk('mask','Atomic Venom'),await mk('light','Light Monkey'),await mk('reel','Halcyon 45 m')];let k=inv.gear.kits.find(k=>k.name==='Recycleur, eau froide');if(!k)k=await inv.change(i=>i.saveKit({name:'Recycleur, eau froide',gearIds:ids.slice(0,7)}));const {coreIdOfParam}=await import('/src/lib/dive-id.js');const v=document.querySelector('.views > .view.tab-active');const sel=document.querySelector('tr.bc-desktop-logbook--row[data-dive][aria-selected=\"true\"]')||[...document.querySelectorAll('tr.bc-desktop-logbook--row[data-dive]')].find(r=>/Coleridge/.test(r.textContent));const cid=sel?Number(sel.dataset.dive):coreIdOfParam(v&&v.f7View.router.currentRoute.params.id);const d=lb.dives.find(x=>x.id===cid)||lb.dives[0];const eq=I.applyKit(I.emptyEquipment(),k,inv.gearMap());eq.gearIds.push(ids[7]);await inv.change(i=>i.saveDiveEquipment(I.diveKeyOf(d),eq));await new Promise(r=>setTimeout(r,500));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"equipment\"]"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
+   }
+  ]
+ },
+ {
+  "direct": true,
+  "route": "/",
+  "plus": true,
+  "name": "681-phone-nom",
+  "mockup": "docs/mockups/kit-enregistrer-nom-android.dc.html",
+  "device": "phone",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!(lb.dives.length);i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');const I=await import('/src/lib/inventory.js');await inv.loadInventory();const mk=async(type,name)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const ids=[await mk('suit','Santi E.Lite'),await mk('undersuit','Santi Flex 190'),await mk('regulator','Apeks XTX50'),await mk('bcd','Hollis ST Elite'),await mk('fins','Scubapro Jet Fin'),await mk('mask','Atomic Venom'),await mk('light','Light Monkey'),await mk('reel','Halcyon 45 m')];let k=inv.gear.kits.find(k=>k.name==='Recycleur, eau froide');if(!k)k=await inv.change(i=>i.saveKit({name:'Recycleur, eau froide',gearIds:ids.slice(0,7)}));const {coreIdOfParam}=await import('/src/lib/dive-id.js');const v=document.querySelector('.views > .view.tab-active');const sel=document.querySelector('tr.bc-desktop-logbook--row[data-dive][aria-selected=\"true\"]')||[...document.querySelectorAll('tr.bc-desktop-logbook--row[data-dive]')].find(r=>/Coleridge/.test(r.textContent));const cid=sel?Number(sel.dataset.dive):coreIdOfParam(v&&v.f7View.router.currentRoute.params.id);const d=lb.dives.find(x=>x.id===cid)||lb.dives[0];const eq=I.applyKit(I.emptyEquipment(),k,inv.gearMap());eq.gearIds.push(ids[7]);await inv.change(i=>i.saveDiveEquipment(I.diveKeyOf(d),eq));await new Promise(r=>setTimeout(r,500));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"equipment\"]"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!(document.querySelector('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button'));i++)await new Promise(r=>setTimeout(r,150));const b=[...document.querySelectorAll('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});b[b.length-1].click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
+   }
+  ]
+ },
+ {
+  "direct": true,
+  "route": "/",
+  "plus": true,
+  "name": "681-phone-fait",
+  "mockup": "docs/mockups/kit-enregistrer-fait-android.dc.html",
+  "device": "phone",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!(lb.dives.length);i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');const I=await import('/src/lib/inventory.js');await inv.loadInventory();const mk=async(type,name)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const ids=[await mk('suit','Santi E.Lite'),await mk('undersuit','Santi Flex 190'),await mk('regulator','Apeks XTX50'),await mk('bcd','Hollis ST Elite'),await mk('fins','Scubapro Jet Fin'),await mk('mask','Atomic Venom'),await mk('light','Light Monkey'),await mk('reel','Halcyon 45 m')];let k=inv.gear.kits.find(k=>k.name==='Recycleur, eau froide');if(!k)k=await inv.change(i=>i.saveKit({name:'Recycleur, eau froide',gearIds:ids.slice(0,7)}));const {coreIdOfParam}=await import('/src/lib/dive-id.js');const v=document.querySelector('.views > .view.tab-active');const sel=document.querySelector('tr.bc-desktop-logbook--row[data-dive][aria-selected=\"true\"]')||[...document.querySelectorAll('tr.bc-desktop-logbook--row[data-dive]')].find(r=>/Coleridge/.test(r.textContent));const cid=sel?Number(sel.dataset.dive):coreIdOfParam(v&&v.f7View.router.currentRoute.params.id);const d=lb.dives.find(x=>x.id===cid)||lb.dives[0];const eq=I.applyKit(I.emptyEquipment(),k,inv.gearMap());eq.gearIds.push(ids[7]);await inv.change(i=>i.saveDiveEquipment(I.diveKeyOf(d),eq));await new Promise(r=>setTimeout(r,500));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"equipment\"]"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!(document.querySelector('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button'));i++)await new Promise(r=>setTimeout(r,150));const b=[...document.querySelectorAll('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});b[b.length-1].click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-kit-name-dialog--save')];b[0]&&b[0].click();await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
+   }
+  ]
+ },
+ {
+  "direct": true,
+  "route": "/",
+  "plus": true,
+  "name": "681-phone-maj",
+  "mockup": "docs/mockups/kit-maj-android.dc.html",
+  "device": "phone",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!(lb.dives.length);i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');const I=await import('/src/lib/inventory.js');await inv.loadInventory();const mk=async(type,name)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const ids=[await mk('suit','Santi E.Lite'),await mk('undersuit','Santi Flex 190'),await mk('regulator','Apeks XTX50'),await mk('bcd','Hollis ST Elite'),await mk('fins','Scubapro Jet Fin'),await mk('mask','Atomic Venom'),await mk('light','Light Monkey'),await mk('reel','Halcyon 45 m')];let k=inv.gear.kits.find(k=>k.name==='Recycleur, eau froide');if(!k)k=await inv.change(i=>i.saveKit({name:'Recycleur, eau froide',gearIds:ids.slice(0,7)}));const {coreIdOfParam}=await import('/src/lib/dive-id.js');const v=document.querySelector('.views > .view.tab-active');const sel=document.querySelector('tr.bc-desktop-logbook--row[data-dive][aria-selected=\"true\"]')||[...document.querySelectorAll('tr.bc-desktop-logbook--row[data-dive]')].find(r=>/Coleridge/.test(r.textContent));const cid=sel?Number(sel.dataset.dive):coreIdOfParam(v&&v.f7View.router.currentRoute.params.id);const d=lb.dives.find(x=>x.id===cid)||lb.dives[0];const eq=I.applyKit(I.emptyEquipment(),k,inv.gearMap());eq.gearIds.push(ids[7]);await inv.change(i=>i.saveDiveEquipment(I.diveKeyOf(d),eq));await new Promise(r=>setTimeout(r,500));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"equipment\"]"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!(document.querySelector('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button'));i++)await new Promise(r=>setTimeout(r,150));const b=[...document.querySelectorAll('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});b[0].click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
+   }
+  ]
+ },
+ {
+  "direct": true,
+  "route": "/",
+  "plus": true,
+  "name": "681-phone-astuce",
+  "mockup": "docs/mockups/astuce-kit-android.dc.html",
+  "device": "phone",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!(lb.dives.length);i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');const I=await import('/src/lib/inventory.js');await inv.loadInventory();const mk=async(type,name)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const ids=[await mk('suit','Santi E.Lite'),await mk('undersuit','Santi Flex 190'),await mk('regulator','Apeks XTX50'),await mk('bcd','Hollis ST Elite'),await mk('fins','Scubapro Jet Fin'),await mk('mask','Atomic Venom'),await mk('light','Light Monkey'),await mk('reel','Halcyon 45 m')];let k=inv.gear.kits.find(k=>k.name==='Recycleur, eau froide');if(!k)k=await inv.change(i=>i.saveKit({name:'Recycleur, eau froide',gearIds:ids.slice(0,7)}));const {coreIdOfParam}=await import('/src/lib/dive-id.js');const v=document.querySelector('.views > .view.tab-active');const sel=document.querySelector('tr.bc-desktop-logbook--row[data-dive][aria-selected=\"true\"]')||[...document.querySelectorAll('tr.bc-desktop-logbook--row[data-dive]')].find(r=>/Coleridge/.test(r.textContent));const cid=sel?Number(sel.dataset.dive):coreIdOfParam(v&&v.f7View.router.currentRoute.params.id);const d=lb.dives.find(x=>x.id===cid)||lb.dives[0];const eq=I.applyKit(I.emptyEquipment(),k,inv.gearMap());eq.gearIds.push(ids[7]);await inv.change(i=>i.saveDiveEquipment(I.diveKeyOf(d),eq));await new Promise(r=>setTimeout(r,500));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"equipment\"]"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/tips.svelte.js')).tipState.active='kit';await new Promise(r=>setTimeout(r,900));})()"
+   }
+  ]
+ },
+ {
+  "direct": true,
+  "route": "/",
+  "plus": true,
+  "name": "681-iphone-enregistrer",
+  "mockup": "docs/mockups/ios-kit-enregistrer.dc.html",
+  "device": "iphone",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!(lb.dives.length);i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');const I=await import('/src/lib/inventory.js');await inv.loadInventory();const mk=async(type,name)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const ids=[await mk('suit','Santi E.Lite'),await mk('undersuit','Santi Flex 190'),await mk('regulator','Apeks XTX50'),await mk('bcd','Hollis ST Elite'),await mk('fins','Scubapro Jet Fin'),await mk('mask','Atomic Venom'),await mk('light','Light Monkey'),await mk('reel','Halcyon 45 m')];let k=inv.gear.kits.find(k=>k.name==='Recycleur, eau froide');if(!k)k=await inv.change(i=>i.saveKit({name:'Recycleur, eau froide',gearIds:ids.slice(0,7)}));const {coreIdOfParam}=await import('/src/lib/dive-id.js');const v=document.querySelector('.views > .view.tab-active');const sel=document.querySelector('tr.bc-desktop-logbook--row[data-dive][aria-selected=\"true\"]')||[...document.querySelectorAll('tr.bc-desktop-logbook--row[data-dive]')].find(r=>/Coleridge/.test(r.textContent));const cid=sel?Number(sel.dataset.dive):coreIdOfParam(v&&v.f7View.router.currentRoute.params.id);const d=lb.dives.find(x=>x.id===cid)||lb.dives[0];const eq=I.applyKit(I.emptyEquipment(),k,inv.gearMap());eq.gearIds.push(ids[7]);await inv.change(i=>i.saveDiveEquipment(I.diveKeyOf(d),eq));await new Promise(r=>setTimeout(r,500));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"equipment\"]"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
+   }
+  ]
+ },
+ {
+  "direct": true,
+  "route": "/",
+  "plus": true,
+  "name": "681-iphone-nom",
+  "mockup": "docs/mockups/ios-kit-enregistrer-nom.dc.html",
+  "device": "iphone",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!(lb.dives.length);i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');const I=await import('/src/lib/inventory.js');await inv.loadInventory();const mk=async(type,name)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const ids=[await mk('suit','Santi E.Lite'),await mk('undersuit','Santi Flex 190'),await mk('regulator','Apeks XTX50'),await mk('bcd','Hollis ST Elite'),await mk('fins','Scubapro Jet Fin'),await mk('mask','Atomic Venom'),await mk('light','Light Monkey'),await mk('reel','Halcyon 45 m')];let k=inv.gear.kits.find(k=>k.name==='Recycleur, eau froide');if(!k)k=await inv.change(i=>i.saveKit({name:'Recycleur, eau froide',gearIds:ids.slice(0,7)}));const {coreIdOfParam}=await import('/src/lib/dive-id.js');const v=document.querySelector('.views > .view.tab-active');const sel=document.querySelector('tr.bc-desktop-logbook--row[data-dive][aria-selected=\"true\"]')||[...document.querySelectorAll('tr.bc-desktop-logbook--row[data-dive]')].find(r=>/Coleridge/.test(r.textContent));const cid=sel?Number(sel.dataset.dive):coreIdOfParam(v&&v.f7View.router.currentRoute.params.id);const d=lb.dives.find(x=>x.id===cid)||lb.dives[0];const eq=I.applyKit(I.emptyEquipment(),k,inv.gearMap());eq.gearIds.push(ids[7]);await inv.change(i=>i.saveDiveEquipment(I.diveKeyOf(d),eq));await new Promise(r=>setTimeout(r,500));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"equipment\"]"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!(document.querySelector('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button'));i++)await new Promise(r=>setTimeout(r,150));const b=[...document.querySelectorAll('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});b[b.length-1].click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
+   }
+  ]
+ },
+ {
+  "direct": true,
+  "route": "/",
+  "plus": true,
+  "name": "681-iphone-astuce",
+  "mockup": "docs/mockups/ios-astuce-kit.dc.html",
+  "device": "iphone",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!(lb.dives.length);i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');const I=await import('/src/lib/inventory.js');await inv.loadInventory();const mk=async(type,name)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const ids=[await mk('suit','Santi E.Lite'),await mk('undersuit','Santi Flex 190'),await mk('regulator','Apeks XTX50'),await mk('bcd','Hollis ST Elite'),await mk('fins','Scubapro Jet Fin'),await mk('mask','Atomic Venom'),await mk('light','Light Monkey'),await mk('reel','Halcyon 45 m')];let k=inv.gear.kits.find(k=>k.name==='Recycleur, eau froide');if(!k)k=await inv.change(i=>i.saveKit({name:'Recycleur, eau froide',gearIds:ids.slice(0,7)}));const {coreIdOfParam}=await import('/src/lib/dive-id.js');const v=document.querySelector('.views > .view.tab-active');const sel=document.querySelector('tr.bc-desktop-logbook--row[data-dive][aria-selected=\"true\"]')||[...document.querySelectorAll('tr.bc-desktop-logbook--row[data-dive]')].find(r=>/Coleridge/.test(r.textContent));const cid=sel?Number(sel.dataset.dive):coreIdOfParam(v&&v.f7View.router.currentRoute.params.id);const d=lb.dives.find(x=>x.id===cid)||lb.dives[0];const eq=I.applyKit(I.emptyEquipment(),k,inv.gearMap());eq.gearIds.push(ids[7]);await inv.change(i=>i.saveDiveEquipment(I.diveKeyOf(d),eq));await new Promise(r=>setTimeout(r,500));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"equipment\"]"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/tips.svelte.js')).tipState.active='kit';await new Promise(r=>setTimeout(r,900));})()"
+   }
+  ]
+ },
+ {
+  "direct": true,
+  "route": "/",
+  "plus": true,
+  "name": "681-ipad-enregistrer",
+  "mockup": "docs/mockups/ipad-kit-enregistrer.dc.html",
+  "device": "ipad",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!(lb.dives.length);i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');const I=await import('/src/lib/inventory.js');await inv.loadInventory();const mk=async(type,name)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const ids=[await mk('suit','Santi E.Lite'),await mk('undersuit','Santi Flex 190'),await mk('regulator','Apeks XTX50'),await mk('bcd','Hollis ST Elite'),await mk('fins','Scubapro Jet Fin'),await mk('mask','Atomic Venom'),await mk('light','Light Monkey'),await mk('reel','Halcyon 45 m')];let k=inv.gear.kits.find(k=>k.name==='Recycleur, eau froide');if(!k)k=await inv.change(i=>i.saveKit({name:'Recycleur, eau froide',gearIds:ids.slice(0,7)}));const {coreIdOfParam}=await import('/src/lib/dive-id.js');const v=document.querySelector('.views > .view.tab-active');const sel=document.querySelector('tr.bc-desktop-logbook--row[data-dive][aria-selected=\"true\"]')||[...document.querySelectorAll('tr.bc-desktop-logbook--row[data-dive]')].find(r=>/Coleridge/.test(r.textContent));const cid=sel?Number(sel.dataset.dive):coreIdOfParam(v&&v.f7View.router.currentRoute.params.id);const d=lb.dives.find(x=>x.id===cid)||lb.dives[0];const eq=I.applyKit(I.emptyEquipment(),k,inv.gearMap());eq.gearIds.push(ids[7]);await inv.change(i=>i.saveDiveEquipment(I.diveKeyOf(d),eq));await new Promise(r=>setTimeout(r,500));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"equipment\"]"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
+   }
+  ]
+ },
+ {
+  "direct": true,
+  "route": "/",
+  "plus": true,
+  "name": "681-ipad-nom",
+  "mockup": "docs/mockups/ipad-kit-enregistrer-nom.dc.html",
+  "device": "ipad",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!(lb.dives.length);i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');const I=await import('/src/lib/inventory.js');await inv.loadInventory();const mk=async(type,name)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const ids=[await mk('suit','Santi E.Lite'),await mk('undersuit','Santi Flex 190'),await mk('regulator','Apeks XTX50'),await mk('bcd','Hollis ST Elite'),await mk('fins','Scubapro Jet Fin'),await mk('mask','Atomic Venom'),await mk('light','Light Monkey'),await mk('reel','Halcyon 45 m')];let k=inv.gear.kits.find(k=>k.name==='Recycleur, eau froide');if(!k)k=await inv.change(i=>i.saveKit({name:'Recycleur, eau froide',gearIds:ids.slice(0,7)}));const {coreIdOfParam}=await import('/src/lib/dive-id.js');const v=document.querySelector('.views > .view.tab-active');const sel=document.querySelector('tr.bc-desktop-logbook--row[data-dive][aria-selected=\"true\"]')||[...document.querySelectorAll('tr.bc-desktop-logbook--row[data-dive]')].find(r=>/Coleridge/.test(r.textContent));const cid=sel?Number(sel.dataset.dive):coreIdOfParam(v&&v.f7View.router.currentRoute.params.id);const d=lb.dives.find(x=>x.id===cid)||lb.dives[0];const eq=I.applyKit(I.emptyEquipment(),k,inv.gearMap());eq.gearIds.push(ids[7]);await inv.change(i=>i.saveDiveEquipment(I.diveKeyOf(d),eq));await new Promise(r=>setTimeout(r,500));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"equipment\"]"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!(document.querySelector('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button'));i++)await new Promise(r=>setTimeout(r,150));const b=[...document.querySelectorAll('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});b[b.length-1].click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
+   }
+  ]
+ },
+ {
+  "direct": true,
+  "route": "/",
+  "plus": true,
+  "name": "681-ipad-astuce",
+  "mockup": "docs/mockups/ipad-astuce-kit.dc.html",
+  "device": "ipad",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!(lb.dives.length);i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');const I=await import('/src/lib/inventory.js');await inv.loadInventory();const mk=async(type,name)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const ids=[await mk('suit','Santi E.Lite'),await mk('undersuit','Santi Flex 190'),await mk('regulator','Apeks XTX50'),await mk('bcd','Hollis ST Elite'),await mk('fins','Scubapro Jet Fin'),await mk('mask','Atomic Venom'),await mk('light','Light Monkey'),await mk('reel','Halcyon 45 m')];let k=inv.gear.kits.find(k=>k.name==='Recycleur, eau froide');if(!k)k=await inv.change(i=>i.saveKit({name:'Recycleur, eau froide',gearIds:ids.slice(0,7)}));const {coreIdOfParam}=await import('/src/lib/dive-id.js');const v=document.querySelector('.views > .view.tab-active');const sel=document.querySelector('tr.bc-desktop-logbook--row[data-dive][aria-selected=\"true\"]')||[...document.querySelectorAll('tr.bc-desktop-logbook--row[data-dive]')].find(r=>/Coleridge/.test(r.textContent));const cid=sel?Number(sel.dataset.dive):coreIdOfParam(v&&v.f7View.router.currentRoute.params.id);const d=lb.dives.find(x=>x.id===cid)||lb.dives[0];const eq=I.applyKit(I.emptyEquipment(),k,inv.gearMap());eq.gearIds.push(ids[7]);await inv.change(i=>i.saveDiveEquipment(I.diveKeyOf(d),eq));await new Promise(r=>setTimeout(r,500));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"equipment\"]"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/tips.svelte.js')).tipState.active='kit';await new Promise(r=>setTimeout(r,900));})()"
+   }
+  ]
+ },
+ {
+  "direct": true,
+  "route": "/",
+  "plus": true,
+  "name": "681-tablet-enregistrer",
+  "mockup": "docs/mockups/android-tablette-kit-enregistrer-paysage.dc.html",
+  "device": "tablet",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!(lb.dives.length);i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');const I=await import('/src/lib/inventory.js');await inv.loadInventory();const mk=async(type,name)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const ids=[await mk('suit','Santi E.Lite'),await mk('undersuit','Santi Flex 190'),await mk('regulator','Apeks XTX50'),await mk('bcd','Hollis ST Elite'),await mk('fins','Scubapro Jet Fin'),await mk('mask','Atomic Venom'),await mk('light','Light Monkey'),await mk('reel','Halcyon 45 m')];let k=inv.gear.kits.find(k=>k.name==='Recycleur, eau froide');if(!k)k=await inv.change(i=>i.saveKit({name:'Recycleur, eau froide',gearIds:ids.slice(0,7)}));const {coreIdOfParam}=await import('/src/lib/dive-id.js');const v=document.querySelector('.views > .view.tab-active');const sel=document.querySelector('tr.bc-desktop-logbook--row[data-dive][aria-selected=\"true\"]')||[...document.querySelectorAll('tr.bc-desktop-logbook--row[data-dive]')].find(r=>/Coleridge/.test(r.textContent));const cid=sel?Number(sel.dataset.dive):coreIdOfParam(v&&v.f7View.router.currentRoute.params.id);const d=lb.dives.find(x=>x.id===cid)||lb.dives[0];const eq=I.applyKit(I.emptyEquipment(),k,inv.gearMap());eq.gearIds.push(ids[7]);await inv.change(i=>i.saveDiveEquipment(I.diveKeyOf(d),eq));await new Promise(r=>setTimeout(r,500));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"equipment\"]"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
+   }
+  ]
+ },
+ {
+  "direct": true,
+  "route": "/",
+  "plus": true,
+  "name": "681-tablet-nom",
+  "mockup": "docs/mockups/android-tablette-kit-enregistrer-nom-paysage.dc.html",
+  "device": "tablet",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!(lb.dives.length);i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');const I=await import('/src/lib/inventory.js');await inv.loadInventory();const mk=async(type,name)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const ids=[await mk('suit','Santi E.Lite'),await mk('undersuit','Santi Flex 190'),await mk('regulator','Apeks XTX50'),await mk('bcd','Hollis ST Elite'),await mk('fins','Scubapro Jet Fin'),await mk('mask','Atomic Venom'),await mk('light','Light Monkey'),await mk('reel','Halcyon 45 m')];let k=inv.gear.kits.find(k=>k.name==='Recycleur, eau froide');if(!k)k=await inv.change(i=>i.saveKit({name:'Recycleur, eau froide',gearIds:ids.slice(0,7)}));const {coreIdOfParam}=await import('/src/lib/dive-id.js');const v=document.querySelector('.views > .view.tab-active');const sel=document.querySelector('tr.bc-desktop-logbook--row[data-dive][aria-selected=\"true\"]')||[...document.querySelectorAll('tr.bc-desktop-logbook--row[data-dive]')].find(r=>/Coleridge/.test(r.textContent));const cid=sel?Number(sel.dataset.dive):coreIdOfParam(v&&v.f7View.router.currentRoute.params.id);const d=lb.dives.find(x=>x.id===cid)||lb.dives[0];const eq=I.applyKit(I.emptyEquipment(),k,inv.gearMap());eq.gearIds.push(ids[7]);await inv.change(i=>i.saveDiveEquipment(I.diveKeyOf(d),eq));await new Promise(r=>setTimeout(r,500));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"equipment\"]"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!(document.querySelector('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button'));i++)await new Promise(r=>setTimeout(r,150));const b=[...document.querySelectorAll('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});b[b.length-1].click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
+   }
+  ]
+ },
+ {
+  "direct": true,
+  "route": "/",
+  "plus": true,
+  "name": "681-tablet-astuce",
+  "mockup": "docs/mockups/android-tablette-astuce-kit-paysage.dc.html",
+  "device": "tablet",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);(rows.find(e=>/Coleridge/.test(e.textContent))||rows[0]).click();await new Promise(r=>setTimeout(r,1800));})()"
+   },
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!(lb.dives.length);i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');const I=await import('/src/lib/inventory.js');await inv.loadInventory();const mk=async(type,name)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const ids=[await mk('suit','Santi E.Lite'),await mk('undersuit','Santi Flex 190'),await mk('regulator','Apeks XTX50'),await mk('bcd','Hollis ST Elite'),await mk('fins','Scubapro Jet Fin'),await mk('mask','Atomic Venom'),await mk('light','Light Monkey'),await mk('reel','Halcyon 45 m')];let k=inv.gear.kits.find(k=>k.name==='Recycleur, eau froide');if(!k)k=await inv.change(i=>i.saveKit({name:'Recycleur, eau froide',gearIds:ids.slice(0,7)}));const {coreIdOfParam}=await import('/src/lib/dive-id.js');const v=document.querySelector('.views > .view.tab-active');const sel=document.querySelector('tr.bc-desktop-logbook--row[data-dive][aria-selected=\"true\"]')||[...document.querySelectorAll('tr.bc-desktop-logbook--row[data-dive]')].find(r=>/Coleridge/.test(r.textContent));const cid=sel?Number(sel.dataset.dive):coreIdOfParam(v&&v.f7View.router.currentRoute.params.id);const d=lb.dives.find(x=>x.id===cid)||lb.dives[0];const eq=I.applyKit(I.emptyEquipment(),k,inv.gearMap());eq.gearIds.push(ids[7]);await inv.change(i=>i.saveDiveEquipment(I.diveKeyOf(d),eq));await new Promise(r=>setTimeout(r,500));})()"
+   },
+   {
+    "click": ".page-current .bc-dive-detail--tabs [data-tab=\"equipment\"]"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/tips.svelte.js')).tipState.active='kit';await new Promise(r=>setTimeout(r,900));})()"
+   }
+  ]
+ },
+ {
+  "direct": true,
+  "route": "/",
+  "plus": true,
+  "name": "681-desktop-enregistrer",
+  "mockup": "docs/mockups/bureau-kit-enregistrer.dc.html",
+  "device": "desktop",
+  "setup": [
+   {
+    "wait": 1500
+   },
+   {
+    "click": ".bc-desktop-logbook--row",
+    "text": "Coleridge"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!(lb.dives.length);i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');const I=await import('/src/lib/inventory.js');await inv.loadInventory();const mk=async(type,name)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const ids=[await mk('suit','Santi E.Lite'),await mk('undersuit','Santi Flex 190'),await mk('regulator','Apeks XTX50'),await mk('bcd','Hollis ST Elite'),await mk('fins','Scubapro Jet Fin'),await mk('mask','Atomic Venom'),await mk('light','Light Monkey'),await mk('reel','Halcyon 45 m')];let k=inv.gear.kits.find(k=>k.name==='Recycleur, eau froide');if(!k)k=await inv.change(i=>i.saveKit({name:'Recycleur, eau froide',gearIds:ids.slice(0,7)}));const {coreIdOfParam}=await import('/src/lib/dive-id.js');const v=document.querySelector('.views > .view.tab-active');const sel=document.querySelector('tr.bc-desktop-logbook--row[data-dive][aria-selected=\"true\"]')||[...document.querySelectorAll('tr.bc-desktop-logbook--row[data-dive]')].find(r=>/Coleridge/.test(r.textContent));const cid=sel?Number(sel.dataset.dive):coreIdOfParam(v&&v.f7View.router.currentRoute.params.id);const d=lb.dives.find(x=>x.id===cid)||lb.dives[0];const eq=I.applyKit(I.emptyEquipment(),k,inv.gearMap());eq.gearIds.push(ids[7]);await inv.change(i=>i.saveDiveEquipment(I.diveKeyOf(d),eq));await new Promise(r=>setTimeout(r,500));})()"
+   },
+   {
+    "click": "[data-tab=\"equipment\"]"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
+   }
+  ]
+ },
+ {
+  "direct": true,
+  "route": "/",
+  "plus": true,
+  "name": "681-desktop-nom",
+  "mockup": "docs/mockups/bureau-kit-enregistrer-nom.dc.html",
+  "device": "desktop",
+  "setup": [
+   {
+    "wait": 1500
+   },
+   {
+    "click": ".bc-desktop-logbook--row",
+    "text": "Coleridge"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!(lb.dives.length);i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');const I=await import('/src/lib/inventory.js');await inv.loadInventory();const mk=async(type,name)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const ids=[await mk('suit','Santi E.Lite'),await mk('undersuit','Santi Flex 190'),await mk('regulator','Apeks XTX50'),await mk('bcd','Hollis ST Elite'),await mk('fins','Scubapro Jet Fin'),await mk('mask','Atomic Venom'),await mk('light','Light Monkey'),await mk('reel','Halcyon 45 m')];let k=inv.gear.kits.find(k=>k.name==='Recycleur, eau froide');if(!k)k=await inv.change(i=>i.saveKit({name:'Recycleur, eau froide',gearIds:ids.slice(0,7)}));const {coreIdOfParam}=await import('/src/lib/dive-id.js');const v=document.querySelector('.views > .view.tab-active');const sel=document.querySelector('tr.bc-desktop-logbook--row[data-dive][aria-selected=\"true\"]')||[...document.querySelectorAll('tr.bc-desktop-logbook--row[data-dive]')].find(r=>/Coleridge/.test(r.textContent));const cid=sel?Number(sel.dataset.dive):coreIdOfParam(v&&v.f7View.router.currentRoute.params.id);const d=lb.dives.find(x=>x.id===cid)||lb.dives[0];const eq=I.applyKit(I.emptyEquipment(),k,inv.gearMap());eq.gearIds.push(ids[7]);await inv.change(i=>i.saveDiveEquipment(I.diveKeyOf(d),eq));await new Promise(r=>setTimeout(r,500));})()"
+   },
+   {
+    "click": "[data-tab=\"equipment\"]"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!(document.querySelector('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button'));i++)await new Promise(r=>setTimeout(r,150));const b=[...document.querySelectorAll('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});b[b.length-1].click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
+   }
+  ]
+ },
+ {
+  "direct": true,
+  "route": "/",
+  "plus": true,
+  "name": "681-desktop-astuce",
+  "mockup": "docs/mockups/bureau-astuce-kit.dc.html",
+  "device": "desktop",
+  "setup": [
+   {
+    "wait": 1500
+   },
+   {
+    "click": ".bc-desktop-logbook--row",
+    "text": "Coleridge"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!(lb.dives.length);i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');const I=await import('/src/lib/inventory.js');await inv.loadInventory();const mk=async(type,name)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const ids=[await mk('suit','Santi E.Lite'),await mk('undersuit','Santi Flex 190'),await mk('regulator','Apeks XTX50'),await mk('bcd','Hollis ST Elite'),await mk('fins','Scubapro Jet Fin'),await mk('mask','Atomic Venom'),await mk('light','Light Monkey'),await mk('reel','Halcyon 45 m')];let k=inv.gear.kits.find(k=>k.name==='Recycleur, eau froide');if(!k)k=await inv.change(i=>i.saveKit({name:'Recycleur, eau froide',gearIds:ids.slice(0,7)}));const {coreIdOfParam}=await import('/src/lib/dive-id.js');const v=document.querySelector('.views > .view.tab-active');const sel=document.querySelector('tr.bc-desktop-logbook--row[data-dive][aria-selected=\"true\"]')||[...document.querySelectorAll('tr.bc-desktop-logbook--row[data-dive]')].find(r=>/Coleridge/.test(r.textContent));const cid=sel?Number(sel.dataset.dive):coreIdOfParam(v&&v.f7View.router.currentRoute.params.id);const d=lb.dives.find(x=>x.id===cid)||lb.dives[0];const eq=I.applyKit(I.emptyEquipment(),k,inv.gearMap());eq.gearIds.push(ids[7]);await inv.change(i=>i.saveDiveEquipment(I.diveKeyOf(d),eq));await new Promise(r=>setTimeout(r,500));})()"
+   },
+   {
+    "click": "[data-tab=\"equipment\"]"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{(await import('/src/lib/tips.svelte.js')).tipState.active='kit';await new Promise(r=>setTimeout(r,900));})()"
+   }
+  ]
+ }
+]

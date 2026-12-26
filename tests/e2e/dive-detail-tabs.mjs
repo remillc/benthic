@@ -231,7 +231,8 @@ export async function diveDetailTabsFlows(h) {
     floating: !!document.querySelector('.bc-floating-toolbar'),
   }));
   if (!state.tabs) console.log('   page logs:', JSON.stringify(phone.logs?.slice(-6)), await phone.run(() => document.querySelector('.page-current')?.className));
-  expect('phone: five tabs, the Informations panel only, ending after Conditions, its hint line, no floating bar', { tabs: 'Informations,Équipement,Gaz,Notes,Carte', panels: 'info', last: 'conditions', hint: true, floating: false }, { tabs: state.tabs, panels: state.panels, last: state.cards.split(',').at(-1), hint: /champ gris/.test(state.hint), floating: state.floating });
+  // Task 2026-12-26-680: the « Touchez un champ gris » line is gone (a one-time tip replaces it).
+  expect('phone: five tabs, the Informations panel only, ending after Conditions, no hint line, no floating bar', { tabs: 'Informations,Équipement,Gaz,Notes,Carte', panels: 'info', last: 'conditions', hint: false, floating: false }, { tabs: state.tabs, panels: state.panels, last: state.cards.split(',').at(-1), hint: !!state.hint, floating: state.floating });
   // Scrolled: the row sticks under the top bar.
   await phone.run(() => (document.querySelector('.bc-dive-detail .page-content').scrollTo(0, 900), 1));
   await sleep(500);

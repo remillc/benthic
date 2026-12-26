@@ -890,7 +890,7 @@
         <p class="bc-planner-reading--note">{t('plan.fromDiveHelper')}</p>
         {#if canSimplify()}
           <div class="bc-planner-reading--group bc-planner-reading--spaced" role="list">
-            <div role="listitem"><button type="button" class="bc-planner-reading--row bc-planner-reading--action" onclick={simplify}>{t('plan.editProfile')}</button></div>
+            <div role="listitem"><button type="button" class="bc-planner-reading--row bc-planner-reading--action" onclick={simplify}>{t('plan.simplifyProfile')}</button></div>
           </div>
         {/if}
       {:else if planner.simplified}
@@ -1222,12 +1222,12 @@
         <div class="skeleton-block bc-planner--loading" aria-busy="true" aria-label={t('plan.computing')}></div>
       {/if}
       {#if planner.source && !planner.simplified}
-        <!-- Task 2026-11-14-146: the profile is changed from here; « Modifier le profil » turns it
-             into a few levels (what « Simplifier le profil » in the ⋮ menu did). -->
+        <!-- Task 2026-11-14-146: the profile is changed from here; « Simplifier le profil » (task 2026-12-26-680, android-planificateur)
+             turns it into a few levels, its icon a profile of straight segments with dots at the vertices. -->
         <div class="bc-planner--edit-row">
           <p class="bc-planner--helper">{t('plan.fromDiveHelper')}</p>
           {#if canSimplify()}
-            <button type="button" class="bc-planner--edit-profile" onclick={simplify}><Icon name="edit" size={18} />{t('plan.editProfile')}</button>
+            <button type="button" class="bc-planner--edit-profile" onclick={simplify}><svg class="bc-planner--simplify-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h3l4 11h5l3-5h5"></path><circle cx="9" cy="17" r="1.6"></circle><circle cx="14" cy="17" r="1.6"></circle><circle cx="17" cy="12" r="1.6"></circle></svg>{t('plan.simplifyProfile')}</button>
           {/if}
         </div>
       {:else if planner.simplified}
@@ -1824,6 +1824,19 @@
         height: 44px;
         border-radius: 10px;
         font-size: 15px;
+      }
+    }
+
+    .bc-planner--simplify-icon {
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+
+      circle {
+        fill: currentColor;
       }
     }
 

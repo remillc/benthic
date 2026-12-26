@@ -13130,7 +13130,9 @@ Christian decided this on 26 December 2026 (to-do #421). No onboarding stepper: 
 - [ ] Adding photos uses the system picker and asks for no photo-library permission.
 - [ ] « Plus tard » asks again at the next use; a refusal shows the matching screen or alert.
 
-## [ ] 2026-12-26-680 Tips: a one-time bubble that points to a hidden feature; "Simplifier le profil" in the planner
+## [x] 2026-12-26-680 Tips: a one-time bubble that points to a hidden feature; "Simplifier le profil" in the planner
+
+Done in Add one-time tips for hidden features and rename the planner button (task 680).
 
 Christian decided this on 26 December 2026 (to-do #401). There is no tutorial or carousel at first launch. Instead, a **tip** points out a feature the diver cannot guess, once, at the moment it is useful.
 
@@ -13178,7 +13180,9 @@ Keep the seen state per device. It does not need to sync.
 - [ ] TalkBack and VoiceOver can reach and activate the X.
 - [ ] The permanent captions are gone from every screen.
 
-## [ ] 2026-12-26-681 Kit: update it or create a new one from a dive's equipment
+## [x] 2026-12-26-681 Kit: update it or create a new one from a dive's equipment
+
+Done in Save a dive's equipment as a kit from the Kit card (task 681).
 
 Christian decided this on 26 December 2026 (to-do #424). Today a kit can only be built in Mon profil › Équipement, piece by piece. The dive's Équipement tab now lets the diver save the equipment of the dive as a kit (Benthic+).
 

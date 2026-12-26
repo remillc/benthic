@@ -1032,6 +1032,7 @@
     <div class:bc-dive-detail--desk-card={desk}>
     <DiveProfile
       hover={desk}
+      tip={!preview}
       onenlarge={desk ? () => (profileFull = true) : undefined}
       onfullscreen={() => (profileFull = true)}
       samples={profile?.samples ?? dive.samples}
@@ -1105,10 +1106,9 @@
         </div>
       </div>
       {#if layout.phone}
-        <!-- One panel: the « Touchez un champ gris » line, then the tab's cards (detail3-android*, detail3-ios*). -->
+        <!-- One panel: the tab's cards (detail3-android*, detail3-ios*); « Touchez un champ gris » is a tip (task 2026-12-26-680). -->
         <div class="bc-dive-detail--panel" id="bc-panel-{uid}" role="tabpanel" data-panel={tab} aria-labelledby="bc-tab-{uid}-{tab}" style:min-height={panelMin ? `${panelMin}px` : null}>
-          <p class="bc-dive-detail--fields-hint">{t('detail.fieldsHint')}</p>
-          <DesktopDiveFields {...fieldProps} {tab} hint={false} />
+          <DesktopDiveFields {...fieldProps} {tab} />
           {#if tab === 'notes'}{@render media()}{/if}
         </div>
       {:else}
@@ -1503,16 +1503,9 @@
       }
     }
 
-    /* The phone's panel (task 2026-12-25-674): the line on editing, 12 px under the tab row, 16 px above the first card. */
+    /* The phone's panel (task 2026-12-25-674): the first card 12 px under the tab row. */
     .bc-dive-detail--panel {
       padding-top: 12px;
-    }
-
-    .bc-dive-detail--fields-hint {
-      margin: 0 16px 16px;
-      font-size: 13px;
-      line-height: 18px;
-      color: var(--bc-text-2);
     }
 
     /* Space after the last block, so that it never touches the bottom bar. */

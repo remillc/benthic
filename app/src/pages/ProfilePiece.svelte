@@ -19,7 +19,12 @@
   import { gear, loadInventory, change, figuresOf, computerFigures, suitFigures, computerDiveCounts, kitsOf, evaluations, readPhoto } from '../lib/inventory.svelte.js';
   import { computerPhotoModels } from '../lib/inventory.js';
   import { tagText } from '../lib/maintenance-text.js';
-  import { hasReminders } from '../lib/maintenance.js';
+  import { hasReminders, suggestionsFor, ownLeadDays } from '../lib/maintenance.js';
+  import MaintenanceRuleSheet from '../components/MaintenanceRuleSheet.svelte';
+  import TipBubble from '../components/TipBubble.svelte';
+  import { offerTip, featureUsed, onScreen } from '../lib/tips.svelte.js';
+  import { settings } from '../lib/settings.svelte.js';
+  import { afterReminderSaved } from '../lib/maintenance-notify.js';
   import { detailRows } from '../lib/gear-fields.js';
   import { logbook } from '../lib/logbook.svelte.js';
   import { formatDepth, formatDate, formatNumber, formatHours } from '../lib/format.js';
@@ -55,6 +60,40 @@
   /** The piece's reminders, for the « Entretien » row: the number overdue and the soonest tag. */
   const reminders = $derived(evaluations().filter((e) => e.item.gearId === id && e.active));
   const worst = $derived([...reminders].sort((a, b) => (a.sortDays ?? 9999) - (b.sortDays ?? 9999))[0]);
+
+  // A piece with no reminder (task 2026-12-26-680, astuce-rappel-*): « Aucun rappel programmé », « Noter un entretien » and
+  // « Ajouter un rappel », which opens the rule sheet with the type's first suggestion; the tip points to that button.
+  /** @type {{ task: import('../lib/maintenance.js').Task, months: number|null, dives: number|null }|null} */
+  let adding = $state(null);
+  /** @type {HTMLElement|null} */
+  let addReminderButton = $state(null);
+  function addReminder() {
+    if (gear.readOnly) return refused();
+    const s = suggestionsFor(piece?.type ?? '', piece?.details ?? {})[0];
+    adding = { task: s?.task ?? 'service', months: s ? (s.months ?? null) : 24, dives: s?.dives ?? null };
+  }
+  /** @param {{ months: number|null, dives: number|null, notifyDays: 14|30|60, warnInDive: boolean }} rule */
+  async function saveReminder(rule) {
+    const a = adding;
+    adding = null;
+    if (!a) return;
+    try {
+      await change((inv) => inv.saveMaintenance({ gearId: id, task: a.task, intervalMonths: rule.months, intervalDives: rule.dives, notifyDays: ownLeadDays(rule.notifyDays, settings.maintenanceLeadDays), warnInDive: rule.warnInDive }));
+      featureUsed('reminder');
+      showSnackbar(t('maintenance.ruleSheet.saved'));
+      afterReminderSaved();
+    } catch (e) {
+      showSnackbar(t(/** @type {any} */ (e)?.name === 'ReadOnlyError' ? 'gear.inventory.readOnlyRefused' : 'maintenance.ruleSheet.failed'));
+    }
+  }
+  $effect(() => {
+    // A diver who already set a reminder on any piece knows the feature.
+    const button = addReminderButton;
+    if (!button) return;
+    const ready = !evaluations().some((e) => e.active);
+    const timer = setTimeout(() => onScreen(button) && offerTip('reminder', 'piece', ready), 700);
+    return () => clearTimeout(timer);
+  });
 
   onMount(async () => {
     await loadInventory();
@@ -245,7 +284,10 @@
       <span class="bc-piece-page--figure"><span class="bc-piece-page--value">{figures.deepestMm ? formatDepth(figures.deepestMm, logbook.prefs) : '–'}</span><span class="bc-piece-page--legend">{t('gear.piece.deepest')}</span></span>
     </div>
 
-    {#if !piece.retired && hasReminders(piece.type, piece.details)}
+    <!-- With no reminder, the phone keeps this row to its maintenance page, where the card with « Ajouter un rappel » and its tip
+         stand (astuce-rappel-android); a tablet and a desktop show the card here (android-tablette-astuce-rappel-paysage,
+         bureau-astuce-rappel), its head opening the same page. -->
+    {#if !piece.retired && hasReminders(piece.type, piece.details) && (worst || !profileWide())}
     <a href={`/profile/gear/${id}/maintenance`} class="bc-piece-page--maintenance" aria-label={t('maintenance.piece.openAria', { name: piece.name })}>
       <Icon name="clock" size={22} />
       <span class="bc-piece-page--maintenance-texts">
@@ -263,6 +305,25 @@
           <div class="bc-piece-page--detail"><dt>{row.label}</dt><dd>{row.value}</dd></div>
         {/each}
       </dl>
+    {/if}
+
+    {#if !piece.retired && hasReminders(piece.type, piece.details) && !worst && profileWide()}
+      <h3 class="bc-piece-page--title">{t('maintenance.piece.title')}</h3>
+      <section class="bc-piece-page--reminder" aria-label={t('maintenance.piece.title')}>
+        <a href={`/profile/gear/${id}/maintenance`} class="bc-piece-page--reminder-head bc-piece-page--reminder-open" aria-label={t('maintenance.piece.openAria', { name: piece.name })}>
+          <span class="bc-piece-page--reminder-tile"><svg class="bc-piece-page--reminder-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.19 8.17 L20.06 7.28 L19.78 6.48 L17.33 8.93 L15.07 6.67 L17.52 4.22 L16.39 3.87 L15.15 3.82 L13.94 4.11 L12.95 4.64 L12.35 5.15 L11.84 5.75 L11.44 6.43 L11.14 7.28 L11.01 8.06 L11.02 8.85 L11.17 9.63 L11.49 10.46 L4.08 17.88 L3.86 18.25 L3.76 18.66 L3.81 19.22 L3.99 19.61 L4.39 20.01 L4.92 20.22 L5.48 20.22 L6.12 19.92 L13.54 12.51 L14.70 12.91 L15.94 12.99 L17.15 12.73 L18.25 12.16 L19.08 11.40 L19.71 10.47 L20.09 9.41Z"></path></svg></span>
+          <span class="bc-piece-page--maintenance-texts">
+            <span class="bc-piece-page--reminder-title">{t('maintenance.piece.title')}</span>
+            <span class="bc-piece-page--maintenance-line">{t('maintenance.piece.noReminder')}</span>
+          </span>
+        </a>
+        <div class="bc-piece-page--reminder-buttons">
+          <button type="button" class="bc-piece-page--filled" disabled={gear.readOnly} onclick={noteService}><Icon name="plus" size={18} />{t('maintenance.piece.note')}</button>
+          <button type="button" class="bc-piece-page--outlined" disabled={gear.readOnly} bind:this={addReminderButton} onclick={addReminder}>{t('maintenance.piece.addReminder')}</button>
+        </div>
+      </section>
+      <!-- The arrow 85 px into the bubble on a desktop, 184 px on a tablet (bureau-astuce-rappel, android-tablette-astuce-rappel-paysage). -->
+      <TipBubble id="reminder" anchor={addReminderButton} text={t('tips.reminder')} arrowAt={desktopApp ? 85 : 184} />
     {/if}
 
     {#if hasReminders(piece.type, piece.details)}
@@ -325,6 +386,16 @@
     {@render body()}
   {/if}
 </Page>
+
+<MaintenanceRuleSheet
+  opened={!!adding}
+  name={piece?.name ?? ''}
+  initial={{ months: adding?.months ?? null, dives: adding?.dives ?? null, notifyDays: settings.maintenanceLeadDays, warnInDive: true }}
+  removable={false}
+  onclose={() => (adding = null)}
+  onsave={saveReminder}
+  onremove={() => (adding = null)}
+/>
 
 {#if confirmRetire && piece}
   <RetirePieceDialog name={piece.name} computer={piece.type === 'computer'} oncancel={() => (confirmRetire = false)} onconfirm={retire} />
@@ -477,6 +548,64 @@
         min-width: 0;
         justify-content: center;
         padding: 0 12px;
+      }
+    }
+
+    /* No reminder yet (astuce-rappel-android): a white card, its tile and two lines, then the two buttons. */
+    .bc-piece-page--reminder-icon {
+      fill: none;
+      stroke: var(--bc-text-2);
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .bc-piece-page--reminder {
+      margin: 0 16px;
+      padding: 16px;
+      border-radius: 20px;
+      background: var(--bc-surface);
+    }
+
+    .bc-piece-page--reminder-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .bc-piece-page--reminder-tile {
+      width: 40px;
+      height: 40px;
+      flex: none;
+      border-radius: 14px;
+      background: var(--bc-surface-2);
+      color: var(--bc-text-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bc-piece-page--reminder-title {
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 600;
+    }
+
+    .bc-piece-page--reminder-buttons {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+
+      & button {
+        padding: 0 16px;
+        gap: 6px;
+      }
+
+      & .bc-piece-page--filled {
+        padding-left: 12px;
       }
     }
 

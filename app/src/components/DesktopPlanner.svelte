@@ -773,7 +773,7 @@
         <p class="bc-planner-reading--note">{t('plan.fromDiveHelper')}</p>
         {#if canSimplify()}
           <div class="bc-planner-reading--group bc-planner-reading--spaced" role="list">
-            <div role="listitem"><button type="button" class="bc-planner-reading--row bc-planner-reading--action" onclick={simplify}>{t('plan.editProfile')}</button></div>
+            <div role="listitem"><button type="button" class="bc-planner-reading--row bc-planner-reading--action" onclick={simplify}>{t('plan.simplifyProfile')}</button></div>
           </div>
         {/if}
       {:else if planner.simplified}

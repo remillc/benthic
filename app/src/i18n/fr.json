@@ -692,7 +692,6 @@
     "collapse": "Replier le voyage"
   },
   "detail": {
-    "fieldsHint": "Touchez un champ gris pour le modifier ; tout s’enregistre tout de suite.",
     "notesKeyboardHelp": "Le clavier s’ouvre quand on touche le texte ; « OK » ou un toucher ailleurs enregistre.",
     "tabs": "Rubriques de la plongée",
     "back": "Retour au carnet",
@@ -940,8 +939,6 @@
     "mainChanged": "{name} est l’ordinateur principal"
   },
   "profile": {
-    "hint": "Touchez le profil pour lire les valeurs",
-    "hintHover": "Survolez le profil pour lire les valeurs",
     "entry": "Entrée",
     "exit": "Sortie",
     "mean": "moy. {depth}",
@@ -1116,6 +1113,7 @@
       "logbook": "Carnet",
       "equipment": "Équipement",
       "profile": "Profil de plongée",
+      "help": "Aide",
       "deco": "Décompression",
       "partialPressures": "Pressions partielles",
       "rebreather": "Recycleur",
@@ -1305,6 +1303,14 @@
       "text": "Ajouter, renommer, retirer"
     },
     "averageDepth": "Profondeur moyenne",
+    "tips": {
+      "label": "Astuces",
+      "text": "Une bulle signale une fonction utile, une seule fois",
+      "reset": "Revoir les astuces",
+      "resetText": "Les astuces déjà vues réapparaîtront",
+      "resetNote": "Les astuces déjà vues réapparaîtront.",
+      "resetDone": "Les astuces réapparaîtront"
+    },
     "deco": {
       "warning": "Ces réglages changent les paliers et les limites calculés par l’app. Une mauvaise valeur expose à un accident de décompression.",
       "model": "Modèle",
@@ -3531,7 +3537,7 @@
     "gasValues": "O₂ {o2} % · He {he} %",
     "levels": "Niveaux",
     "levelsHelper": "La descente et la remontée sont ajoutées au calcul",
-    "editProfile": "Modifier le profil",
+    "simplifyProfile": "Simplifier le profil",
     "simplified": "Profil simplifié",
     "undoSimplify": "Annuler la simplification",
     "simplifyFailed": "Le profil n’a pas pu être simplifié.",
@@ -5028,7 +5034,6 @@
     "export": "Exporter la plongée…",
     "delete": "Supprimer la plongée",
     "recorded": "Enregistré par l’ordinateur de plongée, non modifiable",
-    "fieldsHint": "Les champs gris se modifient d’un clic et s’enregistrent tout de suite.",
     "hint": "Entrée pour garder · Échap pour annuler",
     "hintNotes": "Quitter le champ pour garder · Échap pour annuler",
     "invalid": "Valeur non valide",
@@ -5118,6 +5123,33 @@
     "kitPieces": {
       "one": "{n} pièce",
       "other": "{n} pièces"
+    },
+    "kitSave": {
+      "differs": {
+        "one": "L’équipement de cette plongée diffère du kit : {n} pièce au lieu de {kit}.",
+        "other": "L’équipement de cette plongée diffère du kit : {n} pièces au lieu de {kit}."
+      },
+      "update": "Mettre à jour",
+      "create": "Nouveau kit",
+      "updateLong": "Mettre à jour le kit",
+      "createLong": "Enregistrer comme nouveau kit",
+      "text": {
+        "one": "La pièce de cette plongée formera le kit. Vous pourrez le modifier dans Mon profil › Équipement.",
+        "other": "Les {n} pièces de cette plongée formeront le kit. Vous pourrez le modifier dans Mon profil › Équipement."
+      },
+      "textIos": {
+        "one": "La pièce de cette plongée formera le kit.",
+        "other": "Les {n} pièces de cette plongée formeront le kit."
+      },
+      "created": {
+        "one": "Kit « {name} » créé · {n} pièce",
+        "other": "Kit « {name} » créé · {n} pièces"
+      },
+      "updated": {
+        "one": "Kit « {name} » mis à jour · {n} pièce",
+        "other": "Kit « {name} » mis à jour · {n} pièces"
+      },
+      "failed": "Le kit n’a pas pu être enregistré."
     },
     "invitation": {
       "kit": "Appliquer un kit",
@@ -7001,6 +7033,8 @@
       "openAria": "Entretien de {name}",
       "openLine": "{rule}",
       "noRuleLine": "Aucun rappel",
+      "noReminder": "Aucun rappel programmé",
+      "addReminder": "Ajouter un rappel",
       "by": "par {who}",
       "byYou": "par vous"
     },
@@ -8506,5 +8540,19 @@
       "refusedTitle": "Bluetooth non autorisé",
       "refusedText": "Sans le Bluetooth, Benthic ne peut pas trouver votre ordinateur de plongée. Vous pouvez le permettre dans Réglages."
     }
+  },
+  "tips": {
+    "label": "Astuce",
+    "close": "Fermer l’astuce",
+    "multiSelect": "[b]Appuyez longuement[/b] sur une plongée pour en sélectionner plusieurs et les modifier ensemble.",
+    "multiSelectIos": "[b]Touchez longuement[/b] une plongée pour en sélectionner plusieurs et les modifier ensemble.",
+    "multiSelectDesktop": "[b]Ctrl-clic[/b] (⌘-clic sur Mac) ou [b]Maj-clic[/b] pour sélectionner plusieurs plongées et les modifier ensemble.",
+    "kit": "Enregistrez cet équipement comme [b]kit[/b] pour le réutiliser en un geste à vos prochaines plongées.",
+    "kitDesktop": "Enregistrez cet équipement comme [b]kit[/b] pour le réutiliser en un clic à vos prochaines plongées.",
+    "reminder": "[b]Ajoutez un rappel[/b] : Benthic vous avertira avant la date de révision.",
+    "profileValues": "[b]Touchez le profil[/b] et glissez le doigt pour lire les valeurs à chaque instant.",
+    "profileValuesDesktop": "[b]Survolez le profil[/b] avec la souris pour lire les valeurs à chaque instant.",
+    "greyFields": "[b]Touchez un champ gris[/b] pour le modifier ; tout s’enregistre tout de suite.",
+    "greyFieldsDesktop": "[b]Cliquez un champ gris[/b] pour le modifier ; tout s’enregistre tout de suite."
   }
 }

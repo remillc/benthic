@@ -248,3 +248,30 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **Where it could appear:** a tip on the empty logbook, the site.
 - **Source:** task 2026-12-26-679; `app/src/pages/Logbook.svelte`, `app/src/components/ReleaseEmptyLogbook.svelte`,
   `app/src/lib/demo.svelte.js`.
+
+---
+
+## Tips: one bubble, once, for a hidden feature
+
+- **What it does:** from the second visit of a screen (never in the first session), a dark blue bubble points once at a
+  feature a diver may not find alone, one tip per session: selecting several dives (long press; Ctrl-click or Shift-click
+  on the desktop), the profile's values (touch or hover the profile), the grey fields of a dive (touch or click one to fill
+  it), a service reminder on a piece of gear, saving a dive's equipment as a kit. Using the feature, the X or a touch
+  elsewhere closes it for good. Réglages › Affichage › Aide: the « Astuces » switch turns them off, « Revoir les astuces »
+  shows them again. Kept on the device, not in the account.
+- **For whom:** everyone (the reminder and kit tips: Benthic+).
+- **Where it could appear:** the help of the settings, the release notes.
+- **Source:** task 2026-12-26-680; `app/src/lib/tips.js`, `app/src/lib/tips.svelte.js`, `app/src/components/TipBubble.svelte`.
+
+---
+
+## Kit: save a dive's equipment as a kit
+
+- **What it does:** when the pieces of a dive differ from the kit it names, its Équipement tab's Kit card offers « Mettre à
+  jour » (the kit takes the dive's pieces; its computers and archived pieces stay) and « + Nouveau kit » (a kit of the dive's
+  pieces, named after the kit plus « 2 », which becomes the dive's kit). Both have « Annuler » in their snackbar. Dives that
+  already used the kit keep their own equipment: only the next uses of the kit change.
+- **For whom:** Benthic+.
+- **Where it could appear:** the « Kit » tip, the help of Mon profil › Équipement, the release notes.
+- **Source:** task 2026-12-26-681; `app/src/lib/kit-from-dive.js`, `app/src/components/DesktopDiveFields.svelte`,
+  `app/src/components/KitNameDialog.svelte`, `app/src/lib/kit-name-ios.js`.

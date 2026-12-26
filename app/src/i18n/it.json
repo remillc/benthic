@@ -695,7 +695,6 @@
     "collapse": "Comprimi il viaggio"
   },
   "detail": {
-    "fieldsHint": "Tocca un campo grigio per modificarlo; tutto viene salvato subito.",
     "notesKeyboardHelp": "La tastiera si apre toccando il testo; «OK» o un tocco altrove salva.",
     "tabs": "Sezioni dell’immersione",
     "back": "Torna al logbook",
@@ -943,8 +942,6 @@
     "mainChanged": "{name} è il computer principale"
   },
   "profile": {
-    "hint": "Tocca il profilo per leggere i valori",
-    "hintHover": "Passa il cursore sul profilo per leggere i valori",
     "entry": "Ingresso",
     "exit": "Uscita",
     "mean": "media {depth}",
@@ -1119,6 +1116,7 @@
       "logbook": "Logbook",
       "equipment": "Attrezzatura",
       "profile": "Profilo dell’immersione",
+      "help": "Aiuto",
       "deco": "Decompressione",
       "partialPressures": "Pressioni parziali",
       "rebreather": "Rebreather",
@@ -1308,6 +1306,14 @@
       "text": "Aggiungi, rinomina, rimuovi"
     },
     "averageDepth": "Profondità media",
+    "tips": {
+      "label": "Suggerimenti",
+      "text": "Un fumetto segnala una funzione utile, una sola volta",
+      "reset": "Rivedi i suggerimenti",
+      "resetText": "I suggerimenti già visti riappariranno",
+      "resetNote": "I suggerimenti già visti riappariranno.",
+      "resetDone": "I suggerimenti riappariranno"
+    },
     "deco": {
       "warning": "Queste impostazioni cambiano le soste e i limiti calcolati dall’app. Un valore sbagliato ti espone alla malattia da decompressione.",
       "model": "Modello",
@@ -3559,7 +3565,7 @@
     "gasValues": "O₂ {o2} % · He {he} %",
     "levels": "Livelli",
     "levelsHelper": "La discesa e la salita vengono aggiunte al calcolo",
-    "editProfile": "Modifica il profilo",
+    "simplifyProfile": "Semplifica il profilo",
     "simplified": "Profilo semplificato",
     "undoSimplify": "Annulla la semplificazione",
     "simplifyFailed": "Impossibile semplificare il profilo.",
@@ -5076,7 +5082,6 @@
     "export": "Esporta l’immersione…",
     "delete": "Elimina l’immersione",
     "recorded": "Registrato dal computer subacqueo, non modificabile",
-    "fieldsHint": "I campi grigi si modificano con un clic e vengono salvati subito.",
     "hint": "Invio per confermare · Esc per annullare",
     "hintNotes": "Esci dal campo per confermare · Esc per annullare",
     "invalid": "Valore non valido",
@@ -5166,6 +5171,33 @@
     "kitPieces": {
       "one": "{n} articolo",
       "other": "{n} articoli"
+    },
+    "kitSave": {
+      "differs": {
+        "one": "L’attrezzatura di questa immersione è diversa dal kit: {n} pezzo invece di {kit}.",
+        "other": "L’attrezzatura di questa immersione è diversa dal kit: {n} pezzi invece di {kit}."
+      },
+      "update": "Aggiorna",
+      "create": "Nuovo kit",
+      "updateLong": "Aggiorna il kit",
+      "createLong": "Salva come nuovo kit",
+      "text": {
+        "one": "Il pezzo di questa immersione formerà il kit. Potrai modificarlo in Il mio profilo › Attrezzatura.",
+        "other": "I {n} pezzi di questa immersione formeranno il kit. Potrai modificarlo in Il mio profilo › Attrezzatura."
+      },
+      "textIos": {
+        "one": "Il pezzo di questa immersione formerà il kit.",
+        "other": "I {n} pezzi di questa immersione formeranno il kit."
+      },
+      "created": {
+        "one": "Kit «{name}» creato · {n} pezzo",
+        "other": "Kit «{name}» creato · {n} pezzi"
+      },
+      "updated": {
+        "one": "Kit «{name}» aggiornato · {n} pezzo",
+        "other": "Kit «{name}» aggiornato · {n} pezzi"
+      },
+      "failed": "Non è stato possibile salvare il kit."
     },
     "invitation": {
       "kit": "Applica un kit",
@@ -7065,6 +7097,8 @@
       "openAria": "Manutenzione di {name}",
       "openLine": "{rule}",
       "noRuleLine": "Nessun promemoria",
+      "noReminder": "Nessun promemoria impostato",
+      "addReminder": "Aggiungi un promemoria",
       "by": "da {who}",
       "byYou": "da te"
     },
@@ -8630,5 +8664,19 @@
       "refusedTitle": "Bluetooth non consentito",
       "refusedText": "Senza il Bluetooth, Benthic non può trovare il tuo computer subacqueo. Puoi consentirlo in Impostazioni."
     }
+  },
+  "tips": {
+    "label": "Suggerimento",
+    "close": "Chiudi il suggerimento",
+    "multiSelect": "[b]Tieni premuta[/b] un’immersione per selezionarne diverse e modificarle insieme.",
+    "multiSelectIos": "[b]Tieni premuta[/b] un’immersione per selezionarne diverse e modificarle insieme.",
+    "multiSelectDesktop": "[b]Ctrl-clic[/b] (⌘-clic su Mac) o [b]Maiusc-clic[/b] per selezionare più immersioni e modificarle insieme.",
+    "kit": "Salva questa attrezzatura come [b]kit[/b] per riutilizzarla con un tocco nelle prossime immersioni.",
+    "kitDesktop": "Salva questa attrezzatura come [b]kit[/b] per riutilizzarla con un clic nelle prossime immersioni.",
+    "reminder": "[b]Aggiungi un promemoria[/b]: Benthic ti avviserà prima della data di revisione.",
+    "profileValues": "[b]Tocca il profilo[/b] e fai scorrere il dito per leggere i valori in ogni istante.",
+    "profileValuesDesktop": "[b]Passa il mouse sul profilo[/b] per leggere i valori in ogni istante.",
+    "greyFields": "[b]Tocca un campo grigio[/b] per modificarlo; tutto viene salvato subito.",
+    "greyFieldsDesktop": "[b]Fai clic su un campo grigio[/b] per modificarlo; tutto viene salvato subito."
   }
 }

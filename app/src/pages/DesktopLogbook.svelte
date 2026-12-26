@@ -95,6 +95,8 @@
   import { formatDepth, formatDate, formatTemperature, formatSac, formatMinutes, depthValue, formatWeekdayDate, formatTimeOfDay } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
   import { BenthicCore } from 'benthic-core';
+  import TipBubble from '../components/TipBubble.svelte';
+  import { offerTip, featureUsed, onScreen } from '../lib/tips.svelte.js';
 
   let { f7router } = $props();
 
@@ -414,6 +416,7 @@
   /** @param {MouseEvent} e @param {number} id */
   function rowClick(e, id) {
     keys = false;
+    if (e.shiftKey || (desktopMac ? e.metaKey : e.ctrlKey)) featureUsed('multiSelect');
     desk.selection = clickSelect(desk.selection, id, { shift: e.shiftKey, toggle: desktopMac ? e.metaKey : e.ctrlKey }, order);
   }
 
@@ -459,6 +462,28 @@
 
   /** @type {HTMLElement|undefined} */
   let tableEl = $state();
+
+  // The tip « Ctrl-clic ou Maj-clic » (task 2026-12-26-680), once the table is drawn: on the dive two rows above the selected
+  // one, so that the bubble stands next to it without covering it (bureau-astuce-selection: dive 5 selected, the arrow on
+  // dive 7), else on the first dive of the table.
+  /** @type {HTMLElement|null} */
+  let tipRow = $state(null);
+  $effect(() => {
+    if (!tableShown || !tableEl || navigation.section !== 'logbook') return;
+    // Placed again when the selection is drawn (the opened dive is selected after the table).
+    void selected.size;
+    const table = tableEl;
+    const timer = setTimeout(() => {
+      const rows = /** @type {HTMLElement[]} */ ([...table.querySelectorAll('tr.bc-desktop-logbook--row[data-dive]')]);
+      const at = rows.findIndex((r) => r.classList.contains('bc-desktop-logbook--selected'));
+      const near = at >= 2 ? rows[at - 2] : null;
+      const row = near && onScreen(near) ? near : (rows[0] ?? null);
+      if (!row || !onScreen(row)) return;
+      tipRow = row;
+      offerTip('multiSelect', 'logbook');
+    }, 600);
+    return () => clearTimeout(timer);
+  });
 
   /** Keeps the focused row on screen after ↑ ↓. */
   async function revealFocus() {
@@ -1479,6 +1504,7 @@
   {#if choosingTrip}
     <ChoiceDialog title={t('desktop.menu.addToTrip')} options={tripOptions} value="new" onselect={addToTrip} oncancel={() => (choosingTrip = false)} />
   {/if}
+  <TipBubble id="multiSelect" anchor={tipRow} text={t('tips.multiSelectDesktop')} x={310} />
 </Page>
 
 <style>
