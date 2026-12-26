@@ -344,12 +344,39 @@ export async function downloadFlows(h) {
       }).every(Boolean);
     };
     const layoutExpected = true;
+    /** The iPhone (task 679, ios-autorisation-bluetooth*): an explanation sheet before the system's request, an alert after a refusal. */
+    const iphone = o.kind === 'iphone';
+    const alertOk = (tab) =>
+      tab.run(() => {
+        const d = document.querySelector('.dialog.modal-in');
+        const title = d?.querySelector('.dialog-title')?.textContent?.trim() ?? '';
+        const ok = [...(d?.querySelectorAll('.dialog-button') ?? [])].find((b) => b.textContent.trim() === 'OK');
+        ok?.click();
+        return title;
+      });
+    if (iphone) {
+      const tab = await open1({ bluetooth: 'on', permission: 'prompt' });
+      const sheet = await tab.run(() => {
+        const s = document.querySelector('.bc-permission-ask');
+        return { title: s?.querySelector('h2, .bc-permission-ask--title')?.textContent?.trim() ?? '', action: !!s?.querySelector('.bc-permission-ask--action'), continue: !!s?.querySelector('.bc-permission-ask--continue'), later: !!s?.querySelector('.bc-permission-ask--later') };
+      });
+      expect(name + ': the explanation sheet comes before the system request', { title: 'Trouver votre ordinateur de plongée', action: true, continue: true, later: true }, sheet);
+      await shots(tab, slug + '-0-explanation');
+      await tab.run(() => document.querySelector('.bc-permission-ask--continue')?.click());
+      await sleep(600);
+      const refusedTitle = await alertOk(tab);
+      await sleep(400);
+      expect(name + ': « Continuer » asks the permission; a refusal shows the alert, then « Autorisation refusée »', { ask: 1, alert: 'Bluetooth non autorisé', denied: true }, { ask: await tab.run(() => window.__dl.calls.ask), alert: refusedTitle, denied: (await tab.run(readState)).title === 'Autorisation refusée' });
+      tab.ws.close();
+    }
     // 1. Allow Bluetooth.
-    let tab = await open1({ bluetooth: 'on', permission: 'prompt' });
-    let st = await tab.run(readState);
+    let tab = iphone ? null : await open1({ bluetooth: 'on', permission: 'prompt' });
+    let st = iphone ? null : await tab.run(readState);
+    if (!iphone) {
     expect(name + ': « Autoriser le Bluetooth », its text and its button', { title: 'Autoriser le Bluetooth', text: true, allow: true, blue: true, layout: layoutExpected }, {
       title: st.title,
-      text: st.text === system + ' demande l’autorisation « Appareils à proximité » pour trouver l’ordinateur de plongée. Benthic ne s’en sert pas pour autre chose.',
+      // The bold line under it on the Android phone and tablet (android-telechargement-autorisation, task 679).
+      text: st.text === system + ' demande l’autorisation « Appareils à proximité » pour trouver l’ordinateur de plongée. Benthic ne s’en sert pas pour autre chose.' + (o.desktop ? '' : ' Touchez « Autoriser » pour lui permettre d’utiliser le Bluetooth.'),
       allow: st.labels.includes('Autoriser'),
       blue: st.discColor === 'rgb(31, 92, 153)',
       layout: layoutOf(st),
@@ -362,8 +389,14 @@ export async function downloadFlows(h) {
     await sleep(500);
     expect(name + ': « Autoriser » asks the permission; a refusal shows « Autorisation refusée »', { ask: 1, denied: true }, { ask: await tab.run(() => window.__dl.calls.ask), denied: (await tab.run(readState)).title === 'Autorisation refusée' });
     tab.ws.close();
-    // 2. Refused.
+    }
+    // 2. Refused (the iPhone shows its alert first).
     tab = await open1({ bluetooth: 'on', permission: 'denied' });
+    if (iphone) {
+      const title = await alertOk(tab);
+      await sleep(400);
+      expect(name + ': a refused permission shows the alert « Bluetooth non autorisé »', { alert: 'Bluetooth non autorisé' }, { alert: title });
+    }
     st = await tab.run(readState);
     expect(name + ': « Autorisation refusée », its text and two buttons', { title: 'Autorisation refusée', text: true, open: true, again: true, layout: layoutExpected }, {
       title: st.title,

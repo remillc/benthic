@@ -9,7 +9,7 @@ test('the Bluetooth states follow the download flow: a 96 px blue disc with a wh
   const page = read('pages/Download.svelte');
   assert.match(page, /bc-download--disc bc-download--disc-bluetooth/);
   // 44 px, 48 px on the Android « Autoriser le Bluetooth » (android-telechargement-autorisation, task 679).
-  assert.match(page, /<Icon name=\{phase === 'none' \? 'bluetoothOff' : 'bluetooth'\} size=\{phase === 'permission' && !theme\.ios \? 48 : 44\} weight=\{2\} \/>/);
+  assert.match(page, /<Icon name=\{phase === 'none' \? 'bluetoothOff' : 'bluetooth'\} size=\{androidPermission \? 48 : 44\} weight=\{2\} \/>/);
   assert.match(page, /\.bc-download--disc \{[^}]*width: 96px;[^}]*height: 96px;/);
   assert.match(page, /\.bc-download--disc-bluetooth \{[^}]*var\(--bc-bluetooth-disc\)/);
   assert.match(read('theme.css'), /--bc-bluetooth-disc: #1F5C99;/);

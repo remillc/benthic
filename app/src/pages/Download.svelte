@@ -939,6 +939,9 @@
   const kind = $derived(desktopApp ? 'desktop' : !layout.phone ? 'tablet' : theme.ios ? 'iphone' : 'phone');
   /** Which system's words: the permission texts name Android or iOS, the settings are those of the Android device, the iPhone or the iPad. */
   const system = $derived(!theme.ios ? 'android' : layout.split ? 'ipad' : 'iphone');
+  /** The Android phone and tablet « Autoriser le Bluetooth » of task 679 (android-telechargement-autorisation): the bold
+   * line, the 48 px icon and the blue 56 px button; the desktop and iOS keep theirs. */
+  const androidPermission = $derived(phase === 'permission' && !theme.ios && !desktopApp);
   const percent = $derived(Math.round(fraction * 100));
   const product = $derived(computer?.product ?? '');
   /** The hint pill under the ring; none over USB (task 2026-12-05-515). */
@@ -1068,12 +1071,12 @@
   <!-- The Bluetooth states (task 2026-11-24-378): the flow's own layout, a blue 96 px disc, a centred title and text; the buttons are the bar's. -->
   {#snippet bluetoothState()}
     <div class="bc-download--center" class:bc-download--center-permission={phase === 'permission'}>
-      <span class="bc-download--disc bc-download--disc-bluetooth" aria-hidden="true"><Icon name={phase === 'none' ? 'bluetoothOff' : 'bluetooth'} size={phase === 'permission' && !theme.ios ? 48 : 44} weight={2} /></span>
+      <span class="bc-download--disc bc-download--disc-bluetooth" aria-hidden="true"><Icon name={phase === 'none' ? 'bluetoothOff' : 'bluetooth'} size={androidPermission ? 48 : 44} weight={2} /></span>
       <h1 class="bc-download--title">{t(`download.${phase}.title`)}</h1>
       <p class="bc-download--text">
         {phase === 'permission' ? t(`download.permission.text.${system === 'android' ? 'android' : 'ios'}`) : phase === 'denied' ? t(`download.denied.text.${system}`) : t(`download.${phase}.text`)}
         <!-- The bold sentence of every permission's explanation (task 2026-12-26-679, android-telechargement-autorisation). -->
-        {#if phase === 'permission'}<br /><strong class="bc-download--text-action">{t('download.permission.action')}</strong>{/if}
+        {#if androidPermission}<br /><strong class="bc-download--text-action">{t('download.permission.action')}</strong>{/if}
       </p>
     </div>
   {/snippet}
@@ -1132,7 +1135,7 @@
   {#snippet actions()}
     <div class="bc-download--actions" class:bc-download--actions-bar={!desktopApp} class:bc-download--actions-hug={phase === 'downloading'}>
       {#if phase === 'permission'}
-        <button type="button" class="bc-download--filled bc-download--filled-permission" onclick={askPermission}>{t('download.permission.button')}</button>
+        <button type="button" class="bc-download--filled" class:bc-download--filled-permission={androidPermission} onclick={askPermission}>{t('download.permission.button')}</button>
       {:else if phase === 'denied'}
         <button type="button" class="bc-download--filled" onclick={() => BenthicCore.openAppSettings()}>{t('download.denied.button')}<ExternalMark size={theme.ios ? 17 : 15} /></button>
         <button type="button" class="bc-text-button" onclick={askPermission}>{t('download.denied.again')}</button>
@@ -2704,7 +2707,7 @@
     }
 
     /* Android « Autoriser »: the blue 56 px button of the permission screens (android-telechargement-autorisation). */
-    :global(.md) .bc-download--filled.bc-download--filled-permission {
+    .bc-download--filled.bc-download--filled-permission {
       height: 56px;
       border-radius: 28px;
       background: var(--bc-bluetooth-action);
