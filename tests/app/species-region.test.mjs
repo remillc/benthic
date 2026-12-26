@@ -188,6 +188,12 @@ test('the results under « Signalées dans cette région » then « Ailleurs »,
   assert.deepEqual(regionGroups(rows, 'TRUITE MOUCHETEE', () => true)?.exact.map((r) => r.key), ['d']);
   const genus = { ...row('g', 'Sébaste', 'Sebastes fasciatus'), species: { ...row('g', 'Sébaste', 'Sebastes fasciatus').species, nameSource: 'genus' } };
   assert.deepEqual(regionGroups([genus], 'sébaste', () => true)?.region.map((r) => r.key), ['g']);   // a genus's name is not an exact match
+  // A common name several results share is generic (« Écrevisse » for three crayfish): no exact match, each goes to its region group.
+  const crayfish = ['x', 'y', 'z'].map((key) => ({ ...rows[0], key, species: { ...rows[0].species, id: key, name: 'Écrevisse', scientificName: 'Faxonius ' + key, alias: undefined } }));
+  const generic = regionGroups(crayfish, 'ecrevisse', (r) => r.key === 'y');
+  assert.deepEqual(generic?.exact, []);
+  assert.deepEqual(generic?.region.map((r) => r.key), ['y']);
+  assert.deepEqual(regionGroups(crayfish, 'faxonius x', () => true)?.exact.map((r) => r.key), ['x']);   // a scientific name still counts
   assert.equal(regionGroups(rows, 'truite', () => false), null);                 // none in the region: no heading
   assert.deepEqual(regionGroups(rows, 'truite', () => true)?.elsewhere, []);     // all in it: only « Signalées dans cette région »
 });

@@ -234,7 +234,7 @@ export function resultRows({ own, catalogue, seen, offline }) {
 
 /**
  * The catalogue's results grouped by the dive's region (task 2026-12-26-678): the results whose own name, scientific name or other
- * name is the text typed stay on top with no heading (`exact`); the others go under « Signalées dans cette région » (`region`: the
+ * name is the text typed stay on top with no heading (`exact`; a common name several results share is generic and does not count); the others go under « Signalées dans cette région » (`region`: the
  * species recorded in the site's sea or freshwater ecoregion) then « Ailleurs » (`elsewhere`), each in the order given (the server's
  * or the offline search's: the neighbours first, then the most observed). Null when no result is in the region: no heading then.
  * @param {ResultRow[]} rows the catalogue's rows, in order @param {string} query
@@ -245,10 +245,19 @@ export function regionGroups(rows, query, inRegion) {
   const q = normalise(query.trim());
   /** @type {{ exact: ResultRow[], region: ResultRow[], elsewhere: ResultRow[] }} */
   const out = { exact: [], region: [], elsewhere: [] };
+  // A common name several results share (« Écrevisse » for three crayfish) is a generic name, not one species' own: it does not
+  // make an exact match either (Christian, 26 December 2026). A scientific name is always one species'.
+  /** @type {Map<string, number>} */
+  const shared = new Map();
+  for (const r of rows) {
+    const n = r.species && !r.species.nameSource && r.species.name ? normalise(r.species.name) : '';
+    if (n) shared.set(n, (shared.get(n) ?? 0) + 1);
+  }
   for (const r of rows) {
     const s = r.species;
     // A genus's or family's name (« Sébaste `genre` ») is not the species' own: it does not make an exact match (*-faune-ajouter-genre).
-    const names = [s?.nameSource ? '' : s?.name, s?.scientificName, s?.alias].filter(Boolean).map((n) => normalise(/** @type {string} */ (n)));
+    const common = s && !s.nameSource && s.name && (shared.get(normalise(s.name)) ?? 0) < 2 ? s.name : '';
+    const names = [common, s?.scientificName, s?.alias].filter(Boolean).map((n) => normalise(/** @type {string} */ (n)));
     if (q && names.includes(q)) out.exact.push(r);
     else (inRegion(r) ? out.region : out.elsewhere).push(r);
   }
