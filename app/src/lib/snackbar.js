@@ -51,7 +51,7 @@ function swipeToDismiss(toast) {
  * @property {() => void} [onClosed] the snackbar is gone, whatever the cause
  * @property {number} [timeout] ms; raised to the floor (4 s, 6 s with an action)
  * @property {boolean} [undoable] closed at once when the undo history is cleared
- * @property {'start'|'center'|'column'|'viewer'} [placement] on a tablet, at the bottom left (the first launch), centred, 560 dp wide, or
+ * @property {'start'|'center'|'column'|'viewer'|'pane'} [placement] 'pane': over the pane right of the list (task 679); on a tablet, at the bottom left (the first launch), centred, 560 dp wide, or
  *   across the first launch's column (the blue panel left free); 'viewer': over a photo in full screen, light and above its caption
  * @property {boolean} [long] up to three lines instead of two
  * @property {boolean} [hasFab] force whether the snackbar floats above a FAB (default: the page has one);
@@ -93,6 +93,16 @@ export function showSnackbar(text, { action, onAction, onClosed, timeout, undoab
       .map((el) => el.getBoundingClientRect())
       .find((r) => r.width > 0 && r.left <= 0 && r.right < window.innerWidth && r.height >= window.innerHeight - 1);
     if (rect) toast.el.style.setProperty('--bc-snackbar-column-left', `${Math.round(rect.right) + 16}px`);
+  }
+  // Over the pane right of the list on screen: the Sites map, else what follows the list of a list-detail page.
+  if (placement === 'pane') {
+    const visible = (/** @type {string} */ sel) => [...document.querySelectorAll(sel)].map((el) => el.getBoundingClientRect()).find((r) => r.width > 0 && r.height > 0);
+    const map = visible('.view.tab-active .bc-sites--map-pane');
+    const list = map ? null : visible('.view.tab-active .page-master');
+    const left = map ? map.left : list ? list.right : 0;
+    const right = map ? window.innerWidth - map.right : 0;
+    toast.el.style.setProperty('--bc-snackbar-pane-left', `${Math.round(left)}px`);
+    toast.el.style.setProperty('--bc-snackbar-pane-right', `${Math.round(right)}px`);
   }
   // Announced by screen readers without taking the focus.
   toast.el.setAttribute('role', 'status');

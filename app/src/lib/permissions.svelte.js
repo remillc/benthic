@@ -110,7 +110,9 @@ export async function showLocationRefused() {
       .open();
   } else {
     const { showSnackbar } = await import('./snackbar.js');
-    showSnackbar(t('permission.location.refused'), { action: t('permission.settings'), onAction: settings });
+    // On a tablet, over the map, right of the list (android-tablette-autorisation-localisation-refusee-paysage).
+    const tablet = typeof window !== 'undefined' && window.innerWidth >= 768;
+    showSnackbar(t('permission.location.refused'), { action: t('permission.settings'), onAction: settings, ...(tablet ? { placement: 'pane', hasFab: false } : {}) });
   }
 }
 

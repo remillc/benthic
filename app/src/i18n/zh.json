@@ -585,7 +585,8 @@
       "phone": "在此手机上"
     },
     "emptyLocalIphone": "在此 iPhone 上 · 没有潜水",
-    "emptySample": "浏览示例日志"
+    "emptySample": "浏览示例日志",
+    "emptyFootnote": ".benthic、.ssrf、.xml 文件、divelogs.de 及其他潜水日志都在这里导入。"
   },
   "sync": {
     "failure": {
@@ -7686,6 +7687,8 @@
       "answer": "回复",
       "askTitle": "接收访问请求通知",
       "askText": "当新设备请求访问你的加密数据时，Benthic会在此设备上通知你，即使应用已关闭。你核对验证码后作出答复。",
+      "askTextIphone": "当新设备请求访问你的加密数据时，Benthic会在此 iPhone 上通知你，即使应用已关闭。你核对验证码后作出答复。",
+      "askTextIpad": "当新设备请求访问你的加密数据时，Benthic会在此 iPad 上通知你，即使应用已关闭。你核对验证码后作出答复。",
       "askNote": "Benthic服务器不会发送其他任何通知。",
       "later": "稍后",
       "continue": "继续",

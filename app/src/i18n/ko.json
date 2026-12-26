@@ -585,7 +585,8 @@
       "phone": "이 휴대폰"
     },
     "emptyLocalIphone": "이 iPhone · 다이빙 없음",
-    "emptySample": "샘플 로그북 둘러보기"
+    "emptySample": "샘플 로그북 둘러보기",
+    "emptyFootnote": ".benthic, .ssrf, .xml 파일, divelogs.de 및 다른 로그북을 여기서 가져올 수 있어요."
   },
   "sync": {
     "failure": {
@@ -7686,6 +7687,8 @@
       "answer": "응답",
       "askTitle": "접근 요청 알림 받기",
       "askText": "새 기기가 암호화된 데이터에 대한 접근을 요청하면, 앱이 닫혀 있어도 Benthic이 이 기기로 알려 드려요. 코드를 비교하고 응답하세요.",
+      "askTextIphone": "새 기기가 암호화된 데이터에 대한 접근을 요청하면, 앱이 닫혀 있어도 Benthic이 이 iPhone으로 알려 드려요. 코드를 비교하고 응답하세요.",
+      "askTextIpad": "새 기기가 암호화된 데이터에 대한 접근을 요청하면, 앱이 닫혀 있어도 Benthic이 이 iPad로 알려 드려요. 코드를 비교하고 응답하세요.",
       "askNote": "Benthic 서버는 다른 알림을 보내지 않아요.",
       "later": "나중에",
       "continue": "계속",

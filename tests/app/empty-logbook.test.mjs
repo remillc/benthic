@@ -10,10 +10,11 @@ const root = new URL('../../app/src/', import.meta.url);
 const page = readFileSync(new URL('pages/Logbook.svelte', root), 'utf8');
 const release = readFileSync(new URL('components/ReleaseEmptyLogbook.svelte', root), 'utf8');
 const langs = Object.fromEntries(['fr', 'en'].map((l) => [l, JSON.parse(readFileSync(new URL(`i18n/${l}.json`, root), 'utf8'))]));
-const empty = page.slice(page.indexOf('<div class="bc-logbook--empty">'), page.indexOf('{:else if results && results.length === 0}'));
+const empty = page.slice(page.indexOf('<div class="bc-logbook--empty" '), page.indexOf('{:else if results && results.length === 0}'));
 
 test('the empty logbook shows the title, the pair button and the options', () => {
-  assert.match(empty, /^<div class="bc-logbook--empty">\s*<h2 class="bc-state-title bc-logbook--empty-title">/);
+  // The iPhone's look is a class of the same block (ios-etat-vide, task 2026-12-26-679).
+  assert.match(empty, /^<div class="bc-logbook--empty" class:bc-logbook--empty-ios=\{iphoneEmpty\}>\s*<h2 class="bc-state-title bc-logbook--empty-title">/);
   assert.match(empty, /logbook\.emptyTitle/);
   assert.match(empty, /bc-logbook--empty-pair/);
   assert.match(empty, /<Icon name="diveComputer"[^>]*\/>\{t\('logbook\.emptyDownload'\)\}/);

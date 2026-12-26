@@ -625,7 +625,8 @@
       "phone": "en este teléfono"
     },
     "emptyLocalIphone": "En este iPhone · sin inmersiones",
-    "emptySample": "Explorar un diario de ejemplo"
+    "emptySample": "Explorar un diario de ejemplo",
+    "emptyFootnote": "Aquí se importan archivos .benthic, .ssrf y .xml, divelogs.de y otros diarios."
   },
   "sync": {
     "failure": {
@@ -7970,6 +7971,8 @@
       "answer": "Responder",
       "askTitle": "Recibir avisos de solicitudes de acceso",
       "askText": "Cuando un dispositivo nuevo pide acceso a los datos cifrados, Benthic avisa en este dispositivo, incluso con la app cerrada. Se compara el código y se responde.",
+      "askTextIphone": "Cuando un dispositivo nuevo pide acceso a los datos cifrados, Benthic avisa en este iPhone, incluso con la app cerrada. Se compara el código y se responde.",
+      "askTextIpad": "Cuando un dispositivo nuevo pide acceso a los datos cifrados, Benthic avisa en este iPad, incluso con la app cerrada. Se compara el código y se responde.",
       "askNote": "El servidor de Benthic no envía otras notificaciones.",
       "later": "Más tarde",
       "continue": "Continuar",

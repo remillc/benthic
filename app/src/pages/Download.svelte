@@ -2170,6 +2170,12 @@
       gap: 8px;
     }
 
+    /* Android phone (android-telechargement-*): the bar's row starts 8 dp under the status bar, as drawn; the page under it
+       does not move. Only this page's bar; the others keep Framework7's. */
+    :global(.md .page.bc-download--phone > .navbar .navbar-inner) {
+      transform: translateY(8px);
+    }
+
     /* Android phone « Autoriser le Bluetooth » (android-telechargement-autorisation, task 679): the disc 48 px under the bar, the
        title 20 px under the disc. */
     :global(.bc-download--phone) .bc-download--center.bc-download--center-permission {

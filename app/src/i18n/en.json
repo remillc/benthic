@@ -529,6 +529,7 @@
     "emptyManual": "Log a dive by hand",
     "emptyManualNote": "Date, depth and time are enough",
     "emptySample": "Explore a sample logbook",
+    "emptyFootnote": ".benthic, .ssrf and .xml files, divelogs.de and other logbooks are imported here.",
     "emptyScanNote": "A dive shared by a buddy",
     "noFilterResults": "No dive matches the filter.",
     "imported": {
@@ -7595,6 +7596,8 @@
       "answer": "Answer",
       "askTitle": "Get notified of access requests",
       "askText": "When a new device asks for access to your encrypted data, Benthic notifies you on this device, even when it is closed. You compare the code and answer.",
+      "askTextIphone": "When a new device asks for access to your encrypted data, Benthic notifies you on this iPhone, even when it is closed. You compare the code and answer.",
+      "askTextIpad": "When a new device asks for access to your encrypted data, Benthic notifies you on this iPad, even when it is closed. You compare the code and answer.",
       "askNote": "The Benthic server sends no other notification.",
       "askAction": "Tap “Continue” to allow Benthic to send you notifications.",
       "later": "Later",

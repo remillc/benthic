@@ -529,6 +529,7 @@
     "emptyManual": "Noter une plongée à la main",
     "emptyManualNote": "Date, profondeur et durée suffisent",
     "emptySample": "Explorer un carnet d’exemple",
+    "emptyFootnote": "Les fichiers .benthic, .ssrf, .xml, de divelogs.de et d’autres carnets s’importent ici.",
     "emptyScanNote": "Une plongée partagée par un compagnon",
     "noFilterResults": "Aucune plongée ne correspond au filtre.",
     "imported": {
@@ -7598,6 +7599,8 @@
       "answer": "Répondre",
       "askTitle": "Être prévenu des demandes d’accès",
       "askText": "Quand un nouvel appareil demande l’accès à vos données chiffrées, Benthic vous prévient sur cet appareil, même s’il est fermé. Vous comparez le code et répondez.",
+      "askTextIphone": "Quand un nouvel appareil demande l’accès à vos données chiffrées, Benthic vous prévient sur cet iPhone, même s’il est fermé. Vous comparez le code et répondez.",
+      "askTextIpad": "Quand un nouvel appareil demande l’accès à vos données chiffrées, Benthic vous prévient sur cet iPad, même s’il est fermé. Vous comparez le code et répondez.",
       "askNote": "Le serveur Benthic n’envoie aucune autre notification.",
       "askAction": "Touchez « Continuer » pour autoriser Benthic à vous envoyer des notifications.",
       "later": "Plus tard",

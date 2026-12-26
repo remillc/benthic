@@ -1202,6 +1202,8 @@
   const bandSummary = $derived(
     releaseEmpty
       ? emptyBand
+      : phoneEmpty
+        ? emptyCount
       : summaryLoading
         ? logbook.preview?.summary || [t('band.dives', { n: 1000 }), t('band.sites', { n: 100 })].join(' · ')
         : speciesFilter.speciesId
@@ -1376,12 +1378,15 @@
    * The empty logbook (task 2026-11-15-204): the dive computer has its own
    * large button; these are the other ways to add dives.
    * « Scanner un code QR » (task 2026-12-08-552) only where the device has a camera.
-   * @type {{ key: string, icon: 'download'|'cloud'|'edit'|'qr', text: string, note: string }[]}
+   * @type {{ key: string, icon: 'download'|'cloudDownloadLine'|'edit'|'qrMarks', text: string, note: string }[]}
    */
+  /** The iPhone rows' line drawings (ios-etat-vide). @type {Record<string, 'fileLine'|'downloadLine'|'qrMarks'|'pencilLine'>} */
+  const iosIcons = { import: 'fileLine', divelogs: 'downloadLine', scan: 'qrMarks', manual: 'pencilLine' };
+
   const emptyChoices = $derived([
     { key: 'import', icon: 'download', text: t('logbook.emptyImport'), note: t('logbook.emptyImportNote') },
-    { key: 'divelogs', icon: 'cloud', text: t('logbook.emptyDivelogs'), note: t('logbook.emptyDivelogsNote') },
-    ...(camera.present && !desktopApp ? [{ key: 'scan', icon: /** @type {'qr'} */ ('qr'), text: t('logbook.addScan'), note: t('logbook.emptyScanNote') }] : []),
+    { key: 'divelogs', icon: 'cloudDownloadLine', text: t('logbook.emptyDivelogs'), note: t('logbook.emptyDivelogsNote') },
+    ...(camera.present && !desktopApp ? [{ key: 'scan', icon: /** @type {'qrMarks'} */ ('qrMarks'), text: t('logbook.addScan'), note: t('logbook.emptyScanNote') }] : []),
     { key: 'manual', icon: 'edit', text: t('logbook.emptyManual'), note: t('logbook.emptyManualNote') },
   ]);
 
@@ -1389,6 +1394,15 @@
    * « Explorer un carnet d’exemple » under the choices (task 2026-12-26-679): the logbook of this device only (an account's
    * logbook is not replaced by the sample), not on the desktop (the sample is the first launch's there).
    */
+  /** The phone's empty logbook (not a tablet's, ReleaseEmptyLogbook). */
+  const phoneEmpty = $derived(!releaseEmpty && !layout.split && !desktopApp && !logbook.loading && !logbook.error && logbook.dives.length === 0);
+  /** The iPhone's empty logbook (ios-etat-vide, task 2026-12-26-679): a large title with no band, plain rows, a footnote. */
+  const iphoneEmpty = $derived(phoneEmpty && theme.ios);
+  /** Where the empty logbook is: « Sur ce téléphone · aucune plongée », in the band on Android (android-etat-vide). */
+  const emptyCount = $derived(
+    logbook.email ? t(logbook.mode === 'git' ? (logbook.benthicPlus ? 'logbook.emptyServer' : 'logbook.emptyGit') : 'logbook.emptyCloud') : t(theme.ios ? 'logbook.emptyLocalIphone' : deviceKey('logbook.emptyLocal', deviceKind())),
+  );
+
   const sampleOffered = $derived(!logbook.email && !logbook.repository && !demo.on && !desktopApp);
 
   /**
@@ -1610,9 +1624,10 @@
   }
 </script>
 
-<Page data-bc-scroll class="bc-logbook" onPageInit={keepInSvelteRange}>
+<Page data-bc-scroll class="bc-logbook {iphoneEmpty ? 'bc-logbook--iphone-empty' : ''}" onPageInit={keepInSvelteRange}>
   <!-- iPad (task 2026-12-01-470): the bar over the blue header, which holds the title (SectionBand). -->
-  <Navbar class="{ipad() ? 'bc-band-bar bc-band-tall' : 'bc-band-bar bc-band-tall bc-band-titled'} {showPill && !ipad() ? 'bc-band-pill' : ''}" title={barTitle}>
+  <!-- iPhone, empty (ios-etat-vide): a plain bar with « + » and the avatar; the title is the page's large title. -->
+  <Navbar class={iphoneEmpty ? 'bc-logbook--plain-bar' : `${ipad() ? 'bc-band-bar bc-band-tall' : 'bc-band-bar bc-band-tall bc-band-titled'} ${showPill && !ipad() ? 'bc-band-pill' : ''}`} title={iphoneEmpty ? '' : barTitle}>
     {#snippet left()}<MenuButton />{/snippet}
     <NavRight>
       <!-- Scrolled, with the month headers in the band (Android, task 2026-11-14-125): the search
@@ -1635,6 +1650,8 @@
           {#if theme.ios}<Icon name="ellipsis" size={28} />{:else}<Icon name="more" weight={4} />{/if}
           <span class="bc-sr-only">{t('detail.moreOptions')}</span>
         </Link>
+      {:else if iphoneEmpty}
+        <!-- No ⋯ on the iPhone's empty logbook (ios-etat-vide). -->
       {:else if !desktopApp || logbook.dives.length || logbook.preview}
         <Link iconOnly popoverOpen=".bc-logbook-menu" class={desktopApp && !logbook.dives.length ? 'disabled' : ''}>
           {#if theme.ios}<Icon name="ellipsis" size={28} />{:else}<Icon name="more" weight={4} />{/if}
@@ -1649,8 +1666,14 @@
     </NavRight>
   </Navbar>
 
+  {#if iphoneEmpty}
+    <header class="bc-logbook--large-title">
+      <h1>{barTitle}</h1>
+      <p>{emptyCount}</p>
+    </header>
+  {:else}
   {#if !ipad()}<BandBackdrop pill={showPill} group={stickyGroup} syncLine />{/if}
-  <SectionBand tall pill={showPill} bare={!ipad()} syncLine={ipad()} summary={bandSummary} summaryHidden={selecting} placeholder={summaryLoading} title={barTitle}>
+  <SectionBand class={phoneEmpty && !theme.ios ? 'bc-logbook--empty-band' : ''} tall pill={showPill} bare={!ipad()} syncLine={ipad()} summary={bandSummary} summaryHidden={selecting} placeholder={summaryLoading} title={barTitle}>
     {#if showPill}
       {#if conflictWaits}
         <SyncPill icon="sync" text={stoppedText} onclick={reopenConflict} />
@@ -1686,6 +1709,7 @@
       />
     {/if}
   </SectionBand>
+  {/if}
 
   <!-- A wait before flying is running (task 2026-11-13-98): under the search field. -->
   <FlightBanner />
@@ -1800,10 +1824,8 @@
       <div class="bc-logbook--empty-card" aria-hidden="true"></div>
       <ReleaseEmptyLogbook downloadRoute={downloadRoute} choices={emptyChoices} {routes} onchoose={choose} sample={sampleOffered} />
     {:else}
-    {#if logbook.email}<p class="bc-logbook--count">{t(logbook.mode === 'git' ? (logbook.benthicPlus ? 'logbook.emptyServer' : 'logbook.emptyGit') : 'logbook.emptyCloud')}</p>
-    {:else}<!-- Without an account (tasks 2026-11-16-233 and 239; the iPhone since task 2026-12-26-679): where the logbook is. -->
-      <p class="bc-logbook--count">{t(theme.ios ? 'logbook.emptyLocalIphone' : deviceKey('logbook.emptyLocal', deviceKind()))}</p>{/if}
-    <div class="bc-logbook--empty">
+    <!-- Where the logbook is (tasks 2026-11-16-233 and 239): in the band on Android, under the large title on iPhone (task 2026-12-26-679). -->
+    <div class="bc-logbook--empty" class:bc-logbook--empty-ios={iphoneEmpty}>
       <h2 class="bc-state-title bc-logbook--empty-title">{t('logbook.emptyTitle')}</h2>
       <p class="bc-logbook--empty-text">{t(theme.ios ? 'logbook.emptyTextIos' : 'logbook.emptyText')}</p>
       <a href={downloadRoute} class="bc-logbook--empty-pair">
@@ -1812,7 +1834,7 @@
       <nav class="bc-logbook--empty-options" aria-label={t('logbook.emptyOthers')}>
         {#each emptyChoices as c (c.key)}
           <a href={routes[c.key] ?? '#'} class="bc-logbook--empty-option" onclick={(e) => { e.preventDefault(); choose(c.key); }}>
-            <span class="bc-logbook--empty-option-icon"><Icon name={c.icon} size={22} weight={2} /></span>
+            <span class="bc-logbook--empty-option-icon"><Icon name={iphoneEmpty ? iosIcons[c.key] ?? c.icon : c.icon} size={22} weight={iphoneEmpty ? 1.8 : 2} /></span>
             <span class="bc-logbook--empty-option-texts">
               <span class="bc-logbook--empty-option-title">{c.text}</span>
               <span class="bc-logbook--empty-option-note">{c.note}</span>
@@ -1821,6 +1843,7 @@
           </a>
         {/each}
       </nav>
+      {#if iphoneEmpty}<p class="bc-logbook--empty-footnote">{t('logbook.emptyFootnote')}</p>{/if}
       {#if sampleOffered}
         <button type="button" class="bc-logbook--empty-sample" disabled={demo.busy} onclick={() => void tryDemo()}>{t('logbook.emptySample')}</button>
       {/if}
@@ -2558,6 +2581,111 @@
       color: var(--bc-text-2);
     }
 
+    /* The Android phone's empty logbook (android-etat-vide, task 2026-12-26-679): with no search field, 52 dp of blue under the
+       line « Sur ce téléphone · aucune plongée ». */
+    :global(.bc-section-band.bc-section-band--band.bc-section-band--tall.bc-logbook--empty-band) {
+      padding-bottom: 60px;
+    }
+
+    /* The iPhone's empty logbook (ios-etat-vide, task 2026-12-26-679): the large title and where the logbook is, under a plain bar. */
+    .bc-logbook--large-title {
+      padding: 6px 16px 0;
+
+      & h1 {
+        margin: 0;
+        font-size: 34px;
+        line-height: 41px;
+        font-weight: 700;
+        color: var(--bc-text);
+      }
+
+      & p {
+        margin: 6px 0 0;
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--bc-text-2);
+      }
+    }
+
+    .bc-logbook--empty.bc-logbook--empty-ios {
+      max-width: none;
+      margin: 48px 0 0;
+      padding: 0 0 24px;
+
+      & .bc-logbook--empty-title {
+        margin: 0 32px;
+        font-size: 22px;
+        line-height: 28px;
+        font-weight: 700;
+      }
+
+      & .bc-logbook--empty-text {
+        margin: 12px 32px 0;
+        font-size: 17px;
+        line-height: 24px;
+      }
+
+      & .bc-logbook--empty-pair {
+        margin: 24px 16px 0;
+        min-height: 50px;
+        padding: 0 16px;
+        border-radius: 12px;
+        gap: 8px;
+        font-size: 17px;
+        font-weight: 600;
+      }
+
+      & .bc-logbook--empty-options {
+        margin: 16px 16px 0;
+        border-radius: 10px;
+      }
+
+      & .bc-logbook--empty-option {
+        gap: 12px;
+        min-height: 56px;
+        padding: 0 16px;
+
+        & + .bc-logbook--empty-option {
+          border-top: 0.5px solid var(--bc-separator);
+        }
+      }
+
+      & .bc-logbook--empty-option-icon {
+        width: auto;
+        height: auto;
+        border-radius: 0;
+        background: none;
+        color: var(--bc-text);
+      }
+
+      & .bc-logbook--empty-option-title {
+        font-size: 17px;
+        line-height: 22px;
+        font-weight: 400;
+      }
+
+      & .bc-logbook--empty-option-note,
+      & .bc-logbook--empty-option-chevron {
+        display: none;
+      }
+
+      & .bc-logbook--empty-footnote {
+        margin: 8px 32px 0;
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--bc-text-2);
+      }
+
+      & .bc-logbook--empty-sample {
+        margin: 16px auto 0;
+        min-height: 0;
+        padding: 10px 12px;
+        font-size: 15px;
+        color: var(--bc-empty-download);
+      }
+    }
+
+
     .bc-logbook--skeleton-thumbnail {
       width: 56px;
       height: 40px;
@@ -2589,5 +2717,48 @@
       vertical-align: middle;
     }
 
+  }
+
+  /* Its bar: « + » and the avatar in ink on the page, with no band nor glass (ios-etat-vide). Outside the layer: the iPhone
+     section bars' rules of theme.css are not in one. */
+  :global(html.ios.bc-bottom-nav .page.bc-logbook.bc-logbook--iphone-empty) {
+    --f7-navbar-height: 44px;
+  }
+
+  :global(html.ios .navbar.bc-logbook--plain-bar) {
+    --f7-navbar-height: 44px;
+    --f7-navbar-link-color: var(--bc-text);
+  }
+
+  :global(html.ios .navbar.bc-logbook--plain-bar .navbar-bg) {
+    display: none;
+  }
+
+  :global(html.ios .navbar.bc-logbook--plain-bar .navbar-inner) {
+    justify-content: flex-end;
+    padding-right: 16px;
+  }
+
+  :global(html.ios .navbar.bc-logbook--plain-bar .left) {
+    display: none;
+  }
+
+  :global(html.ios .navbar.bc-logbook--plain-bar .right) {
+    gap: 4px;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  :global(html.ios.bc-bottom-nav .navbar.bc-logbook--plain-bar .right a.link.icon-only) {
+    color: var(--bc-text);
+    background: none;
+    box-shadow: none;
+  }
+
+  :global(html.ios .navbar.bc-logbook--plain-bar .bc-account-avatar--circle) {
+    background: var(--bc-empty-download);
+    color: var(--bc-on-empty-download);
   }
 </style>

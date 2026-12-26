@@ -3410,6 +3410,19 @@ html.md {
       }
     }
 
+    /* Over the pane right of the list (task 2026-12-26-679, android-tablette-autorisation-localisation-refusee-paysage): centred over
+       it, 560 dp, 32 dp from the bottom. */
+    @media (min-width: 768px) {
+      &.bc-snackbar-pane {
+        left: calc(var(--bc-snackbar-pane-left, 0px) + 16px);
+        right: calc(var(--bc-snackbar-pane-right, 0px) + 16px);
+        bottom: calc(32px + var(--f7-safe-area-bottom));
+        width: auto;
+        max-width: 560px;
+        margin: 0 auto;
+      }
+    }
+
     /* The notice « modifié sur deux appareils » (task 2026-11-23-338): centred, 560 dp, on a tablet and the desktop. */
     @media (min-width: 768px) {
       &.bc-snackbar-center {

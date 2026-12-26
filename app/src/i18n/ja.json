@@ -585,7 +585,8 @@
       "phone": "このスマートフォン内"
     },
     "emptyLocalIphone": "この iPhone 内 · ダイブなし",
-    "emptySample": "サンプルのログブックを見る"
+    "emptySample": "サンプルのログブックを見る",
+    "emptyFootnote": ".benthic、.ssrf、.xml ファイル、divelogs.de、その他のログブックをここで読み込めます。"
   },
   "sync": {
     "failure": {
@@ -7686,6 +7687,8 @@
       "answer": "応答",
       "askTitle": "アクセス要求を通知で受け取る",
       "askText": "新しい端末があなたの暗号化データへのアクセスを求めると、Benthic が閉じていてもこの端末に通知します。コードを見比べて応答してください。",
+      "askTextIphone": "新しい端末があなたの暗号化データへのアクセスを求めると、Benthic が閉じていてもこの iPhone に通知します。コードを見比べて応答してください。",
+      "askTextIpad": "新しい端末があなたの暗号化データへのアクセスを求めると、Benthic が閉じていてもこの iPad に通知します。コードを見比べて応答してください。",
       "askNote": "Benthic サーバーはこれ以外の通知を送りません。",
       "later": "あとで",
       "continue": "続ける",
