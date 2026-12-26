@@ -64,26 +64,15 @@
   ]
  },
  {
-  "direct": false,
-  "route": "/profile/gear/",
-  "name": "680-phone-piece",
-  "mockup": "docs/mockups/astuce-rappel-android.dc.html",
-  "device": "phone",
-  "plus": true,
-  "setup": [
-   {
-    "eval": "(async()=>{const inv=await import('/src/lib/inventory.svelte.js');await inv.loadInventory();if(!inv.gear.pieces.some(p=>p.name==='Apeks XTX50'))await inv.change((i)=>i.saveGear({type:'regulator',name:'Apeks XTX50',brand:'Apeks',model:'XTX50'}));const g=inv.gear.pieces.find(p=>p.name==='Apeks XTX50');(document.querySelector('.views > .view.tab-active')||document.querySelector('.view')).f7View.router.navigate('/profile/gear/'+g.id);await new Promise(r=>setTimeout(r,1800));})()"
-   },
-   {
-    "eval": "(async()=>{(await import('/src/lib/tips.svelte.js')).tipState.active='reminder';await new Promise(r=>setTimeout(r,900));})()"
-   }
-  ]
- },
- {
   "name": "680-phone-reglages",
   "mockup": "docs/mockups/reglages-affichage-android.dc.html",
   "device": "phone",
-  "route": "/settings/display"
+  "route": "/settings/display",
+  "setup": [
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
+   }
+  ]
  },
  {
   "direct": true,
@@ -94,6 +83,45 @@
   "setup": [
    {
     "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);const a=rows.find(e=>/Coleridge/.test(e.textContent))||rows[0];a.click();await new Promise(r=>setTimeout(r,1800));const v=document.querySelector('.views > .view.tab-active');const id=v.f7View.router.currentRoute.params.id;document.querySelector('.views > .view.tab-active').f7View.router.navigate('/plan/'+id);await new Promise(r=>setTimeout(r,2500));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
+   }
+  ]
+ },
+ {
+  "direct": true,
+  "route": "/",
+  "name": "680-phone-planificateur-menu",
+  "mockup": "docs/mockups/android-planificateur-menu.dc.html",
+  "device": "phone",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);const a=rows.find(e=>/Coleridge/.test(e.textContent))||rows[0];a.click();await new Promise(r=>setTimeout(r,1800));const v=document.querySelector('.views > .view.tab-active');const id=v.f7View.router.currentRoute.params.id;document.querySelector('.views > .view.tab-active').f7View.router.navigate('/plan/'+id);await new Promise(r=>setTimeout(r,2500));})()"
+   },
+   {
+    "eval": "(async()=>{const a=[...document.querySelectorAll('.page-current .navbar a[data-popover]')].pop();a.click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const a=[...document.querySelectorAll('a[data-popover]')].find(a=>{const p=document.querySelector(a.dataset.popover);return p&&/plannerSettings|Réglages du planificateur/.test(p.textContent)&&a.getClientRects().length});a.click();await new Promise(r=>setTimeout(r,900));})()"
+   }
+  ]
+ },
+ {
+  "direct": true,
+  "route": "/",
+  "name": "680-phone-planificateur-quitter",
+  "mockup": "docs/mockups/android-planificateur-quitter.dc.html",
+  "device": "phone",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a.bc-dive-row--link')].filter(e=>e.getClientRects().length);const a=rows.find(e=>/Coleridge/.test(e.textContent))||rows[0];a.click();await new Promise(r=>setTimeout(r,1800));const v=document.querySelector('.views > .view.tab-active');const id=v.f7View.router.currentRoute.params.id;document.querySelector('.views > .view.tab-active').f7View.router.navigate('/plan/'+id);await new Promise(r=>setTimeout(r,2500));})()"
+   },
+   {
+    "eval": "(async()=>{const b=[...document.querySelectorAll('.page-current button')].find(x=>/Ajouter un gaz/.test(x.textContent));b&&b.click();await new Promise(r=>setTimeout(r,900));document.querySelector('.page-current .navbar .left a').click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
    }
   ]
  },
@@ -149,7 +177,12 @@
   "name": "680-iphone-reglages",
   "mockup": "docs/mockups/ios-reglages-affichage.dc.html",
   "device": "iphone",
-  "route": "/settings/display"
+  "route": "/settings/display",
+  "setup": [
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
+   }
+  ]
  },
  {
   "direct": true,
@@ -185,7 +218,12 @@
   "name": "680-ipad-reglages",
   "mockup": "docs/mockups/tablette-reglages.dc.html",
   "device": "ipad",
-  "route": "/settings/display"
+  "route": "/settings/display",
+  "setup": [
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
+   }
+  ]
  },
  {
   "direct": true,
@@ -255,7 +293,12 @@
   "name": "680-tablet-reglages",
   "mockup": "docs/mockups/android-tablette-reglages-paysage.dc.html",
   "device": "tablet",
-  "route": "/settings/display"
+  "route": "/settings/display",
+  "setup": [
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
+   }
+  ]
  },
  {
   "direct": true,
@@ -345,6 +388,11 @@
   "mockup": "docs/mockups/bureau-reglages-affichage.dc.html",
   "device": "desktop",
   "route": "/settings/",
-  "category": "display"
+  "category": "display",
+  "setup": [
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
+   }
+  ]
  }
 ]

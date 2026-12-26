@@ -7,7 +7,7 @@
   import RowMenu from './RowMenu.svelte';
   import DetailSheet from './DetailSheet.svelte';
   import Icon from './Icon.svelte';
-  import { layout } from '../lib/layout.svelte.js';
+  import { layout, ipad } from '../lib/layout.svelte.js';
   import { t } from '../lib/i18n.js';
 
   /**
@@ -45,7 +45,8 @@
     <span class="bc-desktop-kit-field--name">{name || invitation}</span>
     {#if name && pieces}<span class="bc-desktop-kit-field--pieces">{pieces}</span>{/if}
   </span>
-  <Icon name="expand" size={24} />
+  <!-- On an iPad, an iOS row with the chevron › (ipad-kit-enregistrer); elsewhere a field with the chevron ⌄. -->
+  {#if ipad()}<Icon name="chevron" size={22} />{:else}<Icon name="expand" size={24} />{/if}
 </button>
 
 {#if open && field}

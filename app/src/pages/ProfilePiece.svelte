@@ -284,7 +284,10 @@
       <span class="bc-piece-page--figure"><span class="bc-piece-page--value">{figures.deepestMm ? formatDepth(figures.deepestMm, logbook.prefs) : '–'}</span><span class="bc-piece-page--legend">{t('gear.piece.deepest')}</span></span>
     </div>
 
-    {#if !piece.retired && hasReminders(piece.type, piece.details) && worst}
+    <!-- With no reminder, the phone keeps this row to its maintenance page, where the card with « Ajouter un rappel » and its tip
+         stand (astuce-rappel-android); a tablet and a desktop show the card here (android-tablette-astuce-rappel-paysage,
+         bureau-astuce-rappel), its head opening the same page. -->
+    {#if !piece.retired && hasReminders(piece.type, piece.details) && (worst || !profileWide())}
     <a href={`/profile/gear/${id}/maintenance`} class="bc-piece-page--maintenance" aria-label={t('maintenance.piece.openAria', { name: piece.name })}>
       <Icon name="clock" size={22} />
       <span class="bc-piece-page--maintenance-texts">
@@ -304,22 +307,23 @@
       </dl>
     {/if}
 
-    {#if !piece.retired && hasReminders(piece.type, piece.details) && !worst}
+    {#if !piece.retired && hasReminders(piece.type, piece.details) && !worst && profileWide()}
       <h3 class="bc-piece-page--title">{t('maintenance.piece.title')}</h3>
       <section class="bc-piece-page--reminder" aria-label={t('maintenance.piece.title')}>
-        <div class="bc-piece-page--reminder-head">
+        <a href={`/profile/gear/${id}/maintenance`} class="bc-piece-page--reminder-head bc-piece-page--reminder-open" aria-label={t('maintenance.piece.openAria', { name: piece.name })}>
           <span class="bc-piece-page--reminder-tile"><svg class="bc-piece-page--reminder-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.19 8.17 L20.06 7.28 L19.78 6.48 L17.33 8.93 L15.07 6.67 L17.52 4.22 L16.39 3.87 L15.15 3.82 L13.94 4.11 L12.95 4.64 L12.35 5.15 L11.84 5.75 L11.44 6.43 L11.14 7.28 L11.01 8.06 L11.02 8.85 L11.17 9.63 L11.49 10.46 L4.08 17.88 L3.86 18.25 L3.76 18.66 L3.81 19.22 L3.99 19.61 L4.39 20.01 L4.92 20.22 L5.48 20.22 L6.12 19.92 L13.54 12.51 L14.70 12.91 L15.94 12.99 L17.15 12.73 L18.25 12.16 L19.08 11.40 L19.71 10.47 L20.09 9.41Z"></path></svg></span>
           <span class="bc-piece-page--maintenance-texts">
             <span class="bc-piece-page--reminder-title">{t('maintenance.piece.title')}</span>
             <span class="bc-piece-page--maintenance-line">{t('maintenance.piece.noReminder')}</span>
           </span>
-        </div>
+        </a>
         <div class="bc-piece-page--reminder-buttons">
           <button type="button" class="bc-piece-page--filled" disabled={gear.readOnly} onclick={noteService}><Icon name="plus" size={18} />{t('maintenance.piece.note')}</button>
           <button type="button" class="bc-piece-page--outlined" disabled={gear.readOnly} bind:this={addReminderButton} onclick={addReminder}>{t('maintenance.piece.addReminder')}</button>
         </div>
       </section>
-      <TipBubble id="reminder" anchor={addReminderButton} text={t('tips.reminder')} />
+      <!-- The arrow 85 px into the bubble on a desktop, 184 px on a tablet (bureau-astuce-rappel, android-tablette-astuce-rappel-paysage). -->
+      <TipBubble id="reminder" anchor={addReminderButton} text={t('tips.reminder')} arrowAt={desktopApp ? 85 : 184} />
     {/if}
 
     {#if hasReminders(piece.type, piece.details)}
@@ -567,6 +571,8 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      color: inherit;
+      text-decoration: none;
     }
 
     .bc-piece-page--reminder-tile {

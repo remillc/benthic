@@ -1757,7 +1757,7 @@
       min-height: 44px;
       display: flex;
       align-items: center;
-      padding: 0 16px;
+      padding: 0 16px 0 0;
       border: 0;
       border-top: 0.5px solid var(--bc-separator);
       background: none;

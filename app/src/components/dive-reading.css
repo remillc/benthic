@@ -302,11 +302,33 @@
     color: var(--bc-text-2);
   }
 
-  /* The kit row: its name over its number of pieces (ipad-kit-enregistrer), not on one line as on the other devices. */
+  /* The kit row (ipad-kit-enregistrer): a white iOS row of its group, the name (17 pt) over the number of pieces (15 pt, grey),
+     the chevron › at the end; not the grey field of the other devices. */
+  & .bc-desktop-kit-field {
+    min-height: 60px;
+    padding: 8px var(--bc-reading-inset) 8px 0;
+    border-radius: 0;
+    background: none;
+
+    &:hover {
+      box-shadow: none;
+    }
+  }
+
   & .bc-desktop-kit-field--texts {
     flex-direction: column;
     align-items: stretch;
     gap: 0;
+  }
+
+  & .bc-desktop-kit-field--name {
+    font-size: 17px;
+    font-weight: 400;
+  }
+
+  & .bc-desktop-kit-field--pieces {
+    font-size: 15px;
+    line-height: 20px;
   }
 
   & .bc-desktop-dive-fields--footer {

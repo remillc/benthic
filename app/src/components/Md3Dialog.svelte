@@ -21,13 +21,16 @@
    *   icon?: import('svelte').Snippet,
    *   footer?: import('svelte').Snippet,
    *   centered?: boolean,
+   *   top?: number|null,
    * }}
+   * `top`: the surface's top edge in px from the window's top, as some mock-ups place it (kit-enregistrer-nom-android:
+   * 250); the middle of the window by default.
    * `centered`: the icon, the title and the text in the middle (with an icon); false: what `icon` draws stands above the title, at the start.
    */
   import { fitButtons } from '../lib/dialog-fit.js';
   import Icon from './Icon.svelte';
 
-  let { title, text = '', oncancel, children, actions, class: extraClass = '', role = 'dialog', eyebrow = '', onclose, closeLabel = '', icon, footer, centered = true } = $props();
+  let { title, text = '', oncancel, children, actions, class: extraClass = '', role = 'dialog', eyebrow = '', onclose, closeLabel = '', icon, footer, centered = true, top = null } = $props();
 
   const id = `bc-dialog-${Math.random().toString(36).slice(2, 9)}`;
 
@@ -77,7 +80,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="bc-md3-dialog modal-in {extraClass}" use:portal onkeydown={keydown}>
+<div class="bc-md3-dialog modal-in {extraClass}" class:bc-md3-dialog--at-top={top != null} style:padding-top={top != null ? `${top}px` : undefined} use:portal onkeydown={keydown}>
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <div class="bc-md3-dialog--scrim" onclick={oncancel}></div>
   <div class="bc-md3-dialog--surface" {role} aria-modal="true" aria-labelledby={id} tabindex="-1" use:fit>
@@ -105,6 +108,10 @@
       align-items: center;
       justify-content: center;
       font-family: inherit;
+    }
+
+    .bc-md3-dialog.bc-md3-dialog--at-top {
+      align-items: flex-start;
     }
 
     .bc-md3-dialog--scrim {

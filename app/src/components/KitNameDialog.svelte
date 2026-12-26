@@ -6,6 +6,7 @@
   // « Enregistrer » is enabled only while the trimmed name is not empty and no other kit has it (checked as it is typed).
   // iPhone and iPad use the system alert instead (lib/kit-name-ios.js).
   import Md3Dialog from './Md3Dialog.svelte';
+  import { layout, desktopApp } from '../lib/layout.svelte.js';
   import { t } from '../lib/i18n.js';
 
   /**
@@ -51,7 +52,9 @@
   }
 </script>
 
-<Md3Dialog class="bc-kit-name-dialog" title={t('gear.kit.newTitle')} {oncancel}>
+<!-- Its top edge where the mock-ups put it: 250 px on a phone, 220 on a tablet, 300 on a desktop (kit-enregistrer-nom-android,
+     android-tablette-kit-enregistrer-nom-paysage, bureau-kit-enregistrer-nom). -->
+<Md3Dialog class="bc-kit-name-dialog" title={t('gear.kit.newTitle')} {oncancel} top={desktopApp ? 300 : layout.phone ? 250 : 220}>
   <p class="bc-kit-name-dialog--text">{t('desktopDetail.kitSave.text', { n: count })}</p>
   <label class="bc-kit-name-dialog--field" class:bc-kit-name-dialog--focused={focused}>
     <span class="bc-kit-name-dialog--label">{t('gear.kit.name')}</span>
@@ -66,8 +69,9 @@
 
 <style>
   @layer bc.components {
+    /* 480 px wide on a tablet and a desktop, 24 px from the edges on a phone (the *-kit-enregistrer-nom-* mock-ups). */
     :global(.bc-kit-name-dialog .bc-md3-dialog--surface) {
-      width: min(360px, calc(100% - 48px));
+      width: min(480px, calc(100% - 48px));
     }
 
     /* Both buttons in 600 and in the accent colour, as the mock-ups draw them. */

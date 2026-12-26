@@ -75,6 +75,18 @@ export const RELEASE_NOTES = {
           ko: '알림이 없는 장비에 「정비 기록」과 「알림 추가」가 있는 정비 카드가 보여요.',
           zh: '没有提醒的装备会显示“保养”卡片，带有“记录一次保养”和“添加提醒”。',
         },
+        {
+          label: 'improved',
+          only: 'plus',
+          fr: 'Téléphone, entretien d’une pièce : son type et son nom en grand, le crayon et le menu ⋮ en haut, l’historique dans une carte.',
+          en: 'Phone, a piece’s service page: its type and name in large type, the pencil and the ⋮ menu at the top, the history in a card.',
+          de: 'Smartphone, Wartung eines Teils: Typ und Name groß, Stift und Menü ⋮ oben, der Verlauf in einer Karte.',
+          es: 'Móvil, mantenimiento de una pieza: su tipo y su nombre en grande, el lápiz y el menú ⋮ arriba, el historial en una tarjeta.',
+          ja: 'スマートフォンの器材メンテナンス画面：種類と名前を大きく表示し、上部に鉛筆と ⋮ メニュー、履歴はカードにまとめました。',
+          it: 'Telefono, manutenzione di un pezzo: tipo e nome in grande, la matita e il menu ⋮ in alto, lo storico in una scheda.',
+          ko: '휴대폰의 장비 정비 화면: 종류와 이름을 크게, 위에 연필과 ⋮ 메뉴, 이력은 카드에 담았어요.',
+          zh: '手机上的装备保养页：类型和名称以大字显示，顶部有铅笔和 ⋮ 菜单，历史记录放在卡片中。',
+        },
       ],
     },
     {

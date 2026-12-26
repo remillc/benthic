@@ -24,6 +24,9 @@
    },
    {
     "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
    }
   ]
  },
@@ -55,6 +58,9 @@
    },
    {
     "eval": "(async()=>{for(let i=0;i<40&&!(document.querySelector('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button'));i++)await new Promise(r=>setTimeout(r,150));const b=[...document.querySelectorAll('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});b[b.length-1].click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
    }
   ]
  },
@@ -89,6 +95,9 @@
    },
    {
     "eval": "(async()=>{const b=[...document.querySelectorAll('.bc-kit-name-dialog--save')];b[0]&&b[0].click();await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
    }
   ]
  },
@@ -120,6 +129,9 @@
    },
    {
     "eval": "(async()=>{for(let i=0;i<40&&!(document.querySelector('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button'));i++)await new Promise(r=>setTimeout(r,150));const b=[...document.querySelectorAll('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});b[0].click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
    }
   ]
  },
@@ -179,6 +191,9 @@
    },
    {
     "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
    }
   ]
  },
@@ -210,6 +225,9 @@
    },
    {
     "eval": "(async()=>{for(let i=0;i<40&&!(document.querySelector('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button'));i++)await new Promise(r=>setTimeout(r,150));const b=[...document.querySelectorAll('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});b[b.length-1].click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
    }
   ]
  },
@@ -269,6 +287,9 @@
    },
    {
     "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
    }
   ]
  },
@@ -300,6 +321,9 @@
    },
    {
     "eval": "(async()=>{for(let i=0;i<40&&!(document.querySelector('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button'));i++)await new Promise(r=>setTimeout(r,150));const b=[...document.querySelectorAll('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});b[b.length-1].click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
    }
   ]
  },
@@ -359,6 +383,9 @@
    },
    {
     "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
    }
   ]
  },
@@ -390,6 +417,9 @@
    },
    {
     "eval": "(async()=>{for(let i=0;i<40&&!(document.querySelector('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button'));i++)await new Promise(r=>setTimeout(r,150));const b=[...document.querySelectorAll('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});b[b.length-1].click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
    }
   ]
  },
@@ -453,6 +483,9 @@
    },
    {
     "eval": "(async()=>{for(let i=0;i<40&&!([...document.querySelectorAll('[data-card=\"kit\"]')].some(e=>e.getClientRects().length));i++)await new Promise(r=>setTimeout(r,150));const c=[...document.querySelectorAll('[data-card=\"kit\"]')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});if(c){c.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>setTimeout(r,900));let pc=c.parentElement;while(pc&&!(pc.scrollTop>0))pc=pc.parentElement;const w=[...document.querySelectorAll('[data-tab=\"equipment\"]')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.left>=0&&r.left<innerWidth;});if(pc&&w){for(let k=0;k<6;k++){const d=w.getBoundingClientRect().bottom+20-c.getBoundingClientRect().top;if(Math.abs(d)<3)break;pc.scrollTo({top:pc.scrollTop-d,behavior:'instant'});await new Promise(r=>setTimeout(r,400));}}}await new Promise(r=>setTimeout(r,600));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
    }
   ]
  },
@@ -488,6 +521,9 @@
    },
    {
     "eval": "(async()=>{for(let i=0;i<40&&!(document.querySelector('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button'));i++)await new Promise(r=>setTimeout(r,150));const b=[...document.querySelectorAll('.bc-desktop-dive-fields--kit-actions button, .bc-desktop-dive-fields--kit-rows button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.left>=0&&r.left<innerWidth;});b[b.length-1].click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "eval": "(async()=>{/* closeStrayTips */(await import('/src/lib/tips.svelte.js')).tipState.active=null;await new Promise(r=>setTimeout(r,400));})()"
    }
   ]
  },

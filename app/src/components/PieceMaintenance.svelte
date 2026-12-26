@@ -10,6 +10,7 @@
   import GearIcon from './GearIcon.svelte';
   import ReadOnlyNotice from './ReadOnlyNotice.svelte';
   import MaintenanceRuleSheet from './MaintenanceRuleSheet.svelte';
+  import { desktopApp } from '../lib/layout.svelte.js';
   import TipBubble from './TipBubble.svelte';
   import { offerTip, featureUsed, onScreen } from '../lib/tips.svelte.js';
   import { startKeyOf } from '../lib/inventory.js';
@@ -23,8 +24,13 @@
   import { showSnackbar } from '../lib/snackbar.js';
   import { t, tValue } from '../lib/i18n.js';
 
-  /** `id`: the piece; `f7router`: the router that opens « Noter un entretien » (absent when the screen is only shown behind a dialog, which also passes `sheet` false: no rule sheet). @type {{ id: string, f7router?: any, sheet?: boolean }} */
-  let { id, f7router, sheet = true } = $props();
+  /**
+   * `id`: the piece; `f7router`: the router that opens « Noter un entretien » (absent when the screen is only shown behind a
+   * dialog, which also passes `sheet` false: no rule sheet); `hero`: the phone page (ent-piece-android, astuce-rappel-android):
+   * the type, the name and the line in large type above grey section labels, the history in a card.
+   * @type {{ id: string, f7router?: any, sheet?: boolean, hero?: boolean }}
+   */
+  let { id, f7router, sheet = true, hero = false } = $props();
   /** A suit tied to the logbook's « Combinaison » texts counts the dives of those texts too. @type {{ dives: number, seconds: number }|null} */
   let suitStats = $state(null);
   onMount(async () => {
@@ -146,16 +152,24 @@
   <ReadOnlyNotice />
 
   {#if piece}
-    <div class="bc-piece-maintenance--head">
-      <span class="bc-piece-maintenance--tile"><GearIcon type={piece.type} name={piece.name} size={26} {piece} tile={48} radius={14} /></span>
-      <span class="bc-piece-maintenance--who">
-        <span class="bc-piece-maintenance--type">{tValue('gear.inventory.type', piece.type, 'other')}</span>
-        <span class="bc-piece-maintenance--name">{piece.name}</span>
-        <span class="bc-piece-maintenance--line">{[piece.note, figures.dives ? t('gear.inventory.dives', { n: figures.dives }) : ''].filter(Boolean).join(' · ')}</span>
-      </span>
-    </div>
+    {#if hero}
+      <div class="bc-piece-maintenance--hero">
+        <span class="bc-piece-maintenance--hero-type" class:bc-piece-maintenance--hero-green={piece.type === 'regulator'}>{tValue('gear.inventory.type', piece.type, 'other')}</span>
+        <h2 class="bc-piece-maintenance--hero-name">{piece.name}</h2>
+        {#if piece.note || figures.dives}<p class="bc-piece-maintenance--hero-line">{[piece.note, figures.dives ? t('gear.inventory.dives', { n: figures.dives }) : ''].filter(Boolean).join(' · ')}</p>{/if}
+      </div>
+    {:else}
+      <div class="bc-piece-maintenance--head">
+        <span class="bc-piece-maintenance--tile"><GearIcon type={piece.type} name={piece.name} size={26} {piece} tile={48} radius={14} /></span>
+        <span class="bc-piece-maintenance--who">
+          <span class="bc-piece-maintenance--type">{tValue('gear.inventory.type', piece.type, 'other')}</span>
+          <span class="bc-piece-maintenance--name">{piece.name}</span>
+          <span class="bc-piece-maintenance--line">{[piece.note, figures.dives ? t('gear.inventory.dives', { n: figures.dives }) : ''].filter(Boolean).join(' · ')}</span>
+        </span>
+      </div>
+    {/if}
 
-    <h2 class="bc-piece-maintenance--title">{t('maintenance.piece.cardTitle')}</h2>
+    <h2 class="bc-piece-maintenance--title" class:bc-piece-maintenance--label={hero}>{t('maintenance.piece.cardTitle')}</h2>
 
     {#each withRule as e (e.item.id)}
       <section class="bc-piece-maintenance--card" aria-label={taskLabel(e.item)}>
@@ -199,7 +213,8 @@
           <button type="button" class="bc-piece-maintenance--outlined" disabled={gear.readOnly} bind:this={addReminderButton} onclick={() => addRule(next ?? { task: 'service', months: 24 })}>{t('maintenance.piece.addReminder')}</button>
         </div>
       </section>
-      <TipBubble id="reminder" anchor={addReminderButton} text={t('tips.reminder')} />
+      <!-- The arrow 85 px into the bubble on a desktop, 184 px on a tablet (bureau-astuce-rappel, android-tablette-astuce-rappel-paysage). -->
+      <TipBubble id="reminder" anchor={addReminderButton} text={t('tips.reminder')} arrowAt={desktopApp ? 85 : 184} />
     {:else if next}
       <div class="bc-piece-maintenance--second">
         <Icon name="clock" size={22} />
@@ -211,9 +226,9 @@
       </div>
     {/if}
 
-    <h2 class="bc-piece-maintenance--title">{t('maintenance.piece.history')}</h2>
+    <h2 class="bc-piece-maintenance--title" class:bc-piece-maintenance--label={hero}>{t('maintenance.piece.history')}</h2>
     {#if history.length}
-      <ul class="bc-piece-maintenance--history">
+      <ul class="bc-piece-maintenance--history" class:bc-piece-maintenance--history-card={hero}>
         {#each history as h (h.id)}
           <li>
             <span class="bc-piece-maintenance--history-icon"><Icon name="check" size={18} /></span>
@@ -230,7 +245,7 @@
       <p class="bc-piece-maintenance--none">{t('maintenance.piece.historyEmpty')}</p>
     {/if}
 
-    <p class="bc-piece-maintenance--note"><Icon name="info" size={18} /><span>{t('maintenance.piece.countNote')}</span></p>
+    <p class="bc-piece-maintenance--note" class:bc-piece-maintenance--note-plain={hero}>{#if !hero}<Icon name="info" size={18} />{/if}<span>{t('maintenance.piece.countNote')}</span></p>
   {/if}
   <div class="bc-piece-maintenance--bottom"></div>
 
@@ -523,6 +538,77 @@
       font-size: 13px;
       line-height: 18px;
       color: var(--bc-text-2);
+    }
+
+    /* The phone page (ent-piece-android): the type over the name in large type, grey section labels, the history in a card. */
+    .bc-piece-maintenance--hero {
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bc-piece-maintenance--hero-type {
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 600;
+      color: var(--bc-secondary);
+    }
+
+    .bc-piece-maintenance--hero-green {
+      color: var(--bc-piece-type-green);
+    }
+
+    .bc-piece-maintenance--hero-name {
+      margin: 2px 0 0;
+      font-size: 28px;
+      line-height: 36px;
+      font-weight: 500;
+    }
+
+    .bc-piece-maintenance--hero-line {
+      margin: 2px 0 0;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--bc-text-2);
+    }
+
+    .bc-piece-maintenance--title.bc-piece-maintenance--label {
+      margin: 20px 32px 8px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--bc-text-2);
+    }
+
+    .bc-piece-maintenance--history.bc-piece-maintenance--history-card {
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--bc-surface);
+
+      li {
+        min-height: 64px;
+        padding: 8px 16px;
+        box-sizing: border-box;
+        gap: 16px;
+      }
+
+      li + li {
+        position: relative;
+      }
+
+      li + li::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 54px;
+        right: 0;
+        height: 1px;
+        background: var(--bc-separator);
+      }
+    }
+
+    .bc-piece-maintenance--note.bc-piece-maintenance--note-plain {
+      margin: 12px 32px 0;
     }
 
     .bc-piece-maintenance--bottom {

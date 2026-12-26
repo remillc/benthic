@@ -14,9 +14,11 @@
    * `anchor`: the element the arrow points to. `x`: where the arrow points, in px from the anchor's left edge (its
    * middle by default). `y`: where the arrow's tip touches, as a share of the anchor's height from its top (1: its
    * bottom edge, the default); the bubble goes under that point, or above the anchor when there is no room under it.
-   * @type {{ id: import('../lib/tips.js').TipId, anchor: HTMLElement|null|undefined, text: string, x?: number, y?: number }}
+   * `arrowAt`: on a tablet or a desktop, where the arrow stands in the bubble, in px from its left edge (60 by default;
+   * the reminder tip's mock-ups put it further right).
+   * @type {{ id: import('../lib/tips.js').TipId, anchor: HTMLElement|null|undefined, text: string, x?: number, y?: number, arrowAt?: number }}
    */
-  let { id, anchor, text, x, y = 1 } = $props();
+  let { id, anchor, text, x, y = 1, arrowAt = 60 } = $props();
 
   const open = $derived(tipState.active === id && !!anchor);
   /** @type {HTMLElement|null} */
@@ -38,7 +40,7 @@
     const vh = window.innerHeight;
     const width = layout.phone ? vw - 2 * EDGE : 340;
     const ax = r.left + (x ?? r.width / 2);
-    const left = layout.phone ? EDGE : Math.max(EDGE, Math.min(vw - width - EDGE, ax - 60));
+    const left = layout.phone ? EDGE : Math.max(EDGE, Math.min(vw - width - EDGE, ax - arrowAt));
     const h = bubble.offsetHeight;
     const pointY = r.top + r.height * y;
     const below = pointY + GAP + h <= vh - EDGE || r.top - GAP - h < EDGE;

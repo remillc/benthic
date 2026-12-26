@@ -17,7 +17,7 @@
   // back once started), and a swipe from the left edge opens the same dialog;
   // a popup (tablet, sheets) loses its swipe-down and backdrop closing instead.
   import { onMount } from 'svelte';
-  import { ios } from '../lib/layout.svelte.js';
+  import { ios, layout } from '../lib/layout.svelte.js';
   import Md3Dialog from './Md3Dialog.svelte';
   import { registerGuard } from '../lib/leave-guard.js';
   import { t } from '../lib/i18n.js';
@@ -123,7 +123,8 @@
 <span class="bc-leave-guard" bind:this={marker} hidden></span>
 
 {#if asking}
-  <Md3Dialog class="bc-leave-guard--dialog" title={t('leave.title')} text={t(`leave.text.${noun}`)} role="alertdialog" oncancel={stay}>
+  <!-- On a phone, its top edge 260 px from the top, as in android-planificateur-quitter. -->
+  <Md3Dialog class="bc-leave-guard--dialog" title={t('leave.title')} text={t(`leave.text.${noun}`)} role="alertdialog" oncancel={stay} top={layout.phone ? 260 : null}>
     {#snippet children()}{/snippet}
     {#snippet actions()}
       {#if canStay}<button type="button" onclick={stay}>{t('leave.stay')}</button>{/if}

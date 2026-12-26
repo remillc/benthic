@@ -2099,7 +2099,7 @@
       <FabMenu choices={addChoices} onchoose={choose} />
     {/if}
   {/snippet}
-  <TipBubble id="multiSelect" anchor={tipRow} text={t(ipad || iphone ? 'tips.multiSelectIos' : 'tips.multiSelect')} x={layout.phone ? 98 : 134} />
+  <TipBubble id="multiSelect" anchor={tipRow} text={t(ipad() || iphone() ? 'tips.multiSelectIos' : 'tips.multiSelect')} x={layout.phone ? 98 : 134} />
 </Page>
 
 <style>
