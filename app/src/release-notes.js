@@ -107,6 +107,18 @@ export const RELEASE_NOTES = {
       title: { fr: 'Détail d’une plongée', en: 'Dive details', de: 'Tauchgangsdetails', es: 'Detalle de la inmersión', ja: 'ダイブの詳細', it: 'Dettaglio dell’immersione', ko: '다이브 상세', zh: '潜水详情' },
       lines: [
         {
+          label: 'improved',
+          only: 'mobile',
+          fr: 'Tourner le téléphone n’ouvre plus le profil de plongée en plein écran : le bouton ⤢ l’ouvre.',
+          en: 'Turning the phone no longer opens the dive profile full screen: the ⤢ button does.',
+          de: 'Das Drehen des Telefons öffnet das Tauchprofil nicht mehr im Vollbild: Das tut die Taste ⤢.',
+          es: 'Girar el teléfono ya no abre el perfil de la inmersión a pantalla completa: lo abre el botón ⤢.',
+          ja: 'スマートフォンを横にしても、ダイブプロファイルが全画面で開かなくなりました。⤢ ボタンで開きます。',
+          it: 'Ruotare il telefono non apre più il profilo dell’immersione a schermo intero: lo apre il pulsante ⤢.',
+          ko: '휴대폰을 돌려도 다이브 프로필이 전체 화면으로 열리지 않아요. ⤢ 버튼으로 열어요.',
+          zh: '旋转手机不再全屏打开潜水剖面图，请使用 ⤢ 按钮。',
+        },
+        {
           label: 'fixed',
           fr: 'Une étiquette « B+ » ne s’affiche plus par erreur à côté de certains titres (Photos et vidéos, Faune et flore, carte des sites).',
           en: 'A « B+ » label no longer shows by mistake next to some titles (Photos and videos, Wildlife, the site map).',
