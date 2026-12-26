@@ -107,6 +107,17 @@ export const RELEASE_NOTES = {
       title: { fr: 'Détail d’une plongée', en: 'Dive details', de: 'Tauchgangsdetails', es: 'Detalle de la inmersión', ja: 'ダイブの詳細', it: 'Dettaglio dell’immersione', ko: '다이브 상세', zh: '潜水详情' },
       lines: [
         {
+          label: 'fixed',
+          fr: 'Une étiquette « B+ » ne s’affiche plus par erreur à côté de certains titres (Photos et vidéos, Faune et flore, carte des sites).',
+          en: 'A « B+ » label no longer shows by mistake next to some titles (Photos and videos, Wildlife, the site map).',
+          de: 'Ein Etikett « B+ » erscheint nicht mehr versehentlich neben einigen Titeln (Fotos und Videos, Tiere und Pflanzen, Karte der Tauchplätze).',
+          es: 'Una etiqueta « B+ » ya no aparece por error junto a algunos títulos (Fotos y vídeos, Fauna y flora, mapa de sitios).',
+          ja: '一部の見出し（写真と動画、動植物、ポイントの地図）の横に「B+」ラベルが誤って表示されなくなりました。',
+          it: 'Un’etichetta « B+ » non compare più per errore accanto ad alcuni titoli (Foto e video, Fauna e flora, mappa dei siti).',
+          ko: '일부 제목(사진과 동영상, 동식물, 포인트 지도) 옆에 「B+」 표시가 잘못 나오지 않아요.',
+          zh: '部分标题（照片和视频、动植物、潜点地图）旁不再误显示“B+”标签。',
+        },
+        {
           label: 'improved',
           only: 'mobile',
           fr: 'Sur téléphone, les onglets Informations, Équipement, Gaz, Notes et Carte montrent chacun leur propre contenu, au lieu d’une seule longue page.',

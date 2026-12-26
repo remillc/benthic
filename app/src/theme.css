@@ -660,8 +660,6 @@
     --bc-species-empty-icon: #9A988F;
     --bc-species-offline-tag: #6B4E00;
     --bc-species-ios-chevron: #C7C7CC;
-    /* The « B+ » of the iPad's « FAUNE ET FLORE » header (tablette-plongee-notes-faune). */
-    --bc-species-plus-chip: #E3ECF6;
     /* iPhone and iPad (ios-faune-*, tablette-faune-*): behind the page sheet, the form sheet's scrim, the ink, the secondary text,
        the placeholder, the search field, the red of « Retirer » and the menu of « Choisir une image ». */
     --bc-species-ios-behind: #1F2124;
@@ -1128,7 +1126,6 @@
     --bc-species-empty-icon: #8A8D91;
     --bc-species-offline-tag: #F6E3A6;
     --bc-species-ios-chevron: #5B5B60;
-    --bc-species-plus-chip: #1F3A5C;
     --bc-species-ios-behind: #000000;
     --bc-species-ios-scrim: rgb(0 0 0 / 0.45);
     --bc-species-ios-ink: #FFFFFF;

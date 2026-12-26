@@ -466,7 +466,7 @@
           <MapPlaceSearch onpick={setPosition} wide={!layout.phone} />
           <div class="bc-site-edit--legend" role="group" aria-label={t('diveSite.legend')}>
             <span><svg width="12" height="16" viewBox="-11 -31 22 32" aria-hidden="true"><path d="M0 0c-7-8-11-13-11-19a11 11 0 0 1 22 0c0 6-4 11-11 19z" /></svg>{t('diveSite.legendYours')}</span>
-            {#if benthicPlusAccount.signedIn}<span><i class="bc-site-edit--legend-dot" aria-hidden="true"></i>{t('sharedSites.commonMapButton')}<b class="bc-site-edit--legend-plus">B+</b></span>{/if}
+            {#if benthicPlusAccount.signedIn}<span><i class="bc-site-edit--legend-dot" aria-hidden="true"></i>{t('sharedSites.commonMapButton')}</span>{/if}
           </div>
         {:else if editing}
           <span class="chip bc-site-edit--chip" class:bc-site-edit--full={full}>{t('sites.movePin')}</span>
@@ -600,12 +600,6 @@
       margin: 0 1px;
       border-radius: 5px;
       background: var(--bc-shared-site);
-    }
-    .bc-site-edit--legend-plus {
-      font-family: Georgia, serif;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--bc-alarm);
     }
 
     .bc-site-edit--coords {
