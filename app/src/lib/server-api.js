@@ -224,7 +224,20 @@ function catalogueSpecies(list, lang) {
       ...(typeof s.matchedName === 'string' && s.matchedName && s.matchedName !== s.name ? { alias: s.matchedName.toLocaleLowerCase(lang) } : {}),
       photo: cataloguePhotoOf(s.photo),
       ...('description' in s ? { description: speciesDescriptionOf(s.description) } : {}),
+      // « Répartition » (task 2026-12-26-678): the areas the species was recorded in, most records first; a server from before gives none.
+      ...(s.range && typeof s.range === 'object' ? { range: serverRangeOf(s.range) } : {}),
+      // With a position: recorded in the site's own sea or ecoregion (« Signalées dans cette région »).
+      ...(typeof s.inRegion === 'boolean' ? { inRegion: s.inRegion } : {}),
     }));
+}
+
+/** @param {any} r @returns {import('./species.js').ServerRange} */
+function serverRangeOf(r) {
+  /** @param {unknown} list */
+  const areas = (list) => (Array.isArray(list) ? list : [])
+    .filter((/** @type {any} */ a) => a && typeof a.name === 'string' && a.name.trim() !== '')
+    .map((/** @type {any} */ a) => ({ name: a.name.trim(), here: a.here === true }));
+  return { ecoregions: areas(r.ecoregions), seas: areas(r.seas) };
 }
 
 /**
@@ -522,11 +535,16 @@ export function createServerApi({ baseUrl, transport }) {
     /**
      * Species the app already has, by their catalogue ids (1 to 100; task 2026-12-23-661): the same objects as search, with the
      * description in `lang` (else English, else null). Unknown ids are left out.
-     * @param {string} sessionToken @param {{ ids: string[], lang: string }} o
+     * With `lat` and `lon` (the dive site, rounded), each species' `range` marks the site's area.
+     * @param {string} sessionToken @param {{ ids: string[], lang: string, lat?: number|null, lon?: number|null }} o
      * @returns {Promise<{ species: import('./species.js').CatalogueSpecies[] }>}
      */
-    async speciesLookup(sessionToken, { ids, lang }) {
+    async speciesLookup(sessionToken, { ids, lang, lat = null, lon = null }) {
       const query = new URLSearchParams({ ids: ids.join(','), lang });
+      if (typeof lat === 'number' && typeof lon === 'number') {
+        query.set('lat', String(lat));
+        query.set('lon', String(lon));
+      }
       const r = await call('GET', `/v1/species/lookup?${query}`, undefined, { Authorization: `Bearer ${sessionToken}` });
       if (!Array.isArray(r.species)) throw unusableAnswer();
       return { species: catalogueSpecies(r.species, lang) };

@@ -101,3 +101,108 @@ test('the offline search: the species of the dive\'s sea first, then of the seas
   assert.deepEqual(ids(nearOf({ latUdeg: 45000000, lonUdeg: 40000000 }, lookup)), ['c', 'b', 'a', 'd']);    // in B
   assert.deepEqual(ids(nearOf({ latUdeg: -45000000, lonUdeg: 100000000 }, lookup)), ['a', 'b', 'c', 'd']);  // in the third sea
 });
+
+// ---- « Répartition » (task 2026-12-26-678) ----
+
+import { RANGE_ROWS, speciesRange, rangeFromServer } from '../../app/src/lib/species-region.js';
+import { createServerApi } from '../../app/src/lib/server-api.js';
+import { regionGroups } from '../../app/src/lib/species.js';
+import { readFileSync } from 'node:fs';
+
+// The lookups' names (the list's language), and a brown trout recorded in 7 freshwater regions and 2 seas.
+const seaNames = { ...lookup, names: ['Golfe du Saint-Laurent', 'Mer du Nord', 'Mer Baltique'] };
+const ecoNames = { ...lookup, names: ['Saint-Laurent', 'Europe centrale et occidentale', 'Nord des îles Britanniques', 'Bassins du nord de la Baltique', 'Lacs du sud de la Baltique', 'Alpes', 'Danube'] };
+const trout = { habitats: ['freshwater', 'brackish', 'marine'], ecoregions: 'AA.AG', seas: 'ABAC' };
+const atSite = (ecoregion, sea) => ({ ecoregion, ecoregionAround: new Set(), sea, seaAround: new Set() });
+
+test('« Répartition » from a list from before (no order): the site\'s area first with « ce site », then by name; a species of both habitats, the site\'s list first', () => {
+  const lists = speciesRange(trout, seaNames, ecoNames, atSite(0, null), 'fr');
+  assert.deepEqual(lists.map((l) => l.kind), ['freshwater', 'seas']);
+  assert.deepEqual(lists[0].rows[0], { name: 'Saint-Laurent', here: true });
+  assert.deepEqual(lists[0].rows.slice(1).map((r) => r.name), ['Alpes', 'Bassins du nord de la Baltique', 'Danube', 'Europe centrale et occidentale', 'Lacs du sud de la Baltique', 'Nord des îles Britanniques']);
+  assert.equal(lists[1].rows.some((r) => r.here), false);
+  assert.ok(lists[0].rows.length > RANGE_ROWS);                          // « Voir les 7 régions »
+  // The site in a sea of the species (and in no ecoregion of it): the seas first.
+  const sea = speciesRange(trout, seaNames, ecoNames, atSite(null, 1), 'fr');
+  assert.deepEqual(sea.map((l) => l.kind), ['seas', 'freshwater']);
+  assert.deepEqual(sea[0].rows[0], { name: 'Mer du Nord', here: true });
+  // No site (a species' page outside a dive): no pill, the longer list first.
+  const none = speciesRange(trout, seaNames, ecoNames, null, 'fr');
+  assert.deepEqual(none.map((l) => l.kind), ['freshwater', 'seas']);
+  assert.equal(none.flatMap((l) => l.rows).some((r) => r.here), false);
+});
+
+test('« Répartition »: the habitat decides the first list; a kind with no area, or a list without names, is left out', () => {
+  assert.deepEqual(speciesRange({ ...trout, habitats: ['marine'] }, seaNames, ecoNames, atSite(0, null), 'fr').map((l) => l.kind), ['seas', 'freshwater']);
+  assert.deepEqual(speciesRange({ ...trout, habitats: ['brackish'] }, seaNames, ecoNames, null, 'fr').map((l) => l.kind), ['seas', 'freshwater']);
+  assert.deepEqual(speciesRange({ ...trout, habitats: ['freshwater'] }, seaNames, ecoNames, atSite(null, 1), 'fr').map((l) => l.kind), ['freshwater', 'seas']);
+  assert.deepEqual(speciesRange({ habitats: ['marine'], seas: 'AB' }, seaNames, ecoNames, null, 'fr').map((l) => l.kind), ['seas']);
+  assert.deepEqual(speciesRange(trout, lookup, lookup, null, 'fr'), []);   // a list from before the names
+  assert.deepEqual(speciesRange(null, seaNames, ecoNames, null, 'fr'), []);
+});
+
+test('« Répartition »: a list with `order: \'records\'` keeps the server\'s order (most records first) after the site\'s area', () => {
+  // the ecoregions coded most records first: Danube (6), Alpes (5), Saint-Laurent (0), then 1 to 4
+  const byRecords = { ...ecoNames, order: 'records' };
+  const ordered = { ...trout, ecoregions: 'AGAFAAABACADAE' };
+  const lists = speciesRange(ordered, { ...seaNames, order: 'records' }, byRecords, atSite(0, null), 'fr');
+  assert.deepEqual(lists[0].rows.map((r) => r.name), ['Saint-Laurent', 'Danube', 'Alpes', 'Europe centrale et occidentale', 'Nord des îles Britanniques', 'Bassins du nord de la Baltique', 'Lacs du sud de la Baltique']);
+  assert.deepEqual(speciesRange(ordered, seaNames, byRecords, null, 'fr')[0].rows.slice(0, 2).map((r) => r.name), ['Danube', 'Alpes']);
+});
+
+test('« Répartition » from the server\'s range: its order, the site\'s area first, the lists ordered as the offline ones', () => {
+  const range = { ecoregions: [{ name: 'Danube', here: false }, { name: 'Saint-Laurent', here: true }, { name: 'Alpes', here: false }], seas: [{ name: 'Mer du Nord', here: false }] };
+  const lists = rangeFromServer(range, ['freshwater', 'marine']);
+  assert.deepEqual(lists.map((l) => l.kind), ['freshwater', 'seas']);
+  assert.deepEqual(lists[0].rows.map((r) => r.name), ['Saint-Laurent', 'Danube', 'Alpes']);
+  assert.deepEqual(rangeFromServer({ ecoregions: [], seas: [{ name: 'Mer du Nord', here: false }] }, ['marine']).map((l) => l.kind), ['seas']);
+  assert.deepEqual(rangeFromServer({ ecoregions: [], seas: [] }, ['marine']), []);
+  assert.deepEqual(rangeFromServer(undefined, []), []);
+});
+
+test('the server\'s search and lookup: range and inRegion read, the lookup sends the position', async () => {
+  const calls = [];
+  const sp = { id: 'worms:127186', scientificName: 'Salmo trutta', habitats: ['freshwater'] };
+  const answers = [
+    { status: 200, text: JSON.stringify({ results: [{ ...sp, inRegion: true, range: { ecoregions: [{ id: 117, name: 'Saint-Laurent', here: true }, { id: 1, name: ' ' }, { bad: 1 }], seas: [] } }, { id: 'worms:9', scientificName: 'X y' }] }) },
+    { status: 200, text: JSON.stringify({ species: [{ ...sp, range: { ecoregions: [{ id: 117, name: 'Saint-Laurent' }] } }] }) },
+  ];
+  const api = createServerApi({ baseUrl: 'https://server.example', transport: async (r) => (calls.push(r), answers.shift()) });
+  const { results } = await api.speciesSearch('tok', { q: 'trut', lang: 'fr', lat: 45.2, lon: -72.2 });
+  assert.deepEqual([results[0].inRegion, results[0].range], [true, { ecoregions: [{ name: 'Saint-Laurent', here: true }], seas: [] }]);
+  assert.ok(!('range' in results[1]) && !('inRegion' in results[1]));      // a server from before
+  const { species } = await api.speciesLookup('tok', { ids: ['worms:127186'], lang: 'fr', lat: 45.2, lon: -72.2 });
+  assert.match(calls[1].url, /lookup\?ids=worms%3A127186&lang=fr&lat=45\.2&lon=-72\.2$/);
+  assert.deepEqual(species[0].range, { ecoregions: [{ name: 'Saint-Laurent', here: false }], seas: [] });
+});
+
+const row = (id, name, scientificName = '', alias = '') => ({ key: id, own: null, seen: 0, offline: false, species: { id, name, scientificName, family: '', habitats: [], photo: null, ...(alias ? { alias } : {}) } });
+
+test('the results under « Signalées dans cette région » then « Ailleurs », exact matches on top with no heading', () => {
+  const rows = [row('a', 'Truite brune', 'Salmo trutta'), row('b', 'Truite arc-en-ciel'), row('c', 'Truite de mer'), row('d', 'Omble de fontaine', '', 'truite mouchetée')];
+  const near = new Set(['a', 'b', 'd']);
+  const g = regionGroups(rows, 'truite', (r) => near.has(r.key));
+  assert.deepEqual(g && { exact: g.exact.map((r) => r.key), region: g.region.map((r) => r.key), elsewhere: g.elsewhere.map((r) => r.key) }, { exact: [], region: ['a', 'b', 'd'], elsewhere: ['c'] });
+  const exact = regionGroups(rows, 'Truite brune', (r) => near.has(r.key));
+  assert.deepEqual(exact?.exact.map((r) => r.key), ['a']);
+  assert.deepEqual(regionGroups(rows, 'TRUITE MOUCHETEE', () => true)?.exact.map((r) => r.key), ['d']);
+  const genus = { ...row('g', 'Sébaste', 'Sebastes fasciatus'), species: { ...row('g', 'Sébaste', 'Sebastes fasciatus').species, nameSource: 'genus' } };
+  assert.deepEqual(regionGroups([genus], 'sébaste', () => true)?.region.map((r) => r.key), ['g']);   // a genus's name is not an exact match
+  assert.equal(regionGroups(rows, 'truite', () => false), null);                 // none in the region: no heading
+  assert.deepEqual(regionGroups(rows, 'truite', () => true)?.elsewhere, []);     // all in it: only « Signalées dans cette région »
+});
+
+test('« Répartition » and the region headings have their texts in the 8 languages', () => {
+  const keys = ['range', 'rangeFreshwater', 'rangeSeas', 'rangeHere', 'rangeMoreFreshwater', 'rangeMoreSeas', 'rangeLess', 'rangeCreditFreshwater', 'rangeCreditSeas', 'inRegion', 'elsewhere'];
+  for (const lang of ['fr', 'en', 'de', 'es', 'it', 'ja', 'ko', 'zh']) {
+    const sp = JSON.parse(readFileSync(new URL(`../../app/src/i18n/${lang}.json`, import.meta.url), 'utf8')).species;
+    for (const k of keys) assert.ok(typeof sp[k] === 'string' && sp[k], `${lang}: species.${k}`);
+    for (const k of ['rangeMoreFreshwater', 'rangeMoreSeas']) assert.match(sp[k], /\{n\}/, `${lang}: species.${k}`);
+  }
+  const fr = JSON.parse(readFileSync(new URL('../../app/src/i18n/fr.json', import.meta.url), 'utf8')).species;
+  const board = readFileSync(new URL('../../docs/mockups/faune-ajouter-fiche-android.dc.html', import.meta.url), 'utf8');
+  for (const k of ['range', 'rangeFreshwater', 'rangeSeas', 'rangeHere', 'rangeCreditFreshwater', 'rangeCreditSeas']) assert.ok(board.includes(`>${fr[k]}<`) || board.includes(`>${fr[k]} <`), `fr: ${k}`);
+  assert.ok(board.includes(fr.rangeMoreFreshwater.replace('{n}', '37')));
+  const results = readFileSync(new URL('../../docs/mockups/faune-ajouter-android.dc.html', import.meta.url), 'utf8');
+  assert.ok(results.includes(`>${fr.inRegion}<`) && results.includes(`>${fr.elsewhere}<`));
+});

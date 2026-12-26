@@ -46,7 +46,8 @@ export const HABITATS = /** @type {const} */ (['freshwater', 'brackish', 'marine
  */
 /**
  * A species of the catalogue, with its common name in the app's language (`nameSource`: that name is its genus's or family's).
- * @typedef {{ id: string, name: string, nameSource?: NameSource, scientificName: string, family: string, habitats: string[], drawing?: string|null, photo: CataloguePhoto|null, alias?: string, description?: SpeciesDescription|null }} CatalogueSpecies
+ * @typedef {{ id: string, name: string, nameSource?: NameSource, scientificName: string, family: string, habitats: string[], drawing?: string|null, photo: CataloguePhoto|null, alias?: string, description?: SpeciesDescription|null, range?: ServerRange, inRegion?: boolean }} CatalogueSpecies
+ * @typedef {{ ecoregions: { name: string, here: boolean }[], seas: { name: string, here: boolean }[] }} ServerRange the server's « Répartition » of a species, most records first (task 2026-12-26-678)
  */
 /**
  * One species of the offline list (names in the app's language and English, since 25 December 2026; `groupNames`: per language with
@@ -229,6 +230,29 @@ export function resultRows({ own, catalogue, seen, offline }) {
     ...own.map((s) => ({ key: OWN_PREFIX + s.id, own: s, species: null, seen: seen.get(OWN_PREFIX + s.id) ?? 0, offline })),
     ...catalogue.filter((s) => !linked.has(s.id)).map((s) => ({ key: s.id, own: null, species: s, seen: seen.get(s.id) ?? 0, offline })),
   ];
+}
+
+/**
+ * The catalogue's results grouped by the dive's region (task 2026-12-26-678): the results whose own name, scientific name or other
+ * name is the text typed stay on top with no heading (`exact`); the others go under « Signalées dans cette région » (`region`: the
+ * species recorded in the site's sea or freshwater ecoregion) then « Ailleurs » (`elsewhere`), each in the order given (the server's
+ * or the offline search's: the neighbours first, then the most observed). Null when no result is in the region: no heading then.
+ * @param {ResultRow[]} rows the catalogue's rows, in order @param {string} query
+ * @param {(row: ResultRow) => boolean} inRegion
+ * @returns {{ exact: ResultRow[], region: ResultRow[], elsewhere: ResultRow[] }|null}
+ */
+export function regionGroups(rows, query, inRegion) {
+  const q = normalise(query.trim());
+  /** @type {{ exact: ResultRow[], region: ResultRow[], elsewhere: ResultRow[] }} */
+  const out = { exact: [], region: [], elsewhere: [] };
+  for (const r of rows) {
+    const s = r.species;
+    // A genus's or family's name (« Sébaste `genre` ») is not the species' own: it does not make an exact match (*-faune-ajouter-genre).
+    const names = [s?.nameSource ? '' : s?.name, s?.scientificName, s?.alias].filter(Boolean).map((n) => normalise(/** @type {string} */ (n)));
+    if (q && names.includes(q)) out.exact.push(r);
+    else (inRegion(r) ? out.region : out.elsewhere).push(r);
+  }
+  return out.region.length ? out : null;
 }
 
 /**
