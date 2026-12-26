@@ -118,3 +118,4 @@ Next number: 424
 - #421 [design] [envoyé, tâche 679] Revoir le démarrage initial et y ajouter un stepper qui explique certaines fonctions, dont celles qui demandent une autorisation (localisation, notifications, accès aux photos, Bluetooth pour les ordinateurs de plongée, appareil photo, autres ?). Noté le 26 déc. 2026. Décidé le 26 déc. 2026 : pas de stepper ; autorisations demandées au premier usage, après un écran d’explication.
 - #422 [code] Traduire en italien, japonais, coréen et chinois les descriptions d'espèces qui n'existent qu'en anglais (étape `translations --langs it,ja,ko,zh` du serveur) : 78 286 traductions, environ 108 $ US mesurés le 26 déc. 2026. Noté le 26 déc. 2026.
 - #423 [design] Revoir les dialogues à trois choix pour les réduire à deux choix. Noté le 26 déc. 2026.
+- #424 [design] Permettre de créer un kit à partir de l’équipement d’une plongée (l’astuce « kit » de #401 y renvoie). Noté le 26 déc. 2026.
