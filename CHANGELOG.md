@@ -8,6 +8,57 @@ in fewer words.
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-26
+
+### Added
+
+- Species page (Benthic+, task 678): a « Répartition » section lists the fresh-water ecoregions (FEOW) and the seas (IHO)
+  where the species was recorded, in the server's order, most records first; the dive site's area comes first. Marine
+  Regions is credited for the seas in the species credits.
+- Add a species (Benthic+): species living near the dive site come first, online and offline; marine species are ranked
+  by IHO sea and fresh-water species by FEOW ecoregion; online results are grouped into « Signalées dans cette région »
+  and « Ailleurs » (the server's `inRegion`).
+- Tips (task 680): one-time bubbles point out features a diver may not find alone (selecting several dives, profile
+  values, grey fields, service reminders); Réglages › Affichage › Aide turns them off or shows them again.
+- Kit from a dive's equipment (Benthic+, task 681): a dive's Kit card always shows « Mettre à jour » (the kit takes the
+  dive's equipment; off while the dive's pieces are already the kit's) and « Nouveau kit », each with « Annuler »; past
+  dives keep their equipment.
+- Empty logbook on phones and tablets (task 679): « Explorer un carnet d'exemple » opens a sample logbook; « Télécharger
+  mes plongées » is a blue button.
+
+### Changed
+
+- Permissions (task 679): nothing is asked at first launch; location, camera and Bluetooth are asked the first time they
+  are needed, after a short explanation screen, and a refused permission shows how to allow it in the system settings or
+  how to go on without it. The Bluetooth permission screen of the download follows the Android phone and tablet mock-ups.
+- Phone dive detail (task 674): Informations, Équipement, Gaz, Notes and Carte are real tabs, each showing its own
+  content instead of one long page; the cards follow the tab mock-ups for Android and iPhone.
+- Turning a phone to landscape no longer opens the dive profile full screen; the ⤢ button does.
+- The permanent help lines under the profile and above a dive's fields are removed (replaced by the tips). The planner
+  button opened from a dive is called « Simplifier le profil » and shows a profile icon.
+- Gear service (Benthic+): a piece with no reminder shows a Service card with « Noter un entretien » and « Ajouter un
+  rappel »; on phones, a piece's service page shows its type and name in large type, the pencil and the ⋮ menu at the
+  top, and the history in a card.
+- Offline species search (Benthic+): the list holds the 3,000 most observed species (from the full production import,
+  algae admitted, microscopic and shore plants left out); it is no longer shipped in the app but downloaded with
+  Benthic+, in the app's language, with its photos (large photos over Wi-Fi only).
+- Add a species: the search field stays at the top while the results scroll.
+- The Android phone's empty logbook has no ⋮ menu, as its mock-up draws it.
+- Privacy policy and Benthic+ terms, in 8 languages: Benthic+ uses the species logged at dived sites.
+- Releases: Android builds are published on Google Play's internal and alpha tracks (`tools/dev/play-publish.mjs`);
+  TestFlight's « What to Test » holds every release note, Benthic+ and desktop lines prefixed, with a link past 4,000
+  characters.
+
+### Fixed
+
+- Equipment: a dive computer's dive count counts only the dives of its exact model, no longer those of a longer model
+  name that contains it (a « Shearwater Perdix » counted the dives of a « Shearwater Perdix AI »).
+- Add a species: a common name that several results share is treated as generic and no longer puts one of them on top
+  as an exact match.
+- « Ajouter une espèce » no longer says « Sans réseau » when the network works but the Benthic server does not answer.
+- A « B+ » label no longer shows by mistake next to some titles (Photos et vidéos, Faune et flore, the site map): it was
+  a mock-up annotation.
+
 ## [0.17.0] - 2026-12-24
 
 ### Added
