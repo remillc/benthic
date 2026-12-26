@@ -1650,8 +1650,8 @@
           {#if theme.ios}<Icon name="ellipsis" size={28} />{:else}<Icon name="more" weight={4} />{/if}
           <span class="bc-sr-only">{t('detail.moreOptions')}</span>
         </Link>
-      {:else if iphoneEmpty}
-        <!-- No ⋯ on the iPhone's empty logbook (ios-etat-vide). -->
+      {:else if phoneEmpty}
+        <!-- No ⋯/⋮ on the phone's empty logbook (ios-etat-vide, android-etat-vide). -->
       {:else if !desktopApp || logbook.dives.length || logbook.preview}
         <Link iconOnly popoverOpen=".bc-logbook-menu" class={desktopApp && !logbook.dives.length ? 'disabled' : ''}>
           {#if theme.ios}<Icon name="ellipsis" size={28} />{:else}<Icon name="more" weight={4} />{/if}
