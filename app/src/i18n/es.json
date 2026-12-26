@@ -5371,6 +5371,33 @@
       "many": "{n} piezas",
       "other": "{n} piezas"
     },
+    "kitSave": {
+      "differs": {
+        "one": "El equipo de esta inmersión difiere del kit: {n} pieza en lugar de {kit}.",
+        "other": "El equipo de esta inmersión difiere del kit: {n} piezas en lugar de {kit}."
+      },
+      "update": "Actualizar",
+      "create": "Nuevo kit",
+      "updateLong": "Actualizar el kit",
+      "createLong": "Guardar como nuevo kit",
+      "text": {
+        "one": "La pieza de esta inmersión formará el kit. Podrá modificarlo en Mi perfil › Equipo.",
+        "other": "Las {n} piezas de esta inmersión formarán el kit. Podrá modificarlo en Mi perfil › Equipo."
+      },
+      "textIos": {
+        "one": "La pieza de esta inmersión formará el kit.",
+        "other": "Las {n} piezas de esta inmersión formarán el kit."
+      },
+      "created": {
+        "one": "Kit «{name}» creado · {n} pieza",
+        "other": "Kit «{name}» creado · {n} piezas"
+      },
+      "updated": {
+        "one": "Kit «{name}» actualizado · {n} pieza",
+        "other": "Kit «{name}» actualizado · {n} piezas"
+      },
+      "failed": "No se pudo guardar el kit."
+    },
     "invitation": {
       "kit": "Aplicar un kit",
       "site": "Sitio por definir",

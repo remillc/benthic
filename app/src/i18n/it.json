@@ -5167,6 +5167,33 @@
       "one": "{n} articolo",
       "other": "{n} articoli"
     },
+    "kitSave": {
+      "differs": {
+        "one": "L’attrezzatura di questa immersione è diversa dal kit: {n} pezzo invece di {kit}.",
+        "other": "L’attrezzatura di questa immersione è diversa dal kit: {n} pezzi invece di {kit}."
+      },
+      "update": "Aggiorna",
+      "create": "Nuovo kit",
+      "updateLong": "Aggiorna il kit",
+      "createLong": "Salva come nuovo kit",
+      "text": {
+        "one": "Il pezzo di questa immersione formerà il kit. Potrai modificarlo in Il mio profilo › Attrezzatura.",
+        "other": "I {n} pezzi di questa immersione formeranno il kit. Potrai modificarlo in Il mio profilo › Attrezzatura."
+      },
+      "textIos": {
+        "one": "Il pezzo di questa immersione formerà il kit.",
+        "other": "I {n} pezzi di questa immersione formeranno il kit."
+      },
+      "created": {
+        "one": "Kit «{name}» creato · {n} pezzo",
+        "other": "Kit «{name}» creato · {n} pezzi"
+      },
+      "updated": {
+        "one": "Kit «{name}» aggiornato · {n} pezzo",
+        "other": "Kit «{name}» aggiornato · {n} pezzi"
+      },
+      "failed": "Non è stato possibile salvare il kit."
+    },
     "invitation": {
       "kit": "Applica un kit",
       "site": "Sito non indicato",

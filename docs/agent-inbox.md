@@ -13176,7 +13176,9 @@ Keep the seen state per device. It does not need to sync.
 - [ ] TalkBack and VoiceOver can reach and activate the X.
 - [ ] The permanent captions are gone from every screen.
 
-## [ ] 2026-12-26-681 Kit: update it or create a new one from a dive's equipment
+## [x] 2026-12-26-681 Kit: update it or create a new one from a dive's equipment
+
+Done in Save a dive's equipment as a kit from the Kit card (task 681).
 
 Christian decided this on 26 December 2026 (to-do #424). Today a kit can only be built in Mon profil › Équipement, piece by piece. The dive's Équipement tab now lets the diver save the equipment of the dive as a kit (Benthic+).
 

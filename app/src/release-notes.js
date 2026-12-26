@@ -78,6 +78,23 @@ export const RELEASE_NOTES = {
       ],
     },
     {
+      title: { fr: 'Équipement', en: 'Equipment', de: 'Ausrüstung', es: 'Equipo', ja: '器材', it: 'Attrezzatura', ko: '장비', zh: '装备' },
+      lines: [
+        {
+          label: 'new',
+          only: 'plus',
+          fr: 'Quand l’équipement d’une plongée diffère de son kit, la carte Kit propose « Mettre à jour » le kit ou « Nouveau kit », chacun avec « Annuler ». Les plongées passées gardent leur équipement.',
+          en: 'When a dive’s equipment differs from its kit, the Kit card offers « Update » the kit or « New kit », each with « Undo ». Past dives keep their equipment.',
+          de: 'Weicht die Ausrüstung eines Tauchgangs von seinem Set ab, bietet die Karte Set « Aktualisieren » oder « Neues Set » an, jeweils mit « Rückgängig ». Frühere Tauchgänge behalten ihre Ausrüstung.',
+          es: 'Cuando el equipo de una inmersión difiere de su kit, la tarjeta Kit ofrece « Actualizar » el kit o « Nuevo kit », cada uno con « Deshacer ». Las inmersiones pasadas conservan su equipo.',
+          ja: 'ダイブの器材がキットと異なるとき、キットのカードに「更新」と「新しいキット」が表示されます（どちらも取り消し可能）。過去のダイブの器材は変わりません。',
+          it: 'Quando l’attrezzatura di un’immersione è diversa dal suo kit, la scheda Kit propone « Aggiorna » il kit o « Nuovo kit », ciascuno con « Annulla ». Le immersioni passate mantengono la loro attrezzatura.',
+          ko: '다이빙 장비가 키트와 다르면 키트 카드에 「업데이트」와 「새 키트」가 나타나요(둘 다 취소 가능). 지난 다이빙의 장비는 그대로예요.',
+          zh: '当潜水的装备与其套组不同时，“套组”卡片会提供“更新”和“新套组”，都可以撤销。过去的潜水保留各自的装备。',
+        },
+      ],
+    },
+    {
       title: { fr: 'Planificateur', en: 'Planner', de: 'Planer', es: 'Planificador', ja: 'プランナー', it: 'Pianificatore', ko: '플래너', zh: '计划器' },
       lines: [
         {

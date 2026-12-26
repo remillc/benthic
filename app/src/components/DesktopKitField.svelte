@@ -61,13 +61,13 @@
     .bc-desktop-kit-field {
       box-sizing: border-box;
       width: 100%;
-      min-height: 56px;
+      min-height: 48px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 0 12px 0 16px;
+      gap: 8px;
+      padding: 0 8px 0 12px;
       border: 0;
-      border-radius: 12px;
+      border-radius: 10px;
       background: var(--bc-field-rest);
       color: var(--bc-text);
       font: inherit;
@@ -78,14 +78,21 @@
       }
     }
 
+    /* The kit's name and its number of pieces on one line (task 2026-12-26-681 mock-ups: kit-enregistrer-*). */
     .bc-desktop-kit-field--texts {
       flex: 1;
       min-width: 0;
       display: flex;
-      flex-direction: column;
+      align-items: baseline;
+      gap: 8px;
     }
 
     .bc-desktop-kit-field--name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
       font-size: 15px;
       line-height: 22px;
       font-weight: 500;
@@ -97,6 +104,7 @@
     }
 
     .bc-desktop-kit-field--pieces {
+      flex: none;
       font-size: 13px;
       line-height: 18px;
       color: var(--bc-text-2);

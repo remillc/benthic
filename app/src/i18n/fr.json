@@ -5119,6 +5119,33 @@
       "one": "{n} pièce",
       "other": "{n} pièces"
     },
+    "kitSave": {
+      "differs": {
+        "one": "L’équipement de cette plongée diffère du kit : {n} pièce au lieu de {kit}.",
+        "other": "L’équipement de cette plongée diffère du kit : {n} pièces au lieu de {kit}."
+      },
+      "update": "Mettre à jour",
+      "create": "Nouveau kit",
+      "updateLong": "Mettre à jour le kit",
+      "createLong": "Enregistrer comme nouveau kit",
+      "text": {
+        "one": "La pièce de cette plongée formera le kit. Vous pourrez le modifier dans Mon profil › Équipement.",
+        "other": "Les {n} pièces de cette plongée formeront le kit. Vous pourrez le modifier dans Mon profil › Équipement."
+      },
+      "textIos": {
+        "one": "La pièce de cette plongée formera le kit.",
+        "other": "Les {n} pièces de cette plongée formeront le kit."
+      },
+      "created": {
+        "one": "Kit « {name} » créé · {n} pièce",
+        "other": "Kit « {name} » créé · {n} pièces"
+      },
+      "updated": {
+        "one": "Kit « {name} » mis à jour · {n} pièce",
+        "other": "Kit « {name} » mis à jour · {n} pièces"
+      },
+      "failed": "Le kit n’a pas pu être enregistré."
+    },
     "invitation": {
       "kit": "Appliquer un kit",
       "site": "Site à préciser",

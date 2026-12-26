@@ -5167,6 +5167,33 @@
       "one": "{n} Teil",
       "other": "{n} Teile"
     },
+    "kitSave": {
+      "differs": {
+        "one": "Die Ausrüstung dieses Tauchgangs weicht vom Set ab: {n} Teil statt {kit}.",
+        "other": "Die Ausrüstung dieses Tauchgangs weicht vom Set ab: {n} Teile statt {kit}."
+      },
+      "update": "Aktualisieren",
+      "create": "Neues Set",
+      "updateLong": "Set aktualisieren",
+      "createLong": "Als neues Set speichern",
+      "text": {
+        "one": "Das Teil dieses Tauchgangs bildet das Set. Sie können es unter Mein Profil › Ausrüstung ändern.",
+        "other": "Die {n} Teile dieses Tauchgangs bilden das Set. Sie können es unter Mein Profil › Ausrüstung ändern."
+      },
+      "textIos": {
+        "one": "Das Teil dieses Tauchgangs bildet das Set.",
+        "other": "Die {n} Teile dieses Tauchgangs bilden das Set."
+      },
+      "created": {
+        "one": "Set „{name}“ erstellt · {n} Teil",
+        "other": "Set „{name}“ erstellt · {n} Teile"
+      },
+      "updated": {
+        "one": "Set „{name}“ aktualisiert · {n} Teil",
+        "other": "Set „{name}“ aktualisiert · {n} Teile"
+      },
+      "failed": "Das Set konnte nicht gespeichert werden."
+    },
     "invitation": {
       "kit": "Set anwenden",
       "site": "Tauchplatz offen",
@@ -6508,7 +6535,7 @@
         "other": "{n} Kits"
       },
       "kits": "Kits",
-      "newKit": "Neues Kit",
+      "newKit": "Neues Set",
       "kitChip": "Kit {name}, {n} Teile",
       "group": {
         "computer": "Tauchcomputer",
@@ -8590,8 +8617,8 @@
     "multiSelect": "[b]Lange drücken[/b] Sie auf einen Tauchgang, um mehrere auszuwählen und gemeinsam zu ändern.",
     "multiSelectIos": "[b]Halten Sie[/b] einen Tauchgang gedrückt, um mehrere auszuwählen und gemeinsam zu ändern.",
     "multiSelectDesktop": "[b]Strg-Klick[/b] (⌘-Klick auf dem Mac) oder [b]Umschalt-Klick[/b], um mehrere Tauchgänge auszuwählen und gemeinsam zu ändern.",
-    "kit": "Speichern Sie diese Ausrüstung als [b]Kit[/b], um sie bei Ihren nächsten Tauchgängen mit einem Tippen wiederzuverwenden.",
-    "kitDesktop": "Speichern Sie diese Ausrüstung als [b]Kit[/b], um sie bei Ihren nächsten Tauchgängen mit einem Klick wiederzuverwenden.",
+    "kit": "Speichern Sie diese Ausrüstung als [b]Set[/b], um sie bei Ihren nächsten Tauchgängen mit einem Tippen wiederzuverwenden.",
+    "kitDesktop": "Speichern Sie diese Ausrüstung als [b]Set[/b], um sie bei Ihren nächsten Tauchgängen mit einem Klick wiederzuverwenden.",
     "reminder": "[b]Fügen Sie eine Erinnerung hinzu[/b]: Benthic warnt Sie vor dem Wartungstermin.",
     "profileValues": "[b]Tippen Sie auf das Profil[/b] und ziehen Sie den Finger, um die Werte zu jedem Zeitpunkt abzulesen.",
     "profileValuesDesktop": "[b]Fahren Sie mit der Maus über das Profil[/b], um die Werte zu jedem Zeitpunkt abzulesen.",

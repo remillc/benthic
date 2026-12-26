@@ -5119,6 +5119,33 @@
       "one": "{n} piece",
       "other": "{n} pieces"
     },
+    "kitSave": {
+      "differs": {
+        "one": "This dive’s equipment differs from the kit: {n} piece instead of {kit}.",
+        "other": "This dive’s equipment differs from the kit: {n} pieces instead of {kit}."
+      },
+      "update": "Update",
+      "create": "New kit",
+      "updateLong": "Update the kit",
+      "createLong": "Save as a new kit",
+      "text": {
+        "one": "The piece of this dive will make up the kit. You can change it in My profile › Equipment.",
+        "other": "The {n} pieces of this dive will make up the kit. You can change it in My profile › Equipment."
+      },
+      "textIos": {
+        "one": "The piece of this dive will make up the kit.",
+        "other": "The {n} pieces of this dive will make up the kit."
+      },
+      "created": {
+        "one": "Kit “{name}” created · {n} piece",
+        "other": "Kit “{name}” created · {n} pieces"
+      },
+      "updated": {
+        "one": "Kit “{name}” updated · {n} piece",
+        "other": "Kit “{name}” updated · {n} pieces"
+      },
+      "failed": "The kit could not be saved."
+    },
     "invitation": {
       "kit": "Apply a kit",
       "site": "Site not set",

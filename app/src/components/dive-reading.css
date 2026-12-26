@@ -302,6 +302,13 @@
     color: var(--bc-text-2);
   }
 
+  /* The kit row: its name over its number of pieces (ipad-kit-enregistrer), not on one line as on the other devices. */
+  & .bc-desktop-kit-field--texts {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
   & .bc-desktop-dive-fields--footer {
     margin: -16px 0 0;
     padding: 0 var(--bc-reading-inset);
