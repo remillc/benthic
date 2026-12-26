@@ -13217,3 +13217,30 @@ On save, the kit is created with all the dive's pieces and becomes the dive's se
 - [ ] A new kit appears in Mon profil › Équipement › Kits and in the kit selector.
 - [ ] Updating a kit leaves earlier dives' equipment untouched.
 - [ ] « Annuler » in both snackbars fully undoes the action.
+
+## [ ] 2026-12-26-682 Species: thumbnails 25 % larger; Faune et flore as cards in the Notes tab
+
+Christian decided this on 26 December 2026.
+
+**1. Species thumbnails 25 % larger.** Everywhere a species photo or drawing is shown between 40 and 56 px, it grows by 25 %. The corner radius and the drawing inside grow in proportion; the "your photo" badge keeps its size.
+- 40 → 50 px: trip page on tablets and desktop.
+- 44 → 55 px: desktop lists and dialogs; trip page on phones.
+- 48 → 60 px: tablets; the desktop « Espèces observées » list; Notes on phones.
+- 52 → 65 px: iPhone « Espèces observées » and add-species search.
+- 56 → 70 px: Android « Espèces observées » and add-species search.
+
+Larger images (72 px and up, species page photos) do not change.
+
+**2. Faune et flore as cards.** In a dive's Notes tab, the Faune et flore list becomes a grid of cards:
+- **Columns:** `repeat(auto-fill, minmax(150px, 1fr))`, 12 px gap. That gives two columns on phones and in the desktop detail pane, and up to four in the wide iPad pane.
+- **Image:** the species image at full card width, 112 px high, with no rounding of its own (the card clips it). The drawing inside is 52 px. The "your photo" badge sits at the bottom right, 22 px.
+- **Text below**, with 8/10 px padding: common name (semibold), scientific name in italics (or « Ajoutée par vous »), then the diver's note clamped to two lines.
+- **Card:** 12 px radius, background #F5F4F0 inside a white section, white on a grey page (iOS grouped list). The whole card opens the observation. No chevron.
+
+**Mock-ups** (`docs/mockups`):
+- Cards: `detail3-android-notes`, `detail3-android-suite-faune`, `detail3-ios-notes`, `detail3-ios-faune`, `tablette-plongee-notes-faune`, `android-tablette-detail-onglet-notes-faune-paysage`, `bureau-carnet-onglet-notes-faune`. The `*-faune-*` dialog mock-ups on tablets and desktop show the same grid behind the panel.
+- Thumbnails: `profil-especes-android`, `ios-profil-especes`, `tablette-profil-especes*`, `android-tablette-profil-especes*`, `bureau-profil-especes*`, `*faune-ajouter*`, `*profil-voyage*`.
+
+**Check:**
+- [ ] No species thumbnail between 40 and 56 px is left at its old size.
+- [ ] The Notes grid wraps to one more column when the pane widens, and long names wrap without overflow.
