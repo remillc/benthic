@@ -47,11 +47,12 @@ test('« Nouveau kit » offers the name plus « 2 », or the next free number', 
   assert.equal(newKitName('Eau froide', ['Eau froide', 'eau froide 2', 'Eau froide 3']), 'Eau froide 4');
 });
 
-test('the Kit card: the note and the two buttons only when the equipment differs; iPad rows and footer; the dialogs', () => {
+test('the Kit card: the two buttons always, « Mettre à jour » off while the equipment is the kit\'s; the note when it differs; iPad rows and footer; the dialogs', () => {
   const src = read('app/src/components/DesktopDiveFields.svelte');
   assert.match(src, /kitDiff = \$derived\(plus && editable \? kitDifference\(equipment, appliedKit, gearMap\(\)\) : null\)/);
-  assert.match(src, /\{#if kitDiff && reading\}[\s\S]*desktopDetail\.kitSave\.updateLong[\s\S]*desktopDetail\.kitSave\.createLong/);
-  assert.match(src, /\{:else if kitDiff\}[\s\S]*desktopDetail\.kitSave\.differs[\s\S]*bc-desktop-dive-fields--kit-actions[\s\S]*desktopDetail\.kitSave\.update'[\s\S]*desktopDetail\.kitSave\.create'/);
+  assert.match(src, /kitActions = \$derived\(plus && editable && !!equipment\)/);
+  assert.match(src, /\{#if kitActions && reading\}[\s\S]*disabled=\{!kitDiff\} onclick=\{updateKit\}>\{t\('desktopDetail\.kitSave\.updateLong'\)[\s\S]*disabled=\{!divePiecesNow\.length\} onclick=\{askKitName\}>\{t\('desktopDetail\.kitSave\.createLong'\)/);
+  assert.match(src, /\{:else if kitActions\}\s*\{#if kitDiff\}[\s\S]*desktopDetail\.kitSave\.differs[\s\S]*bc-desktop-dive-fields--kit-actions[\s\S]*disabled=\{!kitDiff\} onclick=\{updateKit\}[\s\S]*desktopDetail\.kitSave\.update'[\s\S]*disabled=\{!divePiecesNow\.length\} onclick=\{askKitName\}[\s\S]*desktopDetail\.kitSave\.create'/);
   assert.match(src, /saveKit\(\{ id: kit\.id, name: kit\.name, gearIds: before \}\)/, '« Annuler » restores the kit’s pieces');
   assert.match(src, /inv\.deleteKit\(kitId\)[\s\S]*saveDiveEquipment\(diveKeyOf\(dive\), before\)/, '« Annuler » deletes the new kit and restores the selection');
   assert.match(src, /if \(ios\) askKitNameIos\(/);

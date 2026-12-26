@@ -267,9 +267,9 @@ When a change makes such a feature, or changes one listed here, add or update it
 
 ## Kit: save a dive's equipment as a kit
 
-- **What it does:** when the pieces of a dive differ from the kit it names, its Équipement tab's Kit card offers « Mettre à
-  jour » (the kit takes the dive's pieces; its computers and archived pieces stay) and « + Nouveau kit » (a kit of the dive's
-  pieces, named after the kit plus « 2 », which becomes the dive's kit). Both have « Annuler » in their snackbar. Dives that
+- **What it does:** the Kit card of a dive's Équipement tab always offers « Mettre à jour » (the kit takes the dive's
+  pieces; its computers and archived pieces stay; off while the dive's pieces are the kit's) and « + Nouveau kit » (a kit of
+  the dive's pieces, named after the kit plus « 2 », which becomes the dive's kit). A note says when the pieces differ. Both have « Annuler » in their snackbar. Dives that
   already used the kit keep their own equipment: only the next uses of the kit change.
 - **For whom:** Benthic+.
 - **Where it could appear:** the « Kit » tip, the help of Mon profil › Équipement, the release notes.
