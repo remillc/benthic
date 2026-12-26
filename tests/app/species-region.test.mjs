@@ -1,28 +1,11 @@
-// The species search ranks the species living near the dive first (25 December 2026): the seas of the offline list (its grid of seas
-// and their neighbours, benthic-server api/src/species-seas.js), the 5° grid shared with the server for fresh water
-// (api/src/species-regions.js), the offline list's coded seas and cells, and the order of the offline search
-// (app/src/lib/species-region.js, species.js searchOffline).
+// The species search ranks the species living near the dive first (25 and 26 December 2026): the seas and the freshwater ecoregions
+// (FEOW) of the offline list (their grids and neighbours, benthic-server api/src/species-seas.js and species-ecoregions.js), the
+// offline list's coded seas and ecoregions, and the order of the offline search (app/src/lib/species-region.js, species.js
+// searchOffline). Until 26 December 2026 fresh water was ranked by a 5° grid computed on the device: those tests are gone with it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cellOf, decodeCells, decodeSeaGrid, nearOf, nearness, neighbours, seaAt, seaGridOf, searchPosition } from '../../app/src/lib/species-region.js';
+import { decodeCells, decodeSeaGrid, nearOf, nearness, seaAt, seaGridOf, searchPosition } from '../../app/src/lib/species-region.js';
 import { searchOffline } from '../../app/src/lib/species.js';
-
-test('a position falls in one cell of the 5° grid, numbered as the server numbers it', () => {
-  assert.equal(cellOf(43.3, 5.4), 26 * 72 + 37);            // Marseille: the server's test gives the same cell
-  assert.equal(cellOf(-90, -180), 0);
-  assert.equal(cellOf(90, 180), 35 * 72);                   // the North Pole's row; 180° is 180° W
-  assert.equal(cellOf(-17.5, 147.5), 14 * 72 + 65);         // the Great Barrier Reef
-  assert.equal(cellOf(10, 365), cellOf(10, 5));
-  assert.equal(cellOf(91, 0), null);
-  assert.equal(cellOf(null, 0), null);
-  assert.equal(cellOf(Number.NaN, 0), null);
-});
-
-test('the cells around one wrap round the date line and stop at the poles', () => {
-  assert.deepEqual(neighbours(72 * 10).sort((a, b) => a - b), [9 * 72, 9 * 72 + 1, 9 * 72 + 71, 10 * 72 + 1, 10 * 72 + 71, 11 * 72, 11 * 72 + 1, 11 * 72 + 71]);
-  assert.equal(neighbours(5).length, 5);
-  assert.equal(neighbours(35 * 72 + 3).length, 5);
-});
 
 test('the offline list codes the cells two characters each, runs with a dot', () => {
   assert.deepEqual(decodeCells('BBBF.BK'), [65, 69, 70, 71, 72, 73, 74]);   // the server's encodeCells([65, 69…74])
@@ -37,30 +20,8 @@ test('the dive site is sent rounded to a tenth of a degree, or not at all', () =
   assert.deepEqual(searchPosition({ latUdeg: -17549999, lonUdeg: 147123456 }), { lat: -17.5, lon: 147.1 });
   assert.equal(searchPosition(null), null);
   assert.equal(searchPosition(/** @type {any} */ ({ latUdeg: 1 })), null);
-  assert.deepEqual(nearOf({ latUdeg: 43296482, lonUdeg: 5369780 })?.cell, 1909);
   assert.equal(nearOf(null), null);
-});
-
-test('nearness: 0 in the cell, 1 around it, 2 elsewhere, without a position or without regions', () => {
-  const near = nearOf({ latUdeg: 43300000, lonUdeg: 5400000 });
-  const code = (/** @type {number[]} */ cells) => cells.map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'[c >> 6] + 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'[c & 63]).join('');
-  assert.equal(nearness(code([100, 1909]), near), 0);
-  assert.equal(nearness(code([1910]), near), 1);
-  assert.equal(nearness(code([100]), near), 2);
-  assert.equal(nearness(undefined, near), 2);
-  assert.equal(nearness(code([1909]), null), 2);
-});
-
-test('the offline search: the kind of match first, then the species of the dive\'s region, then those around it, then the list\'s order', () => {
-  const sp = (/** @type {string} */ id, /** @type {string} */ fr, /** @type {string} [regions] */ regions) => ({ id, scientificName: `Scorpaena ${id}`, names: { fr }, ...(regions ? { regions } : {}) });
-  // 1909 is the cell of Marseille (« d1 »), 1910 the one east of it (« d2 »)
-  const list = [sp('a', 'Rascasse alpha', 'Bk'), sp('b', 'Rascasse beta', 'd1'), sp('c', 'Rascasse gamma', 'd2'), sp('d', 'Pararascasse', 'd1'), sp('e', 'Rascasse delta')];
-  assert.deepEqual(decodeCells('d1d2'), [1909, 1910]);
-  const ids = (/** @type {any} */ near) => searchOffline(list, 'rascasse', 'fr', 20, near).map((s) => s.id);
-  assert.deepEqual(ids(null), ['a', 'b', 'c', 'e', 'd']);                                            // as before
-  assert.deepEqual(ids(nearOf({ latUdeg: 43300000, lonUdeg: 5400000 })), ['b', 'c', 'a', 'e', 'd']); // « Pararascasse » only contains it
-  assert.deepEqual(ids(nearOf({ latUdeg: -60000000, lonUdeg: 100000000 })), ['a', 'b', 'c', 'e', 'd']);
-  assert.deepEqual(searchOffline(list, 'rascasse', 'fr', 1, nearOf({ latUdeg: 43300000, lonUdeg: 10100000 })).map((s) => s.id), ['c']);   // in 1910
+  assert.equal(nearOf({ latUdeg: 95000000, lonUdeg: 0 }), null);
 });
 
 // A lookup as the server's offlineSeaLookup gives it, on a grid of 30° cells (6 rows from the South Pole, 12 columns from 180° W):
@@ -99,18 +60,36 @@ test('a position falls in the sea of its grid cell; none inland or without a loo
   const near = nearOf({ latUdeg: 43300000, lonUdeg: 5400000 }, lookup);
   assert.equal(near?.sea, 0);
   assert.deepEqual([...(near?.seaAround ?? [])], [1]);
-  assert.equal(near?.cell, 1909);
-  assert.equal(nearOf({ latUdeg: 43300000, lonUdeg: 5400000 })?.sea, null);   // no lookup: the cells only
+  assert.equal(near?.ecoregion, null);                                  // a list without ecoregions
+  assert.equal(nearOf({ latUdeg: 43300000, lonUdeg: 5400000 })?.sea, null);   // no lookup at all
 });
 
-test('nearness: the sea or the cell, whichever is nearer', () => {
-  const near = nearOf({ latUdeg: 43300000, lonUdeg: 5400000 }, lookup);
-  assert.equal(nearness(undefined, near, 'AA'), 0);                     // recorded in A
+// The ecoregions' lookup, the same shape and grid as the seas': 404 is where Marseille's cell is, 403 the cell east of it, 606 the
+// southern row; 404 and 403 touch.
+const eco = { ...lookup, ids: [404, 403, 606] };
+
+test('nearness: the sea or the freshwater ecoregion, whichever is nearer', () => {
+  const near = nearOf({ latUdeg: 43300000, lonUdeg: 5400000 }, lookup, eco);
+  assert.equal(near?.ecoregion, 0);
+  assert.deepEqual([...(near?.ecoregionAround ?? [])], [1]);
+  assert.equal(nearness(undefined, near, 'AA'), 0);                     // recorded in sea A
   assert.equal(nearness(undefined, near, 'AB'), 1);                     // in B, next to it
   assert.equal(nearness(undefined, near, 'AC'), 2);
-  assert.equal(nearness('d1', near, 'AC'), 0);                          // a freshwater record in Marseille's cell
-  assert.equal(nearness('d2', near, 'AC'), 1);
-  assert.equal(nearness(undefined, nearOf({ latUdeg: 43300000, lonUdeg: 5400000 }), 'AA'), 2);   // no lookup: the seas are not read
+  assert.equal(nearness('AA', near, 'AC'), 0);                          // in the position's ecoregion
+  assert.equal(nearness('AB', near, 'AC'), 1);                          // in one that touches it
+  assert.equal(nearness('AC', near, undefined), 2);
+  assert.equal(nearness('AA', null), 2);
+  assert.equal(nearness('AA', nearOf({ latUdeg: 43300000, lonUdeg: 5400000 }), 'AA'), 2);   // no lookup: nothing is read
+  assert.equal(nearness('AA', nearOf({ latUdeg: 43300000, lonUdeg: 5400000 }, null, eco)), 0);   // ecoregions without seas
+});
+
+test('the offline search in fresh water: the kind of match first, then the species of the ecoregion, then of those that touch it', () => {
+  const sp = (/** @type {string} */ id, /** @type {string} */ fr, /** @type {string} [ecoregions] */ ecoregions) => ({ id, scientificName: `Perca ${id}`, names: { fr }, ...(ecoregions ? { ecoregions } : {}) });
+  const list = [sp('a', 'Perche alpha', 'AC'), sp('b', 'Perche beta', 'AA'), sp('c', 'Perche gamma', 'AB'), sp('d', 'Grandperche', 'AA'), sp('e', 'Perche delta')];
+  const ids = (/** @type {any} */ near, limit = 20) => searchOffline(list, 'perche', 'fr', limit, near).map((s) => s.id);
+  assert.deepEqual(ids(null), ['a', 'b', 'c', 'e', 'd']);
+  assert.deepEqual(ids(nearOf({ latUdeg: 43300000, lonUdeg: 5400000 }, null, eco)), ['b', 'c', 'a', 'e', 'd']);   // « Grandperche » only contains it
+  assert.deepEqual(ids(nearOf({ latUdeg: 45000000, lonUdeg: 40000000 }, null, eco), 1), ['c']);                  // in 403
 });
 
 test('the offline search: the species of the dive\'s sea first, then of the seas next to it, within each kind of match', () => {

@@ -121,6 +121,8 @@ export const summaryOf = (speciesId) => summaries().find((s) => s.speciesId === 
 let offlineList = null;
 /** The offline list's seas (lib/species-region.js, SeaLookup), null when it has none. @type {unknown} */
 let offlineSeas = null;
+/** Its freshwater ecoregions, the same shape. @type {unknown} */
+let offlineEcoregions = null;
 // Where the offline list and its photos live: the WebView's Cache Storage (`bc-species`), as the catalogue photos and descriptions of
 // the logbook's species already do (and the site images, lib/site-image.js). It is the same API on Android's WebView, WKWebView and
 // Electron; it keeps a photo as the response's bytes (no base64 through the Capacitor bridge, as @capacitor/filesystem would need,
@@ -157,6 +159,7 @@ export async function offlineSpecies() {
   if (Array.isArray(kept?.species)) {
     offlineList = kept.species;
     offlineSeas = kept.seas ?? null;
+    offlineEcoregions = kept.ecoregions ?? null;
   }
   return offlineList ?? [];
 }
@@ -267,6 +270,7 @@ async function forgetOfflineSpecies() {
   await store.delete(PHOTOS_KEY);
   offlineList = null;
   offlineSeas = null;
+  offlineEcoregions = null;
 }
 
 let syncing = /** @type {Promise<void>|null} */ (null);
@@ -296,6 +300,7 @@ async function runSync() {
       await writeJson(OFFLINE_KEY, list);
       offlineList = list.species;
       offlineSeas = list.seas ?? null;
+      offlineEcoregions = list.ecoregions ?? null;
       deviceStore.removeItem(OLD_REFRESHED);
     } catch {
       if (!list) return;   // the network, an older server: next time
@@ -401,7 +406,7 @@ export async function searchSpecies(query, near = null) {
   const offline = notice !== null;
   if (offline) {
     const list = await offlineSpecies();
-    catalogue = searchOffline(list, query, lang, 20, nearOf(near, offlineSeas));
+    catalogue = searchOffline(list, query, lang, 20, nearOf(near, offlineSeas, offlineEcoregions));
   }
   return { rows: resultRows({ own, catalogue: catalogue ?? [], seen, offline }), offline, notice };
 }

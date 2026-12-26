@@ -44,6 +44,18 @@ export const RELEASE_NOTES = {
         {
           label: 'improved',
           only: 'plus',
+          fr: 'Ajouter une espèce : en eau douce, les espèces vivant près du site de plongée viennent en premier selon des régions d’eau douce plus précises.',
+          en: 'Add a species: in fresh water, species living near the dive site come first, using more precise freshwater regions.',
+          de: 'Art hinzufügen: Im Süßwasser stehen Arten aus der Nähe des Tauchplatzes oben, nach genaueren Süßwasserregionen.',
+          es: 'Añadir una especie: en agua dulce, las especies que viven cerca del sitio de buceo aparecen primero, según regiones de agua dulce más precisas.',
+          ja: '種を追加：淡水では、より細かい淡水域の区分で、ポイント周辺に生息する種が先に表示されます。',
+          it: 'Aggiungi una specie: in acqua dolce, le specie che vivono vicino al sito compaiono per prime, secondo regioni d’acqua dolce più precise.',
+          ko: '종 추가: 담수에서는 더 세밀한 담수 지역 구분에 따라 다이빙 포인트 근처에 사는 종이 먼저 나와요.',
+          zh: '添加物种：在淡水中，按更精确的淡水区域划分，潜点附近的物种排在前面。',
+        },
+        {
+          label: 'improved',
+          only: 'plus',
           fr: 'Ajouter une espèce : le champ de recherche reste en haut quand on fait défiler les résultats.',
           en: 'Add a species: the search field stays at the top while you scroll the results.',
           de: 'Art hinzufügen: Das Suchfeld bleibt oben, während Sie durch die Ergebnisse scrollen.',
