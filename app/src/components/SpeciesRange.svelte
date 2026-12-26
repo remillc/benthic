@@ -2,9 +2,10 @@
   // @ts-check
   // « Répartition » of a species' page (task 2026-12-26-678; *-faune-ajouter-fiche, *-faune-ajouter-hors-ligne-fiche,
   // tablette-faune-ajouter-fiche-defilee, android-tablette-faune-ajouter-fiche-defilee-paysage): after the Description, the freshwater
-  // regions and the seas the species was recorded in (lib/species-region.js speciesRange, from the offline list), each with its source.
+  // regions and the seas the species was recorded in, most records first (species.svelte.js speciesRangeOf: the server, else the
+  // offline list), each with its source.
   // The dive site's area comes first with a « ce site » pill; five rows, then « Voir les N … » unfolds the list in place and
-  // « Réduire » folds it back. No record counts. Nothing when the offline list does not hold the species.
+  // « Réduire » folds it back. No record counts. Nothing when neither the server nor the offline list knows the species.
   // Android, tablets and the computer: a globe heading, then one white card holding both lists (faune-ajouter-fiche-android); iPhone
   // and iPad: two iOS grouped lists, each under its uppercase header, the credit as its footer (ios-faune-ajouter-fiche).
   import Icon from './Icon.svelte';

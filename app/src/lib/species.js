@@ -46,7 +46,8 @@ export const HABITATS = /** @type {const} */ (['freshwater', 'brackish', 'marine
  */
 /**
  * A species of the catalogue, with its common name in the app's language (`nameSource`: that name is its genus's or family's).
- * @typedef {{ id: string, name: string, nameSource?: NameSource, scientificName: string, family: string, habitats: string[], drawing?: string|null, photo: CataloguePhoto|null, alias?: string, description?: SpeciesDescription|null }} CatalogueSpecies
+ * @typedef {{ id: string, name: string, nameSource?: NameSource, scientificName: string, family: string, habitats: string[], drawing?: string|null, photo: CataloguePhoto|null, alias?: string, description?: SpeciesDescription|null, range?: ServerRange, inRegion?: boolean }} CatalogueSpecies
+ * @typedef {{ ecoregions: { name: string, here: boolean }[], seas: { name: string, here: boolean }[] }} ServerRange the server's « Répartition » of a species, most records first (task 2026-12-26-678)
  */
 /**
  * One species of the offline list (names in the app's language and English, since 25 December 2026; `groupNames`: per language with

@@ -183,8 +183,8 @@ When a change makes such a feature, or changes one listed here, add or update it
   by sea for salt water (Marine Regions), by freshwater region for lakes, rivers and springs (FEOW), then the regions next to
   it, within each kind of name match. The species recorded in the site's own sea or freshwater region are grouped under
   « Signalées dans cette région », the others under « Ailleurs » (task 2026-12-26-678). « Répartition », at the bottom of a
-  species' page, marks the dive site's region « ce site »; it comes from the offline list, so it shows only once that list is on
-  the device and only for the species it holds.
+  species' page, lists the regions where the species was recorded most first and marks the dive site's region « ce site »; it
+  comes from the server, and without a network from the offline list (then only for the species that list holds).
 - **For whom:** Benthic+.
 - **Where it could appear:** the help of the dive's « Faune et flore », the release notes.
 - **Source:** tasks 2026-12-22-653, 2026-12-24-664 and 2026-12-26-678; `app/src/lib/species.svelte.js` (`searchSpecies`, `syncOfflineSpecies`, `filterLogbookBySpecies`), `app/src/lib/species-offline.js`,
