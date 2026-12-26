@@ -76,7 +76,7 @@
   import { desktopReadOnly } from '../lib/desktop-access.svelte.js';
   import TipBubble from './TipBubble.svelte';
   import KitNameDialog from './KitNameDialog.svelte';
-  import { kitDifference, updatedKitPieces, newKitName } from '../lib/kit-from-dive.js';
+  import { kitDifference, divePieces, updatedKitPieces, newKitName } from '../lib/kit-from-dive.js';
   import { askKitNameIos } from '../lib/kit-name-ios.js';
   import { offerTip, featureUsed, onScreen } from '../lib/tips.svelte.js';
 
@@ -228,10 +228,13 @@
   );
   const appliedKit = $derived(equipment ? gear.kits.find((kit) => kit.id === equipment.kitId) : undefined);
 
-  // A kit from the dive's equipment (task 2026-12-26-681): when the dive's pieces differ from its kit, the Kit card offers
-  // « Mettre à jour » (the kit takes the dive's pieces; earlier dives keep theirs) and « Nouveau kit » (a kit of the dive's
-  // pieces, which becomes the dive's kit). Each has a snackbar with « Annuler ».
+  // A kit from the dive's equipment (task 2026-12-26-681): the Kit card always offers « Mettre à jour » (the kit takes the
+  // dive's pieces; earlier dives keep theirs), off while the dive's pieces are the kit's, and « Nouveau kit » (a kit of the
+  // dive's pieces, which becomes the dive's kit), off while the dive has no piece (Christian, 26 December 2026: both always
+  // shown). Each has a snackbar with « Annuler ».
   const kitDiff = $derived(plus && editable ? kitDifference(equipment, appliedKit, gearMap()) : null);
+  const kitActions = $derived(plus && editable && !!equipment);
+  const divePiecesNow = $derived(equipment ? divePieces(equipment) : []);
   let namingKit = $state(false);
   async function updateKit() {
     const kit = appliedKit;
@@ -253,23 +256,25 @@
       onAction: () => changeInventory((inv) => inv.saveKit({ id: kit.id, name: kit.name, gearIds: before })).catch((e) => console.error('Kit undo', e)),
     });
   }
+  /** The name « Nouveau kit » offers: the applied kit's name plus a number, else nothing. */
+  function offeredKitName() {
+    return appliedKit ? newKitName(appliedKit.name, gear.kits.map((k) => k.name)) : '';
+  }
   function askKitName() {
-    const kit = appliedKit;
-    const diff = kitDiff;
-    if (!kit || !diff) return;
-    const name = newKitName(kit.name, gear.kits.map((k) => k.name));
-    if (ios) askKitNameIos({ name, count: diff.pieces.length, taken: gear.kits.map((k) => k.name), onsave: createKit });
+    if (!equipment || !divePiecesNow.length) return;
+    const name = offeredKitName();
+    if (ios) askKitNameIos({ name, count: divePiecesNow.length, taken: gear.kits.map((k) => k.name), onsave: createKit });
     else namingKit = true;
   }
   /** @param {string} name */
   async function createKit(name) {
-    const diff = kitDiff;
-    if (!equipment || !diff) return;
+    const pieces = divePiecesNow;
+    if (!equipment || !pieces.length) return;
     const before = cloneEquipment(equipment);
     /** @type {{ id: string }|undefined} */
     let made;
     try {
-      made = await changeInventory((inv) => inv.saveKit({ name, gearIds: diff.pieces }));
+      made = await changeInventory((inv) => inv.saveKit({ name, gearIds: pieces }));
     } catch (e) {
       console.error('Kit create', e);
       showSnackbar(t('desktopDetail.kitSave.failed'));
@@ -280,7 +285,7 @@
     if (!made) return;
     const kitId = made.id;
     await saveEquipment({ ...cloneEquipment(equipment), kitId });
-    showSnackbar(t('desktopDetail.kitSave.created', { name, n: diff.pieces.length }), {
+    showSnackbar(t('desktopDetail.kitSave.created', { name, n: pieces.length }), {
       action: t('edit.undo'),
       timeout: 8000,
       onAction: async () => {
@@ -1199,20 +1204,24 @@
             invitation={t('desktopDetail.invitation.kit')}
             onselect={chooseKit}
           />
-          {#if kitDiff && reading}
+          {#if kitActions && reading}
             <!-- iPad (ipad-kit-enregistrer): two blue rows in the Kit list, the note as the list's footer. -->
             <div class="bc-desktop-dive-fields--kit-rows" role="list">
-              <div role="listitem"><button type="button" class="bc-desktop-dive-fields--kit-row" onclick={updateKit}>{t('desktopDetail.kitSave.updateLong')}</button></div>
-              <div role="listitem"><button type="button" class="bc-desktop-dive-fields--kit-row" onclick={askKitName}>{t('desktopDetail.kitSave.createLong')}</button></div>
+              <div role="listitem"><button type="button" class="bc-desktop-dive-fields--kit-row" disabled={!kitDiff} onclick={updateKit}>{t('desktopDetail.kitSave.updateLong')}</button></div>
+              <div role="listitem"><button type="button" class="bc-desktop-dive-fields--kit-row" disabled={!divePiecesNow.length} onclick={askKitName}>{t('desktopDetail.kitSave.createLong')}</button></div>
             </div>
-          {:else if kitDiff}
-            {#if layout.desktop}<p class="bc-desktop-dive-fields--kit-note">{t('desktopDetail.kitFilled')}</p>{/if}
-            <p class="bc-desktop-dive-fields--kit-note">{t('desktopDetail.kitSave.differs', { n: kitDiff.dive, kit: kitDiff.kit })}</p>
+          {:else if kitActions}
+            {#if kitDiff}
+              {#if layout.desktop}<p class="bc-desktop-dive-fields--kit-note">{t('desktopDetail.kitFilled')}</p>{/if}
+              <p class="bc-desktop-dive-fields--kit-note">{t('desktopDetail.kitSave.differs', { n: kitDiff.dive, kit: kitDiff.kit })}</p>
+            {:else}
+              <p class="bc-desktop-dive-fields--kit-note">{appliedKit ? t('desktopDetail.kitFilled') : t('desktopDetail.kitNote')}</p>
+            {/if}
             <div class="bc-desktop-dive-fields--kit-actions">
-              <button type="button" class="bc-desktop-dive-fields--text-button" onclick={updateKit}
+              <button type="button" class="bc-desktop-dive-fields--text-button" disabled={!kitDiff} onclick={updateKit}
                 ><svg class="bc-desktop-dive-fields--kit-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"></path></svg>{t('desktopDetail.kitSave.update')}</button
               >
-              <button type="button" class="bc-desktop-dive-fields--text-button" onclick={askKitName}><Icon name="plus" size={18} />{t('desktopDetail.kitSave.create')}</button>
+              <button type="button" class="bc-desktop-dive-fields--text-button" disabled={!divePiecesNow.length} onclick={askKitName}><Icon name="plus" size={18} />{t('desktopDetail.kitSave.create')}</button>
             </div>
           {:else}
             <p class="bc-desktop-dive-fields--kit-note">{appliedKit ? t('desktopDetail.kitFilled') : t('desktopDetail.kitNote')}</p>
@@ -1319,8 +1328,8 @@
           <DesktopOtherGear items={otherItems} onremove={removeGear} />
         </DesktopEquipmentCard>
         <AddEquipmentSheet opened={addingGear} {equipment} onclose={() => (addingGear = false)} onadd={(next) => saveEquipment(next)} />
-        {#if namingKit && kitDiff && appliedKit}
-          <KitNameDialog name={newKitName(appliedKit.name, gear.kits.map((k) => k.name))} count={kitDiff.pieces.length} taken={gear.kits.map((k) => k.name)} oncancel={() => (namingKit = false)} onsave={createKit} />
+        {#if namingKit && equipment}
+          <KitNameDialog name={offeredKitName()} count={divePiecesNow.length} taken={gear.kits.map((k) => k.name)} oncancel={() => (namingKit = false)} onsave={createKit} />
         {/if}
       {/if}
       </div>
@@ -1766,6 +1775,10 @@
       font-size: 17px;
       text-align: start;
       cursor: pointer;
+      &:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
     }
 
     .bc-desktop-dive-fields--add-computer {
