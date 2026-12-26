@@ -5,7 +5,7 @@
 // The server is not wired yet (it waits for the project owner): `pending` counts the files changed on this device.
 import { BenthicCore } from 'benthic-core';
 import { createFileStore, indexedDbBackend, memoryBackend, requestPersistence } from './file-store.js';
-import { sameComputer } from './dc-model.js';
+import { sameComputer, pieceComputerNames } from './dc-model.js';
 import { suitCountKey, computerItems, suitItems, linkFields } from './logbook-pairing.js';
 import { deviceStore } from './device-store.js';
 import { createInventory, diveKeyOf, recordKey, startKeyOf, readOnlyInfo, pieceFigures, emptyEquipment, cloneEquipment, undersuitIdsOf } from './inventory.js';
@@ -476,8 +476,7 @@ export async function refreshLinkedDives() {
       let rule = null;
       if (g.type === 'computer' && g.computerModel) {
         const options = await BenthicCore.filterQuery({ kind: 'options' });
-        const model = g.computerModel.toLowerCase();
-        const names = /** @type {string[]} */ ((options.computers ?? []).filter((n) => n.toLowerCase().includes(model)));
+        const names = pieceComputerNames(g, /** @type {string[]} */ (options.computers ?? []));
         if (names.length) rule = { type: 'dive_computer', names };
       } else if (g.suitNames?.length) rule = { type: 'suit', names: g.suitNames };
       if (!rule) continue;
@@ -500,8 +499,7 @@ export async function refreshLinkedDives() {
 export async function computerFigures(g) {
   try {
     const options = await BenthicCore.filterQuery({ kind: 'options' });
-    const model = (g.computerModel ?? g.name).toLowerCase();
-    const names = /** @type {string[]} */ (options.computers ?? []).filter((n) => n.toLowerCase().includes(model));
+    const names = pieceComputerNames(g, /** @type {string[]} */ (options.computers ?? []));
     if (!names.length) return null;
     // One value per line, as the filter screen sends them.
     const data = names.map((n) => `${n}\n`).join('');
