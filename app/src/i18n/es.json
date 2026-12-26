@@ -736,7 +736,6 @@
     "collapse": "Plegar el viaje"
   },
   "detail": {
-    "fieldsHint": "Toque un campo gris para cambiarlo; todo se guarda al momento.",
     "notesKeyboardHelp": "El teclado se abre al tocar el texto; «OK» o un toque fuera guarda.",
     "tabs": "Secciones de la inmersión",
     "back": "Volver al diario",
@@ -994,8 +993,6 @@
     "mainChanged": "{name} es el ordenador principal"
   },
   "profile": {
-    "hint": "Toca el perfil para leer los valores",
-    "hintHover": "Pasa el ratón sobre el perfil para leer los valores",
     "entry": "Entrada",
     "exit": "Salida",
     "mean": "prom. {depth}",
@@ -1175,6 +1172,7 @@
       "logbook": "Diario",
       "equipment": "Equipo",
       "profile": "Perfil de inmersión",
+      "help": "Ayuda",
       "deco": "Descompresión",
       "partialPressures": "Presiones parciales",
       "rebreather": "Rebreather",
@@ -1364,6 +1362,14 @@
       "text": "Añadir, renombrar, quitar"
     },
     "averageDepth": "Profundidad media",
+    "tips": {
+      "label": "Consejos",
+      "text": "Una burbuja señala una función útil, una sola vez",
+      "reset": "Volver a ver los consejos",
+      "resetText": "Los consejos ya vistos volverán a aparecer",
+      "resetNote": "Los consejos ya vistos volverán a aparecer.",
+      "resetDone": "Los consejos volverán a aparecer"
+    },
     "deco": {
       "warning": "Estos ajustes cambian las paradas y los límites que calcula la app. Un valor incorrecto expone a la enfermedad descompresiva.",
       "model": "Modelo",
@@ -3723,7 +3729,7 @@
     "gasValues": "O₂ {o2} % · He {he} %",
     "levels": "Niveles",
     "levelsHelper": "El descenso y el ascenso se añaden al cálculo",
-    "editProfile": "Editar perfil",
+    "simplifyProfile": "Simplificar el perfil",
     "simplified": "Perfil simplificado",
     "undoSimplify": "Deshacer simplificación",
     "simplifyFailed": "No se pudo simplificar el perfil.",
@@ -5273,7 +5279,6 @@
     "export": "Exportar la inmersión…",
     "delete": "Eliminar la inmersión",
     "recorded": "Registrado por el ordenador de buceo, no editable",
-    "fieldsHint": "Los campos grises se editan con un clic y se guardan al instante.",
     "hint": "Intro para guardar · Esc para cancelar",
     "hintNotes": "Salir del campo para guardar · Esc para cancelar",
     "invalid": "Valor no válido",
@@ -7327,6 +7332,8 @@
       "openAria": "Mantenimiento de {name}",
       "openLine": "{rule}",
       "noRuleLine": "Sin recordatorios",
+      "noReminder": "Ningún recordatorio programado",
+      "addReminder": "Añadir un recordatorio",
       "by": "por {who}",
       "byYou": "por ti"
     },
@@ -8872,5 +8879,19 @@
       "dolphin": "Delfín, ballena",
       "alga": "Alga, planta"
     }
+  },
+  "tips": {
+    "label": "Consejo",
+    "close": "Cerrar el consejo",
+    "multiSelect": "[b]Mantenga pulsada[/b] una inmersión para seleccionar varias y modificarlas juntas.",
+    "multiSelectIos": "[b]Mantenga tocada[/b] una inmersión para seleccionar varias y modificarlas juntas.",
+    "multiSelectDesktop": "[b]Ctrl-clic[/b] (⌘-clic en Mac) o [b]Mayús-clic[/b] para seleccionar varias inmersiones y modificarlas juntas.",
+    "kit": "Guarde este equipo como [b]kit[/b] para reutilizarlo con un toque en sus próximas inmersiones.",
+    "kitDesktop": "Guarde este equipo como [b]kit[/b] para reutilizarlo con un clic en sus próximas inmersiones.",
+    "reminder": "[b]Añada un recordatorio[/b]: Benthic le avisará antes de la fecha de revisión.",
+    "profileValues": "[b]Toque el perfil[/b] y deslice el dedo para leer los valores en cada momento.",
+    "profileValuesDesktop": "[b]Pase el ratón por el perfil[/b] para leer los valores en cada momento.",
+    "greyFields": "[b]Toque un campo gris[/b] para cambiarlo; todo se guarda al momento.",
+    "greyFieldsDesktop": "[b]Haga clic en un campo gris[/b] para cambiarlo; todo se guarda al momento."
   }
 }

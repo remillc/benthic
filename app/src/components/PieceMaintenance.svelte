@@ -10,6 +10,8 @@
   import GearIcon from './GearIcon.svelte';
   import ReadOnlyNotice from './ReadOnlyNotice.svelte';
   import MaintenanceRuleSheet from './MaintenanceRuleSheet.svelte';
+  import TipBubble from './TipBubble.svelte';
+  import { offerTip, featureUsed, onScreen } from '../lib/tips.svelte.js';
   import { startKeyOf } from '../lib/inventory.js';
   import { gear, loadInventory, change, evaluations, figuresOf, suitFigures, diveStartsOf } from '../lib/inventory.svelte.js';
   import { suggestionsFor, leadDays, ownLeadDays, stampOf } from '../lib/maintenance.js';
@@ -93,6 +95,7 @@
         inv.saveMaintenance({ id: tg.item?.id, gearId: id, task: tg.task, label: tg.item?.label, intervalMonths: rule.months, intervalDives: rule.dives, notifyDays: ownLeadDays(rule.notifyDays, settings.maintenanceLeadDays), warnInDive: rule.warnInDive }),
       );
       showSnackbar(t('maintenance.ruleSheet.saved'));
+      featureUsed('reminder');
       afterReminderSaved();
     } catch (e) {
       showSnackbar(t(/** @type {any} */ (e)?.name === 'ReadOnlyError' ? 'gear.inventory.readOnlyRefused' : 'maintenance.ruleSheet.failed'));
@@ -123,6 +126,18 @@
 
   /** @param {string} path */
   const go = (path) => f7router?.navigate(path);
+
+  // No reminder yet (task 2026-12-26-680, astuce-rappel-android): the card with « Noter un entretien » and « Ajouter un
+  // rappel », and the tip on that button.
+  /** @type {HTMLElement|null} */
+  let addReminderButton = $state(null);
+  $effect(() => {
+    const button = addReminderButton;
+    if (!button) return;
+    const ready = !evaluations().some((e) => e.active);
+    const timer = setTimeout(() => onScreen(button) && offerTip('reminder', 'piece', ready), 700);
+    return () => clearTimeout(timer);
+  });
 
   /** @param {number} cost */
   const money = (cost) => formatNumber(cost, Number.isInteger(cost) ? 0 : 2);
@@ -170,7 +185,22 @@
       </section>
     {/each}
 
-    {#if next}
+    {#if !withRule.length}
+      <section class="bc-piece-maintenance--card bc-piece-maintenance--empty" aria-label={t('maintenance.piece.title')}>
+        <div class="bc-piece-maintenance--empty-head">
+          <span class="bc-piece-maintenance--empty-tile"><svg class="bc-piece-maintenance--empty-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.19 8.17 L20.06 7.28 L19.78 6.48 L17.33 8.93 L15.07 6.67 L17.52 4.22 L16.39 3.87 L15.15 3.82 L13.94 4.11 L12.95 4.64 L12.35 5.15 L11.84 5.75 L11.44 6.43 L11.14 7.28 L11.01 8.06 L11.02 8.85 L11.17 9.63 L11.49 10.46 L4.08 17.88 L3.86 18.25 L3.76 18.66 L3.81 19.22 L3.99 19.61 L4.39 20.01 L4.92 20.22 L5.48 20.22 L6.12 19.92 L13.54 12.51 L14.70 12.91 L15.94 12.99 L17.15 12.73 L18.25 12.16 L19.08 11.40 L19.71 10.47 L20.09 9.41Z"></path></svg></span>
+          <span class="bc-piece-maintenance--second-texts">
+            <span class="bc-piece-maintenance--empty-title">{t('maintenance.piece.title')}</span>
+            <span class="bc-piece-maintenance--second-line">{t('maintenance.piece.noReminder')}</span>
+          </span>
+        </div>
+        <div class="bc-piece-maintenance--buttons bc-piece-maintenance--empty-buttons">
+          <button type="button" class="bc-piece-maintenance--filled" disabled={gear.readOnly} onclick={() => go(`/profile/gear/${id}/maintenance/note`)}><Icon name="plus" size={18} />{t('maintenance.piece.note')}</button>
+          <button type="button" class="bc-piece-maintenance--outlined" disabled={gear.readOnly} bind:this={addReminderButton} onclick={() => addRule(next ?? { task: 'service', months: 24 })}>{t('maintenance.piece.addReminder')}</button>
+        </div>
+      </section>
+      <TipBubble id="reminder" anchor={addReminderButton} text={t('tips.reminder')} />
+    {:else if next}
       <div class="bc-piece-maintenance--second">
         <Icon name="clock" size={22} />
         <span class="bc-piece-maintenance--second-texts">
@@ -178,15 +208,6 @@
           <span class="bc-piece-maintenance--second-line">{t('maintenance.piece.none')}</span>
         </span>
         <button type="button" class="bc-piece-maintenance--outlined" disabled={gear.readOnly} onclick={() => addRule(next)}>{t('maintenance.piece.add')}</button>
-      </div>
-    {:else if !withRule.length}
-      <div class="bc-piece-maintenance--second">
-        <Icon name="clock" size={22} />
-        <span class="bc-piece-maintenance--second-texts">
-          <span class="bc-piece-maintenance--second-title">{t('maintenance.piece.title')}</span>
-          <span class="bc-piece-maintenance--second-line">{t('maintenance.piece.none')}</span>
-        </span>
-        <button type="button" class="bc-piece-maintenance--outlined" disabled={gear.readOnly} onclick={() => addRule({ task: 'service', months: 24 })}>{t('maintenance.piece.add')}</button>
       </div>
     {/if}
 
@@ -407,6 +428,51 @@
       font-size: 13px;
       line-height: 18px;
       color: var(--bc-text-2);
+    }
+
+    .bc-piece-maintenance--empty-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bc-piece-maintenance--empty-tile {
+      flex: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: var(--bc-surface-2);
+    }
+
+    .bc-piece-maintenance--empty-icon {
+      fill: none;
+      stroke: var(--bc-text-2);
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* The mock-up keeps both buttons on one line: narrower paddings, the outlined one in ink. */
+    .bc-piece-maintenance--empty-buttons {
+      flex-wrap: nowrap;
+
+      .bc-piece-maintenance--filled {
+        padding: 0 16px 0 12px;
+        gap: 6px;
+      }
+
+      .bc-piece-maintenance--outlined {
+        padding: 0 16px;
+        color: var(--bc-text);
+      }
+    }
+
+    .bc-piece-maintenance--empty-title {
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 600;
     }
 
     .bc-piece-maintenance--history {

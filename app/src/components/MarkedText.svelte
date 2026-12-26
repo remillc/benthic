@@ -1,6 +1,6 @@
 <script>
   // @ts-check
-  // A translated text with [kbd] and [code] marks (lib/marked-text.js), rendered as elements, never as HTML.
+  // A translated text with [kbd], [code] and [b] marks (lib/marked-text.js), rendered as elements, never as HTML.
   import { parseMarked } from '../lib/marked-text.js';
 
   /** @type {{ text: string }} */
@@ -8,7 +8,7 @@
   const segments = $derived(parseMarked(text));
 </script>
 
-{#each segments as s, i (i)}{#if s.type === 'kbd'}<kbd class="bc-marked-text--kbd">{s.text}</kbd>{:else if s.type === 'code'}<code class="bc-marked-text--code">{s.text}</code>{:else}{s.text}{/if}{/each}
+{#each segments as s, i (i)}{#if s.type === 'kbd'}<kbd class="bc-marked-text--kbd">{s.text}</kbd>{:else if s.type === 'b'}<b>{s.text}</b>{:else if s.type === 'code'}<code class="bc-marked-text--code">{s.text}</code>{:else}{s.text}{/if}{/each}
 
 <style>
   @layer bc.components {

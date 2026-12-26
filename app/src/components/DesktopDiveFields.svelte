@@ -74,6 +74,8 @@
   import { formatCoordinates, mapsLink, openInMapsApp } from '../lib/sites.svelte.js';
   import { cylinderTypeLabel } from '../lib/cylinder-types.js';
   import { desktopReadOnly } from '../lib/desktop-access.svelte.js';
+  import TipBubble from './TipBubble.svelte';
+  import { offerTip, featureUsed, onScreen } from '../lib/tips.svelte.js';
 
   /**
    * `tab`: 'info', 'equipment', 'gas', 'notes' or 'map'. `location` and `trip` are the read-only lines of
@@ -86,13 +88,12 @@
    *   sac?: string,
    *   preview?: boolean,
    *   onsign?: () => void,
-   *   hint?: boolean,
    *   readingWide?: boolean,
    * }}
-   * `onsign`: « Faire signer » of the Signatures card. `hint`: the line above the fields (the phone's page shows it once).
+   * `onsign`: « Faire signer » of the Signatures card. 
    * `readingWide` (bindable, read only): iPad's Équipement in two columns, so the page widens its tab row with it.
    */
-  let { dive, tab, prefs, trip = '', sac = '', preview = false, onsign = () => {}, hint = true, readingWide = $bindable(false) } = $props();
+  let { dive, tab, prefs, trip = '', sac = '', preview = false, onsign = () => {}, readingWide = $bindable(false) } = $props();
 
   // « Autre équipement »: in the release edition the pieces of the device's inventory used by this dive
   // (the same record as the phone's editor); in the alpha the list stays inert.
@@ -909,6 +910,23 @@
   );
   /** Ctrl/⌘+E: the first editable field of the tab takes the focus (and starts its edit). */
   let root = $state(/** @type {HTMLElement|undefined} */ (undefined));
+
+  // Tips (task 2026-12-26-680). « Touchez un champ gris »: on the first grey field of Informations; touching any grey
+  // field uses the feature.
+  /** @type {HTMLElement|null} */
+  let greyAnchor = $state(null);
+  $effect(() => {
+    if (tab !== 'info' || !editable || !root) return;
+    const field = /** @type {HTMLElement|null} */ (root.querySelector('.bc-desktop-pick-field--rest'));
+    greyAnchor = field;
+    if (!field) return;
+    const timer = setTimeout(() => onScreen(field) && offerTip('greyFields', 'diveInfo'), 700);
+    return () => clearTimeout(timer);
+  });
+  /** @param {Event} e */
+  function greyTouched(e) {
+    if (/** @type {Element} */ (e.target).closest?.('[class*="-field--rest"], .bc-desktop-kit-field')) featureUsed('greyFields');
+  }
   $effect(() => {
     const focusFirst = () => /** @type {HTMLElement|null|undefined} */ (root?.querySelector('.bc-desktop-edit-field--rest'))?.focus();
     window.addEventListener('bc-detail-focus-first', focusFirst);
@@ -939,9 +957,10 @@
   });
 </script>
 
-<div class="bc-desktop-dive-fields" bind:clientWidth={paneWidth} class:bc-desktop-dive-fields--compact={!layout.desktop} class:bc-desktop-dive-fields--cols={twoColumns} class:bc-desktop-dive-fields--reading={reading} class:bc-desktop-dive-fields--reading-wide={wideReading} bind:this={root}>
-  <!-- « Les champs gris se modifient… »: on the desktop only, and not in read-only mode (tasks 414; Christian, 27 November 2026). -->
-  {#if hint && layout.desktop && !desktopReadOnly()}<p class="bc-desktop-dive-fields--hint">{t('desktopDetail.fieldsHint')}</p>{/if}
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<div class="bc-desktop-dive-fields" bind:clientWidth={paneWidth} class:bc-desktop-dive-fields--compact={!layout.desktop} class:bc-desktop-dive-fields--cols={twoColumns} class:bc-desktop-dive-fields--reading={reading} class:bc-desktop-dive-fields--reading-wide={wideReading} bind:this={root} onclickcapture={greyTouched}>
+  <!-- « Touchez un champ gris… » is a tip now (task 2026-12-26-680): on the first grey field of Informations, once. -->
+  {#if tab === 'info' && editable}<TipBubble id="greyFields" anchor={greyAnchor} text={t(desktopApp ? 'tips.greyFieldsDesktop' : 'tips.greyFields')} x={layout.phone ? undefined : 72} />{/if}
 
   {#if tab === 'info'}
     <!--
@@ -1468,17 +1487,9 @@
       margin: 0 16px 16px;
     }
 
-    /* One line above the fields: the grey ones can be edited with a click. */
     /* The phone's notes (detail3-android-notes, detail3-ios-notes): a 220 px field. */
     .bc-desktop-dive-fields--phone-notes :global(.bc-desktop-edit-field--rest) {
       min-height: 220px;
-    }
-
-    .bc-desktop-dive-fields--hint {
-      margin: 16px 0 12px;
-      font-size: 13px;
-      line-height: 18px;
-      color: var(--bc-text-2);
     }
 
     /* The Équipement tab (task 2026-11-23-366): the cards, 14 px apart. 64 px at the end, plus the pane's 24 px margin, leave

@@ -692,7 +692,6 @@
     "collapse": "여행 접기"
   },
   "detail": {
-    "fieldsHint": "회색 칸을 눌러 수정합니다. 모든 내용은 바로 저장됩니다.",
     "notesKeyboardHelp": "텍스트를 누르면 키보드가 열립니다. 「확인」을 누르거나 다른 곳을 누르면 저장됩니다.",
     "tabs": "다이빙 구간",
     "back": "로그북으로 돌아가기",
@@ -940,8 +939,6 @@
     "mainChanged": "{name}이(가) 주 컴퓨터예요"
   },
   "profile": {
-    "hint": "프로파일을 터치해서 값을 확인하세요",
-    "hintHover": "프로파일 위에 마우스를 올려 값을 확인하세요",
     "entry": "입수",
     "exit": "출수",
     "mean": "평균 {depth}",
@@ -1116,6 +1113,7 @@
       "logbook": "로그북",
       "equipment": "장비",
       "profile": "다이빙 프로파일",
+      "help": "도움말",
       "deco": "감압",
       "partialPressures": "분압",
       "rebreather": "리브리더",
@@ -1305,6 +1303,14 @@
       "text": "추가, 이름 변경, 삭제"
     },
     "averageDepth": "평균 수심",
+    "tips": {
+      "label": "도움말 말풍선",
+      "text": "유용한 기능을 말풍선으로 한 번만 알려 줍니다",
+      "reset": "도움말 다시 보기",
+      "resetText": "이미 본 도움말이 다시 나타납니다",
+      "resetNote": "이미 본 도움말이 다시 나타납니다.",
+      "resetDone": "도움말이 다시 나타납니다"
+    },
     "deco": {
       "warning": "이 설정은 앱이 계산하는 정지 시간과 한계를 바꿔요. 잘못된 값은 감압병 위험이 있어요.",
       "model": "모델",
@@ -3555,7 +3561,7 @@
     "gasValues": "O₂ {o2} % · He {he} %",
     "levels": "수심 구간",
     "levelsHelper": "하강과 상승은 계산에 추가돼요",
-    "editProfile": "프로파일 편집",
+    "simplifyProfile": "프로파일 단순화",
     "simplified": "프로파일 단순화됨",
     "undoSimplify": "단순화 취소",
     "simplifyFailed": "프로파일을 단순화하지 못했어요.",
@@ -5071,7 +5077,6 @@
     "export": "다이빙 내보내기…",
     "delete": "다이빙 삭제",
     "recorded": "다이브 컴퓨터가 기록한 값이라 편집할 수 없어요",
-    "fieldsHint": "회색 필드는 클릭해서 편집할 수 있고 바로 저장돼요.",
     "hint": "Enter로 유지 · Esc로 취소",
     "hintNotes": "필드를 벗어나면 유지 · Esc로 취소",
     "invalid": "올바르지 않은 값",
@@ -7060,6 +7065,8 @@
       "openAria": "{name} 정비",
       "openLine": "{rule}",
       "noRuleLine": "알림 없음",
+      "noReminder": "설정된 알림 없음",
+      "addReminder": "알림 추가",
       "by": "담당: {who}",
       "byYou": "본인"
     },
@@ -8575,5 +8582,19 @@
       "dolphin": "돌고래, 고래",
       "alga": "해조, 식물"
     }
+  },
+  "tips": {
+    "label": "도움말",
+    "close": "도움말 닫기",
+    "multiSelect": "다이빙을 [b]길게 누르면[/b] 여러 개를 선택해 한꺼번에 수정할 수 있습니다.",
+    "multiSelectIos": "다이빙을 [b]길게 터치하면[/b] 여러 개를 선택해 한꺼번에 수정할 수 있습니다.",
+    "multiSelectDesktop": "[b]Ctrl+클릭[/b](Mac에서는 ⌘+클릭) 또는 [b]Shift+클릭[/b]으로 여러 다이빙을 선택해 한꺼번에 수정할 수 있습니다.",
+    "kit": "이 장비를 [b]키트[/b]로 저장하면 다음 다이빙에서 한 번의 터치로 다시 쓸 수 있습니다.",
+    "kitDesktop": "이 장비를 [b]키트[/b]로 저장하면 다음 다이빙에서 한 번의 클릭으로 다시 쓸 수 있습니다.",
+    "reminder": "[b]알림을 추가하면[/b] 점검일 전에 Benthic이 알려 드립니다.",
+    "profileValues": "[b]프로파일을 터치[/b]하고 손가락을 움직이면 각 순간의 값을 볼 수 있습니다.",
+    "profileValuesDesktop": "[b]프로파일 위에 마우스를 올리면[/b] 각 순간의 값을 볼 수 있습니다.",
+    "greyFields": "[b]회색 칸을 눌러[/b] 수정합니다. 모든 내용은 바로 저장됩니다.",
+    "greyFieldsDesktop": "[b]회색 칸을 클릭해[/b] 수정합니다. 모든 내용은 바로 저장됩니다."
   }
 }

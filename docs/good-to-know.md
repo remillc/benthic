@@ -219,3 +219,15 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **Source:** 25 December 2026; `app/src/lib/species-region.js`, `app/src/lib/species.js` (`searchOffline`),
   `app/src/lib/species.svelte.js` (the offline list's `seas`),
   `app/src/components/SpeciesAddBody.svelte`, benthic-server `docs/species-catalogue.md` (« Regions »).
+
+## Tips: one bubble, once, for a hidden feature
+
+- **What it does:** from the second visit of a screen (never in the first session), a dark blue bubble points once at a
+  feature a diver may not find alone, one tip per session: selecting several dives (long press; Ctrl-click or Shift-click
+  on the desktop), the profile's values (touch or hover the profile), the grey fields of a dive (touch or click one to fill
+  it), a service reminder on a piece of gear, saving a dive's equipment as a kit. Using the feature, the X or a touch
+  elsewhere closes it for good. Réglages › Affichage › Aide: the « Astuces » switch turns them off, « Revoir les astuces »
+  shows them again. Kept on the device, not in the account.
+- **For whom:** everyone (the reminder and kit tips: Benthic+).
+- **Where it could appear:** the help of the settings, the release notes.
+- **Source:** task 2026-12-26-680; `app/src/lib/tips.js`, `app/src/lib/tips.svelte.js`, `app/src/components/TipBubble.svelte`.

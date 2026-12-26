@@ -95,6 +95,8 @@
   import { formatDepth, formatDate, formatTemperature, formatSac, formatMinutes, depthValue, formatWeekdayDate, formatTimeOfDay } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
   import { BenthicCore } from 'benthic-core';
+  import TipBubble from '../components/TipBubble.svelte';
+  import { offerTip, featureUsed, onScreen } from '../lib/tips.svelte.js';
 
   let { f7router } = $props();
 
@@ -414,6 +416,7 @@
   /** @param {MouseEvent} e @param {number} id */
   function rowClick(e, id) {
     keys = false;
+    if (e.shiftKey || (desktopMac ? e.metaKey : e.ctrlKey)) featureUsed('multiSelect');
     desk.selection = clickSelect(desk.selection, id, { shift: e.shiftKey, toggle: desktopMac ? e.metaKey : e.ctrlKey }, order);
   }
 
@@ -459,6 +462,21 @@
 
   /** @type {HTMLElement|undefined} */
   let tableEl = $state();
+
+  // The tip « Ctrl-clic ou Maj-clic » (task 2026-12-26-680), on the first dive of the table, once it is drawn.
+  /** @type {HTMLElement|null} */
+  let tipRow = $state(null);
+  $effect(() => {
+    if (!tableShown || !tableEl || navigation.section !== 'logbook') return;
+    const table = tableEl;
+    const timer = setTimeout(() => {
+      const row = /** @type {HTMLElement|null} */ (table.querySelector('tr.bc-desktop-logbook--row[data-dive]'));
+      if (!row || !onScreen(row)) return;
+      tipRow = row;
+      offerTip('multiSelect', 'logbook');
+    }, 600);
+    return () => clearTimeout(timer);
+  });
 
   /** Keeps the focused row on screen after ↑ ↓. */
   async function revealFocus() {
@@ -1479,6 +1497,7 @@
   {#if choosingTrip}
     <ChoiceDialog title={t('desktop.menu.addToTrip')} options={tripOptions} value="new" onselect={addToTrip} oncancel={() => (choosingTrip = false)} />
   {/if}
+  <TipBubble id="multiSelect" anchor={tipRow} text={t('tips.multiSelectDesktop')} x={310} />
 </Page>
 
 <style>

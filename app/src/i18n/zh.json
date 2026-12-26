@@ -692,7 +692,6 @@
     "collapse": "收起旅行"
   },
   "detail": {
-    "fieldsHint": "点按灰色字段即可修改；所有内容会立即保存。",
     "notesKeyboardHelp": "点按文字时会打开键盘；点按“确定”或其他位置即可保存。",
     "tabs": "潜水分区",
     "back": "返回日志",
@@ -940,8 +939,6 @@
     "mainChanged": "{name}是主表"
   },
   "profile": {
-    "hint": "触摸剖面可查看数值",
-    "hintHover": "将鼠标悬停在剖面上可查看数值",
     "entry": "入水",
     "exit": "出水",
     "mean": "平均{depth}",
@@ -1116,6 +1113,7 @@
       "logbook": "日志",
       "equipment": "装备",
       "profile": "潜水剖面",
+      "help": "帮助",
       "deco": "减压",
       "partialPressures": "分压",
       "rebreather": "循环呼吸器",
@@ -1305,6 +1303,14 @@
       "text": "添加、重命名、移除"
     },
     "averageDepth": "平均深度",
+    "tips": {
+      "label": "提示",
+      "text": "用气泡提示一次实用功能",
+      "reset": "重新显示提示",
+      "resetText": "已看过的提示会再次出现",
+      "resetNote": "已看过的提示会再次出现。",
+      "resetDone": "提示会再次出现"
+    },
     "deco": {
       "warning": "这些设置会改变应用计算的停留和限制。错误的值会让你面临减压病风险。",
       "model": "模型",
@@ -3555,7 +3561,7 @@
     "gasValues": "O₂ {o2} % · He {he} %",
     "levels": "深度层",
     "levelsHelper": "下降和上升会加入计算",
-    "editProfile": "编辑剖面",
+    "simplifyProfile": "简化剖面",
     "simplified": "剖面已简化",
     "undoSimplify": "撤销简化",
     "simplifyFailed": "无法简化剖面。",
@@ -5071,7 +5077,6 @@
     "export": "导出此次潜水……",
     "delete": "删除潜水",
     "recorded": "由潜水电脑表记录，无法编辑",
-    "fieldsHint": "灰色字段可点击编辑，并立即保存。",
     "hint": "按Enter保留 · 按Esc取消",
     "hintNotes": "离开字段即保留 · 按Esc取消",
     "invalid": "无效的值",
@@ -7060,6 +7065,8 @@
       "openAria": "{name}的保养",
       "openLine": "{rule}",
       "noRuleLine": "没有提醒",
+      "noReminder": "未设置提醒",
+      "addReminder": "添加提醒",
       "by": "由{who}",
       "byYou": "由你"
     },
@@ -8575,5 +8582,19 @@
       "dolphin": "海豚、鲸",
       "alga": "藻类、植物"
     }
+  },
+  "tips": {
+    "label": "提示",
+    "close": "关闭提示",
+    "multiSelect": "[b]长按[/b]一次潜水即可选择多次潜水并一起修改。",
+    "multiSelectIos": "[b]长按[/b]一次潜水即可选择多次潜水并一起修改。",
+    "multiSelectDesktop": "[b]Ctrl+点击[/b]（Mac 上为 ⌘+点击）或 [b]Shift+点击[/b]可选择多次潜水并一起修改。",
+    "kit": "将这套装备存为[b]套装[/b]，下次潜水时轻点一下即可再用。",
+    "kitDesktop": "将这套装备存为[b]套装[/b]，下次潜水时点击一下即可再用。",
+    "reminder": "[b]添加提醒[/b]：Benthic 会在保养日期前通知您。",
+    "profileValues": "[b]触摸剖面[/b]并滑动手指，即可读取每个时刻的数值。",
+    "profileValuesDesktop": "[b]将鼠标悬停在剖面上[/b]，即可读取每个时刻的数值。",
+    "greyFields": "[b]点按灰色字段[/b]即可修改；所有内容会立即保存。",
+    "greyFieldsDesktop": "[b]点击灰色字段[/b]即可修改；所有内容会立即保存。"
   }
 }

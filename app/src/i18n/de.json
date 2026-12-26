@@ -692,7 +692,6 @@
     "collapse": "Reise zuklappen"
   },
   "detail": {
-    "fieldsHint": "Tippen Sie auf ein graues Feld, um es zu ändern; alles wird sofort gespeichert.",
     "notesKeyboardHelp": "Die Tastatur öffnet sich beim Tippen auf den Text; „OK“ oder ein Tippen daneben speichert.",
     "tabs": "Bereiche des Tauchgangs",
     "back": "Zurück zum Logbuch",
@@ -940,8 +939,6 @@
     "mainChanged": "{name} ist der Haupt-Tauchcomputer"
   },
   "profile": {
-    "hint": "Profil berühren, um die Werte abzulesen",
-    "hintHover": "Mit der Maus über das Profil fahren, um die Werte abzulesen",
     "entry": "Einstieg",
     "exit": "Ausstieg",
     "mean": "Ø {depth}",
@@ -1116,6 +1113,7 @@
       "logbook": "Logbuch",
       "equipment": "Ausrüstung",
       "profile": "Tauchprofil",
+      "help": "Hilfe",
       "deco": "Dekompression",
       "partialPressures": "Partialdrücke",
       "rebreather": "Rebreather",
@@ -1305,6 +1303,14 @@
       "text": "Hinzufügen, umbenennen, entfernen"
     },
     "averageDepth": "Mittlere Tiefe",
+    "tips": {
+      "label": "Tipps",
+      "text": "Eine Blase weist einmal auf eine nützliche Funktion hin",
+      "reset": "Tipps erneut zeigen",
+      "resetText": "Bereits gesehene Tipps erscheinen wieder",
+      "resetNote": "Bereits gesehene Tipps erscheinen wieder.",
+      "resetDone": "Die Tipps erscheinen wieder"
+    },
     "deco": {
       "warning": "Diese Einstellungen ändern die Stopps und Grenzen, die die App berechnet. Ein falscher Wert birgt das Risiko einer Dekompressionskrankheit.",
       "model": "Modell",
@@ -3555,7 +3561,7 @@
     "gasValues": "O₂ {o2} % · He {he} %",
     "levels": "Stufen",
     "levelsHelper": "Abstieg und Aufstieg werden zur Berechnung hinzugefügt",
-    "editProfile": "Profil bearbeiten",
+    "simplifyProfile": "Profil vereinfachen",
     "simplified": "Profil vereinfacht",
     "undoSimplify": "Vereinfachung rückgängig",
     "simplifyFailed": "Das Profil konnte nicht vereinfacht werden.",
@@ -5071,7 +5077,6 @@
     "export": "Tauchgang exportieren…",
     "delete": "Tauchgang löschen",
     "recorded": "Vom Tauchcomputer aufgezeichnet, nicht änderbar",
-    "fieldsHint": "Graue Felder lassen sich per Klick ändern und werden sofort gespeichert.",
     "hint": "Eingabe zum Behalten · Esc zum Abbrechen",
     "hintNotes": "Feld verlassen zum Behalten · Esc zum Abbrechen",
     "invalid": "Ungültiger Wert",
@@ -7060,6 +7065,8 @@
       "openAria": "Wartung von {name}",
       "openLine": "{rule}",
       "noRuleLine": "Keine Erinnerung",
+      "noReminder": "Keine Erinnerung eingerichtet",
+      "addReminder": "Erinnerung hinzufügen",
       "by": "von {who}",
       "byYou": "von dir"
     },
@@ -8576,5 +8583,19 @@
       "dolphin": "Delfin, Wal",
       "alga": "Alge, Pflanze"
     }
+  },
+  "tips": {
+    "label": "Tipp",
+    "close": "Tipp schließen",
+    "multiSelect": "[b]Lange drücken[/b] Sie auf einen Tauchgang, um mehrere auszuwählen und gemeinsam zu ändern.",
+    "multiSelectIos": "[b]Halten Sie[/b] einen Tauchgang gedrückt, um mehrere auszuwählen und gemeinsam zu ändern.",
+    "multiSelectDesktop": "[b]Strg-Klick[/b] (⌘-Klick auf dem Mac) oder [b]Umschalt-Klick[/b], um mehrere Tauchgänge auszuwählen und gemeinsam zu ändern.",
+    "kit": "Speichern Sie diese Ausrüstung als [b]Kit[/b], um sie bei Ihren nächsten Tauchgängen mit einem Tippen wiederzuverwenden.",
+    "kitDesktop": "Speichern Sie diese Ausrüstung als [b]Kit[/b], um sie bei Ihren nächsten Tauchgängen mit einem Klick wiederzuverwenden.",
+    "reminder": "[b]Fügen Sie eine Erinnerung hinzu[/b]: Benthic warnt Sie vor dem Wartungstermin.",
+    "profileValues": "[b]Tippen Sie auf das Profil[/b] und ziehen Sie den Finger, um die Werte zu jedem Zeitpunkt abzulesen.",
+    "profileValuesDesktop": "[b]Fahren Sie mit der Maus über das Profil[/b], um die Werte zu jedem Zeitpunkt abzulesen.",
+    "greyFields": "[b]Tippen Sie auf ein graues Feld[/b], um es zu ändern; alles wird sofort gespeichert.",
+    "greyFieldsDesktop": "[b]Klicken Sie auf ein graues Feld[/b], um es zu ändern; alles wird sofort gespeichert."
   }
 }

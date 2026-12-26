@@ -13126,7 +13126,9 @@ Christian decided this on 26 December 2026 (to-do #421). No onboarding stepper: 
 - [ ] Adding photos uses the system picker and asks for no photo-library permission.
 - [ ] « Plus tard » asks again at the next use; a refusal shows the matching screen or alert.
 
-## [ ] 2026-12-26-680 Tips: a one-time bubble that points to a hidden feature; "Simplifier le profil" in the planner
+## [x] 2026-12-26-680 Tips: a one-time bubble that points to a hidden feature; "Simplifier le profil" in the planner
+
+Done in Add one-time tips for hidden features and rename the planner button (task 680).
 
 Christian decided this on 26 December 2026 (to-do #401). There is no tutorial or carousel at first launch. Instead, a **tip** points out a feature the diver cannot guess, once, at the moment it is useful.
 

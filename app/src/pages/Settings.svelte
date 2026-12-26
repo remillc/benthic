@@ -21,6 +21,9 @@
   import { Page, Navbar, Link, f7 } from 'framework7-svelte';
   import BackLink from '../components/BackLink.svelte';
   import { showSnackbar } from '../lib/snackbar.js';
+  import { tipState, setTipsEnabled, tipsEnabled, resetTips } from '../lib/tips.svelte.js';
+  // The switch « Astuces » reads its stored value once.
+  tipsEnabled();
   import { alignUnderButton } from '../lib/popup-menu.js';
   import { BenthicCore } from 'benthic-core';
   import RowMenu from '../components/RowMenu.svelte';
@@ -80,7 +83,7 @@
    *   | { kind: 'altitude', id: string, label: string }
    *   | { kind: 'weightCorrection', id: string, label: string, text: string }
    *   | { kind: 'segmented', id: string, label: string, text?: string, current: string, options: { value: string, label: string }[], set: (v: string) => unknown, dimmed?: boolean }
-   *   | { kind: 'link', id: string, label: string, text?: string, href?: string, action?: () => void, disabled?: boolean, value?: string, badge?: string }
+   *   | { kind: 'link', id: string, label: string, text?: string, href?: string, action?: () => void, disabled?: boolean, value?: string, badge?: string, tinted?: boolean }
    *   | { kind: 'info', id: string, label: string, value: string }} Row
    */
 
@@ -614,6 +617,26 @@
       title: t('settings.groups.profile'),
       rows: [
         { kind: 'switch', id: 'showAverageDepth', label: t('settings.averageDepth'), checked: p.showAverageDepth, set: (v) => setCore({ showAverageDepth: v }) },
+      ],
+    },
+    {
+      // « Aide » (task 2026-12-26-680): the tips, on the Affichage page, kept on this device (lib/tips.svelte.js).
+      id: 'help',
+      title: t('settings.groups.help'),
+      rows: [
+        { kind: 'switch', id: 'tips', label: t('settings.tips.label'), text: t('settings.tips.text'), checked: tipState.enabled, set: (v) => setTipsEnabled(v) },
+        {
+          kind: 'link',
+          id: 'resetTips',
+          label: t('settings.tips.reset'),
+          text: t('settings.tips.resetText'),
+          // iPhone (ios-reglages-affichage) and the desktop (bureau-reglages-affichage): a blue action row.
+          tinted: true,
+          action: () => {
+            resetTips();
+            showSnackbar(t('settings.tips.resetDone'));
+          },
+        },
       ],
     },
     {
@@ -1372,6 +1395,7 @@
       type="button"
       class="bc-settings--row"
       class:bc-settings--dimmed={'dimmed' in row && row.dimmed}
+      class:bc-settings--tinted={row.kind === 'link' && row.tinted && ios && !layout.split}
       disabled={row.kind === 'link' && row.disabled}
       aria-haspopup={row.kind === 'link' ? undefined : row.kind === 'choice' ? 'listbox' : 'dialog'}
       onclick={(e) => open(row, e.currentTarget)}
@@ -1427,6 +1451,7 @@
     this={row.kind === 'switch' ? 'label' : 'div'}
     class="bc-desktop-settings--row"
     class:bc-desktop-settings--dimmed={row.dimmed}
+    class:bc-desktop-settings--tinted={row.kind === 'link' && row.tinted}
     role={row.kind === 'switch' ? undefined : 'listitem'}
   >
     <span class="bc-desktop-settings--texts">
@@ -1693,6 +1718,17 @@
       {@render groupView('display', !section)}
     {/if}
     {@render groupView('profileDisplay')}
+    {#if ios && !layout.split && group('help')?.rows.length}
+      <!-- iPhone (ios-reglages-affichage): « Revoir les astuces » a blue row, what it does as the group's footer. -->
+      {@const help = group('help')}
+      <h2 class="bc-settings--title">{help?.title}</h2>
+      <div class="bc-settings--surface" role="list">
+        {#each help?.rows ?? [] as row (row.id)}<div role="listitem">{@render rowView(row.id === 'resetTips' ? { ...row, text: '' } : row)}</div>{/each}
+      </div>
+      {#if help?.rows.some((r) => r.id === 'resetTips')}<p class="bc-settings--note">{t('settings.tips.resetNote')}</p>{/if}
+    {:else}
+      {@render groupView('help')}
+    {/if}
   {/if}
   {#if inPage('language')}{@render groupView('language', !section)}{/if}
 
@@ -1961,6 +1997,11 @@
       :global(.ios .bc-settings .page-content .bc-settings--group-heading) {
         padding-inline: max(32px, calc((100% - 600px) / 2 + 32px));
       }
+    }
+
+    /* iPhone (ios-reglages-affichage): an action row in the tint colour, « Revoir les astuces ». */
+    .bc-settings--tinted .bc-settings--label {
+      color: var(--bc-secondary);
     }
 
     :global(.ios .bc-settings .bc-settings--destructive) {
@@ -2911,6 +2952,10 @@
     .bc-desktop-settings--label {
       font-size: 15px;
       line-height: 20px;
+    }
+    /* « Revoir les astuces » (bureau-reglages-affichage): an action in the tint colour. */
+    .bc-desktop-settings--tinted .bc-desktop-settings--label {
+      color: var(--bc-secondary);
     }
     .bc-desktop-settings--helper {
       font-size: 13px;

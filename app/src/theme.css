@@ -155,6 +155,10 @@
     --bc-secondary: #114477;
     --bc-on-secondary: #FFFFFF;
     --bc-secondary-container: #D4E2F2;
+    /* Tips (task 2026-12-26-680): the bubble in dark Benthic blue, white text, the light bulb in yellow. */
+    --bc-tip-background: #0B3157;
+    --bc-tip-text: #FFFFFF;
+    --bc-tip-icon: #FFD27A;
     /* iPhone and iPad: a switch that is on, in the system green (ios-reglages-* mock-ups). */
     --bc-ios-switch-on: #34C759;
     --bc-ios-switch-knob: #FFFFFF;
@@ -1290,6 +1294,9 @@
     --bc-secondary: #8FB6E6;
     --bc-on-secondary: #0B2440;
     --bc-secondary-container: #1E3552;
+    --bc-tip-background: #1D4A7C;
+    --bc-tip-text: #FFFFFF;
+    --bc-tip-icon: #FFD27A;
     --bc-ios-switch-on: #30D158;
     --bc-dialog-link: #8FB6E6;
     --bc-ios-secondary-label: #AEAEB2;

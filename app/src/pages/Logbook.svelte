@@ -83,6 +83,8 @@
   import { Capacitor } from '@capacitor/core';
   import { importAccept, logbookAccept } from '../lib/import-formats.js';
   import { BenthicCore } from 'benthic-core';
+  import TipBubble from '../components/TipBubble.svelte';
+  import { offerTip, featureUsed, onScreen } from '../lib/tips.svelte.js';
 
   /** @typedef {import('benthic-core').Dive} Dive */
   /**
@@ -260,6 +262,7 @@
 
   /** @param {number} id */
   function startSelection(id) {
+    featureUsed('multiSelect');
     checked = { [id]: true };
     selecting = true;
     logbook.checkedDiveIds = [id];
@@ -1222,6 +1225,21 @@
 
   /** @type {HTMLElement|undefined} */
   let listEl = $state();
+
+  // The tip « Appuyez longuement sur une plongée » (task 2026-12-26-680), on the first dive of the list, once it is drawn.
+  /** @type {HTMLElement|null} */
+  let tipRow = $state(null);
+  $effect(() => {
+    if (logbook.loading || logbook.error || selecting || !listEl || navigation.section !== 'logbook' || !logbook.dives.length) return;
+    const list = listEl;
+    const timer = setTimeout(() => {
+      const row = /** @type {HTMLElement[]} */ ([...list.querySelectorAll('a.bc-dive-row--link')]).find((e) => e.getClientRects().length);
+      if (!row || !onScreen(row)) return;
+      tipRow = row;
+      offerTip('multiSelect', 'logbook');
+    }, 600);
+    return () => clearTimeout(timer);
+  });
   /** @type {any} */
   let vl = null;
   let rowsMarked = false;
@@ -2081,6 +2099,7 @@
       <FabMenu choices={addChoices} onchoose={choose} />
     {/if}
   {/snippet}
+  <TipBubble id="multiSelect" anchor={tipRow} text={t(ipad || iphone ? 'tips.multiSelectIos' : 'tips.multiSelect')} x={layout.phone ? 98 : 134} />
 </Page>
 
 <style>

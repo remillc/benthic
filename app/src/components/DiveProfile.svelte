@@ -27,6 +27,8 @@
   import { depthAt, namePlace } from '../lib/profile-computers.js';
   import { eventBadgeIndex, eventText, eventsAt, groupEvents, profileEvents, redStretches, stretchPath } from '../lib/profile-events.js';
   import { cellReadout, cellSeries, hasSetpoint, heldSetpoints, ppo2Ticks, ppo2Top, setpointLabelAt, setpointText, setpointValues } from '../lib/profile-o2.js';
+  import TipBubble from './TipBubble.svelte';
+  import { offerTip, featureUsed, onScreen } from '../lib/tips.svelte.js';
   import { depthRange, keptDepthRange, depthTicks, fullWindow, isWhole, nearestIndex, panBy, pinchWindow, timeTicks as zoomTimeTicks, zoomAt, STEP_FACTOR } from '../lib/profile-zoom.js';
 
   /**
@@ -46,8 +48,10 @@
    *   onpickcomputer?: (index: number) => void,
    *   oncomputers?: () => void,
    *   others?: import('../lib/profile-computers.js').OtherCurve[],
+   *   tip?: boolean,
    * }}
    */
+  // `tip` (task 2026-12-26-680): the dive's page offers the « Touchez le profil » tip on the chart; reading a value marks it used.
   // `cursorMean` false (a dive logged by hand, task 2026-12-21-640): no « Moy. » in the values bar.
   // `events` (task 2026-12-21-639): the dive computer's events (get_dive's computerEvents), drawn on the depth curve.
   // Several computers on one dive (task 2026-12-21-641, lib/profile-computers.js): `computers` lists them and `computer` is the one
@@ -57,7 +61,7 @@
   // `portrait`: the full-screen view on a phone held upright (its temperature scale, its values bar on two lines).
   // `hover` (desktop, task 2026-11-15-169): the mouse pointer reads the values without a press:
   // a dashed line, a dot on each curve with its bubble, and the values in the bar above the chart (task 2026-12-20-635). Otherwise the chart is the Android tablet's
-  // (task 2026-12-10-571): its hint line, axes, mean line and chips.
+  // (task 2026-12-10-571): its axes, mean line and chips.
   // `onenlarge` (desktop, task 2026-11-15-194): « Agrandir le profil », a double click on the profile (Ctrl+P in the
   // detail pane). Desktop choices are kept between sessions; phone and tablet choices are shared between profiles
   // until the app closes.
@@ -91,6 +95,7 @@
     onpickcomputer = undefined,
     oncomputers = undefined,
     others = [],
+    tip = false,
   } = $props();
   /** The desktop's detail draws the tablet's chart scaled down; its full-screen view does not. */
   const scaled = $derived(hover && !big);
@@ -606,8 +611,20 @@
       return;
     }
     const i = nearestIndex(times, Math.min(tMax, timeAt(e.clientX)));
-    if (i >= 0) cursor = i;
+    if (i >= 0) {
+      cursor = i;
+      featureUsed('profileValues');
+    }
   }
+
+  // The tip on the chart (task 2026-12-26-680), once the chart is drawn.
+  $effect(() => {
+    if (!tip || big || !svgEl || !times.length) return;
+    const svg = svgEl;
+    // After the page's transition, on a chart the diver sees.
+    const timer = setTimeout(() => onScreen(svg) && offerTip('profileValues', 'dive'), 700);
+    return () => clearTimeout(timer);
+  });
 
   // Full screen (Christian, 19 December 2026): the dashed guide is always there, so the diver sees how to read the
   // values. It keeps its place on the screen (`guide`, a share of the window's width, the middle at first): a pan or a
@@ -1033,7 +1050,7 @@
       >
     </div>
   {/if}
-  <!-- The values at the cursor (task 2026-12-20-635), the only thing above the chart; the hint at rest. -->
+  <!-- The values at the cursor (task 2026-12-20-635), the only thing above the chart; empty at rest. -->
   <div
     class="bc-dive-profile--readout bc-value"
     class:bc-dive-profile--readout-desk={hover && !big}
@@ -1043,7 +1060,7 @@
     aria-label={t('profile.values')}
   >
     {#if cursor === null}
-      <span class="bc-dive-profile--hint">{t(hover ? 'profile.hintHover' : 'profile.hint')}</span>
+      <!-- At rest the bar is empty: the tip says how to read the values (task 2026-12-26-680). -->
     {:else}
       {#if touchBar}
         <span>{t('profile.time')} <strong>{formatMinSec(times[cursor])}</strong></span>
@@ -1549,6 +1566,7 @@
   {/if}
   {/snippet}
   {#if !big}{@render chipRow()}{/if}
+  {#if tip && !big}<TipBubble id="profileValues" anchor={svgEl} text={t(hover ? 'tips.profileValuesDesktop' : 'tips.profileValues')} y={0.64} />{/if}
 </div>
 
 <style>
@@ -1630,17 +1648,6 @@
         stroke-width: 2.4;
         stroke-linecap: round;
         stroke-linejoin: round;
-      }
-    }
-
-    /* The hint line is centred on a phone, at the start on a tablet and the desktop (android-tablette-accueil-paysage,
-       bureau-carnet-profil-droite); the cursor readout stays at the start. */
-    .bc-dive-profile--hint {
-      flex: 1;
-      text-align: center;
-      font-size: 12px;
-      :global(.views.bc-tablet) & {
-        text-align: start;
       }
     }
 

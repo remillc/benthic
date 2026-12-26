@@ -74,13 +74,13 @@ test('checked dives on a tablet keep their actions in the top menu and add bulk 
 test('the tablet and the phone show the desktop’s tabs: the chosen one only, the phone’s row sticky (task 674)', () => {
   // Task 478: the Équipement tab tells the page when it is in two columns (the iPad tab row widens with it).
   assert.ok(src.includes('<DesktopDiveFields {...fieldProps} {tab} bind:readingWide={tabsWide} />'));
-  assert.ok(src.includes('<DesktopDiveFields {...fieldProps} {tab} hint={false} />'));
+  assert.ok(src.includes('<DesktopDiveFields {...fieldProps} {tab} />'));
   assert.match(src, /role="tabpanel" data-panel=\{tab\}/);
   assert.match(src, /\.bc-dive-detail--tabs-wrap \{\s*position: sticky;\s*top: 0;/);
   assert.match(src, /choosePhoneTab\(key\)/);
   for (const l of ['fr', 'en']) {
     const d = lang(l);
-    assert.ok(d.detail.tabs && d.detail.fieldsHint && d.desktop.tab.infoShort && d.desktopDetail.diveType.title, l);
+    assert.ok(d.detail.tabs && d.tips.greyFields && d.desktop.tab.infoShort && d.desktopDetail.diveType.title, l);
   }
 });
 
@@ -89,12 +89,13 @@ test('the tablet and the phone show the desktop’s tabs: the chosen one only, t
 const fields = readFileSync(new URL('../../app/src/components/DesktopDiveFields.svelte', import.meta.url), 'utf8');
 const detailTab = readFileSync(new URL('../../app/src/lib/detail-tab.js', import.meta.url), 'utf8');
 
-test('the phone shows one panel after the sticky bar, the hint line first, no heading repeating the tab', () => {
+// Task 2026-12-26-680: « Touchez un champ gris… » is a tip now, no longer a line atop the panel.
+test('the phone shows one panel after the sticky bar, no hint line, no heading repeating the tab', () => {
   assert.match(detailTab, /DETAIL_TABS = .*\['info', 'equipment', 'gas', 'notes', 'map'\]/);
   const bar = src.indexOf('bc-dive-detail--tabs-wrap');
   const panel = src.indexOf('<div class="bc-dive-detail--panel"');
   assert.ok(bar > 0 && panel > bar, 'the panel comes after the tab bar');
-  assert.ok(src.indexOf("t('detail.fieldsHint')", panel) > panel);
+  assert.equal(src.includes('fieldsHint'), false);
   assert.equal(src.includes('bc-dive-detail--group-title'), false);
 });
 

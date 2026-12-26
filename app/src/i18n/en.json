@@ -689,7 +689,6 @@
     "collapse": "Collapse the trip"
   },
   "detail": {
-    "fieldsHint": "Tap a grey field to change it; everything saves right away.",
     "notesKeyboardHelp": "The keyboard opens when you tap the text; “OK” or a tap elsewhere saves.",
     "tabs": "Dive sections",
     "back": "Back to logbook",
@@ -937,8 +936,6 @@
     "mainChanged": "{name} is the main computer"
   },
   "profile": {
-    "hint": "Touch the profile to read the values",
-    "hintHover": "Hover over the profile to read the values",
     "entry": "Entry",
     "exit": "Exit",
     "mean": "avg. {depth}",
@@ -1113,6 +1110,7 @@
       "logbook": "Logbook",
       "equipment": "Equipment",
       "profile": "Dive profile",
+      "help": "Help",
       "deco": "Decompression",
       "partialPressures": "Partial pressures",
       "rebreather": "Rebreather",
@@ -1302,6 +1300,14 @@
       "text": "Add, rename, remove"
     },
     "averageDepth": "Mean depth",
+    "tips": {
+      "label": "Tips",
+      "text": "A bubble points out a useful feature, once",
+      "reset": "Show the tips again",
+      "resetText": "Tips already seen will show again",
+      "resetNote": "Tips already seen will show again.",
+      "resetDone": "The tips will show again"
+    },
     "deco": {
       "warning": "These settings change the stops and limits the app calculates. A wrong value exposes you to decompression sickness.",
       "model": "Model",
@@ -3527,7 +3533,7 @@
     "gasValues": "O₂ {o2} % · He {he} %",
     "levels": "Levels",
     "levelsHelper": "The descent and the ascent are added to the calculation",
-    "editProfile": "Edit profile",
+    "simplifyProfile": "Simplify the profile",
     "simplified": "Profile simplified",
     "undoSimplify": "Undo simplification",
     "simplifyFailed": "The profile could not be simplified.",
@@ -5023,7 +5029,6 @@
     "export": "Export the dive…",
     "delete": "Delete the dive",
     "recorded": "Recorded by the dive computer, can’t be edited",
-    "fieldsHint": "Grey fields can be edited with a click and are saved at once.",
     "hint": "Enter to keep · Esc to cancel",
     "hintNotes": "Leave the field to keep · Esc to cancel",
     "invalid": "Not a valid value",
@@ -6993,6 +6998,8 @@
       "openAria": "Service of {name}",
       "openLine": "{rule}",
       "noRuleLine": "No reminder",
+      "noReminder": "No reminder set",
+      "addReminder": "Add a reminder",
       "by": "by {who}",
       "byYou": "by you"
     },
@@ -8449,5 +8456,19 @@
       "dolphin": "Dolphin, whale",
       "alga": "Alga, plant"
     }
+  },
+  "tips": {
+    "label": "Tip",
+    "close": "Close the tip",
+    "multiSelect": "[b]Press and hold[/b] a dive to select several and change them together.",
+    "multiSelectIos": "[b]Touch and hold[/b] a dive to select several and change them together.",
+    "multiSelectDesktop": "[b]Ctrl-click[/b] (⌘-click on Mac) or [b]Shift-click[/b] to select several dives and change them together.",
+    "kit": "Save this equipment as a [b]kit[/b] to reuse it in one tap on your next dives.",
+    "kitDesktop": "Save this equipment as a [b]kit[/b] to reuse it in one click on your next dives.",
+    "reminder": "[b]Add a reminder[/b]: Benthic will warn you before the service date.",
+    "profileValues": "[b]Touch the profile[/b] and slide your finger to read the values at each moment.",
+    "profileValuesDesktop": "[b]Hover over the profile[/b] with the mouse to read the values at each moment.",
+    "greyFields": "[b]Tap a grey field[/b] to change it; everything saves right away.",
+    "greyFieldsDesktop": "[b]Click a grey field[/b] to change it; everything saves right away."
   }
 }

@@ -247,7 +247,7 @@ test('the Photos et vidéos section is with the notes only: the Notes tab on a t
   const { readFileSync } = await import('node:fs');
   const page = readFileSync(new URL('../../app/src/pages/DiveDetail.svelte', import.meta.url), 'utf8');
   assert.match(page, /\{#snippet media\(\)\}\s*\{#if dive && diveMediaEnabled\(\) && !preview\}\s*<DiveMediaSection/);
-  assert.match(page, /<DesktopDiveFields \{\.\.\.fieldProps\} \{tab\} hint=\{false\} \/>\s*\{#if tab === 'notes'\}\{@render media\(\)\}\{\/if\}/);
+  assert.match(page, /<DesktopDiveFields \{\.\.\.fieldProps\} \{tab\} \/>\s*\{#if tab === 'notes'\}\{@render media\(\)\}\{\/if\}/);
   assert.match(page, /\{#if !layout\.phone && tab === 'notes'\}\{@render media\(\)\}\{\/if\}/);
   assert.equal(page.match(/<DiveMediaSection/g)?.length, 1, 'one place draws it');
 });
