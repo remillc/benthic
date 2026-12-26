@@ -13059,3 +13059,36 @@ Christian decided this on 25 December 2026, for Android phones and iPhone.
 - [x] The tab bar stays stuck at the top while scrolling a panel.
 
 Done in feature/t674-detail-tabs: compared side by side with the ten mock-ups (tests/visual/detail-tabs-674.json). On phones the Notes field is now a « Notes » card with its keyboard line, Gaz shows « Type de plongée » and « Bouteilles » as cards, and « Ordinateurs de plongée » comes after Lest, as the tab mock-ups draw them.
+
+## [ ] 2026-12-26-678 Fauna and flora: « Répartition » on the species page; search results grouped by the site's region
+
+Christian decided this on 25–26 December 2026, on top of the regions decisions (IHO seas and FEOW freshwater ecoregions; search order by match level, then the site's sea or ecoregion, then neighbours, then the rest).
+
+**1. Species page « Répartition »** (fiche opened from « Ajouter une espèce », online and offline, on every device):
+- Placed **after the Description**, at the bottom of the page.
+- Two simple lists, « Régions d'eau douce » and « Mers ». A species with only one kind shows only that list. **No record counts in the app.**
+- **Order of the two lists follows the habitat:** marine or brackish species, « Mers » first; freshwater species, « Régions d'eau douce » first; both habitats, the list holding the dive site's zone first (with no site, the list with more records).
+- **Order inside a list:** the dive site's zone first, with a « ce site » pill, then most records first.
+- Five rows, then « Voir les 37 régions » / « Voir les 14 mers », which **unfolds the list in place**, ending with « Réduire ».
+- The credit under each list: « Régions d'eau douce : FEOW (The Nature Conservancy, WWF). » and « Mers : Marine Regions (Flanders Marine Institute), CC BY 4.0. »
+- Names in the app's language.
+- Opened outside a dive (log, trip, diver profile): same section, no « ce site » pill. Opened from a saved dive: the pill marks that dive's site.
+- The **genus** page (task 669) shows no « Répartition ».
+
+**2. Search results grouped by region** (« Ajouter une espèce », online, offline and genus results):
+- Two headings: « Signalées dans cette région » (species of the site's sea or ecoregion) then « Ailleurs » (neighbours and the rest, most observed first).
+- The headings apply within one match level: exact name matches stay on top with no heading; the grouping applies to the results whose name or other name contains the typed text.
+- When no result is reported in the region, no heading at all. When all are, only « Signalées dans cette région » (it replaces « Résultats du catalogue » and « Espèces courantes »).
+
+**Mock-ups** (`docs/mockups`):
+- Android phone: `faune-ajouter-android`, `faune-ajouter-hors-ligne-android`, `faune-ajouter-genre-android`, `faune-ajouter-fiche-android`, `faune-ajouter-hors-ligne-fiche-android`.
+- iPhone: `ios-faune-ajouter`, `-hors-ligne`, `-genre`, `-fiche`, `-hors-ligne-fiche`.
+- iPad: `tablette-faune-ajouter`, `-hors-ligne`, `-genre`, `-fiche`, `-hors-ligne-fiche`, new `tablette-faune-ajouter-fiche-defilee` (the sheet scrolled down to « Répartition »).
+- Android tablet: `android-tablette-faune-ajouter-paysage`, `-hors-ligne-paysage`, `-genre-paysage`, `-fiche-paysage`, `-hors-ligne-fiche-paysage`, new `android-tablette-faune-ajouter-fiche-defilee-paysage`.
+- Desktop: `bureau-faune-ajouter`, `-hors-ligne`, `-genre`, `-fiche`, `-hors-ligne-fiche`.
+
+**Check:**
+- [ ] A brown trout at a St. Lawrence site: « Régions d'eau douce » first, « Saint-Laurent · ce site » on top, no counts.
+- [ ] « Voir les 37 régions » unfolds in place and « Réduire » folds back.
+- [ ] Searching « truite » at that site: « Truite de mer » under « Ailleurs ».
+- [ ] The genus page has no « Répartition ».
