@@ -13125,3 +13125,51 @@ Christian decided this on 26 December 2026 (to-do #421). No onboarding stepper: 
 - [ ] The app never reads the location in the background (no background location permission in the manifest or Info.plist).
 - [ ] Adding photos uses the system picker and asks for no photo-library permission.
 - [ ] « Plus tard » asks again at the next use; a refusal shows the matching screen or alert.
+
+## [ ] 2026-12-26-680 Tips: a one-time bubble that points to a hidden feature; "Simplifier le profil" in the planner
+
+Christian decided this on 26 December 2026 (to-do #401). There is no tutorial or carousel at first launch. Instead, a **tip** points out a feature the diver cannot guess, once, at the moment it is useful.
+
+**1. Rules**
+- One tip per screen at most. Never two in a row in the same session.
+- Never at first launch. A tip appears from the **second visit** of its screen, and only if the diver has not used the feature yet.
+- Once closed, a tip never comes back, unless the diver chooses « Revoir les astuces ».
+- It closes with the **X** (44–48 px touch area, accessible label « Fermer l'astuce ») or with a touch or click anywhere else.
+
+**2. Look**, the same on every device: a bubble in dark Benthic blue (#0B3157), 16 px corners, a soft shadow and an arrow toward the element. It holds a yellow light-bulb outline (#FFD27A) on the left, white 14 px text with the key action in bold, and a white X at the top right. Typical width: the screen minus 16 px margins on phones, about 340 px on tablets and desktop.
+
+**3. Tips**
+
+| Tip | Where | Text (phone wording) |
+|---|---|---|
+| Multi-select | Log book, first dive row | « **Appuyez longuement** sur une plongée pour en sélectionner plusieurs et les modifier ensemble. » iPhone/iPad: « Touchez longuement ». Desktop: « **Ctrl-clic** (⌘-clic sur Mac) ou **Maj-clic** pour sélectionner plusieurs plongées… » |
+| Kit | Dive detail, Équipement, on the Kit control | « Enregistrez cet équipement comme **kit** pour le réutiliser en un geste à vos prochaines plongées. » (desktop: « en un clic »). Show it only once to-do #424 (create a kit from a dive's equipment) exists. |
+| Maintenance reminder | Equipment item page with no reminder (Benthic+) | « **Ajoutez un rappel** : Benthic vous avertira avant la date de révision. » That page now shows « Aucun rappel programmé » and the button « Ajouter un rappel ». |
+| Profile values | Dive detail, on the profile graph | « **Touchez le profil** et glissez le doigt pour lire les valeurs à chaque instant. » Desktop: « **Survolez le profil** avec la souris… » |
+| Grey fields | Dive detail, Informations, on the first grey field | « **Touchez un champ gris** pour le modifier ; tout s'enregistre tout de suite. » Desktop: « **Cliquez un champ gris**… » |
+
+**The last two replace permanent text.** Remove everywhere in the app (all devices) the captions « Touchez le profil pour lire les valeurs », « Survolez le profil pour lire les valeurs », « Touchez un champ gris pour le modifier ; tout s'enregistre tout de suite. » and « Les champs gris se modifient d'un clic et s'enregistrent tout de suite. ». The mock-ups other than the tip ones still show them; ignore that.
+
+A future tip (camera reading of the pressure gauge) will come with that feature.
+
+**4. Setting**: Réglages › Affichage gets a new section « Aide » with:
+- the switch « Astuces » (on by default), subtitle « Une bulle signale une fonction utile, une seule fois »;
+- the row « Revoir les astuces », subtitle « Les astuces déjà vues réapparaîtront ». It resets the "seen" state of every tip.
+
+Keep the seen state per device. It does not need to sync.
+
+**5. Planner**: in the planner opened from a dive (Android), the button « Modifier le profil » becomes **« Simplifier le profil »**. Its pencil icon becomes a dive profile drawn as straight segments with dots at the vertices.
+
+**Mock-ups** (`docs/mockups`):
+- Android: `astuce-selection-android`, `astuce-kit-android`, `astuce-rappel-android`, `astuce-profil-android`, `astuce-champ-android`; updated `reglages-affichage-android`, `android-planificateur`, `android-planificateur-menu`, `android-planificateur-quitter`.
+- iPhone: `ios-astuce-selection`, `ios-astuce-kit`, `ios-astuce-profil`, `ios-astuce-champ`; updated `ios-reglages-affichage`.
+- iPad: `ipad-astuce-selection`, `ipad-astuce-profil`, `ipad-astuce-kit`; updated `tablette-reglages`.
+- Android tablet: `android-tablette-astuce-{selection,profil,champ,kit,rappel}-paysage`; updated `android-tablette-reglages-paysage`.
+- Desktop: `bureau-astuce-{selection,profil,champ,kit,rappel}`; updated `bureau-reglages-affichage`.
+
+**Check:**
+- [ ] A fresh install shows no tip on the first visit of any screen.
+- [ ] A tip disappears for good once closed or once its feature has been used.
+- [ ] With « Astuces » off, no tip appears; « Revoir les astuces » brings them all back.
+- [ ] TalkBack and VoiceOver can reach and activate the X.
+- [ ] The permanent captions are gone from every screen.
