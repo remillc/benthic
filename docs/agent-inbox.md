@@ -13092,3 +13092,36 @@ Christian decided this on 25–26 December 2026, on top of the regions decisions
 - [ ] « Voir les 37 régions » unfolds in place and « Réduire » folds back.
 - [ ] Searching « truite » at that site: « Truite de mer » under « Ailleurs ».
 - [ ] The genus page has no « Répartition ».
+
+## [ ] 2026-12-26-679 Permissions asked at first use, after an explanation; empty log book
+
+Christian decided this on 26 December 2026 (to-do #421). No onboarding stepper: the first launch stays as it is (step 1, then the terms). **No permission is asked at first launch.** Each one is asked the first time it is needed, after a short Benthic explanation.
+
+**1. Pattern for every permission:**
+- **Explanation** (Benthic's own dialog or sheet): the icon **centred, with no background**, like the system's own; a title that says what the diver gains; one or two sentences on what Benthic does with it and does not do; then, in bold, « Touchez « Continuer » pour autoriser Benthic à … ». Buttons « Plus tard » and « Continuer ». « Continuer » triggers the system request; « Plus tard » closes and asks again at the next use.
+- **System request**: Android's or iOS's own dialog (drawn for reference).
+- **Refused**: Android, a snackbar with « Réglages » when nothing is blocked (location), a full screen with « Ouvrir les réglages » when the feature cannot work (camera, Bluetooth); iOS and iPadOS, an alert « … non autorisé(e) » with « Réglages ».
+
+**2. Permissions:**
+- **Location**: triggered by the position button on Sites (and « Utiliser ma position » for a new site). Text: centre the map and place a new site; **only while the app is in use, never in the background**.
+- **Camera**: triggered by « Photo du manomètre ». Refused: « Ouvrir les réglages » and « Entrer la pression à la main » (iOS: « Saisir à la main »).
+- **Bluetooth**: Android keeps its screen « Autoriser le Bluetooth »; iPhone gets an explanation sheet on « Télécharger des plongées », then iOS's request, then the refused alert.
+- **Notifications**: the existing explanation (Benthic+ access requests) gets the same bold sentence and the centred icon without background.
+- **Photos**: no permission and no screen. Use the system photo picker (Android 13+, iOS PHPicker), which needs no access to the photo library.
+
+**3. Empty log book** (« Carnet vide », all devices):
+- « Télécharger mes plongées » is a filled button in Benthic blue (#114477), not black.
+- New link under the list: « Explorer un carnet d’exemple », opening the sample log book (demo mode).
+- iPhone: the main action becomes the same filled button above the list (Apple's guidance: a prominent button for the most likely action); the subtitle becomes « Sur cet iPhone · aucune plongée ».
+
+**Mock-ups** (`docs/mockups`):
+- Android: `autorisation-localisation-android`, `-systeme-`, `-refusee-`, `autorisation-appareil-photo-android`, `-systeme-`, `-refusee-`; updated `sync-notif-explication-android`, `android-telechargement-autorisation`, `android-etat-vide`.
+- iPhone: `ios-autorisation-localisation`, `-systeme`, `-refusee`, `ios-autorisation-bluetooth`, `-systeme`, `-refusee`, `ios-autorisation-appareil-photo-systeme`, `-refusee`; updated `ios-manometre-autorisation`, `ios-sync-notif-explication`, `ios-etat-vide`.
+- iPad: `tablette-autorisation-localisation`, `-systeme`, `-refusee`, `tablette-autorisation-appareil-photo`, `-systeme`, `-refusee`; updated `ipad-carnet-vide`.
+- Android tablet: `android-tablette-autorisation-localisation-paysage`, `-systeme-`, `-refusee-`, `android-tablette-autorisation-appareil-photo-paysage`, `-systeme-`, `-refusee-`; updated `android-tablette-sync-notif-explication-paysage`, `android-tablette-telechargement-autorisation-paysage`, `android-tablette-carnet-vide-paysage` (and its `-menu-` and `-compte-` variants).
+
+**Check:**
+- [ ] A fresh install asks for no permission until a feature needs it.
+- [ ] The app never reads the location in the background (no background location permission in the manifest or Info.plist).
+- [ ] Adding photos uses the system picker and asks for no photo-library permission.
+- [ ] « Plus tard » asks again at the next use; a refusal shows the matching screen or alert.
