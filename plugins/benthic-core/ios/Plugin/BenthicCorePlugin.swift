@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0
+import AVFoundation
 import Capacitor
 import Foundation
 import Network
@@ -122,6 +123,9 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "requestBluetoothPermission", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "enableBluetooth", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openAppSettings", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "permissionStatus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "requestAppPermission", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "currentPosition", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "gaugeCamera", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "qrScan", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scanDocument", returnType: CAPPluginReturnPromise),
@@ -203,6 +207,8 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
     private var pendingAccount: (email: String, password: String)?
 
     private let bluetoothState = BluetoothState()
+    /// The position buttons (task 2026-12-26-679): created on the main thread, at the first use.
+    private lazy var deviceLocation = DeviceLocation()
     private let stateLock = NSLock()
     private var scan: ODBluetoothScan?
     /// Main thread only.
@@ -2051,6 +2057,63 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         }
         DispatchQueue.main.async {
             UIApplication.shared.open(url) { _ in call.resolve() }
+        }
+    }
+
+    // MARK: - Permissions asked at first use (task 2026-12-26-679)
+
+    private static func cameraState() -> String {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized: return "granted"
+        case .notDetermined: return "prompt"
+        default: return "denied"
+        }
+    }
+
+    /// {name: "camera"|"location"} → {state: "granted"|"denied"|"prompt"}. Never asks.
+    @objc func permissionStatus(_ call: CAPPluginCall) {
+        let name = call.getString("name") ?? ""
+        DispatchQueue.main.async { [self] in
+            switch name {
+            case "camera": call.resolve(["state": Self.cameraState()])
+            case "location": call.resolve(["state": deviceLocation.state])
+            default: call.reject("Unknown permission: \(name)", "UNKNOWN_PERMISSION")
+            }
+        }
+    }
+
+    /// {name: "camera"|"location"} → {state}: iOS's request, once Benthic's explanation was accepted.
+    @objc func requestAppPermission(_ call: CAPPluginCall) {
+        let name = call.getString("name") ?? ""
+        DispatchQueue.main.async { [self] in
+            switch name {
+            case "camera":
+                guard Self.cameraState() == "prompt" else { return call.resolve(["state": Self.cameraState()]) }
+                AVCaptureDevice.requestAccess(for: .video) { granted in
+                    call.resolve(["state": granted ? "granted" : "denied"])
+                }
+            case "location":
+                deviceLocation.requestAuthorization { state in call.resolve(["state": state]) }
+            default:
+                call.reject("Unknown permission: \(name)", "UNKNOWN_PERMISSION")
+            }
+        }
+    }
+
+    /// {highAccuracy?, timeoutMs?, maximumAgeMs?} → {latUdeg, lonUdeg} (micro-degrees); rejects with NO_POSITION without the
+    /// permission or a fix in time. Never asks.
+    @objc func currentPosition(_ call: CAPPluginCall) {
+        let highAccuracy = call.getBool("highAccuracy") ?? true
+        let timeout = Double(call.getInt("timeoutMs") ?? 15_000) / 1000
+        let maximumAge = Double(call.getInt("maximumAgeMs") ?? 0) / 1000
+        DispatchQueue.main.async { [self] in
+            deviceLocation.current(highAccuracy: highAccuracy, timeout: timeout, maximumAge: maximumAge) { location in
+                guard let location else { return call.reject("No position", "NO_POSITION") }
+                call.resolve([
+                    "latUdeg": Int((location.coordinate.latitude * 1e6).rounded()),
+                    "lonUdeg": Int((location.coordinate.longitude * 1e6).rounded()),
+                ])
+            }
         }
     }
 

@@ -20,9 +20,10 @@
    *   closeLabel?: string,
    *   icon?: import('svelte').Snippet,
    *   footer?: import('svelte').Snippet,
-   *   centered?: boolean,
+   *   centered?: boolean|'icon',
    * }}
-   * `centered`: the icon, the title and the text in the middle (with an icon); false: what `icon` draws stands above the title, at the start.
+   * `centered`: the icon, the title and the text in the middle (with an icon); 'icon': the icon alone in the middle, the title at the
+   * start (a permission's explanation); false: what `icon` draws stands above the title, at the start.
    */
   import { fitButtons } from '../lib/dialog-fit.js';
   import Icon from './Icon.svelte';
@@ -87,8 +88,8 @@
       <button type="button" class="bc-md3-dialog--close" aria-label={closeLabel} onclick={onclose}><Icon name="close" size={22} /></button>
     {/if}
     {#if icon}<div class={centered ? 'bc-md3-dialog--icon' : 'bc-md3-dialog--above'}>{@render icon()}</div>{/if}
-    <h2 {id} class:bc-md3-dialog--centered={!!icon && centered}>{title}</h2>
-    {#if text}<p class="bc-md3-dialog--text" class:bc-md3-dialog--centered={!!icon && centered}>{text}</p>{/if}
+    <h2 {id} class:bc-md3-dialog--centered={!!icon && centered === true}>{title}</h2>
+    {#if text}<p class="bc-md3-dialog--text" class:bc-md3-dialog--centered={!!icon && centered === true}>{text}</p>{/if}
     <div class="bc-md3-dialog--content" data-bc-scroll>{@render children()}</div>
     {#if footer}<div class="bc-md3-dialog--footer">{@render footer()}</div>{/if}
     <div class="bc-md3-dialog--actions">{@render actions()}</div>

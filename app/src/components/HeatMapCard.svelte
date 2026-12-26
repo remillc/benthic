@@ -17,7 +17,7 @@
   import SiteMap from './SiteMap.svelte';
   import MapSiteCard from './MapSiteCard.svelte';
   import { busiestArea, siteHeat } from '../lib/heatmap.js';
-  import { currentPosition } from '../lib/site-choice.js';
+  import { locateDevice } from '../lib/permissions.svelte.js';
   import { t } from '../lib/i18n.js';
 
   /**
@@ -56,8 +56,9 @@
   let map = $state();
 
   async function centreOnMe() {
-    const here = await currentPosition();
-    if (here) map?.centreOn(here);
+    // The position button: the permission's explanation at first use (task 2026-12-26-679).
+    const { position } = await locateDevice();
+    if (position) map?.centreOn(position);
   }
 </script>
 

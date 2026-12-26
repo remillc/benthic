@@ -1506,6 +1506,19 @@ export class BenthicCoreDesktop extends WebPlugin {
     throw unavailable('The app settings');
   }
 
+  /** The desktop app asks nothing of its own (task 2026-12-26-679): Chromium's own prompts, where there are any. */
+  async permissionStatus() {
+    return { state: 'granted' };
+  }
+
+  async requestAppPermission() {
+    return { state: 'granted' };
+  }
+
+  async currentPosition() {
+    throw unavailable('The native position');
+  }
+
   /** "Open with Benthic": a mobile intent. */
   async readSharedFile() {
     throw unavailable('Reading a shared file');

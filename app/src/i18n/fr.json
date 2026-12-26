@@ -528,6 +528,7 @@
     "emptyDivelogsNote": "Avec votre identifiant divelogs.de",
     "emptyManual": "Noter une plongée à la main",
     "emptyManualNote": "Date, profondeur et durée suffisent",
+    "emptySample": "Explorer un carnet d’exemple",
     "emptyScanNote": "Une plongée partagée par un compagnon",
     "noFilterResults": "Aucune plongée ne correspond au filtre.",
     "imported": {
@@ -570,6 +571,7 @@
     },
     "emptyLocal": "Sur ce téléphone · aucune plongée",
     "emptyLocalTablet": "Sur cette tablette · aucune plongée",
+    "emptyLocalIphone": "Sur cet iPhone · aucune plongée",
     "emptyLocalDesktop": "Sur cet ordinateur · aucune plongée",
     "emptyServer": "Connecté au serveur Benthic, aucune plongée",
     "place": {
@@ -2414,6 +2416,7 @@
     "permissionReason": "Benthic n’utilise l’appareil photo que pour lire la pression sur un manomètre. La photo reste sur cet appareil et n’est pas conservée.",
     "permissionButton": "Autoriser l’appareil photo",
     "permissionDenied": "L’appareil photo n’est pas autorisé. Vous pouvez choisir une photo existante ou saisir la pression à la main.",
+    "permissionAction": "Touchez « Autoriser l’appareil photo » pour lui permettre de l’utiliser.",
     "cameraFailed": "L’appareil photo ne répond pas. Vous pouvez choisir une photo existante ou saisir la pression à la main.",
     "readOne": "Pression lue",
     "readTwo": "2 pressions lues",
@@ -3784,6 +3787,7 @@
     },
     "permission": {
       "title": "Autoriser le Bluetooth",
+      "action": "Touchez « Autoriser » pour lui permettre d’utiliser le Bluetooth.",
       "text": {
         "android": "Android demande l’autorisation « Appareils à proximité » pour trouver l’ordinateur de plongée. Benthic ne s’en sert pas pour autre chose.",
         "ios": "iOS demande l’autorisation « Appareils à proximité » pour trouver l’ordinateur de plongée. Benthic ne s’en sert pas pour autre chose."
@@ -7595,6 +7599,7 @@
       "askTitle": "Être prévenu des demandes d’accès",
       "askText": "Quand un nouvel appareil demande l’accès à vos données chiffrées, Benthic vous prévient sur cet appareil, même s’il est fermé. Vous comparez le code et répondez.",
       "askNote": "Le serveur Benthic n’envoie aucune autre notification.",
+      "askAction": "Touchez « Continuer » pour autoriser Benthic à vous envoyer des notifications.",
       "later": "Plus tard",
       "continue": "Continuer",
       "refusedTitle": "Notifications désactivées pour Benthic",
@@ -8451,6 +8456,41 @@
       "seal": "Phoque, otarie",
       "dolphin": "Dauphin, baleine",
       "alga": "Algue, plante"
+    }
+  },
+  "permission": {
+    "continue": "Continuer",
+    "later": "Plus tard",
+    "settings": "Réglages",
+    "location": {
+      "title": "Trouver les sites autour de vous",
+      "text": "Benthic utilise votre position pour centrer la carte sur vous et placer un nouveau site là où vous êtes.",
+      "note": "Benthic ne lit votre position que pendant que vous utilisez l’app, jamais en arrière-plan.",
+      "action": "Touchez « Continuer » pour autoriser Benthic à utiliser votre position.",
+      "refused": "Position non autorisée. La carte reste utilisable.",
+      "refusedTitle": "Position non autorisée",
+      "refusedText": "La carte reste utilisable. Pour retrouver les sites autour de vous, permettez l’accès à la position dans Réglages."
+    },
+    "camera": {
+      "title": "Lire le manomètre en photo",
+      "text": "Benthic utilise l’appareil photo pour lire la pression affichée sur votre manomètre, au début et à la fin de la plongée.",
+      "note": "L’appareil photo ne s’ouvre que lorsque vous touchez « Photo du manomètre ».",
+      "action": "Touchez « Continuer » pour autoriser Benthic à utiliser l’appareil photo.",
+      "screenTitle": "Photo du manomètre",
+      "deniedTitle": "Autorisation refusée",
+      "deniedText": "Sans l’accès à l’appareil photo, Benthic ne peut pas lire le manomètre. Vous pouvez le permettre dans les réglages d’Android, rubrique Autorisations, ou entrer la pression vous-même.",
+      "openSettings": "Ouvrir les réglages",
+      "manual": "Entrer la pression à la main",
+      "refusedTitle": "Appareil photo non autorisé",
+      "refusedText": "Sans l’appareil photo, Benthic ne peut pas lire le manomètre. Vous pouvez le permettre dans Réglages, ou saisir la pression à la main."
+    },
+    "bluetooth": {
+      "title": "Trouver votre ordinateur de plongée",
+      "text": "Benthic utilise le Bluetooth pour trouver votre ordinateur de plongée et télécharger vos plongées.",
+      "note": "Benthic ne s’en sert pas pour autre chose.",
+      "action": "Touchez « Continuer » pour autoriser Benthic à utiliser le Bluetooth.",
+      "refusedTitle": "Bluetooth non autorisé",
+      "refusedText": "Sans le Bluetooth, Benthic ne peut pas trouver votre ordinateur de plongée. Vous pouvez le permettre dans Réglages."
     }
   }
 }

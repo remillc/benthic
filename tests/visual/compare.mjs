@@ -29,7 +29,7 @@
 //   { "name"?: "…", "mockup": "docs/…dc.html", "frame"?: 0, "route": "/settings/units", "device": "phone",
 //     "theme"?: "md"|"ios", "plus"?: true, "setup"?: [step…], "skip"?: "why", "note"?: "…", "category"?: "units",
 //     "chrome"?: 36, "frameStyle"?: "width: 980px", "platform"?: "darwin", "query"?: "profile-window", "access"?: { "noLogbook"?: true, "signedIn"?: true, "granted"?: true, "plan"?: "bureau" }, "crop"?: { "selector": "…", "text"?: "<regex>", "top"?: 16 },
-//     "window"?: { "top": 1360, "height": 800 }, "animationsAt"?: 2000 }
+//     "window"?: { "top": 1360, "height": 800 }, "animationsAt"?: 2000, "overlays"?: true }
 // Steps, run in order after the route is open (each waits a little after itself):
 //   { "click": "<selector>", "text"?: "<regex>" }   clicks the first visible match (whose text matches);
 //   { "eval": "<expression>" }                      runs in the page (awaited);
@@ -43,6 +43,8 @@
 // same moment: every CSS animation and every SVG animation of the page is paused that many ms after its start, so a still
 // capture shows the same frame of the sequence in the mock-up and in the app (keep the setup's waits short: an animation
 // that ended before the pause is no longer listed).
+// `overlays`: a board whose dialog, sheet or alert is drawn after the frame with position: fixed (centred on the board's
+// page, so outside the frame): those elements are moved into the frame, which becomes their containing block.
 // `access` puts the desktop app in a state of its right and plan (the options of tests/e2e/navigation.mjs openTab, task 483).
 
 import { spawnSync } from 'node:child_process';
@@ -85,7 +87,7 @@ function freezeAnimations(ms) {
   return 1;
 }
 
-/** @typedef {{ name?: string, mockup: string, frame?: number, route: string, device: string, theme?: string, plus?: boolean, setup?: any[], skip?: string, note?: string, category?: string, chrome?: number, frameStyle?: string, platform?: string, query?: string, access?: Record<string, any>, crop?: { selector: string, text?: string, top?: number }, direct?: boolean, window?: { top?: number, height: number }, animationsAt?: number }} Entry */
+/** @typedef {{ name?: string, mockup: string, frame?: number, route: string, device: string, theme?: string, plus?: boolean, setup?: any[], skip?: string, note?: string, category?: string, chrome?: number, frameStyle?: string, platform?: string, query?: string, access?: Record<string, any>, crop?: { selector: string, text?: string, top?: number }, direct?: boolean, window?: { top?: number, height: number }, animationsAt?: number, overlays?: boolean }} Entry */
 /** @type {Entry[]} */
 let entries;
 if (opt('list')) entries = JSON.parse(readFileSync(path.resolve(opt('list')), 'utf8'));
@@ -179,6 +181,17 @@ async function renderMockup(/** @type {Entry} */ e, /** @type {string} */ file, 
     await tab.run(() => document.fonts.ready.then(() => true));
     if (e.animationsAt != null) await tab.run(freezeAnimations, e.animationsAt);
     await sleep(200);
+    if (e.overlays) {
+      await tab.run((index) => {
+        const host = document.querySelector('x-dc') ?? document.body;
+        const tops = [...host.children].filter((el) => !/^(HELMET|SCRIPT|STYLE)$/.test(el.tagName) && /width:\s*\d+px/.test(el.getAttribute('style') ?? '') && /height:\s*\d+px/.test(el.getAttribute('style') ?? ''));
+        const frame = /** @type {HTMLElement} */ (tops[index]);
+        frame.style.transform = 'translateZ(0)';
+        for (const el of [...host.children]) if (el !== frame && !tops.includes(el) && getComputedStyle(el).position === 'fixed') frame.appendChild(el);
+        return 1;
+      }, e.frame ?? 0);
+      await sleep(100);
+    }
     // `frameStyle`: a frame drawn inside another (the Mac's separate settings window over its main window), found by a
     // text of its inline style.
     const frames = e.frameStyle

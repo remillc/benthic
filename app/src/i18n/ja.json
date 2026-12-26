@@ -583,7 +583,9 @@
       "plus": "Benthic+",
       "computer": "このコンピューター内",
       "phone": "このスマートフォン内"
-    }
+    },
+    "emptyLocalIphone": "この iPhone 内 · ダイブなし",
+    "emptySample": "サンプルのログブックを見る"
   },
   "sync": {
     "failure": {
@@ -2453,7 +2455,8 @@
     "for": "対象",
     "again": "別の写真",
     "use": "使用",
-    "thumbnail": "残圧計の写真"
+    "thumbnail": "残圧計の写真",
+    "permissionAction": "「カメラを許可」をタップすると、カメラの使用を許可できます。"
   },
   "edit": {
     "title": "ダイブを編集",
@@ -3816,7 +3819,8 @@
         "android": "Android はダイブコンピューターを見つけるために「付近のデバイス」の許可を求めます。Benthic は他の目的には使いません。",
         "ios": "iOS はダイブコンピューターを見つけるために「近くのデバイス」の許可を求めます。Benthic は他の目的には使いません。"
       },
-      "button": "許可"
+      "button": "許可",
+      "action": "「許可」をタップすると、Bluetooth の使用を許可できます。"
     },
     "denied": {
       "title": "許可されませんでした",
@@ -7689,7 +7693,8 @@
       "refusedTitleIos": "通知がオフです",
       "refusedText": "新しい端末からのアクセス要求とリマインダーは、アプリを開いているときだけ表示されます。",
       "openAndroid": "Android の設定を開く",
-      "openIos": "iPhone の設定を開く"
+      "openIos": "iPhone の設定を開く",
+      "askAction": "「続ける」をタップすると、Benthic に通知の送信を許可できます。"
     },
     "encrypted": {
       "welcomeTitle": "ログブックはここにあります。暗号化された情報はまだ開かれていません。",
@@ -8574,6 +8579,41 @@
       "seal": "アザラシ・アシカ",
       "dolphin": "イルカ・クジラ",
       "alga": "藻・植物"
+    }
+  },
+  "permission": {
+    "continue": "続ける",
+    "later": "あとで",
+    "settings": "設定",
+    "location": {
+      "title": "近くのダイビングサイトを探す",
+      "text": "Benthic は位置情報を使って、地図を現在地に合わせ、新しいサイトを現在地に置きます。",
+      "note": "Benthic が位置情報を読むのはアプリの使用中だけで、バックグラウンドでは読みません。",
+      "action": "「続ける」をタップすると、Benthic に位置情報の使用を許可できます。",
+      "refused": "位置情報は許可されていません。地図はそのまま使えます。",
+      "refusedTitle": "位置情報は許可されていません",
+      "refusedText": "地図はそのまま使えます。近くのサイトを探すには、設定で位置情報へのアクセスを許可してください。"
+    },
+    "camera": {
+      "title": "残圧計を写真で読み取る",
+      "text": "Benthic はカメラを使って、ダイブの開始時と終了時に残圧計の圧力を読み取ります。",
+      "note": "カメラが開くのは、残圧計の写真ボタンをタップしたときだけです。",
+      "action": "「続ける」をタップすると、Benthic にカメラの使用を許可できます。",
+      "screenTitle": "残圧計の写真",
+      "deniedTitle": "許可されていません",
+      "deniedText": "カメラにアクセスできないと、Benthic は残圧計を読み取れません。Android の設定の「権限」で許可するか、圧力を手入力してください。",
+      "openSettings": "設定を開く",
+      "manual": "圧力を手入力",
+      "refusedTitle": "カメラは許可されていません",
+      "refusedText": "カメラがないと、Benthic は残圧計を読み取れません。設定で許可するか、圧力を手入力してください。"
+    },
+    "bluetooth": {
+      "title": "ダイブコンピューターを探す",
+      "text": "Benthic は Bluetooth を使って、ダイブコンピューターを見つけ、ダイブをダウンロードします。",
+      "note": "Benthic は他の目的には使いません。",
+      "action": "「続ける」をタップすると、Benthic に Bluetooth の使用を許可できます。",
+      "refusedTitle": "Bluetooth は許可されていません",
+      "refusedText": "Bluetooth がないと、Benthic はダイブコンピューターを見つけられません。設定で許可できます。"
     }
   }
 }

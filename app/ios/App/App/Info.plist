@@ -55,6 +55,10 @@
 	<string>Benthic never writes to Health. It only reads the dives your Apple Watch Ultra recorded.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Benthic uses the camera to read the pressure on a cylinder gauge, to scan a certification card and to read the QR codes of a dive or a plan shared from another phone.</string>
+	<!-- The position buttons of the maps and « Utiliser ma position » (task 2026-12-26-679): while the app is in use only;
+	     no key for the location in the background and no background mode for it. -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Benthic uses your location to centre the map on you and to place a new site where you are. It reads it only while you use the app, never in the background.</string>
 	<!-- « Télécharger » of a trip's photo and its « Annuler » (inbox task 2026-12-23-659). -->
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Benthic saves the photos you download from a trip to your photo library.</string>

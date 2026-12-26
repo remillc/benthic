@@ -8,12 +8,34 @@
 import { Capacitor } from '@capacitor/core';
 import { BenthicCore } from 'benthic-core';
 import { t } from './i18n.js';
+import { ios, layout } from './layout.svelte.js';
+import { cameraRoute } from './permission-flow.js';
+import { explainPermission, permissionStatus, requestAppPermission, showCameraDenied } from './permissions.svelte.js';
 
 /**
  * The camera exists in the Android and iOS apps; not in the desktop app nor in a browser.
  * @param {string} [platform] Capacitor's platform name, the running one by default
  */
 export const gaugeCameraAvailable = (platform = Capacitor.getPlatform()) => platform === 'android' || platform === 'ios';
+
+/**
+ * The camera permission before the camera opens (task 2026-12-26-679, lib/permission-flow.js cameraRoute).
+ * @returns {Promise<'open'|'askNow'|'cancelled'|'manual'>} askNow: the camera asks as it opens (iPad, after Benthic's explanation)
+ */
+async function cameraAccess() {
+  const device = !ios ? 'android' : layout.phone ? 'iphone' : 'ipad';
+  if (device === 'iphone') return 'open';
+  const route = cameraRoute(device, await permissionStatus('camera'));
+  if (route === 'open') return 'open';
+  if (route === 'explain') {
+    if (!(await explainPermission('camera'))) return 'cancelled';
+    if (device === 'ipad') return 'askNow';
+    if ((await requestAppPermission('camera')) === 'granted') return 'open';
+  }
+  // Android: « Autorisation refusée », the camera cannot work.
+  const how = await showCameraDenied();
+  return how === 'granted' ? 'open' : how;
+}
 
 /**
  * @typedef {Object} GaugePhoto
@@ -35,6 +57,9 @@ export const gaugeCameraAvailable = (platform = Capacitor.getPlatform()) => plat
  *   reopens the camera on the "nothing read" alert.
  */
 export async function runGaugeCamera({ field, cylinder, gas, userUnit, decide }) {
+  const access = await cameraAccess();
+  if (access === 'cancelled' || access === 'manual') return { action: access };
+  let askNow = access === 'askNow';
   let nothingRead = false;
   for (;;) {
     const result = await BenthicCore.gaugeCamera({
@@ -53,9 +78,15 @@ export async function runGaugeCamera({ field, cylinder, gas, userUnit, decide })
       permissionReason: t('gauge.permissionReason'),
       permissionButton: t('gauge.permissionButton'),
       permissionDenied: t('gauge.permissionDenied'),
+      permissionAction: t('gauge.permissionAction'),
+      refusedTitle: t('permission.camera.refusedTitle'),
+      refusedText: t('permission.camera.refusedText'),
+      settings: t('permission.settings'),
       cameraFailed: t('gauge.cameraFailed'),
       nothingRead,
+      askNow,
     });
+    askNow = false;
     if (result.action !== 'photo') return { action: result.action };
     const readings = decide(result.blocks, userUnit);
     if (readings.length) return { action: 'photo', readings, thumbnail: result.thumbnail };

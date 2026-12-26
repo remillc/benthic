@@ -50,7 +50,7 @@
   import { importErrorKey } from '../lib/deep-link.js';
   import CsvImportDialog from '../components/CsvImportDialog.svelte';
   import { pickCsvFiles } from '../lib/csv-import.js';
-  import { guardedAdd } from '../lib/demo.svelte.js';
+  import { demo, guardedAdd, tryDemo } from '../lib/demo.svelte.js';
   import { camera } from '../lib/camera.svelte.js';
   import { logbook, loadLogbook, importFiles, importCsvFile, undoLastChange, reopenConflict, deleteDives, mergeDives, tripChange, isSubscriber } from '../lib/logbook.svelte.js';
   import { afterImport } from '../lib/noted-merge.svelte.js';
@@ -1386,6 +1386,12 @@
   ]);
 
   /**
+   * « Explorer un carnet d’exemple » under the choices (task 2026-12-26-679): the logbook of this device only (an account's
+   * logbook is not replaced by the sample), not on the desktop (the sample is the first launch's there).
+   */
+  const sampleOffered = $derived(!logbook.email && !logbook.repository && !demo.on && !desktopApp);
+
+  /**
    * Where each choice leads. The download from the dive computer is built
    * for Android only: elsewhere it still says it is not available.
    * divelogs.de: the alpha's account flow (« Nouveau compte · étape 2 sur 2 »); the beta has no such account and opens
@@ -1792,11 +1798,11 @@
     {#if releaseEmpty}
       <!-- Tablets (task 2026-12-07-546): the empty list area is a white card under the band, with nothing inside. -->
       <div class="bc-logbook--empty-card" aria-hidden="true"></div>
-      <ReleaseEmptyLogbook downloadRoute={downloadRoute} choices={emptyChoices} {routes} onchoose={choose} />
+      <ReleaseEmptyLogbook downloadRoute={downloadRoute} choices={emptyChoices} {routes} onchoose={choose} sample={sampleOffered} />
     {:else}
     {#if logbook.email}<p class="bc-logbook--count">{t(logbook.mode === 'git' ? (logbook.benthicPlus ? 'logbook.emptyServer' : 'logbook.emptyGit') : 'logbook.emptyCloud')}</p>
-    {:else if !theme.ios}<!-- Without an account, on Android (tasks 2026-11-16-233 and 239): where the logbook is. -->
-      <p class="bc-logbook--count">{t(deviceKey('logbook.emptyLocal', deviceKind()))}</p>{/if}
+    {:else}<!-- Without an account (tasks 2026-11-16-233 and 239; the iPhone since task 2026-12-26-679): where the logbook is. -->
+      <p class="bc-logbook--count">{t(theme.ios ? 'logbook.emptyLocalIphone' : deviceKey('logbook.emptyLocal', deviceKind()))}</p>{/if}
     <div class="bc-logbook--empty">
       <h2 class="bc-state-title bc-logbook--empty-title">{t('logbook.emptyTitle')}</h2>
       <p class="bc-logbook--empty-text">{t(theme.ios ? 'logbook.emptyTextIos' : 'logbook.emptyText')}</p>
@@ -1815,6 +1821,9 @@
           </a>
         {/each}
       </nav>
+      {#if sampleOffered}
+        <button type="button" class="bc-logbook--empty-sample" disabled={demo.busy} onclick={() => void tryDemo()}>{t('logbook.emptySample')}</button>
+      {/if}
     </div>
     {/if}
   {:else if results && results.length === 0}
@@ -2441,6 +2450,7 @@
       }
     }
 
+    /* « Télécharger mes plongées »: filled in Benthic blue (task 2026-12-26-679). */
     .bc-logbook--empty-pair {
       margin-top: 18px;
       min-height: 56px;
@@ -2452,8 +2462,8 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      background: var(--bc-primary-action);
-      color: var(--bc-on-primary-action);
+      background: var(--bc-empty-download);
+      color: var(--bc-on-empty-download);
       font-size: 16px;
       font-weight: 500;
       text-decoration: none;
@@ -2462,6 +2472,25 @@
         min-height: 50px;
         border-radius: 14px;
         font-weight: 600;
+      }
+    }
+
+    .bc-logbook--empty-sample {
+      display: block;
+      margin: 20px auto 0;
+      min-height: 40px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 20px;
+      background: none;
+      color: var(--bc-release-link);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+
+      :global(.ios) & {
+        font-size: 17px;
       }
     }
 

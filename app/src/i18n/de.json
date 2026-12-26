@@ -583,7 +583,9 @@
       "plus": "Benthic+",
       "computer": "auf diesem Computer",
       "phone": "auf diesem Telefon"
-    }
+    },
+    "emptyLocalIphone": "Auf diesem iPhone · keine Tauchgänge",
+    "emptySample": "Ein Beispiel-Logbuch ansehen"
   },
   "sync": {
     "failure": {
@@ -2453,7 +2455,8 @@
     "for": "Für",
     "again": "Anderes Foto",
     "use": "Verwenden",
-    "thumbnail": "Foto des Manometers"
+    "thumbnail": "Foto des Manometers",
+    "permissionAction": "Auf „Kamera erlauben“ tippen, um die Nutzung der Kamera zu erlauben."
   },
   "edit": {
     "title": "Tauchgang bearbeiten",
@@ -3816,7 +3819,8 @@
         "android": "Android fragt nach der Berechtigung „Geräte in der Nähe“, um den Tauchcomputer zu finden. Benthic nutzt sie für nichts anderes.",
         "ios": "iOS fragt nach der Berechtigung „Geräte in der Nähe“, um den Tauchcomputer zu finden. Benthic nutzt sie für nichts anderes."
       },
-      "button": "Erlauben"
+      "button": "Erlauben",
+      "action": "Auf „Erlauben“ tippen, um die Nutzung von Bluetooth zu erlauben."
     },
     "denied": {
       "title": "Berechtigung abgelehnt",
@@ -7689,7 +7693,8 @@
       "refusedTitleIos": "Benachrichtigungen sind aus",
       "refusedText": "Zugriffsanfragen eines neuen Geräts und Erinnerungen erscheinen nur bei geöffneter App.",
       "openAndroid": "Android-Einstellungen öffnen",
-      "openIos": "iPhone-Einstellungen öffnen"
+      "openIos": "iPhone-Einstellungen öffnen",
+      "askAction": "Auf „Weiter“ tippen, um Benthic Benachrichtigungen zu erlauben."
     },
     "encrypted": {
       "welcomeTitle": "Das Logbuch ist da. Die verschlüsselten Daten fehlen noch.",
@@ -8575,6 +8580,41 @@
       "seal": "Robbe, Seelöwe",
       "dolphin": "Delfin, Wal",
       "alga": "Alge, Pflanze"
+    }
+  },
+  "permission": {
+    "continue": "Weiter",
+    "later": "Später",
+    "settings": "Einstellungen",
+    "location": {
+      "title": "Tauchplätze in der Nähe finden",
+      "text": "Benthic nutzt die Position, um die Karte auf den aktuellen Standort zu zentrieren und einen neuen Tauchplatz dort zu setzen.",
+      "note": "Benthic liest die Position nur, während die App benutzt wird, nie im Hintergrund.",
+      "action": "Auf „Weiter“ tippen, um Benthic die Nutzung der Position zu erlauben.",
+      "refused": "Position nicht erlaubt. Die Karte bleibt nutzbar.",
+      "refusedTitle": "Position nicht erlaubt",
+      "refusedText": "Die Karte bleibt nutzbar. Um Tauchplätze in der Nähe zu finden, den Zugriff auf die Position in den Einstellungen erlauben."
+    },
+    "camera": {
+      "title": "Manometer per Foto lesen",
+      "text": "Benthic nutzt die Kamera, um den Druck am Manometer zu Beginn und am Ende des Tauchgangs zu lesen.",
+      "note": "Die Kamera öffnet sich nur beim Tippen auf die Schaltfläche für das Manometerfoto.",
+      "action": "Auf „Weiter“ tippen, um Benthic die Nutzung der Kamera zu erlauben.",
+      "screenTitle": "Manometerfoto",
+      "deniedTitle": "Berechtigung verweigert",
+      "deniedText": "Ohne Zugriff auf die Kamera kann Benthic das Manometer nicht lesen. Der Zugriff lässt sich in den Android-Einstellungen unter Berechtigungen erlauben, oder der Druck wird von Hand eingegeben.",
+      "openSettings": "Einstellungen öffnen",
+      "manual": "Druck von Hand eingeben",
+      "refusedTitle": "Kamera nicht erlaubt",
+      "refusedText": "Ohne Kamera kann Benthic das Manometer nicht lesen. Die Kamera lässt sich in den Einstellungen erlauben, oder der Druck wird von Hand eingegeben."
+    },
+    "bluetooth": {
+      "title": "Den Tauchcomputer finden",
+      "text": "Benthic nutzt Bluetooth, um den Tauchcomputer zu finden und die Tauchgänge herunterzuladen.",
+      "note": "Benthic nutzt es für nichts anderes.",
+      "action": "Auf „Weiter“ tippen, um Benthic die Nutzung von Bluetooth zu erlauben.",
+      "refusedTitle": "Bluetooth nicht erlaubt",
+      "refusedText": "Ohne Bluetooth kann Benthic den Tauchcomputer nicht finden. Bluetooth lässt sich in den Einstellungen erlauben."
     }
   }
 }

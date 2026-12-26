@@ -22,7 +22,7 @@
   import { ios } from '../lib/layout.svelte.js';
   import { matchesSite } from '../lib/site-search.js';
   import { distanceParts, sitesInChoiceOrder } from '../lib/site-distance.js';
-  import { currentPosition, deliverSite, forgetSiteChoice } from '../lib/site-choice.js';
+  import { askedPosition, currentPosition, deliverSite, forgetSiteChoice } from '../lib/site-choice.js';
   import { benthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
   import { addBaseSite, loadLinks, sharedSites, withSession } from '../lib/shared-sites.svelte.js';
   import { CHOOSE_RADIUS_M, inYourSites } from '../lib/shared-sites.js';
@@ -118,7 +118,7 @@
   /** « Nouveau site » at the phone's position, in this screen's place: its site is given back. */
   async function createHere() {
     creating = true;
-    const here = position ?? (await currentPosition());
+    const here = position ?? (await askedPosition());
     creating = false;
     handedOver = true;
     const at = here ? `&lat=${here.latUdeg}&lon=${here.lonUdeg}` : '';

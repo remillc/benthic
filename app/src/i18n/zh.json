@@ -583,7 +583,9 @@
       "plus": "Benthic+",
       "computer": "在此电脑上",
       "phone": "在此手机上"
-    }
+    },
+    "emptyLocalIphone": "在此 iPhone 上 · 没有潜水",
+    "emptySample": "浏览示例日志"
   },
   "sync": {
     "failure": {
@@ -2453,7 +2455,8 @@
     "for": "用于",
     "again": "重拍",
     "use": "使用",
-    "thumbnail": "压力表照片"
+    "thumbnail": "压力表照片",
+    "permissionAction": "轻点“允许使用相机”，允许它使用相机。"
   },
   "edit": {
     "title": "编辑潜水",
@@ -3816,7 +3819,8 @@
         "android": "Android会请求“附近的设备”权限以查找潜水电脑表。Benthic不会将其用于其他用途。",
         "ios": "iOS会请求“附近的设备”权限以查找潜水电脑表。Benthic不会将其用于其他用途。"
       },
-      "button": "允许"
+      "button": "允许",
+      "action": "轻点“允许”，允许它使用蓝牙。"
     },
     "denied": {
       "title": "权限被拒绝",
@@ -7689,7 +7693,8 @@
       "refusedTitleIos": "通知已关闭",
       "refusedText": "新设备的访问请求和提醒只会在应用打开时显示。",
       "openAndroid": "打开Android设置",
-      "openIos": "打开iPhone“设置”"
+      "openIos": "打开iPhone“设置”",
+      "askAction": "轻点“继续”，允许 Benthic 向你发送通知。"
     },
     "encrypted": {
       "welcomeTitle": "你的日志已到位。你的加密信息还需要打开。",
@@ -8574,6 +8579,41 @@
       "seal": "海豹、海狮",
       "dolphin": "海豚、鲸",
       "alga": "藻类、植物"
+    }
+  },
+  "permission": {
+    "continue": "继续",
+    "later": "稍后",
+    "settings": "设置",
+    "location": {
+      "title": "查找你附近的潜点",
+      "text": "Benthic 使用你的位置，把地图移到你所在的地方，并在那里放置新潜点。",
+      "note": "Benthic 只在你使用应用时读取位置，从不在后台读取。",
+      "action": "轻点“继续”，允许 Benthic 使用你的位置。",
+      "refused": "未允许使用位置。地图仍可使用。",
+      "refusedTitle": "未允许使用位置",
+      "refusedText": "地图仍可使用。要查找你附近的潜点，请在“设置”中允许访问位置。"
+    },
+    "camera": {
+      "title": "用照片读取压力表",
+      "text": "Benthic 使用相机读取潜水开始和结束时压力表上显示的压力。",
+      "note": "只有在你轻点压力表照片按钮时，相机才会打开。",
+      "action": "轻点“继续”，允许 Benthic 使用相机。",
+      "screenTitle": "压力表照片",
+      "deniedTitle": "权限被拒绝",
+      "deniedText": "无法访问相机时，Benthic 无法读取压力表。你可以在 Android 设置的“权限”中允许，或自己输入压力。",
+      "openSettings": "打开设置",
+      "manual": "手动输入压力",
+      "refusedTitle": "未允许使用相机",
+      "refusedText": "没有相机，Benthic 无法读取压力表。你可以在“设置”中允许，或手动输入压力。"
+    },
+    "bluetooth": {
+      "title": "查找你的潜水电脑表",
+      "text": "Benthic 使用蓝牙查找你的潜水电脑表并下载你的潜水记录。",
+      "note": "Benthic 不会将其用于其他用途。",
+      "action": "轻点“继续”，允许 Benthic 使用蓝牙。",
+      "refusedTitle": "未允许使用蓝牙",
+      "refusedText": "没有蓝牙，Benthic 无法找到你的潜水电脑表。你可以在“设置”中允许。"
     }
   }
 }

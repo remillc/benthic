@@ -13093,7 +13093,9 @@ Christian decided this on 25–26 December 2026, on top of the regions decisions
 - [ ] Searching « truite » at that site: « Truite de mer » under « Ailleurs ».
 - [ ] The genus page has no « Répartition ».
 
-## [ ] 2026-12-26-679 Permissions asked at first use, after an explanation; empty log book
+## [x] 2026-12-26-679 Permissions asked at first use, after an explanation; empty log book
+
+Done in Inbox 679: permissions asked at first use after an explanation, empty logbook
 
 Christian decided this on 26 December 2026 (to-do #421). No onboarding stepper: the first launch stays as it is (step 1, then the terms). **No permission is asked at first launch.** Each one is asked the first time it is needed, after a short Benthic explanation.
 

@@ -544,6 +544,18 @@
     --bc-on-bluetooth-disc: #FFFFFF;
     --bc-bluetooth-action: #114477;
     --bc-on-bluetooth-action: #FFFFFF;
+    /* A permission's explanation (task 2026-12-26-679, *-autorisation-*): the centred icon, the iPhone and iPad sheet, its
+       note, its filled « Continuer » and its « Plus tard »; the filled « Télécharger mes plongées » of the empty logbook. */
+    --bc-permission-icon: #114477;
+    --bc-permission-sheet: #F2F2F7;
+    --bc-permission-ink: #1C1C1E;
+    --bc-permission-text: #3C3C43;
+    --bc-permission-note: #6C6C70;
+    --bc-permission-filled: #114477;
+    --bc-on-permission-filled: #FFFFFF;
+    --bc-permission-link: #114477;
+    --bc-empty-download: #114477;
+    --bc-on-empty-download: #FFFFFF;
     /* The failed download (task 2026-11-24-378): the pale red disc and its crossed-out Bluetooth icon. Fixed, light and dark. */
     --bc-download-failed-disc: #F9DEDC;
     --bc-on-download-failed-disc: #B3261E;
@@ -1297,6 +1309,16 @@
     --bc-ios-alert: rgb(44 44 46 / 0.98);
     --bc-ios-alert-line: #545458;
     --bc-ios-alert-pressed: rgb(255 255 255 / 0.1);
+    --bc-permission-icon: #8FB6E6;
+    --bc-permission-sheet: #1C1C1E;
+    --bc-permission-ink: #F2F2F7;
+    --bc-permission-text: #D1D1D6;
+    --bc-permission-note: #AEAEB2;
+    --bc-permission-filled: #2D5E90;
+    --bc-on-permission-filled: #FFFFFF;
+    --bc-permission-link: #8FB6E6;
+    --bc-empty-download: #2D5E90;
+    --bc-on-empty-download: #FFFFFF;
     --bc-ios-menu-line: rgb(84 84 88 / 0.6);
     --bc-ios-menu-gap: rgb(0 0 0 / 0.3);
     --bc-more-open: rgb(244 244 242 / 0.12);

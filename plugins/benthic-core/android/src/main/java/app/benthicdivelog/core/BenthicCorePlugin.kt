@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
@@ -15,6 +16,7 @@ import android.util.Base64
 import android.util.Log
 import android.view.WindowManager
 import androidx.activity.result.ActivityResult
+import androidx.core.content.ContextCompat
 import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
 import com.getcapacitor.PermissionState
@@ -46,6 +48,10 @@ import org.json.JSONArray
         Permission(strings = [Manifest.permission.ACCESS_FINE_LOCATION], alias = "bluetoothLocation"),
         // « Télécharger » of a trip's photo on Android 7 to 9 (declared up to API 28 in the manifest).
         Permission(strings = [Manifest.permission.WRITE_EXTERNAL_STORAGE], alias = "storage"),
+        // Asked at first use, after Benthic's explanation (task 2026-12-26-679): the gauge camera, and the position (while
+        // the app is in use only: no background location permission is declared).
+        Permission(strings = [Manifest.permission.CAMERA], alias = "camera"),
+        Permission(strings = [Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION], alias = "location"),
     ],
 )
 class BenthicCorePlugin : Plugin() {
@@ -1901,6 +1907,59 @@ class BenthicCorePlugin : Plugin() {
         val status = bluetoothStatusObject()
         Log.i(TAG, "Bluetooth permission: ${status.optString("permission")}")
         call.resolve(status)
+    }
+
+    /**
+     * The state of a permission asked at first use (task 2026-12-26-679): {state: "granted"|"denied"|"prompt"}. "denied":
+     * refused and the system will not ask again (only the settings can give it); "prompt" also covers a permission refused
+     * once that the system can still ask. The position is granted with the approximate one alone.
+     */
+    private fun appPermissionState(name: String): String {
+        if (name == "location" && (
+                ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)) {
+            return "granted"
+        }
+        return when (getPermissionState(name)) {
+            PermissionState.GRANTED -> "granted"
+            PermissionState.DENIED -> "denied"
+            else -> "prompt"
+        }
+    }
+
+    /** {name: "camera"|"location"} → {state}. Never asks. */
+    @PluginMethod
+    fun permissionStatus(call: PluginCall) {
+        val name = call.getString("name") ?: ""
+        if (name != "camera" && name != "location") return call.reject("Unknown permission: $name", "UNKNOWN_PERMISSION")
+        call.resolve(JSObject().put("state", appPermissionState(name)))
+    }
+
+    /** {name: "camera"|"location"} → {state}: the system's request, once Benthic's explanation was accepted. */
+    @PluginMethod
+    fun requestAppPermission(call: PluginCall) {
+        val name = call.getString("name") ?: ""
+        if (name != "camera" && name != "location") return call.reject("Unknown permission: $name", "UNKNOWN_PERMISSION")
+        if (appPermissionState(name) == "granted") return call.resolve(JSObject().put("state", "granted"))
+        requestPermissionForAlias(name, call, "appPermissionResult")
+    }
+
+    @PermissionCallback
+    private fun appPermissionResult(call: PluginCall) {
+        val name = call.getString("name") ?: ""
+        val state = appPermissionState(name)
+        Log.i(TAG, "Permission $name: $state")
+        // Just refused: the refusal is shown now, whether the system could ask again or not.
+        call.resolve(JSObject().put("state", if (state == "granted") "granted" else "denied"))
+    }
+
+    /**
+     * The position is read by the web view (navigator.geolocation) on Android: this method is the iOS one
+     * (CoreLocation), kept here so that the contract is the same on both systems.
+     */
+    @PluginMethod
+    fun currentPosition(call: PluginCall) {
+        call.reject("The position is read by the web view on Android", "UNIMPLEMENTED")
     }
 
     /** The system dialog that turns Bluetooth on; resolves with bluetoothStatus. */

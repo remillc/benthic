@@ -47,6 +47,8 @@ final class GaugeCameraController: UIViewController, AVCapturePhotoCaptureDelega
     private let manualButton = UIButton(type: .custom)
 
     private var cameraShown = false
+    /// The alert « Appareil photo non autorisé » waits for this screen to be on screen.
+    private var refusedPending = false
     private var alertShown = false
     private var torchOn = false
     private var busy = false
@@ -298,9 +300,19 @@ final class GaugeCameraController: UIViewController, AVCapturePhotoCaptureDelega
         view.setNeedsLayout()
     }
 
-    private func showPermission(_ message: String, button: Bool) {
+    private func showPermission(_ message: String, button: Bool, action: String = "") {
         cameraShown = false
-        permissionLabel.text = message
+        if action.isEmpty {
+            permissionLabel.text = message
+        } else {
+            // The reason, then in bold the sentence that says what the button does (task 2026-12-26-679, ios-manometre-autorisation).
+            let text = NSMutableAttributedString(string: message + "\n", attributes: [.font: UIFont.systemFont(ofSize: 16)])
+            text.append(NSAttributedString(string: action, attributes: [.font: UIFont.systemFont(ofSize: 16, weight: .semibold)]))
+            let paragraph = NSMutableParagraphStyle()
+            paragraph.alignment = .center
+            text.addAttribute(.paragraphStyle, value: paragraph, range: NSRange(location: 0, length: text.length))
+            permissionLabel.attributedText = text
+        }
         permissionLabel.isHidden = false
         permissionButton.isHidden = !button
         shutter.isHidden = true
@@ -315,20 +327,73 @@ final class GaugeCameraController: UIViewController, AVCapturePhotoCaptureDelega
 
     // MARK: Permission and camera
 
+    /// iPad (task 2026-12-26-679): Benthic's explanation was shown over the dive before this screen (`askNow`), so the camera's
+    /// frame is drawn and iOS asks at once (tablette-autorisation-appareil-photo-systeme); a refusal is the alert over the frame.
+    /// iPhone: the explanation is here, its button asks (ios-manometre-autorisation); a refusal is the alert over it.
+    private var asksOverFrame: Bool {
+        (options["askNow"] as? Bool ?? false) || UIDevice.current.userInterfaceIdiom == .pad
+    }
+
     private func checkPermission() {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
-        case .authorized: startCamera()
-        case .notDetermined: showPermission(text("permissionReason"), button: true)
-        default: showPermission(text("permissionDenied"), button: false)
+        case .authorized:
+            startCamera()
+        case .notDetermined:
+            if asksOverFrame {
+                showFrameOnly()
+                askPermission()
+            } else {
+                showPermission(text("permissionReason"), button: true, action: text("permissionAction"))
+            }
+        default:
+            if asksOverFrame { showFrameOnly() } else { showPermission(text("permissionReason"), button: true, action: text("permissionAction")) }
+            presentRefused()
         }
     }
 
     @objc private func askPermission() {
         AVCaptureDevice.requestAccess(for: .video) { granted in
             DispatchQueue.main.async {
-                if granted { self.startCamera() } else { self.showPermission(self.text("permissionDenied"), button: false) }
+                if granted { self.startCamera() } else { self.presentRefused() }
             }
         }
+    }
+
+    /// The camera's frame and its hints, without the camera (while iOS asks, or after a refusal on iPad).
+    private func showFrameOnly() {
+        cameraShown = false
+        permissionLabel.isHidden = true
+        permissionButton.isHidden = true
+        shutter.isHidden = false
+        shutter.isEnabled = false
+        scrim.isHidden = false
+        rim.isHidden = false
+        hintMain.isHidden = false
+        hintSub.isHidden = false
+        alertCard.isHidden = true
+        view.setNeedsLayout()
+    }
+
+    /// « Appareil photo non autorisé » with « Saisir à la main » and « Réglages » (ios-autorisation-appareil-photo-refusee).
+    private func presentRefused() {
+        guard view.window != nil, presentedViewController == nil else {
+            refusedPending = true
+            return
+        }
+        refusedPending = false
+        let alert = UIAlertController(title: text("refusedTitle"), message: text("refusedText"), preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: text("manual"), style: .default) { [weak self] _ in self?.manualTapped() })
+        let settings = UIAlertAction(title: text("settings"), style: .default) { _ in
+            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+        }
+        alert.addAction(settings)
+        alert.preferredAction = settings
+        present(alert, animated: true)
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if refusedPending { presentRefused() }
     }
 
     private func startCamera() {
@@ -351,6 +416,7 @@ final class GaugeCameraController: UIViewController, AVCapturePhotoCaptureDelega
         permissionLabel.isHidden = true
         permissionButton.isHidden = true
         shutter.isHidden = false
+        shutter.isEnabled = true
         scrim.isHidden = false
         rim.isHidden = false
         flashButton.isHidden = !device.hasTorch
