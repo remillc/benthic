@@ -179,6 +179,9 @@ When a change makes such a feature, or changes one listed here, add or update it
   dive's « Photos et vidéos » too. A species added by hand (« Ajouter … vous-même ») is offered first in later searches.
   On a species' page, « Voir les N plongées dans le carnet » (under « Plongées », past 5 dives) filters the logbook to its
   dives; the × of the chip in the search box ends the filter.
+  By itself, with no setting, « Ajouter une espèce » lists first the species living near the dive site (else near the phone):
+  by sea for salt water (Marine Regions), by freshwater region for lakes, rivers and springs (FEOW), then the regions next to
+  it, within each kind of name match.
 - **For whom:** Benthic+.
 - **Where it could appear:** the help of the dive's « Faune et flore », the release notes.
 - **Source:** tasks 2026-12-22-653 and 2026-12-24-664; `app/src/lib/species.svelte.js` (`searchSpecies`, `syncOfflineSpecies`, `filterLogbookBySpecies`), `app/src/lib/species-offline.js`,
