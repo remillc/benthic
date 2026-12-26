@@ -224,7 +224,7 @@
         <div class="bc-edit-together--form">
           {#if form.kitAvailable}
             <div class="bc-edit-together--field">
-              <label class="bc-edit-together--label" for="bc-et-{uid}-kit">{t('multiDive.kit')}<span class="bc-edit-together--plus" title={t('benthicPlus.chipName')}>B+</span></label>
+              <label class="bc-edit-together--label" for="bc-et-{uid}-kit">{t('multiDive.kit')}</label>
               <select
                 id="bc-et-{uid}-kit"
                 class="bc-edit-together--input"
@@ -388,14 +388,6 @@
       font-size: 13px;
       line-height: 18px;
       color: var(--bc-text-2);
-    }
-    .bc-edit-together--plus {
-      margin-left: 6px;
-      padding: 1px 6px;
-      border-radius: 8px;
-      background: var(--bc-surface-container);
-      font-size: 11px;
-      font-weight: 700;
     }
     .bc-edit-together--textarea {
       padding-block: 8px;

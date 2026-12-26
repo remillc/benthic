@@ -197,7 +197,7 @@
   {#if legend}
     <div class="bc-desktop-pos-map--legend" role="group" aria-label={t('diveSite.legend')}>
       <span><i class="bc-desktop-pos-map--legend-yours" aria-hidden="true"></i>{t('diveSite.legendYours')}</span>
-      {#if shared.length}<span><i class="bc-desktop-pos-map--legend-shared" aria-hidden="true"></i>{t('sharedSites.commonMapButton')}<b class="bc-desktop-pos-map--legend-plus">B+</b></span>{/if}
+      {#if shared.length}<span><i class="bc-desktop-pos-map--legend-shared" aria-hidden="true"></i>{t('sharedSites.commonMapButton')}</span>{/if}
       <span><svg width="14" height="14" viewBox="0 0 28 28" aria-hidden="true"><path d={CROSS} /></svg>{t('sites.newSite')}</span>
     </div>
   {/if}
@@ -322,12 +322,6 @@
     }
     .bc-desktop-pos-map--legend-shared {
       background: var(--bc-shared-site);
-    }
-    .bc-desktop-pos-map--legend-plus {
-      font-family: Georgia, serif;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--bc-alarm);
     }
     :global(.bc-desktop-pos-map--shared) {
       display: flex;

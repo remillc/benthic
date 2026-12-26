@@ -33,7 +33,7 @@
   ensureSpecies();
 
   const list = $derived(diveObservations(speciesState.observations, diveId));
-  /** iPad (tablette-plongee-notes-faune): an iOS grouped section, its uppercase header with « B+ » and « Ajouter », then the rows. */
+  /** iPad (tablette-plongee-notes-faune): an iOS grouped section, its uppercase header with « Ajouter », then the rows. */
   const iosPad = $derived(speciesLook() === 'ios-pad');
 
   /** @type {'add'|'new'|null} */
@@ -182,7 +182,7 @@
 <section class="bc-dive-species" class:bc-dive-species--ios-pad={iosPad} aria-labelledby="bc-dive-species-title-{diveId}">
   <div class="bc-dive-species--head">
     {#if iosPad}
-      <h3 class="bc-dive-species--title" id="bc-dive-species-title-{diveId}"><Icon name="leaf" size={15} weight={2.2} />{t('species.section')}<span class="bc-dive-species--plus" title={t('benthicPlus.chipName')}>B+</span></h3>
+      <h3 class="bc-dive-species--title" id="bc-dive-species-title-{diveId}"><Icon name="leaf" size={15} weight={2.2} />{t('species.section')}</h3>
     {:else}
       <span class="bc-dive-species--icon" aria-hidden="true"><Icon name="leaf" size={22} weight={1.8} /></span>
       <h3 class="bc-dive-species--title" id="bc-dive-species-title-{diveId}">{t('species.section')}</h3>
@@ -366,17 +366,6 @@
         color: var(--bc-species-accent);
         text-transform: uppercase;
         letter-spacing: 0.3px;
-      }
-
-      & .bc-dive-species--plus {
-        margin-left: 4px;
-        padding: 1px 6px;
-        border-radius: 6px;
-        background: var(--bc-species-plus-chip);
-        color: var(--bc-species-accent);
-        font-size: 11px;
-        line-height: 16px;
-        letter-spacing: 0;
       }
 
       & .bc-dive-species--add {

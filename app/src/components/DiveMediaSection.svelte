@@ -63,7 +63,7 @@
     const videos = counts.videos ? t('detail.mediaVideos', { n: counts.videos }) : '';
     return t('detail.mediaSynced', { counts: photos && videos ? t('detail.mediaBoth', { photos, videos }) : photos || videos });
   });
-  /** iPad (tablette-plongee-notes-faune): an iOS grouped section, its uppercase header with « B+ », the thumbnails, then a
+  /** iPad (tablette-plongee-notes-faune): an iOS grouped section, its uppercase header, the thumbnails, then a
    * « 3 photos et 1 vidéo » row that opens the gallery, and « Sur tous vos appareils. » under the group. */
   const iosPad = $derived(speciesLook() === 'ios-pad');
   /** A phone's dive detail (task 2026-12-25-674): a card with its icon and title. */
@@ -169,7 +169,7 @@
     <!-- Phones (detail3-android-notes, detail3-ios-notes; task 2026-12-25-674): the title and its icon inside the card. -->
   {:else if iosPad}
     <h2 class="bc-dive-media--title">
-      <svg class="bc-dive-media--title-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2" /><circle cx="12" cy="13" r="3.5" /><path d="M8 6l2-3h4l2 3" /></svg>{t('detail.photos')}<span class="bc-dive-media--plus" title={t('benthicPlus.chipName')}>B+</span>
+      <svg class="bc-dive-media--title-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2" /><circle cx="12" cy="13" r="3.5" /><path d="M8 6l2-3h4l2 3" /></svg>{t('detail.photos')}
     </h2>
   {:else}
     <h2 class="bc-dive-media--title">{t('detail.photos')}</h2>
@@ -473,17 +473,6 @@
         stroke-width: 2.2;
         stroke-linecap: round;
         stroke-linejoin: round;
-      }
-
-      & .bc-dive-media--plus {
-        margin-left: 4px;
-        padding: 1px 6px;
-        border-radius: 6px;
-        background: var(--bc-species-plus-chip);
-        color: var(--bc-species-accent);
-        font-size: 11px;
-        line-height: 16px;
-        letter-spacing: 0;
       }
 
       & .bc-dive-media--card {
