@@ -136,6 +136,21 @@ export function sameComputer(piece, computer) {
 }
 
 /**
+ * The logbook computer names (models, as the filter's options list them) whose dives are a computer piece's: the same model
+ * exactly (any case, spacing or accent), never a longer one that contains it (« Shearwater Perdix » is not « Shearwater Perdix
+ * AI »). The piece's logbook model, else its brand and model, else its name. The serial number is not compared: the filter
+ * selects dives by model.
+ * @param {{ computerModel?: string, brand?: string, model?: string, name?: string }} piece
+ * @param {string[]} names
+ * @returns {string[]}
+ */
+export function pieceComputerNames(piece, names) {
+  const typed = [piece.brand, piece.model].filter(Boolean).join(' ');
+  const keys = new Set((piece.computerModel ? [piece.computerModel] : [typed, piece.name]).map(modelKey).filter(Boolean));
+  return names.filter((n) => keys.has(modelKey(n)));
+}
+
+/**
  * The brand of a computer model among the brands given, or '': `vendor` when it is given, else the longest brand the
  * text starts with (any case or spacing), so "Heinrichs Weikamp OSTC 4" is « Heinrichs Weikamp ».
  * @param {string|string[]|null|undefined} model

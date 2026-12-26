@@ -112,3 +112,13 @@ test('Garmin Descent G2, Mk1 and X50i have their picture; Garmin has a logo (tas
   const logos = JSON.parse(readFileSync(new URL('../../data/dive-computer-images/logos.json', import.meta.url), 'utf8'));
   assert.ok(logos.some((l) => l.vendor === 'Garmin' && l.slug === 'logo-garmin'));
 });
+
+test('a computer piece counts the dives of its exact model only, never of a longer model that contains it', async () => {
+  const { pieceComputerNames } = await import('../../app/src/lib/dc-model.js');
+  const names = ['Shearwater Perdix AI', 'Shearwater Petrel 2', 'Shearwater Petrel 3'];
+  assert.deepEqual(pieceComputerNames({ computerModel: 'Shearwater Perdix' }, names), []);
+  assert.deepEqual(pieceComputerNames({ computerModel: 'shearwater  perdix ai' }, names), ['Shearwater Perdix AI']);
+  assert.deepEqual(pieceComputerNames({ computerModel: 'Shearwater Petrel' }, names), []);
+  assert.deepEqual(pieceComputerNames({ brand: 'Shearwater', model: 'Petrel 3', name: 'Mon Petrel' }, names), ['Shearwater Petrel 3']);
+  assert.deepEqual(pieceComputerNames({ name: 'Shearwater Petrel 2' }, names), ['Shearwater Petrel 2']);
+});
