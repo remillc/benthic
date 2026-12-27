@@ -6,9 +6,9 @@
     "de": ["Alle Tauchgänge mit einem Tipp geladen", "Jede Minute unter Wasser im Blick", "Jede Tauchreise neu erleben", "Arten aller Meere in deinem Logbuch", "Deine besten Tauchplätze wiederfinden", "Dein Fortschritt in Zahlen", "Plane deinen nächsten Tauchgang", "Keine Wartung mehr verpassen", "Dein Logbuch auf all deinen Geräten"],
     "es": ["Todas tus inmersiones, descargadas con un toque", "Repasa cada minuto bajo el agua", "Revive cada viaje de buceo", "Especies de todos los mares, en tu diario", "Vuelve a tus mejores sitios", "Tu progreso, en cifras", "Planifica tu próxima inmersión", "No vuelvas a olvidar un mantenimiento", "Tu diario en todos tus dispositivos"],
     "it": ["Tutte le immersioni, scaricate con un tocco", "Rivedi ogni minuto sott’acqua", "Rivivi ogni viaggio di immersione", "Le specie di tutti i mari, nel tuo logbook", "Ritrova i tuoi siti migliori", "I tuoi progressi, in cifre", "Pianifica la tua prossima immersione", "Non saltare più una manutenzione", "Il tuo logbook su tutti i tuoi dispositivi"],
-    "ja": ["すべてのダイビングを、ワンタップで取り込み", "水中の一分一秒をふり返る", "ダイビング旅行の思い出をもう一度", "世界中の海の生き物を、ログブックに", "お気に入りのポイントをすぐ見つける", "上達ぶりを数字で", "次のダイビングを計画", "器材のメンテナンスを忘れない", "すべてのデバイスでログブックを"],
+    "ja": ["すべてのダイビングを、\u200bワンタップで取り込み", "水中の一分一秒を\u200bふり返る", "ダイビング旅行の\u200b思い出を\u200bもう一度", "世界中の海の生き物を、\u200bログブックに", "お気に入りの\u200bポイントを\u200bすぐ見つける", "上達ぶりを\u200b数字で", "次のダイビングを\u200b計画", "器材の\u200bメンテナンスを\u200b忘れない", "すべての\u200bデバイスで\u200bログブックを"],
     "ko": ["모든 다이빙을 한 번에 다운로드", "물속의 매 순간을 다시 보기", "다이빙 여행을 다시 떠올리기", "전 세계 바다의 생물을 로그북에", "최고의 포인트를 다시 찾기", "숫자로 보는 나의 성장", "다음 다이빙을 계획하기", "장비 점검을 놓치지 않기", "모든 기기에서 나의 로그북"],
-    "zh": ["一键下载你的所有潜水", "回顾水下的每一分钟", "重温每一次潜水旅行", "全球海洋物种，尽在你的日志", "轻松找回你最爱的潜点", "用数字看见你的进步", "规划你的下一次潜水", "不再错过任何保养", "你的日志，同步到所有设备"]
+    "zh": ["一键下载\u200b你的所有潜水", "回顾水下的\u200b每一分钟", "重温每一次\u200b潜水旅行", "全球海洋物种，\u200b尽在你的日志", "轻松找回\u200b你最爱的潜点", "用数字\u200b看见你的进步", "规划你的\u200b下一次潜水", "不再错过\u200b任何保养", "你的日志，\u200b同步到所有设备"]
   },
   "species": {
     "_order": "id, scientific name, family, drawing, photo (docs/mockups/app-store/images), then the common name per language",

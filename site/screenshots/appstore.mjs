@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0
 // The App Store screenshots of Benthic Dive Log (task 2026-12-27-686), made from the app in one language:
 //
-//   node site/screenshots/appstore.mjs --lang fr [--only iphone|ipad] [--scene 1,2] [--keep-raw]
+//   node site/screenshots/appstore.mjs --lang fr [--only iphone|ipad] [--scene 1,2] [--keep-raw] [--frames-only]
 //   (site/screenshots/store.mjs --store apple runs it once per language, after the header images)
 //
 // Nine scenes on each device, in the order of the mock-ups (docs/mockups/app-store, capture-iphone-N and capture-ipad-N):
@@ -33,7 +33,7 @@ const TEXT = JSON.parse(readFileSync(path.join(here, 'appstore-text.json'), 'utf
 const { values: opt } = parseArgs({
   options: {
     lang: { type: 'string', default: 'fr' }, only: { type: 'string' }, scene: { type: 'string' },
-    'keep-raw': { type: 'boolean', default: false },
+    'keep-raw': { type: 'boolean', default: false }, 'frames-only': { type: 'boolean', default: false },
   },
 });
 const lang = opt.lang;
@@ -72,9 +72,16 @@ const image = (name) => {
 
 try {
   const shots = {};
-  if (want('iphone')) shots.iphone = await phoneScreens();
-  if (want('ipad')) shots.ipad = await tabletScreens();
-  if (scenes.includes(9)) shots.mac = await macScreen();
+  if (opt['frames-only']) {
+    // --frames-only: the screens of an earlier run (kept with --keep-raw) put into their frames again.
+    const raw = (name) => Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [n, path.join(rawDir, `${name}-${n}.png`)]));
+    for (const d of ['iphone', 'ipad']) if (want(d)) shots[d] = raw(d);
+    shots.mac = raw('mac');
+  } else {
+    if (want('iphone')) shots.iphone = await phoneScreens();
+    if (want('ipad')) shots.ipad = await tabletScreens();
+    if (scenes.includes(9)) shots.mac = await macScreen();
+  }
   for (const device of ['iphone', 'ipad']) {
     if (!shots[device]) continue;
     const dir = path.join(outDir, device);
@@ -703,7 +710,7 @@ async function compose(device, n, shots, dir) {
     // The page is taller on the iPhone (1320 × 2868 is 2803 points at the board's width): the background goes on.
     .replace(`width: ${W}px; height: ${H}px; position: relative`, `width: ${W}px; height: ${Math.ceil(outH / k)}px; position: relative`);
   const fonts = pathToFileURL(path.join(root, 'docs/brand/fonts')).href;
-  const cjk = { ja: "'Yu Gothic UI', 'Yu Gothic', Meiryo, 'Hiragino Sans', ", ko: "'Malgun Gothic', 'Apple SD Gothic Neo', ", zh: "'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', " }[lang] ?? '';
+  const cjk = { ja: "'Yu Gothic', Meiryo, 'Hiragino Sans', ", ko: "'Malgun Gothic', 'Apple SD Gothic Neo', ", zh: "'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', " }[lang] ?? '';
   html = html.replace('<head>', `<head><style>
 @font-face { font-family: 'Outfit'; font-weight: 100 900; src: url('${fonts}/outfit-latin-variable.woff2') format('woff2'); }
 h1, h1 + div span, div > span { font-family: Outfit, ${cjk}system-ui, sans-serif !important; }
@@ -722,7 +729,7 @@ helmet { display: none; }
       const h1 = document.querySelector('h1');
       let size = 100;
       const count = () => Math.round(h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight));
-      while (count() > max && size > 60) {
+      while ((count() > max || h1.scrollWidth > h1.clientWidth + 1) && size > 60) {
         size -= 4;
         h1.style.fontSize = `${size}px`;
         h1.style.lineHeight = `${Math.round(size * 1.12)}px`;
