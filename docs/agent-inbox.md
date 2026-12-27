@@ -13282,7 +13282,7 @@ Dark at the top under the back, « Modifier » and « … » buttons, clear in t
 - [ ] With a very light photo (sand, sky), the title, place, dates and buttons stay readable on every platform.
 - [ ] The trip lists' small covers have no gradient.
 
-## [ ] 2026-12-27-685 iPad: the Entretien screen (Benthic+)
+## [x] 2026-12-27-685 iPad: the Entretien screen (Benthic+)
 
 Christian approved this mock-up on 27 December 2026. Until now the iPad had no Entretien screen; it gets the Android tablet's content in the iPad's style.
 
@@ -13297,6 +13297,8 @@ Christian approved this mock-up on 27 December 2026. Until now the iPad had no E
 **Mock-ups** (`docs/mockups`): `tablette-profil-entretien` (new); for behaviour: `android-tablette-profil-entretien-paysage`, `android-tablette-profil-entretien-noter-paysage`, `android-tablette-profil-entretien-rappel-paysage`, `android-tablette-profil-entretien-bouteille-paysage`, `ios-ent-liste`.
 
 **Check:**
-- [ ] On iPad, Profil › Entretien shows the échéances and the selected piece side by side.
-- [ ] The counters and the sidebar line match the list.
-- [ ] Without Benthic+, the row leads to the Benthic+ offer like the other Benthic+ screens.
+- [x] On iPad, Profil › Entretien shows the échéances and the selected piece side by side.
+- [x] The counters and the sidebar line match the list.
+- [x] Without Benthic+, the row leads to the Benthic+ offer like the other Benthic+ screens.
+
+**Done (27 December 2026):** iPad variants of the list pane (components/ProfileMaintenanceList.svelte: 380 pt, grouped lists, the delay after the line) and of the piece's pane (components/PieceMaintenance.svelte: name and « Modifier », the card, the grouped history; no bar on iPad), the sidebar line « 1 en retard · 1 bientôt » without the badge, the profile list 340 pt on iPad; « Noter un entretien » and « Modifier le rappel » open the same dialogs as before. Without Benthic+ the whole Profil section is absent (App.svelte), as for the other Benthic+ screens. Side by side: tests/visual/maintenance-685.json. Kept: the app's wording (« Prévue le », the list's note, « cette pièce », the history titles), dates in the diver's format.

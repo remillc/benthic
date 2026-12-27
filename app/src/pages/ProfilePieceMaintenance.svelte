@@ -2,7 +2,8 @@
   // @ts-check
   // The maintenance of one piece (task 2026-11-18-274): the page; its content is components/PieceMaintenance.svelte. On a phone
   // (ent-piece-android, astuce-rappel-android) the bar has no title, the pencil that edits the piece and the ⋮ menu, and the
-  // piece's type and name stand in large type under it.
+  // piece's type and name stand in large type under it. On iPad (task 2026-12-27-685, tablette-profil-entretien) the pane has no
+  // bar: it draws the piece's name and « Modifier » itself.
   import { Page, Navbar, Link } from 'framework7-svelte';
   import PieceMaintenance from '../components/PieceMaintenance.svelte';
   import { loadInventory } from '../lib/inventory.svelte.js';
@@ -16,6 +17,7 @@
   import { openPopupMenu } from '../lib/popup-menu.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { tValue } from '../lib/i18n.js';
+  import { ipad } from '../lib/layout.svelte.js';
 
   /** @type {{ f7route: { params: Record<string, string> }, f7router: any }} */
   let { f7route, f7router } = $props();
@@ -77,7 +79,7 @@
     {/snippet}
   </Navbar>
   {#if profileWide()}
-    <ProfileFrame section="maintenance" list="maintenance" selected={id}><PieceMaintenance {id} {f7router} /></ProfileFrame>
+    <ProfileFrame section="maintenance" list="maintenance" selected={id} bar={ipad() ? 'none' : 'main'}><PieceMaintenance {id} {f7router} onedit={ipad() ? edit : undefined} /></ProfileFrame>
   {:else}
     <PieceMaintenance {id} {f7router} hero />
   {/if}

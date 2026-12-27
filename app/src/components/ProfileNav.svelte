@@ -44,12 +44,17 @@
   const since = $derived(hero.since);
   const divesLine = $derived(total ? t('gear.profile.divesSince', { n: total, year: String(since) }) : t('gear.profile.noDive'));
   const overdue = $derived(overdueBadge());
+  /** iPad (task 2026-12-27-685, tablette-profil-entretien): one line under « Entretien », the counts of its list (« 1 en retard · 1 bientôt »). */
+  const upkeepCounts = $derived.by(() => {
+    const { counts } = maintenanceSections();
+    return [counts.overdue ? t('maintenance.cardLine.overdue', { n: counts.overdue }) : '', counts.soon ? t('maintenance.cardLine.soon', { n: counts.soon }) : ''].filter(Boolean).join(' · ') || t('maintenance.cardLine.allGood');
+  });
   /** The two lines under « Entretien »: the most overdue piece in red, then what comes up soon. */
   const upkeepText = $derived(upkeepLines(maintenanceSections(), (id) => gear.pieces.find((g) => g.id === id)?.name ?? ''));
   /** @type {Record<string, string>} */
   const lines = $derived({
     gear: gear.ready && visibleGear().length ? `${t('gear.inventory.pieces', { n: visibleGear().length })} · ${t('gear.inventory.kitCount', { n: gear.kits.length })}` : t('gear.profile.noPiece'),
-    maintenance: '',
+    maintenance: onIpad ? upkeepCounts : '',
     trips: profileWindow ? '' : tripsLine(logTrips(), tripsState.files.filter(isEmptyTrip).length),
     species: profileWindow || !speciesPlus() ? '' : speciesProfileLine(),
     certs: accountLock.locked ? '' : documentsLine(diver.certs),
@@ -90,11 +95,11 @@
             <span class="bc-profile-nav--label">{t(e.label)}</span>
             {#if lines[e.id]}<span class="bc-profile-nav--supporting">{lines[e.id]}</span>{/if}
             {#if accountLock.locked && (e.id === 'certs' || e.id === 'info')}<span class="bc-profile-nav--supporting"><LockedLine /></span>{/if}
-            {#if e.id === 'maintenance' && upkeepText.late}<span class="bc-profile-nav--supporting bc-profile-nav--late">{upkeepText.late}</span>{/if}
-            {#if e.id === 'maintenance' && upkeepText.soon}<span class="bc-profile-nav--supporting">{upkeepText.soon}</span>{/if}
+            {#if e.id === 'maintenance' && !onIpad && upkeepText.late}<span class="bc-profile-nav--supporting bc-profile-nav--late">{upkeepText.late}</span>{/if}
+            {#if e.id === 'maintenance' && !onIpad && upkeepText.soon}<span class="bc-profile-nav--supporting">{upkeepText.soon}</span>{/if}
             {#if e.id === 'info' && !accountLock.locked}<span class="bc-profile-nav--encrypted"><Icon name="lock" size={14} />{t('gear.profile.encrypted')}</span>{/if}
           </span>
-          {#if e.id === 'maintenance' && overdue > 0}<span class="bc-profile-nav--badge" role="status" aria-label={t('maintenance.badge', { n: overdue })}>{overdue}</span>{/if}
+          {#if e.id === 'maintenance' && !onIpad && overdue > 0}<span class="bc-profile-nav--badge" role="status" aria-label={t('maintenance.badge', { n: overdue })}>{overdue}</span>{/if}
         </button>
       {/if}
     {/each}
