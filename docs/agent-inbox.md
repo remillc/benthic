@@ -13244,3 +13244,57 @@ Larger images (72 px and up, species page photos) do not change.
 **Check:**
 - [ ] No species thumbnail between 40 and 56 px is left at its old size.
 - [ ] The Notes grid wraps to one more column when the pane widens, and long names wrap without overflow.
+
+## [ ] 2026-12-27-683 « Avion dans … » banner on iPhone, iPad and desktop
+
+Christian decided this on 27 December 2026. The logbook banner from task 98 (Android phone and tablet) comes to the other platforms, with the same content and behaviour. It is free, not Benthic+.
+
+**1. What it shows:** while a wait before flying is running, a banner « Avion dans 17 h 05 » with « Permis demain à 8 h 35 » under it. Same colours as Android: background #FBE3B2, plane icon #B4530F, a chevron at the end. Touching it (clicking on desktop) opens the Désaturation tool. It disappears when the wait is over, and leaves with the dive if that dive is deleted.
+
+**2. Where:**
+- iPhone: under the search field of the Carnet, above the first year header.
+- iPad: at the top of the logbook list, under the search field, above the first year header.
+- Desktop: above the logbook table, full width of the list pane. It opens Outils › Désaturation.
+
+**3. Same data everywhere.** The wait comes from the log book, so the desktop app and the tablet show the same banner as the phone when they hold the same dives.
+
+**Mock-ups** (`docs/mockups`): `ios-carnet-avion`, `ipad-carnet-avion`, `bureau-carnet-avion`; Android for reference: `android-carnet-avion`, `android-tablette-carnet-avion-paysage`.
+
+**Check:**
+- [ ] After a dive less than the wait ago, the banner shows on iPhone, iPad and desktop with the same times as on Android.
+- [ ] The banner opens Désaturation and goes away when the wait ends or the dive is deleted.
+
+## [ ] 2026-12-27-684 Trip page: a dark gradient over the cover photo
+
+Christian decided this on 27 December 2026. On a light cover photo, the white title and the round buttons were hard to read.
+
+**1. The gradient:** over the trip's cover photo (and over the grey placeholder when there is none), on every platform:
+`linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.62) 100%)`
+Dark at the top under the back, « Modifier » and « … » buttons, clear in the middle, dark at the bottom under « Séjour en centre de plongée », the trip name and the dates. It is drawn above the photo and below the text and buttons.
+
+**2. Where:** only the large cover at the top of the trip page (200 px and up). The small 112 px covers (trip lists, wide desktop list) and the cover chooser do not change.
+
+**Mock-ups** (`docs/mockups`): `ios-profil-voyage`, `profil-voyage-android`, `profil-voyage-menu-android`, `tablette-profil-voyage`, `android-tablette-profil-voyage-paysage`, `bureau-profil-voyage`, `bureau-profil-voyage-large`.
+
+**Check:**
+- [ ] With a very light photo (sand, sky), the title, place, dates and buttons stay readable on every platform.
+- [ ] The trip lists' small covers have no gradient.
+
+## [ ] 2026-12-27-685 iPad: the Entretien screen (Benthic+)
+
+Christian approved this mock-up on 27 December 2026. Until now the iPad had no Entretien screen; it gets the Android tablet's content in the iPad's style.
+
+**1. Layout:** the Profil sidebar on the left with « Entretien » selected, then two columns:
+- **Échéances** (380 pt): title « Entretien », the three counters (en retard in red, dans 60 jours, à jour), then grouped lists « En retard », « Bientôt », « À jour ». Each row: the piece and the service, then « Due le … » or « Le …, ou dans N plongées » and the delay (« En retard de 46 jours » red and semibold, else grey). Under the lists: « Vous recevez une notification 30 jours avant chaque échéance, et le jour même. »
+- **Fiche of the selected piece** (the rest): name, « Détendeur · deux étages · 180 plongées », « Modifier » top right; card « Entretien » with the interval, the delay, the progress bar (plongées sur 100 · heures, Échéance), buttons « Noter un entretien » (filled) and « Modifier le rappel » (tinted); « Historique d’entretien »; the footnote on counted dives.
+
+**2. Sidebar line:** the Entretien row shows « 1 en retard · 1 bientôt » (the counts of the list, white when the row is selected).
+
+**3. Behaviour:** the same as the Android tablet (`android-tablette-profil-entretien-paysage` and its « noter », « rappel », « bouteille » mock-ups): selecting a row opens its fiche on the right; « Noter un entretien » and « Modifier le rappel » open the same sheets as on iPhone.
+
+**Mock-ups** (`docs/mockups`): `tablette-profil-entretien` (new); for behaviour: `android-tablette-profil-entretien-paysage`, `android-tablette-profil-entretien-noter-paysage`, `android-tablette-profil-entretien-rappel-paysage`, `android-tablette-profil-entretien-bouteille-paysage`, `ios-ent-liste`.
+
+**Check:**
+- [ ] On iPad, Profil › Entretien shows the échéances and the selected piece side by side.
+- [ ] The counters and the sidebar line match the list.
+- [ ] Without Benthic+, the row leads to the Benthic+ offer like the other Benthic+ screens.
