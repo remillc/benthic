@@ -87,6 +87,35 @@ export const RELEASE_NOTES = {
         },
       ],
     },
+    {
+      title: { fr: 'Faune et flore', en: 'Wildlife', de: 'Tiere und Pflanzen', es: 'Fauna y flora', ja: '動植物', it: 'Fauna e flora', ko: '동식물', zh: '动植物' },
+      lines: [
+        {
+          label: 'improved',
+          only: 'plus',
+          fr: 'Dans les notes d’une plongée, les espèces observées s’affichent en cartes, avec une grande image.',
+          en: 'In a dive’s notes, the species seen show as cards, with a large picture.',
+          de: 'In den Notizen eines Tauchgangs erscheinen die beobachteten Arten als Karten mit großem Bild.',
+          es: 'En las notas de una inmersión, las especies observadas aparecen como tarjetas, con una imagen grande.',
+          ja: 'ダイブのメモで、観察した種が大きな画像付きのカードで表示されます。',
+          it: 'Nelle note di un’immersione, le specie osservate appaiono come schede, con un’immagine grande.',
+          ko: '다이브 메모에서 관찰한 종이 큰 이미지가 있는 카드로 표시돼요.',
+          zh: '在潜水的备注中，观察到的物种以带大图的卡片显示。',
+        },
+        {
+          label: 'improved',
+          only: 'plus',
+          fr: 'Les images des espèces sont plus grandes dans les listes et la recherche.',
+          en: 'Species pictures are larger in the lists and the search.',
+          de: 'Die Bilder der Arten sind in den Listen und in der Suche größer.',
+          es: 'Las imágenes de las especies son más grandes en las listas y la búsqueda.',
+          ja: 'リストと検索で、種の画像が大きくなりました。',
+          it: 'Le immagini delle specie sono più grandi negli elenchi e nella ricerca.',
+          ko: '목록과 검색에서 종 이미지가 더 커졌어요.',
+          zh: '列表和搜索中的物种图片更大了。',
+        },
+      ],
+    },
   ],
   '0.18.0': [
     {

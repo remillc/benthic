@@ -13218,7 +13218,9 @@ On save, the kit is created with all the dive's pieces and becomes the dive's se
 - [ ] Updating a kit leaves earlier dives' equipment untouched.
 - [ ] « Annuler » in both snackbars fully undoes the action.
 
-## [ ] 2026-12-26-682 Species: thumbnails 25 % larger; Faune et flore as cards in the Notes tab
+## [x] 2026-12-26-682 Species: thumbnails 25 % larger; Faune et flore as cards in the Notes tab
+
+Done in Species: thumbnails 25 % larger, Faune et flore as cards in the Notes tab (task 682)
 
 Christian decided this on 26 December 2026.
 
@@ -13304,3 +13306,45 @@ Christian approved this mock-up on 27 December 2026. Until now the iPad had no E
 - [x] Without Benthic+, the row leads to the Benthic+ offer like the other Benthic+ screens.
 
 **Done (27 December 2026):** iPad variants of the list pane (components/ProfileMaintenanceList.svelte: 380 pt, grouped lists, the delay after the line) and of the piece's pane (components/PieceMaintenance.svelte: name and « Modifier », the card, the grouped history; no bar on iPad), the sidebar line « 1 en retard · 1 bientôt » without the badge, the profile list 340 pt on iPad; « Noter un entretien » and « Modifier le rappel » open the same dialogs as before. Without Benthic+ the whole Profil section is absent (App.svelte), as for the other Benthic+ screens. Side by side: tests/visual/maintenance-685.json. Kept: the app's wording (« Prévue le », the list's note, « cette pièce », the history titles), dates in the diver's format.
+
+## [ ] 2026-12-27-686 App Store graphics: nine iPhone and nine iPad screenshots after the new mock-ups
+
+Christian approved these screenshots on 27 December 2026, after Apple's « App Store asset best practices »: the strongest features first (only the first three show in search results), an order that follows how a diver uses the app, short captions that say the benefit, no other platform's interface, no prices. `site/screenshots/store.mjs --store apple` keeps making them from the app, in every App Store language (en, fr, de, es, ja, it, ko, zh-Hans); French is the reference.
+
+**1. The sets** (`docs/mockups/app-store`, `capture-iphone-N` and `capture-ipad-N`). Same nine scenes on both, in this order:
+
+| # | iPhone | iPad | Caption (fr) | Pill |
+| --- | --- | --- | --- | --- |
+| 1 | Download in progress (`ecran-ios-telechargement`) | Logbook with the « Avion dans … » banner and dive N° 64 (`ecran-ipad-carnet`) | Toutes vos plongées, téléchargées en un geste | |
+| 2 | Dive detail N° 64 (`ecran-ios-detail`) | Full-screen profile, Température and Déco layers on, gas switch event, cursor in deco (`ecran-ipad-profil`) | Revoyez chaque minute sous l’eau | |
+| 3 | Trip page, Bonaire (`ecran-ios-voyage`) | same (`ecran-ipad-voyage`) | Revivez chaque voyage de plongée | Benthic+ |
+| 4 | Species page, Baliste picasso (`ecran-ios-espece`) | species list and page (`ecran-ipad-espece`) | Les espèces de toutes les mers, dans votre carnet | Benthic+ |
+| 5 | Sites, map of Québec (`ecran-ios-sites`) | same (`ecran-ipad-sites`) | Retrouvez vos meilleurs sites | |
+| 6 | Statistics dashboard (`ecran-ios-stats`) | Statistics, « Étanche » selected (`ecran-ipad-stats`) | Votre progression, en chiffres | |
+| 7 | Planner from the logbook (`ecran-ios-planificateur`) | Planner (`ecran-ipad-planificateur`) | Planifiez votre prochaine plongée | |
+| 8 | Service (`ecran-ios-entretien`) | Service, with a piece's page (`ecran-ipad-entretien`, task 685) | Ne manquez plus un entretien | Benthic+ |
+| 9 | Sync: a Mac, an iPad and an iPhone showing the same logbook, joined by dotted lines to a sync badge | same composition, landscape | Votre carnet sur tous vos appareils | Benthic+ |
+
+**2. The look:**
+- Background: `linear-gradient(180deg, #2A6FB0 0%, #1F5C99 24%, #0C3866 72%, #072A4D 100%)`, a radial halo `rgba(255,255,255,0.14)` at the top right, and faint rays fading out by mid-height.
+- Caption: Outfit 700, 100 px (on 1290 px width), white, centred, at most two lines on iPhone and one line on iPad.
+- « Benthic+ » pill above the caption on the Benthic+ scenes: Outfit 700, 48 px, white text, white 16 % fill, 3 px border at 55 %. « Benthic+ » is never translated. No price, no « gratuit » or « payant ».
+- iPhone: the screen in a dark phone frame (#0A2440), 2.45 × the 390 × 844 screen, starting below the caption and cut by the bottom edge.
+- iPad: the screen 2.2 × the 1180 × 820 screen, nearly full width (48 px margins), starting below the caption and cut by the bottom edge, so the interface text stays readable. Scene 9 keeps its three devices whole.
+- Scene 9's computer is **a Mac** (`ecran-bureau-carnet-macos`, macOS menu bar, ⌘ shortcuts): Apple refuses other platforms' interfaces. No Windows title bar or Ctrl shortcuts in any App Store picture.
+
+**3. The demo logbook** (add what the script's logbook lacks; the same data in every language, metric units):
+- 64 dives, 11 sites, 2019–2026, last dive today. Dive **N° 64, Les Escoumins, Côte-Nord, Québec, Monday 2026-12-21, 10 h 40**: 30,2 m, 47 min, water 2,8 °C, air −6 °C, salt water, open circuit, average 16,3 m, CNS 13 %, OTU 30, computer deco ZHL-16C GF 50/75. **A deco dive**: about 15 min at 26–30 m, slow ascent along the wall, air then **EAN50 at 21 m** (gas switch event at 24 min 20 s), stops at 6 m and 3 m. The computer's stops give the Déco layer of scene 2 (3 m, then 6 m, then 3 m).
+- The other rows, the Bonaire trip (10–17 October 2026, 9 dives, Salt Pier, 1000 Steps, Hilma Hooker N° 56…), the species, the service dates, the statistics and the planned dive are in the `ecran-*` files: copy their values.
+- The « Avion dans 17 h 05 / Permis demain à 11 h 27 » banner (task 683) shows on the logbook of scenes 1 (iPad) and 9.
+- Photos: `docs/mockups/app-store/images/` (credits in its README). The species thumbnails on iPad scene 4 use the Wikimedia photos; Algue étoilée keeps its drawing.
+
+**4. Captions in the other languages:** translate the meaning, short, one benefit per line, in the app's tone; send the eight captions of each language in the task's report for Christian to check.
+
+**5. Files:** `build/store/appstore/<lang>/iphone/NN-<scene>.png` (01-download, 02-dive, 03-trip, 04-species, 05-sites, 06-statistics, 07-planner, 08-service, 09-sync) and `ipad/NN-<scene>.png` (01-logbook, then the same). The old scenes (equipment, best mix) leave the App Store sets; the Google Play sets do not change in this task. `tools/dev/appstore-media.mjs` uploads the new sets in the new order.
+
+**Check:**
+- [ ] Nine iPhone (1320 × 2868) and nine iPad (2752 × 2064) PNGs without alpha per language, in the order above.
+- [ ] The French set matches the mock-ups; the iPad scenes are cut by the bottom edge and readable.
+- [ ] No Windows interface, no price, « Benthic+ » untranslated.
+- [ ] Dive N° 64 shows the same numbers in every scene and language.

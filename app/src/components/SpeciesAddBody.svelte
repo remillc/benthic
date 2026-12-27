@@ -82,8 +82,9 @@
   const iosLook = $derived(look === 'ios-phone' || look === 'ios-pad');
   /** A phone's board gives the credits without the offline sentence (faune-ajouter-android, ios-faune-ajouter). */
   const phone = $derived(look === 'page' || look === 'ios-phone');
-  /** The results' tile, as the boards draw it: 56 px on an Android phone, 52 on an iPhone, 48 on a tablet and a computer. */
-  const tile = $derived(look === 'page' ? 56 : look === 'ios-phone' ? 52 : 48);
+  /** The results' tile, as the boards draw it (25 % larger since task 2026-12-26-682): 70 px on an Android phone, 65 on an
+   * iPhone, 60 on a tablet and a computer. */
+  const tile = $derived(look === 'page' ? 70 : look === 'ios-phone' ? 65 : 60);
   const ownRows = $derived(rows.filter((r) => r.own));
   const catalogueRows = $derived(rows.filter((r) => r.species));
   const groups = $derived(regionGroups(catalogueRows, query, (r) => regional.has(r.key)));
@@ -112,7 +113,7 @@
   {@const name = r.own ? r.own.name : (r.species?.name ?? '')}
   {@const sci = r.own ? (r.own.scientificName ?? '') : (r.species?.scientificName ?? '')}
   <button type="button" class="bc-species-add--row" disabled={busy} onclick={() => onpick(r)}>
-    <SpeciesThumb speciesId={r.key} photo={r.species?.photo ?? null} own={r.own?.photo ?? null} drawing={r.species?.drawing ?? r.own?.drawing ?? null} size={tile} radius={tile === 56 ? 12 : 10} results />
+    <SpeciesThumb speciesId={r.key} photo={r.species?.photo ?? null} own={r.own?.photo ?? null} drawing={r.species?.drawing ?? r.own?.drawing ?? null} size={tile} radius={tile === 70 ? 15 : 12} results />
     <span class="bc-species-add--texts">
       <span class="bc-species-add--name">{name}<SpeciesNameTag source={r.own ? null : r.species?.nameSource} /></span>
       {#if sci}<span class="bc-species-add--sci">{sci}</span>{/if}
