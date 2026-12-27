@@ -71,12 +71,13 @@ export function speciesDrawing(key) {
   return k ? { key: k, path: SPECIES_DRAWINGS[k], background: `var(--bc-species-art-${k})` } : { key: null, path: FALLBACK_DRAWING, background: 'var(--bc-species-placeholder)' };
 }
 
-/** The sides the mock-ups draw, by tile side: a 48 px row, a 72 px thumbnail, a 128 px card, the 140 px tile of « Nouvelle espèce »
+/** The sides the mock-ups draw, by tile side: a 48 px row, the 55 and 65 px rows (task 2026-12-26-682), a 72 px thumbnail, a 128 px card, the 140 px tile of « Nouvelle espèce »
  * (task 2026-12-24-673), the 240 px observation photo. */
-const DRAWN = new Map([[48, 29], [72, 44], [128, 84], [140, 88], [240, 148]]);
+const DRAWN = new Map([[48, 29], [55, 34], [65, 40], [72, 44], [128, 84], [140, 88], [240, 148]]);
 
-/** The search results of « Ajouter une espèce » (task 2026-12-24-670): about 80 % of the tile, as the boards draw it. */
-const RESULTS = new Map([[48, 39], [52, 43], [56, 46]]);
+/** The search results of « Ajouter une espèce » (task 2026-12-24-670): about 80 % of the tile, as the boards draw it
+ * (60, 65 and 70 px since task 2026-12-26-682). */
+const RESULTS = new Map([[48, 39], [52, 43], [56, 46], [65, 54], [70, 58]]);
 
 /** The wide headers of the phones, by width: the 358 px picture across the card (faune-*-fiche-android, ios-faune-*-fiche,
  * faune-observation-android, profil-espece-android, ios-profil-espece: 240, 220 or 210 px high) draws it at 221 px. */

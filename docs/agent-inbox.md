@@ -13218,7 +13218,9 @@ On save, the kit is created with all the dive's pieces and becomes the dive's se
 - [ ] Updating a kit leaves earlier dives' equipment untouched.
 - [ ] « Annuler » in both snackbars fully undoes the action.
 
-## [ ] 2026-12-26-682 Species: thumbnails 25 % larger; Faune et flore as cards in the Notes tab
+## [x] 2026-12-26-682 Species: thumbnails 25 % larger; Faune et flore as cards in the Notes tab
+
+Done in Species: thumbnails 25 % larger, Faune et flore as cards in the Notes tab (task 682)
 
 Christian decided this on 26 December 2026.
 

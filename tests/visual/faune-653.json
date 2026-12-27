@@ -158,7 +158,7 @@
     "eval": "(()=>{const e=document.querySelector('.bc-dive-species');if(e)e.scrollIntoView({block:'end'});return !!e})()"
    },
    {
-    "click": ".bc-dive-species--row"
+    "click": ".bc-dive-species--card"
    },
    {
     "wait": 1500

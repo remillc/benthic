@@ -2196,7 +2196,7 @@
     "wait": 300
    },
    {
-    "click": ".bc-dive-species--row"
+    "click": ".bc-dive-species--card"
    },
    {
     "wait": 1500

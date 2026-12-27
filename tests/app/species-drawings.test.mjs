@@ -93,6 +93,10 @@ test('the drawing is about 60 % of the tile, as the mock-ups draw it, and never 
   assert.equal(drawingSize(40), 24);
   // the search results draw it at about 80 % (task 670), tiles unchanged
   assert.deepEqual([48, 52, 56].map((s) => drawingSize(s, s, { results: true })), [39, 43, 46]);
+  // task 682: the thumbnails 25 % larger, the drawing as the boards draw it (profil-voyage-android, ios-profil-especes,
+  // tablette-profil-especes, profil-especes-android; faune-ajouter-android, ios-faune-ajouter, tablette-faune-ajouter)
+  assert.deepEqual([50, 55, 60, 65, 70].map((s) => drawingSize(s)), [30, 34, 36, 40, 42]);
+  assert.deepEqual([60, 65, 70].map((s) => drawingSize(s, s, { results: true })), [49, 54, 58]);
   assert.match(read('app/src/components/SpeciesAddBody.svelte'), /<SpeciesThumb [^>]*size=\{tile\}[^>]* results \/>/);
   const thumb = read('app/src/components/SpeciesThumb.svelte');
   assert.match(thumb, /\{#if shown && own && label\}/);
