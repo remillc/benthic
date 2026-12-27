@@ -731,6 +731,8 @@
     /* The hint of an empty row in the iOS form of « Nouveau voyage » (ios-profil-voyage-nouveau). */
     --bc-trip-ios-hint: #C4C4C6;
     --bc-trip-on-cover: #FFFFFF;
+    /* Over the trip page's large cover, photo or not (task 2026-12-27-684): dark under the buttons and the title, clear between. */
+    --bc-trip-cover-shade: linear-gradient(180deg, rgb(0 0 0 / 0.35) 0%, rgb(0 0 0 / 0) 30%, rgb(0 0 0 / 0) 45%, rgb(0 0 0 / 0.62) 100%);
     --bc-trip-cover-button: rgb(0 0 0 / 0.28);
     --bc-trip-chip-line: #C9C8C3;
     --bc-trip-doc: #ECEAE5;
@@ -1194,6 +1196,7 @@
     --bc-trip-on-empty-disc: #A9C7EA;
     --bc-trip-ios-hint: #5A5D62;
     --bc-trip-on-cover: #FFFFFF;
+    --bc-trip-cover-shade: linear-gradient(180deg, rgb(0 0 0 / 0.35) 0%, rgb(0 0 0 / 0) 30%, rgb(0 0 0 / 0) 45%, rgb(0 0 0 / 0.62) 100%);
     --bc-trip-cover-button: rgb(0 0 0 / 0.36);
     --bc-trip-chip-line: #5A5D62;
     --bc-trip-doc: #2A2C30;

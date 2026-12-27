@@ -13264,7 +13264,9 @@ Christian decided this on 27 December 2026. The logbook banner from task 98 (And
 - [ ] After a dive less than the wait ago, the banner shows on iPhone, iPad and desktop with the same times as on Android.
 - [ ] The banner opens Désaturation and goes away when the wait ends or the dive is deleted.
 
-## [ ] 2026-12-27-684 Trip page: a dark gradient over the cover photo
+## [x] 2026-12-27-684 Trip page: a dark gradient over the cover photo
+
+Done in Trip page: a dark gradient over the large cover, photo or not (task 684)
 
 Christian decided this on 27 December 2026. On a light cover photo, the white title and the round buttons were hard to read.
 
