@@ -37,7 +37,24 @@ export const PLUS_FIRST = new Map([
 
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
-  next: [],
+  next: [
+    {
+      title: OTHER,
+      lines: [
+        {
+          label: 'new',
+          fr: 'Sur iPhone, iPad et ordinateur, le carnet affiche « Avion dans … » tant que l’attente avant l’avion n’est pas finie. Touchez-le pour ouvrir Désaturation.',
+          en: 'On iPhone, iPad and computer, the logbook shows « Flying in … » until the wait before flying is over. Tap it to open Desaturation.',
+          de: 'Auf iPhone, iPad und Computer zeigt das Logbuch « Flug in … », bis die Wartezeit vor dem Fliegen vorbei ist. Tippen Sie darauf, um Desaturierung zu öffnen.',
+          es: 'En iPhone, iPad y ordenador, el diario muestra « Vuelo en … » hasta que termina la espera antes de volar. Tóquelo para abrir Desaturación.',
+          ja: 'iPhone、iPad、パソコンでも、飛行機までの待ち時間が終わるまでログブックに「搭乗可能まで …」を表示します。タップすると脱飽和を開きます。',
+          it: 'Su iPhone, iPad e computer, il logbook mostra « Volo tra … » finché l’attesa prima del volo non è finita. Toccalo per aprire Desaturazione.',
+          ko: 'iPhone, iPad, 컴퓨터에서도 비행 전 대기가 끝날 때까지 로그북에 « … 후 비행 가능 »이 표시돼요. 누르면 탈포화가 열려요.',
+          zh: '在 iPhone、iPad 和电脑上，飞行前的等待结束之前，日志会显示「…后可乘机」。点按即可打开脱饱和。',
+        },
+      ],
+    },
+  ],
   '0.18.0': [
     {
       title: { fr: 'Autorisations', en: 'Permissions', de: 'Berechtigungen', es: 'Permisos', ja: '許可', it: 'Autorizzazioni', ko: '권한', zh: '权限' },

@@ -13245,7 +13245,7 @@ Larger images (72 px and up, species page photos) do not change.
 - [ ] No species thumbnail between 40 and 56 px is left at its old size.
 - [ ] The Notes grid wraps to one more column when the pane widens, and long names wrap without overflow.
 
-## [ ] 2026-12-27-683 « Avion dans … » banner on iPhone, iPad and desktop
+## [x] 2026-12-27-683 « Avion dans … » banner on iPhone, iPad and desktop
 
 Christian decided this on 27 December 2026. The logbook banner from task 98 (Android phone and tablet) comes to the other platforms, with the same content and behaviour. It is free, not Benthic+.
 
@@ -13261,8 +13261,10 @@ Christian decided this on 27 December 2026. The logbook banner from task 98 (And
 **Mock-ups** (`docs/mockups`): `ios-carnet-avion`, `ipad-carnet-avion`, `bureau-carnet-avion`; Android for reference: `android-carnet-avion`, `android-tablette-carnet-avion-paysage`.
 
 **Check:**
-- [ ] After a dive less than the wait ago, the banner shows on iPhone, iPad and desktop with the same times as on Android.
-- [ ] The banner opens Désaturation and goes away when the wait ends or the dive is deleted.
+- [x] After a dive less than the wait ago, the banner shows on iPhone, iPad and desktop with the same times as on Android.
+- [x] The banner opens Désaturation and goes away when the wait ends or the dive is deleted.
+
+Done in `feature/inbox-683`: the shared FlightBanner (already in the phone/iPad logbook and the desktop list) takes each mock-up's place: iPhone 6 px under the band, the year header 16 px below; iPad the list's 12 px margins; desktop the table's width, 8 px under the band. Checked side by side (tests/visual/flight-banner-683.json, a fixed clock through the new `initScript` entry of compare.mjs); the click opens Désaturation on all three.
 
 ## [ ] 2026-12-27-684 Trip page: a dark gradient over the cover photo
 
