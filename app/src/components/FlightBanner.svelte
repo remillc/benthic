@@ -3,7 +3,7 @@
   // The logbook banner while a wait before flying is running (task 2026-11-13-98,
   // docs/mockups/android-carnet-avion.dc.html): "Avion dans 17 h 05", "Permis demain à 8 h 35".
   // It opens the Desaturation tool and disappears when the wait is over. Tertiary: what waits
-  // for the diver (docs/system-design.md).
+  // for the diver (docs/system-design.md). The same banner on iPhone, iPad and desktop (task 2026-12-27-683).
   import Icon from './Icon.svelte';
   import { logbook } from '../lib/logbook.svelte.js';
   import { settings } from '../lib/settings.svelte.js';
@@ -54,6 +54,17 @@
       display: flex;
       align-items: center;
       gap: 12px;
+    }
+
+    /* iPhone (docs/mockups/ios-carnet-avion.dc.html): close under the band, the year header 16 px under it. iPad
+       (ipad-carnet-avion): the list's 12 px margins. Desktop: DesktopLogbook places it over the table. */
+    :global(html.ios:not(.bc-ipad)) .bc-flight-banner {
+      margin: 6px 16px 0;
+    }
+
+    :global(html.bc-ipad) .bc-flight-banner {
+      width: calc(100% - 24px);
+      margin: 12px 12px 0;
     }
 
     .bc-flight-banner--icon {

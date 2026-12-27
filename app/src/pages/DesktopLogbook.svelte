@@ -1524,6 +1524,9 @@
       flex: none;
       & > :global(.bc-flight-banner) {
         translate: 0 calc(-1 * var(--bc-band-rise, 0px));
+        /* The table's width (docs/mockups/bureau-carnet-avion.dc.html): it stops where the list stops, before the divider. */
+        width: calc(100% - 9px);
+        margin: 8px 9px 0 0;
       }
     }
     .bc-desktop-logbook--titles {

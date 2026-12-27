@@ -131,6 +131,16 @@ test('the desktop logbook shows the shared flight banner above its dive table', 
   assert.match(page, /<\/DesktopHeader>\s*<FlightBanner\s*\/>[\s\S]*<table class="bc-desktop-logbook--table"/);
 });
 
+test('iPhone, iPad and desktop place the banner as their mock-ups do (task 2026-12-27-683)', () => {
+  const banner = readFileSync(new URL('../../app/src/components/FlightBanner.svelte', import.meta.url), 'utf8');
+  const desktop = readFileSync(new URL('../../app/src/pages/DesktopLogbook.svelte', import.meta.url), 'utf8');
+  const phone = readFileSync(new URL('../../app/src/pages/Logbook.svelte', import.meta.url), 'utf8');
+  assert.match(phone, /<FlightBanner \/>/);
+  assert.match(banner, /html\.ios:not\(\.bc-ipad\)\) \.bc-flight-banner \{\s*margin: 6px 16px 0;/);
+  assert.match(banner, /html\.bc-ipad\) \.bc-flight-banner \{\s*width: calc\(100% - 24px\);\s*margin: 12px 12px 0;/);
+  assert.match(desktop, /:global\(\.bc-flight-banner\) \{[^}]*width: calc\(100% - 9px\);\s*margin: 8px 9px 0 0;/);
+});
+
 test('a time in words: tomorrow, today, yesterday; further away as a date', () => {
   const now = '2026-11-07T10:00:00';
   const tomorrow = formatDayAt('2026-11-08T08:35:00', now);

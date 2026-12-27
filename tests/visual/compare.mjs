@@ -29,7 +29,7 @@
 //   { "name"?: "…", "mockup": "docs/…dc.html", "frame"?: 0, "route": "/settings/units", "device": "phone",
 //     "theme"?: "md"|"ios", "plus"?: true, "setup"?: [step…], "skip"?: "why", "note"?: "…", "category"?: "units",
 //     "chrome"?: 36, "frameStyle"?: "width: 980px", "platform"?: "darwin", "query"?: "profile-window", "access"?: { "noLogbook"?: true, "signedIn"?: true, "granted"?: true, "plan"?: "bureau" }, "crop"?: { "selector": "…", "text"?: "<regex>", "top"?: 16 },
-//     "window"?: { "top": 1360, "height": 800 }, "animationsAt"?: 2000, "overlays"?: true }
+//     "window"?: { "top": 1360, "height": 800 }, "animationsAt"?: 2000, "overlays"?: true, "initScript"?: "<script>" }
 // Steps, run in order after the route is open (each waits a little after itself):
 //   { "click": "<selector>", "text"?: "<regex>" }   clicks the first visible match (whose text matches);
 //   { "eval": "<expression>" }                      runs in the page (awaited);
@@ -45,6 +45,8 @@
 // that ended before the pause is no longer listed).
 // `overlays`: a board whose dialog, sheet or alert is drawn after the frame with position: fixed (centred on the board's
 // page, so outside the frame): those elements are moved into the frame, which becomes their containing block.
+// `initScript` runs in the page before the app (a fixed clock, for example: tests/visual/flight-banner-683.json).
+// `initScript` runs in the page before the app (a fixed clock, for example: tests/visual/flight-banner-683.json).
 // `access` puts the desktop app in a state of its right and plan (the options of tests/e2e/navigation.mjs openTab, task 483).
 
 import { spawnSync } from 'node:child_process';
@@ -323,7 +325,7 @@ for (const e of entries) {
     const chrome = e.chrome ?? (macWindow ? 24 : sideWindow ? 36 : 0);
     const height = e.crop ? Math.max(d.height, frame.height) : frame.height - chrome;
     const open = e.plus ? openPlusTab : openTab;
-    const tab = await open(width, height, d.mobile, false, d.desktop, { theme: e.theme ?? d.theme, scale: d.scale, platform: e.platform, query: e.query, access: e.access });
+    const tab = await open(width, height, d.mobile, false, d.desktop, { theme: e.theme ?? d.theme, scale: d.scale, platform: e.platform, query: e.query, access: e.access, initScript: e.initScript });
     try {
       // The system bars a mock-up draws (status bar): the same room at the top of the app.
       // --bc-safe-top too: the app's own panes (the profile's, ProfileFrame) read it, as on the device where both are the same.
