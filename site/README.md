@@ -77,6 +77,14 @@ It writes into `build/store/appstore/<lang>/` (not in git), every file a PNG wit
 
 The app's safe area is set as on the device (iPhone 62 points at the top and 34 at the bottom, iPad 24 and 20) and an iOS status bar is drawn over it (9:41, full signal, Wi-Fi and battery; white over the blue header band, black over a light page). The « Feedback » tab and the development switches are off in every store picture. Apple's other rules: 1 to 10 screenshots per device and language; the pictures must show the app as it runs on that device, with no other platform's interface.
 
+To put them on the iOS version being prepared in App Store Connect (screenshots and header; nothing is submitted):
+
+```sh
+ASC_ISSUER_ID=<issuer id> node tools/dev/appstore-media.mjs --dry-run   # then without --dry-run
+```
+
+The API key, the issuer id and the options are described at the top of the script.
+
 ## Download page
 
 The version and the sizes of the installers are in one place: `DESKTOP_RELEASE` in `build.mjs`; the addresses are built from that version by `installerUrl()` (see below). No release carries desktop installers yet, so it holds placeholders (the app's version, no size) and the build prints a warning; set `placeholder: false` once they are filled. The visitor's system is found by a small inline script (`navigator.userAgentData.platform`, else the user agent): its card comes first, the two others below. Without JavaScript, or on a phone or tablet, the three systems are equal cards. The thank-you page uses the same addresses and puts the visitor's system first, filled.
