@@ -37,7 +37,8 @@ startErrorReports({
   app: () => ({ plan: benthicPlusSubscriber() ? 'plus' : 'free', diveCount: logbook.dives.length }),
   route: () => {
     try {
-      return f7.views.main?.router?.currentRoute?.path ?? '';
+      // The view on screen: each section has its own, and the logbook's (the main view) keeps its page behind the others.
+      return (f7.views.current ?? f7.views.main)?.router?.currentRoute?.path ?? '';
     } catch {
       return '';
     }

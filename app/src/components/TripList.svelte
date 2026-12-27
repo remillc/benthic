@@ -14,7 +14,7 @@
   // Only the newest trip is a large card with its cover (task 2026-12-23-656), pale with a photo icon until it has one; every
   // older trip is a compact card: a grey tile with the suitcase, its place, region and dates, a chevron. A trip with no dive
   // yet (task 2026-12-16-610) shows « Aucune plongée » after its dates. `add`: the « + » of « Nouveau voyage » beside the title (the iPad's pane, tablette-profil-voyages).
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import Icon from './Icon.svelte';
   import { isEmptyTrip, tripsByYear } from '../lib/trips.js';
   import { tripsState, logTrips, filesByTrip, tripCoverSrc } from '../lib/trips.svelte.js';
@@ -44,15 +44,18 @@
 
   /** The covers, by trip file and photo. @type {Record<string, string>} */
   let covers = $state({ ...known });
+  // The covers already read are taken untracked: this effect writes `covers`, and reading it here too ran the effect again
+  // after each of its own writes, without end once every cover was known (effect_update_depth_exceeded).
   $effect(() => {
     const wanted = years.flatMap((y) => y.trips).filter((e) => e.trip.key === first && e.file?.coverHash);
     tripsState.files;
+    const had = untrack(() => covers);
     (async () => {
       /** @type {Record<string, string>} */
       const next = {};
       for (const { trip, file } of wanted) {
         const key = `${file?.id}:${file?.coverHash}`;
-        next[key] = covers[key] ?? (await tripCoverSrc(file, trip).catch(() => ''));
+        next[key] = had[key] ?? (await tripCoverSrc(file, trip).catch(() => ''));
       }
       covers = next;
       known = { ...known, ...next };
