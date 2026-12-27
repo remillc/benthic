@@ -193,8 +193,8 @@ body { background: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 30%, #0C3866 100%
 }
 /**
  * The App Store header's page, 2622 × 1475 CSS pixels: the feature graphic's blue and rays, the logo, the name and the
- * headline stacked in the middle (Apple crops the picture to the screen's shape: everything that matters stays within the
- * central 37 % of the width and the middle of the height), and along the bottom a dive's profile with its water column
+ * headline stacked in the middle (Apple crops the picture to the screen's shape: the three stay inside its art safe area,
+ * 1402 × 962 px at the centre of the universal asset, so 701 × 481 CSS pixels), and along the bottom a dive's profile with its water column
  * (docs/system-design.md: #D4E2F2 at the surface to #5584B5 at depth, the #1F2124 line), cut by the crop at no loss.
  */
 function headerHtml(lang) {
@@ -211,12 +211,13 @@ html, body { margin: 0; width: ${W}px; height: ${H}px; overflow: hidden; }
 body { background: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 30%, #0C3866 100%); color: #FFFFFF; font-family: ${fontStack(lang)}; position: relative; }
 .bc-store-feature--rays { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(4px); mask-image: linear-gradient(180deg, #000 0, transparent 70%); }
 .bc-store-header--profile { position: absolute; left: 0; top: 0; width: ${W}px; height: ${H}px; }
-.bc-store-header { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); width: 960px; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.bc-store-header--icon { width: 280px; height: 280px; margin-bottom: 44px; }
+.bc-store-header { position: absolute; left: 50%; top: 570px; transform: translate(-50%, -50%); width: 680px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+/* 570px: the centre of Apple's safe area (y 660 to 1622 px of 2950), above the middle of the picture. */
+.bc-store-header--icon { width: 180px; height: 180px; margin-bottom: 20px; }
 .bc-store-header--icon svg { width: 100%; height: 100%; display: block; }
-.bc-store-header--name { font-family: 'Outfit', ${fontStack(lang)}; font-size: 168px; font-weight: 600; letter-spacing: -1px; margin: 0 0 28px; line-height: 1; }
-.bc-store-header--headline { font-size: 64px; font-weight: 400; line-height: 1.2; margin: 0; color: #E3ECF6; }
-:lang(ja) .bc-store-header--headline, :lang(zh) .bc-store-header--headline, :lang(ko) .bc-store-header--headline { word-break: keep-all; text-wrap: balance; }
+.bc-store-header--name { font-family: 'Outfit', ${fontStack(lang)}; font-size: 128px; font-weight: 600; letter-spacing: -1px; margin: 0 0 20px; line-height: 1; }
+.bc-store-header--headline { font-size: 48px; font-weight: 400; line-height: 1.2; margin: 0; color: #E3ECF6; text-wrap: balance; }
+:lang(ja) .bc-store-header--headline, :lang(zh) .bc-store-header--headline, :lang(ko) .bc-store-header--headline { word-break: keep-all; }
 </style></head><body>${rays()}
 <svg class="bc-store-header--profile" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="water" x1="0" y1="${surface}" x2="0" y2="${surface + 300}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#D4E2F2"/><stop offset="1" stop-color="#5584B5"/></linearGradient></defs>
 <polygon points="0,${surface} ${pts} ${W},${surface}" fill="url(#water)"/><polyline points="${pts}" fill="none" stroke="#1F2124" stroke-width="6" stroke-linejoin="round"/></svg>
