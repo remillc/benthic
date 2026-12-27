@@ -71,6 +71,22 @@ export const RELEASE_NOTES = {
         },
       ],
     },
+    {
+      title: { fr: 'Voyages', en: 'Trips', de: 'Reisen', es: 'Viajes', ja: '旅行', it: 'Viaggi', ko: '여행', zh: '旅行' },
+      lines: [
+        {
+          label: 'improved',
+          fr: 'Sur une photo de couverture claire, le nom du voyage, ses dates et les boutons restent lisibles.',
+          en: 'On a light cover photo, the trip’s name, its dates and the buttons stay readable.',
+          de: 'Auf einem hellen Titelbild bleiben der Name der Reise, ihre Daten und die Schaltflächen lesbar.',
+          es: 'Sobre una foto de portada clara, el nombre del viaje, sus fechas y los botones siguen legibles.',
+          ja: '明るいカバー写真でも、旅行名、日付、ボタンが読みやすくなりました。',
+          it: 'Su una foto di copertina chiara, il nome del viaggio, le date e i pulsanti restano leggibili.',
+          ko: '밝은 커버 사진에서도 여행 이름, 날짜, 버튼이 잘 보여요.',
+          zh: '在浅色封面照片上，旅行名称、日期和按钮依然清晰可读。',
+        },
+      ],
+    },
   ],
   '0.18.0': [
     {

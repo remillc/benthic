@@ -13266,7 +13266,9 @@ Christian decided this on 27 December 2026. The logbook banner from task 98 (And
 
 Done in `feature/inbox-683`: the shared FlightBanner (already in the phone/iPad logbook and the desktop list) takes each mock-up's place: iPhone 6 px under the band, the year header 16 px below; iPad the list's 12 px margins; desktop the table's width, 8 px under the band. Checked side by side (tests/visual/flight-banner-683.json, a fixed clock through the new `initScript` entry of compare.mjs); the click opens Désaturation on all three.
 
-## [ ] 2026-12-27-684 Trip page: a dark gradient over the cover photo
+## [x] 2026-12-27-684 Trip page: a dark gradient over the cover photo
+
+Done in Trip page: a dark gradient over the large cover, photo or not (task 684)
 
 Christian decided this on 27 December 2026. On a light cover photo, the white title and the round buttons were hard to read.
 

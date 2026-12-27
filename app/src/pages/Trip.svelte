@@ -957,6 +957,7 @@
       position: absolute;
       left: 50%;
       top: calc(var(--f7-safe-area-top, var(--bc-safe-top, 0px)) + 82px);
+      z-index: 1;
       transform: translateX(-50%);
       display: flex;
       color: var(--bc-trip-on-cover-none);
@@ -1011,11 +1012,12 @@
       color: var(--bc-field-placeholder);
     }
 
-    .bc-trip--cover-photo::after {
+    /* Task 2026-12-27-684: over the photo, or the colour when there is none, under the buttons and the texts (z-index 1). */
+    .bc-trip--cover::after {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgb(0 0 0 / 0.25) 0%, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / 0) 50%, rgb(0 0 0 / 0.55) 100%);
+      background: var(--bc-trip-cover-shade);
       pointer-events: none;
     }
 
