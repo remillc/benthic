@@ -13307,7 +13307,7 @@ Christian approved this mock-up on 27 December 2026. Until now the iPad had no E
 
 **Done (27 December 2026):** iPad variants of the list pane (components/ProfileMaintenanceList.svelte: 380 pt, grouped lists, the delay after the line) and of the piece's pane (components/PieceMaintenance.svelte: name and « Modifier », the card, the grouped history; no bar on iPad), the sidebar line « 1 en retard · 1 bientôt » without the badge, the profile list 340 pt on iPad; « Noter un entretien » and « Modifier le rappel » open the same dialogs as before. Without Benthic+ the whole Profil section is absent (App.svelte), as for the other Benthic+ screens. Side by side: tests/visual/maintenance-685.json. Kept: the app's wording (« Prévue le », the list's note, « cette pièce », the history titles), dates in the diver's format.
 
-## [ ] 2026-12-27-686 App Store graphics: nine iPhone and nine iPad screenshots after the new mock-ups
+## [x] 2026-12-27-686 App Store graphics: nine iPhone and nine iPad screenshots after the new mock-ups
 
 Christian approved these screenshots on 27 December 2026, after Apple's « App Store asset best practices »: the strongest features first (only the first three show in search results), an order that follows how a diver uses the app, short captions that say the benefit, no other platform's interface, no prices. `site/screenshots/store.mjs --store apple` keeps making them from the app, in every App Store language (en, fr, de, es, ja, it, ko, zh-Hans); French is the reference.
 
@@ -13344,7 +13344,9 @@ Christian approved these screenshots on 27 December 2026, after Apple's « App S
 **5. Files:** `build/store/appstore/<lang>/iphone/NN-<scene>.png` (01-download, 02-dive, 03-trip, 04-species, 05-sites, 06-statistics, 07-planner, 08-service, 09-sync) and `ipad/NN-<scene>.png` (01-logbook, then the same). The old scenes (equipment, best mix) leave the App Store sets; the Google Play sets do not change in this task. `tools/dev/appstore-media.mjs` uploads the new sets in the new order.
 
 **Check:**
-- [ ] Nine iPhone (1320 × 2868) and nine iPad (2752 × 2064) PNGs without alpha per language, in the order above.
-- [ ] The French set matches the mock-ups; the iPad scenes are cut by the bottom edge and readable.
-- [ ] No Windows interface, no price, « Benthic+ » untranslated.
-- [ ] Dive N° 64 shows the same numbers in every scene and language.
+- [x] Nine iPhone (1320 × 2868) and nine iPad (2752 × 2064) PNGs without alpha per language, in the order above.
+- [x] The French set matches the mock-ups; the iPad scenes are cut by the bottom edge and readable.
+- [x] No Windows interface, no price, « Benthic+ » untranslated.
+- [x] Dive N° 64 shows the same numbers in every scene and language.
+
+**Done (27 December 2026):** `site/screenshots/appstore.mjs` (run by `store.mjs --store apple` once per language, after the header) captures the real app (iOS look; iPhone 390 × 844, iPad 1180 × 820, Mac 1440 × 900 for scene 9) with the demo logbook of `appstore-logbook.mjs` (64 dives, 11 sites, N° 64 at Les Escoumins, the Bonaire trip, dive N° 57 for the planner) and the Benthic+ data written into the app's stores (gear and 11 reminders, trip details and photos, species with photos and description, two saved statistics), then puts each screen into its `capture-*.dc.html` frame with the caption of `appstore-text.json`. Maps through WebGL (SwiftShader, `BC_CHROME_GL=1` in the harness). The old App Store scenes are gone from store.mjs; Google Play is unchanged. Side by side: build/store/compare/fr-iphone.png and fr-ipad.png. Kept (the app as it is): the app's navigation (glass buttons, five tabs with Profil, « Mes sites / Carte mondiale »), the statistics' heat-map card and orange bars, « 2 j 2 h », 13 dives in 2026 (N° 52–64), the profile counts of the demo logbook, the download rows' dates, the planner's reading layout, the iPad statistic opening its dives, CNS 12 %, OTU 31 and average 16,4 m computed by the core, « -6,0 °C », only reminders the app allows (no computer seals), « Avion dans 17 h 04 ».

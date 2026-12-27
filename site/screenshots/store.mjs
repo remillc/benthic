@@ -28,14 +28,9 @@
 // Google's rules: each side 320–3840 px, the long side at most twice the short one, each file under 8 MB (printed).
 //
 // For the App Store it writes into build/store/appstore/<lang>/ (French serves fr-FR and fr-CA), every file a PNG without alpha
-// (Apple refuses it), in the iOS look (Framework7's ios theme) with an iOS status bar drawn over the safe area (9:41, full
-// signal and battery):
-//   - iphone/NN-<scene>.png        1320 × 2868, the 6.9-inch display (440 × 956 points at 3), the same seven scenes as the
-//                                  Play phone set: 01-logbook, 02-dive, 03-equipment, 04-service, 05-statistics, 06-planner,
-//                                  07-best-mix;
-//   - ipad/NN-<scene>.png          2752 × 2064, the 13-inch display in landscape (1376 × 1032 points at 2), the iPad's two
-//                                  panes, the Play tablet set's five scenes: 01-logbook, 02-equipment, 03-service,
-//                                  04-statistics, 05-planner;
+// (Apple refuses it):
+//   - iphone/NN-<scene>.png and ipad/NN-<scene>.png, 1320 × 2868 and 2752 × 2064, nine scenes each (docs/mockups/app-store):
+//                                  made by site/screenshots/appstore.mjs, which this script runs for each language (see it);
 //   - header.png                   5244 × 2950, the product page's header image: the logo, the name and the site's headline
 //                                  inside the centre of the picture (Apple crops it to the screen's shape), over the hero
 //                                  blue with a dive profile's water column along the bottom.
@@ -112,8 +107,6 @@ const { openTab, blankTab, sleep, cleanup } = await import('../../tests/e2e/navi
 try {
   if (apple) {
     for (const lang of want('header') ? langs : []) await header(lang);
-    for (const lang of want('iphone') ? langs : []) await phone(lang, IPHONE);
-    for (const lang of want('ipad') ? langs : []) await tablet(lang, IPAD);
   } else {
     if (want('icon')) await icon();
     for (const lang of want('feature') ? langs : []) await feature(lang);
@@ -122,6 +115,14 @@ try {
   }
 } finally {
   cleanup();
+}
+// The App Store's iPhone and iPad sets: site/screenshots/appstore.mjs, one process per language (its demo logbook is in the
+// language), after this harness has stopped (it uses the same development server's port).
+if (apple && (want('iphone') || want('ipad'))) {
+  for (const lang of langs) {
+    const run = spawnSync(process.execPath, [path.join(here, 'appstore.mjs'), '--lang', lang, ...(only ? ['--only', only] : [])], { stdio: 'inherit' });
+    if (run.status !== 0) process.exit(run.status ?? 1);
+  }
 }
 process.exit(0);
 

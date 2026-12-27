@@ -243,7 +243,9 @@ const profile = path.join(work, 'chrome');
 // Every tab runs as a foreground one: a tab left behind by a newer one was throttled as a background page, did not read the
 // responses it had asked for (the web font), and kept its connections to the development server busy; past six such tabs
 // (Chrome's limit per host) a new tab never got its first file (6 December 2026).
-const chrome = spawn(chromePath, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--disable-gpu', '--hide-scrollbars', '--mute-audio', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-features=IntensiveWakeUpThrottling', 'about:blank'], { stdio: 'ignore' });
+// BC_CHROME_GL=1 (site/screenshots/appstore.mjs): WebGL through SwiftShader, so that the pictures show the maps.
+const gl = process.env.BC_CHROME_GL ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu'];
+const chrome = spawn(chromePath, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', ...gl, '--hide-scrollbars', '--mute-audio', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-features=IntensiveWakeUpThrottling', 'about:blank'], { stdio: 'ignore' });
 children.push(chrome);
 let wsBase = '';
 for (let i = 0; i < 100 && !wsBase; i++) {
