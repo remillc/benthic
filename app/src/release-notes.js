@@ -345,5 +345,21 @@ export const RELEASE_NOTES = {
         },
       ],
     },
+    {
+      title: { fr: 'Voyages', en: 'Trips', de: 'Reisen', es: 'Viajes', ja: '旅行', it: 'Viaggi', ko: '여행', zh: '旅行' },
+      lines: [
+        {
+          label: 'fixed',
+          fr: 'La liste des voyages ne provoque plus d’erreur quand le dernier voyage a une photo de couverture.',
+          en: 'The trip list no longer causes an error when the latest trip has a cover photo.',
+          de: 'Die Reiseliste verursacht keinen Fehler mehr, wenn die neueste Reise ein Titelfoto hat.',
+          es: 'La lista de viajes ya no provoca un error cuando el último viaje tiene una foto de portada.',
+          ja: '最新の旅行にカバー写真があるとき、旅行の一覧でエラーが起きなくなりました。',
+          it: 'L’elenco dei viaggi non causa più un errore quando l’ultimo viaggio ha una foto di copertina.',
+          ko: '최근 여행에 커버 사진이 있을 때 여행 목록에서 오류가 나지 않아요.',
+          zh: '最新的旅行有封面照片时，旅行列表不再出错。',
+        },
+      ],
+    },
   ],
 };

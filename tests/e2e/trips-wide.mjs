@@ -152,6 +152,22 @@ export async function tripsWideFlows(h) {
     expect(`long list, ${what}: the trip chosen low in it opens and the list stays in place`, { top: before.top, long: true, selected: spot.trip }, await pane());
   }
 
+  // The newest trip gets a cover photo while the list is on screen: its cover is read once. The list's effect read the
+  // covers it wrote and ran without end (effect_update_depth_exceeded, the Android tablet's error reports, December 2026).
+  tab.logs.splice(0);
+  // Svelte's development build logs where the state was written in the loop (« updated at », TripList.svelte), then the error.
+  const looped = (l) => /effect_update_depth_exceeded|updated at[\s\S]*TripList\.svelte/.test(l);
+  await tab.run(async () => {
+    const T = await import('/src/lib/trips.svelte.js');
+    const trip = T.logTrips()[0];
+    const file = T.filesByTrip().get(trip.key);
+    await T.tripStore().save({ id: file?.id ?? null, trip, fields: { ...(file ?? {}), coverHash: 'e2e-cover' } });
+    await T.loadTrips();
+  });
+  // The cover is looked for in the background (the trip's photos): the loop, when there is one, starts once it is found.
+  for (let i = 0; i < 30 && !tab.logs.some((l) => looped(l)); i++) await sleep(200);
+  expect('a cover on the newest trip: no endless update', { loops: 0 }, { loops: tab.logs.filter((l) => looped(l)).length });
+
   // The form on the desktop: Pays is typed and completed, a text that names no country cannot be saved; Région is completed
   // from the regions of the trips.
   const fill = async (field, text) => {
