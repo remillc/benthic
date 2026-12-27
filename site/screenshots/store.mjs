@@ -31,9 +31,9 @@
 // (Apple refuses it):
 //   - iphone/NN-<scene>.png and ipad/NN-<scene>.png, 1320 × 2868 and 2752 × 2064, nine scenes each (docs/mockups/app-store):
 //                                  made by site/screenshots/appstore.mjs, which this script runs for each language (see it);
-//   - header.png                   5244 × 2950, the product page's header image: the logo, the name and the site's headline
+//   - header.png                   5244 × 2950, the product page's header image: the logo, « Benthic » and « DIVE LOG »
 //                                  inside the centre of the picture (Apple crops it to the screen's shape), over the hero
-//                                  blue with a dive profile's water column along the bottom.
+//                                  blue (docs/mockups/app-store/entete-app-store); the same picture in every language.
 //
 // It runs the app as tests/e2e/navigation.mjs runs it (imported for its harness: the development server, the core host
 // BENTHIC_HOST of the desktop build holding the sample logbook, Chrome, CHROME; see that file), without the development
@@ -193,37 +193,32 @@ body { background: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 30%, #0C3866 100%
 </div></body></html>`;
 }
 /**
- * The App Store header's page, 2622 × 1475 CSS pixels: the feature graphic's blue and rays, the logo, the name and the
- * headline stacked in the middle (Apple crops the picture to the screen's shape: the three stay inside its art safe area,
- * 1402 × 962 px at the centre of the universal asset, so 701 × 481 CSS pixels), and along the bottom a dive's profile with its water column
- * (docs/system-design.md: #D4E2F2 at the surface to #5584B5 at depth, the #1F2124 line), cut by the crop at no loss.
+ * The App Store header's page, 2622 × 1475 CSS pixels (drawn at 2), after the mock-up docs/mockups/app-store/entete-app-store
+ * (« Benthic — Captures des stores »): the ocean-night blue with a glow at the top right, soft light rays fading out at
+ * 70 %, and in the middle the round logo beside « Benthic » over « DIVE LOG ». No text to translate: one picture for every
+ * language (`lang` only sets the page's language).
  */
 function headerHtml(lang) {
-  const iconSvg = readFileSync(path.join(root, 'docs/brand/benthic-logo.svg'), 'utf8');
   const font = pathToFileURL(path.join(root, 'docs/brand/fonts')).href;
-  // The profile: a multilevel dive drawn across the whole width, the surface 330 px above the bottom edge.
-  const W = 2622, H = 1475, surface = H - 330;
-  const turns = [[0, 0], [0.06, 0.55], [0.12, 0.8], [0.2, 0.86], [0.28, 0.74], [0.34, 0.9], [0.42, 0.82], [0.5, 0.62], [0.58, 0.66],
-    [0.66, 0.48], [0.72, 0.5], [0.78, 0.3], [0.86, 0.3], [0.9, 0.14], [0.96, 0.14], [1, 0]];
-  const pts = turns.map(([x, d]) => `${(x * W).toFixed(0)},${(surface + d * 300).toFixed(0)}`).join(' ');
+  const W = 2622, H = 1475;
+  const rays = [[-450, 0, 0.035], [400, 700, 0.03], [950, 1450, 0.04], [1600, 1900, 0.035], [2150, 2622, 0.03]]
+    .map(([x1, x2, o]) => `<polygon points="3100,-1800 ${x1},${H} ${x2},${H}" fill="#fff" fill-opacity="${o}"/>`).join('');
   return `<!DOCTYPE html><html lang="${htmlLang(lang)}"><head><meta charset="utf-8"><style>
 ${fontFaces(font)}
 html, body { margin: 0; width: ${W}px; height: ${H}px; overflow: hidden; }
-body { background: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 30%, #0C3866 100%); color: #FFFFFF; font-family: ${fontStack(lang)}; position: relative; }
-.bc-store-feature--rays { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(4px); mask-image: linear-gradient(180deg, #000 0, transparent 70%); }
-.bc-store-header--profile { position: absolute; left: 0; top: 0; width: ${W}px; height: ${H}px; }
-.bc-store-header { position: absolute; left: 50%; top: 570px; transform: translate(-50%, -50%); width: 680px; display: flex; flex-direction: column; align-items: center; text-align: center; }
-/* 570px: the centre of Apple's safe area (y 660 to 1622 px of 2950), above the middle of the picture. */
-.bc-store-header--icon { width: 180px; height: 180px; margin-bottom: 20px; }
-.bc-store-header--icon svg { width: 100%; height: 100%; display: block; }
-.bc-store-header--name { font-family: 'Outfit', ${fontStack(lang)}; font-size: 128px; font-weight: 600; letter-spacing: -1px; margin: 0 0 20px; line-height: 1; }
-.bc-store-header--headline { font-size: 48px; font-weight: 400; line-height: 1.2; margin: 0; color: #E3ECF6; text-wrap: balance; }
-:lang(ja) .bc-store-header--headline, :lang(zh) .bc-store-header--headline, :lang(ko) .bc-store-header--headline { word-break: keep-all; }
-</style></head><body>${rays()}
-<svg class="bc-store-header--profile" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="water" x1="0" y1="${surface}" x2="0" y2="${surface + 300}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#D4E2F2"/><stop offset="1" stop-color="#5584B5"/></linearGradient></defs>
-<polygon points="0,${surface} ${pts} ${W},${surface}" fill="url(#water)"/><polyline points="${pts}" fill="none" stroke="#1F2124" stroke-width="6" stroke-linejoin="round"/></svg>
-<div class="bc-store-header"><div class="bc-store-header--icon">${iconSvg}</div>
-<p class="bc-store-header--name">Benthic</p><p class="bc-store-header--headline">${HEADLINE[lang]}</p></div></body></html>`;
+body { background: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 24%, #0C3866 72%, #072A4D 100%); color: #FFFFFF; font-family: 'Source Sans 3', sans-serif; position: relative; }
+.bc-store-header--glow { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 50% at 82% 0%, rgba(255,255,255,0.14), rgba(255,255,255,0) 70%); }
+.bc-store-header--rays { position: absolute; inset: 0; width: ${W}px; height: ${H}px; filter: blur(7px); mask-image: linear-gradient(180deg, #000 0, transparent 70%); }
+/* top 569.5px: the mock-up's 1139 px of 2950, inside Apple's safe area (y 660 to 1622 px). */
+.bc-store-header { position: absolute; left: 0; right: 0; top: 569.5px; display: flex; align-items: center; justify-content: center; gap: 80px; }
+.bc-store-header--logo { width: 336px; height: 336px; filter: drop-shadow(0 15px 30px rgba(0,0,0,0.35)); }
+.bc-store-header--text { display: flex; flex-direction: column; gap: 16px; }
+.bc-store-header--name { font-family: 'Outfit', sans-serif; font-size: 208px; line-height: 216px; font-weight: 700; letter-spacing: 1.2px; }
+.bc-store-header--tagline { font-size: 60px; line-height: 72px; font-weight: 600; letter-spacing: 16px; color: #D6EAFF; }
+</style></head><body><div class="bc-store-header--glow"></div>
+<svg class="bc-store-header--rays" viewBox="0 0 ${W} ${H}" aria-hidden="true">${rays}</svg>
+<div class="bc-store-header"><svg class="bc-store-header--logo" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="hl1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F5C99"/><stop offset="1" stop-color="#0C3866"/></linearGradient><linearGradient id="hl2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.45" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><circle cx="12" cy="12" r="11" fill="url(#hl1)"/><circle cx="12" cy="12" r="10.7" fill="none" stroke="url(#hl2)" stroke-width="0.6"/><path d="M5 14.1q3.5-3 7 0t7 0" fill="none" stroke="#072A4D" stroke-opacity="0.35" stroke-width="2.2" stroke-linecap="round"/><path d="M5 13q3.5-3 7 0t7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+<span class="bc-store-header--text"><span class="bc-store-header--name">Benthic</span><span class="bc-store-header--tagline">DIVE LOG</span></span></div></body></html>`;
 }
 /** The rays, copied from site/build.mjs (HELP_RAYS). */
 function rays() { return '<svg class="bc-store-feature--rays" aria-hidden="true" viewBox="0 0 390 1000" preserveAspectRatio="xMinYMin slice"><g fill="#fff"><polygon points="760,-900 -414,1000 -591.6,1000" fill-opacity="0.05"/><polygon points="760,-900 -190,1000 -290.4,1000" fill-opacity="0.045"/><polygon points="760,-900 72.6,1000 -112.8,1000" fill-opacity="0.06"/><polygon points="760,-900 188.5,1000 10.8,1000" fill-opacity="0.05"/></g></svg>'; }
