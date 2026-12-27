@@ -1,8 +1,9 @@
 <script>
   // @ts-check
   // « Faune et flore » of a dive (task 2026-12-22-653, Benthic+; android-tablette-detail-onglet-notes-faune-paysage): after « Photos
-  // et vidéos », a card with the leaf, its title and « Ajouter », then each species seen: its picture (a camera badge when the photo
-  // is the diver's own), the common name, the scientific name in italics (or « Ajoutée par vous ») and the note. A row opens
+  // et vidéos », a card with the leaf, its title and « Ajouter », then a grid of cards, one per species seen (task 2026-12-26-682):
+  // its picture across the card (a camera badge when the photo is the diver's own), the common name, the scientific name in italics
+  // (or « Ajoutée par vous ») and the note on two lines at most. As many 150 px columns as the width holds. A card opens
   // « Observation »; « Ajouter » opens « Ajouter une espèce », whose last row opens « Nouvelle espèce ». Dialogs on a tablet and a
   // computer. The free version and the demo logbook never get this component (pages/DiveDetail.svelte).
   // Task 2026-12-24-673 (replaces point 2 of 670): a result opens « Espèce », the species' page, over « Ajouter une espèce », which stays
@@ -20,7 +21,7 @@
   import SpeciesObservationBody from './SpeciesObservationBody.svelte';
   import SpeciesPreviewBody from './SpeciesPreviewBody.svelte';
   import { t } from '../lib/i18n.js';
-  import { ios, layout } from '../lib/layout.svelte.js';
+  import { desktopApp, ios, layout } from '../lib/layout.svelte.js';
   import { speciesLook } from '../lib/species-look.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { addObservation, addOwnSpecies, changeObservation, ensureSpecies, removeObservation, speciesState } from '../lib/species.svelte.js';
@@ -34,7 +35,8 @@
 
   const list = $derived(diveObservations(speciesState.observations, diveId));
   /** iPad (tablette-plongee-notes-faune): an iOS grouped section, its uppercase header with « Ajouter », then the rows. */
-  const iosPad = $derived(speciesLook() === 'ios-pad');
+  const look = $derived(speciesLook());
+  const iosPad = $derived(look === 'ios-pad');
 
   /** @type {'add'|'new'|null} */
   let dialog = $state(null);
@@ -179,7 +181,7 @@
   }
 </script>
 
-<section class="bc-dive-species" class:bc-dive-species--ios-pad={iosPad} aria-labelledby="bc-dive-species-title-{diveId}">
+<section class="bc-dive-species" class:bc-dive-species--ios-pad={iosPad} class:bc-dive-species--ios-phone={look === 'ios-phone'} class:bc-dive-species--desk={desktopApp} aria-labelledby="bc-dive-species-title-{diveId}">
   <div class="bc-dive-species--head">
     {#if iosPad}
       <h3 class="bc-dive-species--title" id="bc-dive-species-title-{diveId}"><Icon name="leaf" size={15} weight={2.2} />{t('species.section')}</h3>
@@ -194,16 +196,14 @@
   {#if list.length}
     <div class="bc-dive-species--list">
       {#each list as o (o.id)}
-        <button type="button" class="bc-dive-species--row" disabled={readOnly} onclick={() => openObservation(o)}>
-          <SpeciesThumb speciesId={o.speciesId} photo={o.photo ?? null} own={o.ownPhoto ?? null} drawing={o.drawing ?? null} size={48} />
+        <button type="button" class="bc-dive-species--card" disabled={readOnly} onclick={() => openObservation(o)}>
+          <SpeciesThumb speciesId={o.speciesId} photo={o.photo ?? null} own={o.ownPhoto ?? null} drawing={o.drawing ?? null} size={150} height={112} radius={0} stretch drawn={52} class="bc-dive-species--image" />
           <span class="bc-dive-species--texts">
             <span class="bc-dive-species--name">{o.name}<SpeciesNameTag source={o.nameSource} /></span>
             {#if o.scientificName}<span class="bc-dive-species--sci">{o.scientificName}</span>
             {:else if isOwnSpecies(o.speciesId)}<span class="bc-dive-species--sci">{t('species.addedByYou')}</span>{/if}
             {#if o.notes}<span class="bc-dive-species--note">{o.notes}</span>{/if}
           </span>
-          {#if !readOnly && iosPad}<svg class="bc-dive-species--chevron-ios" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-          {:else if !readOnly}<span class="bc-dive-species--chevron" aria-hidden="true"><Icon name="chevron" size={20} /></span>{/if}
         </button>
       {/each}
     </div>
@@ -286,44 +286,60 @@
       gap: 8px;
     }
 
+    /* The cards (task 2026-12-26-682; detail3-android-notes, detail3-ios-notes, bureau-carnet-onglet-notes-faune): as many
+       150 px columns as the width holds, 12 px apart. */
     .bc-dive-species--list {
-      margin-top: 8px;
-      display: flex;
-      flex-direction: column;
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
     }
 
-    .bc-dive-species--row {
-      width: 100%;
+    .bc-dive-species--card {
+      min-width: 0;
+      width: auto;
+      height: auto;
+      padding: 0;
       display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 8px 0;
+      flex-direction: column;
+      align-items: stretch;
       border: none;
-      background: transparent;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bc-species-card);
       color: var(--bc-text);
       font: inherit;
       text-align: start;
-
-      & + .bc-dive-species--row {
-        border-top: 1px solid var(--bc-separator);
-      }
+      cursor: pointer;
 
       &:disabled {
         opacity: 1;
+        cursor: default;
+      }
+
+      /* The diver's own photo: a 22 px badge, 6 px from the corner. */
+      & :global(.bc-species-thumb--badge) {
+        right: 6px;
+        bottom: 6px;
+        width: 22px;
+        height: 22px;
+        border-radius: 11px;
       }
     }
 
     .bc-dive-species--texts {
-      flex: 1;
       min-width: 0;
       display: flex;
       flex-direction: column;
+      gap: 1px;
+      padding: 8px 10px 10px;
+      overflow-wrap: anywhere;
     }
 
     .bc-dive-species--name {
-      font-size: 16px;
-      line-height: 22px;
-      font-weight: 500;
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
     }
 
     .bc-dive-species--sci {
@@ -334,13 +350,40 @@
     }
 
     .bc-dive-species--note {
-      font-size: 14px;
-      line-height: 20px;
+      margin-top: 4px;
+      font-size: 13px;
+      line-height: 18px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
-    .bc-dive-species--chevron {
-      display: flex;
-      color: var(--bc-text-2);
+    /* iPhone (detail3-ios-notes): the name 16 px medium. */
+    .bc-dive-species--ios-phone {
+      & .bc-dive-species--name {
+        font-size: 16px;
+        line-height: 22px;
+        font-weight: 500;
+      }
+
+      & .bc-dive-species--note {
+        margin-top: 3px;
+      }
+    }
+
+    /* The computer (bureau-carnet-onglet-notes-faune). */
+    .bc-dive-species--desk {
+      & .bc-dive-species--name {
+        font-weight: 500;
+      }
+
+      & .bc-dive-species--note {
+        margin-top: 0;
+        font-size: 14px;
+        line-height: 20px;
+      }
     }
 
     /* ---- iPad (tablette-plongee-notes-faune): an iOS grouped section ---- */
@@ -377,30 +420,13 @@
         font-weight: 400;
       }
 
+      /* The cards white on the grey page, as the grouped lists. */
       & .bc-dive-species--list {
         margin-top: 0;
-        border-radius: 12px;
-        overflow: hidden;
-        background: var(--bc-surface);
       }
 
-      & .bc-dive-species--row {
-        position: relative;
-        padding: 8px 16px;
-
-        & + .bc-dive-species--row {
-          border-top: none;
-
-          &::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 80px;
-            right: 0;
-            height: 0.5px;
-            background: var(--bc-species-ios-row-line);
-          }
-        }
+      & .bc-dive-species--card {
+        background: var(--bc-surface);
       }
 
       & .bc-dive-species--name {
@@ -416,18 +442,10 @@
       }
 
       & .bc-dive-species--note {
+        margin-top: 0;
         font-size: 15px;
         line-height: 20px;
       }
-    }
-
-    .bc-dive-species--chevron-ios {
-      flex: none;
-      fill: none;
-      stroke: var(--bc-species-ios-chevron);
-      stroke-width: 2.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
     }
   }
 </style>

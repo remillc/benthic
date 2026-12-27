@@ -296,7 +296,7 @@
     "eval": "(()=>{const e=[...document.querySelectorAll('.bc-dive-species')].pop();if(e)e.scrollIntoView({block:'end'});return !!e})()"
    },
    {
-    "click": ".bc-dive-species--row"
+    "click": ".bc-dive-species--card"
    },
    {
     "wait": 1500
@@ -336,7 +336,7 @@
     "eval": "(()=>{const e=[...document.querySelectorAll('.bc-dive-species')].filter(n=>n.getClientRects().length).pop();if(e)e.scrollIntoView({block:'end'});return !!e})()"
    },
    {
-    "click": ".bc-dive-species--row"
+    "click": ".bc-dive-species--card"
    },
    {
     "wait": 1500
@@ -966,7 +966,7 @@
     "eval": "(()=>{const e=[...document.querySelectorAll('.bc-dive-species')].pop();if(e)e.scrollIntoView({block:'end'});return !!e})()"
    },
    {
-    "click": ".bc-dive-species--row"
+    "click": ".bc-dive-species--card"
    },
    {
     "wait": 1500
@@ -1006,7 +1006,7 @@
     "eval": "(()=>{const e=[...document.querySelectorAll('.bc-dive-species')].filter(n=>n.getClientRects().length).pop();if(e)e.scrollIntoView({block:'end'});return !!e})()"
    },
    {
-    "click": ".bc-dive-species--row"
+    "click": ".bc-dive-species--card"
    },
    {
     "wait": 1500
@@ -1497,7 +1497,7 @@
     "eval": "(()=>{const e=[...document.querySelectorAll('.bc-dive-species')].filter(n=>n.getClientRects().length).pop();if(e)e.scrollIntoView({block:'end'});return !!e})()"
    },
    {
-    "click": ".bc-dive-species--row"
+    "click": ".bc-dive-species--card"
    },
    {
     "wait": 1500
@@ -1960,7 +1960,7 @@
     "eval": "(()=>{const e=[...document.querySelectorAll('.bc-dive-species')].filter(n=>n.getClientRects().length).pop();if(e)e.scrollIntoView({block:'end'});return !!e})()"
    },
    {
-    "click": ".bc-dive-species--row"
+    "click": ".bc-dive-species--card"
    },
    {
     "wait": 1500
@@ -2395,7 +2395,7 @@
     "eval": "(()=>{const e=[...document.querySelectorAll('.bc-dive-species')].filter(n=>n.getClientRects().length).pop();if(e)e.scrollIntoView({block:'end'});return !!e})()"
    },
    {
-    "click": ".bc-dive-species--row"
+    "click": ".bc-dive-species--card"
    },
    {
     "wait": 1500
@@ -2721,7 +2721,7 @@
     "eval": "(()=>{const e=[...document.querySelectorAll('.bc-dive-species')].pop();if(e)e.scrollIntoView({block:'end'});return !!e})()"
    },
    {
-    "click": ".bc-dive-species--row"
+    "click": ".bc-dive-species--card"
    },
    {
     "wait": 1500
@@ -2742,7 +2742,7 @@
     "eval": "(async()=>{const S=await import('/src/lib/species.svelte.js');return S.speciesState.observations.map(o=>o.notes).filter(Boolean).slice(0,6)})()"
    },
    {
-    "click": ".bc-dive-species--row"
+    "click": ".bc-dive-species--card"
    },
    {
     "wait": 1200
@@ -2783,7 +2783,7 @@
     "eval": "(()=>{const e=[...document.querySelectorAll('.bc-dive-species')].pop();if(e)e.scrollIntoView({block:'end'});return !!e})()"
    },
    {
-    "click": ".bc-dive-species--row"
+    "click": ".bc-dive-species--card"
    },
    {
     "wait": 1500
@@ -2804,7 +2804,7 @@
     "eval": "(async()=>{const S=await import('/src/lib/species.svelte.js');return S.speciesState.observations.map(o=>o.notes).filter(Boolean).slice(0,6)})()"
    },
    {
-    "click": ".bc-dive-species--row"
+    "click": ".bc-dive-species--card"
    },
    {
     "wait": 1200

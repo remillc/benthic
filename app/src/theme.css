@@ -654,6 +654,8 @@
     --bc-species-art-dolphin: linear-gradient(160deg, #8FA9D6, #2E3F7A);
     --bc-species-art-alga: linear-gradient(160deg, #A9D19B, #3F7A35);
     --bc-species-badge: rgb(0 0 0 / 0.5);
+    /* A card of « Faune et flore » in a dive's white section (task 2026-12-26-682). */
+    --bc-species-card: #F5F4F0;
     --bc-on-species-badge: #FFFFFF;
     --bc-species-chip-on: #D4E2F2;
     --bc-on-species-chip-on: #114477;
@@ -1144,6 +1146,7 @@
     --bc-species-placeholder: linear-gradient(160deg, #5C6066, #2C2F33);
     --bc-on-species-placeholder: rgb(255 255 255 / 0.9);
     --bc-species-badge: rgb(0 0 0 / 0.6);
+    --bc-species-card: #2E3033;
     --bc-on-species-badge: #FFFFFF;
     --bc-species-chip-on: #1E3552;
     --bc-on-species-chip-on: #D4E2F2;

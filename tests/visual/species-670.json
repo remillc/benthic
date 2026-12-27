@@ -242,7 +242,7 @@
     "eval": "(()=>{const e=[...document.querySelectorAll('.bc-dive-species')].pop();if(e)e.scrollIntoView({block:'end'});return !!e})()"
    },
    {
-    "click": ".bc-dive-species--row"
+    "click": ".bc-dive-species--card"
    },
    {
     "wait": 1500
@@ -569,7 +569,7 @@
     "eval": "(()=>{const e=[...document.querySelectorAll('.bc-dive-species')].pop();if(e)e.scrollIntoView({block:'end'});return !!e})()"
    },
    {
-    "click": ".bc-dive-species--row"
+    "click": ".bc-dive-species--card"
    },
    {
     "wait": 1500
@@ -857,7 +857,7 @@
     "eval": "(()=>{const e=[...document.querySelectorAll('.bc-dive-species')].pop();if(e)e.scrollIntoView({block:'end'});return !!e})()"
    },
    {
-    "click": ".bc-dive-species--row"
+    "click": ".bc-dive-species--card"
    },
    {
     "wait": 1500
