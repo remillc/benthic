@@ -5,12 +5,15 @@
   // reminder a card with its rule, the progress (« 82 plongées sur 100 », « Échéance : … »), « Noter un entretien »
   // and « Modifier le rappel »; a row to add the next suggested reminder (a second one, such as « Contrôle avant
   // voyage »); then « Historique ». The dives counted are those where the piece is in the equipment.
+  // iPad (task 2026-12-27-685, tablette-profil-entretien): the piece's name in large type with « Modifier » at the top right,
+  // uppercase group headers, each card with its delay at the top right, the dives and the due date on one line over a thin
+  // bar, two buttons sharing the width (filled, tinted), and the history as an iOS grouped list.
   import { onMount } from 'svelte';
   import Icon from './Icon.svelte';
   import GearIcon from './GearIcon.svelte';
   import ReadOnlyNotice from './ReadOnlyNotice.svelte';
   import MaintenanceRuleSheet from './MaintenanceRuleSheet.svelte';
-  import { desktopApp } from '../lib/layout.svelte.js';
+  import { desktopApp, ipad } from '../lib/layout.svelte.js';
   import TipBubble from './TipBubble.svelte';
   import { offerTip, featureUsed, onScreen } from '../lib/tips.svelte.js';
   import { startKeyOf } from '../lib/inventory.js';
@@ -27,10 +30,13 @@
   /**
    * `id`: the piece; `f7router`: the router that opens « Noter un entretien » (absent when the screen is only shown behind a
    * dialog, which also passes `sheet` false: no rule sheet); `hero`: the phone page (ent-piece-android, astuce-rappel-android):
-   * the type, the name and the line in large type above grey section labels, the history in a card.
-   * @type {{ id: string, f7router?: any, sheet?: boolean, hero?: boolean }}
+   * the type, the name and the line in large type above grey section labels, the history in a card. `onedit`: « Modifier »
+   * of the iPad's pane (the piece's edit).
+   * @type {{ id: string, f7router?: any, sheet?: boolean, hero?: boolean, onedit?: () => void }}
    */
-  let { id, f7router, sheet = true, hero = false } = $props();
+  let { id, f7router, sheet = true, hero = false, onedit } = $props();
+  /** The iPad's pane (tablette-profil-entretien). */
+  const onIpad = $derived(!hero && ipad());
   /** A suit tied to the logbook's « Combinaison » texts counts the dives of those texts too. @type {{ dives: number, seconds: number }|null} */
   let suitStats = $state(null);
   onMount(async () => {
@@ -149,10 +155,17 @@
   const money = (cost) => formatNumber(cost, Number.isInteger(cost) ? 0 : 2);
 </script>
 
+<div class="bc-piece-maintenance--body" class:bc-piece-maintenance--ipad={onIpad}>
   <ReadOnlyNotice />
 
   {#if piece}
-    {#if hero}
+    {#if onIpad}
+      <div class="bc-piece-maintenance--ipad-head">
+        <h2 class="bc-piece-maintenance--ipad-name">{piece.name}</h2>
+        <p class="bc-piece-maintenance--ipad-line">{[tValue('gear.inventory.type', piece.type, 'other'), piece.note, figures.dives ? t('gear.inventory.dives', { n: figures.dives }) : ''].filter(Boolean).join(' · ')}</p>
+        {#if onedit && !piece.retired}<button type="button" class="bc-piece-maintenance--ipad-edit" onclick={onedit}>{t('gear.piece.edit')}</button>{/if}
+      </div>
+    {:else if hero}
       <div class="bc-piece-maintenance--hero">
         <span class="bc-piece-maintenance--hero-type" class:bc-piece-maintenance--hero-green={piece.type === 'regulator'}>{tValue('gear.inventory.type', piece.type, 'other')}</span>
         <h2 class="bc-piece-maintenance--hero-name">{piece.name}</h2>
@@ -169,30 +182,44 @@
       </div>
     {/if}
 
-    <h2 class="bc-piece-maintenance--title" class:bc-piece-maintenance--label={hero}>{t('maintenance.piece.cardTitle')}</h2>
+    <h2 class="bc-piece-maintenance--title" class:bc-piece-maintenance--label={hero || onIpad}>{t('maintenance.piece.cardTitle')}</h2>
 
     {#each withRule as e (e.item.id)}
       <section class="bc-piece-maintenance--card" aria-label={taskLabel(e.item)}>
+        {#if onIpad}
+          <div class="bc-piece-maintenance--card-head">
+            <span class="bc-piece-maintenance--ipad-texts">
+              <span class="bc-piece-maintenance--task">{taskLabel(e.item)}</span>
+              <span class="bc-piece-maintenance--rule">{ruleLine(e)}</span>
+            </span>
+            <span class="bc-piece-maintenance--delay bc-piece-maintenance--delay-{e.status}">{tagText(e)}</span>
+          </div>
+          <div class="bc-piece-maintenance--ipad-progress">
+            <span>{#if e.item.intervalDives != null}{t('maintenance.piece.dives', { n: e.divesSince, done: e.divesSince, total: e.item.intervalDives })}{#if hoursSince(e)} · {formatHours(hoursSince(e))}{/if}{:else if e.item.lastDoneOn}{t('maintenance.piece.last', { date: dateText(e, e.item.lastDoneOn) })}{/if}</span>
+            {#if e.dueDate}<span>{t('maintenance.piece.due', { date: dateText(e, e.dueDate) })}</span>{/if}
+          </div>
+        {:else}
         <div class="bc-piece-maintenance--card-head">
           <span class="bc-piece-maintenance--task">{taskLabel(e.item)}</span>
           <span class="bc-piece-maintenance--tag bc-piece-maintenance--tag-{e.status}">{tagText(e)}</span>
         </div>
         <p class="bc-piece-maintenance--rule">{ruleLine(e)}</p>
+        {/if}
         <div class="bc-piece-maintenance--bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(progress(e) * 100)} aria-label={taskLabel(e.item)}>
           <span class="bc-piece-maintenance--bar-fill bc-piece-maintenance--bar-{e.status}" style:width={`${Math.round(progress(e) * 100)}%`}></span>
         </div>
-        {#if e.item.intervalDives != null}
+        {#if !onIpad && e.item.intervalDives != null}
           <p class="bc-piece-maintenance--progress">{t('maintenance.piece.dives', { n: e.divesSince, done: e.divesSince, total: e.item.intervalDives })}{#if hoursSince(e)} · {formatHours(hoursSince(e))}{/if}</p>
         {/if}
-        {#if e.item.lastDoneOn}
+        {#if !onIpad && e.item.lastDoneOn}
           <p class="bc-piece-maintenance--progress">{t('maintenance.piece.last', { date: dateText(e, e.item.lastDoneOn) })}</p>
         {/if}
-        {#if e.dueDate}
+        {#if !onIpad && e.dueDate}
           <p class="bc-piece-maintenance--progress">{t('maintenance.piece.due', { date: dateText(e, e.dueDate) })}</p>
         {/if}
         <div class="bc-piece-maintenance--buttons">
           <button type="button" class="bc-piece-maintenance--filled" disabled={gear.readOnly} onclick={() => go(`/profile/gear/${id}/maintenance/note?item=${e.item.id}`)}>
-            <Icon name="check" size={20} />{noteLabel(e)}
+            {#if !onIpad}<Icon name="check" size={20} />{/if}{noteLabel(e)}
           </button>
           <button type="button" class="bc-piece-maintenance--outlined" disabled={gear.readOnly} onclick={() => editRule(e)}>{t('maintenance.piece.editRule')}</button>
         </div>
@@ -226,12 +253,12 @@
       </div>
     {/if}
 
-    <h2 class="bc-piece-maintenance--title" class:bc-piece-maintenance--label={hero}>{t('maintenance.piece.history')}</h2>
+    <h2 class="bc-piece-maintenance--title" class:bc-piece-maintenance--label={hero || onIpad}>{t('maintenance.piece.history')}</h2>
     {#if history.length}
-      <ul class="bc-piece-maintenance--history" class:bc-piece-maintenance--history-card={hero}>
+      <ul class="bc-piece-maintenance--history" class:bc-piece-maintenance--history-card={hero} class:bc-piece-maintenance--history-grouped={onIpad}>
         {#each history as h (h.id)}
           <li>
-            <span class="bc-piece-maintenance--history-icon"><Icon name="check" size={18} /></span>
+            {#if !onIpad}<span class="bc-piece-maintenance--history-icon"><Icon name="check" size={18} /></span>{/if}
             <span class="bc-piece-maintenance--history-texts">
               <span class="bc-piece-maintenance--history-title">{h.kind === 'service' ? taskLabel(h.item) : tValue('maintenance.kind', h.kind, 'other')}</span>
               <span class="bc-piece-maintenance--history-line">
@@ -245,9 +272,10 @@
       <p class="bc-piece-maintenance--none">{t('maintenance.piece.historyEmpty')}</p>
     {/if}
 
-    <p class="bc-piece-maintenance--note" class:bc-piece-maintenance--note-plain={hero}>{#if !hero}<Icon name="info" size={18} />{/if}<span>{t('maintenance.piece.countNote')}</span></p>
+    <p class="bc-piece-maintenance--note" class:bc-piece-maintenance--note-plain={hero || onIpad}>{#if !hero && !onIpad}<Icon name="info" size={18} />{/if}<span>{t('maintenance.piece.countNote')}</span></p>
   {/if}
   <div class="bc-piece-maintenance--bottom"></div>
+</div>
 
 {#if sheet}
 <MaintenanceRuleSheet
@@ -613,6 +641,168 @@
 
     .bc-piece-maintenance--bottom {
       height: 48px;
+    }
+
+    /* iPad (tablette-profil-entretien): the iOS grouped style, white cards with 10 pt corners 16 pt from the sides. */
+    .bc-piece-maintenance--ipad {
+      .bc-piece-maintenance--ipad-head {
+        position: relative;
+        /* 44 pt from the top of the screen, the status bar's 24 pt included (the frame starts under it). */
+        padding: 20px 24px 0;
+      }
+      .bc-piece-maintenance--ipad-name {
+        margin: 0;
+        padding-inline-end: 96px;
+        font-size: 28px;
+        line-height: 34px;
+        font-weight: 700;
+      }
+      .bc-piece-maintenance--ipad-line {
+        margin: 4px 0 0;
+        font-size: 15px;
+        line-height: 20px;
+        color: var(--bc-ios-secondary-label);
+      }
+      .bc-piece-maintenance--ipad-edit {
+        position: absolute;
+        top: 20px;
+        right: 24px;
+        width: auto;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--bc-secondary);
+        font: inherit;
+        font-size: 17px;
+        line-height: 22px;
+        cursor: pointer;
+      }
+      .bc-piece-maintenance--title.bc-piece-maintenance--label {
+        margin: 22px 16px 6px;
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 400;
+        text-transform: uppercase;
+        color: var(--bc-ios-secondary-label);
+      }
+      .bc-piece-maintenance--card,
+      .bc-piece-maintenance--second {
+        padding: 14px 16px;
+        border-radius: 10px;
+      }
+      .bc-piece-maintenance--card-head {
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .bc-piece-maintenance--ipad-texts {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+      .bc-piece-maintenance--task {
+        font-size: 17px;
+        line-height: 22px;
+      }
+      .bc-piece-maintenance--rule {
+        margin: 0;
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--bc-ios-secondary-label);
+      }
+      .bc-piece-maintenance--delay {
+        flex: none;
+        font-size: 15px;
+        font-weight: 600;
+        white-space: nowrap;
+        color: var(--bc-ios-secondary-label);
+      }
+      .bc-piece-maintenance--delay-soon {
+        color: var(--bc-ipad-upkeep-soon);
+      }
+      .bc-piece-maintenance--delay-overdue {
+        color: var(--bc-late);
+      }
+      .bc-piece-maintenance--ipad-progress {
+        margin: 14px 0 6px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--bc-ios-secondary-label);
+      }
+      .bc-piece-maintenance--bar {
+        height: 6px;
+        border-radius: 3px;
+        background: var(--bc-ipad-upkeep-track);
+      }
+      .bc-piece-maintenance--bar-fill {
+        border-radius: 3px;
+      }
+      .bc-piece-maintenance--bar-soon {
+        background: var(--bc-ipad-upkeep-soon-bar);
+      }
+      .bc-piece-maintenance--bar-overdue {
+        background: var(--bc-late);
+      }
+      .bc-piece-maintenance--buttons {
+        flex-wrap: nowrap;
+        gap: 10px;
+      }
+      .bc-piece-maintenance--buttons .bc-piece-maintenance--filled,
+      .bc-piece-maintenance--buttons .bc-piece-maintenance--outlined {
+        flex: 1;
+        height: 44px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 12px;
+        justify-content: center;
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .bc-piece-maintenance--buttons .bc-piece-maintenance--outlined {
+        background: var(--bc-ipad-upkeep-tinted);
+        color: var(--bc-secondary);
+      }
+      .bc-piece-maintenance--history-grouped {
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--bc-surface);
+
+        li {
+          position: relative;
+          min-height: 0;
+          padding: 10px 16px;
+        }
+        li + li::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 16px;
+          right: 0;
+          height: 0.5px;
+          background: var(--bc-ipad-upkeep-divider);
+        }
+      }
+      .bc-piece-maintenance--history-texts {
+        gap: 1px;
+      }
+      .bc-piece-maintenance--history-title {
+        font-size: 17px;
+        line-height: 22px;
+      }
+      .bc-piece-maintenance--history-line,
+      .bc-piece-maintenance--none,
+      .bc-piece-maintenance--note {
+        color: var(--bc-ios-secondary-label);
+      }
+      .bc-piece-maintenance--none {
+        margin: 0 32px;
+      }
+      .bc-piece-maintenance--note.bc-piece-maintenance--note-plain {
+        margin: 8px 32px 0;
+      }
     }
   }
 </style>

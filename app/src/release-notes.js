@@ -54,6 +54,23 @@ export const RELEASE_NOTES = {
         },
       ],
     },
+    {
+      title: { fr: 'Entretien', en: 'Maintenance', de: 'Wartung', es: 'Mantenimiento', ja: 'メンテナンス', it: 'Manutenzione', ko: '정비', zh: '保养' },
+      lines: [
+        {
+          label: 'new',
+          only: 'plus',
+          fr: 'iPad : Profil › Entretien montre les échéances et, à côté, la fiche de la pièce choisie.',
+          en: 'iPad: Profile › Maintenance shows what is due and, beside it, the chosen piece of gear.',
+          de: 'iPad: Profil › Wartung zeigt die fälligen Termine und daneben das gewählte Ausrüstungsteil.',
+          es: 'iPad: Perfil › Mantenimiento muestra los vencimientos y, al lado, la pieza elegida.',
+          ja: 'iPad：プロフィール › メンテナンスで期限の一覧と、その横に選んだ器材を表示します。',
+          it: 'iPad: Profilo › Manutenzione mostra le scadenze e, accanto, il pezzo scelto.',
+          ko: 'iPad: 프로필 › 정비에서 기한 목록과 그 옆에 선택한 장비를 보여 줘요.',
+          zh: 'iPad：个人资料 › 保养会显示到期事项，并在旁边显示所选装备。',
+        },
+      ],
+    },
   ],
   '0.18.0': [
     {

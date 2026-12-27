@@ -182,6 +182,10 @@
         --bc-pf-nav-width: 350px;
       }
     }
+    /* iPad (tablette-profil-*): the profile list 340 pt wide on every board. */
+    :global(html.bc-ipad .page:has(.bc-pf)) {
+      --bc-pf-nav-width: 340px;
+    }
     /* « Espèces observées » beside a species (android-tablette-profil-especes-*): the profile 320 px wide, as at less than 1200 px,
        so that the species' page keeps the width of its description. */
     @media (orientation: landscape) and (min-width: 1200px) {

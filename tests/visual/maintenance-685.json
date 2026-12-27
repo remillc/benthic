@@ -1,0 +1,109 @@
+[
+ {
+  "name": "685-tablette-profil-entretien",
+  "mockup": "docs/mockups/tablette-profil-entretien.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!lb.dives.length;i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');await inv.loadInventory();const mk=async(type,name,note)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name,note}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const al=await mk('cylinder','AL80 jaune','');const reg=await mk('regulator','Apeks XTX50','deux étages');const pc=await mk('computer','Waterproof D7 Pro','');if(!inv.gear.maintenance.length){await inv.change(i=>i.saveMaintenance({gearId:al,task:'inspection',intervalMonths:12,intervalDives:null,startOn:'2025-11-11'}));await inv.change(i=>i.saveMaintenance({gearId:al,task:'hydrostatic',intervalMonths:60,intervalDives:null,startOn:'2022-05-14'}));await inv.change(i=>i.saveMaintenance({gearId:reg,task:'service',intervalMonths:24,intervalDives:100,startOn:'2024-01-01'}));await inv.change(i=>i.noteMaintenance({gearId:reg,task:'service'},{kind:'service',doneOn:'2022-11-20',doneBy:'Plongée Nordique, Montréal'}));await inv.change(i=>i.noteMaintenance({gearId:reg,task:'service'},{kind:'inspection',doneOn:'2024-02-03'}));await inv.change(i=>i.noteMaintenance({gearId:reg,task:'service'},{kind:'service',doneOn:'2025-01-20',doneBy:'Plongée Nordique, Montréal',cost:185}));await inv.change(i=>i.saveMaintenance({gearId:pc,task:'seals',intervalMonths:24,intervalDives:null,startOn:'2025-06-01'}));}window.__reg=reg;})()"
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then(m=>m.chooseSection('profile'))"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/maintenance/');return 1})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/gear/'+window.__reg+'/maintenance',{reloadCurrent:true,animate:false});return 1})()"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "name": "685-ipad-noter",
+  "mockup": "docs/mockups/android-tablette-profil-entretien-noter-paysage.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!lb.dives.length;i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');await inv.loadInventory();const mk=async(type,name,note)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name,note}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const al=await mk('cylinder','AL80 jaune','');const reg=await mk('regulator','Apeks XTX50','deux étages');const pc=await mk('computer','Waterproof D7 Pro','');if(!inv.gear.maintenance.length){await inv.change(i=>i.saveMaintenance({gearId:al,task:'inspection',intervalMonths:12,intervalDives:null,startOn:'2025-11-11'}));await inv.change(i=>i.saveMaintenance({gearId:al,task:'hydrostatic',intervalMonths:60,intervalDives:null,startOn:'2022-05-14'}));await inv.change(i=>i.saveMaintenance({gearId:reg,task:'service',intervalMonths:24,intervalDives:100,startOn:'2024-01-01'}));await inv.change(i=>i.noteMaintenance({gearId:reg,task:'service'},{kind:'service',doneOn:'2022-11-20',doneBy:'Plongée Nordique, Montréal'}));await inv.change(i=>i.noteMaintenance({gearId:reg,task:'service'},{kind:'inspection',doneOn:'2024-02-03'}));await inv.change(i=>i.noteMaintenance({gearId:reg,task:'service'},{kind:'service',doneOn:'2025-01-20',doneBy:'Plongée Nordique, Montréal',cost:185}));await inv.change(i=>i.saveMaintenance({gearId:pc,task:'seals',intervalMonths:24,intervalDives:null,startOn:'2025-06-01'}));}window.__reg=reg;})()"
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then(m=>m.chooseSection('profile'))"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/maintenance/');return 1})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/gear/'+window.__reg+'/maintenance',{reloadCurrent:true,animate:false});return 1})()"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "click": ".bc-piece-maintenance--filled"
+   },
+   {
+    "wait": 1500
+   }
+  ],
+  "note": "Behaviour only: the Android tablet board, the iPad opens the same bottom dialog."
+ },
+ {
+  "name": "685-ipad-rappel",
+  "mockup": "docs/mockups/android-tablette-profil-entretien-rappel-paysage.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const lb=(await import('/src/lib/logbook.svelte.js')).logbook;for(let i=0;i<40&&!lb.dives.length;i++)await new Promise(r=>setTimeout(r,150));const inv=await import('/src/lib/inventory.svelte.js');await inv.loadInventory();const mk=async(type,name,note)=>{let g=inv.gear.pieces.find(p=>p.name===name);if(!g){await inv.change(i=>i.saveGear({type,name,note}));g=inv.gear.pieces.find(p=>p.name===name);}return g.id;};const al=await mk('cylinder','AL80 jaune','');const reg=await mk('regulator','Apeks XTX50','deux étages');const pc=await mk('computer','Waterproof D7 Pro','');if(!inv.gear.maintenance.length){await inv.change(i=>i.saveMaintenance({gearId:al,task:'inspection',intervalMonths:12,intervalDives:null,startOn:'2025-11-11'}));await inv.change(i=>i.saveMaintenance({gearId:al,task:'hydrostatic',intervalMonths:60,intervalDives:null,startOn:'2022-05-14'}));await inv.change(i=>i.saveMaintenance({gearId:reg,task:'service',intervalMonths:24,intervalDives:100,startOn:'2024-01-01'}));await inv.change(i=>i.noteMaintenance({gearId:reg,task:'service'},{kind:'service',doneOn:'2022-11-20',doneBy:'Plongée Nordique, Montréal'}));await inv.change(i=>i.noteMaintenance({gearId:reg,task:'service'},{kind:'inspection',doneOn:'2024-02-03'}));await inv.change(i=>i.noteMaintenance({gearId:reg,task:'service'},{kind:'service',doneOn:'2025-01-20',doneBy:'Plongée Nordique, Montréal',cost:185}));await inv.change(i=>i.saveMaintenance({gearId:pc,task:'seals',intervalMonths:24,intervalDives:null,startOn:'2025-06-01'}));}window.__reg=reg;})()"
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then(m=>m.chooseSection('profile'))"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/maintenance/');return 1})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/gear/'+window.__reg+'/maintenance',{reloadCurrent:true,animate:false});return 1})()"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "click": ".bc-piece-maintenance--outlined"
+   },
+   {
+    "wait": 1500
+   }
+  ],
+  "note": "Behaviour only: the Android tablet board, the iPad opens the same rule sheet."
+ }
+]

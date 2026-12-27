@@ -3,6 +3,8 @@
   // The list pane of « Entretien » on a wide screen (tasks 2026-11-18-275 and 277, docs/mockups-release/bureau-profil-entretien):
   // the three figures, then « En retard », « Bientôt » and « À jour ». The chosen piece is lit; its maintenance opens
   // in the pane to the right. The phone's page (pages/ProfileMaintenance.svelte) has the same content in one column.
+  // iPad (task 2026-12-27-685, tablette-profil-entretien): the iOS grouped lists, 380 pt wide, a large title, uppercase group
+  // headers, rows without icon or tag (the delay follows the line, red and semibold when late), a chevron.
   import { onMount } from 'svelte';
   import Icon from './Icon.svelte';
   import GearIcon from './GearIcon.svelte';
@@ -11,6 +13,7 @@
   import { formatDate } from '../lib/format.js';
   import { showProfilePath } from '../lib/profile-frame.js';
   import { t } from '../lib/i18n.js';
+  import { ipad } from '../lib/layout.svelte.js';
 
   /** `selected`: the piece whose maintenance is open on the right. @type {{ selected?: string|null }} */
   let { selected = null } = $props();
@@ -23,9 +26,10 @@
 
   /** @param {import('../lib/maintenance.js').Evaluation} e */
   const piece = (e) => gear.pieces.find((g) => g.id === e.item.gearId);
+  const onIpad = $derived(ipad());
 </script>
 
-<section class="bc-maintenance-list" aria-label={t('maintenance.title')}>
+<section class="bc-maintenance-list" class:bc-maintenance-list--ipad={onIpad} aria-label={t('maintenance.title')}>
   <header class="bc-maintenance-list--head"><h1>{t('maintenance.title')}</h1></header>
   <div class="bc-maintenance-list--scroll">
     <div class="bc-maintenance-list--figures">
@@ -44,7 +48,23 @@
     {/if}
     {#each keys as key (key)}
       {#if sections[key].length}
-        <h2 class="bc-maintenance-list--group">{t(`maintenance.sections.${key}`)}</h2>
+        <h2 class="bc-maintenance-list--group bc-maintenance-list--group-{key}">{t(`maintenance.sections.${key}`)}</h2>
+        {#if onIpad}
+          <div class="bc-maintenance-list--grouped" role="list">
+            {#each sections[key] as e (e.item.id)}
+              {@const p = piece(e)}
+              {#if p}
+                <button type="button" role="listitem" class="bc-maintenance-list--cell" class:bc-maintenance-list--on={selected === p.id} aria-current={selected === p.id ? 'true' : undefined} onclick={() => showProfilePath(`/profile/gear/${p.id}/maintenance`)}>
+                  <span class="bc-maintenance-list--texts">
+                    <span class="bc-maintenance-list--name">{p.name} · {taskInline(e.item)}</span>
+                    <span class="bc-maintenance-list--line">{lineText(e, formatDate)} · <span class="bc-maintenance-list--delay bc-maintenance-list--delay-{key}">{tagText(e)}</span></span>
+                  </span>
+                  <svg class="bc-maintenance-list--chevron" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+                </button>
+              {/if}
+            {/each}
+          </div>
+        {:else}
         {#each sections[key] as e (e.item.id)}
           {@const p = piece(e)}
           {#if p}
@@ -58,9 +78,10 @@
             </button>
           {/if}
         {/each}
+        {/if}
       {/if}
     {/each}
-    <p class="bc-maintenance-list--note"><Icon name="info" size={18} /><span>{t('maintenance.listNote')}</span></p>
+    <p class="bc-maintenance-list--note">{#if !onIpad}<Icon name="info" size={18} />{/if}<span>{t('maintenance.listNote')}</span></p>
   </div>
 </section>
 
@@ -191,6 +212,131 @@
     .bc-maintenance-list--empty {
       display: block;
       text-align: center;
+    }
+
+    /* iPad (tablette-profil-entretien): 380 pt, the title 28 pt bold 44 pt from the top of the screen, the figures and the lists as white cards
+       with 10 pt corners, 16 pt from the sides. */
+    .bc-maintenance-list--ipad {
+      width: 380px;
+      background: var(--bc-background);
+      border-right: 0.5px solid var(--bc-separator);
+
+      .bc-maintenance-list--head {
+        height: auto;
+        /* 44 pt from the top of the screen, the status bar's 24 pt included (the frame starts under it). */
+        padding: 20px 24px 0;
+        & h1 {
+          font-size: 28px;
+          line-height: 34px;
+          font-weight: 700;
+        }
+      }
+      .bc-maintenance-list--scroll {
+        padding: 0 0 24px;
+      }
+      .bc-maintenance-list--figures {
+        margin: 16px 16px 0;
+        padding: 12px 0;
+        border-radius: 10px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        background: var(--bc-surface);
+      }
+      .bc-maintenance-list--figure {
+        align-items: center;
+      }
+      .bc-maintenance-list--value {
+        font-size: 28px;
+        line-height: 34px;
+        font-weight: 700;
+      }
+      .bc-maintenance-list--figure-overdue .bc-maintenance-list--value {
+        color: var(--bc-late);
+      }
+      .bc-maintenance-list--legend {
+        color: var(--bc-ios-secondary-label);
+      }
+      .bc-maintenance-list--group {
+        margin: 22px 16px 6px;
+        color: var(--bc-ios-secondary-label);
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 400;
+        text-transform: uppercase;
+      }
+      .bc-maintenance-list--group-overdue {
+        color: var(--bc-late);
+      }
+      .bc-maintenance-list--grouped {
+        margin: 0 16px;
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--bc-surface);
+      }
+      .bc-maintenance-list--cell {
+        position: relative;
+        width: 100%;
+        min-height: 44px;
+        padding: 0 16px;
+        border: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--bc-surface);
+        color: var(--bc-text);
+        font: inherit;
+        text-align: start;
+        cursor: pointer;
+      }
+      .bc-maintenance-list--cell + .bc-maintenance-list--cell::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 16px;
+        right: 0;
+        height: 0.5px;
+        background: var(--bc-ipad-upkeep-divider);
+      }
+      .bc-maintenance-list--cell.bc-maintenance-list--on {
+        background: var(--bc-ipad-upkeep-on);
+      }
+      .bc-maintenance-list--texts {
+        gap: 1px;
+        padding: 8px 0;
+      }
+      .bc-maintenance-list--name {
+        font-size: 17px;
+        line-height: 22px;
+        font-weight: 400;
+        white-space: normal;
+      }
+      .bc-maintenance-list--on .bc-maintenance-list--name {
+        font-weight: 600;
+      }
+      .bc-maintenance-list--line {
+        color: var(--bc-ios-secondary-label);
+        font-size: 13px;
+        line-height: 18px;
+      }
+      .bc-maintenance-list--delay-overdue {
+        color: var(--bc-late);
+        font-weight: 600;
+      }
+      .bc-maintenance-list--chevron {
+        flex: none;
+        fill: none;
+        stroke: var(--bc-ios-chevron);
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .bc-maintenance-list--note {
+        margin: 8px 32px 0;
+        color: var(--bc-ios-secondary-label);
+      }
+      .bc-maintenance-list--empty {
+        margin: 16px 32px;
+      }
     }
   }
 </style>

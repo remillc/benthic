@@ -717,6 +717,14 @@
     --bc-ipad-profile-on: #114477;
     --bc-on-ipad-profile-on: #FFFFFF;
     --bc-on-ipad-profile-on-2: rgb(255 255 255 / 0.85);
+    /* « Entretien » on iPad (task 2026-12-27-685, tablette-profil-entretien): the chosen row, the separators, the tinted button,
+       the progress track, and the amber of a service coming up (text 5.9:1 on white; the bar's fill is not text). */
+    --bc-ipad-upkeep-on: #D4E2F2;
+    --bc-ipad-upkeep-divider: #E3E1DC;
+    --bc-ipad-upkeep-tinted: #E6EEF7;
+    --bc-ipad-upkeep-track: #E3E2DE;
+    --bc-ipad-upkeep-soon: #8A5A00;
+    --bc-ipad-upkeep-soon-bar: #C77700;
     --bc-trip-star: #E8B23A;
     --bc-trip-star-line: #B4790F;
     --bc-trip-cover: linear-gradient(180deg, #7FD3E0 0%, #0E7C9E 45%, #0A4F6E 100%);
@@ -1182,6 +1190,12 @@
     --bc-ipad-profile-on: #2A5A93;
     --bc-on-ipad-profile-on: #FFFFFF;
     --bc-on-ipad-profile-on-2: rgb(255 255 255 / 0.85);
+    --bc-ipad-upkeep-on: #1E3552;
+    --bc-ipad-upkeep-divider: #38393C;
+    --bc-ipad-upkeep-tinted: #1E3552;
+    --bc-ipad-upkeep-track: #38393C;
+    --bc-ipad-upkeep-soon: #E0A84A;
+    --bc-ipad-upkeep-soon-bar: #D08A1E;
     --bc-trip-star: #E8B23A;
     --bc-trip-star-line: #B4790F;
     --bc-trip-cover: linear-gradient(180deg, #4E9FB0 0%, #0B5E78 45%, #073A52 100%);
