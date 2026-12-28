@@ -7168,6 +7168,7 @@
     "ruleSheet": {
       "title": "Wartungserinnerung",
       "lead": "{name} · ein Kriterium wählen, oder beide.",
+      "leadAlone": "Ein Kriterium wählen, oder beide.",
       "time": "Nach einer Zeitspanne",
       "timeHelp": "Seit der letzten Wartung",
       "dives": "Nach Tauchgängen",

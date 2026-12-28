@@ -7104,6 +7104,7 @@
     "ruleSheet": {
       "title": "Rappel d’entretien",
       "lead": "{name} · choisissez un critère, ou les deux.",
+      "leadAlone": "Choisissez un critère, ou les deux.",
       "time": "Après une durée",
       "timeHelp": "Depuis le dernier entretien",
       "dives": "Selon les plongées",

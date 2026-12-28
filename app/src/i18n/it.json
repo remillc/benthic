@@ -7168,6 +7168,7 @@
     "ruleSheet": {
       "title": "Promemoria di manutenzione",
       "lead": "{name} · scegli un criterio, o entrambi.",
+      "leadAlone": "Scegli un criterio, o entrambi.",
       "time": "Dopo un periodo",
       "timeHelp": "Dall’ultima manutenzione",
       "dives": "In base alle immersioni",

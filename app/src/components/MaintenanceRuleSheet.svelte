@@ -4,7 +4,9 @@
   // two criteria, each a card with a switch (« Après une durée »: a stepper in years or months; « Selon les
   // plongées »: a number of dives; white blocks, task 2026-11-29-433), « Me prévenir avant » 14, 30 or 60 days (task 2026-11-19-308),
   // « M’avertir lorsque je l’ajoute à une plongée », then Retirer le rappel (red, first), Annuler and Enregistrer, sized to their
-  // label and grouped on the right (task 2026-11-29-431). On a tablet or a desktop the sheet is a centred bottom dialog with a handle. With both criteria the first one reached triggers the reminder.
+  // label and grouped on the right (task 2026-11-29-431). On the Android tablet (task 2026-12-28-687,
+  // android-tablette-profil-entretien-rappel-paysage) « Rappel d’entretien » is a grey overline over the piece's name as the title,
+  // the help line drops the name, and « Retirer le rappel » stands alone on the left with a crossed-out bell. On a tablet or a desktop the sheet is a centred bottom dialog with a handle. With both criteria the first one reached triggers the reminder.
   import { Sheet } from 'framework7-svelte';
   import ButtonGroup from './ButtonGroup.svelte';
   import Icon from './Icon.svelte';
@@ -12,6 +14,7 @@
   import DialogTitle from './DialogTitle.svelte';
   import { NOTIFY_CHOICES, ruleProblems } from '../lib/maintenance.js';
   import { t } from '../lib/i18n.js';
+  import { androidPanes, layout } from '../lib/layout.svelte.js';
 
   /**
    * @type {{
@@ -26,6 +29,8 @@
    * initial: the rule to start from (a suggestion, or the reminder's own); removable: « Retirer le rappel » is shown.
    */
   let { opened, name, initial, removable = false, onclose, onsave, onremove } = $props();
+
+  const tabletAndroid = $derived(androidPanes && !layout.phone);
 
   let timeOn = $state(true);
   let years = $state(true);
@@ -70,8 +75,14 @@
 <Sheet class="bc-rule-sheet bc-bottom-dialog" {opened} onSheetClosed={onclose} backdrop swipeToClose push={false} aria-label={t('maintenance.ruleSheet.title')}>
   <div class="bc-rule-sheet--content">
     <DialogHandle {onclose} />
-    <DialogTitle class="bc-rule-sheet--title" title={t('maintenance.ruleSheet.title')} {onclose} />
-    <p class="bc-rule-sheet--lead">{t('maintenance.ruleSheet.lead', { name })}</p>
+    {#if tabletAndroid}
+      <p class="bc-rule-sheet--overline">{t('maintenance.ruleSheet.title')}</p>
+      <DialogTitle class="bc-rule-sheet--title bc-rule-sheet--title-name" title={name} {onclose} />
+      <p class="bc-rule-sheet--lead">{t('maintenance.ruleSheet.leadAlone')}</p>
+    {:else}
+      <DialogTitle class="bc-rule-sheet--title" title={t('maintenance.ruleSheet.title')} {onclose} />
+      <p class="bc-rule-sheet--lead">{t('maintenance.ruleSheet.lead', { name })}</p>
+    {/if}
 
     <div class="bc-rule-sheet--scroll" data-bc-scroll>
       <div class="bc-rule-sheet--card" class:bc-rule-sheet--card-on={timeOn}>
@@ -147,7 +158,9 @@
 
     <div class="bc-rule-sheet--actions">
       {#if removable}
-        <button type="button" class="bc-rule-sheet--remove" onclick={() => onremove?.()}>{t('maintenance.ruleSheet.remove')}</button>
+        <button type="button" class="bc-rule-sheet--remove" class:bc-rule-sheet--remove-apart={tabletAndroid} onclick={() => onremove?.()}>
+          {#if tabletAndroid}<Icon name="bellOff" size={18} weight={2} />{/if}{t('maintenance.ruleSheet.remove')}
+        </button>
       {/if}
       <button type="button" class="bc-rule-sheet--text" onclick={onclose}>{t('maintenance.ruleSheet.cancel')}</button>
       <button type="button" class="bc-rule-sheet--main" disabled={!canSave} onclick={save}>{t('maintenance.ruleSheet.save')}</button>
@@ -181,6 +194,21 @@
       font-size: 22px;
       line-height: 28px;
       font-weight: 400;
+    }
+
+    /* Android tablet: « Rappel d’entretien » over the piece's name (12 sp medium, then the 24 sp title). */
+    .bc-rule-sheet--overline {
+      margin: 0 24px 2px;
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      color: var(--bc-text-2);
+    }
+
+    :global(.bc-rule-sheet--title-name) {
+      font-size: 24px;
+      line-height: 32px;
     }
 
     .bc-rule-sheet--lead {
@@ -362,6 +390,15 @@
 
     .bc-rule-sheet--remove {
       color: var(--bc-menu-danger);
+    }
+
+    /* Android tablet: alone on the left, away from Annuler and Enregistrer, with its icon. */
+    .bc-rule-sheet--remove-apart {
+      margin-right: auto;
+      padding: 0 16px 0 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .bc-rule-sheet--main {

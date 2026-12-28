@@ -81,6 +81,18 @@ export const RELEASE_NOTES = {
           ko: 'iPad: 프로필 › 정비에서 기한 목록과 그 옆에 선택한 장비를 보여 줘요.',
           zh: 'iPad：个人资料 › 保养会显示到期事项，并在旁边显示所选装备。',
         },
+        {
+          label: 'improved',
+          only: 'plus',
+          fr: 'Tablette Android : le rappel d’entretien porte le nom de la pièce en titre, et « Retirer le rappel » est à l’écart, à gauche.',
+          en: 'Android tablet: the maintenance reminder shows the piece’s name as its title, and « Remove the reminder » sits apart, on the left.',
+          de: 'Android-Tablet: Die Wartungserinnerung zeigt den Namen des Teils als Titel, und « Erinnerung entfernen » steht abseits, links.',
+          es: 'Tableta Android: el recordatorio de mantenimiento lleva el nombre de la pieza como título, y « Quitar el recordatorio » queda aparte, a la izquierda.',
+          ja: 'Android タブレット：メンテナンスのリマインダーは器材名をタイトルに表示し、「リマインダーを削除」を左側に離して置きます。',
+          it: 'Tablet Android: il promemoria di manutenzione ha come titolo il nome del pezzo, e « Rimuovi il promemoria » è a parte, a sinistra.',
+          ko: 'Android 태블릿: 정비 알림의 제목이 장비 이름이 되고, « 알림 삭제 »는 왼쪽에 따로 놓여요.',
+          zh: 'Android 平板：保养提醒以装备名称作为标题，「移除提醒」单独放在左侧。',
+        },
       ],
     },
     {

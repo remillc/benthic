@@ -13351,7 +13351,7 @@ Christian approved these screenshots on 27 December 2026, after Apple's « App S
 
 **Done (27 December 2026):** `site/screenshots/appstore.mjs` (run by `store.mjs --store apple` once per language, after the header) captures the real app (iOS look; iPhone 390 × 844, iPad 1180 × 820, Mac 1440 × 900 for scene 9) with the demo logbook of `appstore-logbook.mjs` (64 dives, 11 sites, N° 64 at Les Escoumins, the Bonaire trip, dive N° 57 for the planner) and the Benthic+ data written into the app's stores (gear and 11 reminders, trip details and photos, species with photos and description, two saved statistics), then puts each screen into its `capture-*.dc.html` frame with the caption of `appstore-text.json`. Maps through WebGL (SwiftShader, `BC_CHROME_GL=1` in the harness). The old App Store scenes are gone from store.mjs; Google Play is unchanged. Side by side: build/store/compare/fr-iphone.png and fr-ipad.png. Kept (the app as it is): the app's navigation (glass buttons, five tabs with Profil, « Mes sites / Carte mondiale »), the statistics' heat-map card and orange bars, « 2 j 2 h », 13 dives in 2026 (N° 52–64), the profile counts of the demo logbook, the download rows' dates, the planner's reading layout, the iPad statistic opening its dives, CNS 12 %, OTU 31 and average 16,4 m computed by the core, « -6,0 °C », only reminders the app allows (no computer seals), « Avion dans 17 h 04 ».
 
-## [ ] 2026-12-28-687 Android tablet: the maintenance reminder sheet's title and « Retirer le rappel »
+## [x] 2026-12-28-687 Android tablet: the maintenance reminder sheet's title and « Retirer le rappel »
 
 Christian asked for these two changes on the « Rappel d’entretien » sheet of the Android tablet (Profil › Entretien › a piece › « Modifier le rappel »).
 
@@ -13362,8 +13362,8 @@ Christian asked for these two changes on the « Rappel d’entretien » sheet of
 **Mock-up** (`docs/mockups`): `android-tablette-profil-entretien-rappel-paysage` (updated).
 
 **Check:**
-- [ ] The sheet's overline reads « Rappel d’entretien », its title the piece's name, and the help line has no piece name.
-- [ ] « Retirer le rappel » sits alone on the left with its icon; « Annuler » and « Enregistrer » on the right.
+- [x] The sheet's overline reads « Rappel d’entretien », its title the piece's name, and the help line has no piece name.
+- [x] « Retirer le rappel » sits alone on the left with its icon; « Annuler » and « Enregistrer » on the right.
 
 ## [x] 2026-12-28-688 Site: Bluetooth only (no USB or infrared), the new Benthic Desktop and Benthic+ carousels, the Microsoft Store listing
 

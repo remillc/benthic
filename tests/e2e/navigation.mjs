@@ -3360,6 +3360,27 @@ async function maintenanceDialogFlows(expect) {
       compact: rule.buttons.every((b) => b.width < 200),
       ordered: rule.buttons.every((b, i) => i === 0 || b.left >= rule.buttons[i - 1].right),
     });
+    if (label === 'tablet') {
+      // Task 2026-12-28-687: « Rappel d’entretien » as the overline, the piece's name as the title, a help line without the name,
+      // « Retirer le rappel » alone on the left with its crossed-out bell.
+      const head = await tab.run(async () => {
+        const { t } = await import('/src/lib/i18n.js');
+        const s = document.querySelector('.sheet-modal.bc-rule-sheet.modal-in');
+        const over = s.querySelector('.bc-rule-sheet--overline');
+        const title = s.querySelector('.bc-dialog-title--text');
+        const remove = s.querySelector('.bc-rule-sheet--remove');
+        const cancel = [...s.querySelectorAll('.bc-rule-sheet--actions button')].find((b) => b.textContent.trim() === t('maintenance.ruleSheet.cancel'));
+        return {
+          overline: over?.textContent.trim() === t('maintenance.ruleSheet.title') && getComputedStyle(over).fontSize === '12px',
+          title: title?.textContent.trim(), titleSize: title && getComputedStyle(title).fontSize,
+          lead: s.querySelector('.bc-rule-sheet--lead')?.textContent.trim() === t('maintenance.ruleSheet.leadAlone'),
+          icon: !!remove?.querySelector('svg'),
+          apart: !!remove && !!cancel && cancel.getBoundingClientRect().left - remove.getBoundingClientRect().right > 48,
+        };
+      });
+      expect(`${label}: the reminder's overline, the piece's name as title, and « Retirer le rappel » apart on the left with its icon`,
+        { overline: true, title: 'Dialogs tablet', titleSize: '24px', lead: true, icon: true, apart: true }, head);
+    }
     if (wide) {
       await dragHandle(sheet);
       await sleep(900);

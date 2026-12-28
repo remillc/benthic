@@ -7438,6 +7438,7 @@
     "ruleSheet": {
       "title": "Recordatorio de mantenimiento",
       "lead": "{name} · elige un criterio, o ambos.",
+      "leadAlone": "Elige un criterio, o ambos.",
       "time": "Tras un plazo",
       "timeHelp": "Desde el último mantenimiento",
       "dives": "Por inmersiones",
