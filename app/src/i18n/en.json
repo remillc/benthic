@@ -7101,6 +7101,7 @@
     "ruleSheet": {
       "title": "Service reminder",
       "lead": "{name} · choose a criterion, or both.",
+      "leadAlone": "Choose a criterion, or both.",
       "time": "After a time",
       "timeHelp": "Since the last service",
       "dives": "By dives",

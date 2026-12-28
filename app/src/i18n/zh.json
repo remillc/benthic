@@ -7168,6 +7168,7 @@
     "ruleSheet": {
       "title": "保养提醒",
       "lead": "{name} · 选择一项条件，或两项都选。",
+      "leadAlone": "选择一项条件，或两项都选。",
       "time": "按时间",
       "timeHelp": "自上次保养起",
       "dives": "按潜水次数",
