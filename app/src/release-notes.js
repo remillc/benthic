@@ -42,6 +42,18 @@ export const RELEASE_NOTES = {
       title: OTHER,
       lines: [
         {
+          label: 'fixed',
+          only: 'desktop',
+          fr: 'Profil en plein écran : quand il est agrandi, cliquer et glisser avec la souris le déplace de côté.',
+          en: 'Full-screen profile: when zoomed in, click and drag with the mouse to move it sideways.',
+          de: 'Profil im Vollbild: Wenn es vergrößert ist, verschieben Sie es durch Klicken und Ziehen mit der Maus seitlich.',
+          es: 'Perfil a pantalla completa: cuando está ampliado, haga clic y arrastre con el ratón para moverlo de lado.',
+          ja: '全画面のプロファイル：拡大中はマウスでクリックしてドラッグすると左右に動かせます。',
+          it: 'Profilo a schermo intero: quando è ingrandito, clicca e trascina con il mouse per spostarlo di lato.',
+          ko: '전체 화면 프로필: 확대했을 때 마우스로 클릭해 끌면 옆으로 움직여요.',
+          zh: '全屏潜水曲线：放大后，用鼠标点击并拖动即可左右移动。',
+        },
+        {
           label: 'new',
           fr: 'Sur iPhone, iPad et ordinateur, le carnet affiche « Avion dans … » tant que l’attente avant l’avion n’est pas finie. Touchez-le pour ouvrir Désaturation.',
           en: 'On iPhone, iPad and computer, the logbook shows « Flying in … » until the wait before flying is over. Tap it to open Desaturation.',
