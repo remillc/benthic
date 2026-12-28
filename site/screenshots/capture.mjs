@@ -9,11 +9,12 @@
 // and 600 px wide, each under 150 KB.
 //
 // The profile picture, Benthic Desktop's « Chaque plongée, en grand » slide (site/features.mjs, PROFILE_SHOT, task
-// 2026-12-28-688): the desktop layout, the real MacDive export tests/data/real-logs/macdive-imperial-gear.xml
-// (anonymised) imported into the sample logbook as the diver imports a file (lib/logbook.svelte.js importFile), its
-// dive « Rockport Wall » (a rebreather dive) selected in the list and its profile's Température, ppO₂, Plafond
-// calculé and Tissus layers turned on by their buttons (Gaz and Consigne stay off). The picture keeps the profile's card (the
-// profile, the tissues and the layer buttons) in a 1600 × 1000 window. Units are the app's defaults for the language.
+// 2026-12-28-688): the desktop layout, the real rebreather dive « Rockport Wall » of the MacDive export
+// tests/data/real-logs/macdive-imperial-gear.xml (anonymised), written as a Subsurface log with its setpoints by
+// site/screenshots/ccr-dive.mjs, imported into the sample logbook as the diver imports a file (lib/logbook.svelte.js
+// importFile), selected in the list, and its profile's Température, Gaz (the « Recycleur » band), ppO₂, Plafond calculé
+// and Tissus layers turned on by their buttons (Consigne stays off). The picture keeps the profile's card (the profile, the
+// tissues and the layer buttons, without the full-screen button) in a 1600 × 1000 window. Units are the app's defaults for the language.
 // It writes site/images/profile-<language>-<width>.webp at PROFILE_SHOT.widths, each under 150 KB.
 //
 // The « Synchro » slide's phone picture (task 2026-12-22-652): the logbook list on an Android phone (SYNC.phone:
@@ -40,6 +41,7 @@ import { mkdirSync, readFileSync, statSync, writeFileSync, rmSync } from 'node:f
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROFILE_SHOT, SYNC_SHOTS } from '../features.mjs';
+import { rebreatherDive } from './ccr-dive.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
@@ -127,9 +129,10 @@ try {
       await tab.run(async (v) => (await import('/src/lib/settings.svelte.js')).setAppSetting('language', v), lang);
       await tab.run(hideFeedbackTab);
       await sleep(800);
-      await importMacDive(tab);
+      await importRebreatherDive(tab);
       await selectDesktopDive(tab, /Rockport Wall/, true);
       await profileLayers(tab);
+      await tab.run(hideExpandButton);
       await sleep(1500);
       const card = await tab.run(() => {
         const profile = [...document.querySelectorAll('.bc-dive-detail .bc-dive-profile--profile')].find((n) => n.getClientRects().length);
@@ -196,22 +199,30 @@ async function selectDesktopDive(tab, site, strict = false) {
   await sleep(1000);
 }
 
+/** The profile's full-screen button is not in the picture (the mock-up has none). */
+function hideExpandButton() {
+  const style = document.createElement('style');
+  style.textContent = '.bc-dive-profile--expand { display: none !important; }';
+  document.head.append(style);
+  return 1;
+}
+
 /**
- * The MacDive export imported into the open logbook through the app, as a file the diver chose (the « Canadian » units
- * rewritten, the core's import, saved). The harness reopens the same logbook for each language: the second time the core
- * finds no new dive (NO_NEW_DIVES), and the dive is already there.
+ * The rebreather dive « Rockport Wall » (site/screenshots/ccr-dive.mjs, from the MacDive export) imported into the open
+ * logbook through the app, as a file the diver chose (the core's import, saved). The harness reopens the same logbook for
+ * each language: the second time the core finds no new dive (NO_NEW_DIVES), and the dive is already there.
  */
-async function importMacDive(tab) {
-  const text = readFileSync(MACDIVE, 'utf8');
+async function importRebreatherDive(tab) {
+  const text = rebreatherDive(readFileSync(MACDIVE, 'utf8'));
   const result = await tab.run(async (data) => {
     const { importFile } = await import('/src/lib/logbook.svelte.js');
     try {
-      return String(await importFile(new File([data], 'macdive-imperial-gear.xml', { type: 'text/xml' })));
+      return String(await importFile(new File([data], 'rockport-wall.ssrf', { type: 'text/xml' })));
     } catch (e) {
       return String(/** @type {Error} */ (e)?.message ?? e);
     }
   }, text);
-  if (!/^1$|NO_NEW_DIVES/.test(result)) throw new Error(`MacDive import: ${result}`);
+  if (!/^1$|NO_NEW_DIVES/.test(result)) throw new Error(`rebreather dive import: ${result}`);
   // The import's progress line or screen, closed before the picture.
   await sleep(1500);
 }
@@ -223,7 +234,7 @@ async function importMacDive(tab) {
 async function profileLayers(tab) {
   const layers = async (click) => {
     const { t } = await import('/src/lib/i18n.js');
-    const wanted = new Set([t('profile.temperature'), t('profile.ppo2'), t('profile.ceilingCalc'), t('profile.tissues')]);
+    const wanted = new Set([t('profile.temperature'), t('profile.gas'), t('profile.ppo2'), t('profile.ceilingCalc'), t('profile.tissues')]);
     const seen = new Set();
     // One tap per layer: the layers are shared by every profile on the page.
     const tapped = new Set();

@@ -1427,7 +1427,7 @@ export const PHOTOS = [
   ['photo-murene-verte.webp', 'P. Lindgren', 'CC BY-SA 3.0'],
 ];
 /** The Bonaire trip's cover and three of its photos (Christian Rémillard, docs/mockups/app-store/README.md). */
-export const TRIP_PHOTOS = ['trip-bonaire-cover.webp', 'trip-bonaire-1.webp', 'trip-bonaire-2.webp', 'trip-bonaire-3.webp'];
+export const TRIP_PHOTOS = ['trip-bonaire-cover.webp', 'trip-bonaire-strip.webp'];
 /** Baliste picasso's photo (Arpingstone, Wikimedia Commons, public domain). */
 export const SPECIES_PHOTO = 'species-baliste-picasso.webp';
 /** The « Synchro » slide's pictures of the app: the desktop picture of the hero, the tablet's and the phone's (capture.mjs). */
@@ -1500,8 +1500,8 @@ ${row(a.site, a.line, '', `<span class="bc-feature-art--action bc-feature-art--f
     }
     case 'trips': {
       const m = MAP_SHOTS.bonaire;
-      const [cover, ...photos] = TRIP_PHOTOS;
-      return `<div class="bc-feature-art--trip"><div class="bc-feature-art--trip-column">${img(cover, a.cover, 'bc-feature-art--trip-cover')}<div class="bc-feature-art--card bc-feature-art--trip-figures">${a.stats.map((/** @type {string[]} */ [v, l]) => `<span class="bc-feature-art--figure"><span class="bc-feature-art--value">${v}</span><span class="bc-feature-art--sub">${l}</span></span>`).join('')}</div></div><div class="bc-feature-art--trip-column">${shotOf('bonaire', n.lang, m.widths, '(max-width: 560px) calc(50vw - 46px), 234px', a.map, 'bc-feature-art--trip-map')}<div class="bc-feature-art--trip-photos">${photos.map((f, i) => img(f, i ? '' : a.photos)).join('')}</div></div></div>`;
+      const [cover, strip] = TRIP_PHOTOS;
+      return `<div class="bc-feature-art--trip"><div class="bc-feature-art--trip-column">${img(cover, a.cover, 'bc-feature-art--trip-cover')}<div class="bc-feature-art--card bc-feature-art--trip-figures">${a.stats.map((/** @type {string[]} */ [v, l]) => `<span class="bc-feature-art--figure"><span class="bc-feature-art--value">${v}</span><span class="bc-feature-art--sub">${l}</span></span>`).join('')}</div></div><div class="bc-feature-art--trip-column">${shotOf('bonaire', n.lang, m.widths, '(max-width: 560px) calc(50vw - 46px), 234px', a.map, 'bc-feature-art--trip-map')}${img(strip, a.photos, 'bc-feature-art--trip-photos')}</div></div>`;
     }
     case 'sync': {
       // After App Store iPad screenshot 9 (docs/mockups/site-btplus-carrousel-2.dc.html): the computer, the tablet and the
