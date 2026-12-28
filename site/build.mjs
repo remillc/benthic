@@ -36,8 +36,8 @@ import { fileURLToPath } from 'node:url';
 import { FORMAT_COLUMNS, IMPORT_FORMAT_COUNT, formatsOf } from '../app/src/lib/import-formats.js';
 import { highlights, releaseNotes, shortVersion } from '../app/src/lib/release-notes.js';
 import { DIVE_FORMATS, exportExtension, isUpload } from '../app/src/lib/desktop-export.js';
-import { CAROUSEL_SCRIPT, DIVE_SHOT, FEATURE_TEXTS, SYNC_SHOTS, carousel } from './features.mjs';
-import { garminModel, supportedModels } from './dive-computers.mjs';
+import { CAROUSEL_SCRIPT, FEATURE_TEXTS, SHARED_IMAGES, carousel, carouselImages } from './features.mjs';
+import { bluetoothModels } from './dive-computers.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** Where the pages go: build/site, or the folder SITE_OUT names (a test that builds its own copy). */
@@ -53,14 +53,14 @@ const appVersion = JSON.parse(await readFile(join(root, 'app', 'package.json'), 
 /** Google Analytics and its banner, the same script in every page (task 2026-12-14-602), without its comments. */
 /**
  * Every dive computer the app downloads, read from the pinned libdivecomputer at each build (site/dive-computers.mjs,
- * task 2026-12-17-617): no infrared-only model, no « FIT » file import. Each with its picture in the catalogue, if any:
- * the same vendor and product, or for a Garmin model the first of its variants (APAC, case sizes).
+ * task 2026-12-17-617): Bluetooth models only (task 2026-12-28-688), no « FIT » file import. Each
+ * with its picture in the catalogue, if any (the same vendor and product).
  */
 const DIVE_COMPUTERS = (() => {
   const catalog = JSON.parse(readFileSync(join(root, 'data', 'dive-computer-images', 'catalog.json'), 'utf8'));
-  return supportedModels(root).map((m) => ({
+  return bluetoothModels(root).map((m) => ({
     ...m,
-    picture: catalog.find((/** @type {any} */ c) => c.hasImage && c.vendor === m.vendor && (c.product === m.product || (m.vendor === 'Garmin' && garminModel(c.product) === m.product)))?.image128 ?? null,
+    picture: catalog.find((/** @type {any} */ c) => c.hasImage && c.vendor === m.vendor && c.product === m.product)?.image128 ?? null,
   }));
 })();
 
@@ -191,7 +191,7 @@ const RELEASE_FINGERPRINTS = [
   // Google Play's app signing key (Play Console, Test and release > App integrity > App signing), 12 December 2026:
   // it signs the app installed from Google Play.
   'B0:B7:3F:6A:19:47:6E:69:DC:13:58:65:86:B5:CD:9C:E5:7C:B0:74:3F:F7:D7:44:47:FE:09:3C:A7:55:A3:5F',
-  // The upload key (benthic-upload.jks): it signs the APK of the GitHub releases and the one installed by cable.
+  // The upload key (benthic-upload.jks): it signs the APK of the GitHub releases and the one installed with adb.
   '2D:83:3B:E3:B0:DF:95:24:FB:9E:28:0C:F4:85:9D:AE:DC:36:9A:26:AA:E6:72:D9:54:DD:B4:67:5B:D2:09:AA',
 ];
 /**
@@ -359,7 +359,7 @@ const languages = {
           ['Benthic Desktop or Benthic+?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Benthic Desktop is a one-time purchase for the computer: you open and save your logbook yourself. Benthic+ is a subscription that syncs it on its own across all your devices, phone included, and offers more features. ${compare('Compare the plans')}`],
           ['Where can I save my logbook?', 'Wherever you want: in a .benthic file on your computer, for example in your Dropbox or OneDrive folder, in a git repository or on a WebDAV server. Save with File › Save (Ctrl+S, or ⌘S on a Mac).'],
           ['Can I install it on several computers?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Yes, on all your computers, with no limit: sign in with the email of your purchase. <strong>No automatic sync:</strong> save on one computer, open on the other. If the logbook has changed in the meantime, Benthic warns you. For one logbook on all your devices, choose ${compare('Benthic+')}.`],
-          ['Is my dive computer compatible?', (/** @type {string} */ link) => `Benthic Desktop reads most dive computers, over USB or Bluetooth, thanks to the libdivecomputer library. Look for yours in the ${link}.`],
+          ['Is my dive computer compatible?', (/** @type {string} */ link) => `Benthic Desktop reads most dive computers, over Bluetooth, thanks to the libdivecomputer library. Look for yours in the ${link}.`],
         ],
         compatibleLink: 'list of compatible dive computers',
       },
@@ -424,7 +424,7 @@ const languages = {
         groups: { logbook: 'The logbook', plan: 'Plan and analyze', sites: 'Sites and maps', devices: 'Your devices', gear: 'Equipment and diver', buddies: 'Buddies' },
         rows: {
           logbook: 'Logbook, trips, search and filter',
-          download: 'Downloads from your dive computer (Bluetooth, USB)',
+          download: 'Downloads from your dive computer (Bluetooth)',
           import: `Logbook import: ${IMPORT_FORMAT_COUNT} formats, including Subsurface, UDDF, FIT and CSV`,
           health: 'Import from Apple Health and Garmin Connect',
           export: 'Export, PDF sheet and QR code',
@@ -508,7 +508,7 @@ const languages = {
             ['How do I sign in?', 'Tap “Sign in” and enter your email. You receive a code; no password to remember.'],
           ] },
           { id: 'logbook', title: 'Your logbook', text: 'Import, export, download your dives.', faq: [
-            ['Which dive computers are supported?', (/** @type {(text: string, id: string) => string} */ link) => `Most models, over Bluetooth or USB. Benthic uses the libdivecomputer library. ${link('See the list of compatible dive computers', 'dive-computers')}.`],
+            ['Which dive computers are supported?', (/** @type {(text: string, id: string) => string} */ link) => `Most models that connect over Bluetooth. Benthic uses the libdivecomputer library. ${link('See the list of compatible dive computers', 'dive-computers')}.`],
             ['How do I import my old logbook?', (/** @type {(text: string, id: string) => string} */ link) => `Open “Import a logbook”: Benthic reads ${IMPORT_FORMAT_COUNT} formats, including Subsurface, UDDF, FIT and CSV, as well as your divelogs.de account. ${link('See the list of formats', 'formats')}.`],
             ['How do I keep a copy of my logbook?', `Export it to a Benthic file (.benthic): the whole logbook, with your equipment, profile and settings. With a Benthic+ subscription, the backup is automatic. The format is open: <a href="${FORMAT_SPEC}">read the specification</a>.`],
           ] },
@@ -544,10 +544,10 @@ const languages = {
         title: 'Compatibility: dive computers and file formats',
         description: 'The dive computers and the files Benthic and Benthic Desktop can read and write.',
         heading: 'Compatible dive computers',
-        sub: 'Download your dive computer to your phone, tablet or computer: Shearwater, Suunto, Garmin Descent, Mares, Scubapro and more, over Bluetooth or USB. Benthic also imports the files of other dive logs.',
+        sub: 'Download your dive computer to your phone, tablet or computer: Shearwater, Suunto, Mares, Scubapro, Cressi and more, over Bluetooth. Benthic also imports the files of other dive logs.',
         computers: 'Dive computers',
         computersId: 'dive-computers',
-        intro: (n, m) => `The Benthic dive log app downloads your dives from ${n} models of ${m} brands, by Bluetooth or USB. USB works only on Android and in the desktop app.`,
+        intro: (n, m) => `The Benthic dive log app downloads your dives from ${n} models of ${m} brands, by Bluetooth.`,
         formats: 'File formats',
         formatsId: 'formats',
         formatsLead: 'Switch dive log apps without losing anything: Benthic imports Subsurface (.ssrf, .xml), UDDF, Garmin FIT, Shearwater Cloud, Suunto and CSV files, and writes open formats.',
@@ -659,7 +659,7 @@ const languages = {
           ['Benthic Desktop ou Benthic+ ?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Benthic Desktop est un achat unique pour l’ordinateur : vous ouvrez et enregistrez votre carnet vous-même. Benthic+ est un abonnement qui le synchronise tout seul sur tous vos appareils, téléphone compris, et offre plus de fonctions. ${compare('Comparer les offres')}`],
           ['Où puis-je enregistrer mon carnet ?', 'Où vous voulez : dans un fichier .benthic sur votre ordinateur, par exemple dans votre dossier Dropbox ou OneDrive, dans un dépôt git ou sur un serveur WebDAV. Enregistrez avec Fichier › Enregistrer (Ctrl+S, ou ⌘S sur Mac).'],
           ['Puis-je l’installer sur plusieurs ordinateurs ?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Oui, sur tous vos ordinateurs, sans limite : connectez-vous avec le courriel de votre achat. <strong>Pas de synchro automatique :</strong> enregistrez sur un ordinateur, ouvrez sur l’autre. Si le carnet a changé entre-temps, Benthic vous avertit. Pour un seul carnet sur tous vos appareils, prenez ${compare('Benthic+')}.`],
-          ['Mon ordinateur de plongée est-il compatible ?', (/** @type {string} */ link) => `Benthic Desktop lit la plupart des ordinateurs de plongée, en USB ou en Bluetooth, grâce à la bibliothèque libdivecomputer. Cherchez le vôtre dans la ${link}.`],
+          ['Mon ordinateur de plongée est-il compatible ?', (/** @type {string} */ link) => `Benthic Desktop lit la plupart des ordinateurs de plongée, en Bluetooth, grâce à la bibliothèque libdivecomputer. Cherchez le vôtre dans la ${link}.`],
         ],
         compatibleLink: 'liste des ordinateurs compatibles',
       },
@@ -724,7 +724,7 @@ const languages = {
         groups: { logbook: 'Le carnet', plan: 'Planifier et analyser', sites: 'Sites et cartes', devices: 'Vos appareils', gear: 'Équipement et plongeur', buddies: 'Compagnons' },
         rows: {
           logbook: 'Carnet, voyages, recherche et filtre',
-          download: 'Téléchargement depuis votre ordinateur de plongée (Bluetooth, USB)',
+          download: 'Téléchargement depuis votre ordinateur de plongée (Bluetooth)',
           import: `Importation de carnets : ${IMPORT_FORMAT_COUNT} formats, dont Subsurface, UDDF, FIT et CSV`,
           health: 'Importation d’Apple Santé et de Garmin Connect',
           export: 'Exportation, fiche PDF et code QR',
@@ -807,7 +807,7 @@ const languages = {
             ['Comment me connecter ?', 'Touchez « Se connecter » et entrez votre courriel. Vous recevez un code ; aucun mot de passe à retenir.'],
           ] },
           { id: 'carnet', title: 'Votre carnet', text: 'Importer, exporter, télécharger vos plongées.', faq: [
-            ['Quels ordinateurs de plongée sont pris en charge ?', (/** @type {(text: string) => string} */ link) => `La plupart des modèles, par Bluetooth ou USB. Benthic utilise la bibliothèque libdivecomputer. ${link('Voir la liste des ordinateurs compatibles', 'ordinateurs')}.`],
+            ['Quels ordinateurs de plongée sont pris en charge ?', (/** @type {(text: string) => string} */ link) => `La plupart des modèles qui se connectent en Bluetooth. Benthic utilise la bibliothèque libdivecomputer. ${link('Voir la liste des ordinateurs compatibles', 'ordinateurs')}.`],
             ['Comment importer mon ancien carnet ?', (/** @type {(text: string, id: string) => string} */ link) => `Ouvrez « Importer un carnet » : Benthic lit ${IMPORT_FORMAT_COUNT} formats, dont Subsurface, UDDF, FIT et CSV, ainsi que votre compte divelogs.de. ${link('Voir la liste des formats', 'formats')}.`],
             ['Comment garder une copie de mon carnet ?', `Exportez-le dans un fichier Benthic (.benthic) : tout le carnet, avec l’équipement, le profil et les réglages. Avec l’abonnement Benthic+, la sauvegarde est automatique. Le format est ouvert : <a href="${FORMAT_SPEC}">lire la spécification</a>.`],
           ] },
@@ -843,10 +843,10 @@ const languages = {
         title: 'Compatibilité : ordinateurs de plongée et formats de fichiers',
         description: 'Les ordinateurs de plongée et les fichiers que Benthic et Benthic Desktop savent lire et écrire.',
         heading: 'Ordinateurs de plongée compatibles',
-        sub: 'Téléchargez les plongées de votre ordinateur de plongée sur téléphone, tablette ou ordinateur : Shearwater, Suunto, Garmin Descent, Mares, Scubapro et bien d’autres, en Bluetooth ou en USB. Benthic importe aussi les fichiers des autres carnets de plongée.',
+        sub: 'Téléchargez les plongées de votre ordinateur de plongée sur téléphone, tablette ou ordinateur : Shearwater, Suunto, Mares, Scubapro, Cressi et bien d’autres, en Bluetooth. Benthic importe aussi les fichiers des autres carnets de plongée.',
         computers: 'Ordinateurs de plongée',
         computersId: 'ordinateurs',
-        intro: (n, m) => `Le carnet de plongée Benthic télécharge vos plongées depuis ${n} modèles de ${m} marques, en Bluetooth ou en USB. L’USB fonctionne seulement sous Android et dans l’app de bureau.`,
+        intro: (n, m) => `Le carnet de plongée Benthic télécharge vos plongées depuis ${n} modèles de ${m} marques, en Bluetooth.`,
         formats: 'Formats de fichiers',
         formatsId: 'formats',
         formatsLead: 'Changez de carnet de plongée sans rien perdre : Benthic importe les fichiers Subsurface (.ssrf, .xml), UDDF, Garmin FIT, Shearwater Cloud, Suunto et CSV, et écrit dans des formats ouverts.',
@@ -958,7 +958,7 @@ const languages = {
           ['Benthic Desktop oder Benthic+?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Benthic Desktop ist ein einmaliger Kauf für den Computer: Du öffnest und speicherst dein Logbuch selbst. Benthic+ ist ein Abo, das es von allein auf all deinen Geräten synchronisiert, Smartphone inklusive, und mehr Funktionen bietet. ${compare('Angebote vergleichen')}`],
           ['Wo kann ich mein Logbuch speichern?', 'Wo du willst: in einer .benthic-Datei auf deinem Computer, zum Beispiel in deinem Dropbox- oder OneDrive-Ordner, in einem Git-Repository oder auf einem WebDAV-Server. Speichere mit Datei › Speichern (Strg+S, auf dem Mac ⌘S).'],
           ['Kann ich es auf mehreren Computern installieren?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Ja, auf all deinen Computern, ohne Grenze: Melde dich mit der E-Mail-Adresse deines Kaufs an. <strong>Kein automatischer Sync:</strong> Speichere auf einem Computer, öffne auf dem anderen. Hat sich das Logbuch inzwischen geändert, warnt dich Benthic. Für ein Logbuch auf all deinen Geräten wähle ${compare('Benthic+')}.`],
-          ['Ist mein Tauchcomputer kompatibel?', (/** @type {string} */ link) => `Benthic Desktop liest die meisten Tauchcomputer, über USB oder Bluetooth, dank der Bibliothek libdivecomputer. Such deinen in der ${link}.`],
+          ['Ist mein Tauchcomputer kompatibel?', (/** @type {string} */ link) => `Benthic Desktop liest die meisten Tauchcomputer, über Bluetooth, dank der Bibliothek libdivecomputer. Such deinen in der ${link}.`],
         ],
         compatibleLink: 'Liste der kompatiblen Tauchcomputer',
       },
@@ -1023,7 +1023,7 @@ const languages = {
         groups: { logbook: 'Das Logbuch', plan: 'Planen und auswerten', sites: 'Tauchplätze und Karten', devices: 'Deine Geräte', gear: 'Ausrüstung und Taucher', buddies: 'Tauchpartner' },
         rows: {
           logbook: 'Logbuch, Reisen, Suche und Filter',
-          download: 'Download vom Tauchcomputer (Bluetooth, USB)',
+          download: 'Download vom Tauchcomputer (Bluetooth)',
           import: `Logbuch-Import: ${IMPORT_FORMAT_COUNT} Formate, darunter Subsurface, UDDF, FIT und CSV`,
           health: 'Import aus Apple Health und Garmin Connect',
           export: 'Export, PDF-Blatt und QR-Code',
@@ -1106,7 +1106,7 @@ const languages = {
             ['Wie melde ich mich an?', 'Tippe auf „Anmelden“ und gib deine E-Mail-Adresse ein. Du bekommst einen Code; kein Passwort zum Merken.'],
           ] },
           { id: 'logbuch', title: 'Dein Logbuch', text: 'Tauchgänge importieren, exportieren, laden.', faq: [
-            ['Welche Tauchcomputer werden unterstützt?', (/** @type {(text: string, id: string) => string} */ link) => `Die meisten Modelle, über Bluetooth oder USB. Benthic nutzt die Bibliothek libdivecomputer. ${link('Liste der kompatiblen Tauchcomputer ansehen', 'tauchcomputer')}.`],
+            ['Welche Tauchcomputer werden unterstützt?', (/** @type {(text: string, id: string) => string} */ link) => `Die meisten Modelle, die sich per Bluetooth verbinden. Benthic nutzt die Bibliothek libdivecomputer. ${link('Liste der kompatiblen Tauchcomputer ansehen', 'tauchcomputer')}.`],
             ['Wie importiere ich mein altes Logbuch?', (/** @type {(text: string, id: string) => string} */ link) => `Öffne „Logbuch importieren“: Benthic liest ${IMPORT_FORMAT_COUNT} Formate, darunter Subsurface, UDDF, FIT und CSV, sowie dein Konto bei divelogs.de. ${link('Liste der Formate ansehen', 'formate')}.`],
             ['Wie behalte ich eine Kopie meines Logbuchs?', `Exportiere es in eine Benthic-Datei (.benthic): das ganze Logbuch, mit Ausrüstung, Profil und Einstellungen. Mit dem Abo Benthic+ ist die Sicherung automatisch. Das Format ist offen: <a href="${FORMAT_SPEC}">Spezifikation lesen</a>.`],
           ] },
@@ -1142,10 +1142,10 @@ const languages = {
         title: 'Kompatibilität: Tauchcomputer und Dateiformate',
         description: 'Die Tauchcomputer und Dateien, die Benthic und Benthic Desktop lesen und schreiben.',
         heading: 'Kompatible Tauchcomputer',
-        sub: 'Übertrage deine Tauchgänge vom Tauchcomputer auf Smartphone, Tablet oder Computer: Shearwater, Suunto, Garmin Descent, Mares, Scubapro und viele mehr, per Bluetooth oder USB. Benthic importiert auch die Dateien anderer Tauchlogbücher.',
+        sub: 'Übertrage deine Tauchgänge vom Tauchcomputer auf Smartphone, Tablet oder Computer: Shearwater, Suunto, Mares, Scubapro, Cressi und viele mehr, per Bluetooth. Benthic importiert auch die Dateien anderer Tauchlogbücher.',
         computers: 'Tauchcomputer',
         computersId: 'tauchcomputer',
-        intro: (n, m) => `Das Tauchlogbuch Benthic lädt deine Tauchgänge von ${n} Modellen aus ${m} Marken, per Bluetooth oder USB. USB geht nur unter Android und in der Desktop-App.`,
+        intro: (n, m) => `Das Tauchlogbuch Benthic lädt deine Tauchgänge von ${n} Modellen aus ${m} Marken, per Bluetooth.`,
         formats: 'Dateiformate',
         formatsId: 'formate',
         formatsLead: 'Wechsle das Tauchlogbuch, ohne etwas zu verlieren: Benthic importiert Dateien aus Subsurface (.ssrf, .xml), UDDF, Garmin FIT, Shearwater Cloud, Suunto und CSV und schreibt offene Formate.',
@@ -1257,7 +1257,7 @@ const languages = {
           ['¿Benthic Desktop o Benthic+?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Benthic Desktop es una compra única para el ordenador: tú abres y guardas tu diario. Benthic+ es una suscripción que lo sincroniza solo en todos tus dispositivos, móvil incluido, y ofrece más funciones. ${compare('Comparar los planes')}`],
           ['¿Dónde puedo guardar mi diario?', 'Donde quieras: en un archivo .benthic en tu ordenador, por ejemplo en tu carpeta de Dropbox o OneDrive, en un repositorio git o en un servidor WebDAV. Guarda con Archivo › Guardar (Ctrl+S, o ⌘S en Mac).'],
           ['¿Puedo instalarlo en varios ordenadores?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Sí, en todos tus ordenadores, sin límite: inicia sesión con el correo de tu compra. <strong>Sin sincronización automática:</strong> guarda en un ordenador y abre en el otro. Si el diario ha cambiado entretanto, Benthic te avisa. Para un solo diario en todos tus dispositivos, elige ${compare('Benthic+')}.`],
-          ['¿Es compatible mi ordenador de buceo?', (/** @type {string} */ link) => `Benthic Desktop lee la mayoría de los ordenadores de buceo, por USB o Bluetooth, gracias a la biblioteca libdivecomputer. Busca el tuyo en la ${link}.`],
+          ['¿Es compatible mi ordenador de buceo?', (/** @type {string} */ link) => `Benthic Desktop lee la mayoría de los ordenadores de buceo, por Bluetooth, gracias a la biblioteca libdivecomputer. Busca el tuyo en la ${link}.`],
         ],
         compatibleLink: 'lista de ordenadores de buceo compatibles',
       },
@@ -1322,7 +1322,7 @@ const languages = {
         groups: { logbook: 'El diario', plan: 'Planificar y analizar', sites: 'Sitios y mapas', devices: 'Tus dispositivos', gear: 'Equipo y buceador', buddies: 'Compañeros' },
         rows: {
           logbook: 'Diario, viajes, búsqueda y filtro',
-          download: 'Descarga desde tu ordenador de buceo (Bluetooth, USB)',
+          download: 'Descarga desde tu ordenador de buceo (Bluetooth)',
           import: `Importación de diarios: ${IMPORT_FORMAT_COUNT} formatos, entre ellos Subsurface, UDDF, FIT y CSV`,
           health: 'Importación desde Apple Salud y Garmin Connect',
           export: 'Exportación, ficha PDF y código QR',
@@ -1405,7 +1405,7 @@ const languages = {
             ['¿Cómo inicio sesión?', 'Toca «Iniciar sesión» y escribe tu correo. Recibes un código; ninguna contraseña que recordar.'],
           ] },
           { id: 'diario', title: 'Tu diario', text: 'Importar, exportar, descargar tus inmersiones.', faq: [
-            ['¿Qué ordenadores de buceo son compatibles?', (/** @type {(text: string, id: string) => string} */ link) => `La mayoría de los modelos, por Bluetooth o USB. Benthic usa la biblioteca libdivecomputer. ${link('Ver la lista de ordenadores compatibles', 'ordenadores')}.`],
+            ['¿Qué ordenadores de buceo son compatibles?', (/** @type {(text: string, id: string) => string} */ link) => `La mayoría de los modelos que se conectan por Bluetooth. Benthic usa la biblioteca libdivecomputer. ${link('Ver la lista de ordenadores compatibles', 'ordenadores')}.`],
             ['¿Cómo importo mi antiguo diario?', (/** @type {(text: string, id: string) => string} */ link) => `Abre «Importar un diario»: Benthic lee ${IMPORT_FORMAT_COUNT} formatos, entre ellos Subsurface, UDDF, FIT y CSV, además de tu cuenta de divelogs.de. ${link('Ver la lista de formatos', 'formatos')}.`],
             ['¿Cómo guardo una copia de mi diario?', `Expórtalo a un archivo Benthic (.benthic): todo el diario, con tu equipo, tu perfil y tus ajustes. Con la suscripción Benthic+, la copia de seguridad es automática. El formato es abierto: <a href="${FORMAT_SPEC}">leer la especificación</a>.`],
           ] },
@@ -1441,10 +1441,10 @@ const languages = {
         title: 'Compatibilidad: ordenadores de buceo y formatos de archivo',
         description: 'Los ordenadores de buceo y los archivos que Benthic y Benthic Desktop pueden leer y escribir.',
         heading: 'Ordenadores de buceo compatibles',
-        sub: 'Descarga las inmersiones de tu ordenador de buceo en tu móvil, tableta u ordenador: Shearwater, Suunto, Garmin Descent, Mares, Scubapro y muchos más, por Bluetooth o USB. Benthic también importa los archivos de otros diarios de buceo.',
+        sub: 'Descarga las inmersiones de tu ordenador de buceo en tu móvil, tableta u ordenador: Shearwater, Suunto, Mares, Scubapro, Cressi y muchos más, por Bluetooth. Benthic también importa los archivos de otros diarios de buceo.',
         computers: 'Ordenadores de buceo',
         computersId: 'ordenadores',
-        intro: (n, m) => `El diario de buceo Benthic descarga tus inmersiones desde ${n} modelos de ${m} marcas, por Bluetooth o USB. El USB solo funciona en Android y en la app de escritorio.`,
+        intro: (n, m) => `El diario de buceo Benthic descarga tus inmersiones desde ${n} modelos de ${m} marcas, por Bluetooth.`,
         formats: 'Formatos de archivo',
         formatsId: 'formatos',
         formatsLead: 'Cambia de diario de buceo sin perder nada: Benthic importa archivos de Subsurface (.ssrf, .xml), UDDF, Garmin FIT, Shearwater Cloud, Suunto y CSV, y escribe formatos abiertos.',
@@ -1556,7 +1556,7 @@ const languages = {
           ['Benthic Desktop と Benthic+ のどちらを選べばよいですか？', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Benthic Desktop はコンピューター向けの買い切りです。ログブックは自分で開いて保存します。Benthic+ はサブスクリプションで、スマートフォンを含むすべての端末でログブックが自動的に同期され、使える機能も増えます。${compare('プランを比較する')}`],
           ['ログブックはどこに保存できますか？', '好きな場所に保存できます。コンピューター上の .benthic ファイル（たとえば Dropbox や OneDrive のフォルダー）、git リポジトリ、WebDAV サーバーのいずれかです。保存は ファイル › 保存（Ctrl+S、Mac では ⌘S）で行います。'],
           ['複数のコンピューターにインストールできますか？', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `はい。台数の制限なく、すべてのコンピューターにインストールできます。購入時のメールアドレスでサインインしてください。<strong>自動同期はありません。</strong>1台で保存して、もう1台で開きます。その間にログブックが変更されていた場合は、Benthic が知らせます。すべての端末で1つのログブックを使うなら、${compare('Benthic+')} を選んでください。`],
-          ['手持ちのダイブコンピューターは使えますか？', (/** @type {string} */ link) => `Benthic Desktop は libdivecomputer ライブラリにより、USB または Bluetooth で多くのダイブコンピューターを読み取れます。お使いの機種は${link}で確認してください。`],
+          ['手持ちのダイブコンピューターは使えますか？', (/** @type {string} */ link) => `Benthic Desktop は libdivecomputer ライブラリにより、Bluetooth で多くのダイブコンピューターを読み取れます。お使いの機種は${link}で確認してください。`],
         ],
         compatibleLink: '対応ダイブコンピューターの一覧',
       },
@@ -1621,7 +1621,7 @@ const languages = {
         groups: { logbook: 'ログブック', plan: 'プランと分析', sites: 'ダイブサイトと地図', devices: 'お使いの端末', gear: '器材とダイバー', buddies: 'バディ' },
         rows: {
           logbook: 'ログブック、トリップ、検索とフィルター',
-          download: 'ダイブコンピューターからのダウンロード（Bluetooth、USB）',
+          download: 'ダイブコンピューターからのダウンロード（Bluetooth）',
           import: `ログブックのインポート：Subsurface、UDDF、FIT、CSV を含む${IMPORT_FORMAT_COUNT}種類の形式`,
           health: 'Apple ヘルスケアと Garmin Connect からのインポート',
           export: 'エクスポート、PDF シート、QR コード',
@@ -1705,7 +1705,7 @@ const languages = {
             ['どうやってサインインしますか？', '「サインイン」をタップして、メールアドレスを入力します。コードが届きます。パスワードを覚える必要はありません。'],
           ] },
           { id: 'logbook', title: 'ログブック', text: 'インポート、エクスポート、ダイブのダウンロード。', faq: [
-            ['どのダイブコンピューターに対応していますか？', (/** @type {(text: string, id: string) => string} */ link) => `Bluetooth または USB で、ほとんどの機種に対応しています。Benthic は libdivecomputer ライブラリを使っています。${link('対応ダイブコンピューターの一覧を見る', 'dive-computers')}。`],
+            ['どのダイブコンピューターに対応していますか？', (/** @type {(text: string, id: string) => string} */ link) => `Bluetooth で接続する、ほとんどの機種に対応しています。Benthic は libdivecomputer ライブラリを使っています。${link('対応ダイブコンピューターの一覧を見る', 'dive-computers')}。`],
             ['以前のログブックをインポートするには？', (/** @type {(text: string, id: string) => string} */ link) => `「ログブックをインポート」を開きます。Benthic は Subsurface、UDDF、FIT、CSV を含む${IMPORT_FORMAT_COUNT}種類の形式と、divelogs.de のアカウントを読み取れます。${link('対応形式の一覧を見る', 'formats')}。`],
             ['ログブックのコピーを残すには？', `Benthic ファイル（.benthic）にエクスポートします。器材、プロファイル、設定を含む、ログブックのすべてが入ります。Benthic+ のサブスクリプションでは、バックアップは自動です。形式はオープンです：<a href="${FORMAT_SPEC}">仕様を読む</a>。`],
           ] },
@@ -1741,10 +1741,10 @@ const languages = {
         title: '対応状況：ダイブコンピューターとファイル形式',
         description: 'Benthic と Benthic Desktop が読み書きできるダイブコンピューターとファイル。',
         heading: '対応ダイブコンピューター',
-        sub: 'ダイブコンピューターから、スマートフォン、タブレット、コンピューターへダウンロードできます。Shearwater、Suunto、Garmin Descent、Mares、Scubapro などに、Bluetooth または USB で対応。ほかのダイブログのファイルもインポートできます。',
+        sub: 'ダイブコンピューターから、スマートフォン、タブレット、コンピューターへダウンロードできます。Shearwater、Suunto、Mares、Scubapro、Cressi などに、Bluetooth で対応。ほかのダイブログのファイルもインポートできます。',
         computers: 'ダイブコンピューター',
         computersId: 'dive-computers',
-        intro: (n, m) => `Benthic ダイブログ アプリは、${m}ブランドの${n}機種から、Bluetooth または USB でダイブをダウンロードします。USB は Android とデスクトップアプリでのみ使えます。`,
+        intro: (n, m) => `Benthic ダイブログ アプリは、${m}ブランドの${n}機種から、Bluetooth でダイブをダウンロードします。`,
         formats: 'ファイル形式',
         formatsId: 'formats',
         formatsLead: '何も失わずにダイブログ アプリを乗り換えられます。Benthic は Subsurface（.ssrf、.xml）、UDDF、Garmin FIT、Shearwater Cloud、Suunto、CSV のファイルをインポートし、オープンな形式で書き出します。',
@@ -1856,7 +1856,7 @@ const languages = {
           ['Benthic Desktop o Benthic+?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Benthic Desktop è un acquisto unico per il computer: sei tu ad aprire e salvare il logbook. Benthic+ è un abbonamento che lo sincronizza da solo su tutti i tuoi dispositivi, telefono compreso, e offre più funzioni. ${compare('Confronta i piani')}`],
           ['Dove posso salvare il mio logbook?', 'Dove vuoi: in un file .benthic sul tuo computer, per esempio nella tua cartella Dropbox o OneDrive, in un repository git o su un server WebDAV. Salva con File › Salva (Ctrl+S, oppure ⌘S su Mac).'],
           ['Posso installarlo su più computer?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Sì, su tutti i tuoi computer, senza limiti: accedi con l’e-mail del tuo acquisto. <strong>Nessuna sincronizzazione automatica:</strong> salvi su un computer e apri sull’altro. Se nel frattempo il logbook è cambiato, Benthic ti avvisa. Per un solo logbook su tutti i tuoi dispositivi, scegli ${compare('Benthic+')}.`],
-          ['Il mio computer subacqueo è compatibile?', (/** @type {string} */ link) => `Benthic Desktop legge la maggior parte dei computer subacquei, via USB o Bluetooth, grazie alla libreria libdivecomputer. Cerca il tuo nell’${link}.`],
+          ['Il mio computer subacqueo è compatibile?', (/** @type {string} */ link) => `Benthic Desktop legge la maggior parte dei computer subacquei, via Bluetooth, grazie alla libreria libdivecomputer. Cerca il tuo nell’${link}.`],
         ],
         compatibleLink: 'elenco dei computer subacquei compatibili',
       },
@@ -1921,7 +1921,7 @@ const languages = {
         groups: { logbook: 'Il logbook', plan: 'Pianificare e analizzare', sites: 'Siti e mappe', devices: 'I tuoi dispositivi', gear: 'Attrezzatura e subacqueo', buddies: 'Compagni' },
         rows: {
           logbook: 'Logbook, viaggi, ricerca e filtri',
-          download: 'Download dal computer subacqueo (Bluetooth, USB)',
+          download: 'Download dal computer subacqueo (Bluetooth)',
           import: `Importazione di logbook: ${IMPORT_FORMAT_COUNT} formati, tra cui Subsurface, UDDF, FIT e CSV`,
           health: 'Importazione da Apple Salute e Garmin Connect',
           export: 'Esportazione, scheda PDF e codice QR',
@@ -2004,7 +2004,7 @@ const languages = {
             ['Come accedo?', 'Tocca “Accedi” e scrivi la tua e-mail. Ricevi un codice; nessuna password da ricordare.'],
           ] },
           { id: 'logbook', title: 'Il tuo logbook', text: 'Importare, esportare, scaricare le tue immersioni.', faq: [
-            ['Quali computer subacquei sono compatibili?', (/** @type {(text: string, id: string) => string} */ link) => `La maggior parte dei modelli, via Bluetooth o USB. Benthic usa la libreria libdivecomputer. ${link('Vedi l’elenco dei computer compatibili', 'computer-subacquei')}.`],
+            ['Quali computer subacquei sono compatibili?', (/** @type {(text: string, id: string) => string} */ link) => `La maggior parte dei modelli che si collegano via Bluetooth. Benthic usa la libreria libdivecomputer. ${link('Vedi l’elenco dei computer compatibili', 'computer-subacquei')}.`],
             ['Come importo il mio vecchio logbook?', (/** @type {(text: string, id: string) => string} */ link) => `Apri “Importa un logbook”: Benthic legge ${IMPORT_FORMAT_COUNT} formati, tra cui Subsurface, UDDF, FIT e CSV, oltre al tuo account divelogs.de. ${link('Vedi l’elenco dei formati', 'formati')}.`],
             ['Come salvo una copia del mio logbook?', `Esportalo in un file Benthic (.benthic): tutto il logbook, con la tua attrezzatura, il tuo profilo e le tue impostazioni. Con l’abbonamento Benthic+, il backup è automatico. Il formato è aperto: <a href="${FORMAT_SPEC}">leggi la specifica</a>.`],
           ] },
@@ -2040,10 +2040,10 @@ const languages = {
         title: 'Compatibilità: computer subacquei e formati di file',
         description: 'I computer subacquei e i file che Benthic e Benthic Desktop possono leggere e scrivere.',
         heading: 'Computer subacquei compatibili',
-        sub: 'Scarica le immersioni dal tuo computer subacqueo sul telefono, sul tablet o sul computer: Shearwater, Suunto, Garmin Descent, Mares, Scubapro e molti altri, via Bluetooth o USB. Benthic importa anche i file di altri logbook.',
+        sub: 'Scarica le immersioni dal tuo computer subacqueo sul telefono, sul tablet o sul computer: Shearwater, Suunto, Mares, Scubapro, Cressi e molti altri, via Bluetooth. Benthic importa anche i file di altri logbook.',
         computers: 'Computer subacquei',
         computersId: 'computer-subacquei',
-        intro: (n, m) => `Il logbook per immersioni Benthic scarica le tue immersioni da ${n} modelli di ${m} marche, via Bluetooth o USB. L’USB funziona solo su Android e nell’app per computer.`,
+        intro: (n, m) => `Il logbook per immersioni Benthic scarica le tue immersioni da ${n} modelli di ${m} marche, via Bluetooth.`,
         formats: 'Formati di file',
         formatsId: 'formati',
         formatsLead: 'Cambia logbook senza perdere nulla: Benthic importa file di Subsurface (.ssrf, .xml), UDDF, Garmin FIT, Shearwater Cloud, Suunto e CSV, e scrive formati aperti.',
@@ -2155,7 +2155,7 @@ const languages = {
           ['Benthic Desktop와 Benthic+ 중 무엇이 좋을까요?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Benthic Desktop는 컴퓨터용으로 한 번만 구매해요. 로그북은 직접 열고 저장해요. Benthic+는 휴대폰을 포함한 모든 기기에서 로그북을 자동으로 동기화하는 구독이고, 더 많은 기능을 제공해요. ${compare('요금제 비교')}`],
           ['로그북을 어디에 저장할 수 있나요?', '원하는 곳 어디든 가능해요. 컴퓨터의 .benthic 파일(예를 들어 Dropbox나 OneDrive 폴더), git 저장소, WebDAV 서버에 저장할 수 있어요. 파일 › 저장으로 저장하세요(Ctrl+S, Mac에서는 ⌘S).'],
           ['여러 컴퓨터에 설치할 수 있나요?', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `네, 모든 컴퓨터에 제한 없이 설치할 수 있어요. 구매에 쓴 이메일로 로그인하세요. <strong>자동 동기화는 없어요.</strong> 한 컴퓨터에서 저장하고 다른 컴퓨터에서 여세요. 그사이 로그북이 바뀌었다면 Benthic이 알려 줘요. 모든 기기에서 로그북 하나를 쓰려면 ${compare('Benthic+')}를 고르세요.`],
-          ['내 다이브 컴퓨터와 호환되나요?', (/** @type {string} */ link) => `Benthic Desktop는 libdivecomputer 라이브러리 덕분에 대부분의 다이브 컴퓨터를 USB나 Bluetooth로 읽어요. 내 모델은 ${link}에서 찾아보세요.`],
+          ['내 다이브 컴퓨터와 호환되나요?', (/** @type {string} */ link) => `Benthic Desktop는 libdivecomputer 라이브러리 덕분에 대부분의 다이브 컴퓨터를 Bluetooth로 읽어요. 내 모델은 ${link}에서 찾아보세요.`],
         ],
         compatibleLink: '호환되는 다이브 컴퓨터 목록',
       },
@@ -2220,7 +2220,7 @@ const languages = {
         groups: { logbook: '로그북', plan: '계획과 분석', sites: '다이브 사이트와 지도', devices: '내 기기', gear: '장비와 다이버', buddies: '버디' },
         rows: {
           logbook: '로그북, 여행, 검색과 필터',
-          download: '다이브 컴퓨터에서 내려받기 (Bluetooth, USB)',
+          download: '다이브 컴퓨터에서 내려받기 (Bluetooth)',
           import: `로그북 가져오기: Subsurface, UDDF, FIT, CSV를 포함한 ${IMPORT_FORMAT_COUNT}가지 형식`,
           health: 'Apple 건강과 Garmin Connect에서 가져오기',
           export: '내보내기, PDF 시트, QR 코드',
@@ -2303,7 +2303,7 @@ const languages = {
             ['어떻게 로그인하나요?', '“로그인”을 누르고 이메일을 입력하세요. 코드가 오니 기억할 비밀번호는 없어요.'],
           ] },
           { id: 'logbook', title: '내 로그북', text: '가져오기, 내보내기, 다이빙 내려받기.', faq: [
-            ['어떤 다이브 컴퓨터를 지원하나요?', (/** @type {(text: string, id: string) => string} */ link) => `대부분의 모델을 Bluetooth나 USB로 지원해요. Benthic은 libdivecomputer 라이브러리를 사용해요. ${link('호환되는 다이브 컴퓨터 목록 보기', 'dive-computers')}.`],
+            ['어떤 다이브 컴퓨터를 지원하나요?', (/** @type {(text: string, id: string) => string} */ link) => `Bluetooth로 연결하는 대부분의 모델을 지원해요. Benthic은 libdivecomputer 라이브러리를 사용해요. ${link('호환되는 다이브 컴퓨터 목록 보기', 'dive-computers')}.`],
             ['예전 로그북은 어떻게 가져오나요?', (/** @type {(text: string, id: string) => string} */ link) => `“로그북 가져오기”를 여세요. Benthic은 Subsurface, UDDF, FIT, CSV를 포함한 ${IMPORT_FORMAT_COUNT}가지 형식과 divelogs.de 계정을 읽어요. ${link('형식 목록 보기', 'formats')}.`],
             ['로그북 사본은 어떻게 보관하나요?', `Benthic 파일(.benthic)로 내보내세요. 장비, 프로파일, 설정을 포함한 로그북 전체가 담겨요. Benthic+ 구독에서는 백업이 자동이에요. 형식은 공개되어 있어요. <a href="${FORMAT_SPEC}">명세 읽기</a>.`],
           ] },
@@ -2339,10 +2339,10 @@ const languages = {
         title: '호환성: 다이브 컴퓨터와 파일 형식',
         description: 'Benthic과 Benthic Desktop가 읽고 쓸 수 있는 다이브 컴퓨터와 파일이에요.',
         heading: '호환되는 다이브 컴퓨터',
-        sub: '다이브 컴퓨터의 다이빙을 휴대폰, 태블릿, 컴퓨터로 내려받으세요. Shearwater, Suunto, Garmin Descent, Mares, Scubapro 등을 Bluetooth나 USB로 지원해요. Benthic은 다른 다이빙 로그의 파일도 가져와요.',
+        sub: '다이브 컴퓨터의 다이빙을 휴대폰, 태블릿, 컴퓨터로 내려받으세요. Shearwater, Suunto, Mares, Scubapro, Cressi 등을 Bluetooth로 지원해요. Benthic은 다른 다이빙 로그의 파일도 가져와요.',
         computers: '다이브 컴퓨터',
         computersId: 'dive-computers',
-        intro: (n, m) => `다이빙 로그 앱 Benthic은 ${m}개 브랜드, ${n}개 모델에서 Bluetooth나 USB로 다이빙을 내려받아요. USB는 Android와 데스크톱 앱에서만 쓸 수 있어요.`,
+        intro: (n, m) => `다이빙 로그 앱 Benthic은 ${m}개 브랜드, ${n}개 모델에서 Bluetooth로 다이빙을 내려받아요.`,
         formats: '파일 형식',
         formatsId: 'formats',
         formatsLead: '아무것도 잃지 않고 다이빙 로그 앱을 바꾸세요. Benthic은 Subsurface(.ssrf, .xml), UDDF, Garmin FIT, Shearwater Cloud, Suunto, CSV 파일을 가져오고 공개 형식으로 내보내요.',
@@ -2454,7 +2454,7 @@ const languages = {
           ['选Benthic Desktop还是Benthic+？', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `Benthic Desktop是电脑端的一次性购买：日志由你自己打开和保存。Benthic+是订阅服务，会自动在你所有设备间同步日志，包括手机，还提供更多功能。${compare('比较各方案')}`],
           ['日志可以保存在哪里？', '你想要的位置：电脑上的.benthic文件（例如在Dropbox或OneDrive文件夹中）、git仓库或WebDAV服务器。用“文件 › 保存”保存（Ctrl+S，Mac上为⌘S）。'],
           ['可以安装在多台电脑上吗？', (/** @type {string} */ link, /** @type {(text: string) => string} */ compare) => `可以，所有电脑都行，数量不限：用购买时的邮箱登录。<strong>没有自动同步：</strong>在一台电脑上保存，在另一台电脑上打开。如果日志在此期间已更改，Benthic会提醒你。想在所有设备上使用同一份日志，请选择${compare('Benthic+')}。`],
-          ['我的潜水电脑表兼容吗？', (/** @type {string} */ link) => `Benthic Desktop借助libdivecomputer库，通过USB或蓝牙读取大多数潜水电脑表。请在${link}中查找你的型号。`],
+          ['我的潜水电脑表兼容吗？', (/** @type {string} */ link) => `Benthic Desktop借助libdivecomputer库，通过蓝牙读取大多数潜水电脑表。请在${link}中查找你的型号。`],
         ],
         compatibleLink: '兼容的潜水电脑表列表',
       },
@@ -2519,7 +2519,7 @@ const languages = {
         groups: { logbook: '日志', plan: '计划与分析', sites: '潜点与地图', devices: '你的设备', gear: '装备与潜水员', buddies: '潜伴' },
         rows: {
           logbook: '日志、旅行、搜索和筛选',
-          download: '从潜水电脑表下载（蓝牙、USB）',
+          download: '从潜水电脑表下载（蓝牙）',
           import: `日志导入：${IMPORT_FORMAT_COUNT}种格式，包括Subsurface、UDDF、FIT和CSV`,
           health: '从Apple健康和Garmin Connect导入',
           export: '导出、PDF页和二维码',
@@ -2602,7 +2602,7 @@ const languages = {
             ['如何登录？', '点按“登录”，输入你的邮箱。你会收到一个验证码；无需记密码。'],
           ] },
           { id: 'logbook', title: '你的日志', text: '导入、导出、下载你的潜水。', faq: [
-            ['支持哪些潜水电脑表？', (/** @type {(text: string, id: string) => string} */ link) => `大多数型号，通过蓝牙或USB。Benthic使用libdivecomputer库。${link('查看兼容的潜水电脑表列表', 'dive-computers')}。`],
+            ['支持哪些潜水电脑表？', (/** @type {(text: string, id: string) => string} */ link) => `大多数通过蓝牙连接的型号。Benthic使用libdivecomputer库。${link('查看兼容的潜水电脑表列表', 'dive-computers')}。`],
             ['如何导入旧日志？', (/** @type {(text: string, id: string) => string} */ link) => `打开“导入日志”：Benthic可读取${IMPORT_FORMAT_COUNT}种格式，包括Subsurface、UDDF、FIT和CSV，也可读取你的divelogs.de账户。${link('查看格式列表', 'formats')}。`],
             ['如何保存日志的副本？', `导出为Benthic文件（.benthic）：包含整份日志，以及你的装备、资料和设置。订阅Benthic+后，备份是自动的。格式是开放的：<a href="${FORMAT_SPEC}">阅读规范</a>。`],
           ] },
@@ -2638,10 +2638,10 @@ const languages = {
         title: '兼容性：潜水电脑表和文件格式',
         description: 'Benthic和Benthic Desktop可读取和写入的潜水电脑表与文件。',
         heading: '兼容的潜水电脑表',
-        sub: '把潜水电脑表中的潜水下载到手机、平板或电脑：Shearwater、Suunto、Garmin Descent、Mares、Scubapro等，通过蓝牙或USB。Benthic还可导入其他潜水日志的文件。',
+        sub: '把潜水电脑表中的潜水下载到手机、平板或电脑：Shearwater、Suunto、Mares、Scubapro、Cressi等，通过蓝牙。Benthic还可导入其他潜水日志的文件。',
         computers: '潜水电脑表',
         computersId: 'dive-computers',
-        intro: (n, m) => `Benthic潜水日志可通过蓝牙或USB，从${m}个品牌的${n}款机型下载你的潜水。USB仅适用于Android和桌面应用。`,
+        intro: (n, m) => `Benthic潜水日志可通过蓝牙，从${m}个品牌的${n}款机型下载你的潜水。`,
         formats: '文件格式',
         formatsId: 'formats',
         formatsLead: '更换潜水日志App，不丢任何数据：Benthic可导入Subsurface（.ssrf、.xml）、UDDF、Garmin FIT、Shearwater Cloud、Suunto和CSV文件，并写出开放格式。',
@@ -2727,7 +2727,7 @@ const SEO = Object.fromEntries(
       newsPlus: ['Benthic+', 'Benthic+ release notes: the dive log app on every device', 'What changed in the latest version of Benthic+, the subscription of the Benthic dive log app: phone, tablet and computer, sync, account, exports and fixes.'],
       newsBureau: ['Benthic Desktop', 'Benthic Desktop release notes: the desktop dive log app', 'What changed in the latest version of Benthic Desktop, the dive log app for Windows, macOS and Linux: new features, improvements and fixes, subject by subject.'],
       help: ['Help', 'Benthic help: questions about the dive log app and Benthic+', 'Answers about the Benthic dive log app: getting started, importing and exporting your logbook, dive computers, Benthic Desktop and the Benthic+ subscription.'],
-      compatible: ['Compatibility', 'Benthic dive log app: compatible dive computers and files', 'Download Shearwater, Suunto, Garmin Descent, Mares or Scubapro dive computers to the Benthic dive log app. Imports Subsurface (.ssrf, .xml), UDDF, FIT, CSV.'],
+      compatible: ['Compatibility', 'Benthic dive log app: compatible dive computers and files', 'Download Shearwater, Suunto, Mares, Scubapro or Cressi dive computers by Bluetooth to the Benthic dive log. Imports Subsurface (.ssrf, .xml), UDDF, FIT, CSV.'],
       privacy: ['Privacy policy', 'Benthic privacy policy: the data of your dive log app', 'Which data the Benthic dive log app uses on your device, with your account and with Benthic+, where it goes, which permissions it asks and how to erase it.'],
       terms: ['Benthic+ terms of use', 'Benthic+ terms of use: the subscription of the dive log app', 'The terms of the Benthic+ subscription of the Benthic dive log app: your logbook stays yours, your data is encrypted, and the shared map of dive sites.'],
       freeTerms: ['Free version terms of use', 'Terms of use of Benthic, the free dive log app for mobile', 'The terms of the free Benthic dive log app for phone and tablet: free software, your logbook stays with you, what the app sends to Benthic, and no warranty.'],
@@ -2743,7 +2743,7 @@ const SEO = Object.fromEntries(
       newsPlus: ['Benthic+', 'Nouveautés de Benthic+, l’abonnement du carnet de plongée', 'Ce qui a changé dans la dernière version de Benthic+, l’abonnement du carnet de plongée Benthic : téléphone, tablette, ordinateur, synchro et compte.'],
       newsBureau: ['Benthic Desktop', 'Nouveautés de Benthic Desktop, le carnet de plongée pour PC', 'Ce qui a changé dans la dernière version de Benthic Desktop, le carnet de plongée pour Windows, macOS et Linux : nouveautés, améliorations et corrections.'],
       help: ['Aide', 'Aide Benthic : le carnet de plongée, Bureau et Benthic+', 'Réponses sur le carnet de plongée Benthic : premiers pas, import et export du carnet, ordinateurs de plongée, Benthic Desktop et l’abonnement Benthic+.'],
-      compatible: ['Compatibilité', 'Carnet de plongée Benthic : ordinateurs compatibles', 'Téléchargez votre Shearwater, Suunto, Garmin Descent, Mares ou Scubapro dans le carnet de plongée Benthic. Importe Subsurface (.ssrf, .xml), UDDF, FIT, CSV.'],
+      compatible: ['Compatibilité', 'Carnet de plongée Benthic : ordinateurs compatibles', 'Téléchargez votre Shearwater, Suunto, Mares, Scubapro ou Cressi en Bluetooth dans le carnet de plongée Benthic. Importe Subsurface (.ssrf, .xml), UDDF, FIT.'],
       privacy: ['Politique de confidentialité', 'Confidentialité : les données du carnet de plongée Benthic', 'Les données qu’utilise le carnet de plongée Benthic sur votre appareil, avec votre compte et Benthic+, où elles vont et comment les effacer.'],
       terms: ['Conditions d’utilisation de Benthic+', 'Conditions de Benthic+, l’abonnement du carnet de plongée', 'Les conditions de l’abonnement Benthic+ du carnet de plongée Benthic : votre carnet reste à vous, vos données sont chiffrées, et la carte commune des sites.'],
       freeTerms: ['Conditions de la version gratuite', 'Conditions du carnet de plongée Benthic, version gratuite', 'Les conditions du carnet de plongée Benthic gratuit : un logiciel libre, votre carnet reste à vous, ce que l’app envoie à Benthic, et l’absence de garantie.'],
@@ -2759,7 +2759,7 @@ const SEO = Object.fromEntries(
       newsPlus: ['Benthic+', 'Neuheiten in Benthic+, dem Abo des Tauchlogbuchs Benthic', 'Was sich in der neuesten Version von Benthic+ geändert hat, dem Abo des Tauchlogbuchs Benthic: Smartphone, Tablet, Computer, Synchronisierung und Konto.'],
       newsBureau: ['Benthic Desktop', 'Neuheiten in Benthic Desktop, dem Tauchlogbuch für den PC', 'Was sich in der neuesten Version von Benthic Desktop geändert hat, dem Tauchlogbuch für Windows, macOS und Linux: Neues, Verbesserungen und Korrekturen.'],
       help: ['Hilfe', 'Hilfe zu Benthic: Fragen zum Tauchlogbuch und zu Benthic+', 'Antworten zum Tauchlogbuch Benthic: erste Schritte, Import und Export des Logbuchs, Tauchcomputer, Benthic Desktop und das Abo Benthic+, kurz erklärt.'],
-      compatible: ['Kompatibilität', 'Tauchlogbuch Benthic: kompatible Tauchcomputer und Dateien', 'Lade Shearwater, Suunto, Garmin Descent, Mares oder Scubapro ins Tauchlogbuch Benthic, per Bluetooth oder USB. Importiert Subsurface (.ssrf, .xml), UDDF, FIT.'],
+      compatible: ['Kompatibilität', 'Tauchlogbuch Benthic: kompatible Tauchcomputer und Dateien', 'Lade Shearwater, Suunto, Mares, Scubapro oder Cressi per Bluetooth ins Tauchlogbuch Benthic. Importiert Subsurface (.ssrf, .xml), UDDF, FIT.'],
       privacy: ['Datenschutzerklärung','Datenschutz: die Daten des Tauchlogbuchs von Benthic','Welche Daten das Tauchlogbuch Benthic auf dem Gerät, mit Konto und mit Benthic+ nutzt, wohin sie gehen, welche Berechtigungen es braucht und wie du sie löschst.'],
       terms: ['Nutzungsbedingungen von Benthic+', 'Nutzungsbedingungen von Benthic+, dem Abo des Tauchlogbuchs', 'Die Bedingungen des Abos Benthic+ für das Tauchlogbuch Benthic: dein Logbuch gehört dir, deine Daten sind verschlüsselt, und die gemeinsame Karte der Plätze.'],
       freeTerms: ['Bedingungen der kostenlosen Version', 'Nutzungsbedingungen des kostenlosen Tauchlogbuchs Benthic', 'Die Bedingungen des kostenlosen Tauchlogbuchs Benthic: freie Software, dein Logbuch bleibt bei dir, was die App an Benthic sendet, und keine Gewährleistung.'],
@@ -2775,7 +2775,7 @@ const SEO = Object.fromEntries(
       newsPlus: ['Benthic+', 'Novedades de Benthic+, la suscripción del diario de buceo', 'Lo que ha cambiado en la última versión de Benthic+, la suscripción del diario de buceo Benthic: móvil, tableta, ordenador, sincronización y cuenta.'],
       newsBureau: ['Benthic Desktop', 'Novedades de Benthic Desktop, diario de buceo para ordenador', 'Lo que ha cambiado en la última versión de Benthic Desktop, el diario de buceo para Windows, macOS y Linux: novedades, mejoras y correcciones por tema.'],
       help: ['Ayuda', 'Ayuda de Benthic: el diario de buceo, Bureau y Benthic+', 'Respuestas sobre el diario de buceo Benthic: primeros pasos, importar y exportar tu diario, ordenadores de buceo, Benthic Desktop y la suscripción Benthic+.'],
-      compatible: ['Compatibilidad', 'Diario de buceo Benthic: ordenadores y archivos compatibles', 'Descarga tu Shearwater, Suunto, Garmin Descent, Mares o Scubapro en el diario de buceo Benthic. Importa Subsurface (.ssrf, .xml), UDDF, FIT y CSV.'],
+      compatible: ['Compatibilidad', 'Diario de buceo Benthic: ordenadores y archivos compatibles', 'Descarga tu Shearwater, Suunto, Mares, Scubapro o Cressi por Bluetooth en el diario de buceo Benthic. Importa Subsurface (.ssrf, .xml), UDDF, FIT y CSV.'],
       privacy: ['Política de privacidad','Privacidad: los datos del diario de buceo de Benthic','Qué datos usa el diario de buceo Benthic en tu dispositivo, con tu cuenta y con Benthic+, adónde van, qué permisos pide, cómo borrarlos y cómo contactarnos.'],
       terms: ['Condiciones de uso de Benthic+', 'Condiciones de Benthic+, la suscripción del diario de buceo', 'Las condiciones de la suscripción Benthic+ del diario de buceo Benthic: tu diario es tuyo, tus datos están cifrados, y el mapa compartido de sitios de buceo.'],
       freeTerms: ['Condiciones de la versión gratuita', 'Condiciones de uso del diario de buceo Benthic gratuito', 'Las condiciones del diario de buceo Benthic gratuito: software libre, tu diario sigue siendo tuyo, lo que la app envía a Benthic, y sin garantía de ningún tipo.'],
@@ -2791,7 +2791,7 @@ const SEO = Object.fromEntries(
       newsPlus: ['Benthic+', 'Benthic+ の更新履歴：全端末対応のダイブログ', 'ダイブログ アプリ Benthic のサブスクリプション、Benthic+ の最新バージョンでの変更点です。スマートフォン、タブレット、コンピューターでの同期、アカウント、エクスポート、修正を掲載しています。'],
       newsBureau: ['Benthic Desktop', 'Benthic Desktop の更新履歴：PC 用ダイブログ', 'Windows、macOS、Linux 向けのダイブログ アプリ Benthic Desktop の最新バージョンでの変更点です。新機能、改善、修正を、テーマごとにまとめています。'],
       help: ['ヘルプ', 'Benthic ヘルプ：ダイブログ アプリのよくある質問', 'ダイブログ アプリ Benthic についての回答集です。はじめに、ログブックのインポートとエクスポート、ダイブコンピューター、Benthic Desktop、Benthic+ のサブスクリプションを説明します。'],
-      compatible: ['対応状況', 'Benthic ダイブログ：対応ダイブコンピューターとファイル', 'Shearwater、Suunto、Garmin Descent、Mares、Scubapro などから Benthic にダウンロードできます。Subsurface、UDDF、FIT、CSV のインポートにも対応。'],
+      compatible: ['対応状況', 'Benthic ダイブログ：対応ダイブコンピューターとファイル', 'Shearwater、Suunto、Mares、Scubapro、Cressi などから Bluetooth で Benthic にダウンロードできます。Subsurface、UDDF、FIT、CSV のインポートにも対応。'],
       privacy: ['プライバシーポリシー','Benthic プライバシーポリシー：ダイブログのデータの扱い','ダイブログ アプリ Benthic が端末、アカウント、Benthic+ で使うデータ、その送り先、必要な権限、データの消去方法、問い合わせ先を分かりやすく説明します。'],
       terms: ['Benthic+ 利用規約', 'Benthic+ 利用規約：ダイブログのサブスクリプション', 'ダイブログ アプリ Benthic のサブスクリプション、Benthic+ の利用規約です。ログブックはお客様のもの、データは暗号化され、ダイブサイトの地図は共有されます。'],
       freeTerms: ['無料版の利用規約', 'Benthic 無料版の利用規約：モバイル向けダイブログ', 'スマートフォンとタブレット向けの無料ダイブログ アプリ Benthic の利用規約です。フリーソフトウェア、ログブックはお客様のもの、Benthic に送られる情報、無保証について説明します。'],
@@ -2807,7 +2807,7 @@ const SEO = Object.fromEntries(
       newsPlus: ['Benthic+', 'Novità di Benthic+, l’abbonamento del logbook immersioni', 'Cosa è cambiato nell’ultima versione di Benthic+, l’abbonamento del logbook per immersioni Benthic: telefono, tablet, computer, sincronizzazione e account.'],
       newsBureau: ['Benthic Desktop', 'Novità di Benthic Desktop, il logbook immersioni per PC', 'Cosa è cambiato nell’ultima versione di Benthic Desktop, il logbook per immersioni per Windows, macOS e Linux: novità, miglioramenti e correzioni per argomento.'],
       help: ['Aiuto', 'Aiuto Benthic: domande sul logbook immersioni e Benthic+', 'Risposte sul logbook per immersioni Benthic: primi passi, importare ed esportare il logbook, computer subacquei, Benthic Desktop e l’abbonamento Benthic+.'],
-      compatible: ['Compatibilità', 'Logbook immersioni Benthic: computer subacquei e file', 'Scarica il tuo computer subacqueo Shearwater, Suunto, Garmin Descent, Mares o Scubapro nel logbook Benthic. Importa Subsurface (.ssrf, .xml), UDDF, FIT e CSV.'],
+      compatible: ['Compatibilità', 'Logbook immersioni Benthic: computer subacquei e file', 'Scarica via Bluetooth il tuo Shearwater, Suunto, Mares, Scubapro o Cressi nel logbook Benthic. Importa Subsurface (.ssrf, .xml), UDDF, FIT e CSV.'],
       privacy: ['Informativa sulla privacy','Privacy: i dati del logbook per immersioni Benthic','Quali dati usa il logbook per immersioni Benthic sul tuo dispositivo, con l’account e con Benthic+, dove vanno, quali autorizzazioni chiede e come cancellarli.'],
       terms: ['Condizioni d’uso di Benthic+', 'Condizioni di Benthic+, l’abbonamento del logbook immersioni', 'Le condizioni dell’abbonamento Benthic+ del logbook per immersioni Benthic: il logbook resta tuo, i tuoi dati sono cifrati e la mappa condivisa dei siti.'],
       freeTerms: ['Condizioni della versione gratuita', 'Condizioni d’uso del logbook immersioni Benthic gratuito', 'Le condizioni del logbook per immersioni Benthic gratuito: software libero, il logbook resta tuo, cosa l’app invia a Benthic e nessuna garanzia di alcun tipo.'],
@@ -2823,7 +2823,7 @@ const SEO = Object.fromEntries(
       newsPlus: ['Benthic+', 'Benthic+ 새로운 기능: 다이빙 로그 구독 업데이트', '다이빙 로그 앱 Benthic의 구독 Benthic+의 최신 버전에서 바뀐 점이에요. 휴대폰, 태블릿, 컴퓨터, 동기화, 계정의 변화를 정리했어요.'],
       newsBureau: ['Benthic Desktop', 'Benthic Desktop 새로운 기능: PC 다이빙 로그 업데이트', 'Windows, macOS, Linux용 다이빙 로그 Benthic Desktop의 최신 버전에서 바뀐 점이에요. 새로운 기능, 개선, 수정을 주제별로 정리했어요.'],
       help: ['도움말', 'Benthic 도움말: 다이빙 로그, Bureau, Benthic+', '다이빙 로그 앱 Benthic에 대한 답이에요. 시작하기, 로그북 가져오기와 내보내기, 다이브 컴퓨터, Benthic Desktop, Benthic+ 구독을 다뤄요.'],
-      compatible: ['호환성', 'Benthic 다이빙 로그: 호환 다이브 컴퓨터와 파일', 'Shearwater, Suunto, Garmin Descent, Mares, Scubapro 다이브 컴퓨터를 내려받아요. Subsurface, UDDF, FIT, CSV 파일도 가져와요.'],
+      compatible: ['호환성', 'Benthic 다이빙 로그: 호환 다이브 컴퓨터와 파일', 'Shearwater, Suunto, Mares, Scubapro, Cressi 다이브 컴퓨터를 Bluetooth로 내려받아요. Subsurface, UDDF, FIT, CSV 파일도 가져와요.'],
       privacy: ['개인정보 처리방침','Benthic 개인정보 처리방침: 다이빙 로그 앱의 데이터','다이빙 로그 앱 Benthic이 기기, 계정, Benthic+에서 어떤 데이터를 쓰는지, 어디로 가는지, 어떻게 지우는지 알려 줘요.'],
       terms: ['Benthic+ 이용 약관', 'Benthic+ 이용 약관: 다이빙 로그 구독 약관', '다이빙 로그 앱 Benthic의 구독 Benthic+의 약관이에요. 내 로그북은 내 것이고, 데이터는 암호화되며, 다이브 사이트 지도를 함께 써요.'],
       freeTerms: ['무료 버전 약관', '무료 다이빙 로그 앱 Benthic 이용 약관', '무료 다이빙 로그 Benthic의 약관이에요. 자유 소프트웨어이고, 로그북은 내 것이며, Benthic으로 전송되는 정보와 보증 없음을 안내해요.'],
@@ -2839,7 +2839,7 @@ const SEO = Object.fromEntries(
       newsPlus: ['Benthic+', 'Benthic+更新内容：潜水日志订阅服务', 'Benthic+是Benthic潜水日志的订阅服务，这里是它最新版本的变化：手机、平板、电脑、设备间同步、账户、导出和修复。'],
       newsBureau: ['Benthic Desktop', 'Benthic Desktop更新内容：电脑版潜水日志', 'Benthic Desktop是适用于Windows、macOS和Linux的潜水日志，这里是最新版本的新功能、改进和修复。'],
       help: ['帮助', 'Benthic帮助：潜水日志、Bureau和Benthic+', '解答Benthic潜水日志的常见问题：开始使用、导入导出日志、潜水电脑表、Benthic Desktop和Benthic+订阅。'],
-      compatible: ['兼容性', 'Benthic潜水日志：兼容的潜水电脑表', '把Shearwater、Suunto、Garmin Descent、Mares、Scubapro的潜水下载到Benthic，可导入Subsurface。'],
+      compatible: ['兼容性', 'Benthic潜水日志：兼容的潜水电脑表', '通过蓝牙把Shearwater、Suunto、Mares、Scubapro、Cressi的潜水下载到Benthic，可导入Subsurface。'],
       privacy: ['隐私政策','Benthic隐私政策：潜水日志应用的数据','Benthic潜水日志应用在你的设备、账户和Benthic+中使用哪些数据、数据去向、需要哪些权限、如何删除，以及如何联系我们。'],
       terms: ['Benthic+使用条款', 'Benthic+使用条款：潜水日志订阅服务', 'Benthic+订阅的使用条款：你的潜水日志归你所有，你的数据都经过加密，以及所有潜水员共享的潜点地图，订阅前请先阅读。'],
       freeTerms: ['免费版条款', 'Benthic免费潜水日志使用条款与担保', 'Benthic免费潜水日志的使用条款：自由软件、日志留在你手中、哪些内容会发送给Benthic，以及不提供任何担保的说明。'],
@@ -3420,10 +3420,17 @@ function buyBody(lang) {
  * The dive computers the app downloads, as the home page's « Dive computers » slide gives them: the compatibility
  * page's list (task 2026-12-17-617), « over » its count rounded down to ten.
  */
-const DC_COUNTS = { models: DIVE_COMPUTERS.length, brands: new Set(DIVE_COMPUTERS.map((m) => m.vendor)).size };
+const DC_COUNTS = { models: Math.floor(DIVE_COMPUTERS.length / 10) * 10, brands: new Set(DIVE_COMPUTERS.map((m) => m.vendor)).size };
+
+/**
+ * The species of the server's catalogue, as the Benthic+ carousel's « Espèces » slide says it (task 2026-12-28-688,
+ * TODO #419): SPECIES_COUNT at build time (the catalogue's count, read from the server), rounded down to ten thousand;
+ * without it, 50 000 (53 287 animals and plants on 24 December 2026).
+ */
+const SPECIES_COUNT = Math.floor(Number(process.env.SPECIES_COUNT || 50000) / 10000) * 10000;
 
 /** The feature carousel of a page (task 2026-12-17-616, site/features.mjs). @param {string} lang @param {'home'|'compare'|'desktop'} key */
-const features = (lang, key) => carousel(typeset(FEATURE_TEXTS[/** @type {keyof typeof FEATURE_TEXTS} */ (lang)], lang === 'fr'), key, { ...DC_COUNTS, formats: IMPORT_FORMAT_COUNT, lang });
+const features = (lang, key) => carousel(typeset(FEATURE_TEXTS[/** @type {keyof typeof FEATURE_TEXTS} */ (lang)], lang === 'fr'), key, { ...DC_COUNTS, formats: IMPORT_FORMAT_COUNT, species: SPECIES_COUNT, lang });
 
 /** The home page (task 486, docs/mockups/site-accueil.dc.html; its carousel: task 2026-12-17-616). @param {string} lang */
 function homeBody(lang) {
@@ -3647,7 +3654,7 @@ function compatibleBody(lang) {
   <nav class="bc-compat-jump" aria-label="${languages[lang].onThisPage}"><a href="#${c.computersId}" aria-current="true">${c.computers} <span>${all.length}</span></a><a href="#${c.formatsId}">${c.formats} <span>${IMPORT_FORMAT_COUNT}</span></a></nav>
 </section>`)}
 <div class="bc-site-section bc-compat-list" id="${c.computersId}">
-<p class="bc-compat-intro">${c.intro(all.length, brands.length)}</p>
+<p class="bc-compat-intro">${c.intro(DC_COUNTS.models, DC_COUNTS.brands)}</p>
 <div class="bc-compat-find">
   <label class="bc-compat-search">${'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" fill="currentColor"/></svg>'}<input class="bc-compat-search--input" type="search" placeholder="${c.search}" data-short="${c.searchShort}" aria-label="${c.searchShort}" autocomplete="off"></label>
   <nav class="bc-compat-brands" aria-label="${c.brands}">${brands.map((b) => `<a href="#${big.includes(b) ? slugify(b) : c.othersId}">${esc(b)}</a>`).join(' ')}</nav>
@@ -4312,10 +4319,8 @@ await copyFile(join(root, 'site', 'site.css'), join(out, 'assets', 'site.css'));
 await mkdir(join(out, 'assets', 'images'), { recursive: true });
 for (const lang of codes) for (const w of [700, 1400]) await copyFile(join(root, 'site', 'images', `tablet-${lang}-${w}.webp`), join(out, 'assets', 'images', `tablet-${lang}-${w}.webp`));
 for (const lang of codes) for (const w of [600, 1200]) await copyFile(join(root, 'site', 'images', `desktop-${lang}-${w}.webp`), join(out, 'assets', 'images', `desktop-${lang}-${w}.webp`));
-for (const lang of codes)
-  for (const [kind, widths] of Object.entries(SYNC_SHOTS))
-    for (const w of widths) await copyFile(join(root, 'site', 'images', `${kind}-${lang}-${w}.webp`), join(out, 'assets', 'images', `${kind}-${lang}-${w}.webp`));
-for (const lang of codes) for (const w of DIVE_SHOT.widths) await copyFile(join(root, 'site', 'images', `dive-${lang}-${w}.webp`), join(out, 'assets', 'images', `dive-${lang}-${w}.webp`));
+// The carousels' pictures (task 2026-12-28-688, site/features.mjs): per language, then shared.
+for (const file of [...codes.flatMap(carouselImages), ...SHARED_IMAGES]) await copyFile(join(root, 'site', 'images', file), join(out, 'assets', 'images', file));
 // The pictures of a shared page (og:image), made by site/screenshots/og-images.mjs.
 for (const lang of codes) await copyFile(join(root, 'site', 'images', `og-${lang}.png`), join(out, 'assets', 'images', `og-${lang}.png`));
 for (const lang of codes) for (const store of ['app-store', 'google-play']) await copyFile(join(root, 'site', 'badges', `${store}-${badgeLang(lang)}.svg`), join(out, 'assets', 'badges', `${store}-${lang}.svg`));
