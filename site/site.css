@@ -79,20 +79,16 @@
   --bc-feature-sea: #DCE9F2;
   --bc-feature-land: #C9DDB8;
   --bc-feature-sand: #E7E1D2;
-  --bc-feature-pin: #0F7A6C;
-  --bc-feature-cover: #0E7C9E;
-  --bc-feature-photo-1a: #8ED8EA;
-  --bc-feature-photo-1b: #0B6FA8;
-  --bc-feature-photo-2a: #7FD3E0;
-  --bc-feature-photo-2b: #0A4F6E;
-  --bc-feature-photo-3a: #9CC6BE;
-  --bc-feature-photo-3b: #1A434A;
-  --bc-feature-photo-4a: #B9E3F0;
-  --bc-feature-photo-4b: #2A6A9E;
-  --bc-feature-photo-5a: #86C9D6;
-  --bc-feature-photo-5b: #0D5A7A;
-  --bc-feature-photo-6a: #A8D8C8;
-  --bc-feature-photo-6b: #24605A;
+  /* The world map's markers (the app's clusters), the overdue service, the service soon (task 2026-12-28-688). */
+  --bc-feature-cluster: #0E6E66;
+  --bc-feature-cluster-halo: rgba(14, 110, 102, 0.22);
+  --bc-feature-cluster-ring: rgba(14, 110, 102, 0.35);
+  --bc-feature-late: #B3261E;
+  --bc-feature-late-soft: #FBE3E0;
+  --bc-feature-soon: #9A6400;
+  --bc-feature-soon-bar: #D08A00;
+  --bc-feature-meter: #E3E1DC;
+  --bc-feature-on-blue: #E6EEF7;
   --bc-title-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --bc-body-font: 'Source Sans 3', system-ui, sans-serif;
   color-scheme: light;
@@ -3356,12 +3352,6 @@ body:has(> .bc-consent:not([hidden])) {
   fill: var(--bc-accent-strong);
 }
 
-.bc-feature-art--pin {
-  fill: var(--bc-feature-pin);
-  stroke: var(--bc-surface);
-  stroke-width: 1.5;
-}
-
 .bc-feature-art--foot {
   padding: 4px 6px;
   font-size: 13px;
@@ -3369,36 +3359,48 @@ body:has(> .bc-consent:not([hidden])) {
   color: var(--bc-feature-muted);
 }
 
-/* The « Synchro » slide (task 2026-12-22-652, docs/mockups/site-btplus-carrousel-1.dc.html): a tablet, a computer and a
-   phone in dark frames with the app's pictures. Every size is a multiple of --bc-sync-unit: 1px on a wide window, smaller
-   on a phone so the 520 px picture fits the slide (docs/mockups/site-m-btplus-carrousel.dc.html draws it at 0.673). */
+/* The « Synchro » slide (task 2026-12-28-688, docs/mockups/site-btplus-carrousel-2.dc.html, after App Store iPad
+   screenshot 9): the computer, the tablet and the phone with the app's pictures on the blue background, dotted lines to
+   the sync badge. Every size is a multiple of --bc-sync-unit: 1px on a wide window, smaller on a phone so the 520 px
+   picture fits the slide (docs/mockups/site-m-btplus-carrousel.dc.html). */
 .bc-feature-carousel--slide {
   container-type: inline-size;
 }
 
-.bc-feature-art:has(.bc-feature-art--devices) {
+.bc-feature-art:has(.bc-feature-art--stage) {
   --bc-sync-unit: min(1px, calc(100cqw / 520));
-  padding: calc(28 * var(--bc-sync-unit)) calc(20 * var(--bc-sync-unit)) calc(20 * var(--bc-sync-unit));
+  padding: calc(24 * var(--bc-sync-unit)) calc(20 * var(--bc-sync-unit)) calc(18 * var(--bc-sync-unit));
   border-radius: calc(24 * var(--bc-sync-unit));
-  gap: calc(16 * var(--bc-sync-unit));
-}
-
-.bc-feature-art--devices {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
   gap: calc(12 * var(--bc-sync-unit));
+  background: linear-gradient(180deg, var(--bc-accent) 0%, var(--bc-accent-strong) 100%);
 }
 
-.bc-feature-art--device,
+.bc-feature-art--stage {
+  position: relative;
+  width: calc(480 * var(--bc-sync-unit));
+  height: calc(252 * var(--bc-sync-unit));
+}
+
+.bc-feature-art--links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--bc-on-accent);
+  stroke-opacity: 0.85;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 6;
+}
+
 .bc-feature-art--monitor {
+  position: absolute;
+  left: calc(112 * var(--bc-sync-unit));
+  top: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-
-.bc-feature-art--device {
-  gap: calc(12 * var(--bc-sync-unit));
 }
 
 .bc-feature-art--screen {
@@ -3408,21 +3410,32 @@ body:has(> .bc-consent:not([hidden])) {
   overflow: hidden;
 }
 
-.bc-feature-art--screen-tablet {
-  width: calc(140 * var(--bc-sync-unit));
-  height: calc(186 * var(--bc-sync-unit));
-  border-radius: calc(16 * var(--bc-sync-unit));
-}
-
 .bc-feature-art--screen-desktop {
-  width: calc(232 * var(--bc-sync-unit));
-  height: calc(150 * var(--bc-sync-unit));
+  width: calc(256 * var(--bc-sync-unit));
+  height: calc(164 * var(--bc-sync-unit));
   border-radius: calc(10 * var(--bc-sync-unit));
 }
 
+.bc-feature-art--screen-tablet,
 .bc-feature-art--screen-phone {
-  width: calc(84 * var(--bc-sync-unit));
-  height: calc(160 * var(--bc-sync-unit));
+  position: absolute;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.bc-feature-art--screen-tablet {
+  left: 0;
+  top: calc(116 * var(--bc-sync-unit));
+  width: calc(172 * var(--bc-sync-unit));
+  height: calc(124 * var(--bc-sync-unit));
+  border-width: calc(7 * var(--bc-sync-unit));
+  border-radius: calc(14 * var(--bc-sync-unit));
+}
+
+.bc-feature-art--screen-phone {
+  left: calc(392 * var(--bc-sync-unit));
+  top: calc(56 * var(--bc-sync-unit));
+  width: calc(88 * var(--bc-sync-unit));
+  height: calc(186 * var(--bc-sync-unit));
   border-width: calc(6 * var(--bc-sync-unit));
   border-radius: calc(18 * var(--bc-sync-unit));
 }
@@ -3436,37 +3449,43 @@ body:has(> .bc-consent:not([hidden])) {
 }
 
 .bc-feature-art--stand {
-  width: calc(16 * var(--bc-sync-unit));
-  height: calc(22 * var(--bc-sync-unit));
+  width: calc(14 * var(--bc-sync-unit));
+  height: calc(14 * var(--bc-sync-unit));
   background: var(--bc-feature-stand);
 }
 
 .bc-feature-art--base {
-  width: calc(96 * var(--bc-sync-unit));
-  height: calc(6 * var(--bc-sync-unit));
+  width: calc(84 * var(--bc-sync-unit));
+  height: calc(5 * var(--bc-sync-unit));
   border-radius: calc(3 * var(--bc-sync-unit));
   background: var(--bc-text);
 }
 
-.bc-feature-art--device-name {
+.bc-feature-art--sync {
+  position: absolute;
+  left: calc(220 * var(--bc-sync-unit));
+  top: calc(204 * var(--bc-sync-unit));
+  width: calc(40 * var(--bc-sync-unit));
+  height: calc(40 * var(--bc-sync-unit));
+  border-radius: 50%;
+  background: var(--bc-surface);
   display: flex;
   align-items: center;
-  gap: calc(5 * var(--bc-sync-unit));
-  font-size: calc(14 * var(--bc-sync-unit));
-  line-height: calc(18 * var(--bc-sync-unit));
-  color: var(--bc-text);
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
-.bc-feature-art--device-name .bc-feature-art--check {
-  width: calc(15 * var(--bc-sync-unit));
-  height: calc(15 * var(--bc-sync-unit));
-  stroke-width: 2.8;
+.bc-feature-art--sync .bc-feature-art--glyph {
+  width: calc(22 * var(--bc-sync-unit));
+  height: calc(22 * var(--bc-sync-unit));
+  stroke-width: 2.4;
 }
 
-.bc-feature-art--devices + .bc-feature-art--foot {
+.bc-feature-art--stage + .bc-feature-art--foot {
   font-size: calc(13 * var(--bc-sync-unit));
   line-height: calc(18 * var(--bc-sync-unit));
-  padding: calc(4 * var(--bc-sync-unit)) calc(6 * var(--bc-sync-unit));
+  padding: 0 calc(4 * var(--bc-sync-unit));
+  color: var(--bc-feature-on-blue);
 }
 
 .bc-feature-art--action {
@@ -3509,16 +3528,24 @@ body:has(> .bc-consent:not([hidden])) {
 .bc-feature-art--photo {
   position: relative;
   display: block;
-  height: 120px;
-  border-radius: 10px;
+  min-width: 0;
 }
 
-.bc-feature-art--photo-1 { background: linear-gradient(180deg, var(--bc-feature-photo-1a) 0%, var(--bc-feature-photo-1b) 100%); }
-.bc-feature-art--photo-2 { background: linear-gradient(180deg, var(--bc-feature-photo-2a) 0%, var(--bc-feature-photo-2b) 100%); }
-.bc-feature-art--photo-3 { background: linear-gradient(180deg, var(--bc-feature-photo-3a) 0%, var(--bc-feature-photo-3b) 100%); }
-.bc-feature-art--photo-4 { background: linear-gradient(180deg, var(--bc-feature-photo-4a) 0%, var(--bc-feature-photo-4b) 100%); }
-.bc-feature-art--photo-5 { background: linear-gradient(180deg, var(--bc-feature-photo-5a) 0%, var(--bc-feature-photo-5b) 100%); }
-.bc-feature-art--photo-6 { background: linear-gradient(180deg, var(--bc-feature-photo-6a) 0%, var(--bc-feature-photo-6b) 100%); }
+.bc-feature-art--photo .bc-feature-art--img {
+  display: block;
+  width: 100%;
+  height: 120px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+/* The credits of the photos (Wikimedia Commons), as their licences ask. */
+.bc-feature-art--credit {
+  padding: 0 4px;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--bc-feature-muted);
+}
 
 .bc-feature-art--play {
   position: absolute;
@@ -3537,39 +3564,368 @@ body:has(> .bc-consent:not([hidden])) {
   fill: var(--bc-on-accent);
 }
 
-.bc-feature-art--cover {
-  position: relative;
-  height: 150px;
+/* Figures: a value over its label (the gear counters, the species card, the trip). */
+.bc-feature-art--figure {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.bc-feature-art--value {
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 800;
+  color: var(--bc-text);
+}
+
+.bc-feature-art--figure .bc-feature-art--sub {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* « Équipement », after the iPad « Entretien » screen. */
+.bc-feature-art:has(.bc-feature-art--counters) {
+  padding: 18px;
+}
+
+.bc-feature-art--counters {
+  display: flex;
+  padding: 10px 8px;
   border-radius: 14px;
-  overflow: hidden;
-  background: linear-gradient(180deg, var(--bc-feature-photo-2a) 0%, var(--bc-feature-cover) 45%, var(--bc-feature-photo-2b) 100%);
 }
 
-.bc-feature-art--cover-text {
-  position: absolute;
-  left: 16px;
-  bottom: 12px;
-  color: var(--bc-on-accent);
-  font-size: 14px;
-  line-height: 20px;
+.bc-feature-art--counters .bc-feature-art--figure {
+  flex: 1;
+  align-items: center;
 }
 
-.bc-feature-art--place {
-  font-size: 26px;
-  line-height: 32px;
+.bc-feature-art--counters .bc-feature-art--value {
+  font-size: 24px;
+  line-height: 28px;
+}
+
+.bc-feature-art--late {
+  color: var(--bc-feature-late);
+  font-weight: 700;
+}
+
+.bc-feature-art--counters .bc-feature-art--late {
   font-weight: 800;
 }
 
-.bc-feature-art--cover + .bc-feature-art--chips .bc-feature-art--chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
-  border-radius: 16px;
+.bc-feature-art--tight {
+  padding: 10px 14px;
+  gap: 12px;
+  border-radius: 14px;
 }
 
-.bc-feature-art--thumbs-up {
-  fill: var(--bc-accent-strong);
+.bc-feature-art--tight .bc-feature-art--sub {
+  font-size: 12px;
+}
+
+.bc-feature-art--tag {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: var(--bc-feature-late-soft);
+  color: var(--bc-feature-late);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+}
+
+.bc-feature-art--service {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--bc-accent-strong);
+}
+
+.bc-feature-art--service-head,
+.bc-feature-art--service-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bc-feature-art--service-head {
+  align-items: baseline;
+}
+
+.bc-feature-art--name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--bc-text);
+}
+
+.bc-feature-art--service .bc-feature-art--sub {
+  flex: 1;
+  font-size: 12px;
+}
+
+.bc-feature-art--due {
+  flex: none;
+  font-size: 14px;
+  color: var(--bc-feature-soon);
+}
+
+.bc-feature-art--meter {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bc-feature-meter);
+  overflow: hidden;
+}
+
+.bc-feature-art--meter-fill {
+  display: block;
+  width: 50%;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--bc-feature-soon-bar);
+}
+
+.bc-feature-art--service .bc-feature-art--action {
+  height: 32px;
+  border-radius: 16px;
+  font-size: 13px;
+}
+
+/* « Espèces »: Baliste picasso's card, its photo on top. */
+.bc-feature-art--species {
+  display: flex;
+  flex-direction: column;
+}
+
+.bc-feature-art--species-photo {
+  display: block;
+  width: 100%;
+  height: 160px;
+  border-radius: 14px 14px 0 0;
+  object-fit: cover;
+  object-position: center 40%;
+}
+
+.bc-feature-art--species-card {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 12px 16px 14px;
+  border-radius: 0 0 14px 14px;
+  background: var(--bc-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.bc-feature-art--species-name {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 800;
+  color: var(--bc-text);
+}
+
+.bc-feature-art--latin {
+  font-size: 14px;
+  color: var(--bc-feature-text);
+}
+
+.bc-feature-art--species-card .bc-feature-art--credit {
+  margin-top: 4px;
+  padding: 0;
+}
+
+.bc-feature-art--species-figures {
+  flex: none;
+  display: flex;
+  gap: 18px;
+}
+
+/* « Carte mondiale »: the app's map of western Roatán and the world map's markers. */
+.bc-feature-art--map {
+  position: relative;
+  aspect-ratio: 480 / 250;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.bc-feature-art--map-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bc-feature-art--cluster,
+.bc-feature-art--dot {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid var(--bc-surface);
+  border-radius: 50%;
+  background: var(--bc-feature-cluster);
+}
+
+.bc-feature-art--cluster {
+  width: 26px;
+  height: 26px;
+  box-shadow: 0 0 0 6px var(--bc-feature-cluster-halo);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--bc-on-accent);
+}
+
+.bc-feature-art--dot {
+  width: 12px;
+  height: 12px;
+}
+
+.bc-feature-art--selected {
+  width: 17px;
+  height: 17px;
+  box-shadow: 0 0 0 4px var(--bc-feature-cluster-ring);
+}
+
+.bc-feature-art--osm {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 10px;
+  line-height: 14px;
+  color: var(--bc-feature-muted);
+}
+
+/* « Voyages »: the Bonaire trip, after App Store screenshot 3. */
+.bc-feature-art--trip {
+  display: flex;
+  gap: 12px;
+}
+
+.bc-feature-art--trip-column {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bc-feature-art--trip-cover,
+.bc-feature-art--trip-map {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.bc-feature-art--trip-cover {
+  aspect-ratio: 234 / 131;
+}
+
+.bc-feature-art--trip-map {
+  aspect-ratio: 234 / 144;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.bc-feature-art--trip-figures {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+}
+
+.bc-feature-art--trip-figures .bc-feature-art--value {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* The trip's photos: one strip, as the mock-up's « Photos du voyage ». */
+.bc-feature-art--trip-photos {
+  display: block;
+  width: 100%;
+  height: 63px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+/* Benthic Desktop's « Achat unique »: the price card and the three systems. */
+.bc-feature-art--price {
+  padding: 20px 22px;
+}
+
+.bc-feature-art--price-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+}
+
+.bc-feature-art--amount {
+  font-size: 44px;
+  line-height: 48px;
+  font-weight: 800;
+  color: var(--bc-accent-strong);
+}
+
+.bc-feature-art--price-note {
+  font-size: 17px;
+  color: var(--bc-feature-muted);
+}
+
+.bc-feature-art--checks {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 16px;
+  color: var(--bc-text);
+}
+
+.bc-feature-art--check-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bc-feature-art--check-line .bc-feature-art--check {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.6;
+}
+
+.bc-feature-art--systems {
+  display: flex;
+  gap: 8px;
+}
+
+.bc-feature-art--systems .bc-feature-art--chip {
+  padding: 6px 14px;
+  border-radius: 16px;
+  font-size: 15px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* « Votre carnet vous appartient »: the number of formats under the places. */
+.bc-feature-art--formats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 0;
+  font-size: 15px;
+  color: var(--bc-feature-muted);
+}
+
+.bc-feature-art--formats-count {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--bc-accent-strong);
 }
 
 .bc-feature-art--progress {
@@ -4339,4 +4695,22 @@ body:has(> .bc-consent:not([hidden])) {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* Phone (site-m-btplus-carrousel): the species' figures under its name, the trip's figures in two columns. */
+@media (max-width: 560px) {
+  .bc-feature-art--species-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .bc-feature-art--trip-figures {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-content: center;
+    justify-content: space-between;
+    gap: 8px 10px;
+    padding: 10px 12px;
+  }
 }

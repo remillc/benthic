@@ -13365,7 +13365,7 @@ Christian asked for these two changes on the « Rappel d’entretien » sheet of
 - [ ] The sheet's overline reads « Rappel d’entretien », its title the piece's name, and the help line has no piece name.
 - [ ] « Retirer le rappel » sits alone on the left with its icon; « Annuler » and « Enregistrer » on the right.
 
-## [ ] 2026-12-28-688 Site: Bluetooth only (no USB or infrared), the new Benthic Desktop and Benthic+ carousels, the Microsoft Store listing
+## [x] 2026-12-28-688 Site: Bluetooth only (no USB or infrared), the new Benthic Desktop and Benthic+ carousels, the Microsoft Store listing
 
 Christian confirmed on 28 December 2026 that Benthic does not download over USB or infrared, on any platform (Android included): Bluetooth only. You cannot overlay or compare two profiles side by side either. The site and the store listing must stop saying otherwise, and the two feature carousels were rewritten to sell better.
 
@@ -13403,8 +13403,8 @@ The dots now read « N sur 7 ». On mobile the images fit the phone's width (no 
 **Mock-ups** (`docs/mockups`, updated): `site-bureau-carrousel`, `site-m-bureau-carrousel`, `site-btplus-carrousel-1` (slides 1 to 3), `site-btplus-carrousel-2` (slides 4 to 7), `site-m-btplus-carrousel`, `site-accueil-carrousel`, `site-aide`, `site-bureau`, `site-comparer`, `site-compatibles`, `site-compatibles-suite` and their `site-m-` versions; `site-canvas.json`; photos in `site-photos/`. The old `site-btplus-carrousel` is superseded by these.
 
 **Check:**
-- [ ] No « USB », cable or infrared wording left in `site/` (all languages) or in `docs/store-listing.md`.
-- [ ] The compatibility list holds only Bluetooth models; the model, brand and format counts are recounted and the same everywhere.
-- [ ] The Benthic Desktop carousel has the five slides; no side-by-side comparison anywhere.
-- [ ] The Benthic+ carousel has the seven slides in the order above, with real images and the photo credits.
-- [ ] On a phone, no carousel image is wider than the screen.
+- [x] No « USB », cable or infrared wording left in `site/` (all languages) or in `docs/store-listing.md`.
+- [x] The compatibility list holds only Bluetooth models; the model, brand and format counts are recounted and the same everywhere.
+- [x] The Benthic Desktop carousel has the five slides; no side-by-side comparison anywhere.
+- [x] The Benthic+ carousel has the seven slides in the order above, with real images and the photo credits.
+- [x] On a phone, no carousel image is wider than the screen.

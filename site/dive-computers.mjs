@@ -10,6 +10,10 @@
 // - « FIT, File import » is left out: it is a file import, not a dive computer.
 // - Garmin: the Descent models of GARMIN_MODEL_LIST, one per model: the regional variants (« APAC ») and the case sizes
 //   (« 43mm », « 51mm ») are the same model.
+//
+// The public site lists only bluetoothModels() (task 2026-12-28-688): Benthic downloads by Bluetooth only (classic
+// Bluetooth or Bluetooth Low Energy), on every device. supportedModels() stays the whole
+// list, for the app's tests that need every brand libdivecomputer knows.
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -25,6 +29,32 @@ export const garminModel = (name) => name.replace(/\s+APAC$/, '').replace(/\s+\d
  * @returns {{ vendor: string, product: string }[]}
  */
 export function supportedModels(root) {
+  const { list, src } = readModels(root);
+  const garmin = readFileSync(join(src, 'garmin-models.h'), 'utf8');
+  const descents = new Set([...garmin.matchAll(/MODEL\("([^"]+)"/g)].map(([, name]) => name).filter((n) => /^Descent/.test(n)).map(garminModel));
+  return [...list.map(({ vendor, product }) => ({ vendor, product })), ...[...descents].map((product) => ({ vendor: 'Garmin', product }))];
+}
+
+/** The transports that are Bluetooth: classic (Android, the desktop) and Low Energy. */
+const BLUETOOTH = ['DC_TRANSPORT_BLUETOOTH', 'DC_TRANSPORT_BLE'];
+
+/**
+ * The models Benthic downloads, as the public site lists them: those with a Bluetooth transport, in libdivecomputer's
+ * order. Garmin's Descent models are left out: libdivecomputer reads them as USB storage only.
+ * @param {string} root the repository's root
+ * @returns {{ vendor: string, product: string }[]}
+ */
+export function bluetoothModels(root) {
+  return readModels(root)
+    .list.filter((m) => BLUETOOTH.some((t) => m.transports.has(t)))
+    .map(({ vendor, product }) => ({ vendor, product }));
+}
+
+/**
+ * The table of descriptor.c, merged by vendor and product, without the « FIT » import and the infrared-only models.
+ * @param {string} root
+ */
+function readModels(root) {
   const src = join(root, LIBDC_SRC);
   const descriptorFile = join(src, 'descriptor.c');
   if (!existsSync(descriptorFile))
@@ -46,7 +76,5 @@ export function supportedModels(root) {
     models.set(key, m);
   }
   const list = [...models.values()].filter((m) => m.vendor !== 'FIT' && ![...m.transports].every((t) => t === 'DC_TRANSPORT_IRDA'));
-  const garmin = readFileSync(join(src, 'garmin-models.h'), 'utf8');
-  const descents = new Set([...garmin.matchAll(/MODEL\("([^"]+)"/g)].map(([, name]) => name).filter((n) => /^Descent/.test(n)).map(garminModel));
-  return [...list.map(({ vendor, product }) => ({ vendor, product })), ...[...descents].map((product) => ({ vendor: 'Garmin', product }))];
+  return { list, src };
 }

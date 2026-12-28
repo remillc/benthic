@@ -114,7 +114,7 @@ const check = async (name, fn, size = [1440, 900]) => {
 const LANGS = /** @type {const} */ (['fr', 'en', 'de', 'es']);
 const PAGES = {
   home: { fr: '/fr/', en: '/', de: '/de/', es: '/es/', mockup: 'accueil', strip: 'accueil-carrousel', slides: 5 },
-  compare: { fr: '/fr/comparer', en: '/compare', de: '/de/vergleich', es: '/es/comparar', mockup: 'comparer', strip: 'btplus-carrousel', slides: 6 },
+  compare: { fr: '/fr/comparer', en: '/compare', de: '/de/vergleich', es: '/es/comparar', mockup: 'comparer', strip: { desktop: ['btplus-carrousel-1', 'btplus-carrousel-2'], phone: ['btplus-carrousel'] }, slides: 7 },
   desktop: { fr: '/fr/bureau', en: '/desktop', de: '/de/desktop', es: '/es/escritorio', mockup: 'bureau', strip: 'bureau-carrousel', slides: 5 },
 };
 const NO_ANALYTICS = '?no-analytics';
@@ -131,7 +131,7 @@ await check('the menu: Benthic+ before Benthic Desktop, then What’s new and He
     if (!nav) continue;
     const links = [...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
     assert.equal(links.length, 4, f);
-    assert.match(links[0], /\/(compare|comparer|vergleich|comparar)$/, f);
+    assert.match(links[0], /\/(compare|comparer|vergleich|comparar|confronta)$/, f);
     assert.match(links[1], /\/(desktop|bureau|escritorio)$/, f);
     n++;
   }
@@ -313,11 +313,17 @@ for (const [device, width, height, scale, prefix] of /** @type {const} */ ([['de
     await t.close();
     spawnSync('magick', [p(`${key}__${device}.mockup.png`), ...sep(scale), p(`${key}__${device}.site.png`), '-gravity', 'north', '-background', '#FFFFFF', '+append', p(`${key}__${device}.png`)]);
     // Every slide in each language, under the mock-up's strip.
-    const strip = sizeOf(`${prefix}${pg.strip}.dc.html`);
-    t = await newTab(strip.w, strip.h, scale, false);
-    await t.go(`/docs/mockups/${prefix}${pg.strip}.dc.html`);
-    await t.shot(p(`${key}-slides__${device}.mockup.png`), { x: 0, y: 0, width: strip.w, height: strip.h });
-    await t.close();
+    // The Benthic+ carousel's mock-up is two boards on a computer (task 2026-12-28-688): put side by side.
+    const parts = [];
+    for (const name of typeof pg.strip === 'string' ? [pg.strip] : pg.strip[device]) {
+      const strip = sizeOf(`${prefix}${name}.dc.html`);
+      t = await newTab(strip.w, strip.h, scale, false);
+      await t.go(`/docs/mockups/${prefix}${name}.dc.html`);
+      parts.push(p(`${key}-${name}__${device}.mockup.png`));
+      await t.shot(parts[parts.length - 1], { x: 0, y: 0, width: strip.w, height: strip.h });
+      await t.close();
+    }
+    spawnSync('magick', [...parts, '+append', p(`${key}-slides__${device}.mockup.png`)]);
     const rows = [];
     for (const lang of LANGS) {
       // A window taller than the carousel: the picture is taken without resizing it, which would move the slides back.
