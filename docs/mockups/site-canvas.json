@@ -2,8 +2,16 @@
   "v": 3,
   "attachments": {},
   "boards": {
+    "site-accueil-carrousel.dc.html": {
+      "h": 572,
+      "page": "desktop",
+      "title": "Accueil, carrousel des fonctions, les 5 diapos · site Web",
+      "w": 7200,
+      "x": 0,
+      "y": 4818
+    },
     "site-accueil-langue.dc.html": {
-      "h": 1432,
+      "h": 2086,
       "page": "desktop",
       "title": "Accueil, menu Langue ouvert · site Web",
       "w": 1440,
@@ -11,15 +19,15 @@
       "y": 0
     },
     "site-accueil-large.dc.html": {
-      "h": 1426,
+      "h": 1890,
       "page": "desktop",
       "title": "Accueil, grand écran (1920 px) · site Web",
       "w": 1920,
       "x": 0,
-      "y": 2190
+      "y": 2680
     },
     "site-accueil.dc.html": {
-      "h": 1432,
+      "h": 2086,
       "page": "desktop",
       "title": "Accueil · site Web",
       "w": 1440,
@@ -27,7 +35,7 @@
       "y": 0
     },
     "site-aide.dc.html": {
-      "h": 1835,
+      "h": 2002,
       "page": "desktop",
       "title": "Aide · site Web",
       "w": 1440,
@@ -37,77 +45,93 @@
     "site-bureau-achat-chargement.dc.html": {
       "h": 1132,
       "page": "desktop",
-      "title": "Benthic Bureau, achat, chargement · site Web",
+      "title": "Benthic Desktop, achat, chargement · site Web",
       "w": 1440,
       "x": 1520,
-      "y": 7052
+      "y": 12520
     },
     "site-bureau-achat-en-cours.dc.html": {
       "h": 1260,
       "page": "desktop",
-      "title": "Benthic Bureau, achat, paiement en cours · site Web",
+      "title": "Benthic Desktop, achat, paiement en cours · site Web",
       "w": 1440,
       "x": 6080,
-      "y": 7052
+      "y": 12648
     },
     "site-bureau-achat-erreur.dc.html": {
       "h": 1132,
       "page": "desktop",
-      "title": "Benthic Bureau, achat, formulaire introuvable · site Web",
+      "title": "Benthic Desktop, achat, formulaire introuvable · site Web",
       "w": 1440,
       "x": 7600,
-      "y": 7052
+      "y": 12647
     },
     "site-bureau-achat-paiement.dc.html": {
       "h": 1260,
       "page": "desktop",
-      "title": "Benthic Bureau, achat, paiement · site Web",
+      "title": "Benthic Desktop, achat, paiement · site Web",
       "w": 1440,
       "x": 3040,
-      "y": 7052
+      "y": 12480
     },
     "site-bureau-achat-refus.dc.html": {
       "h": 1338,
       "page": "desktop",
-      "title": "Benthic Bureau, achat, paiement refusé · site Web",
+      "title": "Benthic Desktop, achat, paiement refusé · site Web",
       "w": 1440,
       "x": 4560,
-      "y": 7052
+      "y": 12480
     },
     "site-bureau-achat.dc.html": {
       "h": 1338,
       "page": "desktop",
-      "title": "Benthic Bureau, achat, coordonnées · site Web",
+      "title": "Benthic Desktop, achat, coordonnées · site Web",
       "w": 1440,
       "x": 0,
-      "y": 7052
+      "y": 12560
+    },
+    "site-bureau-carrousel.dc.html": {
+      "h": 532,
+      "page": "desktop",
+      "title": "Benthic Desktop, carrousel des fonctions, les 5 diapos · site Web",
+      "w": 7200,
+      "x": 0,
+      "y": 5470
     },
     "site-bureau-merci.dc.html": {
       "h": 1240,
       "page": "desktop",
-      "title": "Benthic Bureau, merci et téléchargement · site Web",
+      "title": "Benthic Desktop, merci et téléchargement · site Web",
       "w": 1440,
       "x": 9120,
-      "y": 7052
+      "y": 12480
     },
     "site-bureau.dc.html": {
-      "h": 2110,
+      "h": 2600,
       "page": "desktop",
-      "title": "Benthic Bureau · site Web",
+      "title": "Benthic Desktop · site Web",
       "w": 1440,
       "x": 1520,
       "y": 0
     },
     "site-comparer.dc.html": {
-      "h": 3434,
+      "h": 3870,
       "page": "desktop",
-      "title": "Benthic, Benthic Bureau ou Benthic+, comparaison · site Web",
+      "title": "Benthic, Benthic Desktop ou Benthic+, comparaison · site Web",
       "w": 1440,
       "x": 6080,
       "y": 0
     },
+    "site-compatibles-suite.dc.html": {
+      "page": "desktop",
+      "x": 9120,
+      "y": 8003,
+      "w": 1440,
+      "h": 3707,
+      "title": "Compatibilité, suite de la page · site Web"
+    },
     "site-compatibles.dc.html": {
-      "h": 6662,
+      "h": 7923,
       "page": "desktop",
       "title": "Compatibilité : ordinateurs et formats · site Web",
       "w": 1440,
@@ -115,7 +139,7 @@
       "y": 0
     },
     "site-conditions.dc.html": {
-      "h": 2277,
+      "h": 2554,
       "page": "desktop",
       "title": "Conditions d’utilisation de Benthic+ · site Web",
       "w": 1440,
@@ -133,13 +157,21 @@
     "site-courriel-achat.dc.html": {
       "h": 1542,
       "page": "desktop",
-      "title": "Courriel d’achat de Benthic Bureau",
+      "title": "Courriel d’achat de Benthic Desktop",
       "w": 1440,
       "x": 4560,
       "y": 0
     },
+    "site-m-accueil-carrousel.dc.html": {
+      "h": 802,
+      "page": "mobile",
+      "title": "Accueil, carrousel des fonctions, les 5 diapos · site Web mobile",
+      "w": 1950,
+      "x": 0,
+      "y": 8120
+    },
     "site-m-accueil-langue.dc.html": {
-      "h": 2488,
+      "h": 3418,
       "page": "mobile",
       "title": "Accueil, menu Langue ouvert · site mobile",
       "w": 390,
@@ -147,7 +179,7 @@
       "y": 0
     },
     "site-m-accueil.dc.html": {
-      "h": 2488,
+      "h": 3418,
       "page": "mobile",
       "title": "Accueil · site mobile",
       "w": 390,
@@ -155,17 +187,25 @@
       "y": 0
     },
     "site-m-aide.dc.html": {
-      "h": 3735,
+      "h": 3922,
       "page": "mobile",
       "title": "Aide · site mobile",
       "w": 390,
       "x": 2350,
       "y": 0
     },
+    "site-m-btplus-carrousel.dc.html": {
+      "h": 637,
+      "page": "mobile",
+      "title": "Benthic+, carrousel des fonctions, les 7 diapos · site Web mobile",
+      "w": 2730,
+      "x": 0,
+      "y": 9002
+    },
     "site-m-bureau-achat-chargement.dc.html": {
       "h": 1318,
       "page": "mobile",
-      "title": "Benthic Bureau, achat, chargement · site mobile",
+      "title": "Benthic Desktop, achat, chargement · site mobile",
       "w": 390,
       "x": 4700,
       "y": 0
@@ -173,7 +213,7 @@
     "site-m-bureau-achat-en-cours.dc.html": {
       "h": 1626,
       "page": "mobile",
-      "title": "Benthic Bureau, achat, paiement en cours · site mobile",
+      "title": "Benthic Desktop, achat, paiement en cours · site mobile",
       "w": 390,
       "x": 6110,
       "y": 0
@@ -181,7 +221,7 @@
     "site-m-bureau-achat-erreur.dc.html": {
       "h": 1344,
       "page": "mobile",
-      "title": "Benthic Bureau, achat, formulaire introuvable · site mobile",
+      "title": "Benthic Desktop, achat, formulaire introuvable · site mobile",
       "w": 390,
       "x": 6580,
       "y": 0
@@ -189,7 +229,7 @@
     "site-m-bureau-achat-paiement.dc.html": {
       "h": 1810,
       "page": "mobile",
-      "title": "Benthic Bureau, achat, paiement · site mobile",
+      "title": "Benthic Desktop, achat, paiement · site mobile",
       "w": 390,
       "x": 5170,
       "y": 0
@@ -197,7 +237,7 @@
     "site-m-bureau-achat-refus.dc.html": {
       "h": 1704,
       "page": "mobile",
-      "title": "Benthic Bureau, achat, paiement refusé · site mobile",
+      "title": "Benthic Desktop, achat, paiement refusé · site mobile",
       "w": 390,
       "x": 5640,
       "y": 0
@@ -205,37 +245,53 @@
     "site-m-bureau-achat.dc.html": {
       "h": 2060,
       "page": "mobile",
-      "title": "Benthic Bureau, achat, coordonnées · site mobile",
+      "title": "Benthic Desktop, achat, coordonnées · site mobile",
       "w": 390,
       "x": 4230,
       "y": 0
     },
+    "site-m-bureau-carrousel.dc.html": {
+      "h": 747,
+      "page": "mobile",
+      "title": "Benthic Desktop, carrousel des fonctions, les 5 diapos · site Web mobile",
+      "w": 1950,
+      "x": 0,
+      "y": 9719
+    },
     "site-m-bureau-merci.dc.html": {
       "h": 1572,
       "page": "mobile",
-      "title": "Benthic Bureau, merci · site mobile",
+      "title": "Benthic Desktop, merci · site mobile",
       "w": 390,
       "x": 7050,
       "y": 0
     },
     "site-m-bureau.dc.html": {
-      "h": 3141,
+      "h": 3780,
       "page": "mobile",
-      "title": "Benthic Bureau · site mobile",
+      "title": "Benthic Desktop · site mobile",
       "w": 390,
       "x": 470,
       "y": 0
     },
     "site-m-comparer.dc.html": {
-      "h": 5909,
+      "h": 5820,
       "page": "mobile",
       "title": "Comparaison · site mobile",
       "w": 390,
       "x": 1880,
       "y": 0
     },
+    "site-m-compatibles-suite.dc.html": {
+      "page": "mobile",
+      "x": 2820,
+      "y": 8029,
+      "w": 390,
+      "h": 2438,
+      "title": "Compatibilité, suite de la page · site mobile"
+    },
     "site-m-compatibles.dc.html": {
-      "h": 8032,
+      "h": 7949,
       "page": "mobile",
       "title": "Compatibilité : ordinateurs et formats · site mobile",
       "w": 390,
@@ -243,7 +299,7 @@
       "y": 0
     },
     "site-m-conditions.dc.html": {
-      "h": 2970,
+      "h": 3257,
       "page": "mobile",
       "title": "Conditions d’utilisation de Benthic+ · site mobile",
       "w": 390,
@@ -256,70 +312,6 @@
       "title": "Politique de confidentialité · site mobile",
       "w": 390,
       "x": 3290,
-      "y": 0
-    },
-    "site-m-telecharger.dc.html": {
-      "h": 2112,
-      "page": "mobile",
-      "title": "Télécharger Benthic Bureau · site mobile",
-      "w": 390,
-      "x": 1410,
-      "y": 0
-    },
-    "site-telecharger.dc.html": {
-      "h": 1200,
-      "page": "desktop",
-      "title": "Télécharger Benthic Bureau · site Web",
-      "w": 1440,
-      "x": 3040,
-      "y": 0
-    },
-    "site-nouveautes.dc.html": {
-      "h": 1549,
-      "page": "desktop",
-      "title": "Nouveautés de Benthic Bureau · site Web",
-      "w": 1440,
-      "x": 19760,
-      "y": 0
-    },
-    "site-m-nouveautes.dc.html": {
-      "h": 2119,
-      "page": "mobile",
-      "title": "Nouveautés de Benthic Bureau · site mobile",
-      "w": 390,
-      "x": 9400,
-      "y": 0
-    },
-    "site-quoi-de-neuf.dc.html": {
-      "h": 924,
-      "page": "desktop",
-      "title": "Quoi de neuf ? · site Web",
-      "w": 1440,
-      "x": 15200,
-      "y": 0
-    },
-    "site-nouveautes-benthic.dc.html": {
-      "h": 1406,
-      "page": "desktop",
-      "title": "Nouveautés de Benthic · site Web",
-      "w": 1440,
-      "x": 16720,
-      "y": 0
-    },
-    "site-nouveautes-btplus.dc.html": {
-      "h": 1785,
-      "page": "desktop",
-      "title": "Nouveautés de Benthic+ · site Web",
-      "w": 1440,
-      "x": 18240,
-      "y": 0
-    },
-    "site-m-quoi-de-neuf.dc.html": {
-      "h": 1857,
-      "page": "mobile",
-      "title": "Quoi de neuf ? · site mobile",
-      "w": 390,
-      "x": 7990,
       "y": 0
     },
     "site-m-nouveautes-benthic.dc.html": {
@@ -338,20 +330,36 @@
       "x": 8930,
       "y": 0
     },
-    "site-temoins.dc.html": {
-      "h": 900,
-      "page": "desktop",
-      "title": "Bandeau des témoins · site Web",
-      "w": 1440,
-      "x": 21280,
+    "site-m-nouveautes.dc.html": {
+      "h": 2119,
+      "page": "mobile",
+      "title": "Nouveautés de Benthic Desktop · site mobile",
+      "w": 390,
+      "x": 9400,
       "y": 0
     },
-    "site-temoins-langues.dc.html": {
-      "h": 503,
-      "page": "desktop",
-      "title": "Bandeau des témoins, anglais, allemand, espagnol · site Web",
-      "w": 1440,
-      "x": 22800,
+    "site-m-quoi-de-neuf.dc.html": {
+      "h": 1857,
+      "page": "mobile",
+      "title": "Quoi de neuf ? · site mobile",
+      "w": 390,
+      "x": 7990,
+      "y": 0
+    },
+    "site-m-telecharger.dc.html": {
+      "h": 2112,
+      "page": "mobile",
+      "title": "Télécharger Benthic Desktop · site mobile",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "site-m-temoins-langues.dc.html": {
+      "h": 699,
+      "page": "mobile",
+      "title": "Bandeau des témoins, anglais, allemand, espagnol · site mobile",
+      "w": 390,
+      "x": 10340,
       "y": 0
     },
     "site-m-temoins.dc.html": {
@@ -362,13 +370,77 @@
       "x": 9870,
       "y": 0
     },
-    "site-m-temoins-langues.dc.html": {
-      "h": 699,
-      "page": "mobile",
-      "title": "Bandeau des témoins, anglais, allemand, espagnol · site mobile",
-      "w": 390,
-      "x": 10340,
+    "site-nouveautes-benthic.dc.html": {
+      "h": 1406,
+      "page": "desktop",
+      "title": "Nouveautés de Benthic · site Web",
+      "w": 1440,
+      "x": 16720,
       "y": 0
+    },
+    "site-nouveautes-btplus.dc.html": {
+      "h": 1785,
+      "page": "desktop",
+      "title": "Nouveautés de Benthic+ · site Web",
+      "w": 1440,
+      "x": 18240,
+      "y": 0
+    },
+    "site-nouveautes.dc.html": {
+      "h": 1549,
+      "page": "desktop",
+      "title": "Nouveautés de Benthic Desktop · site Web",
+      "w": 1440,
+      "x": 19760,
+      "y": 0
+    },
+    "site-quoi-de-neuf.dc.html": {
+      "h": 924,
+      "page": "desktop",
+      "title": "Quoi de neuf ? · site Web",
+      "w": 1440,
+      "x": 15200,
+      "y": 0
+    },
+    "site-telecharger.dc.html": {
+      "h": 1200,
+      "page": "desktop",
+      "title": "Télécharger Benthic Desktop · site Web",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "site-temoins-langues.dc.html": {
+      "h": 503,
+      "page": "desktop",
+      "title": "Bandeau des témoins, anglais, allemand, espagnol · site Web",
+      "w": 1440,
+      "x": 22800,
+      "y": 0
+    },
+    "site-temoins.dc.html": {
+      "h": 900,
+      "page": "desktop",
+      "title": "Bandeau des témoins · site Web",
+      "w": 1440,
+      "x": 21280,
+      "y": 0
+    },
+    "site-btplus-carrousel-1.dc.html": {
+      "h": 502,
+      "page": "desktop",
+      "title": "Benthic+, carrousel des fonctions, diapos 1 à 3 · site Web",
+      "w": 4320,
+      "x": 0,
+      "y": 6082
+    },
+    "site-btplus-carrousel-2.dc.html": {
+      "h": 502,
+      "page": "desktop",
+      "title": "Benthic+, carrousel des fonctions, diapos 4 à 7 · site Web",
+      "w": 5760,
+      "x": 0,
+      "y": 6664
     }
   },
   "createdOnFiles": {
@@ -384,7 +456,7 @@
       "kind": "title1",
       "maxW": 6000,
       "page": "desktop",
-      "text": "Achat de Benthic Bureau sur benthicdivelog.app",
+      "text": "Achat de Benthic Desktop sur benthicdivelog.app",
       "w": 240,
       "x": 0,
       "y": -260
@@ -406,6 +478,7 @@
     "site-m-comparer.dc.html",
     "site-m-aide.dc.html",
     "site-m-compatibles.dc.html",
+    "site-m-compatibles-suite.dc.html",
     "site-m-confidentialite.dc.html",
     "site-m-conditions.dc.html",
     "site-m-bureau-achat.dc.html",
@@ -423,9 +496,11 @@
     "site-telecharger.dc.html",
     "site-aide.dc.html",
     "site-compatibles.dc.html",
+    "site-compatibles-suite.dc.html",
     "site-confidentialite.dc.html",
     "site-conditions.dc.html",
     "site-accueil-large.dc.html",
+    "site-accueil-carrousel.dc.html",
     "site-bureau-achat.dc.html",
     "site-bureau-achat-chargement.dc.html",
     "site-bureau-achat-paiement.dc.html",
@@ -445,7 +520,13 @@
     "site-temoins.dc.html",
     "site-temoins-langues.dc.html",
     "site-m-temoins.dc.html",
-    "site-m-temoins-langues.dc.html"
+    "site-m-temoins-langues.dc.html",
+    "site-bureau-carrousel.dc.html",
+    "site-btplus-carrousel-1.dc.html",
+    "site-btplus-carrousel-2.dc.html",
+    "site-m-accueil-carrousel.dc.html",
+    "site-m-btplus-carrousel.dc.html",
+    "site-m-bureau-carrousel.dc.html"
   ],
   "pages": [
     {
