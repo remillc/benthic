@@ -42,6 +42,17 @@ export const RELEASE_NOTES = {
       title: OTHER,
       lines: [
         {
+          label: 'improved',
+          fr: 'Les ordinateurs de plongée se téléchargent par Bluetooth seulement : le téléchargement par câble USB est retiré.',
+          en: 'Dive computers download over Bluetooth only: downloading by USB cable is removed.',
+          de: 'Tauchcomputer werden nur noch per Bluetooth übertragen: Die Übertragung per USB-Kabel ist entfernt.',
+          es: 'Los ordenadores de buceo se descargan solo por Bluetooth: la descarga por cable USB se ha retirado.',
+          ja: 'ダイブコンピューターは Bluetooth でのみダウンロードします。USB ケーブルでのダウンロードは廃止しました。',
+          it: 'I computer subacquei si scaricano solo via Bluetooth: lo scaricamento con cavo USB è stato rimosso.',
+          ko: '다이브 컴퓨터는 블루투스로만 다운로드해요. USB 케이블 다운로드는 없어졌어요.',
+          zh: '潜水电脑表仅通过蓝牙下载：已取消 USB 线下载。',
+        },
+        {
           label: 'fixed',
           only: 'desktop',
           fr: 'Profil en plein écran : quand il est agrandi, cliquer et glisser avec la souris le déplace de côté.',

@@ -3836,7 +3836,7 @@
       "phone": "Dive computer on, in Bluetooth transfer mode, near the phone.",
       "iphone": "Dive computer on, in Bluetooth transfer mode, near the iPhone.",
       "tablet": "Dive computer on, in Bluetooth transfer mode, near the tablet.",
-      "desktop": "Plug the dive computer in by USB, or put it in Bluetooth transfer mode near this computer."
+      "desktop": "Dive computer on, in Bluetooth transfer mode, near this computer."
     },
     "mine": "Your dive computer",
     "mineMany": "Your dive computers",

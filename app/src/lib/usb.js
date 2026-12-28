@@ -7,6 +7,12 @@
 // strings (core/serial_usb_android.cpp, guessVendorProduct), ported here; the others are chosen by the diver, as a
 // Bluetooth device whose name says nothing. A USB HID computer is told by libdivecomputer's own filter (the helper).
 
+/**
+ * Downloads over USB are off (decided on 28 December 2026: Bluetooth only, on every platform). The download screen
+ * then never lists plugged devices nor shows remembered USB computers; the code stays for a later return.
+ */
+export const USB_DOWNLOADS = false;
+
 /** @typedef {import('benthic-core').UsbDevice} UsbDevice */
 /** @typedef {{ vendor: string, product: string }} Model */
 

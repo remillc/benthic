@@ -4,8 +4,8 @@
   // progress, failure explained), redrawn by tasks 2026-11-23-357 and 358: one tap on « Télécharger » of a computer
   // starts it. The same steps on the Android phone and tablet, the iPhone and the desktop dialog, only the frame
   // changes (`kind`): choice or search, connection, progress, connection lost, nothing new, done, done with a new
-  // computer. Over Bluetooth Low Energy and Bluetooth Classic, as Subsurface-mobile on Android, and over USB (Android's
-  // USB serial cables, the desktop's serial ports and USB HID computers; lib/usb.js): « Branché par USB ».
+  // computer. Over Bluetooth Low Energy and Bluetooth Classic, as Subsurface-mobile on Android. The USB path (Android's
+  // USB serial cables, the desktop's serial ports and USB HID computers; lib/usb.js) is off: USB_DOWNLOADS.
   //
   // 1. Bluetooth and its permission, asked here and only here.
   // 2. The computers: the remembered ones (Settings, dive computers) and the
@@ -52,7 +52,7 @@
   import DcTile from '../components/DcTile.svelte';
   import PairingCodeField from '../components/PairingCodeField.svelte';
   import { boxCount, pairingCodeComplete, pinLength } from '../lib/pairing-code.js';
-  import { cableKey, isPlugged, usbChoices, usbRows, usbTransportOf } from '../lib/usb.js';
+  import { USB_DOWNLOADS, cableKey, isPlugged, usbChoices, usbRows, usbTransportOf } from '../lib/usb.js';
   import { deviceStore } from '../lib/device-store.js';
   import SearchClear from '../components/SearchClear.svelte';
   import { escapeHtml } from '../lib/html.js';
@@ -169,6 +169,7 @@
   }
 
   async function refreshUsb() {
+    if (!USB_DOWNLOADS) return;
     try {
       usbDevices = await BenthicCore.usbDevices();
     } catch (e) {
@@ -187,7 +188,7 @@
 
   const remembered = $derived(
     (logbook.prefs.diveComputers ?? [])
-      .filter((dc) => dc.vendor && dc.product && dc.device)
+      .filter((dc) => dc.vendor && dc.product && dc.device && (USB_DOWNLOADS || !usbTransportOf(dc.device)))
       .map((dc) => ({ vendor: dc.vendor, product: dc.product, address: dc.device, name: dc.name })),
   );
   const rememberedMacs = $derived(new Set(remembered.map((c) => macOf(c.address))));
@@ -882,7 +883,7 @@
         tickProgress(now);
       }),
     );
-    try {
+    if (USB_DOWNLOADS) try {
       usbModels = await BenthicCore.usbModels();
     } catch (e) {
       console.error('USB models', e);
@@ -899,7 +900,7 @@
 
   // A cable plugged in or pulled out shows on the choice step; after « Câble débranché », « Réessayer » waits for it.
   $effect(() => {
-    if (phase !== 'choose' && !(phase === 'lost' && unplugged)) return;
+    if (!USB_DOWNLOADS || (phase !== 'choose' && !(phase === 'lost' && unplugged))) return;
     const timer = setInterval(refreshUsb, 2000);
     return () => clearInterval(timer);
   });
