@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 426
+Next number: 427
 
 ## List
 
@@ -120,3 +120,4 @@ Next number: 426
 - #423 [design] Revoir les dialogues à trois choix pour les réduire à deux choix. Noté le 26 déc. 2026.
 - #424 [design] [envoyé, tâche 681] Permettre de créer un kit à partir de l’équipement d’une plongée (l’astuce « kit » de #401 y renvoie). Noté le 26 déc. 2026.
 - #425 [design] Voir facilement le nombre de plongées et d’heures de plongée faites avec une pièce d’équipement, recycleur compris. Noté le 26 déc. 2026.
+- #426 [code] Sortie de la bêta (1.0.0) : les testeurs iOS doivent installer une fois l’app depuis l’App Store, sans la supprimer avant (le carnet local resterait sinon perdu) ; même identifiant app.benthicdivelog, donc les données restent. Android se met à jour seul. Prévenir les testeurs iOS (courriel) à la sortie, et passer leur statut Bêta-testeur à l’année gratuite de Benthic+ dans la console. Noté le 28 déc. 2026.
