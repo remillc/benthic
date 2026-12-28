@@ -13364,3 +13364,47 @@ Christian asked for these two changes on the « Rappel d’entretien » sheet of
 **Check:**
 - [ ] The sheet's overline reads « Rappel d’entretien », its title the piece's name, and the help line has no piece name.
 - [ ] « Retirer le rappel » sits alone on the left with its icon; « Annuler » and « Enregistrer » on the right.
+
+## [ ] 2026-12-28-688 Site: Bluetooth only (no USB or infrared), the new Benthic Desktop and Benthic+ carousels, the Microsoft Store listing
+
+Christian confirmed on 28 December 2026 that Benthic does not download over USB or infrared, on any platform (Android included): Bluetooth only. You cannot overlay or compare two profiles side by side either. The site and the store listing must stop saying otherwise, and the two feature carousels were rewritten to sell better.
+
+**1. No USB, no infrared, on the whole site and in every language** (`site/features.mjs`, `site/build.mjs`, `site/screenshots/store.mjs` and the rest of `site/`): remove every « USB », « câble », « Bluetooth ou USB » / « Bluetooth or USB » and infrared wording, and the download art that shows a cable. The French mock-ups show the new lines:
+- home carousel: « se téléchargent en Bluetooth », and « 340 modèles · 39 marques · en Bluetooth » (but see 3 for the counts);
+- Aide: « La plupart des modèles qui se connectent en Bluetooth. »;
+- Benthic Desktop page: « lit la plupart des ordinateurs de plongée, en Bluetooth »;
+- Comparer: « Téléchargement depuis votre ordinateur de plongée (Bluetooth) »;
+- Compatibilité and its continuation: « … 340 modèles de 39 marques, en Bluetooth. »; the sentence « L’USB fonctionne seulement sous Android et dans l’app de bureau » is gone.
+
+**2. Benthic Desktop carousel: five new slides** (desktop and mobile), in this order:
+1. « Payez une fois, c’est à vous »: the 29,99 $ card; « Aucun abonnement », « Essai gratuit avec le carnet d’exemple », « Sur autant d’ordinateurs que vous voulez »; Windows, macOS, Linux.
+2. « Votre carnet vous appartient », with « 20 formats de carnet à importer » (see 4).
+3. « Chaque plongée, en grand »: the dive diagram of the desktop app (profile, purple « Plafond calculé », orange temperature, green ppO₂, the average line, the Recycleur bar, the 16 tissue bars) with the chips Température, ppO₂, Consigne (unchecked), Plafond calculé, Tissus. Use a real screenshot of the desktop app's profile of the same dive rather than the drawing.
+4. « Téléchargez sur l’ordinateur »: Bluetooth only (« Perdix 2 · Bluetooth »).
+5. « Planifiez vos plongées techniques »: Bühlmann ZH-L16C, gradient factors, stops, several gases.
+The old first slide (two profiles side by side) is gone: that feature does not exist.
+
+**3. Compatibility list: Bluetooth models only.** Drop the models that download only by cable or infrared from the list and the search, then recount the models and brands, and put the new counts everywhere the site, the store listings and the mock-up texts say « 340 modèles · 39 marques » (round down).
+
+**4. Number of import formats:** the site says 19, the store listing 20. Count what the importer really reads and use that number everywhere.
+
+**5. Benthic+ carousel: seven slides** (desktop and mobile), in this order, each with the mock-up's image:
+1. **Équipement** « Votre équipement, sans rien oublier »: the counters (1 en retard in red, 1 dans 60 jours, 9 à jour), the overdue row « AL80 jaune · inspection visuelle · En retard de 46 jours » with its red « En retard » tag, and the Apeks XTX50 card (« Dans 25 jours », the bar at 25 of 50 dives, « Noter un entretien »), after the iPad Entretien screen.
+2. **Espèces** (new) « Plus de 50 000 espèces aquatiques, dans votre carnet » / « Poissons, coraux, nudibranches, mammifères marins : Benthic connaît la faune et la flore des mers et des eaux douces du monde entier. Chaque espèce a sa fiche, avec photo et description. »: the Baliste picasso card (photo, Latin name, credit line, 5 plongées, 2022, mars 2022). Take the number from the server's catalogue at build time, rounded down (TODO #419).
+3. **Carte mondiale**: the real OpenFreeMap map of western Roatán, as in the app, with the world map's markers: clusters (teal disc, white ring, count, translucent teal halo), a single dot, and Bear’s Den selected above its card; « © contributeurs OpenStreetMap » bottom right. Render it from the app's map component if you can.
+4. **Photos et vidéos**: six real underwater photos instead of the gradients (the video tile keeps its play button). The files and their credits are in `docs/mockups/site-photos/` (README); show the credits on the site.
+5. **Voyages** « Tout le voyage, au même endroit » / « Plongées, sites, photos, billets d’avion et réservations : chaque voyage tient sur une seule fiche, toujours dans votre poche. Revivez-le d’un coup d’œil, retrouvez vos documents en un geste. »: the Bonaire trip (cover, 9 plongées · 7 h 48 · 31 m, the map of the 4 sites, three photos), after App Store screenshot 3. If the app cannot attach plane tickets or bookings to a trip, say « documents de voyage » instead and tell Christian.
+6. **Synchro**: the real carnet on the computer, the tablet and the phone, on the blue background, joined by dotted lines to a sync badge, after App Store iPad screenshot 9.
+7. **Sauvegarde** « Une copie chiffrée, toujours à jour » (Christian's new title).
+The dots now read « N sur 7 ». On mobile the images fit the phone's width (no image wider than the screen).
+
+**6. Microsoft Store listing** (`docs/store-listing.md`, the 8 languages): no « USB » (Bluetooth only), no « compare dives » / « compare profiles » (lines 590, 606, 617 and their translations). Rewrite the description in the spirit of the new carousel (pay once, your logbook belongs to you, each dive in detail, Bluetooth download, technical planning).
+
+**Mock-ups** (`docs/mockups`, updated): `site-bureau-carrousel`, `site-m-bureau-carrousel`, `site-btplus-carrousel-1` (slides 1 to 3), `site-btplus-carrousel-2` (slides 4 to 7), `site-m-btplus-carrousel`, `site-accueil-carrousel`, `site-aide`, `site-bureau`, `site-comparer`, `site-compatibles`, `site-compatibles-suite` and their `site-m-` versions; `site-canvas.json`; photos in `site-photos/`. The old `site-btplus-carrousel` is superseded by these.
+
+**Check:**
+- [ ] No « USB », cable or infrared wording left in `site/` (all languages) or in `docs/store-listing.md`.
+- [ ] The compatibility list holds only Bluetooth models; the model, brand and format counts are recounted and the same everywhere.
+- [ ] The Benthic Desktop carousel has the five slides; no side-by-side comparison anywhere.
+- [ ] The Benthic+ carousel has the seven slides in the order above, with real images and the photo credits.
+- [ ] On a phone, no carousel image is wider than the screen.
