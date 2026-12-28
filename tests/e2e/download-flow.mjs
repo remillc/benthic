@@ -147,7 +147,7 @@ export async function downloadFlows(h) {
     expect(`${name}: the choice shows « Votre ordinateur », its state and the hint`, { mine: true, inRange: true, hint: true, noRetelecharger: true }, {
       mine: /Votre ordinateur/.test(page.text) && /Perdix 2/.test(page.text),
       inRange: /À portée, prêt/.test(page.text),
-      hint: o.desktop ? /Branchez l’ordinateur de plongée en USB/.test(page.text) : new RegExp(`près ${near}\\.`).test(page.text),
+      hint: o.desktop ? /près de cet ordinateur\./.test(page.text) : new RegExp(`près ${near}\\.`).test(page.text),
       noRetelecharger: !/Tout retélécharger/.test(page.text) && !page.buttons.includes('Tout retélécharger'),
     });
     if (!o.desktop) expect(`${name}: the remembered computer's button is full width, ${o.theme === 'ios' ? 50 : 56} high`, { height: o.theme === 'ios' ? 50 : 56 }, page.primary ?? {});
