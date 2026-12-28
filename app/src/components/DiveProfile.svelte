@@ -677,6 +677,8 @@
     hold: undefined,
   };
   let lastTap = { at: 0, x: 0, y: 0 };
+  /** A drag moving the zoomed curve: the mouse's grabbing hand. */
+  let panning = $state(false);
 
   /** The plot's width on the screen, in px. */
   function plotPx() {
@@ -706,8 +708,10 @@
       return;
     }
     if (pointers.size > 2) return;
-    // A press on the guide grabs it at once: the drag moves it, whatever the zoom.
-    if (Math.abs(e.clientX - guideClientX()) <= GRAB_PX) {
+    // A press on the guide grabs it at once: the drag moves it, whatever the zoom. Not with a mouse: its pointer alone
+    // already moves the guide, so the guide is always under it, and a press then drags the zoomed curve sideways.
+    const mouse = e.pointerType === 'mouse';
+    if (!mouse && Math.abs(e.clientX - guideClientX()) <= GRAB_PX) {
       gesture = { ...gesture, mode: 'read', x: e.clientX, y: e.clientY, win, hold: undefined };
       return;
     }
@@ -717,7 +721,8 @@
       x: e.clientX,
       y: e.clientY,
       win,
-      hold: setTimeout(() => {
+      // A mouse has no hold: it reads the values without a press.
+      hold: mouse ? undefined : setTimeout(() => {
         if (gesture.mode !== 'pending') return;
         gesture.mode = 'read';
         placeCursor({ clientX: gesture.x });
@@ -745,6 +750,7 @@
       gesture.mode = isWhole(win, tMax) ? 'read' : 'pan';
     }
     if (gesture.mode === 'pan') {
+      panning = true;
       const seconds = -((e.clientX - gesture.x) / plotPx()) * (gesture.win.end - gesture.win.start);
       onview?.(panBy(gesture.win, seconds, tMax));
     } else if (gesture.mode === 'read') placeCursor(e);
@@ -767,6 +773,7 @@
     }
     // A pinch ends when its first finger lifts: the other one starts nothing.
     gesture.mode = 'none';
+    panning = false;
   }
 
   /**
@@ -1105,6 +1112,7 @@
       height={scaled ? undefined : HEIGHT + (gasLayer ? BAND + 4 : 0)}
       style:height={scaled ? 'auto' : undefined}
       style:text-rendering={scaled ? 'geometricPrecision' : undefined}
+      style:cursor={big && hover && !isWhole(win, tMax) ? (panning ? 'grabbing' : 'grab') : undefined}
       viewBox={scaled ? `0 0 ${width} ${HEIGHT + (gasLayer ? BAND + 4 : 0)}` : undefined}
       role="img"
       aria-label={description}
