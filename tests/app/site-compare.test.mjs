@@ -13,20 +13,22 @@ const rows = (key) => {
   return [...body.slice(0, body.indexOf('],\n  },')).matchAll(/^\s*\['([a-zA-Z]+)',/gm)].map((m) => m[1]);
 };
 
-test('the encrypted information, the kits, the undergarment and the trips are rows; the public profile is gone', () => {
+test('the encrypted information, the kits and the undergarment are rows; the public profile and the trips row are gone', () => {
   assert.deepEqual(rows('devices'), ['onDevice', 'sync', 'anywhere', 'history', 'encrypted', 'desktopApp', 'media']);
-  assert.deepEqual(rows('gear'), ['inventory', 'kits', 'otherGear', 'reminders', 'diverProfile', 'certifications', 'profile', 'trips', 'gasAnalyses']);
+  assert.deepEqual(rows('gear'), ['inventory', 'kits', 'otherGear', 'reminders', 'diverProfile', 'certifications', 'profile', 'gasAnalyses']);
   assert.deepEqual(rows('buddies'), ['validation']);
-  for (const key of ['encrypted', 'kits', 'otherGear', 'trips']) assert.match(groups, new RegExp(`\\['${key}', false, false, true\\]`), `${key}: Benthic+ only`);
+  for (const key of ['encrypted', 'kits', 'otherGear']) assert.match(groups, new RegExp(`\\['${key}', false, false, true\\]`), `${key}: Benthic+ only`);
   assert.doesNotMatch(build, /publicProfile|Profil public|public profile/i);
+  // Task 690: the « Fiche de voyage complète » row of the logbook replaces the trips row (not in the mock-ups).
+  assert.doesNotMatch(groups, /\['trips',/);
 });
 
 test('the names, French and English', () => {
   for (const text of [
     "encrypted: 'Informations chiffrées de bout en bout'", "kits: 'Kits d’équipement'", "otherGear: 'Sous-vêtement et autre équipement'",
-    "profile: 'Fiche d’urgence'", "trips: 'Voyages'", "validation: 'Signature par un buddy de plongée'",
+    "profile: 'Fiche d’urgence'", "validation: 'Signature par un buddy de plongée'",
     "encrypted: 'End-to-end encrypted information'", "kits: 'Equipment kits'", "otherGear: 'Undergarment and other equipment'",
-    "profile: 'Emergency card'", "trips: 'Trips'", "validation: 'Signed by a dive buddy'",
+    "profile: 'Emergency card'", "validation: 'Signed by a dive buddy'",
   ]) assert.ok(build.includes(text), text);
 });
 
