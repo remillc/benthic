@@ -8,6 +8,37 @@ in fewer words.
 
 ## [Unreleased]
 
+## [1.0.0-rc.1] - 2026-12-29
+
+First release candidate of 1.0.0.
+
+### Added
+
+- Flight wait on iPhone, iPad and desktop (task 683): the logbook shows « Avion dans … » until the wait before flying is
+  over, as on Android; tapping it opens Désaturation.
+- iPad (Benthic+, task 685): Profil › Entretien shows what is due and, beside it, the sheet of the chosen piece, in the
+  iPad's style.
+
+### Changed
+
+- Dive computers download over Bluetooth only, on every platform: the USB path (Android's USB serial cables, the
+  desktop's serial ports and USB HID computers) is turned off (`USB_DOWNLOADS` in `app/src/lib/usb.js`). The download
+  screen no longer lists plugged devices nor remembered USB computers, and the desktop's hint names Bluetooth only.
+- Android tablet maintenance reminder (Benthic+, task 687): the piece's name is the title, under a « Rappel d'entretien »
+  overline; « Retirer le rappel » sits apart on the left, with a crossed-out bell.
+- Trip page (task 684): a dark gradient over the large cover keeps the name, the dates and the buttons readable on a
+  light photo, with or without a photo.
+- Species (Benthic+, task 682): thumbnails 25 % larger in the lists and the search; in a dive's Notes tab, « Faune et
+  flore » shows the species as cards with a large picture.
+- Version numbers: a pre-release such as 1.0.0-rc.1 keeps the desktop's update feed on `latest.yml`
+  (`detectUpdateChannel: false`), so installed desktop apps update to it; Apple receives 1.0.0 (numbers only).
+
+### Fixed
+
+- Desktop full-screen profile: when zoomed in, click and drag with the mouse moves it sideways.
+- Trips list: the cover effect no longer loops on its own writes (effect_update_depth_exceeded, reported by the Android
+  tablet since 0.12.0).
+
 ## [0.18.0] - 2026-12-26
 
 ### Added
