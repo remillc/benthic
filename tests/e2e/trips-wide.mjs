@@ -100,7 +100,7 @@ export async function tripsWideFlows(h) {
   await click('.bc-trips--pane [data-trip]', 2);
   expect('another trip chosen: asks first', at({ ringed: 1, trip: false, form: true, place: 'Essai', asking: true }), { ...(await state()), focused: -1 });
   const labels = await answers();
-  const stay = labels.findIndex((l) => /^(Rester|Stay)/i.test(l));
+  const stay = labels.findIndex((l) => /^(Annuler|Cancel)/i.test(l));
   const discard = labels.findIndex((l) => /^(Quitter|Leave|Discard)/i.test(l));
   expect('the dialog has both answers', true, stay >= 0 && discard >= 0 && stay !== discard);
   await answer(stay);

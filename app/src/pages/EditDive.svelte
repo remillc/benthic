@@ -1132,7 +1132,7 @@
       {#if !gasPage}<Link onClick={save} class={saving ? 'disabled' : ''}>{t('edit.save')}</Link>{/if}
     {/snippet}
   </Navbar>
-  <LeaveGuard bind:this={guard} noun="dive" {dirty} {save} {leave} />
+  <LeaveGuard bind:this={guard} noun="dive" {dirty} {leave} />
 {/snippet}
 
 {#snippet content()}

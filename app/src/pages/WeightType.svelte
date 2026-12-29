@@ -159,7 +159,7 @@
       <Link onClick={save} class={saving ? 'disabled' : ''}>{t(ios ? 'dialog.ok' : 'edit.save')}</Link>
     {/snippet}
   </Navbar>
-  <LeaveGuard bind:this={guard} noun="weightType" {dirty} {save} leave={() => f7router.back()} />
+  <LeaveGuard bind:this={guard} noun="weightType" {dirty} leave={() => f7router.back()} />
 
   {#if ios}
     <!-- iPhone (ios-reglages2-lest-modifier): a grouped form, then the weight's explanation as its footer. -->

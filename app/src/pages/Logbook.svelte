@@ -44,7 +44,7 @@
   import { onMenuCommand } from '../lib/menu-commands.js';
   import { exportDives } from '../lib/share.js';
   import { replaceEligibility, replacementFromFile, replaceQuestion, replaceDialog, confirmReplace } from '../lib/replace-logbook.js';
-  import { startReplace } from '../lib/replace-logbook-ui.js';
+  import { askReplaceDialog, startReplace } from '../lib/replace-logbook-ui.js';
   import { isBenthicFile } from '../lib/benthic-import.svelte.js';
   import { openBenthicFromFile } from '../lib/benthic-open.svelte.js';
   import { importErrorKey } from '../lib/deep-link.js';
@@ -1123,22 +1123,8 @@
   function askReplace(kind) {
     const device = iphone() ? 'iphone' : ipad() ? 'ipad' : layout.phone ? 'phone' : 'tablet';
     const d = replaceDialog({ kind, name: logbookName || t('welcomeSteps.defaultName'), n: logbook.dives.length, device, ios: theme.ios }, t);
-    return new Promise((resolve) => {
-      f7.dialog
-        .create({
-          title: d.title,
-          // Two paragraphs, as the mock-ups set them (the texts are the app's own, escaped).
-          content: `<div class="dialog-text">${d.text.split('\n\n').map((x) => `<p>${escapeHtml(x)}</p>`).join('')}</div>`,
-          verticalButtons: d.vertical,
-          cssClass: 'bc-replace-logbook',
-          buttons: d.buttons.map((b) => ({ text: b.text, bold: b.bold, cssClass: b.danger ? 'bc-dialog-danger' : undefined, onClick: () => resolve(b.value) })),
-        })
-        .open();
-    });
+    return askReplaceDialog(d);
   }
-
-  /** @param {string} x */
-  const escapeHtml = (x) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
 
   /** Called when « Exporter le carnet » opened by « Exporter d’abord » is closed. @type {(() => void)|null} */
   let exportClosed = null;

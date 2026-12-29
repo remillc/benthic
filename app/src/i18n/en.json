@@ -3433,8 +3433,6 @@
   },
   "leave": {
     "title": "Leave without saving?",
-    "stay": "Stay",
-    "save": "Save",
     "discard": "Leave",
     "text": {
       "plan": "Changes made to this plan will be lost.",

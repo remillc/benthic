@@ -553,25 +553,19 @@ async function run() {
   same('12 reopened: the alarm is the same', reopened.rows.map((x) => x.alarm), saved.ui.rows.map((x) => x.alarm));
   await core('setPrefs', { changes: { descentMmMin: setupBeforeReopen.descentMmMin, reserveMbar: setupBeforeReopen.reserveMbar } });
 
-  // « Enregistrer » of the leave dialog saves, then leaves the planner (the toolbar's stays on it: step 12 above).
-  const leaveSaving = async (depth) => {
-    await type(T('plan.depth'), 0, depth);
-    await settle();
-    await click('.page-current .navbar .left a');
-    await click('.bc-leave-guard--dialog button', T('leave.save'));
-    await p.waitFor(`!document.querySelector('.page-current.bc-planner')`, 'the planner left after « Enregistrer » of the leave dialog');
-  };
-  await leaveSaving('46');
-  // Replacing a plan gives it a new id: the one plan there is, not the id of before.
-  const afterDialog = await core('listPlans');
-  same('12 leave dialog: saved, the same plan replaced', [afterDialog[0]?.maxDepthMm, afterDialog.length], [46000, plans.length]);
-  await go('/plans/');
-  await p.waitFor(`__od.visible('.list .bc-plans--row').length >= 1`, 'the plans');
-  await click('.list .bc-plans--row a.bc-plans--open');
-  await p.waitFor(`!!__od.root()?.querySelector('.bc-planner--outcome .bc-planner--card')`, 'the plan reopened');
+  // The leave dialog offers « Annuler » and « Quitter » only (task 2026-12-29-689): « Annuler » stays on the planner, « Quitter »
+  // leaves it without saving.
+  await type(T('plan.depth'), 0, '46');
   await settle();
-  await leaveSaving('45');
-  same('12 leave dialog: back to 45 m', (await core('listPlans'))[0]?.maxDepthMm, 45000);
+  await click('.page-current .navbar .left a');
+  await p.waitFor(`!!document.querySelector('.bc-leave-guard--dialog')`, 'the leave dialog');
+  same('12 leave dialog: « Annuler » and « Quitter »', await p.eval(`[...document.querySelectorAll('.bc-leave-guard--dialog button')].map((b) => b.textContent.trim())`), [T('dialog.cancel'), T('leave.discard')]);
+  await click('.bc-leave-guard--dialog button', T('dialog.cancel'));
+  await p.waitFor(`!document.querySelector('.bc-leave-guard--dialog') && !!document.querySelector('.page-current.bc-planner')`, 'the planner kept after « Annuler »');
+  await click('.page-current .navbar .left a');
+  await click('.bc-leave-guard--dialog button', T('leave.discard'));
+  await p.waitFor(`!document.querySelector('.page-current.bc-planner')`, 'the planner left after « Quitter »');
+  same('12 leave dialog: nothing saved, still 45 m', (await core('listPlans'))[0]?.maxDepthMm, 45000);
 
   // duplicate, share, delete from the list
   await go('/plans/');

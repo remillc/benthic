@@ -252,7 +252,7 @@
       <Link onClick={save} class={saving ? 'disabled' : ''}>{t('newDive.save')}</Link>
     {/snippet}
   </Navbar>
-  <LeaveGuard bind:this={guard} noun="dive" {dirty} {save} leave={() => f7router.back()} />
+  <LeaveGuard bind:this={guard} noun="dive" {dirty} leave={() => f7router.back()} />
 
   <div class="bc-form-surface">
     <button type="button" class="bc-new-dive--row" onclick={() => (dialog = 'date')}>

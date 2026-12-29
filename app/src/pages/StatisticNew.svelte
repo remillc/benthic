@@ -132,7 +132,7 @@
           <Link class={`bc-statistic-new--save${canSave ? '' : ' disabled'}`} onClick={save}>{t('edit.save')}</Link>
         {/snippet}
       </Navbar>
-      <LeaveGuard bind:this={guard} noun="statistic" {dirty} {save} leave={close} canSave={() => canSave} />
+      <LeaveGuard bind:this={guard} noun="statistic" {dirty} leave={close} />
 
       {#if theme.ios}
         <div class="block-title">{t('stats.name')}</div>

@@ -409,7 +409,7 @@
             {#if openDialog.choice === 'replace'}{@render exportLink()}{/if}
             <span class="bc-open-benthic--spring"></span>
             {@render button(t('dialog.cancel'), cancelOpen, '', 'cancel')}
-            {@render button(t('openBenthic.continue'), continueOpen, '', 'continue')}
+            {@render button(t('openBenthic.continue'), continueOpen, 'primary', 'continue')}
           {:else if step === 'add'}
             <span class="bc-open-benthic--spring"></span>
             {@render button(t('openBenthic.back'), backToChoice, '', 'back')}

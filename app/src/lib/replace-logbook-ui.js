@@ -43,8 +43,9 @@ export async function exportOpenLogbook() {
 
 /**
  * « Remplacer le carnet ? » before « Nouveau carnet » (lib/replace-logbook.js's replaceDialog: its title, text and buttons),
- * as Logbook.svelte shows it on the phones and tablets. Used by the desktop app's « Nouveau carnet… ».
- * @param {{ title: string, text: string, vertical: boolean, buttons: { text: string, value: string, bold?: boolean, danger?: boolean }[] }} d
+ * on the phones and tablets (Logbook.svelte) and in the desktop app. « Remplacer » is the filled primary button (theme.css,
+ * `bc-dialog-primary`), « Exporter d’abord » alone at the start (`bc-dialog-start`).
+ * @param {{ title: string, text: string, vertical: boolean, buttons: import('./replace-logbook.js').ReplaceButton[] }} d
  * @returns {Promise<'cancel'|'export'|'replace'>}
  */
 export function askReplaceDialog(d) {
@@ -56,7 +57,12 @@ export function askReplaceDialog(d) {
         content: `<div class="dialog-text">${d.text.split('\n\n').map((x) => `<p>${escapeHtml(x)}</p>`).join('')}</div>`,
         verticalButtons: d.vertical,
         cssClass: 'bc-replace-logbook',
-        buttons: d.buttons.map((b) => ({ text: b.text, bold: b.bold, cssClass: b.danger ? 'bc-dialog-danger' : undefined, onClick: () => resolve(/** @type {any} */ (b.value)) })),
+        buttons: d.buttons.map((b) => ({
+          text: b.text,
+          bold: b.bold,
+          cssClass: [b.danger && 'bc-dialog-danger', b.primary && 'bc-dialog-primary', b.start && 'bc-dialog-start'].filter(Boolean).join(' ') || undefined,
+          onClick: () => resolve(b.value),
+        })),
       })
       .open();
   });

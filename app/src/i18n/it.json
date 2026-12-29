@@ -3461,8 +3461,6 @@
   },
   "leave": {
     "title": "Uscire senza salvare?",
-    "stay": "Resta",
-    "save": "Salva",
     "discard": "Esci",
     "text": {
       "plan": "Le modifiche fatte a questo piano andranno perse.",

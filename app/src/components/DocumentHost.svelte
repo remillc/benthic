@@ -23,6 +23,7 @@
   import { loadLogbook, logbook } from '../lib/logbook.svelte.js';
   import { onMenuCommand } from '../lib/menu-commands.js';
   import { connection } from '../lib/online.svelte.js';
+  import { desktopMac } from '../lib/layout.svelte.js';
 
   const dialog = $derived(doc.dialog);
   const props = $derived(dialog?.props ?? {});
@@ -131,7 +132,8 @@
     {:else if dialog.kind === 'question'}
       <DocumentDialog width={620} role="alertdialog" title={t('document.question.title', { name: props.name })} text={t(props.aside ? 'document.question.textAside' : props.never ? 'document.question.textNever' : 'document.question.text')} oncancel={cancel}>
         {#snippet actions()}
-          <button type="button" onclick={() => done('dont')}>{t('document.question.dont')}</button>
+          <!-- Windows and Linux: « Annuler » and « Enregistrer » only (task 2026-12-29-689); macOS is not decided yet. -->
+          {#if desktopMac}<button type="button" onclick={() => done('dont')}>{t('document.question.dont')}</button>{/if}
           {@render cancelButton()}
           <button type="button" class="bc-document-dialog--main" onclick={() => done('save')}>{t('document.save')}</button>
         {/snippet}
@@ -147,8 +149,10 @@
       >
         {#snippet actions()}
           {@render cancelButton()}
-          <button type="button" onclick={() => done('as')}>{t('document.conflict.as')}</button>
-          <button type="button" class="bc-document-dialog--danger" onclick={() => done('replace')}>{t('document.conflict.replace')}</button>
+          <!-- Windows and Linux: « Annuler » and « Remplacer quand même », the filled primary button (task 2026-12-29-689); macOS is not
+               decided yet. -->
+          {#if desktopMac}<button type="button" onclick={() => done('as')}>{t('document.conflict.as')}</button>{/if}
+          <button type="button" class={desktopMac ? 'bc-document-dialog--danger' : 'bc-document-dialog--main'} onclick={() => done('replace')}>{t('document.conflict.replace')}</button>
         {/snippet}
       </DocumentDialog>
     {:else if dialog.kind === 'pending'}

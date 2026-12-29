@@ -3461,8 +3461,6 @@
   },
   "leave": {
     "title": "Ohne Speichern verlassen?",
-    "stay": "Bleiben",
-    "save": "Speichern",
     "discard": "Verlassen",
     "text": {
       "plan": "Änderungen an diesem Plan gehen verloren.",
