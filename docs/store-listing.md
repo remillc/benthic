@@ -1,99 +1,515 @@
-# Store listing (Google Play)
+# Store listing (Google Play and App Store)
 
-The texts of the Google Play listing of Benthic Dive Log (package `app.benthicdivelog`), kept with the code. Limits: title 30 characters, short description 80, full description 4000. The graphics (icon, feature graphic, phone and tablet screenshots) are made from the app by `site/screenshots/store.mjs` (see site/README.md) into `build/store/`.
+The texts of the Google Play listing (package `app.benthicdivelog`) and of the App Store page of Benthic Dive Log, kept with the code. Rewritten on 29 December 2026 from the site's carousels and the App Store screenshots' captions (French approved by Christian), then sent to both stores in every language. No price in the descriptions (Christian, 29 December 2026). The App Store text has one line more than Google Play's (Apple Watch Ultra dives from Health) and names iPhone first.
 
-**App Store.** The same script makes the App Store's graphics with `--store apple` (see site/README.md, « App Store graphics ») into `build/store/appstore/<lang>/`, in en, fr (used for fr-FR and fr-CA), de and es: seven iPhone screenshots of 1320 × 2868 (6.9-inch display), five iPad screenshots of 2752 × 2064 (13-inch display, landscape), and the product page header of 5244 × 2950 (its logo and text in the centre, since Apple crops it by orientation). All PNG without alpha.
-
-**Second language wave** (18 December 2026): Japanese, Italian, Korean and Simplified Chinese below each give the Google Play texts (Play locales ja-JP, it-IT, ko-KR, zh-CN) and the App Store texts (locales ja, it, ko, zh-Hans: name 30, subtitle 30, promotional text 170, keywords 100 characters, comma-separated without spaces, description 4000), with each text's count. A CJK character counts as one.
+Limits: Google Play title 30 characters, short description 80, full description 4000; App Store name 30, subtitle 30, promotional text 170, keywords 100 (comma-separated, no spaces), description 4000. A CJK character counts as one. The graphics are made from the app by `site/screenshots/store.mjs` (see site/README.md) into `build/store/` (`--store apple` for the App Store).
 
 ## English (en)
 
-### Title
+### Google Play (en-US)
+
+#### Title
 
 ```text
 Benthic Dive Log
 ```
 
-### Short description
+#### Short description (70)
 
 ```text
-Your dive log: downloads from your dive computer, profiles, stats, site map.
+Download dives over Bluetooth, replay every minute, plan the next one.
 ```
 
-### Full description
+#### Full description (2024)
 
 ```text
-Benthic is a dive log for your phone and tablet. Your dives go from your dive computer to your logbook in one move, with their profiles, statistics and a map of your sites.
+On the boat, on the way home, back at your desk: your dive log goes with you. Benthic downloads your dive computer over Bluetooth, redraws every minute underwater and keeps your whole logbook in your pocket, even offline.
 
-DOWNLOAD YOUR DIVES
-• Reads most dive computers over Bluetooth, thanks to the libdivecomputer library
-• Imports your logbook from Subsurface, UDDF, CSV and many other formats
-• Add a dive by hand when you have no computer
+ALL YOUR COMPUTERS, ONE APP
+• 120 models from 21 brands download over Bluetooth: Shearwater, Suunto, Mares, Scubapro, Cressi and many more
+• Change computers, keep your logbook
+• Note the site and your buddies on the boat; in the evening, Benthic matches your notes with the computer’s data
+• Import 21 logbook formats, and divelogs.de
 
-SEE EACH DIVE
-• Depth profile with temperature, gas, tank pressures and events
-• Gases, tanks, buddies, notes and photos
-• A map of your dive sites, with their positions
+REPLAY EVERY MINUTE UNDERWATER
+• Profile with temperature, gases, pressures, ppO₂, decompression ceiling and tissue saturation
+• Rebreather dives: setpoints and O₂ cells
+• Full-screen profile, for a closer look
 
-PLAN AND CALCULATE
-• Dive planner with Bühlmann ZH-L16C and gradient factors, or VPM-B; it can start from a logged dive
-• Gas tools: best mix, MOD, END, gas blender and desaturation time
-• A reminder when you can fly after a dive
+RELIVE EVERY TRIP
+• Dives, sites, photos, plane tickets and bookings on a single page
+• A map of your sites, to find the best ones again
 
-UNDERSTAND YOUR DIVING
-• Statistics on your dives: depth, time, sites, buddies, suits and more
-• Filters on almost every field of a dive
+PLAN, DECOMPRESSION INCLUDED
+• Full planner, free: Bühlmann ZH-L16C with gradient factors or VPM-B, stops, multiple gases, rebreather, slate to take along
+• Start from a logged dive, with your gases and your measured gas consumption
+• Gas tools: best mix, MOD, END, nitrox and trimix blender
+• The wait before flying, shown in your logbook
 
-FREE, WITH BENTHIC+ IF YOU WANT MORE
-The app is free on phones and tablets: your logbook stays on your device, with no account.
-Benthic+ ($12.99 US a year) adds sync between your devices and an automatic backup, the desktop app for Windows, macOS and Linux, your equipment, services and certifications, and service reminders.
+YOUR PROGRESS, IN NUMBERS
+• Dives per buddy, hours per suit, depths, sites…
+• Filters on almost every field of a dive; the statistics follow
 
-Your data stays yours: Benthic shows no ads and sells no data.
+WITH BENTHIC+
+• The same logbook on Android, iPhone, iPad and computer, photos and videos included
+• An encrypted backup, always up to date: go back to an earlier version in one tap
+• The wildlife of your dives: over 50,000 species from the seas and fresh waters, each with its photo and page
+• Your equipment: the dives of each piece, and a reminder 30 days before each service
+• Sites logged by every diver, on a world map
+• The desktop app for Windows, macOS and Linux
+
+YOUR LOGBOOK IS YOURS
+The app is free, with no account: your logbook stays on your device. Open format, full export, public source code. No ads, no data sold.
+```
+
+### App Store (en-US)
+
+#### Name
+
+```text
+Benthic Dive Log
+```
+
+#### Subtitle (28)
+
+```text
+Bluetooth dive log & planner
+```
+
+#### Promotional text (133)
+
+```text
+Download your dives over Bluetooth, replay every minute underwater and plan the next one. Free on iPhone and iPad, no account needed.
+```
+
+#### Keywords (99)
+
+```text
+scuba,diving,dive log,dive computer,logbook,planner,nitrox,decompression,dive sites,uddf,freediving
+```
+
+#### Description (2080)
+
+```text
+On the boat, on the way home, back at your desk: your dive log goes with you. Benthic downloads your dive computer over Bluetooth, redraws every minute underwater and keeps your whole logbook in your pocket, even offline.
+
+ALL YOUR COMPUTERS, ONE APP
+• 120 models from 21 brands download over Bluetooth: Shearwater, Suunto, Mares, Scubapro, Cressi and many more
+• Change computers, keep your logbook
+• Note the site and your buddies on the boat; in the evening, Benthic matches your notes with the computer’s data
+• Dives from your Apple Watch Ultra come in from Health
+• Import 21 logbook formats, and divelogs.de
+
+REPLAY EVERY MINUTE UNDERWATER
+• Profile with temperature, gases, pressures, ppO₂, decompression ceiling and tissue saturation
+• Rebreather dives: setpoints and O₂ cells
+• Full-screen profile, for a closer look
+
+RELIVE EVERY TRIP
+• Dives, sites, photos, plane tickets and bookings on a single page
+• A map of your sites, to find the best ones again
+
+PLAN, DECOMPRESSION INCLUDED
+• Full planner, free: Bühlmann ZH-L16C with gradient factors or VPM-B, stops, multiple gases, rebreather, slate to take along
+• Start from a logged dive, with your gases and your measured gas consumption
+• Gas tools: best mix, MOD, END, nitrox and trimix blender
+• The wait before flying, shown in your logbook
+
+YOUR PROGRESS, IN NUMBERS
+• Dives per buddy, hours per suit, depths, sites…
+• Filters on almost every field of a dive; the statistics follow
+
+WITH BENTHIC+
+• The same logbook on iPhone, iPad, Android and computer, photos and videos included
+• An encrypted backup, always up to date: go back to an earlier version in one tap
+• The wildlife of your dives: over 50,000 species from the seas and fresh waters, each with its photo and page
+• Your equipment: the dives of each piece, and a reminder 30 days before each service
+• Sites logged by every diver, on a world map
+• The desktop app for Windows, macOS and Linux
+
+YOUR LOGBOOK IS YOURS
+The app is free, with no account: your logbook stays on your device. Open format, full export, public source code. No ads, no data sold.
 ```
 
 ## French (fr)
 
-### Title
+### Google Play (fr-CA, fr-FR)
+
+#### Title
 
 ```text
 Benthic Dive Log
 ```
 
-### Short description
+#### Short description (71)
 
 ```text
-Carnet de plongée : téléchargement, profils, statistiques et carte des sites.
+Vos plongées en Bluetooth, chaque minute revue, la prochaine planifiée.
 ```
 
-### Full description
+#### Full description (2286)
 
 ```text
-Benthic est un carnet de plongée pour votre téléphone et votre tablette. Vos plongées passent de votre ordinateur de plongée à votre carnet en un geste, avec leurs profils, des statistiques et la carte de vos sites.
+Sur le bateau, au retour, à la maison : votre carnet de plongée vous suit. Benthic télécharge votre ordinateur de plongée en Bluetooth, redessine chaque minute sous l’eau et garde tout votre carnet dans votre poche, même sans réseau.
 
-TÉLÉCHARGEZ VOS PLONGÉES
-• Lit la plupart des ordinateurs de plongée par Bluetooth, grâce à la bibliothèque libdivecomputer
-• Importe votre carnet de Subsurface, UDDF, CSV et de nombreux autres formats
-• Ajoutez une plongée à la main quand vous n’avez pas d’ordinateur
+TOUS VOS ORDINATEURS, UNE SEULE APP
+• 120 modèles de 21 marques se téléchargent en Bluetooth : Shearwater, Suunto, Mares, Scubapro, Cressi et bien d’autres
+• Changez d’ordinateur, gardez votre carnet
+• Notez le site et vos compagnons sur le bateau ; le soir, Benthic réunit vos notes et les mesures de l’ordinateur
+• 21 formats de carnet s’importent, ainsi que divelogs.de
 
-VOYEZ CHAQUE PLONGÉE
-• Profil de profondeur avec température, gaz, pressions des blocs et événements
-• Gaz, blocs, binômes, notes et photos
-• La carte de vos sites de plongée, avec leurs positions
+REVOYEZ CHAQUE MINUTE SOUS L’EAU
+• Profil avec température, gaz, pressions, ppO₂, plafond de décompression et saturation des tissus
+• Plongées en recycleur : consignes et cellules O₂
+• Le profil en plein écran, pour regarder de près
 
-PLANIFIEZ ET CALCULEZ
-• Planificateur de plongée Bühlmann ZH-L16C avec facteurs de gradient, ou VPM-B ; il peut partir d’une plongée du carnet
-• Outils de gaz : meilleur mélange, MOD, END, mélangeur et temps de désaturation
-• Un rappel quand vous pouvez prendre l’avion après une plongée
+REVIVEZ CHAQUE VOYAGE
+• Plongées, sites, photos, billets d’avion et réservations sur une seule fiche
+• La carte de vos sites, pour retrouver les meilleurs
 
-COMPRENEZ VOTRE PLONGÉE
-• Statistiques sur vos plongées : profondeur, durée, sites, binômes, combinaisons et plus
-• Des filtres sur presque tous les champs d’une plongée
+PLANIFIEZ, DÉCOMPRESSION COMPRISE
+• Planificateur complet et gratuit : Bühlmann ZH-L16C avec facteurs de gradient ou VPM-B, paliers, plusieurs gaz, recycleur, ardoise à emporter
+• Partez d’une plongée du carnet, avec vos gaz et votre consommation mesurée
+• Outils de gaz : meilleur mélange, MOD, END, mélangeur nitrox et trimix
+• Le temps d’attente avant l’avion, affiché dans le carnet
 
-GRATUIT, AVEC BENTHIC+ SI VOUS VOULEZ PLUS
-L’app est gratuite sur téléphone et tablette : votre carnet reste sur l’appareil, sans compte.
-Benthic+ (12,99 $ US par an) ajoute la synchro entre vos appareils et une sauvegarde automatique, l’app de bureau pour Windows, macOS et Linux, votre équipement, vos entretiens et vos brevets, et des rappels d’entretien.
+VOTRE PROGRESSION, EN CHIFFRES
+• Plongées par compagnon, heures par combinaison, profondeurs, sites…
+• Des filtres sur presque tous les champs d’une plongée ; les statistiques suivent
 
-Vos données restent à vous : Benthic n’affiche aucune publicité et ne vend aucune donnée.
+AVEC BENTHIC+
+• Le même carnet sur Android, iPhone, iPad et ordinateur, photos et vidéos comprises
+• Une sauvegarde chiffrée, toujours à jour : revenez à une version d’avant en un geste
+• La faune et la flore de vos plongées : plus de 50 000 espèces des mers et des eaux douces, chacune avec sa photo et sa fiche
+• Votre équipement : les plongées de chaque pièce, et un rappel 30 jours avant chaque entretien
+• Les sites notés par tous les plongeurs, sur une carte mondiale
+• L’app de bureau pour Windows, macOS et Linux
+
+VOTRE CARNET VOUS APPARTIENT
+L’app est gratuite, sans compte : votre carnet reste sur votre appareil. Format ouvert, export complet, code source public. Pas de publicité, aucune donnée vendue.
+```
+
+### App Store (fr-FR, fr-CA)
+
+#### Name
+
+```text
+Benthic Dive Log
+```
+
+#### Subtitle (27)
+
+```text
+Carnet de plongée Bluetooth
+```
+
+#### Promotional text (139)
+
+```text
+Téléchargez vos plongées en Bluetooth, revoyez chaque minute sous l’eau et planifiez la prochaine. Gratuit sur iPhone et iPad, sans compte.
+```
+
+#### Keywords (94)
+
+```text
+plongée,carnet,ordinateur de plongée,planificateur,nitrox,décompression,sites,uddf,scuba,apnée
+```
+
+#### Description (2350)
+
+```text
+Sur le bateau, au retour, à la maison : votre carnet de plongée vous suit. Benthic télécharge votre ordinateur de plongée en Bluetooth, redessine chaque minute sous l’eau et garde tout votre carnet dans votre poche, même sans réseau.
+
+TOUS VOS ORDINATEURS, UNE SEULE APP
+• 120 modèles de 21 marques se téléchargent en Bluetooth : Shearwater, Suunto, Mares, Scubapro, Cressi et bien d’autres
+• Changez d’ordinateur, gardez votre carnet
+• Notez le site et vos compagnons sur le bateau ; le soir, Benthic réunit vos notes et les mesures de l’ordinateur
+• Les plongées de votre Apple Watch Ultra arrivent depuis Santé
+• 21 formats de carnet s’importent, ainsi que divelogs.de
+
+REVOYEZ CHAQUE MINUTE SOUS L’EAU
+• Profil avec température, gaz, pressions, ppO₂, plafond de décompression et saturation des tissus
+• Plongées en recycleur : consignes et cellules O₂
+• Le profil en plein écran, pour regarder de près
+
+REVIVEZ CHAQUE VOYAGE
+• Plongées, sites, photos, billets d’avion et réservations sur une seule fiche
+• La carte de vos sites, pour retrouver les meilleurs
+
+PLANIFIEZ, DÉCOMPRESSION COMPRISE
+• Planificateur complet et gratuit : Bühlmann ZH-L16C avec facteurs de gradient ou VPM-B, paliers, plusieurs gaz, recycleur, ardoise à emporter
+• Partez d’une plongée du carnet, avec vos gaz et votre consommation mesurée
+• Outils de gaz : meilleur mélange, MOD, END, mélangeur nitrox et trimix
+• Le temps d’attente avant l’avion, affiché dans le carnet
+
+VOTRE PROGRESSION, EN CHIFFRES
+• Plongées par compagnon, heures par combinaison, profondeurs, sites…
+• Des filtres sur presque tous les champs d’une plongée ; les statistiques suivent
+
+AVEC BENTHIC+
+• Le même carnet sur iPhone, iPad, Android et ordinateur, photos et vidéos comprises
+• Une sauvegarde chiffrée, toujours à jour : revenez à une version d’avant en un geste
+• La faune et la flore de vos plongées : plus de 50 000 espèces des mers et des eaux douces, chacune avec sa photo et sa fiche
+• Votre équipement : les plongées de chaque pièce, et un rappel 30 jours avant chaque entretien
+• Les sites notés par tous les plongeurs, sur une carte mondiale
+• L’app de bureau pour Windows, macOS et Linux
+
+VOTRE CARNET VOUS APPARTIENT
+L’app est gratuite, sans compte : votre carnet reste sur votre appareil. Format ouvert, export complet, code source public. Pas de publicité, aucune donnée vendue.
+```
+
+## German (de)
+
+### Google Play (de-DE)
+
+#### Title
+
+```text
+Benthic Dive Log
+```
+
+#### Short description (73)
+
+```text
+Tauchgänge per Bluetooth laden, jede Minute ansehen, den nächsten planen.
+```
+
+#### Full description (2254)
+
+```text
+Auf dem Boot, auf dem Heimweg, zu Hause: Dein Tauchlogbuch ist immer dabei. Benthic liest deinen Tauchcomputer per Bluetooth aus, zeichnet jede Minute unter Wasser nach und hat dein ganzes Logbuch in der Tasche, auch ohne Netz.
+
+ALLE DEINE COMPUTER, EINE APP
+• 120 Modelle von 21 Marken werden per Bluetooth übertragen: Shearwater, Suunto, Mares, Scubapro, Cressi und viele mehr
+• Wechsle den Computer, behalte dein Logbuch
+• Notiere Tauchplatz und Buddys auf dem Boot; am Abend führt Benthic deine Notizen mit den Daten des Computers zusammen
+• 21 Logbuchformate lassen sich importieren, dazu divelogs.de
+
+JEDE MINUTE UNTER WASSER
+• Profil mit Temperatur, Gasen, Drücken, ppO₂, Dekompressionsceiling und Gewebesättigung
+• Rebreather-Tauchgänge: Setpoints und O₂-Zellen
+• Das Profil im Vollbild, für den genauen Blick
+
+JEDE REISE NOCH EINMAL ERLEBEN
+• Tauchgänge, Tauchplätze, Fotos, Flugtickets und Buchungen auf einer einzigen Seite
+• Die Karte deiner Tauchplätze, um die besten wiederzufinden
+
+PLANEN, DEKOMPRESSION INKLUSIVE
+• Vollständiger Planer, kostenlos: Bühlmann ZH-L16C mit Gradientenfaktoren oder VPM-B, Stopps, mehrere Gase, Rebreather, Tafel zum Mitnehmen
+• Starte von einem Tauchgang im Logbuch, mit deinen Gasen und deinem gemessenen Verbrauch
+• Gas-Werkzeuge: bestes Gemisch, MOD, END, Nitrox- und Trimix-Mischer
+• Die Wartezeit vor dem Fliegen, direkt im Logbuch
+
+DEIN FORTSCHRITT IN ZAHLEN
+• Tauchgänge pro Buddy, Stunden pro Anzug, Tiefen, Tauchplätze …
+• Filter auf fast jedes Feld eines Tauchgangs; die Statistik folgt
+
+MIT BENTHIC+
+• Dasselbe Logbuch auf Android, iPhone, iPad und Computer, Fotos und Videos inklusive
+• Eine verschlüsselte Sicherung, immer aktuell: Kehre mit einem Tippen zu einer früheren Version zurück
+• Die Tier- und Pflanzenwelt deiner Tauchgänge: über 50.000 Arten aus Meer und Süßwasser, jede mit Foto und Steckbrief
+• Deine Ausrüstung: die Tauchgänge jedes Teils und eine Erinnerung 30 Tage vor jeder Wartung
+• Die Tauchplätze aller Taucher auf einer Weltkarte
+• Die Desktop-App für Windows, macOS und Linux
+
+DEIN LOGBUCH GEHÖRT DIR
+Die App ist kostenlos, ohne Konto: Dein Logbuch bleibt auf deinem Gerät. Offenes Format, vollständiger Export, öffentlicher Quellcode. Keine Werbung, keine verkauften Daten.
+```
+
+### App Store (de-DE)
+
+#### Name
+
+```text
+Benthic Dive Log
+```
+
+#### Subtitle (26)
+
+```text
+Tauchlogbuch mit Bluetooth
+```
+
+#### Promotional text (147)
+
+```text
+Lade deine Tauchgänge per Bluetooth, erlebe jede Minute unter Wasser noch einmal und plane den nächsten. Kostenlos auf iPhone und iPad, ohne Konto.
+```
+
+#### Keywords (91)
+
+```text
+tauchen,logbuch,tauchcomputer,tauchplaner,nitrox,dekompression,tauchplätze,uddf,scuba,apnoe
+```
+
+#### Description (2314)
+
+```text
+Auf dem Boot, auf dem Heimweg, zu Hause: Dein Tauchlogbuch ist immer dabei. Benthic liest deinen Tauchcomputer per Bluetooth aus, zeichnet jede Minute unter Wasser nach und hat dein ganzes Logbuch in der Tasche, auch ohne Netz.
+
+ALLE DEINE COMPUTER, EINE APP
+• 120 Modelle von 21 Marken werden per Bluetooth übertragen: Shearwater, Suunto, Mares, Scubapro, Cressi und viele mehr
+• Wechsle den Computer, behalte dein Logbuch
+• Notiere Tauchplatz und Buddys auf dem Boot; am Abend führt Benthic deine Notizen mit den Daten des Computers zusammen
+• Die Tauchgänge deiner Apple Watch Ultra kommen aus Health
+• 21 Logbuchformate lassen sich importieren, dazu divelogs.de
+
+JEDE MINUTE UNTER WASSER
+• Profil mit Temperatur, Gasen, Drücken, ppO₂, Dekompressionsceiling und Gewebesättigung
+• Rebreather-Tauchgänge: Setpoints und O₂-Zellen
+• Das Profil im Vollbild, für den genauen Blick
+
+JEDE REISE NOCH EINMAL ERLEBEN
+• Tauchgänge, Tauchplätze, Fotos, Flugtickets und Buchungen auf einer einzigen Seite
+• Die Karte deiner Tauchplätze, um die besten wiederzufinden
+
+PLANEN, DEKOMPRESSION INKLUSIVE
+• Vollständiger Planer, kostenlos: Bühlmann ZH-L16C mit Gradientenfaktoren oder VPM-B, Stopps, mehrere Gase, Rebreather, Tafel zum Mitnehmen
+• Starte von einem Tauchgang im Logbuch, mit deinen Gasen und deinem gemessenen Verbrauch
+• Gas-Werkzeuge: bestes Gemisch, MOD, END, Nitrox- und Trimix-Mischer
+• Die Wartezeit vor dem Fliegen, direkt im Logbuch
+
+DEIN FORTSCHRITT IN ZAHLEN
+• Tauchgänge pro Buddy, Stunden pro Anzug, Tiefen, Tauchplätze …
+• Filter auf fast jedes Feld eines Tauchgangs; die Statistik folgt
+
+MIT BENTHIC+
+• Dasselbe Logbuch auf iPhone, iPad, Android und Computer, Fotos und Videos inklusive
+• Eine verschlüsselte Sicherung, immer aktuell: Kehre mit einem Tippen zu einer früheren Version zurück
+• Die Tier- und Pflanzenwelt deiner Tauchgänge: über 50.000 Arten aus Meer und Süßwasser, jede mit Foto und Steckbrief
+• Deine Ausrüstung: die Tauchgänge jedes Teils und eine Erinnerung 30 Tage vor jeder Wartung
+• Die Tauchplätze aller Taucher auf einer Weltkarte
+• Die Desktop-App für Windows, macOS und Linux
+
+DEIN LOGBUCH GEHÖRT DIR
+Die App ist kostenlos, ohne Konto: Dein Logbuch bleibt auf deinem Gerät. Offenes Format, vollständiger Export, öffentlicher Quellcode. Keine Werbung, keine verkauften Daten.
+```
+
+## Spanish (es)
+
+### Google Play (es-ES)
+
+#### Title
+
+```text
+Benthic Dive Log
+```
+
+#### Short description (75)
+
+```text
+Descarga tus inmersiones por Bluetooth, revívelas y planifica la siguiente.
+```
+
+#### Full description (2242)
+
+```text
+En el barco, de vuelta, en casa: tu bitácora de buceo va contigo. Benthic descarga tu ordenador de buceo por Bluetooth, redibuja cada minuto bajo el agua y lleva toda tu bitácora en el bolsillo, incluso sin cobertura.
+
+TODOS TUS ORDENADORES, UNA SOLA APP
+• 120 modelos de 21 marcas se descargan por Bluetooth: Shearwater, Suunto, Mares, Scubapro, Cressi y muchos más
+• Cambia de ordenador, conserva tu bitácora
+• Anota el sitio y tus compañeros en el barco; por la noche, Benthic une tus notas con los datos del ordenador
+• Importa 21 formatos de bitácora, y divelogs.de
+
+REVIVE CADA MINUTO BAJO EL AGUA
+• Perfil con temperatura, gases, presiones, ppO₂, techo de descompresión y saturación de los tejidos
+• Inmersiones con recirculador: setpoints y células de O₂
+• El perfil a pantalla completa, para verlo de cerca
+
+REVIVE CADA VIAJE
+• Inmersiones, sitios, fotos, billetes de avión y reservas en una sola ficha
+• El mapa de tus sitios, para volver a encontrar los mejores
+
+PLANIFICA, DESCOMPRESIÓN INCLUIDA
+• Planificador completo y gratuito: Bühlmann ZH-L16C con factores de gradiente o VPM-B, paradas, varios gases, recirculador, pizarra para llevar
+• Parte de una inmersión de la bitácora, con tus gases y tu consumo medido
+• Herramientas de gas: mejor mezcla, MOD, END, mezclador de nitrox y trimix
+• El tiempo de espera antes de volar, en tu bitácora
+
+TU PROGRESO, EN CIFRAS
+• Inmersiones por compañero, horas por traje, profundidades, sitios…
+• Filtros en casi todos los campos de una inmersión; las estadísticas los siguen
+
+CON BENTHIC+
+• La misma bitácora en Android, iPhone, iPad y ordenador, fotos y vídeos incluidos
+• Una copia de seguridad cifrada, siempre al día: vuelve a una versión anterior con un toque
+• La fauna y la flora de tus inmersiones: más de 50 000 especies de mares y aguas dulces, cada una con su foto y su ficha
+• Tu equipo: las inmersiones de cada pieza y un aviso 30 días antes de cada mantenimiento
+• Los sitios anotados por todos los buceadores, en un mapa mundial
+• La app de escritorio para Windows, macOS y Linux
+
+TU BITÁCORA ES TUYA
+La app es gratuita, sin cuenta: tu bitácora se queda en tu dispositivo. Formato abierto, exportación completa, código fuente público. Sin publicidad, ningún dato vendido.
+```
+
+### App Store (es-ES)
+
+#### Name
+
+```text
+Benthic Dive Log
+```
+
+#### Subtitle (27)
+
+```text
+Bitácora de buceo Bluetooth
+```
+
+#### Promotional text (134)
+
+```text
+Descarga tus inmersiones por Bluetooth, revive cada minuto bajo el agua y planifica la siguiente. Gratis en iPhone y iPad, sin cuenta.
+```
+
+#### Keywords (100)
+
+```text
+buceo,bitácora,ordenador de buceo,planificador,nitrox,descompresión,sitios de buceo,uddf,scuba,apnea
+```
+
+#### Description (2303)
+
+```text
+En el barco, de vuelta, en casa: tu bitácora de buceo va contigo. Benthic descarga tu ordenador de buceo por Bluetooth, redibuja cada minuto bajo el agua y lleva toda tu bitácora en el bolsillo, incluso sin cobertura.
+
+TODOS TUS ORDENADORES, UNA SOLA APP
+• 120 modelos de 21 marcas se descargan por Bluetooth: Shearwater, Suunto, Mares, Scubapro, Cressi y muchos más
+• Cambia de ordenador, conserva tu bitácora
+• Anota el sitio y tus compañeros en el barco; por la noche, Benthic une tus notas con los datos del ordenador
+• Las inmersiones de tu Apple Watch Ultra llegan desde Salud
+• Importa 21 formatos de bitácora, y divelogs.de
+
+REVIVE CADA MINUTO BAJO EL AGUA
+• Perfil con temperatura, gases, presiones, ppO₂, techo de descompresión y saturación de los tejidos
+• Inmersiones con recirculador: setpoints y células de O₂
+• El perfil a pantalla completa, para verlo de cerca
+
+REVIVE CADA VIAJE
+• Inmersiones, sitios, fotos, billetes de avión y reservas en una sola ficha
+• El mapa de tus sitios, para volver a encontrar los mejores
+
+PLANIFICA, DESCOMPRESIÓN INCLUIDA
+• Planificador completo y gratuito: Bühlmann ZH-L16C con factores de gradiente o VPM-B, paradas, varios gases, recirculador, pizarra para llevar
+• Parte de una inmersión de la bitácora, con tus gases y tu consumo medido
+• Herramientas de gas: mejor mezcla, MOD, END, mezclador de nitrox y trimix
+• El tiempo de espera antes de volar, en tu bitácora
+
+TU PROGRESO, EN CIFRAS
+• Inmersiones por compañero, horas por traje, profundidades, sitios…
+• Filtros en casi todos los campos de una inmersión; las estadísticas los siguen
+
+CON BENTHIC+
+• La misma bitácora en iPhone, iPad, Android y ordenador, fotos y vídeos incluidos
+• Una copia de seguridad cifrada, siempre al día: vuelve a una versión anterior con un toque
+• La fauna y la flora de tus inmersiones: más de 50 000 especies de mares y aguas dulces, cada una con su foto y su ficha
+• Tu equipo: las inmersiones de cada pieza y un aviso 30 días antes de cada mantenimiento
+• Los sitios anotados por todos los buceadores, en un mapa mundial
+• La app de escritorio para Windows, macOS y Linux
+
+TU BITÁCORA ES TUYA
+La app es gratuita, sin cuenta: tu bitácora se queda en tu dispositivo. Formato abierto, exportación completa, código fuente público. Sin publicidad, ningún dato vendido.
 ```
 
 ## Japanese (ja)
@@ -106,48 +522,53 @@ Vos données restent à vous : Benthic n’affiche aucune publicité et ne vend 
 Benthic Dive Log
 ```
 
-Characters: 16 / 30
-
-#### Short description
+#### Short description (33)
 
 ```text
-ダイブログ：ダイブコンピューターから取り込み、プロファイル、統計、サイトの地図。
+Bluetoothでダイブを取り込み、振り返り、次のダイブを計画。
 ```
 
-Characters: 40 / 80
-
-#### Full description
+#### Full description (1098)
 
 ```text
-Benthic は、スマートフォンとタブレット向けのダイブログです。ダイブコンピューターからログブックへ、ワンステップでダイブを取り込めます。プロファイル、統計、ダイブサイトの地図も。
+ボートの上でも、帰り道でも、家でも、ダイブログはいつも一緒。Benthic はダイブコンピューターから Bluetooth でデータを取り込み、水中の1分1分を描き出し、圏外でもログブック全体をポケットに入れておけます。
 
-■ ダイブをダウンロード
-• libdivecomputer ライブラリにより、多くのダイブコンピューターから Bluetooth で読み取り
-• Subsurface、UDDF、CSV など多くの形式のログブックをインポート
-• ダイブコンピューターがなくても、ダイブを手で追加
+■ すべてのダイブコンピューターを、ひとつのアプリで
+• 21ブランド120機種に Bluetooth で対応：Shearwater、Suunto、Mares、Scubapro、Cressi など
+• ダイブコンピューターを替えても、ログブックはそのまま
+• ボートでポイントとバディをメモ。夜には Benthic がメモとダイブコンピューターのデータをまとめます
+• 21種類のログブック形式と divelogs.de から読み込み
 
-■ ダイブごとに確認
-• 水深プロファイル：水温、ガス、タンク圧、イベントも表示
-• ガス、タンク、バディ、メモ、写真
-• 位置つきのダイブサイトの地図
+■ 水中の1分1分を振り返る
+• 水温、ガス、圧力、ppO₂、減圧シーリング、組織の飽和度を表示するプロファイル
+• リブリーザーのダイブ：セットポイントと O₂ セル
+• プロファイルを全画面で拡大して確認
 
-■ プランと計算
-• Bühlmann ZH-L16C とグラディエントファクター、または VPM-B に対応したダイブプランナー。記録したダイブから始めることもできます
-• ガスツール：最適な混合ガス、MOD、END、ガスブレンダー、脱飽和時間
-• ダイブ後に飛行機に乗れる時刻をお知らせ
+■ 旅をもう一度
+• ダイブ、ポイント、写真、航空券、予約をひとつのページに
+• ダイブサイトの地図で、お気に入りのポイントをすぐに
 
-■ ダイビングを見える化
-• ダイブの統計：水深、時間、ダイブサイト、バディ、スーツなど
-• ダイブのほぼすべての項目でフィルター
+■ 減圧も含めて計画
+• 本格的なプランナーが無料：グラディエントファクター付き Bühlmann ZH-L16C または VPM-B、停止、複数ガス、リブリーザー、持ち出せるスレート
+• ログのダイブから、使ったガスと実測の消費量で計画を開始
+• ガスツール：ベストミックス、MOD、END、ナイトロックスとトライミックスのブレンダー
+• 搭乗までの待ち時間をログブックに表示
 
-■ 無料。もっと使いたい方は Benthic+
-アプリはスマートフォンとタブレットで無料です。ログブックは端末に保存され、アカウントは不要です。
-Benthic+（年額 $12.99 US）では、端末間の同期と自動バックアップ、Windows・macOS・Linux 向けのデスクトップアプリ、器材、メンテナンス、ライセンス、メンテナンスの通知が加わります。
+■ あなたの成長を数字で
+• バディごとのダイブ数、スーツごとの時間、水深、ポイント…
+• ダイブのほぼすべての項目で絞り込み、統計もそれに合わせて表示
 
-データはあなたのものです。Benthic は広告を表示せず、データを販売しません。
+■ Benthic+ なら
+• Android、iPhone、iPad、パソコンで同じログブック。写真と動画も
+• 暗号化されたバックアップを常に最新に。以前のバージョンにワンタップで戻せます
+• ダイブで出会った生き物：海と淡水の5万種以上、それぞれ写真と解説つき
+• 器材管理：器材ごとのダイブ本数と、メンテナンスの30日前のお知らせ
+• すべてのダイバーが記録したポイントを世界地図で
+• Windows、macOS、Linux 用のデスクトップアプリ
+
+■ ログブックはあなたのもの
+アプリは無料、アカウント不要。ログブックはお使いのデバイスに保存されます。オープンな形式、完全なエクスポート、ソースコード公開。広告なし、データの販売なし。
 ```
-
-Characters: 750 / 4000
 
 ### App Store (ja)
 
@@ -157,64 +578,66 @@ Characters: 750 / 4000
 Benthic Dive Log
 ```
 
-Characters: 16 / 30
-
-#### Subtitle
+#### Subtitle (16)
 
 ```text
-ダイブコンピューター連携のログブック
+Bluetooth対応ダイブログ
 ```
 
-Characters: 18 / 30
-
-#### Promotional text
+#### Promotional text (64)
 
 ```text
-ダイブコンピューターからログブックへ、ワンステップで取り込み。プロファイル、統計、ダイブサイトの地図、プランナーまで。スマートフォンとタブレットで無料です。
+Bluetoothでダイブを取り込み、水中の1分1分を振り返り、次のダイブを計画。iPhoneとiPadで無料、アカウント不要。
 ```
 
-Characters: 78 / 170
-
-#### Keywords
+#### Keywords (79)
 
 ```text
 ダイブログ,ダイビング,ダイブ,潜水,スキューバ,プロファイル,統計,プランナー,減圧,UDDF,ダイブサイト,バディ,器材,リブリーザー,Bluetooth
 ```
 
-Characters: 79 / 100
-
-#### Description
+#### Description (1135)
 
 ```text
-Benthic は、スマートフォンとタブレット向けのダイブログです。ダイブコンピューターからログブックへ、ワンステップでダイブを取り込めます。プロファイル、統計、ダイブサイトの地図も。
+ボートの上でも、帰り道でも、家でも、ダイブログはいつも一緒。Benthic はダイブコンピューターから Bluetooth でデータを取り込み、水中の1分1分を描き出し、圏外でもログブック全体をポケットに入れておけます。
 
-■ ダイブをダウンロード
-• libdivecomputer ライブラリにより、多くのダイブコンピューターから Bluetooth で読み取り
-• Subsurface、UDDF、CSV など多くの形式のログブックをインポート
-• ダイブコンピューターがなくても、ダイブを手で追加
+■ すべてのダイブコンピューターを、ひとつのアプリで
+• 21ブランド120機種に Bluetooth で対応：Shearwater、Suunto、Mares、Scubapro、Cressi など
+• ダイブコンピューターを替えても、ログブックはそのまま
+• ボートでポイントとバディをメモ。夜には Benthic がメモとダイブコンピューターのデータをまとめます
+• Apple Watch Ultra のダイブをヘルスケアから取り込み
+• 21種類のログブック形式と divelogs.de から読み込み
 
-■ ダイブごとに確認
-• 水深プロファイル：水温、ガス、タンク圧、イベントも表示
-• ガス、タンク、バディ、メモ、写真
-• 位置つきのダイブサイトの地図
+■ 水中の1分1分を振り返る
+• 水温、ガス、圧力、ppO₂、減圧シーリング、組織の飽和度を表示するプロファイル
+• リブリーザーのダイブ：セットポイントと O₂ セル
+• プロファイルを全画面で拡大して確認
 
-■ プランと計算
-• Bühlmann ZH-L16C とグラディエントファクター、または VPM-B に対応したダイブプランナー。記録したダイブから始めることもできます
-• ガスツール：最適な混合ガス、MOD、END、ガスブレンダー、脱飽和時間
-• ダイブ後に飛行機に乗れる時刻をお知らせ
+■ 旅をもう一度
+• ダイブ、ポイント、写真、航空券、予約をひとつのページに
+• ダイブサイトの地図で、お気に入りのポイントをすぐに
 
-■ ダイビングを見える化
-• ダイブの統計：水深、時間、ダイブサイト、バディ、スーツなど
-• ダイブのほぼすべての項目でフィルター
+■ 減圧も含めて計画
+• 本格的なプランナーが無料：グラディエントファクター付き Bühlmann ZH-L16C または VPM-B、停止、複数ガス、リブリーザー、持ち出せるスレート
+• ログのダイブから、使ったガスと実測の消費量で計画を開始
+• ガスツール：ベストミックス、MOD、END、ナイトロックスとトライミックスのブレンダー
+• 搭乗までの待ち時間をログブックに表示
 
-■ 無料。もっと使いたい方は Benthic+
-アプリはスマートフォンとタブレットで無料です。ログブックは端末に保存され、アカウントは不要です。
-Benthic+（年額 $12.99 US）では、端末間の同期と自動バックアップ、Windows・macOS・Linux 向けのデスクトップアプリ、器材、メンテナンス、ライセンス、メンテナンスの通知が加わります。
+■ あなたの成長を数字で
+• バディごとのダイブ数、スーツごとの時間、水深、ポイント…
+• ダイブのほぼすべての項目で絞り込み、統計もそれに合わせて表示
 
-データはあなたのものです。Benthic は広告を表示せず、データを販売しません。
+■ Benthic+ なら
+• iPhone、iPad、Android、パソコンで同じログブック。写真と動画も
+• 暗号化されたバックアップを常に最新に。以前のバージョンにワンタップで戻せます
+• ダイブで出会った生き物：海と淡水の5万種以上、それぞれ写真と解説つき
+• 器材管理：器材ごとのダイブ本数と、メンテナンスの30日前のお知らせ
+• すべてのダイバーが記録したポイントを世界地図で
+• Windows、macOS、Linux 用のデスクトップアプリ
+
+■ ログブックはあなたのもの
+アプリは無料、アカウント不要。ログブックはお使いのデバイスに保存されます。オープンな形式、完全なエクスポート、ソースコード公開。広告なし、データの販売なし。
 ```
-
-Characters: 750 / 4000
 
 ## Italian (it)
 
@@ -226,48 +649,53 @@ Characters: 750 / 4000
 Benthic Dive Log
 ```
 
-Characters: 16 / 30
-
-#### Short description
+#### Short description (70)
 
 ```text
-Logbook immersioni: download dal computer subacqueo, profili, statistiche.
+Scarica le immersioni via Bluetooth, rivivile e pianifica la prossima.
 ```
 
-Characters: 74 / 80
-
-#### Full description
+#### Full description (2168)
 
 ```text
-Benthic è un logbook per immersioni per il tuo telefono e il tuo tablet. Le tue immersioni passano dal computer subacqueo al logbook in un solo gesto, con i loro profili, le statistiche e una mappa dei tuoi siti.
+In barca, al ritorno, a casa: il tuo logbook di immersioni ti segue. Benthic scarica il tuo computer subacqueo via Bluetooth, ridisegna ogni minuto sott’acqua e tiene tutto il logbook in tasca, anche senza rete.
 
-SCARICA LE TUE IMMERSIONI
-• Legge la maggior parte dei computer subacquei via Bluetooth, grazie alla libreria libdivecomputer
-• Importa il tuo logbook da Subsurface, UDDF, CSV e molti altri formati
-• Aggiungi un’immersione a mano quando non hai un computer
+TUTTI I TUOI COMPUTER, UNA SOLA APP
+• 120 modelli di 21 marche si scaricano via Bluetooth: Shearwater, Suunto, Mares, Scubapro, Cressi e molti altri
+• Cambia computer, tieni il tuo logbook
+• Annota il sito e i compagni in barca; la sera, Benthic unisce le tue note ai dati del computer
+• Importa 21 formati di logbook, e divelogs.de
 
-VEDI OGNI IMMERSIONE
-• Profilo di profondità con temperatura, gas, pressioni delle bombole ed eventi
-• Gas, bombole, compagni, note e foto
-• Una mappa dei tuoi siti di immersione, con le loro posizioni
+RIVIVI OGNI MINUTO SOTT’ACQUA
+• Profilo con temperatura, gas, pressioni, ppO₂, tetto di decompressione e saturazione dei tessuti
+• Immersioni con rebreather: setpoint e celle O₂
+• Il profilo a schermo intero, per guardare da vicino
 
-PIANIFICA E CALCOLA
-• Pianificatore di immersioni Bühlmann ZH-L16C con fattori di gradiente, o VPM-B; può partire da un’immersione del logbook
-• Strumenti per i gas: miscela migliore, MOD, END, miscelatore e tempo di desaturazione
-• Un promemoria di quando puoi volare dopo un’immersione
+RIVIVI OGNI VIAGGIO
+• Immersioni, siti, foto, biglietti aerei e prenotazioni su un’unica scheda
+• La mappa dei tuoi siti, per ritrovare i migliori
 
-CAPISCI LE TUE IMMERSIONI
-• Statistiche sulle tue immersioni: profondità, durata, siti, compagni, mute e altro
-• Filtri su quasi tutti i campi di un’immersione
+PIANIFICA, DECOMPRESSIONE COMPRESA
+• Pianificatore completo e gratuito: Bühlmann ZH-L16C con fattori di gradiente o VPM-B, soste, più gas, rebreather, lavagnetta da portare
+• Parti da un’immersione del logbook, con i tuoi gas e il tuo consumo misurato
+• Strumenti per i gas: miscela migliore, MOD, END, miscelatore nitrox e trimix
+• L’attesa prima del volo, mostrata nel logbook
 
-GRATIS, CON BENTHIC+ SE VUOI DI PIÙ
-L’app è gratuita su telefoni e tablet: il tuo logbook resta sul dispositivo, senza account.
-Benthic+ ($12.99 US all’anno) aggiunge la sincronizzazione tra i tuoi dispositivi e un backup automatico, l’app per computer per Windows, macOS e Linux, la tua attrezzatura, le revisioni e i brevetti, e i promemoria di manutenzione.
+I TUOI PROGRESSI, IN NUMERI
+• Immersioni per compagno, ore per muta, profondità, siti…
+• Filtri su quasi tutti i campi di un’immersione; le statistiche seguono
 
-I tuoi dati restano tuoi: Benthic non mostra pubblicità e non vende dati.
+CON BENTHIC+
+• Lo stesso logbook su Android, iPhone, iPad e computer, foto e video compresi
+• Un backup cifrato, sempre aggiornato: torna a una versione precedente con un tocco
+• La fauna e la flora delle tue immersioni: oltre 50.000 specie di mari e acque dolci, ognuna con foto e scheda
+• La tua attrezzatura: le immersioni di ogni pezzo e un promemoria 30 giorni prima di ogni manutenzione
+• I siti annotati da tutti i subacquei, su una mappa mondiale
+• L’app desktop per Windows, macOS e Linux
+
+IL TUO LOGBOOK È TUO
+L’app è gratuita, senza account: il tuo logbook resta sul tuo dispositivo. Formato aperto, esportazione completa, codice sorgente pubblico. Niente pubblicità, nessun dato venduto.
 ```
-
-Characters: 1560 / 4000
 
 ### App Store (it)
 
@@ -277,64 +705,66 @@ Characters: 1560 / 4000
 Benthic Dive Log
 ```
 
-Characters: 16 / 30
-
-#### Subtitle
+#### Subtitle (28)
 
 ```text
-Logbook per immersioni
+Logbook immersioni Bluetooth
 ```
 
-Characters: 22 / 30
-
-#### Promotional text
+#### Promotional text (135)
 
 ```text
-Le tue immersioni passano dal computer subacqueo al logbook in un gesto: profili, statistiche e mappa dei siti. Gratis su telefono e tablet, senza account.
+Scarica le tue immersioni via Bluetooth, rivivi ogni minuto sott’acqua e pianifica la prossima. Gratis su iPhone e iPad, senza account.
 ```
 
-Characters: 155 / 170
-
-#### Keywords
+#### Keywords (99)
 
 ```text
 subacqueo,scuba,diving,profili,statistiche,pianificatore,decompressione,bombole,gas,Bluetooth,mappa
 ```
 
-Characters: 99 / 100
-
-#### Description
+#### Description (2229)
 
 ```text
-Benthic è un logbook per immersioni per il tuo telefono e il tuo tablet. Le tue immersioni passano dal computer subacqueo al logbook in un solo gesto, con i loro profili, le statistiche e una mappa dei tuoi siti.
+In barca, al ritorno, a casa: il tuo logbook di immersioni ti segue. Benthic scarica il tuo computer subacqueo via Bluetooth, ridisegna ogni minuto sott’acqua e tiene tutto il logbook in tasca, anche senza rete.
 
-SCARICA LE TUE IMMERSIONI
-• Legge la maggior parte dei computer subacquei via Bluetooth, grazie alla libreria libdivecomputer
-• Importa il tuo logbook da Subsurface, UDDF, CSV e molti altri formati
-• Aggiungi un’immersione a mano quando non hai un computer
+TUTTI I TUOI COMPUTER, UNA SOLA APP
+• 120 modelli di 21 marche si scaricano via Bluetooth: Shearwater, Suunto, Mares, Scubapro, Cressi e molti altri
+• Cambia computer, tieni il tuo logbook
+• Annota il sito e i compagni in barca; la sera, Benthic unisce le tue note ai dati del computer
+• Le immersioni del tuo Apple Watch Ultra arrivano da Salute
+• Importa 21 formati di logbook, e divelogs.de
 
-VEDI OGNI IMMERSIONE
-• Profilo di profondità con temperatura, gas, pressioni delle bombole ed eventi
-• Gas, bombole, compagni, note e foto
-• Una mappa dei tuoi siti di immersione, con le loro posizioni
+RIVIVI OGNI MINUTO SOTT’ACQUA
+• Profilo con temperatura, gas, pressioni, ppO₂, tetto di decompressione e saturazione dei tessuti
+• Immersioni con rebreather: setpoint e celle O₂
+• Il profilo a schermo intero, per guardare da vicino
 
-PIANIFICA E CALCOLA
-• Pianificatore di immersioni Bühlmann ZH-L16C con fattori di gradiente, o VPM-B; può partire da un’immersione del logbook
-• Strumenti per i gas: miscela migliore, MOD, END, miscelatore e tempo di desaturazione
-• Un promemoria di quando puoi volare dopo un’immersione
+RIVIVI OGNI VIAGGIO
+• Immersioni, siti, foto, biglietti aerei e prenotazioni su un’unica scheda
+• La mappa dei tuoi siti, per ritrovare i migliori
 
-CAPISCI LE TUE IMMERSIONI
-• Statistiche sulle tue immersioni: profondità, durata, siti, compagni, mute e altro
-• Filtri su quasi tutti i campi di un’immersione
+PIANIFICA, DECOMPRESSIONE COMPRESA
+• Pianificatore completo e gratuito: Bühlmann ZH-L16C con fattori di gradiente o VPM-B, soste, più gas, rebreather, lavagnetta da portare
+• Parti da un’immersione del logbook, con i tuoi gas e il tuo consumo misurato
+• Strumenti per i gas: miscela migliore, MOD, END, miscelatore nitrox e trimix
+• L’attesa prima del volo, mostrata nel logbook
 
-GRATIS, CON BENTHIC+ SE VUOI DI PIÙ
-L’app è gratuita su telefoni e tablet: il tuo logbook resta sul dispositivo, senza account.
-Benthic+ ($12.99 US all’anno) aggiunge la sincronizzazione tra i tuoi dispositivi e un backup automatico, l’app per computer per Windows, macOS e Linux, la tua attrezzatura, le revisioni e i brevetti, e i promemoria di manutenzione.
+I TUOI PROGRESSI, IN NUMERI
+• Immersioni per compagno, ore per muta, profondità, siti…
+• Filtri su quasi tutti i campi di un’immersione; le statistiche seguono
 
-I tuoi dati restano tuoi: Benthic non mostra pubblicità e non vende dati.
+CON BENTHIC+
+• Lo stesso logbook su iPhone, iPad, Android e computer, foto e video compresi
+• Un backup cifrato, sempre aggiornato: torna a una versione precedente con un tocco
+• La fauna e la flora delle tue immersioni: oltre 50.000 specie di mari e acque dolci, ognuna con foto e scheda
+• La tua attrezzatura: le immersioni di ogni pezzo e un promemoria 30 giorni prima di ogni manutenzione
+• I siti annotati da tutti i subacquei, su una mappa mondiale
+• L’app desktop per Windows, macOS e Linux
+
+IL TUO LOGBOOK È TUO
+L’app è gratuita, senza account: il tuo logbook resta sul tuo dispositivo. Formato aperto, esportazione completa, codice sorgente pubblico. Niente pubblicità, nessun dato venduto.
 ```
-
-Characters: 1560 / 4000
 
 ## Korean (ko)
 
@@ -346,48 +776,53 @@ Characters: 1560 / 4000
 Benthic Dive Log
 ```
 
-Characters: 16 / 30
-
-#### Short description
+#### Short description (38)
 
 ```text
-다이빙 로그: 다이브 컴퓨터 내려받기, 프로파일, 통계, 다이브 사이트 지도.
+블루투스로 다이빙을 내려받고, 다시 보고, 다음 다이빙을 계획하세요.
 ```
 
-Characters: 43 / 80
-
-#### Full description
+#### Full description (1136)
 
 ```text
-Benthic은 휴대폰과 태블릿용 다이빙 로그 앱이에요. 다이브 컴퓨터의 다이빙이 한 번에 로그북으로 들어와요. 프로파일, 통계, 다이브 사이트 지도까지 함께요.
+보트 위에서도, 돌아오는 길에도, 집에서도 다이빙 로그북이 함께해요. Benthic은 다이브 컴퓨터를 블루투스로 내려받고, 물속의 매 순간을 그려 내고, 네트워크가 없어도 로그북 전체를 주머니에 담아 둬요.
 
-■ 다이빙 내려받기
-• libdivecomputer 라이브러리로 대부분의 다이브 컴퓨터를 Bluetooth로 읽어요
-• Subsurface, UDDF, CSV 등 여러 형식의 로그북을 가져와요
-• 컴퓨터가 없을 때는 다이빙을 직접 추가하세요
+■ 모든 다이브 컴퓨터를 하나의 앱으로
+• 21개 브랜드 120개 모델을 블루투스로 내려받아요: Shearwater, Suunto, Mares, Scubapro, Cressi 등
+• 다이브 컴퓨터를 바꿔도 로그북은 그대로
+• 보트에서 사이트와 버디를 메모하면, 저녁에 Benthic이 메모와 다이브 컴퓨터 데이터를 합쳐 줘요
+• 21가지 로그북 형식과 divelogs.de에서 가져오기
 
-■ 다이빙 한 건씩 보기
-• 수온, 가스, 탱크 압력, 이벤트가 있는 수심 프로파일
-• 가스, 탱크, 버디, 메모, 사진
-• 위치가 표시된 다이브 사이트 지도
+■ 물속의 매 순간을 다시 보기
+• 수온, 기체, 압력, ppO₂, 감압 실링, 조직 포화도를 보여 주는 프로파일
+• 리브리더 다이빙: 셋포인트와 O₂ 센서
+• 프로파일을 전체 화면으로 크게 보기
 
-■ 계획과 계산
-• Bühlmann ZH-L16C와 그라디언트 팩터 또는 VPM-B 다이빙 플래너. 로그북의 다이빙에서 시작할 수도 있어요
-• 가스 도구: 최적 혼합, MOD, END, 가스 블렌더, 감압 해소 시간
-• 다이빙 후 비행기를 탈 수 있는 시각 알림
+■ 모든 여행을 다시 한번
+• 다이빙, 사이트, 사진, 항공권, 예약을 한 페이지에
+• 다이브 사이트 지도로 최고의 사이트를 다시 찾기
 
-■ 내 다이빙 이해하기
-• 다이빙 통계: 수심, 시간, 다이브 사이트, 버디, 슈트 등
-• 다이빙의 거의 모든 항목에 쓰는 필터
+■ 감압까지 계획하기
+• 완전한 플래너를 무료로: 그래디언트 팩터를 쓰는 Bühlmann ZH-L16C 또는 VPM-B, 정지, 여러 기체, 리브리더, 가져갈 수 있는 슬레이트
+• 로그북의 다이빙에서 시작해 사용한 기체와 실측 소모량으로 계획
+• 기체 도구: 최적 혼합 기체, MOD, END, 나이트록스·트라이믹스 블렌더
+• 비행 전 대기 시간을 로그북에 표시
 
-■ 무료, 더 원하면 BENTHIC+
-휴대폰과 태블릿에서 앱은 무료예요. 로그북은 계정 없이 기기에 저장돼요.
-Benthic+ (연 $12.99 US)는 기기 간 동기화와 자동 백업, Windows, macOS, Linux용 데스크톱 앱, 장비, 정비, 자격증, 정비 알림을 더해요.
+■ 나의 성장을 숫자로
+• 버디별 다이빙 수, 슈트별 시간, 수심, 사이트…
+• 다이빙의 거의 모든 항목으로 필터링하고, 통계도 함께 바뀌어요
 
-내 데이터는 내 것이에요. Benthic은 광고를 보여 주지 않고 데이터를 팔지 않아요.
+■ Benthic+와 함께
+• Android, iPhone, iPad, 컴퓨터에서 같은 로그북, 사진과 동영상까지
+• 항상 최신인 암호화 백업: 한 번 탭으로 이전 버전으로 돌아가기
+• 다이빙에서 만난 생물: 바다와 민물의 5만 종 이상, 종마다 사진과 설명
+• 장비 관리: 장비별 다이빙 수와 정비 30일 전 알림
+• 모든 다이버가 기록한 사이트를 세계 지도에서
+• Windows, macOS, Linux용 데스크톱 앱
+
+■ 로그북은 당신의 것
+앱은 무료이고 계정이 필요 없어요. 로그북은 기기에 저장돼요. 개방형 형식, 전체 내보내기, 공개 소스 코드. 광고 없음, 데이터 판매 없음.
 ```
-
-Characters: 748 / 4000
 
 ### App Store (ko)
 
@@ -397,64 +832,66 @@ Characters: 748 / 4000
 Benthic Dive Log
 ```
 
-Characters: 16 / 30
-
-#### Subtitle
+#### Subtitle (12)
 
 ```text
-다이빙 로그북과 다이브 컴퓨터
+블루투스 다이빙 로그북
 ```
 
-Characters: 16 / 30
-
-#### Promotional text
+#### Promotional text (74)
 
 ```text
-다이브 컴퓨터의 다이빙이 한 번에 로그북으로. 프로파일, 통계, 다이브 사이트 지도를 보세요. 휴대폰과 태블릿에서 무료이고, 로그북은 계정 없이 기기에 저장돼요.
+블루투스로 다이빙을 내려받고, 물속의 매 순간을 다시 보고, 다음 다이빙을 계획하세요. iPhone과 iPad에서 무료, 계정 없이.
 ```
 
-Characters: 90 / 170
-
-#### Keywords
+#### Keywords (70)
 
 ```text
 다이빙로그,다이브로그,스쿠버,다이빙일지,감압,플래너,통계,프로파일,버디,다이브사이트,UDDF,가스,Bluetooth,나이트록스
 ```
 
-Characters: 70 / 100
-
-#### Description
+#### Description (1174)
 
 ```text
-Benthic은 휴대폰과 태블릿용 다이빙 로그 앱이에요. 다이브 컴퓨터의 다이빙이 한 번에 로그북으로 들어와요. 프로파일, 통계, 다이브 사이트 지도까지 함께요.
+보트 위에서도, 돌아오는 길에도, 집에서도 다이빙 로그북이 함께해요. Benthic은 다이브 컴퓨터를 블루투스로 내려받고, 물속의 매 순간을 그려 내고, 네트워크가 없어도 로그북 전체를 주머니에 담아 둬요.
 
-■ 다이빙 내려받기
-• libdivecomputer 라이브러리로 대부분의 다이브 컴퓨터를 Bluetooth로 읽어요
-• Subsurface, UDDF, CSV 등 여러 형식의 로그북을 가져와요
-• 컴퓨터가 없을 때는 다이빙을 직접 추가하세요
+■ 모든 다이브 컴퓨터를 하나의 앱으로
+• 21개 브랜드 120개 모델을 블루투스로 내려받아요: Shearwater, Suunto, Mares, Scubapro, Cressi 등
+• 다이브 컴퓨터를 바꿔도 로그북은 그대로
+• 보트에서 사이트와 버디를 메모하면, 저녁에 Benthic이 메모와 다이브 컴퓨터 데이터를 합쳐 줘요
+• Apple Watch Ultra의 다이빙을 건강 앱에서 가져와요
+• 21가지 로그북 형식과 divelogs.de에서 가져오기
 
-■ 다이빙 한 건씩 보기
-• 수온, 가스, 탱크 압력, 이벤트가 있는 수심 프로파일
-• 가스, 탱크, 버디, 메모, 사진
-• 위치가 표시된 다이브 사이트 지도
+■ 물속의 매 순간을 다시 보기
+• 수온, 기체, 압력, ppO₂, 감압 실링, 조직 포화도를 보여 주는 프로파일
+• 리브리더 다이빙: 셋포인트와 O₂ 센서
+• 프로파일을 전체 화면으로 크게 보기
 
-■ 계획과 계산
-• Bühlmann ZH-L16C와 그라디언트 팩터 또는 VPM-B 다이빙 플래너. 로그북의 다이빙에서 시작할 수도 있어요
-• 가스 도구: 최적 혼합, MOD, END, 가스 블렌더, 감압 해소 시간
-• 다이빙 후 비행기를 탈 수 있는 시각 알림
+■ 모든 여행을 다시 한번
+• 다이빙, 사이트, 사진, 항공권, 예약을 한 페이지에
+• 다이브 사이트 지도로 최고의 사이트를 다시 찾기
 
-■ 내 다이빙 이해하기
-• 다이빙 통계: 수심, 시간, 다이브 사이트, 버디, 슈트 등
-• 다이빙의 거의 모든 항목에 쓰는 필터
+■ 감압까지 계획하기
+• 완전한 플래너를 무료로: 그래디언트 팩터를 쓰는 Bühlmann ZH-L16C 또는 VPM-B, 정지, 여러 기체, 리브리더, 가져갈 수 있는 슬레이트
+• 로그북의 다이빙에서 시작해 사용한 기체와 실측 소모량으로 계획
+• 기체 도구: 최적 혼합 기체, MOD, END, 나이트록스·트라이믹스 블렌더
+• 비행 전 대기 시간을 로그북에 표시
 
-■ 무료, 더 원하면 BENTHIC+
-휴대폰과 태블릿에서 앱은 무료예요. 로그북은 계정 없이 기기에 저장돼요.
-Benthic+ (연 $12.99 US)는 기기 간 동기화와 자동 백업, Windows, macOS, Linux용 데스크톱 앱, 장비, 정비, 자격증, 정비 알림을 더해요.
+■ 나의 성장을 숫자로
+• 버디별 다이빙 수, 슈트별 시간, 수심, 사이트…
+• 다이빙의 거의 모든 항목으로 필터링하고, 통계도 함께 바뀌어요
 
-내 데이터는 내 것이에요. Benthic은 광고를 보여 주지 않고 데이터를 팔지 않아요.
+■ Benthic+와 함께
+• iPhone, iPad, Android, 컴퓨터에서 같은 로그북, 사진과 동영상까지
+• 항상 최신인 암호화 백업: 한 번 탭으로 이전 버전으로 돌아가기
+• 다이빙에서 만난 생물: 바다와 민물의 5만 종 이상, 종마다 사진과 설명
+• 장비 관리: 장비별 다이빙 수와 정비 30일 전 알림
+• 모든 다이버가 기록한 사이트를 세계 지도에서
+• Windows, macOS, Linux용 데스크톱 앱
+
+■ 로그북은 당신의 것
+앱은 무료이고 계정이 필요 없어요. 로그북은 기기에 저장돼요. 개방형 형식, 전체 내보내기, 공개 소스 코드. 광고 없음, 데이터 판매 없음.
 ```
-
-Characters: 748 / 4000
 
 ## Simplified Chinese (zh)
 
@@ -466,48 +903,53 @@ Characters: 748 / 4000
 Benthic Dive Log
 ```
 
-Characters: 16 / 30
-
-#### Short description
+#### Short description (24)
 
 ```text
-潜水日志：从潜水电脑表下载，查看剖面、统计和潜点地图。
+通过蓝牙下载潜水，重温每一分钟，计划下一次潜水。
 ```
 
-Characters: 27 / 80
-
-#### Full description
+#### Full description (886)
 
 ```text
-Benthic是适用于手机和平板的潜水日志。你的潜水一步从潜水电脑表进入日志，附带剖面、统计和潜点地图。
+在船上、在回程路上、在家里，你的潜水日志一路相随。Benthic 通过蓝牙下载潜水电脑表的数据，重绘水下的每一分钟，即使没有网络，整本日志也在你的口袋里。
 
-【下载你的潜水】
-• 借助libdivecomputer库，通过蓝牙读取大多数潜水电脑表
-• 可从Subsurface、UDDF、CSV等多种格式导入你的日志
-• 没有潜水电脑表时，可手动添加潜水
+【所有潜水电脑表，一个应用】
+• 支持 21 个品牌的 120 款型号通过蓝牙下载：Shearwater、Suunto、Mares、Scubapro、Cressi 等
+• 换了潜水电脑表，日志照样保留
+• 在船上记下潜点和潜伴，晚上 Benthic 会把你的笔记和潜水电脑表的数据合在一起
+• 可导入 21 种日志格式，以及 divelogs.de
 
-【查看每一次潜水】
-• 深度剖面，含温度、气体、气瓶压力和事件
-• 气体、气瓶、潜伴、备注和照片
-• 潜点地图，显示它们的位置
+【重温水下的每一分钟】
+• 剖面图显示水温、气体、压力、ppO₂、减压上限和组织饱和度
+• 循环呼吸器潜水：设定点和 O₂ 传感器
+• 全屏查看剖面，细节一目了然
 
-【计划与计算】
-• 潜水计划器，支持带梯度系数的Bühlmann ZH-L16C或VPM-B；可从已记录的潜水开始
-• 气体工具：最佳混合气、MOD、END、配气器和脱饱和时间
-• 潜水后何时可以乘飞机的提醒
+【重温每一次旅行】
+• 潜水、潜点、照片、机票和预订，都在同一页上
+• 潜点地图，帮你重新找到最好的潜点
 
-【了解你的潜水】
-• 潜水统计：深度、时间、潜点、潜伴、潜水服等
-• 几乎每个潜水字段都能筛选
+【计划潜水，包括减压】
+• 完整的计划器，免费：带梯度因子的 Bühlmann ZH-L16C 或 VPM-B、停留、多种气体、循环呼吸器、可随身带的写字板
+• 从日志中的一次潜水出发，使用你的气体和实测耗气量
+• 气体工具：最佳混合气、MOD、END、高氧和三混气混合器
+• 乘机前的等待时间，直接显示在日志中
 
-【免费，需要更多功能可选Benthic+】
-手机和平板上的App免费：日志保存在你的设备上，无需账户。
-Benthic+（每年$12.99 US）增加设备间同步和自动备份、适用于Windows、macOS和Linux的桌面应用、你的装备、保养和证书，以及保养提醒。
+【你的进步，一目了然】
+• 每位潜伴的潜水次数、每套潜水服的时长、深度、潜点……
+• 几乎可按潜水的每个字段筛选，统计随之更新
 
-你的数据归你所有：Benthic不显示广告，也不出售数据。
+【升级 Benthic+】
+• 在 Android、iPhone、iPad 和电脑上使用同一本日志，照片和视频一并同步
+• 加密备份，始终最新：一键回到以前的版本
+• 你潜水时遇到的动植物：超过 5 万种海洋和淡水物种，每种都有照片和介绍
+• 装备管理：每件装备的潜水次数，以及每次保养前 30 天的提醒
+• 所有潜水员记录的潜点，尽在世界地图上
+• 适用于 Windows、macOS 和 Linux 的桌面应用
+
+【你的日志属于你】
+应用免费，无需账户：你的日志保存在你的设备上。开放格式、完整导出、公开源代码。没有广告，不出售任何数据。
 ```
-
-Characters: 537 / 4000
 
 ### App Store (zh-Hans)
 
@@ -517,64 +959,66 @@ Characters: 537 / 4000
 Benthic Dive Log
 ```
 
-Characters: 16 / 30
-
-#### Subtitle
+#### Subtitle (10)
 
 ```text
-潜水日志，下载潜水电脑表数据
+蓝牙潜水日志与计划器
 ```
 
-Characters: 14 / 30
-
-#### Promotional text
+#### Promotional text (50)
 
 ```text
-把潜水从潜水电脑表一步导入日志：剖面、统计和潜点地图。手机和平板上的App免费，日志保存在你的设备上，无需账户。
+通过蓝牙下载潜水，重温水下的每一分钟，计划下一次潜水。iPhone 和 iPad 上免费，无需账户。
 ```
 
-Characters: 56 / 170
-
-#### Keywords
+#### Keywords (49)
 
 ```text
 水肺,潜水员,减压,计划器,气体,潜伴,潜点,统计,蓝牙,装备,导出,剖面,记录,同步,备份,证书
 ```
 
-Characters: 49 / 100
-
-#### Description
+#### Description (918)
 
 ```text
-Benthic是适用于手机和平板的潜水日志。你的潜水一步从潜水电脑表进入日志，附带剖面、统计和潜点地图。
+在船上、在回程路上、在家里，你的潜水日志一路相随。Benthic 通过蓝牙下载潜水电脑表的数据，重绘水下的每一分钟，即使没有网络，整本日志也在你的口袋里。
 
-【下载你的潜水】
-• 借助libdivecomputer库，通过蓝牙读取大多数潜水电脑表
-• 可从Subsurface、UDDF、CSV等多种格式导入你的日志
-• 没有潜水电脑表时，可手动添加潜水
+【所有潜水电脑表，一个应用】
+• 支持 21 个品牌的 120 款型号通过蓝牙下载：Shearwater、Suunto、Mares、Scubapro、Cressi 等
+• 换了潜水电脑表，日志照样保留
+• 在船上记下潜点和潜伴，晚上 Benthic 会把你的笔记和潜水电脑表的数据合在一起
+• 从“健康”导入 Apple Watch Ultra 的潜水
+• 可导入 21 种日志格式，以及 divelogs.de
 
-【查看每一次潜水】
-• 深度剖面，含温度、气体、气瓶压力和事件
-• 气体、气瓶、潜伴、备注和照片
-• 潜点地图，显示它们的位置
+【重温水下的每一分钟】
+• 剖面图显示水温、气体、压力、ppO₂、减压上限和组织饱和度
+• 循环呼吸器潜水：设定点和 O₂ 传感器
+• 全屏查看剖面，细节一目了然
 
-【计划与计算】
-• 潜水计划器，支持带梯度系数的Bühlmann ZH-L16C或VPM-B；可从已记录的潜水开始
-• 气体工具：最佳混合气、MOD、END、配气器和脱饱和时间
-• 潜水后何时可以乘飞机的提醒
+【重温每一次旅行】
+• 潜水、潜点、照片、机票和预订，都在同一页上
+• 潜点地图，帮你重新找到最好的潜点
 
-【了解你的潜水】
-• 潜水统计：深度、时间、潜点、潜伴、潜水服等
-• 几乎每个潜水字段都能筛选
+【计划潜水，包括减压】
+• 完整的计划器，免费：带梯度因子的 Bühlmann ZH-L16C 或 VPM-B、停留、多种气体、循环呼吸器、可随身带的写字板
+• 从日志中的一次潜水出发，使用你的气体和实测耗气量
+• 气体工具：最佳混合气、MOD、END、高氧和三混气混合器
+• 乘机前的等待时间，直接显示在日志中
 
-【免费，需要更多功能可选Benthic+】
-手机和平板上的App免费：日志保存在你的设备上，无需账户。
-Benthic+（每年$12.99 US）增加设备间同步和自动备份、适用于Windows、macOS和Linux的桌面应用、你的装备、保养和证书，以及保养提醒。
+【你的进步，一目了然】
+• 每位潜伴的潜水次数、每套潜水服的时长、深度、潜点……
+• 几乎可按潜水的每个字段筛选，统计随之更新
 
-你的数据归你所有：Benthic不显示广告，也不出售数据。
+【升级 Benthic+】
+• 在 iPhone、iPad、Android 和电脑上使用同一本日志，照片和视频一并同步
+• 加密备份，始终最新：一键回到以前的版本
+• 你潜水时遇到的动植物：超过 5 万种海洋和淡水物种，每种都有照片和介绍
+• 装备管理：每件装备的潜水次数，以及每次保养前 30 天的提醒
+• 所有潜水员记录的潜点，尽在世界地图上
+• 适用于 Windows、macOS 和 Linux 的桌面应用
+
+【你的日志属于你】
+应用免费，无需账户：你的日志保存在你的设备上。开放格式、完整导出、公开源代码。没有广告，不出售任何数据。
 ```
-
-Characters: 537 / 4000
 
 ## Microsoft Store (Benthic Desktop, product 9MT6W7P35G9W)
 
