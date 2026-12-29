@@ -13434,7 +13434,7 @@ Christian reviewed the three-choice dialogs (TODO #423) on 29 December 2026. In 
 - [ ] Leaving any edit screen with changes offers only « Annuler » and « Quitter ».
 - [ ] The macOS save and conflict dialogs are unchanged.
 
-## [ ] 2026-12-29-690 Site, « Comparer » page: missing features in « Toutes les fonctions »
+## [x] 2026-12-29-690 Site, « Comparer » page: missing features in « Toutes les fonctions »
 
 Christian reviewed the feature table of the comparison page (Benthic, Benthic Desktop, Benthic+) on 29 December 2026. Add these rows, in every language, desktop and mobile (`site/features.mjs` or wherever the table lives):
 
@@ -13455,5 +13455,7 @@ Benthic has no offline maps: do not add any offline-map row.
 **Mock-ups** (`docs/mockups`, updated): `site-comparer`, `site-m-comparer`; `site-canvas.json`.
 
 **Check:**
-- [ ] The five rows above are in the table, in every language, with the right ticks per offer.
-- [ ] The striping restarts in each section.
+- [x] The five rows above are in the table, in every language, with the right ticks per offer.
+- [x] The striping restarts in each section.
+
+Done in « Site, comparison table: trip page, species, merge, gas tools, diver profile (task 690) ». The species row reads `SPECIES_COUNT` (the build's catalogue count, rounded down to ten thousand, as task 688), formatted per language. Every group now starts on a plain row (`altFirst` removed). Left as is, for Christian: the mock-ups still draw the gas tools row without « désaturation et attente avant l’avion » and do not draw the « Voyages » row of the gear group (kept since task 527).
