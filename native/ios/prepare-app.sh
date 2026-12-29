@@ -16,7 +16,8 @@ cd "$ROOT/app"
 npm ci --no-audit --no-fund
 npm run ios:sync
 
-# The version shown and sent (User-Agent) is the app's, from app/package.json.
-VERSION=$(node -p "require('./package.json').version")
+# The version shown and sent (User-Agent) is the app's, from app/package.json, without its pre-release part: Apple takes
+# only numbers (CFBundleShortVersionString), so 1.0.0-rc.1 is 1.0.0 there.
+VERSION=$(node -p "require('./package.json').version.replace(/-.*/, '')")
 perl -pi -e "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = $VERSION;/" ios/App/App.xcodeproj/project.pbxproj
 echo "app version $VERSION"
