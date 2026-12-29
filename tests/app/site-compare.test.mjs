@@ -13,20 +13,22 @@ const rows = (key) => {
   return [...body.slice(0, body.indexOf('],\n  },')).matchAll(/^\s*\['([a-zA-Z]+)',/gm)].map((m) => m[1]);
 };
 
-test('the encrypted information, the kits, the undergarment and the trips are rows; the public profile is gone', () => {
+test('the encrypted information, the kits and the undergarment are rows; the public profile and the trips row are gone', () => {
   assert.deepEqual(rows('devices'), ['onDevice', 'sync', 'anywhere', 'history', 'encrypted', 'desktopApp', 'media']);
-  assert.deepEqual(rows('gear'), ['inventory', 'kits', 'otherGear', 'reminders', 'certifications', 'profile', 'trips', 'gasAnalyses']);
+  assert.deepEqual(rows('gear'), ['inventory', 'kits', 'otherGear', 'reminders', 'diverProfile', 'certifications', 'profile', 'gasAnalyses']);
   assert.deepEqual(rows('buddies'), ['validation']);
-  for (const key of ['encrypted', 'kits', 'otherGear', 'trips']) assert.match(groups, new RegExp(`\\['${key}', false, false, true\\]`), `${key}: Benthic+ only`);
+  for (const key of ['encrypted', 'kits', 'otherGear']) assert.match(groups, new RegExp(`\\['${key}', false, false, true\\]`), `${key}: Benthic+ only`);
   assert.doesNotMatch(build, /publicProfile|Profil public|public profile/i);
+  // Task 690: the « Fiche de voyage complète » row of the logbook replaces the trips row (not in the mock-ups).
+  assert.doesNotMatch(groups, /\['trips',/);
 });
 
 test('the names, French and English', () => {
   for (const text of [
     "encrypted: 'Informations chiffrées de bout en bout'", "kits: 'Kits d’équipement'", "otherGear: 'Sous-vêtement et autre équipement'",
-    "profile: 'Fiche d’urgence'", "trips: 'Voyages'", "validation: 'Signature par un buddy de plongée'",
+    "profile: 'Fiche d’urgence'", "validation: 'Signature par un buddy de plongée'",
     "encrypted: 'End-to-end encrypted information'", "kits: 'Equipment kits'", "otherGear: 'Undergarment and other equipment'",
-    "profile: 'Emergency card'", "trips: 'Trips'", "validation: 'Signed by a dive buddy'",
+    "profile: 'Emergency card'", "validation: 'Signed by a dive buddy'",
   ]) assert.ok(build.includes(text), text);
 });
 
@@ -45,12 +47,29 @@ test('the Help page has the section #webdav in every language', () => {
   assert.equal(build.match(/^ {8}webdav: \{/gm)?.length, 8);
 });
 
-// Christian chose the mock-ups (15 December 2026): each group restarts the stripes, but « Équipement et plongeur »
-// and « Compagnons » start on a grey row, as docs/mockups/site-comparer.dc.html and site-m-comparer.dc.html draw them.
-test('the striped rows restart after each group heading, on a grey row for the gear and the buddies', () => {
-  assert.match(build, /\(\[key, \.\.\.cells\], i\) =>\s*`<tr class="bc-compare-table--row\$\{\(i \+ \(g\.altFirst \? 1 : 0\)\) % 2 \? ' bc-compare-table--alt' : ''\}">/);
-  const altFirst = [...groups.matchAll(/key: '(\w+)',\n\s*altFirst: true/g)].map((m) => m[1]);
-  assert.deepEqual(altFirst, ['gear', 'buddies']);
+// Task 2026-12-29-690: each group restarts the stripes on a plain row, as docs/mockups/site-comparer.dc.html and
+// site-m-comparer.dc.html draw them (the grey first rows of 15 December 2026 are gone).
+test('the striped rows restart after each group heading, on a plain row', () => {
+  assert.match(build, /\(\[key, \.\.\.cells\], i\) =>\s*`<tr class="bc-compare-table--row\$\{i % 2 \? ' bc-compare-table--alt' : ''\}">/);
+  assert.doesNotMatch(groups, /altFirst/);
+});
+
+// Task 2026-12-29-690: the trip page, the species, the merge of noted dives, the gas tools and the diver profile.
+test('the rows of task 690, in every language, with their offers', () => {
+  assert.deepEqual(rows('logbook'), ['logbook', 'tripSheet', 'species', 'download', 'import', 'health', 'merge', 'export', 'gauge']);
+  assert.deepEqual(rows('plan'), ['planner', 'gasTools', 'statistics']);
+  for (const key of ['tripSheet', 'species', 'diverProfile']) assert.match(groups, new RegExp(`\\['${key}', false, false, true\\]`), `${key}: Benthic+ only`);
+  assert.match(groups, /\['merge', true, true, true\]/);
+  assert.match(groups, /\['gasTools', true, true, true\]/);
+  for (const key of ['tripSheet', 'species', 'merge', 'diverProfile', 'gasTools']) assert.equal(build.match(new RegExp(`^ {10}${key}: ['\`]`, 'gm'))?.length, 8, key);
+  assert.equal(build.match(/^ {10}species: `[^`]*\$\{SPECIES_COUNT\.toLocaleString\('[a-z]{2}-[A-Z]{2}'\)\}/gm)?.length, 8, 'the species count comes from the build');
+  for (const text of [
+    "tripSheet: 'Fiche de voyage complète : couverture, centre de plongée, documents, souvenirs'",
+    "merge: 'Fusion des plongées notées à la main avec les plongées téléchargées'",
+    "gasTools: 'Outils de gaz : EAD, MOD, meilleur mélange, mélangeur, désaturation et attente avant l’avion'",
+    "diverProfile: 'Profil du plongeur'",
+  ]) assert.ok(build.includes(text), text);
+  assert.doesNotMatch(groups, /offline/i, 'no offline maps');
 });
 
 // Task 2026-12-22-648 (and 649): « Benthic+ à vie », 49.99 USD once, beside the yearly price; the Conditions and the

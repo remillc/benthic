@@ -49,6 +49,12 @@ const FORMAT_SPEC = `${SOURCE}/blob/main/docs/benthic-format.md`;
 const CHANGELOG = `${SOURCE}/blob/main/CHANGELOG.md`;
 /** The address of « Nous écrire » / « Write to us » in the footer of every page (task 489). */
 const SUPPORT = 'support@benthicdivelog.app';
+/**
+ * The species of the server's catalogue, as the Benthic+ carousel's « Espèces » slide and the comparison table say it (tasks 2026-12-28-688 and 2026-12-29-690,
+ * TODO #419): SPECIES_COUNT at build time (the catalogue's count, read from the server), rounded down to ten thousand;
+ * without it, 50 000 (53 287 animals and plants on 24 December 2026).
+ */
+const SPECIES_COUNT = Math.floor(Number(process.env.SPECIES_COUNT || 50000) / 10000) * 10000;
 const appVersion = JSON.parse(await readFile(join(root, 'app', 'package.json'), 'utf8')).version;
 /** Google Analytics and its banner, the same script in every page (task 2026-12-14-602), without its comments. */
 /**
@@ -232,8 +238,8 @@ function typeset(texts, french) {
  * The rows of the comparison table (task 491, docs/mockups/site-comparer.dc.html), exactly as
  * the mock-up draws them; the names are the app's « Tout ce qui est inclus » (task 488). A
  * cell is true (included), false (not included) or the key of a short text.
- * Columns: Benthic, Benthic Desktop, Benthic+. Each group restarts the stripes on a white row, except where the mock-ups
- * start it on a grey one (`altFirst`: « Équipement et plongeur » and « Compagnons », Christian, 15 December 2026).
+ * Columns: Benthic, Benthic Desktop, Benthic+. Each group restarts the stripes on a white row (task 2026-12-29-690,
+ * which ended the grey first rows of 15 December 2026).
  */
 const COMPARE_GROUPS = [
   {
@@ -241,9 +247,14 @@ const COMPARE_GROUPS = [
     icon: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11 M9 8h6',
     rows: [
       ['logbook', true, true, true],
+      // Task 2026-12-29-690: the trip page and the species catalogue, Benthic+ only.
+      ['tripSheet', false, false, true],
+      ['species', false, false, true],
       ['download', true, true, true],
       ['import', true, true, true],
       ['health', false, false, true],
+      // Task 2026-12-29-690: noted dives merged with downloaded ones, in every offer.
+      ['merge', true, true, true],
       ['export', true, true, true],
       ['gauge', false, false, true],
     ],
@@ -280,23 +291,21 @@ const COMPARE_GROUPS = [
   },
   {
     key: 'gear',
-    altFirst: true,
     icon: 'M8 3h8 M9 3v3a5 5 0 0 0-3 4.6V19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8.4A5 5 0 0 0 15 6V3 M10 13h4',
     rows: [
       ['inventory', false, false, true],
       ['kits', false, false, true],
       ['otherGear', false, false, true],
       ['reminders', false, false, true],
+      // Task 2026-12-29-690: the diver profile, Benthic+ only.
+      ['diverProfile', false, false, true],
       ['certifications', false, false, true],
       ['profile', false, false, true],
-      // Task 2026-12-06-527: the trips of the profile, a Benthic+ feature.
-      ['trips', false, false, true],
       ['gasAnalyses', false, false, true],
     ],
   },
   {
     key: 'buddies',
-    altFirst: true,
     icon: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20a6 6 0 0 1 12 0 M16 11a3 3 0 1 0 0-6 M18 20a5 5 0 0 0-3-4.6',
     rows: [
       // Task 2026-12-18-627: a buddy's signature is Benthic+ only, by QR code or by hand.
@@ -424,13 +433,16 @@ const languages = {
         groups: { logbook: 'The logbook', plan: 'Plan and analyze', sites: 'Sites and maps', devices: 'Your devices', gear: 'Equipment and diver', buddies: 'Buddies' },
         rows: {
           logbook: 'Logbook, trips, search and filter',
+          tripSheet: 'Full trip page: cover, dive centre, documents, memories',
+          species: `Wildlife: over ${SPECIES_COUNT.toLocaleString('en-US')} aquatic species, with photo and description`,
           download: 'Downloads from your dive computer (Bluetooth)',
           import: `Logbook import: ${IMPORT_FORMAT_COUNT} formats, including Subsurface, UDDF, FIT and CSV`,
           health: 'Import from Apple Health and Garmin Connect',
+          merge: 'Merge dives noted by hand with downloaded dives',
           export: 'Export, PDF sheet and QR code',
           gauge: 'Pressure gauge reading by photo',
           planner: 'Full dive planner: decompression, multiple gases, rebreather',
-          gasTools: 'Gas tools: EAD, MOD, best mix, blender',
+          gasTools: 'Gas tools: EAD, MOD, best mix, blender, desaturation and wait before flying',
           statistics: 'Statistics and heat map',
           siteMap: 'Your sites on a map',
           worldMap: 'World map of dive sites',
@@ -445,9 +457,9 @@ const languages = {
           kits: 'Equipment kits',
           otherGear: 'Undergarment and other equipment',
           reminders: 'Service reminders',
+          diverProfile: 'Diver profile',
           certifications: 'Certifications and documents',
           profile: 'Emergency card',
-          trips: 'Trips',
           gasAnalyses: 'Gas analyses',
           validation: 'Signed by a dive buddy',
         },
@@ -724,13 +736,16 @@ const languages = {
         groups: { logbook: 'Le carnet', plan: 'Planifier et analyser', sites: 'Sites et cartes', devices: 'Vos appareils', gear: 'Équipement et plongeur', buddies: 'Compagnons' },
         rows: {
           logbook: 'Carnet, voyages, recherche et filtre',
+          tripSheet: 'Fiche de voyage complète : couverture, centre de plongée, documents, souvenirs',
+          species: `Faune et flore : plus de ${SPECIES_COUNT.toLocaleString('fr-FR')} espèces aquatiques, avec photo et description`,
           download: 'Téléchargement depuis votre ordinateur de plongée (Bluetooth)',
           import: `Importation de carnets : ${IMPORT_FORMAT_COUNT} formats, dont Subsurface, UDDF, FIT et CSV`,
           health: 'Importation d’Apple Santé et de Garmin Connect',
+          merge: 'Fusion des plongées notées à la main avec les plongées téléchargées',
           export: 'Exportation, fiche PDF et code QR',
           gauge: 'Lecture du manomètre par photo',
           planner: 'Planificateur de plongée complet : décompression, plusieurs gaz, recycleur',
-          gasTools: 'Outils de gaz : EAD, MOD, meilleur mélange, mélangeur',
+          gasTools: 'Outils de gaz : EAD, MOD, meilleur mélange, mélangeur, désaturation et attente avant l’avion',
           statistics: 'Statistiques et carte de chaleur',
           siteMap: 'Vos sites sur une carte',
           worldMap: 'Carte mondiale des sites de plongée',
@@ -745,9 +760,9 @@ const languages = {
           kits: 'Kits d’équipement',
           otherGear: 'Sous-vêtement et autre équipement',
           reminders: 'Rappels d’entretien',
+          diverProfile: 'Profil du plongeur',
           certifications: 'Brevets et documents',
           profile: 'Fiche d’urgence',
-          trips: 'Voyages',
           gasAnalyses: 'Analyses de gaz',
           validation: 'Signature par un buddy de plongée',
         },
@@ -1023,13 +1038,16 @@ const languages = {
         groups: { logbook: 'Das Logbuch', plan: 'Planen und auswerten', sites: 'Tauchplätze und Karten', devices: 'Deine Geräte', gear: 'Ausrüstung und Taucher', buddies: 'Tauchpartner' },
         rows: {
           logbook: 'Logbuch, Reisen, Suche und Filter',
+          tripSheet: 'Vollständige Reiseseite: Titelbild, Tauchcenter, Dokumente, Erinnerungen',
+          species: `Tiere und Pflanzen: mehr als ${SPECIES_COUNT.toLocaleString('de-DE')} Wasserarten, mit Foto und Beschreibung`,
           download: 'Download vom Tauchcomputer (Bluetooth)',
           import: `Logbuch-Import: ${IMPORT_FORMAT_COUNT} Formate, darunter Subsurface, UDDF, FIT und CSV`,
           health: 'Import aus Apple Health und Garmin Connect',
+          merge: 'Von Hand notierte Tauchgänge mit heruntergeladenen zusammenführen',
           export: 'Export, PDF-Blatt und QR-Code',
           gauge: 'Finimeter per Foto ablesen',
           planner: 'Vollständiger Tauchgangsplaner: Deko, mehrere Gase, Rebreather',
-          gasTools: 'Gas-Tools: EAD, MOD, bestes Gemisch, Mischen',
+          gasTools: 'Gas-Tools: EAD, MOD, bestes Gemisch, Mischen, Desaturierung und Wartezeit vor dem Fliegen',
           statistics: 'Statistik und Heatmap',
           siteMap: 'Deine Tauchplätze auf einer Karte',
           worldMap: 'Weltkarte der Tauchplätze',
@@ -1044,9 +1062,9 @@ const languages = {
           kits: 'Ausrüstungssets',
           otherGear: 'Unterzieher und weitere Ausrüstung',
           reminders: 'Erinnerungen an die Wartung',
+          diverProfile: 'Taucherprofil',
           certifications: 'Brevets und Dokumente',
           profile: 'Notfallkarte',
-          trips: 'Reisen',
           gasAnalyses: 'Gasanalysen',
           validation: 'Von einem Tauchpartner signiert',
         },
@@ -1322,13 +1340,16 @@ const languages = {
         groups: { logbook: 'El diario', plan: 'Planificar y analizar', sites: 'Sitios y mapas', devices: 'Tus dispositivos', gear: 'Equipo y buceador', buddies: 'Compañeros' },
         rows: {
           logbook: 'Diario, viajes, búsqueda y filtro',
+          tripSheet: 'Ficha de viaje completa: portada, centro de buceo, documentos, recuerdos',
+          species: `Fauna y flora: más de ${SPECIES_COUNT.toLocaleString('es-ES')} especies acuáticas, con foto y descripción`,
           download: 'Descarga desde tu ordenador de buceo (Bluetooth)',
           import: `Importación de diarios: ${IMPORT_FORMAT_COUNT} formatos, entre ellos Subsurface, UDDF, FIT y CSV`,
           health: 'Importación desde Apple Salud y Garmin Connect',
+          merge: 'Fusión de las inmersiones anotadas a mano con las descargadas',
           export: 'Exportación, ficha PDF y código QR',
           gauge: 'Lectura del manómetro con una foto',
           planner: 'Planificador de inmersiones completo: descompresión, varios gases, rebreather',
-          gasTools: 'Herramientas de gas: EAD, MOD, mejor mezcla, mezclador',
+          gasTools: 'Herramientas de gas: EAD, MOD, mejor mezcla, mezclador, desaturación y espera antes de volar',
           statistics: 'Estadísticas y mapa de calor',
           siteMap: 'Tus sitios en un mapa',
           worldMap: 'Mapa mundial de sitios de buceo',
@@ -1343,9 +1364,9 @@ const languages = {
           kits: 'Kits de equipo',
           otherGear: 'Ropa interior térmica y otro equipo',
           reminders: 'Recordatorios de mantenimiento',
+          diverProfile: 'Perfil de buceador',
           certifications: 'Certificaciones y documentos',
           profile: 'Ficha de emergencia',
-          trips: 'Viajes',
           gasAnalyses: 'Análisis de gas',
           validation: 'Firmado por un compañero de buceo',
         },
@@ -1621,13 +1642,16 @@ const languages = {
         groups: { logbook: 'ログブック', plan: 'プランと分析', sites: 'ダイブサイトと地図', devices: 'お使いの端末', gear: '器材とダイバー', buddies: 'バディ' },
         rows: {
           logbook: 'ログブック、トリップ、検索とフィルター',
+          tripSheet: '充実したトリップページ：カバー写真、ダイブセンター、書類、思い出',
+          species: `生き物：${SPECIES_COUNT.toLocaleString('ja-JP')}種以上の水生生物、写真と解説つき`,
           download: 'ダイブコンピューターからのダウンロード（Bluetooth）',
           import: `ログブックのインポート：Subsurface、UDDF、FIT、CSV を含む${IMPORT_FORMAT_COUNT}種類の形式`,
           health: 'Apple ヘルスケアと Garmin Connect からのインポート',
+          merge: '手で記録したダイブとダウンロードしたダイブの統合',
           export: 'エクスポート、PDF シート、QR コード',
           gauge: '写真による残圧計の読み取り',
           planner: '本格的なダイブプランナー：減圧、複数のガス、リブリーザー',
-          gasTools: 'ガスツール：EAD、MOD、最適な混合ガス、ブレンダー',
+          gasTools: 'ガスツール：EAD、MOD、最適な混合ガス、ブレンダー、脱飽和、飛行機搭乗までの待機',
           statistics: '統計とヒートマップ',
           siteMap: 'ダイブサイトを地図で表示',
           worldMap: 'ダイブサイトの世界地図',
@@ -1642,9 +1666,9 @@ const languages = {
           kits: '器材キット',
           otherGear: 'インナーウェアなどの器材',
           reminders: 'メンテナンスの通知',
+          diverProfile: 'ダイバープロフィール',
           certifications: 'ライセンスと書類',
           profile: '緊急カード',
-          trips: 'トリップ',
           gasAnalyses: 'ガス分析',
           validation: 'バディのサイン',
         },
@@ -1921,13 +1945,16 @@ const languages = {
         groups: { logbook: 'Il logbook', plan: 'Pianificare e analizzare', sites: 'Siti e mappe', devices: 'I tuoi dispositivi', gear: 'Attrezzatura e subacqueo', buddies: 'Compagni' },
         rows: {
           logbook: 'Logbook, viaggi, ricerca e filtri',
+          tripSheet: 'Scheda del viaggio completa: copertina, diving center, documenti, ricordi',
+          species: `Fauna e flora: più di ${SPECIES_COUNT.toLocaleString('it-IT')} specie acquatiche, con foto e descrizione`,
           download: 'Download dal computer subacqueo (Bluetooth)',
           import: `Importazione di logbook: ${IMPORT_FORMAT_COUNT} formati, tra cui Subsurface, UDDF, FIT e CSV`,
           health: 'Importazione da Apple Salute e Garmin Connect',
+          merge: 'Unione delle immersioni annotate a mano con quelle scaricate',
           export: 'Esportazione, scheda PDF e codice QR',
           gauge: 'Lettura del manometro con una foto',
           planner: 'Pianificatore completo delle immersioni: decompressione, più gas, rebreather',
-          gasTools: 'Strumenti per i gas: EAD, MOD, miscela migliore, miscelatore',
+          gasTools: 'Strumenti per i gas: EAD, MOD, miscela migliore, miscelatore, desaturazione e attesa prima del volo',
           statistics: 'Statistiche e mappa di calore',
           siteMap: 'I tuoi siti su una mappa',
           worldMap: 'Mappa mondiale dei siti di immersione',
@@ -1942,9 +1969,9 @@ const languages = {
           kits: 'Kit di attrezzatura',
           otherGear: 'Sottomuta termico e altra attrezzatura',
           reminders: 'Promemoria di manutenzione',
+          diverProfile: 'Profilo del subacqueo',
           certifications: 'Brevetti e documenti',
           profile: 'Scheda di emergenza',
-          trips: 'Viaggi',
           gasAnalyses: 'Analisi dei gas',
           validation: 'Firmato da un compagno di immersione',
         },
@@ -2220,13 +2247,16 @@ const languages = {
         groups: { logbook: '로그북', plan: '계획과 분석', sites: '다이브 사이트와 지도', devices: '내 기기', gear: '장비와 다이버', buddies: '버디' },
         rows: {
           logbook: '로그북, 여행, 검색과 필터',
+          tripSheet: '완전한 여행 페이지: 커버 사진, 다이브 센터, 문서, 추억',
+          species: `동식물: ${SPECIES_COUNT.toLocaleString('ko-KR')}종이 넘는 수중 생물, 사진과 설명 포함`,
           download: '다이브 컴퓨터에서 내려받기 (Bluetooth)',
           import: `로그북 가져오기: Subsurface, UDDF, FIT, CSV를 포함한 ${IMPORT_FORMAT_COUNT}가지 형식`,
           health: 'Apple 건강과 Garmin Connect에서 가져오기',
+          merge: '직접 기록한 다이빙과 다운로드한 다이빙 병합',
           export: '내보내기, PDF 시트, QR 코드',
           gauge: '사진으로 압력계 읽기',
           planner: '전체 다이빙 플래너: 감압, 여러 가스, 리브리더',
-          gasTools: '가스 도구: EAD, MOD, 최적 혼합, 가스 블렌더',
+          gasTools: '가스 도구: EAD, MOD, 최적 혼합, 가스 블렌더, 탈포화, 비행 전 대기',
           statistics: '통계와 히트맵',
           siteMap: '지도에서 보는 내 다이브 사이트',
           worldMap: '세계 다이브 사이트 지도',
@@ -2241,9 +2271,9 @@ const languages = {
           kits: '장비 세트',
           otherGear: '언더가먼트 등 다른 장비',
           reminders: '정비 알림',
+          diverProfile: '다이버 프로필',
           certifications: '자격증과 문서',
           profile: '응급 카드',
-          trips: '여행',
           gasAnalyses: '가스 분석',
           validation: '다이빙 버디의 서명',
         },
@@ -2519,13 +2549,16 @@ const languages = {
         groups: { logbook: '日志', plan: '计划与分析', sites: '潜点与地图', devices: '你的设备', gear: '装备与潜水员', buddies: '潜伴' },
         rows: {
           logbook: '日志、旅行、搜索和筛选',
+          tripSheet: '完整的旅行页：封面、潜水中心、文件、回忆',
+          species: `动植物：超过${SPECIES_COUNT.toLocaleString('zh-CN')}种水生生物，附照片和介绍`,
           download: '从潜水电脑表下载（蓝牙）',
           import: `日志导入：${IMPORT_FORMAT_COUNT}种格式，包括Subsurface、UDDF、FIT和CSV`,
           health: '从Apple健康和Garmin Connect导入',
+          merge: '将手动记录的潜水与下载的潜水合并',
           export: '导出、PDF页和二维码',
           gauge: '拍照读取压力表',
           planner: '完整的潜水计划器：减压、多种气体、循环呼吸器',
-          gasTools: '气体工具：EAD、MOD、最佳混合气、配气器',
+          gasTools: '气体工具：EAD、MOD、最佳混合气、配气器、脱饱和、乘机前等待',
           statistics: '统计和热力图',
           siteMap: '在地图上查看你的潜点',
           worldMap: '世界潜点地图',
@@ -2540,9 +2573,9 @@ const languages = {
           kits: '装备套装',
           otherGear: '内衣和其他装备',
           reminders: '保养提醒',
+          diverProfile: '潜水员资料',
           certifications: '证书和文件',
           profile: '紧急信息卡',
-          trips: '旅行',
           gasAnalyses: '气体分析',
           validation: '由潜伴签名',
         },
@@ -3422,13 +3455,6 @@ function buyBody(lang) {
  */
 const DC_COUNTS = { models: Math.floor(DIVE_COMPUTERS.length / 10) * 10, brands: new Set(DIVE_COMPUTERS.map((m) => m.vendor)).size };
 
-/**
- * The species of the server's catalogue, as the Benthic+ carousel's « Espèces » slide says it (task 2026-12-28-688,
- * TODO #419): SPECIES_COUNT at build time (the catalogue's count, read from the server), rounded down to ten thousand;
- * without it, 50 000 (53 287 animals and plants on 24 December 2026).
- */
-const SPECIES_COUNT = Math.floor(Number(process.env.SPECIES_COUNT || 50000) / 10000) * 10000;
-
 /** The feature carousel of a page (task 2026-12-17-616, site/features.mjs). @param {string} lang @param {'home'|'compare'|'desktop'} key */
 const features = (lang, key) => carousel(typeset(FEATURE_TEXTS[/** @type {keyof typeof FEATURE_TEXTS} */ (lang)], lang === 'fr'), key, { ...DC_COUNTS, formats: IMPORT_FORMAT_COUNT, species: SPECIES_COUNT, lang });
 
@@ -3938,7 +3964,7 @@ function compareBody(lang) {
 ${g.rows
   .map(
     ([key, ...cells], i) =>
-      `<tr class="bc-compare-table--row${(i + (g.altFirst ? 1 : 0)) % 2 ? ' bc-compare-table--alt' : ''}"><th scope="row">${c.rows[/** @type {keyof typeof c.rows} */ (key)]}</th>${cells
+      `<tr class="bc-compare-table--row${i % 2 ? ' bc-compare-table--alt' : ''}"><th scope="row">${c.rows[/** @type {keyof typeof c.rows} */ (key)]}</th>${cells
         .map((v, i) => cell(/** @type {boolean|string} */ (v), i))
         .join('')}</tr>`,
   )
