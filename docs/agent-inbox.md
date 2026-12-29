@@ -13408,3 +13408,28 @@ The dots now read « N sur 7 ». On mobile the images fit the phone's width (no 
 - [x] The Benthic Desktop carousel has the five slides; no side-by-side comparison anywhere.
 - [x] The Benthic+ carousel has the seven slides in the order above, with real images and the photo credits.
 - [x] On a phone, no carousel image is wider than the screen.
+
+## [ ] 2026-12-29-689 Dialogs: fewer choices, one primary action (TODO #423)
+
+Christian reviewed the three-choice dialogs (TODO #423) on 29 December 2026. In each dialog below the main action becomes a filled primary button (`#114477`, white label), the others stay text buttons. iOS and iPadOS alerts and sheets keep their native look (stacked buttons, bold label in the bar): no change there.
+
+**1. « Remplacer le carnet ? »** (`lib/replace-logbook.js`, `lib/replace-logbook-ui.js`, `DesktopNewLogbook.svelte`):
+- « Remplacer » is the filled blue primary button everywhere (it was red text, or red filled on the desktop « Nouveau carnet »), Benthic+ variants included.
+- Tablet and desktop: « Exporter d’abord » sits alone on the left; « Annuler » and « Remplacer » on the right.
+- Android phone: no « Exporter d’abord » button; only « Annuler » and « Remplacer ». The sentence « Exportez-les d’abord pour pouvoir les retrouver plus tard. » stays.
+
+**2. « Importer un fichier Benthic »** (`BenthicOpenDialog.svelte`, every variant: add, Benthic+, replace, replace without Benthic+): « Continuer » is the filled blue primary button on the phone, the Android tablet and the desktop. « Exporter d’abord » and « Annuler » stay as they are.
+
+**3. Desktop, « Enregistrer les modifications de « Mon carnet » ? »** (`DocumentHost.svelte`, kind `question`), Windows and Linux: remove « Ne pas enregistrer ». The dialog keeps « Annuler » and « Enregistrer » (filled). The macOS version is not decided yet: leave it as it is.
+
+**4. Desktop, « « Mon carnet » a changé ailleurs »** (`DocumentHost.svelte`, kind `conflict`), Windows and Linux: remove « Enregistrer sous un autre nom »; « Remplacer quand même » becomes the filled blue primary button (it was red). The dialog keeps « Annuler » and « Remplacer quand même ». The macOS version is not decided yet: leave it as it is.
+
+**5. Leaving with unsaved changes** (`LeaveGuard.svelte`, used by the planner and the nine other edit screens): « Rester » becomes « Annuler », « Enregistrer » is removed, « Quitter » is the filled blue primary button (it was red text). The dialog keeps « Annuler » and « Quitter ». Mock-up: the planner on the Android phone; apply it to every screen that uses `LeaveGuard`, on every platform except the iOS native alert style.
+
+**Mock-ups** (`docs/mockups`, updated): `android-carnet-remplacer`, `android-carnet-remplacer-btplus`, `android-tablette-carnet-remplacer-paysage`, `android-tablette-carnet-remplacer-btplus-paysage`, `bureau-nouveau-carnet-remplacer`; `android-ouvrir-benthic-choix`, `-choix-benthicplus`, `-choix-remplacer`, `-choix-remplacer-sans-btplus` and their `android-tablette-…-paysage` and `bureau-…` versions; `bureau-enregistrer-modifications`, `bureau-enregistrer-conflit`; `android-planificateur-quitter`.
+
+**Check:**
+- [ ] Each dialog above shows one filled blue primary button and no more than one other action besides « Exporter d’abord ».
+- [ ] On the Android phone, « Remplacer le carnet ? » has no « Exporter d’abord ».
+- [ ] Leaving any edit screen with changes offers only « Annuler » and « Quitter ».
+- [ ] The macOS save and conflict dialogs are unchanged.
