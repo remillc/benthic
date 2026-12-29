@@ -84,7 +84,7 @@ if (!app) throw new Error(`no app ${BUNDLE_ID} in App Store Connect`);
 // 1. The build, once processed (usually 5 to 20 minutes after the upload).
 let build;
 for (let i = 0; ; i++) {
-  build = (await call('GET', `/builds?filter[app]=${app.id}&filter[version]=${BUILD_NUMBER}&filter[preReleaseVersion.version]=${VERSION}&limit=1`)).data[0];
+  build = (await call('GET', `/builds?filter[app]=${app.id}&filter[version]=${BUILD_NUMBER}&filter[preReleaseVersion.version]=${VERSION.replace(/-.*/, '')}&limit=1`)).data[0];
   const state = build?.attributes.processingState;
   if (state === 'VALID') break;
   if (state === 'FAILED' || state === 'INVALID') throw new Error(`build ${BUILD_NUMBER}: processing ${state}`);
