@@ -3819,6 +3819,23 @@ html.md.bc-bottom-nav .navbar .left:not(:has(a, button)) + .title {
 }
 
 /*
+ * The main action as the filled primary button (task 2026-12-29-689, android-carnet-remplacer and its tablet and desktop versions),
+ * as the Material dialogs' `bc-md3-dialog--filled`; an action alone at the start of the row (« Exporter d’abord »).
+ * Not on iOS: its alerts keep their own look.
+ */
+.md .dialog .dialog-button.bc-dialog-primary {
+  padding: 0 24px;
+  border-radius: 20px;
+  background: var(--bc-secondary);
+  color: var(--bc-on-secondary);
+  font-weight: 600;
+}
+
+.md .dialog .dialog-button.bc-dialog-start {
+  margin-right: auto;
+}
+
+/*
  * Dialog buttons that do not fit side by side (task 2026-11-14-143, lib/dialog-fit.js measures them):
  * one per line, aligned to the end, the main action (the last one) on top, 8 dp apart, labels that
  * wrap instead of being cut.
@@ -4197,4 +4214,10 @@ html.md.bc-bottom-nav .navbar .left:not(:has(a, button)) + .title {
   justify-content: flex-end;
   height: auto;
   row-gap: 8px;
+}
+
+/* Its text buttons in the link colour, 600 (task 2026-12-29-689). */
+.md .dialog.bc-replace-logbook .dialog-button:not(.bc-dialog-primary) {
+  color: var(--bc-dialog-link);
+  font-weight: 600;
 }

@@ -2,7 +2,7 @@
   // @ts-check
   // « Nouveau carnet… » of the desktop app (task 2026-12-12-589; docs/mockups/bureau-nouveau-carnet-remplacer.dc.html): the
   // name of the new logbook and, when the open one has dives, the warning that it replaces them, with « Exporter
-  // d’abord… », « Annuler » and « Remplacer » (red). « Remplacer » empties the logbook in place, the phones' « Remplacer
+  // d’abord… », « Annuler » and « Remplacer », the filled primary button (task 2026-12-29-689). « Remplacer » empties the logbook in place, the phones' « Remplacer
   // ce carnet » path (lib/logbook.svelte.js replaceOpenLogbook, with its safety copy), and names it.
   import Md3Dialog from './Md3Dialog.svelte';
   import TextField from './TextField.svelte';
@@ -88,7 +88,7 @@
   {#snippet actions()}
     {#if dives > 0}<button type="button" class="bc-md3-dialog--start bc-md3-dialog--link" disabled={busy} onclick={exportFirst}>{t('desktopLogbooks.new.exportFirst')}</button>{/if}
     <button type="button" class="bc-md3-dialog--link" disabled={busy} onclick={cancel}>{t('dialog.cancel')}</button>
-    <button type="button" class="bc-md3-dialog--filled" class:bc-new-logbook--danger={dives > 0} disabled={busy || !valid} aria-busy={busy} onclick={replace}>{#if busy}<LoadingIndicator size={18} label="" />{/if}{t(dives > 0 ? 'desktopLogbooks.new.replace' : 'desktopLogbooks.new.create')}</button>
+    <button type="button" class="bc-md3-dialog--filled" disabled={busy || !valid} aria-busy={busy} onclick={replace}>{#if busy}<LoadingIndicator size={18} label="" />{/if}{t(dives > 0 ? 'desktopLogbooks.new.replace' : 'desktopLogbooks.new.create')}</button>
   {/snippet}
 </Md3Dialog>
 
@@ -112,10 +112,6 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-    }
-    :global(.bc-md3-dialog--actions) .bc-new-logbook--danger {
-      background: var(--bc-open-benthic-danger);
-      color: var(--bc-on-open-benthic-danger);
     }
   }
 </style>

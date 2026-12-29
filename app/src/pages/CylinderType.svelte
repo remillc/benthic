@@ -219,7 +219,7 @@
       <Link onClick={save} class={saving ? 'disabled' : ''}>{t(ios ? 'dialog.ok' : 'edit.save')}</Link>
     {/snippet}
   </Navbar>
-  <LeaveGuard bind:this={guard} noun="cylinderType" {dirty} {save} leave={() => f7router.back()} />
+  <LeaveGuard bind:this={guard} noun="cylinderType" {dirty} leave={() => f7router.back()} />
 
   {#if ios}
     <!-- iPhone (ios-reglages2-bouteille-vos-modifier): a grouped form, the label left and the value right. -->

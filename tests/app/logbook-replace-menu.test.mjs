@@ -36,13 +36,19 @@ test('« Remplacer le carnet ? » only when the logbook has dives; the device te
   assert.equal(replaceQuestion({ benthicPlus: true, email: 'a@b.c', dives: 9 }), 'plus');
 });
 
-test('a logbook of this device: lost unless exported; Annuler, Exporter d’abord, Remplacer in the error colour', () => {
+test('a logbook of this device: lost unless exported; Remplacer the filled primary button, Exporter d’abord on a tablet and the desktop only', () => {
   const t = tOf(fr);
   const d = replaceDialog({ kind: 'device', name: 'Mon carnet', n: 9, device: 'phone', ios: false }, t);
   assert.equal(d.title, `Remplacer le carnet${NB}?`);
   assert.equal(d.text, `«${NB}Mon carnet${NB}» et ses 9 plongées ne sont gardés que sur ce téléphone. Le nouveau carnet les remplace, et ils seront perdus.\n\nExportez-les d’abord pour pouvoir les retrouver plus tard.`);
-  assert.deepEqual(d.buttons.map((b) => [b.text, b.value, !!b.danger]), [['Annuler', 'cancel', false], ['Exporter d’abord', 'export', false], ['Remplacer', 'replace', true]]);
+  // The Android phone (task 2026-12-29-689): no « Exporter d’abord », the text still says to export first.
+  assert.deepEqual(d.buttons.map((b) => [b.text, b.value, !!b.primary, !!b.danger]), [['Annuler', 'cancel', false, false], ['Remplacer', 'replace', true, false]]);
   assert.equal(d.vertical, false);
+  // A tablet and the desktop: « Exporter d’abord » alone at the start, then « Annuler » and « Remplacer ».
+  for (const device of /** @type {const} */ (['tablet', 'desktop'])) {
+    const wide = replaceDialog({ kind: 'device', name: 'Mon carnet', n: 9, device, ios: false }, t);
+    assert.deepEqual(wide.buttons.map((b) => [b.value, !!b.start, !!b.primary]), [['export', true, false], ['cancel', false, false], ['replace', false, true]], device);
+  }
   // Each device names itself.
   for (const [device, where] of [['tablet', 'cette tablette'], ['iphone', 'cet iPhone'], ['ipad', 'cet iPad']]) {
     assert.match(replaceDialog({ kind: 'device', name: 'X', n: 2, device, ios: false }, t).text, new RegExp(`que sur ${where}\\.`));
@@ -59,7 +65,8 @@ test('the Benthic+ logbook: replaced on every device, back from Sauvegarde et re
   const t = tOf(fr);
   const d = replaceDialog({ kind: 'plus', name: 'Mon carnet', n: 9, device: 'phone', ios: false }, t);
   assert.equal(d.text, `«${NB}Mon carnet${NB}» est celui de votre compte Benthic+${NB}: il sera remplacé sur tous vos appareils. Votre équipement, vos brevets et votre profil ne changent pas.\n\nVous pourrez revenir à l’ancien carnet depuis Sauvegarde et restauration.`);
-  assert.deepEqual(d.buttons.map((b) => b.value), ['cancel', 'replace']);
+  assert.deepEqual(d.buttons.map((b) => [b.value, !!b.primary]), [['cancel', false], ['replace', true]]);
+  assert.deepEqual(replaceDialog({ kind: 'plus', name: 'X', n: 9, device: 'tablet', ios: false }, t).buttons.map((b) => b.value), ['cancel', 'replace']);
   assert.deepEqual(replaceDialog({ kind: 'plus', name: 'X', n: 9, device: 'iphone', ios: true }, t).buttons.map((b) => b.value), ['replace', 'cancel']);
 });
 

@@ -822,7 +822,7 @@
   {:else}
     {@render body()}
   {/if}
-  <LeaveGuard bind:this={guard} noun="trip" {dirty} save={() => save()} {leave} canSave={() => canSave} onstay={() => (next = '')} />
+  <LeaveGuard bind:this={guard} noun="trip" {dirty} {leave} onstay={() => (next = '')} />
 </Page>
 
 <input bind:this={photoInput} class="bc-trip-edit--file" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true" onchange={addPhotos} />

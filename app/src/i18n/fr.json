@@ -3433,8 +3433,6 @@
   },
   "leave": {
     "title": "Quitter sans enregistrer ?",
-    "stay": "Rester",
-    "save": "Enregistrer",
     "discard": "Quitter",
     "text": {
       "plan": "Les changements apportés à ce plan seront perdus.",

@@ -37,7 +37,24 @@ export const PLUS_FIRST = new Map([
 
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
-  next: [],
+  next: [
+    {
+      title: OTHER,
+      lines: [
+        {
+          label: 'improved',
+          fr: 'Les questions avant de remplacer un carnet, d’importer un fichier Benthic ou de quitter sans enregistrer offrent moins de choix, avec un seul bouton principal.',
+          en: 'The questions before replacing a logbook, importing a Benthic file or leaving without saving offer fewer choices, with a single main button.',
+          de: 'Die Fragen vor dem Ersetzen eines Logbuchs, dem Import einer Benthic-Datei oder dem Verlassen ohne Speichern bieten weniger Auswahl, mit nur einer Hauptschaltfläche.',
+          es: 'Las preguntas antes de reemplazar un diario, importar un archivo Benthic o salir sin guardar ofrecen menos opciones, con un solo botón principal.',
+          ja: 'ログブックの置き換え、Benthic ファイルの読み込み、保存せずに閉じる前の確認は、選択肢を減らし、メインのボタンを 1 つにしました。',
+          it: 'Le domande prima di sostituire un logbook, importare un file Benthic o uscire senza salvare offrono meno scelte, con un solo pulsante principale.',
+          ko: '로그북 교체, Benthic 파일 가져오기, 저장하지 않고 나가기 전에 묻는 창의 선택지를 줄이고 주 버튼을 하나로 했어요.',
+          zh: '替换日志、导入 Benthic 文件或不保存就离开之前的提示，选项更少，只有一个主按钮。',
+        },
+      ],
+    },
+  ],
   '1.0.0-rc.1': [
     {
       title: OTHER,

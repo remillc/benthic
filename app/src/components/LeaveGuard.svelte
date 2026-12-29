@@ -4,14 +4,13 @@
   // unsaved changes"; mock-up android-planificateur-quitter). One per form,
   // inside its <Page>:
   //
-  //   <LeaveGuard bind:this={guard} noun="plan" {dirty} {save} {leave} />
+  //   <LeaveGuard bind:this={guard} noun="plan" {dirty} {leave} />
   //   <Link onClick={() => guard.attempt()}>   (the ← or ✕ of the top bar)
   //
   // - `dirty()`: the values differ from those at opening (lib/leave-guard.js).
-  // - `save()`: the form's own "Enregistrer"; it leaves by itself when it works.
   // - `leave()`: leaves the form, as the ← did before.
-  // - `onstay()`: the diver stays on the form (Escape, or « Rester » when `canStay`).
-  // - `canStay`: false drops « Rester » from the dialog (« Nouveau site »: Christian, 19 December 2026).
+  // - `onstay()`: the diver stays on the form (Escape, or « Annuler »).
+  // Two choices only (task 2026-12-29-689): « Annuler » and « Quitter », the filled primary button.
   // The Android Back key goes through lib/back-button.js (backThroughGuard).
   // iOS: a dirty page takes `no-swipeback` (Framework7 cannot cancel a swipe
   // back once started), and a swipe from the left edge opens the same dialog;
@@ -26,14 +25,11 @@
    * @type {{
    *   noun: 'plan'|'dive'|'cylinderType'|'weightType'|'computer'|'filter'|'site'|'statistic'|'trip',
    *   dirty: () => boolean,
-   *   save: () => void,
    *   leave: () => void,
-   *   canSave?: () => boolean,
    *   onstay?: () => void,
-   *   canStay?: boolean,
    * }}
    */
-  let { noun, dirty, save, leave, canSave = () => true, onstay = () => {}, canStay = true } = $props();
+  let { noun, dirty, leave, onstay = () => {} } = $props();
 
   let asking = $state(false);
   /** @type {HTMLElement|undefined} */
@@ -49,11 +45,6 @@
   function stay() {
     asking = false;
     onstay();
-  }
-
-  function saveAndLeave() {
-    asking = false;
-    save();
   }
 
   function discard() {
@@ -127,9 +118,9 @@
   <Md3Dialog class="bc-leave-guard--dialog" title={t('leave.title')} text={t(`leave.text.${noun}`)} role="alertdialog" oncancel={stay} top={layout.phone ? 260 : null}>
     {#snippet children()}{/snippet}
     {#snippet actions()}
-      {#if canStay}<button type="button" onclick={stay}>{t('leave.stay')}</button>{/if}
-      {#if canSave()}<button type="button" onclick={saveAndLeave}>{t('leave.save')}</button>{/if}
-      <button type="button" class="bc-leave-guard--discard" onclick={discard}>{t('leave.discard')}</button>
+      <button type="button" onclick={stay}>{t('dialog.cancel')}</button>
+      <!-- The filled primary button; iOS keeps its alert's look, « Quitter » in red as a destructive action. -->
+      <button type="button" class={ios ? 'bc-leave-guard--discard' : 'bc-md3-dialog--filled'} onclick={discard}>{t('leave.discard')}</button>
     {/snippet}
   </Md3Dialog>
 {/if}

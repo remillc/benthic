@@ -13409,7 +13409,7 @@ The dots now read « N sur 7 ». On mobile the images fit the phone's width (no 
 - [x] The Benthic+ carousel has the seven slides in the order above, with real images and the photo credits.
 - [x] On a phone, no carousel image is wider than the screen.
 
-## [ ] 2026-12-29-689 Dialogs: fewer choices, one primary action (TODO #423)
+## [x] 2026-12-29-689 Dialogs: fewer choices, one primary action (TODO #423)
 
 Christian reviewed the three-choice dialogs (TODO #423) on 29 December 2026. In each dialog below the main action becomes a filled primary button (`#114477`, white label), the others stay text buttons. iOS and iPadOS alerts and sheets keep their native look (stacked buttons, bold label in the bar): no change there.
 
@@ -13429,10 +13429,10 @@ Christian reviewed the three-choice dialogs (TODO #423) on 29 December 2026. In 
 **Mock-ups** (`docs/mockups`, updated): `android-carnet-remplacer`, `android-carnet-remplacer-btplus`, `android-tablette-carnet-remplacer-paysage`, `android-tablette-carnet-remplacer-btplus-paysage`, `bureau-nouveau-carnet-remplacer`; `android-ouvrir-benthic-choix`, `-choix-benthicplus`, `-choix-remplacer`, `-choix-remplacer-sans-btplus` and their `android-tablette-…-paysage` and `bureau-…` versions; `bureau-enregistrer-modifications`, `bureau-enregistrer-conflit`; `android-planificateur-quitter`.
 
 **Check:**
-- [ ] Each dialog above shows one filled blue primary button and no more than one other action besides « Exporter d’abord ».
-- [ ] On the Android phone, « Remplacer le carnet ? » has no « Exporter d’abord ».
-- [ ] Leaving any edit screen with changes offers only « Annuler » and « Quitter ».
-- [ ] The macOS save and conflict dialogs are unchanged.
+- [x] Each dialog above shows one filled blue primary button and no more than one other action besides « Exporter d’abord ».
+- [x] On the Android phone, « Remplacer le carnet ? » has no « Exporter d’abord ».
+- [x] Leaving any edit screen with changes offers only « Annuler » and « Quitter ».
+- [x] The macOS save and conflict dialogs are unchanged.
 
 ## [x] 2026-12-29-690 Site, « Comparer » page: missing features in « Toutes les fonctions »
 

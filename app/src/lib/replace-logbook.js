@@ -150,12 +150,13 @@ export function replaceQuestion(open) {
 }
 
 /**
- * The dialog « Remplacer le carnet ? » as keys and values, for f7.dialog. Android: « Annuler », « Exporter d’abord », then
- * « Remplacer » in the error colour; iOS: an alert with its buttons stacked, « Exporter d’abord », « Remplacer »
- * (destructive), « Annuler » in bold. The Benthic+ logbook has no « Exporter d’abord ».
+ * The dialog « Remplacer le carnet ? » as keys and values, for f7.dialog (task 2026-12-29-689). Android and the desktop: « Remplacer »
+ * is the filled primary button after « Annuler »; on a tablet and the desktop « Exporter d’abord » stands alone at the start, the
+ * Android phone has none (its text still says to export first). iOS: an alert with its buttons stacked, « Exporter d’abord »,
+ * « Remplacer » (destructive), « Annuler » in bold. The Benthic+ logbook has no « Exporter d’abord ».
  * @param {{ kind: 'device'|'plus', name: string, n: number, device: 'phone'|'tablet'|'iphone'|'ipad'|'desktop', ios: boolean }} o
  * @param {(key: string, params?: Record<string, unknown>) => string} t
- * @returns {{ title: string, text: string, vertical: boolean, buttons: { text: string, value: 'cancel'|'export'|'replace', bold?: boolean, danger?: boolean }[] }}
+ * @returns {{ title: string, text: string, vertical: boolean, buttons: ReplaceButton[] }}
  */
 export function replaceDialog(o, t) {
   const suffix = { phone: 'Phone', tablet: 'Tablet', iphone: 'Iphone', ipad: 'Ipad', desktop: 'Desktop' }[o.device];
@@ -163,15 +164,22 @@ export function replaceDialog(o, t) {
   const text = device
     ? [t(`welcomeSteps.menuReplace.device${suffix}`, { name: o.name, n: o.n }), t('welcomeSteps.menuReplace.deviceHint')]
     : [t('welcomeSteps.menuReplace.plus', { name: o.name }), t('welcomeSteps.menuReplace.plusHint')];
-  /** @type {{ text: string, value: 'cancel'|'export'|'replace', bold?: boolean, danger?: boolean }} */
+  /** @type {ReplaceButton} */
   const cancel = { text: t('dialog.cancel'), value: 'cancel' };
-  const exportFirst = /** @type {const} */ ({ text: t('welcomeSteps.menuReplace.exportFirst'), value: 'export' });
-  const replace = /** @type {const} */ ({ text: t('welcomeSteps.menuReplace.action'), value: 'replace', danger: true });
+  /** @type {ReplaceButton} */
+  const exportFirst = { text: t('welcomeSteps.menuReplace.exportFirst'), value: 'export' };
+  const replaceText = t('welcomeSteps.menuReplace.action');
+  /** @type {ReplaceButton[]} */
   const buttons = o.ios
-    ? [...(device ? [exportFirst] : []), replace, { ...cancel, bold: true }]
-    : [cancel, ...(device ? [exportFirst] : []), replace];
+    ? [...(device ? [exportFirst] : []), { text: replaceText, value: 'replace', danger: true }, { ...cancel, bold: true }]
+    : [...(device && o.device !== 'phone' ? [{ ...exportFirst, start: true }] : []), cancel, { text: replaceText, value: 'replace', primary: true }];
   return { title: t('welcomeSteps.menuReplace.title'), text: text.join('\n\n'), vertical: o.ios && buttons.length > 2, buttons };
 }
+
+/**
+ * @typedef {{ text: string, value: 'cancel'|'export'|'replace', bold?: boolean, danger?: boolean, primary?: boolean, start?: boolean }} ReplaceButton
+ *   `primary`: the filled primary button; `start`: alone at the start of the row; `danger`: iOS's destructive action
+ */
 
 /**
  * Asks « Remplacer le carnet ? » until the diver replaces or cancels: « Exporter d’abord » opens « Exporter le carnet » and the

@@ -372,7 +372,7 @@
       {/if}
     {/snippet}
   </Navbar>
-  <LeaveGuard bind:this={guard} noun="computer" {dirty} {save} leave={() => f7router.back()} />
+  <LeaveGuard bind:this={guard} noun="computer" {dirty} leave={() => f7router.back()} />
 
   {#if layout.split}
     {#if !layout.desktop}

@@ -118,11 +118,9 @@
   }
 
   // Leaving with changes asks first (components/LeaveGuard.svelte): the draft
-  // against the filter applied when the screen opened. Its "Enregistrer" is
-  // "Save this filter", and the screen is left once the filter is kept.
+  // against the filter applied when the screen opened.
   const dirty = () => isDirty(filter.applied, filter.draft);
   let guard = /** @type {LeaveGuard|undefined} */ (undefined);
-  let leaveAfterSave = false;
 
   // "Save this filter": a name, then one undoable step.
   let naming = $state(false);
@@ -142,7 +140,6 @@
 
   function cancelNaming() {
     naming = false;
-    leaveAfterSave = false;
   }
 
   /** @param {string} text */
@@ -160,7 +157,6 @@
       await savePreset(name, filter.draft, logbook.prefs);
       naming = false;
       undoToast(t('filter.saved', { name }));
-      if (leaveAfterSave) f7router.back();
     } catch (e) {
       const code = String(/** @type {any} */ (e)?.message ?? '');
       console.error('Save a filter', code);
@@ -239,17 +235,7 @@
       <Link class="bc-filter--clear" onClick={clearAll}>{t('filter.clearAll')}</Link>
     {/snippet}
   </Navbar>
-  <LeaveGuard
-    bind:this={guard}
-    noun="filter"
-    {dirty}
-    save={() => {
-      leaveAfterSave = true;
-      startSaving();
-    }}
-    leave={() => f7router.back()}
-    canSave={() => !isEmpty(filter.draft)}
-  />
+  <LeaveGuard bind:this={guard} noun="filter" {dirty} leave={() => f7router.back()} />
 
   {#if theme.ios}
     <Searchbar
