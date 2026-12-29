@@ -13433,3 +13433,27 @@ Christian reviewed the three-choice dialogs (TODO #423) on 29 December 2026. In 
 - [ ] On the Android phone, « Remplacer le carnet ? » has no « Exporter d’abord ».
 - [ ] Leaving any edit screen with changes offers only « Annuler » and « Quitter ».
 - [ ] The macOS save and conflict dialogs are unchanged.
+
+## [ ] 2026-12-29-690 Site, « Comparer » page: missing features in « Toutes les fonctions »
+
+Christian reviewed the feature table of the comparison page (Benthic, Benthic Desktop, Benthic+) on 29 December 2026. Add these rows, in every language, desktop and mobile (`site/features.mjs` or wherever the table lives):
+
+**Le carnet**
+- After « Carnet, voyages, recherche et filtre »: « Fiche de voyage complète : couverture, centre de plongée, documents, souvenirs » (Benthic+ only) and « Faune et flore : plus de 50 000 espèces aquatiques, avec photo et description » (Benthic+ only). Take the species count from the server's catalogue at build time, rounded down, as in task 688.
+- After « Importation d’Apple Santé et de Garmin Connect »: « Fusion des plongées notées à la main avec les plongées téléchargées » (all three offers).
+
+**Planifier et analyser**
+- The gas tools row becomes « Outils de gaz : EAD, MOD, meilleur mélange, mélangeur, désaturation et attente avant l’avion » (all three offers).
+
+**Équipement et plongeur**
+- Before « Brevets et documents »: « Profil du plongeur » (Benthic+ only).
+
+The striped rows restart at the top of each section (first row plain, then every other row shaded).
+
+Benthic has no offline maps: do not add any offline-map row.
+
+**Mock-ups** (`docs/mockups`, updated): `site-comparer`, `site-m-comparer`; `site-canvas.json`.
+
+**Check:**
+- [ ] The five rows above are in the table, in every language, with the right ticks per offer.
+- [ ] The striping restarts in each section.
