@@ -13477,3 +13477,34 @@ The photos in the mock-ups are Wikimedia Commons pictures used for illustration 
 - [x] Tablets and desktop are unchanged.
 
 Done in « Phone species list: 96 px pictures, count and date on two lines (task 691) ». New keys `species.rowLastDate`, `rowOneDate`, `rowOwnNote` in the eight languages; the drawing is 42 px on Android and 40 on the iPhone, as the boards draw it.
+
+## [ ] 2026-12-30-692 Species page: the whole Wikipedia article when the device is online
+
+Christian decided on 30 December 2026. Today the « Description » tab of a species page (Profil › Espèces observées › a species) shows the Wikipedia summary (the article's lead), then the attribution. The server keeps that summary in every language and the device keeps a copy for offline use. Benthic+ only, as today.
+
+**Decisions**
+- **Offline:** the summary only, as today.
+- **Online:** the whole article, in the same « Description » tab. The summary stays where it is; the rest of the article is added below it (it does not replace the summary).
+- **The whole article is never stored on the device** (no disk cache; memory only while the page is open).
+- **The app never contacts Wikipedia.** It asks the Benthic server for the article (the server side is a separate task).
+
+**1. The article** (mock-ups `*-article`): below the summary, the article's sections with their headings (18 px, semibold), paragraphs as in the summary, images full width with their caption and credit line under them, links kept. No references, infobox, tables or notes (the server removes them). The attribution at the end becomes « Article « ‹titre› » de Wikipédia » (link, external-link icon) « · CC BY-SA 4.0 ».
+
+**2. Loading** (`*-article-chargement`): the summary shows at once; under it a linear progress indicator and « Chargement de l’article… » until the rest arrives. The page does not jump when it arrives.
+
+**3. Failure** (`*-article-echec`): the summary stays; under it « Article entier indisponible » and a text button « Réessayer ».
+
+**4. Offline** (`*-hors-ligne`): under the summary, one grey line « Article entier accessible en ligne ». No icon, nothing else.
+
+**5. No article in the app's language** (`profil-espece-android-article-langue`, `ios-profil-espece-article-langue`): the summary stays machine-translated, with the small line « Traduit automatiquement de l’anglais » (the source language) under it. Online, after a divider, « Article en anglais » then the article in its original language, untranslated, marked with its `lang`. The attribution says « … de Wikipédia en anglais ». Same on tablets and desktop.
+
+**Platforms:** Android phone, Android tablet (landscape), iPhone, iPad, desktop. On tablets and desktop the mock-ups show the detail column scrolled to the end of the summary.
+
+**Mock-ups** (`docs/mockups`, new): `profil-espece-android-…`, `ios-profil-espece-…` (5 each: `article`, `article-chargement`, `article-echec`, `hors-ligne`, `article-langue`); `android-tablette-profil-especes-onglets-paysage-…`, `tablette-profil-especes-…`, `bureau-profil-especes-…` (4 each, without `article-langue`). The article's text and pictures in the mock-ups are placeholders.
+
+**Check:**
+- [ ] Online, the « Description » tab shows the summary, then the rest of the article with headings and pictures, then the new attribution.
+- [ ] Offline, only the summary and « Article entier accessible en ligne ».
+- [ ] While loading, the progress line; on failure, « Article entier indisponible » and « Réessayer ».
+- [ ] No request to any Wikipedia host from the app, and nothing of the article on disk.
+- [ ] Without an article in the app's language: the translated summary with its line, then « Article en anglais » and the original article.
