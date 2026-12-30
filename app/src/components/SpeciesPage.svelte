@@ -13,6 +13,10 @@
   // shown by its genus's or family's name, nor for one of the diver's own.
   // Task 2026-12-30-692: online, the rest of the Wikipedia article follows the summary in « Description », asked from the Benthic
   // server when the page opens (or when the network comes back) and held in this page's memory only, never on disk.
+  // Task 2026-12-30-694: on an Android tablet the header follows the width of the species column, not of the device (a container
+  // query): under 600 px the picture spans the top of a card that holds the names, the credit and the figures
+  // (android-tablette-profil-especes-paysage); from 600 px the picture and the texts sit side by side in one card
+  // (android-tablette-profil-especes-paysage-entete-b).
   import Icon from './Icon.svelte';
   import GearIcon from './GearIcon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
@@ -22,7 +26,7 @@
   import { t, currentLocale, currentLanguage } from '../lib/i18n.js';
   import { dateFormatOf, formatNumber } from '../lib/format.js';
   import { creditLine, firstAndLast, groupNameLine, recentDives, speciesTabs } from '../lib/species.js';
-  import { ios, phoneDevice } from '../lib/layout.svelte.js';
+  import { ios, desktopApp, phoneDevice } from '../lib/layout.svelte.js';
   import { diveParamOf } from '../lib/dive-id.js';
   import { filterLogbookBySpecies, speciesArticle, speciesDescription } from '../lib/species.svelte.js';
   import { articleView } from '../lib/species-article.js';
@@ -45,6 +49,8 @@
   const hero = $derived(look === 'page' || iosPhone);
   /** The iPad's picture (tablette-profil-especes): 420 by 260. */
   const pad = $derived(look === 'ios-pad');
+  /** The Android tablet's header, sized by its column (task 2026-12-30-694). */
+  const androidPad = $derived(look === 'dialog' && !desktopApp);
   let heroWidth = $state(0);
 
   /** undefined while it is read, null without an article. @type {import('../lib/species.js').SpeciesDescription|null|undefined} */
@@ -133,6 +139,7 @@
   {/if}
 {/snippet}
 
+{#snippet page()}
 <div class="bc-species-page" class:bc-species-page--phone={hero} class:bc-species-page--ios={iosPhone}>
   {#if hero}
     <div class="bc-species-page--hero" bind:clientWidth={heroWidth}>
@@ -144,6 +151,18 @@
       </div>
     </div>
     {@render photos()}
+  {:else if androidPad}
+    <div class="bc-species-page--top">
+      <div class="bc-species-page--header">
+        <SpeciesThumb speciesId={summary.speciesId} photo={summary.photo} own={summary.photo ? null : (summary.ownPhotos[0] ?? null)} drawing={summary.drawing} drawn={150} full fluid badge={false} class="bc-species-page--photo" />
+        <div class="bc-species-page--header-body">
+          {@render names()}
+          {#if credit}<p class="bc-species-page--credit">{credit}</p>{/if}
+          {@render figures()}
+        </div>
+      </div>
+      {@render photos()}
+    </div>
   {:else}
     <div class="bc-species-page--media" class:bc-species-page--media-pad={pad}>
       <SpeciesThumb speciesId={summary.speciesId} photo={summary.photo} own={summary.photo ? null : (summary.ownPhotos[0] ?? null)} drawing={summary.drawing} size={pad ? 420 : 456} height={pad ? 260 : 282} radius={24} full badge={false} class="bc-species-page--photo" />
@@ -152,7 +171,7 @@
     </div>
   {/if}
   <div class="bc-species-page--about">
-    {#if !hero}
+    {#if !hero && !androidPad}
       {@render names()}
       {@render figures()}
     {/if}
@@ -215,6 +234,13 @@
     {#if !summary.own && !summary.nameSource}<SpeciesRange speciesId={summary.speciesId} flush />{/if}
   </div>
 </div>
+{/snippet}
+
+{#if androidPad}
+  <div class="bc-species-page--column">{@render page()}</div>
+{:else}
+  {@render page()}
+{/if}
 
 <style>
   @layer bc.components {
@@ -562,6 +588,76 @@
 
       & .bc-species-page--credit {
         margin: 6px 0 0;
+      }
+    }
+
+    /* Android tablet (task 2026-12-30-694): the species column is the container its header reads. */
+    .bc-species-page--column {
+      container: bc-species-column / inline-size;
+    }
+
+    /* A column under 600 px (android-tablette-profil-especes-paysage): the picture, 16:9 and at most 320 px high, across the top
+       of a card that holds the names, the credit and the figures. */
+    .bc-species-page--header {
+      border-radius: 24px;
+      overflow: hidden;
+      background: var(--bc-surface);
+
+      & :global(.bc-species-page--photo) {
+        width: 100%;
+        max-height: 320px;
+        aspect-ratio: 16 / 9;
+        border-radius: 0;
+      }
+    }
+
+    .bc-species-page--header-body {
+      padding: 14px 18px 16px;
+
+      & .bc-species-page--credit {
+        margin: 6px 0 0;
+      }
+    }
+
+    /* A column of 600 px and more (android-tablette-profil-especes-paysage-entete-b): the picture, 4:3 and half the card, on the
+       left; the names at the top on the right, the figures level with the foot of the picture, then the credit. */
+    @container bc-species-column (min-width: 600px) {
+      .bc-species-page--header {
+        padding: 16px;
+        display: flex;
+        gap: 20px;
+
+        & :global(.bc-species-page--photo) {
+          align-self: flex-start;
+          width: 50%;
+          max-width: 520px;
+          max-height: none;
+          aspect-ratio: 4 / 3;
+          border-radius: 16px;
+        }
+
+        & :global(.bc-species-thumb--drawing) {
+          width: 140px;
+          height: 140px;
+        }
+      }
+
+      .bc-species-page--header-body {
+        flex: 1;
+        min-width: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+
+        & .bc-species-page--figures {
+          order: 1;
+          margin-top: auto;
+          padding-top: 14px;
+        }
+
+        & .bc-species-page--credit {
+          order: 2;
+        }
       }
     }
 

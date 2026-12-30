@@ -5,7 +5,8 @@
   // lib/species-drawings.js; the leaf on grey when it has none), with no badge: a drawing never passes for a photo. `size` is its
   // side in px; `radius` its corners; `badge` false hides the camera; `label` true shows « Votre photo » (or `pill`) as a pill instead (the
   // observation's big photo); `results` true draws the drawing larger, for the search results (task 2026-12-24-670); `stretch` true spans the width of its
-  // parent, `size` then giving only the drawing's proportions, and `drawn` sets the drawing's side (the Notes cards, task 2026-12-26-682).
+  // parent, `size` then giving only the drawing's proportions, and `drawn` sets the drawing's side (the Notes cards, task 2026-12-26-682);
+  // `fluid` true leaves its width, height and corners to the CSS of its parent (the Android tablet's species header, task 2026-12-30-694).
   import Icon from './Icon.svelte';
   import { cataloguePhotoSrc, ownPhotoSrc } from '../lib/species.svelte.js';
   import { speciesDrawing, drawingSize } from '../lib/species-drawings.js';
@@ -13,9 +14,9 @@
 
   /**
    * @type {{ speciesId: string, photo?: import('../lib/species.js').CataloguePhoto|null, own?: import('../lib/species.js').OwnPhoto|null,
-   *   drawing?: string|null, size?: number, height?: number, radius?: number, full?: boolean, badge?: boolean, label?: boolean, pill?: string, bigPill?: ''|'md'|'ios', results?: boolean, stretch?: boolean, drawn?: number, class?: string }}
+   *   drawing?: string|null, size?: number, height?: number, radius?: number, full?: boolean, badge?: boolean, label?: boolean, pill?: string, bigPill?: ''|'md'|'ios', results?: boolean, stretch?: boolean, fluid?: boolean, drawn?: number, class?: string }}
    */
-  let { speciesId, photo = null, own = null, drawing = null, size = 48, height = 0, radius = 10, full = false, badge = true, label = false, pill = '', bigPill = '', results = false, stretch = false, drawn = 0, class: extra = '' } = $props();
+  let { speciesId, photo = null, own = null, drawing = null, size = 48, height = 0, radius = 10, full = false, badge = true, label = false, pill = '', bigPill = '', results = false, stretch = false, fluid = false, drawn = 0, class: extra = '' } = $props();
 
   let src = $state('');
   let failed = $state(false);
@@ -40,7 +41,7 @@
   });
 </script>
 
-<span class="bc-species-thumb {extra}" role="img" aria-label={t('species.photo')} style="width: {stretch ? '100%' : `${size}px`}; height: {height || size}px; border-radius: {radius}px; background: {art.background}" data-drawing={shown ? null : (art.key ?? 'none')}>
+<span class="bc-species-thumb {extra}" role="img" aria-label={t('species.photo')} style="{fluid ? '' : `width: ${stretch ? '100%' : `${size}px`}; height: ${height || size}px; border-radius: ${radius}px; `}background: {art.background}" data-drawing={shown ? null : (art.key ?? 'none')}>
   {#if shown}
     <img class="bc-species-thumb--image" {src} alt="" loading="lazy" onerror={() => (failed = true)} />
   {:else}
