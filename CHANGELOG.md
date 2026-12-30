@@ -8,6 +8,34 @@ in fewer words.
 
 ## [Unreleased]
 
+## [1.0.0-rc.2] - 2026-12-30
+
+Second release candidate of 1.0.0.
+
+### Added
+
+- Species page (Benthic+, tasks 692 and 693): when the device is online, the whole Wikipedia article is shown under the
+  summary, sections and images included, from the Benthic server's cache (`GET /v1/species/article`); offline, the
+  summary stays. The server never asks Wikipedia on its own: the cache is refreshed from the admin console only. A
+  source in another language is marked as automatically translated, with its original language.
+- Species page (Benthic+, task 695): the species photo opens full screen in the platform's photo viewer, followed by the
+  diver's photos of that species; the species photo has no actions and shows its names and credit. A « Vos photos »
+  thumbnail opens the same series at that photo.
+
+### Changed
+
+- Dialogs (task 689): the questions before replacing a logbook, importing a Benthic file or leaving without saving offer
+  fewer choices, with one filled main button.
+- Phone species list (task 691): 96 px pictures, the number of dives and the last date on two lines.
+- Public site comparison table (task 690): trip page, species, merge, gas tools and diver profile rows.
+- Store listings: new Google Play and App Store texts in every language, without price.
+
+### Fixed
+
+- Android tablet species page (task 694): the photo and the names fill the column's width (side by side from 600 px,
+  stacked under it), with no empty space beside them.
+- iPhone and iPad photo viewer: a long back label (species name, trip place) stays on one line and is cut short.
+
 ## [1.0.0-rc.1] - 2026-12-29
 
 First release candidate of 1.0.0.

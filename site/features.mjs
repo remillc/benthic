@@ -1494,9 +1494,9 @@ ${row(a.site, a.line, '', `<span class="bc-feature-art--action bc-feature-art--f
     }
     case 'photos': {
       const licence = (/** @type {string} */ l) => (l === 'pd' ? a.pd : l);
-      return `<div class="bc-feature-art--caption">${a.dive}</div>
-<div class="bc-feature-art--photos">${PHOTOS.map(([file], i) => `<span class="bc-feature-art--photo">${img(file, a.alts[i])}${i === 1 ? '<span class="bc-feature-art--play"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>' : ''}</span>`).join('')}</div>
-<div class="bc-feature-art--credit">${a.credit} ${PHOTOS.map(([, author, l]) => `${author} (${licence(l)})`).join(' · ')}</div>`;
+      // The authors stay in each photo's tooltip, as their licences ask; the dive's caption sits under the photos.
+      return `<div class="bc-feature-art--photos">${PHOTOS.map(([file, author, l], i) => `<span class="bc-feature-art--photo">${img(file, a.alts[i], '', ` title="${a.alts[i]} · ${a.credit} ${author} (${licence(l)})"`)}${i === 1 ? '<span class="bc-feature-art--play"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>' : ''}</span>`).join('')}</div>
+<div class="bc-feature-art--caption">${a.dive}</div>`;
     }
     case 'trips': {
       const m = MAP_SHOTS.bonaire;
