@@ -8526,6 +8526,9 @@
     "rowLast": "{dives} · 마지막 {date}",
     "rowOne": "{dives} · {date}",
     "rowOwn": "{dives} · 직접 추가함",
+    "rowLastDate": "마지막 {date}",
+    "rowOneDate": "{date}",
+    "rowOwnNote": "직접 추가함",
     "empty": "아직 종이 없습니다. 다이빙의 메모 탭에서 추가하세요.",
     "noMatch": "“{text}”에 맞는 종이 없습니다",
     "divesWord": {

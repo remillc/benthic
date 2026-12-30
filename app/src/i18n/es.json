@@ -8822,6 +8822,9 @@
     "rowLast": "{dives} · última el {date}",
     "rowOne": "{dives} · el {date}",
     "rowOwn": "{dives} · añadida por usted",
+    "rowLastDate": "última el {date}",
+    "rowOneDate": "el {date}",
+    "rowOwnNote": "añadida por usted",
     "empty": "Aún no hay especies. Añádalas en la pestaña Notas de una inmersión.",
     "noMatch": "Ninguna especie coincide con «{text}»",
     "divesWord": {

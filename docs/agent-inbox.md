@@ -13460,7 +13460,7 @@ Benthic has no offline maps: do not add any offline-map row.
 
 Done in « Site, comparison table: trip page, species, merge, gas tools, diver profile (task 690) ». The species row reads `SPECIES_COUNT` (the build's catalogue count, rounded down to ten thousand, as task 688), formatted per language. Every group now starts on a plain row (`altFirst` removed). Left as is, for Christian: the mock-ups still draw the gas tools row without « désaturation et attente avant l’avion » and do not draw the « Voyages » row of the gear group (kept since task 527).
 
-## [ ] 2026-12-29-691 Phone: « Espèces observées » list, bigger pictures
+## [x] 2026-12-29-691 Phone: « Espèces observées » list, bigger pictures
 
 Christian asked on 30 December 2026 for bigger species pictures in the « Espèces observées » list (Profil, Benthic+), on the phone only (Android and iPhone; tablets and desktop unchanged).
 
@@ -13472,6 +13472,8 @@ The photos in the mock-ups are Wikimedia Commons pictures used for illustration 
 **Mock-ups** (`docs/mockups`, updated): `profil-especes-android`, `ios-profil-especes`.
 
 **Check:**
-- [ ] On an Android phone and an iPhone, the list's pictures are 96 × 96 and show the species photo when there is one.
-- [ ] The count and the date are on two lines; no date is cut.
-- [ ] Tablets and desktop are unchanged.
+- [x] On an Android phone and an iPhone, the list's pictures are 96 × 96 and show the species photo when there is one.
+- [x] The count and the date are on two lines; no date is cut.
+- [x] Tablets and desktop are unchanged.
+
+Done in « Phone species list: 96 px pictures, count and date on two lines (task 691) ». New keys `species.rowLastDate`, `rowOneDate`, `rowOwnNote` in the eight languages; the drawing is 42 px on Android and 40 on the iPhone, as the boards draw it.

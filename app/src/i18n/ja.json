@@ -8526,6 +8526,9 @@
     "rowLast": "{dives}・最後は{date}",
     "rowOne": "{dives}・{date}",
     "rowOwn": "{dives}・あなたが追加",
+    "rowLastDate": "最後は{date}",
+    "rowOneDate": "{date}",
+    "rowOwnNote": "あなたが追加",
     "empty": "まだ種がありません。ダイビングの「メモ」タブで追加できます。",
     "noMatch": "「{text}」に一致する種はありません",
     "divesWord": {

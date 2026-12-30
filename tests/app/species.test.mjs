@@ -377,3 +377,18 @@ test('a free user sees no trace: every entry point waits for speciesPlus()', () 
   // Without Benthic+, writing is refused.
   assert.match(read('lib/species.svelte.js'), /SPECIES_PLUS_ONLY/);
 });
+
+// --- « Espèces observées » on a phone (task 2026-12-29-691) ----------------------------------------------------
+
+test('the phone list shows 96 px pictures and the count and the date on two lines', () => {
+  const list = read('components/SpeciesList.svelte');
+  assert.match(list, /size=\{phone \|\| iosPhone \? 96 : 60\} radius=\{phone \|\| iosPhone \? 16 : 12\} drawn=\{iosPhone \? 40 : phone \? 42 : 0\}/);
+  assert.match(list, /<span class="bc-species-list--meta">\{t\('species\.countDives', \{ n: s\.count \}\)\}<\/span>\s*<span class="bc-species-list--meta">\{rowDate\(s\)\}<\/span>/);
+  for (const lang of ['fr', 'en', 'de', 'es', 'it', 'ja', 'ko', 'zh']) {
+    const sp = JSON.parse(read(`i18n/${lang}.json`)).species;
+    for (const k of ['rowLastDate', 'rowOneDate', 'rowOwnNote']) assert.ok(sp[k], `${lang} ${k}`);
+    assert.ok(sp.rowLastDate.includes('{date}') && sp.rowOneDate.includes('{date}'), lang);
+  }
+  const fr = JSON.parse(read('i18n/fr.json')).species;
+  assert.deepEqual([fr.rowLastDate, fr.rowOneDate, fr.rowOwnNote], ['dernière le {date}', 'le {date}', 'ajoutée par vous']);
+});

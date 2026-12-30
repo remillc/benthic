@@ -8526,6 +8526,9 @@
     "rowLast": "{dives} · 最近一次 {date}",
     "rowOne": "{dives} · {date}",
     "rowOwn": "{dives} · 由您添加",
+    "rowLastDate": "最近一次 {date}",
+    "rowOneDate": "{date}",
+    "rowOwnNote": "由您添加",
     "empty": "还没有物种。可在潜水的“备注”标签中添加。",
     "noMatch": "没有与“{text}”匹配的物种",
     "divesWord": {

@@ -8399,6 +8399,9 @@
     "rowLast": "{dives} · last on {date}",
     "rowOne": "{dives} · on {date}",
     "rowOwn": "{dives} · added by you",
+    "rowLastDate": "last on {date}",
+    "rowOneDate": "on {date}",
+    "rowOwnNote": "added by you",
     "empty": "No species yet. Add them in a dive’s Notes tab.",
     "noMatch": "No species matches “{text}”",
     "divesWord": {

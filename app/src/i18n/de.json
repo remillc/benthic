@@ -8526,6 +8526,9 @@
     "rowLast": "{dives} · zuletzt am {date}",
     "rowOne": "{dives} · am {date}",
     "rowOwn": "{dives} · von Ihnen hinzugefügt",
+    "rowLastDate": "zuletzt am {date}",
+    "rowOneDate": "am {date}",
+    "rowOwnNote": "von Ihnen hinzugefügt",
     "empty": "Noch keine Art. Fügen Sie Arten im Tab Notizen eines Tauchgangs hinzu.",
     "noMatch": "Keine Art passt zu „{text}“",
     "divesWord": {
