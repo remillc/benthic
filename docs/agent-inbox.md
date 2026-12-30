@@ -13535,3 +13535,27 @@ The other Android tablet species screens (tab « Plongées », genus name, the w
 - [x] With the species column under 600 dp, the picture fills the card at 16:9 (never more than 320 dp high) and the name sits under it in the same card.
 - [x] At 600 dp and more, picture and name side by side in one card, figures aligned with the bottom of the picture.
 - [x] No empty space beside the picture at any tablet width.
+
+## [ ] 2026-12-30-695 Species page: the species photo opens full screen, followed by « Vos photos »
+
+On the species page (Profil › Espèces observées › a species), the species photo at the top must be tappable (clickable on desktop) and open full screen.
+
+**Viewer:** the existing photo viewer of each platform (`*-photo-visionneuse`), with one series of images: the species photo first, then the diver's photos of that species, in the order of « Vos photos ». In the mock-ups: « 1 sur 4 » (the species photo and 3 of the diver's photos). Swiping (or « Suivante », the arrow keys and the thumbnail strip on desktop) goes from the species photo to the diver's photos.
+
+**On the species photo:**
+- No actions: no Partager, no Retirer, no options menu.
+- At the bottom: the common name, then the Latin name in italics; under it the credit line, as on the species page without « · Nom : WoRMS » (« Photo : J. Dupont, CC BY 4.0, Wikimedia Commons »).
+- No « Précédente » on the first image.
+- iPhone and iPad: the back button carries the species name (« Truite brune »).
+
+**On the diver's photos:** the viewer as today, with its usual actions and menu.
+
+The thumbnails of « Vos photos » on the species page open the same series at that photo.
+
+**Mock-ups** (`docs/mockups`, new): `profil-espece-android-photo`, `ios-profil-espece-photo`, `android-tablette-profil-espece-photo-paysage`, `tablette-profil-especes-photo` (iPad), `bureau-profil-especes-photo` (the viewer over the species page). The photo in the mock-ups is a placeholder.
+
+**Check:**
+- [ ] Tapping (clicking) the species photo opens the viewer at « 1 sur N », N = 1 + the diver's photos of that species.
+- [ ] The species photo shows its name and credit, and no action.
+- [ ] Swiping or « Suivante » reaches the diver's photos, with their usual actions.
+- [ ] A « Vos photos » thumbnail opens the viewer at that photo.
