@@ -77,6 +77,18 @@ export const RELEASE_NOTES = {
           zh: '物种页面在设备联网时显示完整的维基百科条目，离线时显示摘要。',
         },
         {
+          label: 'new',
+          only: 'plus',
+          fr: 'Sur la page d’une espèce, la photo s’ouvre en plein écran, suivie de vos photos de cette espèce.',
+          en: 'On a species’ page, the photo opens full screen, followed by your photos of that species.',
+          de: 'Auf der Seite einer Art öffnet sich das Foto im Vollbild, gefolgt von Ihren Fotos dieser Art.',
+          es: 'En la página de una especie, la foto se abre en pantalla completa, seguida de sus fotos de esa especie.',
+          ja: '種のページで写真を全画面で開けます。続けてその種のあなたの写真を表示します。',
+          it: 'Nella pagina di una specie, la foto si apre a schermo intero, seguita dalle tue foto di quella specie.',
+          ko: '종 페이지에서 사진을 전체 화면으로 열 수 있어요. 이어서 그 종의 내 사진을 보여 줘요.',
+          zh: '在物种页面上，照片可以全屏打开，随后是您拍摄的该物种的照片。',
+        },
+        {
           label: 'fixed',
           only: 'plus',
           fr: 'Sur une tablette Android, la photo d’une espèce et son nom remplissent la largeur de la page, sans espace vide à côté.',

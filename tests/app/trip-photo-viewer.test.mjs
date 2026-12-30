@@ -36,14 +36,14 @@ test('the trip opens the viewer on the photo tapped, over all its photos, with T
 
 test('in a trip, the viewer offers Partager and Télécharger only, « n sur N », and the dive in the caption on every device', () => {
   assert.match(viewer, /const trip = \$derived\(!!ondownload\);/);
-  assert.match(viewer, /const hasMenu = \$derived\(!trip && menuOptions\.length > 0\);/);
+  assert.match(viewer, /const hasMenu = \$derived\(!trip && (?:!lead && )?menuOptions\.length > 0\);/);   // `lead`: a species' photo (task 695)
   assert.match(viewer, /const positionText = \$derived\(t\('detail\.mediaViewerOf', \{ n: index \+ 1, total: items\.length \}\)\);/);
   // One Télécharger per layout: Android (top bar), iPhone and iPad (toolbar), desktop (top bar).
   assert.equal(viewer.match(/onclick=\{\(\) => item && ondownload\?\.\(item\)\}/g)?.length, 3);
   // The dive opens from the caption: Android, iPhone and iPad, desktop.
   assert.equal(viewer.match(/onclick=\{\(\) => item && onopendive\?\.\(item\)\}/g)?.length, 3);
   // No trash on the desktop or the iPhone in a trip.
-  assert.match(viewer, /\{#if !readOnly && !trip\}/);
+  assert.match(viewer, /\{#if !readOnly && !trip(?: && !lead)?\}/);
   assert.equal(t('detail.mediaViewerOf', { n: 3, total: 22 }).replace(/\s/g, ' '), '3 sur 22');
 });
 

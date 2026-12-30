@@ -289,3 +289,14 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **Where it could appear:** the help of Mon profil › Espèces observées, the release notes.
 - **Source:** task 2026-12-30-692; `app/src/lib/species-article.js`, `app/src/components/SpeciesArticle.svelte`,
   `app/src/components/SpeciesDescription.svelte`, `app/src/components/SpeciesPage.svelte`.
+
+## A species' photo full screen, then your photos of it
+
+- **What it does:** on a species' page, a tap on the photo at the top opens it full screen, with the species' name and the
+  photo's credit, and no button. A swipe (‹ › and the arrow keys on a tablet and on the computer) then goes through your
+  photos of that species, in the order of « Vos photos », each with its usual buttons (share, remove, use as the site's
+  photo). A tap on a « Vos photos » thumbnail opens the same series at that photo.
+- **For whom:** Benthic+.
+- **Where it could appear:** a tip on the species' page, the help of Mon profil › Espèces observées, the release notes.
+- **Source:** task 2026-12-30-695; `app/src/components/SpeciesPhotoViewer.svelte`, `app/src/lib/species.js`
+  (`speciesPhotoSeries`), `app/src/components/MediaViewerBody.svelte` (`species`).
