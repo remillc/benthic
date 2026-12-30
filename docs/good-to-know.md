@@ -275,3 +275,17 @@ When a change makes such a feature, or changes one listed here, add or update it
 - **Where it could appear:** the « Kit » tip, the help of Mon profil › Équipement, the release notes.
 - **Source:** task 2026-12-26-681; `app/src/lib/kit-from-dive.js`, `app/src/components/DesktopDiveFields.svelte`,
   `app/src/components/KitNameDialog.svelte`, `app/src/lib/kit-name-ios.js`.
+
+---
+
+## A species' whole Wikipedia article, online only
+
+- **What it does:** online, a species' « Description » tab shows the rest of its Wikipedia article under the summary
+  (sections, pictures with their credit, links that open the browser), asked from the Benthic server when the page opens;
+  offline, only the summary and « Article entier accessible en ligne ». The article is never kept on the device: it is
+  asked again each time the page opens. When the article has no version in the app's language, it shows in its original
+  language after « Article en anglais », and a machine-translated summary says so.
+- **For whom:** Benthic+.
+- **Where it could appear:** the help of Mon profil › Espèces observées, the release notes.
+- **Source:** task 2026-12-30-692; `app/src/lib/species-article.js`, `app/src/components/SpeciesArticle.svelte`,
+  `app/src/components/SpeciesDescription.svelte`, `app/src/components/SpeciesPage.svelte`.

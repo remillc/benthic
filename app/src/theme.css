@@ -668,6 +668,8 @@
     --bc-species-tab-off: #E7E4DD;
     --bc-species-count-off: #FFFFFF;
     --bc-species-divider: #E3E1DC;
+    /* The track of the progress line while a species' whole article loads (task 2026-12-30-692, *-article-chargement). */
+    --bc-species-progress-track: #DCE4EE;
     /* The tag after a name that is the species' genus's or family's (task 2026-12-24-668, *-genre boards): « Sébaste `genre` ». */
     --bc-species-name-tag: #E7E4DD;
     --bc-on-species-name-tag: #4B4A47;
@@ -1157,6 +1159,7 @@
     --bc-species-tab-off: #2E3033;
     --bc-species-count-off: #1C1D1F;
     --bc-species-divider: #3A3C40;
+    --bc-species-progress-track: #2A3A4E;
     --bc-species-name-tag: #2E3033;
     --bc-on-species-name-tag: #B5B8BC;
     --bc-species-tonal: #1E3552;

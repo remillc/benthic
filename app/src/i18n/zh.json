@@ -8549,6 +8549,16 @@
     "sourceLine": "摘自{link}",
     "sourceLink": "维基百科条目",
     "sourceInLanguage": "（{language}）",
+    "articleLoading": "正在加载条目…",
+    "articleFailed": "无法显示完整条目",
+    "articleRetry": "重试",
+    "articleOffline": "联网后可查看完整条目",
+    "articleInLanguage": "{language}条目",
+    "articleSourceLine": "{link}",
+    "articleSourceLink": "维基百科条目“{title}”",
+    "articleSourceLinkInLanguage": "{language}维基百科条目“{title}”",
+    "translatedFromEnglish": "由英语机器翻译",
+    "translatedFrom": "由{language}机器翻译",
     "nameTag": {
       "genus": "属",
       "family": "科"

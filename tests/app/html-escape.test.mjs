@@ -110,8 +110,9 @@ test('Framework7\'s modal classes are only reached through the guarded app insta
 test('no new HTML sink appears outside the files read for it', () => {
   // Every interpolated value in these files goes through escapeHtml() (or is a constant of the app).
   assert.deepEqual(users(/\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML\s*\(/), ['components/DesktopSitePosMap.svelte', 'lib/slate-share.js', 'pages/Logbook.svelte']);
-  // {@html}: static icons, the app's own policy and terms files (Benthic+ and the free version), and the escaped plan slate.
-  assert.deepEqual(users(/\{@html\s/), ['components/AccountManage.svelte', 'components/FirstLaunchBenthicPlus.svelte', 'components/FreeTermsDialog.svelte', 'components/PlanSlate.svelte', 'components/SharedSitesTerms.svelte', 'pages/About.svelte', 'pages/AboutText.svelte', 'pages/Settings.svelte']);
+  // {@html}: static icons, the app's own policy and terms files (Benthic+ and the free version), the escaped plan slate, and a
+  // species' Wikipedia paragraphs (task 2026-12-30-692), sanitised by lib/species-article.js (tests/app/species-article.test.mjs).
+  assert.deepEqual(users(/\{@html\s/), ['components/AccountManage.svelte', 'components/FirstLaunchBenthicPlus.svelte', 'components/FreeTermsDialog.svelte', 'components/PlanSlate.svelte', 'components/SharedSitesTerms.svelte', 'components/SpeciesArticle.svelte', 'pages/About.svelte', 'pages/AboutText.svelte', 'pages/Settings.svelte']);
   // A dialog's or popover's `content` is raw HTML (lib/kit-name-ios.js: a constant field; the kit's name goes in as the input's value).
   assert.deepEqual(users(/\bcontent:\s*[`'"]/), ['lib/account-name.js', 'lib/kit-name-ios.js', 'lib/popup-menu.js', 'lib/replace-logbook-ui.js', 'pages/Download.svelte', 'pages/Settings.svelte']);
   assert.deepEqual(users(/f7\.(dialog|popover|actions)\.create\(\{[^\n]*\bcontent[,\s}]/), ['pages/Account.svelte']);

@@ -13478,7 +13478,9 @@ The photos in the mock-ups are Wikimedia Commons pictures used for illustration 
 
 Done in « Phone species list: 96 px pictures, count and date on two lines (task 691) ». New keys `species.rowLastDate`, `rowOneDate`, `rowOwnNote` in the eight languages; the drawing is 42 px on Android and 40 on the iPhone, as the boards draw it.
 
-## [ ] 2026-12-30-692 Species page: the whole Wikipedia article when the device is online
+## [x] 2026-12-30-692 Species page: the whole Wikipedia article when the device is online
+
+Done in Show the whole Wikipedia article on a species page when online
 
 Christian decided on 30 December 2026. Today the « Description » tab of a species page (Profil › Espèces observées › a species) shows the Wikipedia summary (the article's lead), then the attribution. The server keeps that summary in every language and the device keeps a copy for offline use. Benthic+ only, as today.
 

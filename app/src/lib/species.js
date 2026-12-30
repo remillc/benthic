@@ -59,7 +59,9 @@ export const HABITATS = /** @type {const} */ (['freshwater', 'brackish', 'marine
  * A species' description (task 2026-12-23-661): the lead of its Wikipedia article in `lang` (the app's language, else English),
  * plain text with one paragraph per line, shown as is under its attribution. Never written to the files: the device keeps it
  * (lib/species.svelte.js), and the server gives it with the species (search, lookup).
- * @typedef {{ lang: string, title: string, text: string, url: string, license: string }} SpeciesDescription
+ * @typedef {{ lang: string, title: string, text: string, url: string, license: string, translatedFrom?: string }} SpeciesDescription
+ * `translatedFrom` (task 2026-12-30-692): the language the server machine-translated the text from (« Traduit automatiquement de
+ * l’anglais »); absent for Wikipedia's own text.
  */
 /** @typedef {{ hash: string, diveId: string }} OwnPhoto */
 /**
@@ -526,6 +528,7 @@ export function speciesDescriptionOf(d) {
   return {
     lang: typeof d.lang === 'string' ? d.lang : '', title: typeof d.title === 'string' ? d.title : '', text: d.text.trim(), url: d.url,
     license: typeof d.license === 'string' && d.license ? d.license : 'CC BY-SA 4.0',
+    ...(typeof d.translatedFrom === 'string' && /^[a-z]{2,3}$/.test(d.translatedFrom) ? { translatedFrom: d.translatedFrom } : {}),
   };
 }
 

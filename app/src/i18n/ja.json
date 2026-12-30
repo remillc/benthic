@@ -8549,6 +8549,16 @@
     "sourceLine": "{link}より抜粋",
     "sourceLink": "ウィキペディアの記事",
     "sourceInLanguage": "（{language}）",
+    "articleLoading": "記事を読み込み中…",
+    "articleFailed": "記事全文を表示できません",
+    "articleRetry": "再試行",
+    "articleOffline": "記事全文はオンラインで表示できます",
+    "articleInLanguage": "{language}の記事",
+    "articleSourceLine": "{link}",
+    "articleSourceLink": "ウィキペディアの記事「{title}」",
+    "articleSourceLinkInLanguage": "{language}版ウィキペディアの記事「{title}」",
+    "translatedFromEnglish": "英語から機械翻訳",
+    "translatedFrom": "{language}から機械翻訳",
     "nameTag": {
       "genus": "属",
       "family": "科"

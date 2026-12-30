@@ -590,6 +590,20 @@ export async function speciesDescription(speciesId) {
   return kept?.description ?? null;
 }
 
+/**
+ * The whole Wikipedia article of a species (task 2026-12-30-692), from the Benthic server: null when there is none, or no session.
+ * Never kept: the species' page holds it in memory while it is open. Throws when the server cannot give it (the network, a
+ * Wikipedia that does not answer the server): the page then offers « Réessayer ».
+ * @param {string} speciesId
+ * @returns {Promise<import('./species-article.js').SpeciesArticle|null>}
+ */
+export async function speciesArticle(speciesId) {
+  if (!speciesId || isOwnSpecies(speciesId)) return null;
+  const token = await sessionToken();
+  if (!token) return null;
+  return (await api().speciesArticle(token, { id: speciesId, lang: descriptionLang() })).article;
+}
+
 let refreshedIn = '';
 /**
  * Once per session and language, while there is a network: the descriptions of the logbook's catalogue species that the device

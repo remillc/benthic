@@ -8423,6 +8423,16 @@
     "sourceLine": "Excerpt from the {link}",
     "sourceLink": "Wikipedia article",
     "sourceInLanguage": "(in {language})",
+    "articleLoading": "Loading the article…",
+    "articleFailed": "Full article unavailable",
+    "articleRetry": "Try again",
+    "articleOffline": "Full article available online",
+    "articleInLanguage": "Article in {language}",
+    "articleSourceLine": "Article {link}",
+    "articleSourceLink": "“{title}” from Wikipedia",
+    "articleSourceLinkInLanguage": "“{title}” from Wikipedia in {language}",
+    "translatedFromEnglish": "Machine-translated from English",
+    "translatedFrom": "Machine-translated from {language}",
     "nameTag": {
       "genus": "genus",
       "family": "family"
