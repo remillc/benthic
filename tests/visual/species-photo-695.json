@@ -1,0 +1,201 @@
+[
+ {
+  "name": "695-photo__phone",
+  "mockup": "docs/mockups/profil-espece-android-photo.dc.html",
+  "device": "phone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => {\n  const S = await import('/src/lib/species.svelte.js');\n  const L = await import('/src/lib/logbook.svelte.js');\n  const I = await import('/src/lib/inventory.js');\n  const M = await import('/src/lib/dive-media.svelte.js');\n  for (let i = 0; i < 60 && !L.logbook.dives.length; i++) await new Promise((r) => setTimeout(r, 250));\n  const dives = L.logbook.dives.slice().sort((a, b) => b.date.localeCompare(a.date));\n  const key = (d) => I.diveKeyOf(d);\n  await S.loadSpecies();\n  if (S.speciesState.observations.length) return 'have';\n  const fish = 'M3 12c3.5-4.5 9-5.5 13-2.5l4-3v11l-4-3c-4 3-9.5 2-13-2.5zM7.5 11.2v.01';\n  const paint = (w, h, from, to, icon) => {\n    const cv = document.createElement('canvas');\n    cv.width = w; cv.height = h;\n    const g = cv.getContext('2d');\n    const gr = g.createLinearGradient(w * 0.33, 0, w * 0.67, h);\n    gr.addColorStop(0, from); gr.addColorStop(1, to);\n    g.fillStyle = gr; g.fillRect(0, 0, w, h);\n    if (icon) { const s = icon / 24; g.save(); g.translate((w - icon) / 2, (h - icon) / 2); g.scale(s, s); g.lineWidth = 1.4; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(255,255,255,0.92)'; g.stroke(new Path2D(fish)); g.restore(); }\n    return cv;\n  };\n  const file = async (i, from, to) => {\n    const cv = paint(400, 400, from, to, 0);\n    const bl = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));\n    return new File([bl], 'own' + i + '.jpg', { type: 'image/jpeg', lastModified: Date.UTC(2026, 1, 7, 9, 30 + i) });\n  };\n  const url = paint(1280, 720, '#7FB3D5', '#1F5C99', 393).toDataURL('image/jpeg', 0.92);\n  const thumb = paint(320, 180, '#7FB3D5', '#1F5C99', 98).toDataURL('image/jpeg', 0.9);\n  const trout = { id: 'worms:127186', name: 'Truite brune', scientificName: 'Salmo trutta', family: 'Salmonidés', habitats: ['freshwater', 'marine'], drawing: 'grouper', photo: { url, thumbUrl: thumb, author: 'J. Dupont', license: 'CC BY 4.0', source: 'Wikimedia Commons' } };\n  const colours = [['#A9C4E2', '#2D5E90'], ['#5584B5', '#0B2340'], ['#9EBAD8', '#163D66']];\n  for (let i = 0; i < 12; i++) {\n    const d = key(dives[i]);\n    const o = await S.addObservation({ diveId: d, species: trout });\n    if (i < 3) {\n      const [item] = await M.addDiveMediaItems(d, [await file(i, ...colours[i])]);\n      if (item) await S.changeObservation(o.id, { ownPhoto: { hash: item.hash, diveId: d } });\n    }\n  }\n  return 'ok';\n})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate(\"/profile/species/worms-127186\");return 1})()"
+   },
+   {
+    "wait": 3000
+   },
+   {
+    "eval": "(()=>{const b=[...document.querySelectorAll('button.bc-species-page--photo')].filter(n=>n.getClientRects().length);const e=b.pop();if(e)e.click();return b.length+(e?1:0)})()"
+   },
+   {
+    "wait": 2000
+   }
+  ],
+  "note": "Task 695: the species photo full screen, « 1 sur 4 », then the diver’s three photos. The photo is a 16:9 placeholder drawn like the mock-up’s."
+ },
+ {
+  "name": "695-photo__iphone",
+  "mockup": "docs/mockups/ios-profil-espece-photo.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => {\n  const S = await import('/src/lib/species.svelte.js');\n  const L = await import('/src/lib/logbook.svelte.js');\n  const I = await import('/src/lib/inventory.js');\n  const M = await import('/src/lib/dive-media.svelte.js');\n  for (let i = 0; i < 60 && !L.logbook.dives.length; i++) await new Promise((r) => setTimeout(r, 250));\n  const dives = L.logbook.dives.slice().sort((a, b) => b.date.localeCompare(a.date));\n  const key = (d) => I.diveKeyOf(d);\n  await S.loadSpecies();\n  if (S.speciesState.observations.length) return 'have';\n  const fish = 'M3 12c3.5-4.5 9-5.5 13-2.5l4-3v11l-4-3c-4 3-9.5 2-13-2.5zM7.5 11.2v.01';\n  const paint = (w, h, from, to, icon) => {\n    const cv = document.createElement('canvas');\n    cv.width = w; cv.height = h;\n    const g = cv.getContext('2d');\n    const gr = g.createLinearGradient(w * 0.33, 0, w * 0.67, h);\n    gr.addColorStop(0, from); gr.addColorStop(1, to);\n    g.fillStyle = gr; g.fillRect(0, 0, w, h);\n    if (icon) { const s = icon / 24; g.save(); g.translate((w - icon) / 2, (h - icon) / 2); g.scale(s, s); g.lineWidth = 1.4; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(255,255,255,0.92)'; g.stroke(new Path2D(fish)); g.restore(); }\n    return cv;\n  };\n  const file = async (i, from, to) => {\n    const cv = paint(400, 400, from, to, 0);\n    const bl = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));\n    return new File([bl], 'own' + i + '.jpg', { type: 'image/jpeg', lastModified: Date.UTC(2026, 1, 7, 9, 30 + i) });\n  };\n  const url = paint(1280, 720, '#7FB3D5', '#1F5C99', 393).toDataURL('image/jpeg', 0.92);\n  const thumb = paint(320, 180, '#7FB3D5', '#1F5C99', 98).toDataURL('image/jpeg', 0.9);\n  const trout = { id: 'worms:127186', name: 'Truite brune', scientificName: 'Salmo trutta', family: 'Salmonidés', habitats: ['freshwater', 'marine'], drawing: 'grouper', photo: { url, thumbUrl: thumb, author: 'J. Dupont', license: 'CC BY 4.0', source: 'Wikimedia Commons' } };\n  const colours = [['#A9C4E2', '#2D5E90'], ['#5584B5', '#0B2340'], ['#9EBAD8', '#163D66']];\n  for (let i = 0; i < 12; i++) {\n    const d = key(dives[i]);\n    const o = await S.addObservation({ diveId: d, species: trout });\n    if (i < 3) {\n      const [item] = await M.addDiveMediaItems(d, [await file(i, ...colours[i])]);\n      if (item) await S.changeObservation(o.id, { ownPhoto: { hash: item.hash, diveId: d } });\n    }\n  }\n  return 'ok';\n})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate(\"/profile/species/worms-127186\");return 1})()"
+   },
+   {
+    "wait": 3000
+   },
+   {
+    "eval": "(()=>{const b=[...document.querySelectorAll('button.bc-species-page--photo')].filter(n=>n.getClientRects().length);const e=b.pop();if(e)e.click();return b.length+(e?1:0)})()"
+   },
+   {
+    "wait": 2000
+   }
+  ],
+  "note": "Task 695: the species photo full screen, « 1 sur 4 », then the diver’s three photos. The photo is a 16:9 placeholder drawn like the mock-up’s."
+ },
+ {
+  "name": "695-photo__tablet",
+  "mockup": "docs/mockups/android-tablette-profil-espece-photo-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => {\n  const S = await import('/src/lib/species.svelte.js');\n  const L = await import('/src/lib/logbook.svelte.js');\n  const I = await import('/src/lib/inventory.js');\n  const M = await import('/src/lib/dive-media.svelte.js');\n  for (let i = 0; i < 60 && !L.logbook.dives.length; i++) await new Promise((r) => setTimeout(r, 250));\n  const dives = L.logbook.dives.slice().sort((a, b) => b.date.localeCompare(a.date));\n  const key = (d) => I.diveKeyOf(d);\n  await S.loadSpecies();\n  if (S.speciesState.observations.length) return 'have';\n  const fish = 'M3 12c3.5-4.5 9-5.5 13-2.5l4-3v11l-4-3c-4 3-9.5 2-13-2.5zM7.5 11.2v.01';\n  const paint = (w, h, from, to, icon) => {\n    const cv = document.createElement('canvas');\n    cv.width = w; cv.height = h;\n    const g = cv.getContext('2d');\n    const gr = g.createLinearGradient(w * 0.33, 0, w * 0.67, h);\n    gr.addColorStop(0, from); gr.addColorStop(1, to);\n    g.fillStyle = gr; g.fillRect(0, 0, w, h);\n    if (icon) { const s = icon / 24; g.save(); g.translate((w - icon) / 2, (h - icon) / 2); g.scale(s, s); g.lineWidth = 1.4; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(255,255,255,0.92)'; g.stroke(new Path2D(fish)); g.restore(); }\n    return cv;\n  };\n  const file = async (i, from, to) => {\n    const cv = paint(400, 400, from, to, 0);\n    const bl = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));\n    return new File([bl], 'own' + i + '.jpg', { type: 'image/jpeg', lastModified: Date.UTC(2026, 1, 7, 9, 30 + i) });\n  };\n  const url = paint(1280, 720, '#7FB3D5', '#1F5C99', 393).toDataURL('image/jpeg', 0.92);\n  const thumb = paint(320, 180, '#7FB3D5', '#1F5C99', 98).toDataURL('image/jpeg', 0.9);\n  const trout = { id: 'worms:127186', name: 'Truite brune', scientificName: 'Salmo trutta', family: 'Salmonidés', habitats: ['freshwater', 'marine'], drawing: 'grouper', photo: { url, thumbUrl: thumb, author: 'J. Dupont', license: 'CC BY 4.0', source: 'Wikimedia Commons' } };\n  const colours = [['#A9C4E2', '#2D5E90'], ['#5584B5', '#0B2340'], ['#9EBAD8', '#163D66']];\n  for (let i = 0; i < 12; i++) {\n    const d = key(dives[i]);\n    const o = await S.addObservation({ diveId: d, species: trout });\n    if (i < 3) {\n      const [item] = await M.addDiveMediaItems(d, [await file(i, ...colours[i])]);\n      if (item) await S.changeObservation(o.id, { ownPhoto: { hash: item.hash, diveId: d } });\n    }\n  }\n  return 'ok';\n})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate(\"/profile/species/worms-127186\");return 1})()"
+   },
+   {
+    "wait": 3000
+   },
+   {
+    "eval": "(()=>{const b=[...document.querySelectorAll('button.bc-species-page--photo')].filter(n=>n.getClientRects().length);const e=b.pop();if(e)e.click();return b.length+(e?1:0)})()"
+   },
+   {
+    "wait": 2000
+   }
+  ],
+  "note": "Task 695: the species photo full screen, « 1 sur 4 », then the diver’s three photos. The photo is a 16:9 placeholder drawn like the mock-up’s."
+ },
+ {
+  "name": "695-photo__ipad",
+  "mockup": "docs/mockups/tablette-profil-especes-photo.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');return 1})()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => {\n  const S = await import('/src/lib/species.svelte.js');\n  const L = await import('/src/lib/logbook.svelte.js');\n  const I = await import('/src/lib/inventory.js');\n  const M = await import('/src/lib/dive-media.svelte.js');\n  for (let i = 0; i < 60 && !L.logbook.dives.length; i++) await new Promise((r) => setTimeout(r, 250));\n  const dives = L.logbook.dives.slice().sort((a, b) => b.date.localeCompare(a.date));\n  const key = (d) => I.diveKeyOf(d);\n  await S.loadSpecies();\n  if (S.speciesState.observations.length) return 'have';\n  const fish = 'M3 12c3.5-4.5 9-5.5 13-2.5l4-3v11l-4-3c-4 3-9.5 2-13-2.5zM7.5 11.2v.01';\n  const paint = (w, h, from, to, icon) => {\n    const cv = document.createElement('canvas');\n    cv.width = w; cv.height = h;\n    const g = cv.getContext('2d');\n    const gr = g.createLinearGradient(w * 0.33, 0, w * 0.67, h);\n    gr.addColorStop(0, from); gr.addColorStop(1, to);\n    g.fillStyle = gr; g.fillRect(0, 0, w, h);\n    if (icon) { const s = icon / 24; g.save(); g.translate((w - icon) / 2, (h - icon) / 2); g.scale(s, s); g.lineWidth = 1.4; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(255,255,255,0.92)'; g.stroke(new Path2D(fish)); g.restore(); }\n    return cv;\n  };\n  const file = async (i, from, to) => {\n    const cv = paint(400, 400, from, to, 0);\n    const bl = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));\n    return new File([bl], 'own' + i + '.jpg', { type: 'image/jpeg', lastModified: Date.UTC(2026, 1, 7, 9, 30 + i) });\n  };\n  const url = paint(1280, 720, '#7FB3D5', '#1F5C99', 393).toDataURL('image/jpeg', 0.92);\n  const thumb = paint(320, 180, '#7FB3D5', '#1F5C99', 98).toDataURL('image/jpeg', 0.9);\n  const trout = { id: 'worms:127186', name: 'Truite brune', scientificName: 'Salmo trutta', family: 'Salmonidés', habitats: ['freshwater', 'marine'], drawing: 'grouper', photo: { url, thumbUrl: thumb, author: 'J. Dupont', license: 'CC BY 4.0', source: 'Wikimedia Commons' } };\n  const colours = [['#A9C4E2', '#2D5E90'], ['#5584B5', '#0B2340'], ['#9EBAD8', '#163D66']];\n  for (let i = 0; i < 12; i++) {\n    const d = key(dives[i]);\n    const o = await S.addObservation({ diveId: d, species: trout });\n    if (i < 3) {\n      const [item] = await M.addDiveMediaItems(d, [await file(i, ...colours[i])]);\n      if (item) await S.changeObservation(o.id, { ownPhoto: { hash: item.hash, diveId: d } });\n    }\n  }\n  return 'ok';\n})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate(\"/profile/species/worms-127186\");return 1})()"
+   },
+   {
+    "wait": 3000
+   },
+   {
+    "eval": "(()=>{const b=[...document.querySelectorAll('button.bc-species-page--photo')].filter(n=>n.getClientRects().length);const e=b.pop();if(e)e.click();return b.length+(e?1:0)})()"
+   },
+   {
+    "wait": 2000
+   }
+  ],
+  "note": "Task 695: the species photo full screen, « 1 sur 4 », then the diver’s three photos. The photo is a 16:9 placeholder drawn like the mock-up’s."
+ },
+ {
+  "name": "695-photo__desktop",
+  "mockup": "docs/mockups/bureau-profil-especes-photo.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');return 1})()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(async () => {\n  const S = await import('/src/lib/species.svelte.js');\n  const L = await import('/src/lib/logbook.svelte.js');\n  const I = await import('/src/lib/inventory.js');\n  const M = await import('/src/lib/dive-media.svelte.js');\n  for (let i = 0; i < 60 && !L.logbook.dives.length; i++) await new Promise((r) => setTimeout(r, 250));\n  const dives = L.logbook.dives.slice().sort((a, b) => b.date.localeCompare(a.date));\n  const key = (d) => I.diveKeyOf(d);\n  await S.loadSpecies();\n  if (S.speciesState.observations.length) return 'have';\n  const fish = 'M3 12c3.5-4.5 9-5.5 13-2.5l4-3v11l-4-3c-4 3-9.5 2-13-2.5zM7.5 11.2v.01';\n  const paint = (w, h, from, to, icon) => {\n    const cv = document.createElement('canvas');\n    cv.width = w; cv.height = h;\n    const g = cv.getContext('2d');\n    const gr = g.createLinearGradient(w * 0.33, 0, w * 0.67, h);\n    gr.addColorStop(0, from); gr.addColorStop(1, to);\n    g.fillStyle = gr; g.fillRect(0, 0, w, h);\n    if (icon) { const s = icon / 24; g.save(); g.translate((w - icon) / 2, (h - icon) / 2); g.scale(s, s); g.lineWidth = 1.4; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(255,255,255,0.92)'; g.stroke(new Path2D(fish)); g.restore(); }\n    return cv;\n  };\n  const file = async (i, from, to) => {\n    const cv = paint(400, 400, from, to, 0);\n    const bl = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));\n    return new File([bl], 'own' + i + '.jpg', { type: 'image/jpeg', lastModified: Date.UTC(2026, 1, 7, 9, 30 + i) });\n  };\n  const url = paint(1280, 720, '#7FB3D5', '#1F5C99', 393).toDataURL('image/jpeg', 0.92);\n  const thumb = paint(320, 180, '#7FB3D5', '#1F5C99', 98).toDataURL('image/jpeg', 0.9);\n  const trout = { id: 'worms:127186', name: 'Truite brune', scientificName: 'Salmo trutta', family: 'Salmonidés', habitats: ['freshwater', 'marine'], drawing: 'grouper', photo: { url, thumbUrl: thumb, author: 'J. Dupont', license: 'CC BY 4.0', source: 'Wikimedia Commons' } };\n  const colours = [['#A9C4E2', '#2D5E90'], ['#5584B5', '#0B2340'], ['#9EBAD8', '#163D66']];\n  for (let i = 0; i < 12; i++) {\n    const d = key(dives[i]);\n    const o = await S.addObservation({ diveId: d, species: trout });\n    if (i < 3) {\n      const [item] = await M.addDiveMediaItems(d, [await file(i, ...colours[i])]);\n      if (item) await S.changeObservation(o.id, { ownPhoto: { hash: item.hash, diveId: d } });\n    }\n  }\n  return 'ok';\n})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate(\"/profile/species/worms-127186\");return 1})()"
+   },
+   {
+    "wait": 3000
+   },
+   {
+    "eval": "(()=>{const b=[...document.querySelectorAll('button.bc-species-page--photo')].filter(n=>n.getClientRects().length);const e=b.pop();if(e)e.click();return b.length+(e?1:0)})()"
+   },
+   {
+    "wait": 2000
+   }
+  ],
+  "note": "Task 695: the species photo full screen, « 1 sur 4 », then the diver’s three photos. The photo is a 16:9 placeholder drawn like the mock-up’s."
+ }
+]

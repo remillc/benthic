@@ -13536,7 +13536,7 @@ The other Android tablet species screens (tab « Plongées », genus name, the w
 - [x] At 600 dp and more, picture and name side by side in one card, figures aligned with the bottom of the picture.
 - [x] No empty space beside the picture at any tablet width.
 
-## [ ] 2026-12-30-695 Species page: the species photo opens full screen, followed by « Vos photos »
+## [x] 2026-12-30-695 Species page: the species photo opens full screen, followed by « Vos photos »
 
 On the species page (Profil › Espèces observées › a species), the species photo at the top must be tappable (clickable on desktop) and open full screen.
 
@@ -13555,7 +13555,7 @@ The thumbnails of « Vos photos » on the species page open the same series at t
 **Mock-ups** (`docs/mockups`, new): `profil-espece-android-photo`, `ios-profil-espece-photo`, `android-tablette-profil-espece-photo-paysage`, `tablette-profil-especes-photo` (iPad), `bureau-profil-especes-photo` (the viewer over the species page). The photo in the mock-ups is a placeholder.
 
 **Check:**
-- [ ] Tapping (clicking) the species photo opens the viewer at « 1 sur N », N = 1 + the diver's photos of that species.
-- [ ] The species photo shows its name and credit, and no action.
-- [ ] Swiping or « Suivante » reaches the diver's photos, with their usual actions.
-- [ ] A « Vos photos » thumbnail opens the viewer at that photo.
+- [x] Tapping (clicking) the species photo opens the viewer at « 1 sur N », N = 1 + the diver's photos of that species.
+- [x] The species photo shows its name and credit, and no action.
+- [x] Swiping or « Suivante » reaches the diver's photos, with their usual actions.
+- [x] A « Vos photos » thumbnail opens the viewer at that photo.

@@ -1065,6 +1065,8 @@
     --bc-viewer-caption: rgb(255 255 255 / 0.85);
     --bc-viewer-dim: rgb(255 255 255 / 0.75);
     --bc-viewer-step: rgb(255 255 255 / 0.14);
+    /* A species' photos full screen (inbox task 2026-12-30-695): the page dots not on. */
+    --bc-viewer-dot: rgb(255 255 255 / 0.4);
     --bc-viewer-desk: #0B0B0C;
     --bc-viewer-snackbar: #E6E1E5;
     --bc-viewer-snackbar-ios: rgb(242 242 240 / 0.97);

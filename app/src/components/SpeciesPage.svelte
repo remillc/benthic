@@ -17,12 +17,15 @@
   // query): under 600 px the picture spans the top of a card that holds the names, the credit and the figures
   // (android-tablette-profil-especes-paysage); from 600 px the picture and the texts sit side by side in one card
   // (android-tablette-profil-especes-paysage-entete-b).
+  // Task 2026-12-30-695: the photo at the top opens full screen (SpeciesPhotoViewer.svelte), followed by the diver's photos;
+  // a « Vos photos » thumbnail opens the same series at that photo.
   import Icon from './Icon.svelte';
   import GearIcon from './GearIcon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
   import SpeciesDescription from './SpeciesDescription.svelte';
   import SpeciesNameTag from './SpeciesNameTag.svelte';
   import SpeciesRange from './SpeciesRange.svelte';
+  import SpeciesPhotoViewer from './SpeciesPhotoViewer.svelte';
   import { t, currentLocale, currentLanguage } from '../lib/i18n.js';
   import { dateFormatOf, formatNumber } from '../lib/format.js';
   import { creditLine, firstAndLast, groupNameLine, recentDives, speciesTabs } from '../lib/species.js';
@@ -52,6 +55,11 @@
   /** The Android tablet's header, sized by its column (task 2026-12-30-694). */
   const androidPad = $derived(look === 'dialog' && !desktopApp);
   let heroWidth = $state(0);
+
+  /** @type {SpeciesPhotoViewer|undefined} */
+  let photoViewer = $state();
+  /** The top picture opens the series: the catalogue's photo, else the diver's first; a drawing opens nothing. */
+  const openTop = $derived(summary.photo || summary.ownPhotos.length ? () => photoViewer?.open(summary.photo ? null : summary.ownPhotos[0].hash) : null);
 
   /** undefined while it is read, null without an article. @type {import('../lib/species.js').SpeciesDescription|null|undefined} */
   let description = $state(undefined);
@@ -133,7 +141,7 @@
     <p class="bc-species-page--heading">{t('species.yourPhotos')}</p>
     <div class="bc-species-page--photos">
       {#each summary.ownPhotos as p (p.hash)}
-        <SpeciesThumb speciesId={summary.speciesId} own={p} drawing={summary.drawing} size={hero ? 76 : 72} radius={iosPhone ? 10 : 12} />
+        <SpeciesThumb speciesId={summary.speciesId} own={p} drawing={summary.drawing} size={hero ? 76 : 72} radius={iosPhone ? 10 : 12} onopen={() => photoViewer?.open(p.hash)} />
       {/each}
     </div>
   {/if}
@@ -143,7 +151,7 @@
 <div class="bc-species-page" class:bc-species-page--phone={hero} class:bc-species-page--ios={iosPhone}>
   {#if hero}
     <div class="bc-species-page--hero" bind:clientWidth={heroWidth}>
-      <SpeciesThumb speciesId={summary.speciesId} photo={summary.photo} own={summary.photo ? null : (summary.ownPhotos[0] ?? null)} drawing={summary.drawing} size={heroWidth || 358} height={iosPhone ? 210 : 220} radius={0} full badge={false} class="bc-species-page--photo" />
+      <SpeciesThumb speciesId={summary.speciesId} photo={summary.photo} own={summary.photo ? null : (summary.ownPhotos[0] ?? null)} drawing={summary.drawing} size={heroWidth || 358} height={iosPhone ? 210 : 220} radius={0} full badge={false} onopen={openTop} class="bc-species-page--photo" />
       <div class="bc-species-page--hero-body">
         {@render names()}
         {#if credit}<p class="bc-species-page--credit">{credit}</p>{/if}
@@ -154,7 +162,7 @@
   {:else if androidPad}
     <div class="bc-species-page--top">
       <div class="bc-species-page--header">
-        <SpeciesThumb speciesId={summary.speciesId} photo={summary.photo} own={summary.photo ? null : (summary.ownPhotos[0] ?? null)} drawing={summary.drawing} drawn={150} full fluid badge={false} class="bc-species-page--photo" />
+        <SpeciesThumb speciesId={summary.speciesId} photo={summary.photo} own={summary.photo ? null : (summary.ownPhotos[0] ?? null)} drawing={summary.drawing} drawn={150} full fluid badge={false} onopen={openTop} class="bc-species-page--photo" />
         <div class="bc-species-page--header-body">
           {@render names()}
           {#if credit}<p class="bc-species-page--credit">{credit}</p>{/if}
@@ -165,7 +173,7 @@
     </div>
   {:else}
     <div class="bc-species-page--media" class:bc-species-page--media-pad={pad}>
-      <SpeciesThumb speciesId={summary.speciesId} photo={summary.photo} own={summary.photo ? null : (summary.ownPhotos[0] ?? null)} drawing={summary.drawing} size={pad ? 420 : 456} height={pad ? 260 : 282} radius={24} full badge={false} class="bc-species-page--photo" />
+      <SpeciesThumb speciesId={summary.speciesId} photo={summary.photo} own={summary.photo ? null : (summary.ownPhotos[0] ?? null)} drawing={summary.drawing} size={pad ? 420 : 456} height={pad ? 260 : 282} radius={24} full badge={false} onopen={openTop} class="bc-species-page--photo" />
       {#if credit}<p class="bc-species-page--credit">{credit}</p>{/if}
       {@render photos()}
     </div>
@@ -241,6 +249,8 @@
 {:else}
   {@render page()}
 {/if}
+
+<SpeciesPhotoViewer bind:this={photoViewer} {summary} />
 
 <style>
   @layer bc.components {

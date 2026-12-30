@@ -491,13 +491,51 @@ export function photoSourceName(source) {
 }
 
 /**
+ * The credit of a catalogue photo alone, without the source of the name (the photo full screen, task 2026-12-30-695):
+ * « Photo : J. Dupont, CC BY 4.0, Wikimedia Commons ».
+ * @param {CataloguePhoto} photo @param {(v: string) => string} label
+ */
+export function photoCredit(photo, label) {
+  return label([photo.author, photo.license, photoSourceName(photo.source)].filter(Boolean).join(', '));
+}
+
+/** @typedef {{ kind: 'species' }|{ kind: 'own', photo: OwnPhoto }} SeriesPicture */
+
+/**
+ * The pictures a species' page shows full screen (task 2026-12-30-695), in order: the catalogue's photo first when the species
+ * has one, then the diver's photos in the order of « Vos photos » (each once).
+ * @param {SpeciesSummary} s @returns {SeriesPicture[]}
+ */
+export function speciesPhotoSeries(s) {
+  /** @type {SeriesPicture[]} */
+  const out = s.photo ? [{ kind: 'species' }] : [];
+  const seen = new Set();
+  for (const photo of s.ownPhotos) {
+    if (seen.has(photo.hash)) continue;
+    seen.add(photo.hash);
+    out.push({ kind: 'own', photo });
+  }
+  return out;
+}
+
+/**
+ * Where the series opens: on the diver's photo `hash` (a « Vos photos » thumbnail), else on its first picture (the species'
+ * photo at the top of the page).
+ * @param {SeriesPicture[]} series @param {string|null} [hash]
+ */
+export function seriesStart(series, hash = null) {
+  if (!hash) return 0;
+  return Math.max(0, series.findIndex((p) => p.kind === 'own' && p.photo.hash === hash));
+}
+
+/**
  * The credit under a catalogue photo: « Photo : J. Dupont, CC BY 4.0, Wikimedia Commons · Nom : WoRMS ». `labels` gives the
  * two words in the app's language.
  * @param {CataloguePhoto|null} photo @param {string} speciesId @param {{ photo: (v: string) => string, name: (v: string) => string }} labels
  */
 export function creditLine(photo, speciesId, labels) {
   const parts = [];
-  if (photo) parts.push(labels.photo([photo.author, photo.license, photoSourceName(photo.source)].filter(Boolean).join(', ')));
+  if (photo) parts.push(photoCredit(photo, labels.photo));
   const names = namesProvider(speciesId);
   if (names) parts.push(labels.name(names));
   return parts.join(' · ');
