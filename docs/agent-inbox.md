@@ -13459,3 +13459,19 @@ Benthic has no offline maps: do not add any offline-map row.
 - [x] The striping restarts in each section.
 
 Done in « Site, comparison table: trip page, species, merge, gas tools, diver profile (task 690) ». The species row reads `SPECIES_COUNT` (the build's catalogue count, rounded down to ten thousand, as task 688), formatted per language. Every group now starts on a plain row (`altFirst` removed). Left as is, for Christian: the mock-ups still draw the gas tools row without « désaturation et attente avant l’avion » and do not draw the « Voyages » row of the gear group (kept since task 527).
+
+## [ ] 2026-12-29-691 Phone: « Espèces observées » list, bigger pictures
+
+Christian asked on 30 December 2026 for bigger species pictures in the « Espèces observées » list (Profil, Benthic+), on the phone only (Android and iPhone; tablets and desktop unchanged).
+
+- **Picture:** 96 × 96 (it was 70 on Android, 65 on iPhone), corner radius 16. It shows the species' photo (the catalogue photo, or the diver's own with the small camera badge, as today), the drawn icon on its coloured background only when there is no photo.
+- **Second line under the Latin name:** the count and the date now sit on two lines, so the date never breaks: « 12 plongées » then « dernière le 2026-12-20 » (« 1 plongée » then « le 2026-12-20 » or « ajoutée par vous »).
+
+The photos in the mock-ups are Wikimedia Commons pictures used for illustration only (the same as in the App Store screenshots); the app keeps using the catalogue's photos.
+
+**Mock-ups** (`docs/mockups`, updated): `profil-especes-android`, `ios-profil-especes`.
+
+**Check:**
+- [ ] On an Android phone and an iPhone, the list's pictures are 96 × 96 and show the species photo when there is one.
+- [ ] The count and the date are on two lines; no date is cut.
+- [ ] Tablets and desktop are unchanged.
