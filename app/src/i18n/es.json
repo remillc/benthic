@@ -8846,6 +8846,16 @@
     "sourceLine": "Extracto del {link}",
     "sourceLink": "artículo de Wikipedia",
     "sourceInLanguage": "(en {language})",
+    "articleLoading": "Cargando el artículo…",
+    "articleFailed": "Artículo completo no disponible",
+    "articleRetry": "Reintentar",
+    "articleOffline": "Artículo completo disponible en línea",
+    "articleInLanguage": "Artículo en {language}",
+    "articleSourceLine": "Artículo {link}",
+    "articleSourceLink": "«{title}» de Wikipedia",
+    "articleSourceLinkInLanguage": "«{title}» de Wikipedia en {language}",
+    "translatedFromEnglish": "Traducción automática del inglés",
+    "translatedFrom": "Traducción automática, idioma original: {language}",
     "nameTag": {
       "genus": "género",
       "family": "familia"

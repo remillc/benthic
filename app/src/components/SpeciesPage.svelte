@@ -11,6 +11,8 @@
   // chevron and inset separators of an iOS list.
   // Task 2026-12-26-678: « Répartition » at the bottom (SpeciesRange.svelte), with no « ce site » (no dive here); none for a species
   // shown by its genus's or family's name, nor for one of the diver's own.
+  // Task 2026-12-30-692: online, the rest of the Wikipedia article follows the summary in « Description », asked from the Benthic
+  // server when the page opens (or when the network comes back) and held in this page's memory only, never on disk.
   import Icon from './Icon.svelte';
   import GearIcon from './GearIcon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
@@ -22,7 +24,9 @@
   import { creditLine, firstAndLast, groupNameLine, recentDives, speciesTabs } from '../lib/species.js';
   import { ios, phoneDevice } from '../lib/layout.svelte.js';
   import { diveParamOf } from '../lib/dive-id.js';
-  import { filterLogbookBySpecies, speciesDescription } from '../lib/species.svelte.js';
+  import { filterLogbookBySpecies, speciesArticle, speciesDescription } from '../lib/species.svelte.js';
+  import { articleView } from '../lib/species-article.js';
+  import { connection } from '../lib/online.svelte.js';
   import { chooseSection } from '../lib/navigation.svelte.js';
   import { speciesLook } from '../lib/species-look.js';
 
@@ -49,14 +53,44 @@
   let tab = $state('description');
   const tabs = $derived(description === undefined ? [] : speciesTabs(description));
 
+  /**
+   * The whole article, in memory while the page is open (task 2026-12-30-692).
+   * @type {{ id: string, status: 'idle'|'loading'|'ready'|'failed', article: import('../lib/species-article.js').SpeciesArticle|null }}
+   */
+  let whole = $state({ id: '', status: 'idle', article: null });
+  const view = $derived(articleView({ online: connection.online, status: whole.status, article: whole.article }));
+
   // Another species: its description, and « Description » open again.
   $effect(() => {
     const id = summary.speciesId;
     description = undefined;
     tab = 'description';
+    whole = { id, status: 'idle', article: null };
     speciesDescription(id).then((d) => {
       if (summary.speciesId === id) description = d;
     });
+  });
+
+  /** Asks the server for the whole article. */
+  function loadArticle() {
+    const id = whole.id;
+    whole = { id, status: 'loading', article: null };
+    speciesArticle(id).then(
+      (article) => {
+        if (whole.id === id) whole = { id, status: 'ready', article };
+      },
+      () => {
+        if (whole.id === id) whole = { id, status: 'failed', article: null };
+      },
+    );
+  }
+
+  // Online with a summary shown: the rest of the article, once. Offline, an article not read yet is asked again when the network
+  // comes back (a failure while offline is the network's).
+  $effect(() => {
+    if (!description) return;
+    if (connection.online && whole.status === 'idle') loadArticle();
+    else if (!connection.online && (whole.status === 'loading' || whole.status === 'failed')) whole = { ...whole, status: 'idle' };
   });
 
   /** « 20 déc. 2026 » @param {string} iso */
@@ -156,7 +190,7 @@
       <div id="bc-species-panel" role={tabs.length ? 'tabpanel' : undefined} aria-labelledby={tabs.length ? `bc-species-tab-${tab}` : undefined}>
         {#if description && tab === 'description'}
           <div class="bc-species-page--card bc-species-page--card-joined bc-species-page--about-card">
-            <SpeciesDescription {description} />
+            <SpeciesDescription {description} {view} article={whole.article} onretry={loadArticle} />
           </div>
         {:else}
           <div class="bc-species-page--card bc-species-page--dives">

@@ -4,6 +4,7 @@
 // screens show their own translated text for each `code`.
 
 import { speciesDescriptionOf } from './species.js';
+import { speciesArticleOf } from './species-article.js';
 import { drawingKey } from './species-drawings.js';
 
 /** The codes the screens know. */
@@ -548,6 +549,19 @@ export function createServerApi({ baseUrl, transport }) {
       const r = await call('GET', `/v1/species/lookup?${query}`, undefined, { Authorization: `Bearer ${sessionToken}` });
       if (!Array.isArray(r.species)) throw unusableAnswer();
       return { species: catalogueSpecies(r.species, lang) };
+    },
+
+    /**
+     * The whole Wikipedia article of a catalogue species (task 2026-12-30-692; benthic-server task 693), its sections after the lead,
+     * in `lang` else in the language of the summary's source. The server fetches and keeps it; the app never asks Wikipedia.
+     * `article` null: Wikipedia has none (or none the app can show). Benthic+ only.
+     * @param {string} sessionToken @param {{ id: string, lang: string }} o
+     * @returns {Promise<{ article: import('./species-article.js').SpeciesArticle|null }>}
+     */
+    async speciesArticle(sessionToken, { id, lang }) {
+      const r = await call('GET', `/v1/species/article?${new URLSearchParams({ id, lang })}`, undefined, { Authorization: `Bearer ${sessionToken}` });
+      if (!r || typeof r !== 'object' || !('article' in r)) throw unusableAnswer();
+      return { article: speciesArticleOf(r.article) };
     },
 
     /**

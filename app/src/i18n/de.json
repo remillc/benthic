@@ -8550,6 +8550,16 @@
     "sourceLine": "Auszug aus dem {link}",
     "sourceLink": "Wikipedia-Artikel",
     "sourceInLanguage": "(auf {language})",
+    "articleLoading": "Artikel wird geladen…",
+    "articleFailed": "Ganzer Artikel nicht verfügbar",
+    "articleRetry": "Erneut versuchen",
+    "articleOffline": "Ganzer Artikel online verfügbar",
+    "articleInLanguage": "Artikel auf {language}",
+    "articleSourceLine": "Artikel {link}",
+    "articleSourceLink": "„{title}“ aus Wikipedia",
+    "articleSourceLinkInLanguage": "„{title}“ aus Wikipedia auf {language}",
+    "translatedFromEnglish": "Maschinell aus dem Englischen übersetzt",
+    "translatedFrom": "Maschinell übersetzt, Originalsprache: {language}",
     "nameTag": {
       "genus": "Gattung",
       "family": "Familie"
