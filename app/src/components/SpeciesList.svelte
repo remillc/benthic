@@ -6,6 +6,7 @@
   // 360 px list beside the species' page on a wide screen, the species shown lit; `onpick` takes the choice. Alone on an Android
   // phone (profil-especes-android) the rows sit in one card with a chevron each; on an iPhone (ios-profil-especes) the large title, the
   // system search field, a segmented control and an inset grouped list.
+  // On both phones (task 2026-12-29-691) the picture is 96 × 96 with 16 px corners, and the count and the date sit on two lines.
   import Icon from './Icon.svelte';
   import SpeciesThumb from './SpeciesThumb.svelte';
   import SpeciesNameTag from './SpeciesNameTag.svelte';
@@ -51,6 +52,12 @@
     return s.count === 1 ? t('species.rowOne', { dives, date: formatDate(s.last) }) : t('species.rowLast', { dives, date: formatDate(s.last) });
   }
 
+  /** The date alone, under the count on a phone (task 2026-12-29-691): the two lines never break a date. @param {import('../lib/species.js').SpeciesSummary} s */
+  function rowDate(s) {
+    if (s.own) return t('species.rowOwnNote');
+    return t(s.count === 1 ? 'species.rowOneDate' : 'species.rowLastDate', { date: formatDate(s.last) });
+  }
+
   /** @param {MouseEvent} e @param {string} id */
   function pick(e, id) {
     if (!onpick) return;
@@ -86,11 +93,16 @@
     <div class="bc-species-list--rows">
       {#each shown as s (s.speciesId)}
         <a href={`/profile/species/${speciesParam(s.speciesId)}`} class="bc-species-list--row" class:prevent-router={!!onpick} class:bc-species-list--on={pane && selected === s.speciesId} aria-current={pane && selected === s.speciesId ? 'true' : undefined} onclick={(e) => pick(e, s.speciesId)}>
-          <SpeciesThumb speciesId={s.speciesId} photo={s.photo} own={s.ownPhotos[0] ?? null} drawing={s.drawing} size={iosPhone ? 65 : phone ? 70 : 60} radius={phone && !iosPhone ? 14 : 12} />
+          <SpeciesThumb speciesId={s.speciesId} photo={s.photo} own={s.ownPhotos[0] ?? null} drawing={s.drawing} size={phone || iosPhone ? 96 : 60} radius={phone || iosPhone ? 16 : 12} drawn={iosPhone ? 40 : phone ? 42 : 0} />
           <span class="bc-species-list--texts">
             <span class="bc-species-list--name">{s.name}<SpeciesNameTag source={s.nameSource} /></span>
             {#if s.scientificName}<span class="bc-species-list--sci">{s.scientificName}</span>{/if}
-            <span class="bc-species-list--meta">{rowLine(s)}</span>
+            {#if phone || iosPhone}
+              <span class="bc-species-list--meta">{t('species.countDives', { n: s.count })}</span>
+              <span class="bc-species-list--meta">{rowDate(s)}</span>
+            {:else}
+              <span class="bc-species-list--meta">{rowLine(s)}</span>
+            {/if}
           </span>
           {#if iosPhone}<Icon name="chevronLine" size={12} weight={2} />{:else if phone}<Icon name="chevronThin" size={20} weight={2} />{/if}
         </a>
