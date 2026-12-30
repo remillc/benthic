@@ -13510,3 +13510,26 @@ Christian decided on 30 December 2026. Today the « Description » tab of a spec
 - [ ] While loading, the progress line; on failure, « Article entier indisponible » and « Réessayer ».
 - [ ] No request to any Wikipedia host from the app, and nothing of the article on disk.
 - [ ] Without an article in the app's language: the translated summary with its line, then « Article en anglais » and the original article.
+
+## [ ] 2026-12-30-694 Android tablet: species page header adapts to the column width
+
+On Christian's tablet (screenshot of 30 December 2026) the species picture sits at a fixed width on the left of a wider column, with empty space beside it, the credit floating under it and the name far below. The header must adapt to the **width of the species column** (not of the device), because tablets vary.
+
+**Column narrower than 600 dp** (`android-tablette-profil-especes-paysage`, the existing mock-up, replaced): one white card, radius 24, like the phone.
+- The picture fills the card's width, 16:9, cropped (object-fit cover), at most 320 dp high.
+- Under it, inside the card: name, Latin name, the credit line (12 sp, grey), then the three figures (plongées, première fois, dernière fois).
+- « Vos photos » and the tabs below the card, as today.
+
+**Column of 600 dp and more** (`android-tablette-profil-especes-paysage-entete-b`, 1600 × 1000): one white card, radius 24, padding 16, picture and text side by side.
+- Picture on the left, 4:3, 50 % of the card's width, at most 520 dp, radius 16, cropped.
+- On the right: name and Latin name at the top; the three figures aligned with the bottom of the picture, then the credit line.
+- « Vos photos » and the tabs below the card.
+
+The other Android tablet species screens (tab « Plongées », genus name, the whole-article states of task 692) take the same header.
+
+**Mock-ups** (`docs/mockups`): `android-tablette-profil-especes-paysage` (updated), `android-tablette-profil-especes-paysage-entete-b` (new).
+
+**Check:**
+- [ ] With the species column under 600 dp, the picture fills the card at 16:9 (never more than 320 dp high) and the name sits under it in the same card.
+- [ ] At 600 dp and more, picture and name side by side in one card, figures aligned with the bottom of the picture.
+- [ ] No empty space beside the picture at any tablet width.
