@@ -13511,7 +13511,9 @@ Christian decided on 30 December 2026. Today the « Description » tab of a spec
 - [ ] No request to any Wikipedia host from the app, and nothing of the article on disk.
 - [ ] Without an article in the app's language: the translated summary with its line, then « Article en anglais » and the original article.
 
-## [ ] 2026-12-30-694 Android tablet: species page header adapts to the column width
+## [x] 2026-12-30-694 Android tablet: species page header adapts to the column width
+
+Done in Fit the Android tablet species header to its column width
 
 On Christian's tablet (screenshot of 30 December 2026) the species picture sits at a fixed width on the left of a wider column, with empty space beside it, the credit floating under it and the name far below. The header must adapt to the **width of the species column** (not of the device), because tablets vary.
 
@@ -13530,6 +13532,6 @@ The other Android tablet species screens (tab « Plongées », genus name, the w
 **Mock-ups** (`docs/mockups`): `android-tablette-profil-especes-paysage` (updated), `android-tablette-profil-especes-paysage-entete-b` (new).
 
 **Check:**
-- [ ] With the species column under 600 dp, the picture fills the card at 16:9 (never more than 320 dp high) and the name sits under it in the same card.
-- [ ] At 600 dp and more, picture and name side by side in one card, figures aligned with the bottom of the picture.
-- [ ] No empty space beside the picture at any tablet width.
+- [x] With the species column under 600 dp, the picture fills the card at 16:9 (never more than 320 dp high) and the name sits under it in the same card.
+- [x] At 600 dp and more, picture and name side by side in one card, figures aligned with the bottom of the picture.
+- [x] No empty space beside the picture at any tablet width.

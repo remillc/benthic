@@ -29,7 +29,7 @@
 //   { "name"?: "…", "mockup": "docs/…dc.html", "frame"?: 0, "route": "/settings/units", "device": "phone",
 //     "theme"?: "md"|"ios", "plus"?: true, "setup"?: [step…], "skip"?: "why", "note"?: "…", "category"?: "units",
 //     "chrome"?: 36, "frameStyle"?: "width: 980px", "platform"?: "darwin", "query"?: "profile-window", "access"?: { "noLogbook"?: true, "signedIn"?: true, "granted"?: true, "plan"?: "bureau" }, "crop"?: { "selector": "…", "text"?: "<regex>", "top"?: 16 },
-//     "window"?: { "top": 1360, "height": 800 }, "animationsAt"?: 2000, "overlays"?: true, "initScript"?: "<script>" }
+//     "window"?: { "top": 1360, "height": 800 }, "animationsAt"?: 2000, "overlays"?: true, "initScript"?: "<script>", "frameWidth"?: true }
 // Steps, run in order after the route is open (each waits a little after itself):
 //   { "click": "<selector>", "text"?: "<regex>" }   clicks the first visible match (whose text matches);
 //   { "eval": "<expression>" }                      runs in the page (awaited);
@@ -47,6 +47,7 @@
 // page, so outside the frame): those elements are moved into the frame, which becomes their containing block.
 // `initScript` runs in the page before the app (a fixed clock, for example: tests/visual/flight-banner-683.json).
 // `initScript` runs in the page before the app (a fixed clock, for example: tests/visual/flight-banner-683.json).
+// `frameWidth`: the app runs at the frame's width instead of the device's (a tablet board drawn wider than 1280 px, task 2026-12-30-694).
 // `access` puts the desktop app in a state of its right and plan (the options of tests/e2e/navigation.mjs openTab, task 483).
 
 import { spawnSync } from 'node:child_process';
@@ -89,7 +90,7 @@ function freezeAnimations(ms) {
   return 1;
 }
 
-/** @typedef {{ name?: string, mockup: string, frame?: number, route: string, device: string, theme?: string, plus?: boolean, setup?: any[], skip?: string, note?: string, category?: string, chrome?: number, frameStyle?: string, platform?: string, query?: string, access?: Record<string, any>, crop?: { selector: string, text?: string, top?: number }, direct?: boolean, window?: { top?: number, height: number }, animationsAt?: number, overlays?: boolean }} Entry */
+/** @typedef {{ name?: string, mockup: string, frame?: number, route: string, device: string, theme?: string, plus?: boolean, setup?: any[], skip?: string, note?: string, category?: string, chrome?: number, frameStyle?: string, platform?: string, query?: string, access?: Record<string, any>, crop?: { selector: string, text?: string, top?: number }, direct?: boolean, window?: { top?: number, height: number }, animationsAt?: number, overlays?: boolean, frameWidth?: boolean }} Entry */
 /** @type {Entry[]} */
 let entries;
 if (opt('list')) entries = JSON.parse(readFileSync(path.resolve(opt('list')), 'utf8'));
@@ -314,7 +315,7 @@ for (const e of entries) {
   const files = { mockup: path.join(out, `${base}.mockup.png`), app: path.join(out, `${base}.app.png`), side: path.join(out, `${base}.png`) };
   try {
     const frame = await renderMockup(e, files.mockup, d.scale);
-    const width = d.desktop || d.width === frame.width ? frame.width : d.width;
+    const width = e.frameWidth || d.desktop || d.width === frame.width ? frame.width : d.width;
     // A frame that draws only a part of a screen (a row and its menu, a dialog alone): the app runs at its usual height
     // and the picture is cut around `crop.selector`, `crop.top` px above it, as high as the frame.
     // The title bar a Windows mock-up draws is the app's own (task 2026-12-14-601); only the system's three buttons are drawn here.
