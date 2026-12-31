@@ -6,13 +6,12 @@ name = "benthic-downloads"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 workers_dev = false
-
-[vars]
-COUNT_URL = "https://api.benthicdivelog.app/v1/desktop-downloads"
-
 routes = [
   { pattern = "downloads.benthicdivelog.app/desktop/latest/*", zone_name = "benthicdivelog.app" },
 ]
+
+[vars]
+COUNT_URL = "https://api.benthicdivelog.app/v1/desktop-downloads"
 
 [[r2_buckets]]
 binding = "DOWNLOADS"
