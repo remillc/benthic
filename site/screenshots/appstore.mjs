@@ -3,6 +3,8 @@
 //
 //   node site/screenshots/appstore.mjs --lang fr [--only iphone|ipad] [--scene 1,2] [--keep-raw] [--frames-only]
 //   (site/screenshots/store.mjs --store apple runs it once per language, after the header images)
+//   node site/screenshots/appstore.mjs --lang fr --microsoft   (Benthic Desktop on Windows, 1920 × 1080: the Microsoft Store's
+//   08-species and 09-trip, see windowsScreens; site/screenshots/store.mjs --store microsoft runs it once per language)
 //
 // Nine scenes on each device, in the order of the mock-ups (docs/mockups/app-store, capture-iphone-N and capture-ipad-N):
 //   1 download (iPhone: a download in progress; iPad: the logbook with dive N° 64 and the « Avion dans … » banner),
@@ -34,6 +36,7 @@ const { values: opt } = parseArgs({
   options: {
     lang: { type: 'string', default: 'fr' }, only: { type: 'string' }, scene: { type: 'string' },
     'keep-raw': { type: 'boolean', default: false }, 'frames-only': { type: 'boolean', default: false },
+    microsoft: { type: 'boolean', default: false },
   },
 });
 const lang = opt.lang;
@@ -50,9 +53,11 @@ const IPAD_SCENES = ['logbook', 'dive', 'trip', 'species', 'sites', 'statistics'
 const IPHONE = { width: 390, height: 844, scale: 3, top: 54, bottom: 34, mobile: true };
 const IPAD = { width: 1180, height: 820, scale: 2.5, top: 24, bottom: 20, mobile: false };
 const MAC = { width: 1440, height: 900, scale: 1.5 };
+/** The Microsoft Store's window (--microsoft): Benthic Desktop on Windows, as site/screenshots/store.mjs captures 01 to 07. */
+const WINDOWS = { width: 1920, height: 1080, scale: 1 };
 /** The app's language: French is the app's Canadian French (the mock-ups' « 10 h 40 »); its dates ISO, as in the mock-ups. */
-const APP_LANG = { fr: 'fr-CA' };
-const DATE_FORMAT = { fr: 'iso' };
+const APP_LANG = opt.microsoft ? {} : { fr: 'fr-CA' };
+const DATE_FORMAT = opt.microsoft ? {} : { fr: 'iso' };
 /** The pictures' clock: Monday 2026-12-21, 18 h 22, local time (the last dive « today », the flight banner « 17 h 05 »). */
 const CLOCK = "(()=>{const D=Date;const at=new D('2026-12-21T18:22:00').getTime();const t0=D.now();class FakeDate extends D{constructor(...a){if(a.length)super(...a);else super(D.now()-t0+at+(window.__bcShift||0));}static now(){return D.now()-t0+at+(window.__bcShift||0);}}window.Date=FakeDate;})()";
 
@@ -72,7 +77,9 @@ const image = (name) => {
 
 try {
   const shots = {};
-  if (opt['frames-only']) {
+  if (opt.microsoft) {
+    await windowsScreens();
+  } else if (opt['frames-only']) {
     // --frames-only: the screens of an earlier run (kept with --keep-raw) put into their frames again.
     const raw = (name) => Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [n, path.join(rawDir, `${name}-${n}.png`)]));
     for (const d of ['iphone', 'ipad']) if (want(d)) shots[d] = raw(d);
@@ -233,6 +240,44 @@ async function macScreen() {
     });
     await sleep(3000);
     return { 9: await shot(tab, 'mac-9', MAC) };
+  } finally {
+    tab.ws.close();
+  }
+}
+
+/**
+ * --microsoft: Benthic Desktop's window on Windows (its menu bar), 1920 × 1080, the tips off, two scenes of this demo logbook
+ * added to the Microsoft Store's set of site/screenshots/store.mjs: build/store/microsoft/<lang>/08-species.png (Baliste
+ * picasso's page beside « Espèces observées ») and 09-trip.png (the Bonaire trip, its map and photos), without alpha.
+ */
+async function windowsScreens() {
+  const tab = await appTab(WINDOWS, { desktop: true, platform: 'win32' });
+  const dir = path.join(root, 'build/store/microsoft', lang);
+  mkdirSync(dir, { recursive: true });
+  try {
+    await tab.run(async () => {
+      (await import('/src/lib/tips.svelte.js')).setTipsEnabled(false);
+      return 1;
+    });
+    for (const [n, name] of [[4, '08-species'], [3, '09-trip']]) {
+      await home(tab);
+      if (n === 4) await openSpecies(tab, true);
+      if (n === 4 && !(await ready(tab, n))) { await home(tab); await openSpecies(tab, true); }
+      if (n === 3) await openTrip(tab);
+      // The trip's map (WebGL) drawn before the picture.
+      if (n === 3) await waitFor(tab, () => [...document.querySelectorAll('canvas')].some((c) => c.getClientRects().length && c.width > 0), 'the map').catch(() => console.log('  no map canvas'));
+      // The menu bar's logo loaded (one the development server failed to serve under load is asked again).
+      await tab.run(() => {
+        for (const i of document.images) if (i.getClientRects().length && i.complete && !i.naturalWidth && i.getAttribute('src')) i.src = i.src;
+        return 1;
+      });
+      await waitFor(tab, () => [...document.images].every((i) => !i.getClientRects().length || (i.complete && i.naturalWidth > 0)), 'the images', 15000).catch(() => console.log('  an image did not load'));
+      await sleep(2500);
+      const raw = await shot(tab, `windows-${n}`, WINDOWS);
+      const file = path.join(dir, `${name}.png`);
+      magick([raw, '-background', '#FFFFFF', '-alpha', 'remove', '-alpha', 'off', '-strip', 'PNG24:' + file]);
+      console.log(`${path.relative(root, file)}`);
+    }
   } finally {
     tab.ws.close();
   }
