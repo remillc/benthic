@@ -49,11 +49,11 @@
 //                                  column is widened a little for the run (its longest dates are cut by a few pixels
 //                                  otherwise). Several languages run at once in separate processes, each on its own port
 //                                  (BC_E2E_PORT=5641 …). Microsoft's rules:
-//                                  1366 × 768 or more, each file under 50 MB. 07-profile: the diver profile's
-//                                  certifications and documents (three cards, a medical certificate) beside the Profil
-//                                  list. 08-species (Baliste picasso beside « Espèces observées ») and 09-trip (Bonaire, its
-//                                  map and photos) come from the App Store's demo logbook: site/screenshots/appstore.mjs
-//                                  --microsoft, run per language after this script's own scenes.
+//                                  1366 × 768 or more, each file under 50 MB. 07-profile (the diver profile's
+//                                  certifications and medical certificate), 08-species (Baliste picasso beside « Espèces
+//                                  observées ») and 09-trip (Bonaire, its map and photos) come from the App Store's demo
+//                                  logbook, the same diver: site/screenshots/appstore.mjs --microsoft, run per language
+//                                  after this script's own scenes.
 //
 // It runs the app as tests/e2e/navigation.mjs runs it (imported for its harness: the development server, the core host
 // BENTHIC_HOST of the desktop build holding the sample logbook, Chrome, CHROME; see that file), without the development
@@ -94,7 +94,7 @@ const PHONE_SCENES = ['logbook', 'dive', 'equipment', 'service', 'statistics', '
 const TABLET_SCENES = ['logbook', 'equipment', 'service', 'statistics', 'planner'];
 /** The Microsoft Store's set: Benthic Desktop's window (the desktop layout, Windows), in CSS pixels at `scale`. */
 const DESKTOP = { width: 1920, height: 1080, scale: 1 };
-const DESKTOP_SCENES = ['logbook', 'equipment', 'service', 'statistics', 'planner', 'best-mix', 'profile'];
+const DESKTOP_SCENES = ['logbook', 'equipment', 'service', 'statistics', 'planner', 'best-mix'];
 /** The planner's level fields: Material's text fields, the iOS reading layout's inline ones, the desktop's boxes (depth and bottom time first). */
 const LEVEL_FIELDS = '#view-tools .page-current .bc-planner--pair input, #view-tools .page-current .bc-planner-reading--levels input, #view-tools .bc-desktop-planner .bc-desktop-field--box input';
 /** The site's headline, per language (site/build.mjs). */
@@ -381,10 +381,6 @@ async function desktop(lang) {
     await save(5);
     await openDesktopTool(tab, 'bestMix');
     await save(6);
-    // The diver profile (Benthic+): its certifications and documents beside the Profil list.
-    await seedProfile(tab, lang);
-    await toProfileCerts(tab);
-    await save(7);
   } finally {
     tab.ws.close();
   }
@@ -595,47 +591,6 @@ async function seedEquipment(tab, lang) {
   await sleep(1000);
 }
 
-/** The diver's certifications, medical certificate and informations, per language (the diver's own words). */
-function profileTexts(lang) {
-  return {
-    en: { relation: 'Partner', doctor: 'Dr. Martin', notes: 'Fit to dive' },
-    fr: { relation: 'Conjointe', doctor: 'Dre Martin', notes: 'Apte à la plongée' },
-    de: { relation: 'Partnerin', doctor: 'Dr. Martin', notes: 'Tauchtauglich' },
-    es: { relation: 'Pareja', doctor: 'Dra. Martin', notes: 'Apto para bucear' },
-    ja: { relation: '配偶者', doctor: 'マーティン医師', notes: 'ダイビング可' },
-    it: { relation: 'Compagna', doctor: 'Dott.ssa Martin', notes: 'Idoneo all’immersione' },
-    ko: { relation: '배우자', doctor: '마틴 의사', notes: '다이빙 가능' },
-    zh: { relation: '配偶', doctor: '马丁医生', notes: '适合潜水' },
-  }[lang];
-}
-
-/**
- * Writes the diver profile through the app's own profile store (lib/profile.svelte.js, as « Mon profil » saves it): three
- * certification cards, a medical certificate valid for another year and the informations (date of birth, emergency contact,
- * blood group). What an earlier run left is removed first.
- */
-async function seedProfile(tab, lang) {
-  await tab.run(async ([words, today]) => {
-    const { changeProfile, diver, loadProfile } = await import('/src/lib/profile.svelte.js');
-    await loadProfile();
-    for (const c of [...diver.certs]) await changeProfile((p) => p.deleteCertification(c.id));
-    const shift = (months) => {
-      const d = new Date(today);
-      d.setMonth(d.getMonth() + months);
-      return d.toISOString().slice(0, 10);
-    };
-    await changeProfile(async (p) => {
-      await p.saveCertification({ agency: 'PADI', level: 'Open Water Diver', number: '1803K22874', issuedOn: '2019-07-14', instructor: 'Alex' });
-      await p.saveCertification({ agency: 'PADI', level: 'Advanced Open Water Diver', number: '2006L41592', issuedOn: '2020-06-21' });
-      await p.saveCertification({ agency: 'TDI', level: 'Advanced Nitrox Diver', number: 'TDI-58213', issuedOn: '2024-05-18' });
-      await p.saveDocument({ kind: 'medical', startsOn: shift(-2), expiresOn: shift(10), doctor: words.doctor, notes: words.notes });
-      await p.saveInfo({ fullName: '', dateOfBirth: '1984-03-09', emergency: { name: 'Sam Tremblay', relation: words.relation, phone: { country: 'CA', number: '4185550142' } }, bloodGroup: 'O+' });
-    });
-    return 1;
-  }, [profileTexts(lang), new Date().toISOString().slice(0, 10)]);
-  await sleep(1000);
-}
-
 // --- Steps in the app ---------------------------------------------------------------------------------------------
 
 async function setLanguage(tab, lang) {
@@ -729,16 +684,6 @@ async function toEquipmentTab(tab, phone, desk = false) {
     });
     await sleep(1000);
   }
-}
-
-/** The certifications and documents of the diver profile (Benthic+), in the Profil section's pane. */
-async function toProfileCerts(tab) {
-  await tab.run(async () => {
-    (await import('/src/lib/navigation.svelte.js')).openProfilePath('/profile/certs/');
-    return 1;
-  });
-  await waitFor(tab, () => /PADI/.test(/** @type {HTMLElement} */ (document.querySelector('#view-profile'))?.innerText ?? ''), undefined, 'the certifications');
-  await sleep(2500);
 }
 
 /** The service reminders: the Profile view (Benthic+), then its « Entretien » row, tapped again until the list shows. */

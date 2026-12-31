@@ -4,7 +4,7 @@
 //   node site/screenshots/appstore.mjs --lang fr [--only iphone|ipad] [--scene 1,2] [--keep-raw] [--frames-only]
 //   (site/screenshots/store.mjs --store apple runs it once per language, after the header images)
 //   node site/screenshots/appstore.mjs --lang fr --microsoft   (Benthic Desktop on Windows, 1920 × 1080: the Microsoft Store's
-//   08-species and 09-trip, see windowsScreens; site/screenshots/store.mjs --store microsoft runs it once per language)
+//   07-profile, 08-species and 09-trip, see windowsScreens; site/screenshots/store.mjs --store microsoft runs it once per language)
 //
 // Nine scenes on each device, in the order of the mock-ups (docs/mockups/app-store, capture-iphone-N and capture-ipad-N):
 //   1 download (iPhone: a download in progress; iPad: the logbook with dive N° 64 and the « Avion dans … » banner),
@@ -247,7 +247,8 @@ async function macScreen() {
 
 /**
  * --microsoft: Benthic Desktop's window on Windows (its menu bar), 1920 × 1080, the tips off, two scenes of this demo logbook
- * added to the Microsoft Store's set of site/screenshots/store.mjs: build/store/microsoft/<lang>/08-species.png (Baliste
+ * added to the Microsoft Store's set of site/screenshots/store.mjs: build/store/microsoft/<lang>/07-profile.png (three
+ * certification cards and a medical certificate seeded into the profile), 08-species.png (Baliste
  * picasso's page beside « Espèces observées ») and 09-trip.png (the Bonaire trip, its map and photos), without alpha.
  */
 async function windowsScreens() {
@@ -259,6 +260,11 @@ async function windowsScreens() {
       (await import('/src/lib/tips.svelte.js')).setTipsEnabled(false);
       return 1;
     });
+    // 07: the diver profile's certifications and medical certificate, seeded into Valérie's profile.
+    await home(tab);
+    await seedProfile(tab, lang);
+    await toProfileCerts(tab);
+    await windowsShot(tab, 7, '07-profile', dir);
     for (const [n, name] of [[4, '08-species'], [3, '09-trip']]) {
       await home(tab);
       if (n === 4) await openSpecies(tab, true);
@@ -266,21 +272,77 @@ async function windowsScreens() {
       if (n === 3) await openTrip(tab);
       // The trip's map (WebGL) drawn before the picture.
       if (n === 3) await waitFor(tab, () => [...document.querySelectorAll('canvas')].some((c) => c.getClientRects().length && c.width > 0), 'the map').catch(() => console.log('  no map canvas'));
-      // The menu bar's logo loaded (one the development server failed to serve under load is asked again).
-      await tab.run(() => {
-        for (const i of document.images) if (i.getClientRects().length && i.complete && !i.naturalWidth && i.getAttribute('src')) i.src = i.src;
-        return 1;
-      });
-      await waitFor(tab, () => [...document.images].every((i) => !i.getClientRects().length || (i.complete && i.naturalWidth > 0)), 'the images', 15000).catch(() => console.log('  an image did not load'));
-      await sleep(2500);
-      const raw = await shot(tab, `windows-${n}`, WINDOWS);
-      const file = path.join(dir, `${name}.png`);
-      magick([raw, '-background', '#FFFFFF', '-alpha', 'remove', '-alpha', 'off', '-strip', 'PNG24:' + file]);
-      console.log(`${path.relative(root, file)}`);
+      await windowsShot(tab, n, name, dir);
     }
   } finally {
     tab.ws.close();
   }
+}
+
+/** One picture of the Windows set: the images loaded, captured raw, flattened into build/store/microsoft/<lang>/<name>.png. */
+async function windowsShot(tab, n, name, dir) {
+  // The menu bar's logo loaded (one the development server failed to serve under load is asked again).
+  await tab.run(() => {
+    for (const i of document.images) if (i.getClientRects().length && i.complete && !i.naturalWidth && i.getAttribute('src')) i.src = i.src;
+    return 1;
+  });
+  await waitFor(tab, () => [...document.images].every((i) => !i.getClientRects().length || (i.complete && i.naturalWidth > 0)), 'the images', 15000).catch(() => console.log('  an image did not load'));
+  await sleep(2500);
+  const raw = await shot(tab, `windows-${n}`, WINDOWS);
+  const file = path.join(dir, `${name}.png`);
+  magick([raw, '-background', '#FFFFFF', '-alpha', 'remove', '-alpha', 'off', '-strip', 'PNG24:' + file]);
+  console.log(`${path.relative(root, file)}`);
+}
+
+/** The diver's certifications, medical certificate and informations, per language (the diver's own words). */
+function profileTexts(lang) {
+  return {
+    en: { relation: 'Partner', doctor: 'Dr. Martin', notes: 'Fit to dive' },
+    fr: { relation: 'Conjointe', doctor: 'Dre Martin', notes: 'Apte à la plongée' },
+    de: { relation: 'Partnerin', doctor: 'Dr. Martin', notes: 'Tauchtauglich' },
+    es: { relation: 'Pareja', doctor: 'Dra. Martin', notes: 'Apto para bucear' },
+    ja: { relation: '配偶者', doctor: 'マーティン医師', notes: 'ダイビング可' },
+    it: { relation: 'Compagna', doctor: 'Dott.ssa Martin', notes: 'Idoneo all’immersione' },
+    ko: { relation: '배우자', doctor: '마틴 의사', notes: '다이빙 가능' },
+    zh: { relation: '配偶', doctor: '马丁医生', notes: '适合潜水' },
+  }[lang];
+}
+
+/**
+ * Writes the diver profile through the app's own profile store (lib/profile.svelte.js, as « Mon profil » saves it): three
+ * certification cards, a medical certificate valid for another year and the informations (date of birth, emergency contact,
+ * blood group). What an earlier run left is removed first.
+ */
+async function seedProfile(tab, lang) {
+  await tab.run(async ([words, today]) => {
+    const { changeProfile, diver, loadProfile } = await import('/src/lib/profile.svelte.js');
+    await loadProfile();
+    for (const c of [...diver.certs]) await changeProfile((p) => p.deleteCertification(c.id));
+    const shift = (months) => {
+      const d = new Date(today);
+      d.setMonth(d.getMonth() + months);
+      return d.toISOString().slice(0, 10);
+    };
+    await changeProfile(async (p) => {
+      await p.saveCertification({ agency: 'PADI', level: 'Open Water Diver', number: '1803K22874', issuedOn: '2019-07-14', instructor: 'Alex' });
+      await p.saveCertification({ agency: 'PADI', level: 'Advanced Open Water Diver', number: '2006L41592', issuedOn: '2020-06-21' });
+      await p.saveCertification({ agency: 'TDI', level: 'Advanced Nitrox Diver', number: 'TDI-58213', issuedOn: '2024-05-18' });
+      await p.saveDocument({ kind: 'medical', startsOn: shift(-2), expiresOn: shift(10), doctor: words.doctor, notes: words.notes });
+      await p.saveInfo({ fullName: '', dateOfBirth: '1984-03-09', emergency: { name: 'Sam Tremblay', relation: words.relation, phone: { country: 'CA', number: '4185550142' } }, bloodGroup: 'O+' });
+    });
+    return 1;
+  }, [profileTexts(lang), new Date().toISOString().slice(0, 10)]);
+  await sleep(1000);
+}
+
+/** The certifications and documents of the diver profile (Benthic+), in the Profil section's pane. */
+async function toProfileCerts(tab) {
+  await tab.run(async () => {
+    (await import('/src/lib/navigation.svelte.js')).openProfilePath('/profile/certs/');
+    return 1;
+  });
+  await waitFor(tab, () => /PADI/.test(/** @type {HTMLElement} */ (document.querySelector('#view-profile'))?.innerText ?? ''), 'the certifications', 40000);
+  await sleep(2500);
 }
 
 /** Back to the logbook, nothing open over it. */
