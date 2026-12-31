@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0
 // The store listings' graphics of Benthic Dive Log (app.benthicdivelog), made from the real app, in English, French, German,
-// Spanish, Japanese, Italian, Korean and Simplified Chinese: Google Play's (the default) and the App Store's (`--store apple`).
+// Spanish, Japanese, Italian, Korean and Simplified Chinese: Google Play's (the default), the App Store's (`--store apple`)
+// and the Microsoft Store's, for Benthic Desktop (`--store microsoft`).
 //
 //   node site/screenshots/store.mjs [--store play|apple] [--lang en,fr,de,es,ja,it,ko,zh] [--only icon|feature|phone|tablet]
 //   node site/screenshots/store.mjs --store apple [--lang en,fr,de,es,ja,it,ko,zh] [--only iphone|ipad|header]
+//   node site/screenshots/store.mjs --store microsoft [--lang en,fr,de,es,ja,it,ko,zh]
 //
 // For Google Play it writes into build/store/ (not in git):
 //   - icon-512.png                 512 × 512, 32-bit PNG with transparent corners: the Benthic logo, the wave on its round
@@ -35,6 +37,20 @@
 //                                  inside the centre of the picture (Apple crops it to the screen's shape), over the hero
 //                                  blue (docs/mockups/app-store/entete-app-store); the same picture in every language.
 //
+// For the Microsoft Store it writes into build/store/microsoft/<lang>/, every file a PNG without alpha:
+//   - NN-<scene>.png               1920 × 1080 (CSS pixels at 1), Benthic Desktop's window in the desktop layout as the
+//                                  Windows build shows it (its menu bar, no system title bar), the scenes of the Play
+//                                  tablet set: 01-logbook the logbook's table with the Kinghorn dive beside it (temperature,
+//                                  tissues and computed ceiling on), 02-equipment its Équipement tab, 03-service the
+//                                  reminders (« Entretien », in the Profil section) with the cylinder's inspection due next
+//                                  month opened, 04-statistics « dives per year » in the pane, 05-planner 30 m for 30 min on
+//                                  air and its result, 06-best-mix the best mix tool. The tips are off (« Ctrl-clic … » over
+//                                  the list), and the date
+//                                  column is widened a little for the run (its longest dates are cut by a few pixels
+//                                  otherwise). Several languages run at once in separate processes, each on its own port
+//                                  (BC_E2E_PORT=5641 …). Microsoft's rules:
+//                                  1366 × 768 or more, each file under 50 MB.
+//
 // It runs the app as tests/e2e/navigation.mjs runs it (imported for its harness: the development server, the core host
 // BENTHIC_HOST of the desktop build holding the sample logbook, Chrome, CHROME; see that file), without the development
 // switches of app/.env.local (route badge, performance overlay, development accounts), like site/screenshots/capture.mjs.
@@ -56,6 +72,7 @@ const opt = (name) => {
 };
 const langs = (opt('lang') ?? 'en,fr').split(',');
 const apple = opt('store') === 'apple';
+const microsoft = opt('store') === 'microsoft';
 const only = opt('only');
 const want = (part) => !only || only === part;
 const outDir = path.join(root, 'build', 'store');
@@ -71,8 +88,11 @@ const IPAD = { name: 'ipad', width: 1376, height: 1032, scale: 2, top: 24, botto
 /** The scenes' file names of the App Store sets, in the order of the Play sets. */
 const PHONE_SCENES = ['logbook', 'dive', 'equipment', 'service', 'statistics', 'planner', 'best-mix'];
 const TABLET_SCENES = ['logbook', 'equipment', 'service', 'statistics', 'planner'];
-/** The planner's level fields: Material's text fields, the iOS reading layout's inline ones. */
-const LEVEL_FIELDS = '#view-tools .page-current .bc-planner--pair input, #view-tools .page-current .bc-planner-reading--levels input';
+/** The Microsoft Store's set: Benthic Desktop's window (the desktop layout, Windows), in CSS pixels at `scale`. */
+const DESKTOP = { width: 1920, height: 1080, scale: 1 };
+const DESKTOP_SCENES = ['logbook', 'equipment', 'service', 'statistics', 'planner', 'best-mix'];
+/** The planner's level fields: Material's text fields, the iOS reading layout's inline ones, the desktop's boxes (depth and bottom time first). */
+const LEVEL_FIELDS = '#view-tools .page-current .bc-planner--pair input, #view-tools .page-current .bc-planner-reading--levels input, #view-tools .bc-desktop-planner .bc-desktop-field--box input';
 /** The site's headline, per language (site/build.mjs). */
 const HEADLINE = {
   en: 'Your dive log, on all your devices.',
@@ -107,6 +127,8 @@ const { openTab, blankTab, sleep, cleanup } = await import('../../tests/e2e/navi
 try {
   if (apple) {
     for (const lang of want('header') ? langs : []) await header(lang);
+  } else if (microsoft) {
+    for (const lang of langs) await desktop(lang);
   } else {
     if (want('icon')) await icon();
     for (const lang of want('feature') ? langs : []) await feature(lang);
@@ -303,11 +325,56 @@ async function tablet(lang, device) {
 }
 
 /**
+ * build/store/microsoft/<lang>/NN-<scene>.png: six screens of Benthic Desktop's window, the desktop layout as the Windows
+ * build shows it (its menu bar), as a Benthic+ account.
+ */
+async function desktop(lang) {
+  const { width, height, scale } = DESKTOP;
+  const tab = await storeTab(width, height, false, scale, undefined, true);
+  const save = (n) => capture(tab, `microsoft/${lang}/${String(n).padStart(2, '0')}-${DESKTOP_SCENES[n - 1]}`, width, height);
+  try {
+    await setLanguage(tab, lang);
+    await waitFor(tab, () => document.querySelectorAll('.bc-desktop-logbook--row').length > 3, undefined, 'the desktop logbook');
+    await seedEquipment(tab, lang);
+    // No first-run tip over the list (« Ctrl-clic … »).
+    await tab.run(async () => {
+      (await import('/src/lib/tips.svelte.js')).setTipsEnabled(false);
+      return 1;
+    });
+    // The date column a little wider than the stylesheet's, as a diver drags it: its longest dates (« Mon Jan 12, 2026 ·
+    // 10:30 AM ») are otherwise cut by a few pixels. For this run only (not remembered).
+    await tab.run(async () => {
+      const { desk, setColumnWidths } = await import('/src/lib/desktop-logbook.svelte.js');
+      const th = document.querySelector('.bc-desktop-logbook th[data-col="date"]');
+      if (th) setColumnWidths({ ...desk.columnWidths, date: Math.round(th.getBoundingClientRect().width) + 24 }, false);
+      return 1;
+    });
+    await openDive(tab, '.bc-desktop-logbook--row');
+    await save(1);
+    await toEquipmentTab(tab, false, true);
+    await save(2);
+    await toMaintenance(tab);
+    await openReminder(tab, 1);
+    await save(3);
+    await toTab(tab, 'statistics');
+    await openDesktopStatistic(tab, 'byYear');
+    await save(4);
+    await openDesktopTool(tab, 'planner');
+    await toPlanner(tab, false, true);
+    await save(5);
+    await openDesktopTool(tab, 'bestMix');
+    await save(6);
+  } finally {
+    tab.ws.close();
+  }
+}
+
+/**
  * Opens the app for the pictures, as a Benthic+ account, without the « Feedback » tab (no store picture shows it). With an
  * App Store `device`, in the iOS look, its safe area set as an iPhone's or an iPad's and an iOS status bar drawn over it.
  */
-async function storeTab(width, height, mobile, scale, device) {
-  const tab = await openTab(width, height, mobile, false, false, { theme: device ? 'ios' : 'md', scale, plus: true });
+async function storeTab(width, height, mobile, scale, device, desk = false) {
+  const tab = await openTab(width, height, mobile, false, desk, { theme: device ? 'ios' : 'md', scale, plus: true, ...(desk ? { platform: 'win32', mouse: true } : {}) });
   await tab.run(([top, bottom, statusBar]) => {
     const style = document.createElement('style');
     style.textContent = '.bc-feedback-tab { display: none !important; }';
@@ -525,24 +592,28 @@ async function waitFor(tab, check, arg, label = 'a condition') {
 
 /** Opens the store's dive « Kinghorn » (else the first one), waits for its profile and turns on its temperature,
  * tissues and ceiling layers. */
-async function openDive(tab) {
-  await tab.run(() => {
-    const rows = [...document.querySelectorAll('.bc-dive-row--link')].filter((n) => n.getClientRects().length);
+async function openDive(tab, rowSelector = '.bc-dive-row--link') {
+  await tab.run((sel) => {
+    const rows = [...document.querySelectorAll(sel)].filter((n) => n.getClientRects().length && !n.closest('.bc-pane-opening'));
     const row = rows.find((n) => /Kinghorn/.test(n.textContent ?? '')) ?? rows[0];
     /** @type {HTMLElement} */ (row).click();
     return 1;
-  });
-  await waitFor(tab, () => !!document.querySelector('.page-current svg path, .page-current canvas'), undefined, 'the dive profile');
+  }, rowSelector);
+  await waitFor(tab, () => !!document.querySelector('.page-current svg path, .page-current canvas') && [...document.querySelectorAll('.bc-dive-profile--filter')].some((n) => n.getClientRects().length), undefined, 'the dive profile');
   await sleep(1000);
   // The layers are remembered for the session and shared by every profile on the page (the tablet also draws the dives a
   // swipe leads to): each layer is tapped once, in one profile, then read again until all are on.
-  const layers = (click) => {
+  // The layers are found by the app's own labels in the language on screen (« Computed ceiling » in English), else by
+  // the start of their words.
+  const layers = async (click) => {
+    const { t } = await import('/src/lib/i18n.js');
+    const names = ['profile.temperature', 'profile.tissues', 'profile.ceilingCalc'].map((k) => t(k));
     let off = 0;
     const tapped = new Set();
     for (const button of document.querySelectorAll('.bc-dive-profile--filter')) {
       if (!button.getClientRects().length) continue;
       const label = button.textContent?.trim() ?? '';
-      const want = /^(Temp|Tissu|Tissue|Plafond|Ceiling|Gewebe|Deckelung|Tejidos|Techo|Tessuti|水温|温度|減圧天井|組織|수온|감압 한계|조직|减压上限|组织)/.test(label);
+      const want = names.some((n) => label.startsWith(n)) || /^(Temp|Tissu|Tissue|Plafond|Ceiling|Gewebe|Deckelung|Tejidos|Techo|Tessuti|水温|温度|減圧天井|組織|수온|감압 한계|조직|减压上限|组织)/.test(label);
       if (want && button.getAttribute('aria-pressed') !== 'true') {
         off++;
         if (click && !tapped.has(label)) {
@@ -558,16 +629,33 @@ async function openDive(tab) {
   if (await tab.run(layers, false)) throw new Error('the profile layers did not stay on');
 }
 
-/** The dive's Équipement: on the phone its group scrolled under the tab row, on the tablet its tab. */
-async function toEquipmentTab(tab, phone) {
+/** The dive's Équipement: on the phone its group scrolled under the tab row, on the tablet and the desktop its tab. */
+async function toEquipmentTab(tab, phone, desk = false) {
   await tab.run(() => {
     const b = [...document.querySelectorAll('.page-current [role="tab"][data-tab="equipment"], .bc-dive-detail [role="tab"][data-tab="equipment"]')].find((x) => x.getBoundingClientRect().width > 0);
     /** @type {HTMLElement} */ (b).click();
     return 1;
   });
   await sleep(phone ? 1500 : 1200);
+  // The desktop's pane: the tab row brought to the top of the pane (it does not stick there), the cards under it.
+  if (desk) {
+    await tab.run(() => {
+      const row = [...document.querySelectorAll('.bc-dive-detail [role="tab"][data-tab="equipment"]')].find((x) => x.getBoundingClientRect().width > 0);
+      const content = row.closest('.page-content');
+      content.scrollTop += row.getBoundingClientRect().top - content.getBoundingClientRect().top - 12;
+      // The pane ends below the cards: it may not scroll that far, and leaves a line of text cut at its top edge. Then
+      // brought down until that line shows whole.
+      const edge = content.getBoundingClientRect().top;
+      const cut = [...content.querySelectorAll('*')]
+        .filter((el) => !el.children.length && el.textContent?.trim() && el.getClientRects().length)
+        .map((el) => el.getBoundingClientRect())
+        .filter((r) => r.top < edge && r.bottom > edge);
+      if (cut.length) content.scrollTop -= edge - Math.min(...cut.map((r) => r.top)) + 8;
+      return 1;
+    });
+    await sleep(1000);
+  } else if (!phone) {
   // The tablet's pane: the Kit card brought up just under the tab row, which stays at the top of the pane.
-  if (!phone) {
     await tab.run(() => {
       const row = [...document.querySelectorAll('.bc-dive-detail [role="tab"][data-tab="equipment"]')].find((x) => x.getBoundingClientRect().width > 0);
       const kit = [...document.querySelectorAll('.bc-dive-detail [data-card="kit"]')].find((x) => x.getBoundingClientRect().width > 0);
@@ -666,10 +754,11 @@ async function backToList(tab) {
  * The planner from the Tools view: a new plan of 30 m for 30 min on air (the default gas), typed into its level fields
  * as a diver would, once its result is computed. With `scroll`, the page is scrolled to the result (the phone).
  */
-async function toPlanner(tab, scroll = false) {
-  await toTab(tab, 'tools');
+async function toPlanner(tab, scroll = false, desk = false) {
+  if (!desk) await toTab(tab, 'tools');
   // Asked again while the router drops it (a page change still running, lib/router-guard.js).
-  for (let attempt = 0; attempt < 4 && (await tab.run((sel) => document.querySelectorAll(sel).length, LEVEL_FIELDS)) < 2; attempt++) {
+  // The desktop's planner is in the Outils pane already (openDesktopTool).
+  for (let attempt = 0; !desk && attempt < 4 && (await tab.run((sel) => document.querySelectorAll(sel).length, LEVEL_FIELDS)) < 2; attempt++) {
     await tab.run(() => {
       document.querySelector('#view-tools').f7View.router.navigate('/plan/new');
       return 1;
@@ -715,6 +804,28 @@ async function toPlanner(tab, scroll = false) {
   }
 }
 
+/** The desktop's statistics: one statistic of the list (`key`, its data-stat) shown in the pane beside it. */
+async function openDesktopStatistic(tab, key) {
+  await waitFor(tab, (k) => !!document.querySelector(`.bc-desktop-statistics--item[data-stat="${k}"]`), key, 'the statistics list');
+  await tab.run((k) => {
+    /** @type {HTMLElement} */ (document.querySelector(`.bc-desktop-statistics--item[data-stat="${k}"]`)).click();
+    return 1;
+  }, key);
+  await waitFor(tab, (k) => document.querySelector(`.bc-desktop-statistics--item[data-stat="${k}"]`)?.getAttribute('aria-current') === 'true', key, 'the statistic');
+  await sleep(2000);
+}
+
+/** The desktop's Outils section with one tool (`id`, its data-tool) in the pane beside the list. */
+async function openDesktopTool(tab, id) {
+  await toTab(tab, 'tools');
+  await waitFor(tab, (i) => !!document.querySelector(`.bc-desktop-tools--row[data-tool="${i}"]`), id, 'the tools list');
+  await tab.run((i) => {
+    /** @type {HTMLElement} */ (document.querySelector(`.bc-desktop-tools--row[data-tool="${i}"]`)).click();
+    return 1;
+  }, id);
+  await sleep(2500);
+}
+
 /** The gas tools: best mix. */
 async function toGasTool(tab) {
   await toTab(tab, 'tools');
@@ -750,6 +861,13 @@ async function toGasTool(tab) {
 /** A screenshot, flattened (no alpha: the App Store refuses it, Google Play takes either). */
 async function capture(tab, name, width, height) {
   await statusBarColour(tab);
+  // The pictures the page shows (the Windows menu bar's logo) loaded: one still loading is drawn as a broken image. One the
+  // development server failed to serve at the first start is asked again.
+  await tab.run(() => {
+    for (const i of document.images) if (i.getClientRects().length && i.complete && !i.naturalWidth && i.getAttribute('src')) i.src = i.src;
+    return 1;
+  });
+  await waitFor(tab, () => [...document.images].every((i) => !i.getClientRects().length || (i.complete && i.naturalWidth > 0)), undefined, 'the images').catch(() => console.warn(`${name}: an image did not load`));
   const { data } = await tab.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width, height, scale: 1 } });
   const file = path.join(outDir, `${name}.png`);
   mkdirSync(path.dirname(file), { recursive: true });
