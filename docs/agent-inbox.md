@@ -13559,3 +13559,21 @@ The thumbnails of « Vos photos » on the species page open the same series at t
 - [x] The species photo shows its name and credit, and no action.
 - [x] Swiping or « Suivante » reaches the diver's photos, with their usual actions.
 - [x] A « Vos photos » thumbnail opens the viewer at that photo.
+
+## [ ] 2026-12-31-696 FAB: primary container colour (Material 3)
+
+The floating action buttons use a neutral grey container (`#EBEAE5`, icon `#1F2124`). That is the M3 « Surface » FAB style, deprecated by M3 Expressive. The default FAB colour is **primary container**.
+
+**Change, on every FAB (regular and extended) of the Android phone app, the Android tablet app and the desktop app (Windows, Linux, macOS):**
+- Container: `#D4E2F2` (primary container, the same colour as the active item of the navigation rail).
+- Icon and label: `#114477` (on primary container).
+- Shape, size, position and elevation unchanged.
+
+Use the theme roles (`primaryContainer` / `onPrimaryContainer` in Compose, the matching tokens on desktop), not hard-coded colours, so the dark theme follows. iOS and iPadOS have no FAB: nothing to change there.
+
+**Mock-ups** (`docs/mockups`, 358 updated): every Android, Android tablet and desktop mock-up with a FAB, e.g. `android-carnet`, `android-tablette-accueil-paysage`, `bureau-carnet-avion`.
+
+**Check:**
+- [ ] Every FAB has the primary container colour and an `#114477` icon (and label on extended FABs).
+- [ ] No FAB left with the grey `#EBEAE5` container.
+- [ ] In the dark theme, the FAB uses the dark primary container.
