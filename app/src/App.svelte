@@ -78,7 +78,6 @@
   import Welcome from './components/Welcome.svelte';
   import DemoHost from './components/DemoHost.svelte';
   import PermissionHost from './components/PermissionHost.svelte';
-  import FeedbackHost from './components/FeedbackHost.svelte';
   import DesktopUpdateNotice from './components/DesktopUpdateNotice.svelte';
   import { watchUpdates } from './lib/desktop-updates.svelte.js';
   import { accountGuard } from './lib/demo.svelte.js';
@@ -678,8 +677,8 @@
   <DemoHost />
   <!-- A permission's explanation, asked at first use (task 2026-12-26-679), and Android's refused camera. -->
   <PermissionHost />
-  <!-- The « Signaler » tab and dialog (task 2026-12-11-579): in every version, signed in or not (Christian, 11 December 2026). -->
-  <FeedbackHost />
+  <!-- The beta testers' « Feedback » tab (task 2026-12-11-579) is not shown since 1.0.1 (Christian, 31 December 2026): it was for
+       the beta only. components/FeedbackHost.svelte stays for a permanent feedback tool (to-do #407). -->
   <!-- Desktop: with the logbook closed (« Fermer le carnet ») the window shows its start screen. The release edition shows « Pour commencer » (task 2026-11-16-228). -->
   <!-- Desktop, release edition (Christian, 11 December 2026): until the account's right is read (access.ready, a call to the
        core), the window shows its plain background, so the last logbook never flashes before « Pour commencer ». -->

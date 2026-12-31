@@ -37,7 +37,24 @@ export const PLUS_FIRST = new Map([
 
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
-  next: [],
+  next: [
+    {
+      title: OTHER,
+      lines: [
+        {
+          label: 'improved',
+          fr: 'Le bouton « Feedback » de la bêta est retiré.',
+          en: 'The beta’s « Feedback » button is removed.',
+          de: 'Die Schaltfläche « Feedback » der Beta ist entfernt.',
+          es: 'Se quitó el botón « Feedback » de la beta.',
+          ja: 'ベータ版の「Feedback」ボタンを削除しました。',
+          it: 'Il pulsante « Feedback » della beta è stato rimosso.',
+          ko: '베타의 「Feedback」 버튼을 없앴어요.',
+          zh: '移除了测试版的「Feedback」按钮。',
+        },
+      ],
+    },
+  ],
   '1.0.0': [
     {
       title: OTHER,

@@ -8,6 +8,11 @@ in fewer words.
 
 ## [Unreleased]
 
+### Changed
+
+- The beta testers' « Feedback » tab is no longer shown, on any device: it was for the beta only. The component stays for a
+  permanent feedback tool (to-do #407).
+
 ## [1.0.0] - 2026-12-31
 
 First stable release. The app is the same as 1.0.0-rc.2; the app's « Nouveautés » keep the lines of 1.0.0-rc.2.
