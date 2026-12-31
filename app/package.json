@@ -1,6 +1,6 @@
 {
   "name": "benthic-app",
-  "version": "1.0.0-rc.2",
+  "version": "1.0.0",
   "private": true,
   "license": "GPL-2.0-only",
   "type": "module",
