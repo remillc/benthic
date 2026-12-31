@@ -49,7 +49,11 @@
 //                                  column is widened a little for the run (its longest dates are cut by a few pixels
 //                                  otherwise). Several languages run at once in separate processes, each on its own port
 //                                  (BC_E2E_PORT=5641 …). Microsoft's rules:
-//                                  1366 × 768 or more, each file under 50 MB.
+//                                  1366 × 768 or more, each file under 50 MB. 07-profile (the diver profile's
+//                                  certifications and medical certificate), 08-species (Baliste picasso beside « Espèces
+//                                  observées ») and 09-trip (Bonaire, its map and photos) come from the App Store's demo
+//                                  logbook, the same diver: site/screenshots/appstore.mjs --microsoft, run per language
+//                                  after this script's own scenes.
 //
 // It runs the app as tests/e2e/navigation.mjs runs it (imported for its harness: the development server, the core host
 // BENTHIC_HOST of the desktop build holding the sample logbook, Chrome, CHROME; see that file), without the development
@@ -140,6 +144,13 @@ try {
 }
 // The App Store's iPhone and iPad sets: site/screenshots/appstore.mjs, one process per language (its demo logbook is in the
 // language), after this harness has stopped (it uses the same development server's port).
+// The Microsoft Store's species and trip scenes (08, 09) use the App Store's demo logbook: appstore.mjs --microsoft, the same way.
+if (microsoft) {
+  for (const lang of langs) {
+    const run = spawnSync(process.execPath, [path.join(here, 'appstore.mjs'), '--lang', lang, '--microsoft'], { stdio: 'inherit' });
+    if (run.status !== 0) process.exit(run.status ?? 1);
+  }
+}
 if (apple && (want('iphone') || want('ipad'))) {
   for (const lang of langs) {
     const run = spawnSync(process.execPath, [path.join(here, 'appstore.mjs'), '--lang', lang, ...(only ? ['--only', only] : [])], { stdio: 'inherit' });
@@ -336,7 +347,13 @@ async function desktop(lang) {
     await setLanguage(tab, lang);
     await waitFor(tab, () => document.querySelectorAll('.bc-desktop-logbook--row').length > 3, undefined, 'the desktop logbook');
     await seedEquipment(tab, lang);
-    // No first-run tip over the list (« Ctrl-clic … »).
+    // The account's name, as in the scenes 08 and 09 (appstore.mjs). No first-run tip over the list (« Ctrl-clic … »).
+    await tab.run(async () => {
+      const N = await import('/src/lib/diver-name.svelte.js');
+      N.accountIdentity.email = 'diver@benthic.test';
+      N.accountIdentity.name = 'Valérie Tremblay';
+      return 1;
+    });
     await tab.run(async () => {
       (await import('/src/lib/tips.svelte.js')).setTipsEnabled(false);
       return 1;
@@ -757,7 +774,8 @@ async function backToList(tab) {
 async function toPlanner(tab, scroll = false, desk = false) {
   if (!desk) await toTab(tab, 'tools');
   // Asked again while the router drops it (a page change still running, lib/router-guard.js).
-  // The desktop's planner is in the Outils pane already (openDesktopTool).
+  // The desktop's planner is in the Outils pane already (openDesktopTool), once its code is loaded (slow on a cold server).
+  if (desk) await waitFor(tab, (sel) => document.querySelectorAll(sel).length >= 2, LEVEL_FIELDS, 'the planner').catch(() => {});
   for (let attempt = 0; !desk && attempt < 4 && (await tab.run((sel) => document.querySelectorAll(sel).length, LEVEL_FIELDS)) < 2; attempt++) {
     await tab.run(() => {
       document.querySelector('#view-tools').f7View.router.navigate('/plan/new');
