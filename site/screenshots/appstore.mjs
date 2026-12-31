@@ -264,6 +264,8 @@ async function windowsScreens() {
     await home(tab);
     await seedProfile(tab, lang);
     await toProfileCerts(tab);
+    // The demo logbook, not another one still loaded: its 64 dives and Bonaire trip in the Profil list, else no picture.
+    await waitFor(tab, () => /\b64\b/.test(document.querySelector('.bc-profile-nav')?.innerText ?? '') && /Bonaire/.test(document.querySelector('.bc-profile-nav')?.innerText ?? ''), 'the demo logbook in the profile', 30000);
     await windowsShot(tab, 7, '07-profile', dir);
     for (const [n, name] of [[4, '08-species'], [3, '09-trip']]) {
       await home(tab);
@@ -341,7 +343,10 @@ async function toProfileCerts(tab) {
     (await import('/src/lib/navigation.svelte.js')).openProfilePath('/profile/certs/');
     return 1;
   });
-  await waitFor(tab, () => /PADI/.test(/** @type {HTMLElement} */ (document.querySelector('#view-profile'))?.innerText ?? ''), 'the certifications', 40000);
+  await waitFor(tab, () => /PADI/.test(/** @type {HTMLElement} */ (document.querySelector('#view-profile'))?.innerText ?? ''), 'the certifications', 40000).catch(async (e) => {
+    await shot(tab, 'windows-certs-failed', WINDOWS);
+    throw e;
+  });
   await sleep(2500);
 }
 
