@@ -19,7 +19,7 @@
 //                                       and Simplified Chinese (addresses: PATHS)
 //   build/site/_redirects               the former addresses of the policy; the app's links to open.html
 //   build/site/_headers                 a year of cache for the fingerprinted assets; application/json for the two .well-known files
-//   build/site/robots.txt, sitemap.xml  search engines (robots forbids them until SITE_INDEX=1); the indexed pages with their hreflang
+//   build/site/robots.txt, sitemap.xml  search engines (every robot allowed); the indexed pages with their hreflang
 //   build/site/open.html                the page of an app link opened without the app (every language)
 //   build/site/.well-known/             assetlinks.json (Android App Links), apple-app-site-association (iOS), Paddle's Apple Pay file
 //   build/site/assets/                  the app's body font and logo, site.css, the store badges, the pictures of the app (tablet, desktop)
@@ -4273,10 +4273,9 @@ await write(
     APP_PATHS.map((p) => `${p} /open 200`).join('\n') +
     '\n',
 );
-// Search engines stay out until the launch (decided on 4 December 2026): the site is published to be
-// tried, not found. SITE_INDEX=1 at build time lets them in.
-const siteIndexed = process.env.SITE_INDEX === '1';
-await write('robots.txt', (siteIndexed ? 'User-agent: *\nAllow: /\n' : 'User-agent: *\nDisallow: /\n') + `\nSitemap: ${SITE}/sitemap.xml\n`);
+// Every robot may index the site (decided on 31 December 2026; until then robots.txt kept them out). The pages that
+// must stay out say so themselves (noindex: purchase, thank-you, open.html, 404.html, the sample logbooks).
+await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 // The sitemap: every indexed page (SEO) in every language it exists in, with its hreflang alternates (x-default on
 // English). The purchase and thank-you pages, open.html and 404.html are not in it.
 await write(
@@ -4292,7 +4291,6 @@ ${alternates(/** @type {any} */ (key), (l, u) => `  <xhtml:link rel="alternate" 
 </urlset>
 `,
 );
-if (!siteIndexed) console.warn('Warning: robots.txt forbids indexing (set SITE_INDEX=1 for the launch).');
 // The files that prove the app belongs to the site must be served as JSON, with no redirect.
 // The testers' sample logbook (9 December 2026): site/private/carnet-exemple.benthic, git-ignored (made from a real
 // logbook, people renamed), served at /carnet-exemple.benthic as a download, never indexed and linked from no page.
