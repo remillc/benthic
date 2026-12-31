@@ -196,7 +196,7 @@ The Help page has, under its questions, a section « Où trouver l'adresse WebDA
 - **Addresses:** a canonical link to the page itself on every indexed page; hreflang alternates on every page, absolute (`https://benthicdivelog.app`), with `x-default` on English, and only to the languages the page exists in (the privacy policy: all eight languages).
 - **Sharing:** Open Graph (`og:title`, `og:description`, `og:url`, `og:type`, `og:locale` and its alternates, `og:site_name`, `og:image` 1200 × 630) and the Twitter card `summary_large_image`. The pictures are `site/images/og-<language>.png` (the hero's blue, the logo, the home page's heading and the tablet picture, in the language), made by `site/screenshots/og-images.mjs` with Chrome and ImageMagick after a build (it reads the heading in `build/site`); commit them, the build copies them.
 - **Structured data (JSON-LD):** the organization on every indexed page; `MobileApplication` (iOS, Android, free) on the home page; `SoftwareApplication` for Benthic Desktop on its page, with the price the pages show (`price.bureau`); `FAQPage` on Help, made from its questions and answers; `BreadcrumbList` on the other pages.
-- **`sitemap.xml`** lists the indexed pages with their hreflang alternates; `robots.txt` names it. `SITE_INDEX` still decides whether robots.txt lets search engines in.
+- **`sitemap.xml`** lists the indexed pages with their hreflang alternates; `robots.txt` names it. `robots.txt` lets every robot in.
 - **Cache:** every asset address carries a fingerprint (`?v=`), so `_headers` gives `/assets/*` a year (`immutable`); the pages keep Cloudflare's default (revalidated on each visit).
 - **Hero pictures:** the home page's tablet and Benthic Desktop's picture have `fetchpriority="high"` and a preload in the `<head>` with the same `imagesrcset` and `imagesizes`.
 
@@ -219,4 +219,4 @@ npx wrangler pages deploy build/site --project-name benthic --branch main
 
 `wrangler` asks to sign in to Cloudflare the first time.
 
-Until the launch, `robots.txt` forbids indexing (decided on 4 December 2026: the site is published to be tried, not found). Build with `SITE_INDEX=1` to let search engines in. The Paddle settings of the sandbox build are kept with the other keys, outside the repository.
+Since 31 December 2026, `robots.txt` lets every robot index the site (it kept them out from 4 December 2026, while the site was published to be tried, not found). The Paddle settings of the sandbox build are kept with the other keys, outside the repository.
