@@ -8,6 +8,8 @@ in fewer words.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-31
+
 ### Changed
 
 - The beta testers' « Feedback » tab is no longer shown, on any device: it was for the beta only. The component stays for a

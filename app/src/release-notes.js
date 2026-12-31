@@ -37,7 +37,8 @@ export const PLUS_FIRST = new Map([
 
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
-  next: [
+  next: [],
+  '1.0.1': [
     {
       title: OTHER,
       lines: [
@@ -51,72 +52,6 @@ export const RELEASE_NOTES = {
           it: 'Il pulsante « Feedback » della beta è stato rimosso.',
           ko: '베타의 「Feedback」 버튼을 없앴어요.',
           zh: '移除了测试版的「Feedback」按钮。',
-        },
-      ],
-    },
-  ],
-  '1.0.0': [
-    {
-      title: OTHER,
-      lines: [
-        {
-          label: 'improved',
-          fr: 'Les questions avant de remplacer un carnet, d’importer un fichier Benthic ou de quitter sans enregistrer offrent moins de choix, avec un seul bouton principal.',
-          en: 'The questions before replacing a logbook, importing a Benthic file or leaving without saving offer fewer choices, with a single main button.',
-          de: 'Die Fragen vor dem Ersetzen eines Logbuchs, dem Import einer Benthic-Datei oder dem Verlassen ohne Speichern bieten weniger Auswahl, mit nur einer Hauptschaltfläche.',
-          es: 'Las preguntas antes de reemplazar un diario, importar un archivo Benthic o salir sin guardar ofrecen menos opciones, con un solo botón principal.',
-          ja: 'ログブックの置き換え、Benthic ファイルの読み込み、保存せずに閉じる前の確認は、選択肢を減らし、メインのボタンを 1 つにしました。',
-          it: 'Le domande prima di sostituire un logbook, importare un file Benthic o uscire senza salvare offrono meno scelte, con un solo pulsante principale.',
-          ko: '로그북 교체, Benthic 파일 가져오기, 저장하지 않고 나가기 전에 묻는 창의 선택지를 줄이고 주 버튼을 하나로 했어요.',
-          zh: '替换日志、导入 Benthic 文件或不保存就离开之前的提示，选项更少，只有一个主按钮。',
-        },
-        {
-          label: 'improved',
-          only: 'mobile',
-          fr: 'Sur le téléphone, « Espèces observées » montre de plus grandes photos, et le nombre de plongées et la date sur deux lignes.',
-          en: 'On the phone, « Species seen » shows bigger photos, with the number of dives and the date on two lines.',
-          de: 'Auf dem Smartphone zeigt « Gesehene Arten » größere Fotos, Anzahl der Tauchgänge und Datum in zwei Zeilen.',
-          es: 'En el móvil, « Especies vistas » muestra fotos más grandes, con el número de inmersiones y la fecha en dos líneas.',
-          ja: 'スマートフォンの「観察した種」で写真を大きくし、ダイブ数と日付を 2 行に分けました。',
-          it: 'Sul telefono, « Specie osservate » mostra foto più grandi, con il numero di immersioni e la data su due righe.',
-          ko: '휴대폰의 「관찰한 종」에서 사진을 더 크게 하고, 다이브 수와 날짜를 두 줄로 나눴어요.',
-          zh: '在手机上，「观察到的物种」显示更大的照片，潜水次数和日期分两行显示。',
-        },
-        {
-          label: 'new',
-          only: 'plus',
-          fr: 'La page d’une espèce montre l’article Wikipédia entier quand l’appareil est en ligne, et son résumé hors ligne.',
-          en: 'A species’ page shows the whole Wikipedia article when the device is online, and its summary offline.',
-          de: 'Die Seite einer Art zeigt den ganzen Wikipedia-Artikel, wenn das Gerät online ist, und offline die Zusammenfassung.',
-          es: 'La página de una especie muestra el artículo completo de Wikipedia cuando el dispositivo está en línea, y su resumen sin conexión.',
-          ja: '種のページで、オンラインのときはウィキペディアの記事全文を表示します。オフラインのときは要約を表示します。',
-          it: 'La pagina di una specie mostra l’intero articolo di Wikipedia quando il dispositivo è online, e il riassunto offline.',
-          ko: '종 페이지에서 온라인일 때 위키백과 문서 전체를 보여 줘요. 오프라인일 때는 요약을 보여 줘요.',
-          zh: '物种页面在设备联网时显示完整的维基百科条目，离线时显示摘要。',
-        },
-        {
-          label: 'new',
-          only: 'plus',
-          fr: 'Sur la page d’une espèce, la photo s’ouvre en plein écran, suivie de vos photos de cette espèce.',
-          en: 'On a species’ page, the photo opens full screen, followed by your photos of that species.',
-          de: 'Auf der Seite einer Art öffnet sich das Foto im Vollbild, gefolgt von Ihren Fotos dieser Art.',
-          es: 'En la página de una especie, la foto se abre en pantalla completa, seguida de sus fotos de esa especie.',
-          ja: '種のページで写真を全画面で開けます。続けてその種のあなたの写真を表示します。',
-          it: 'Nella pagina di una specie, la foto si apre a schermo intero, seguita dalle tue foto di quella specie.',
-          ko: '종 페이지에서 사진을 전체 화면으로 열 수 있어요. 이어서 그 종의 내 사진을 보여 줘요.',
-          zh: '在物种页面上，照片可以全屏打开，随后是您拍摄的该物种的照片。',
-        },
-        {
-          label: 'fixed',
-          only: 'plus',
-          fr: 'Sur une tablette Android, la photo d’une espèce et son nom remplissent la largeur de la page, sans espace vide à côté.',
-          en: 'On an Android tablet, a species’ photo and name fill the width of the page, with no empty space beside them.',
-          de: 'Auf einem Android-Tablet füllen Foto und Name einer Art die Breite der Seite, ohne leeren Platz daneben.',
-          es: 'En una tableta Android, la foto y el nombre de una especie ocupan el ancho de la página, sin espacio vacío al lado.',
-          ja: 'Android タブレットで、種の写真と名前がページの幅いっぱいに表示され、横に空白が残らなくなりました。',
-          it: 'Su un tablet Android, la foto e il nome di una specie occupano la larghezza della pagina, senza spazio vuoto accanto.',
-          ko: 'Android 태블릿에서 종의 사진과 이름이 페이지 너비를 채워, 옆에 빈 공간이 남지 않아요.',
-          zh: '在 Android 平板上，物种的照片和名称会占满页面宽度，旁边不再留空。',
         },
       ],
     },
