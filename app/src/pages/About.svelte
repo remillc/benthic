@@ -233,7 +233,7 @@
       {/each}
     </div>
 
-    <p class="bc-about-card--credit">{t('about.copyright', { year: '2026', name: AUTHOR })} {t('about.credit')}</p>
+    <p class="bc-about-card--credit">{t('about.copyright', { year: '2027', name: AUTHOR })} {t('about.credit')}</p>
 
     {#if dialog}
       <div class="bc-about-card--actions">
@@ -318,7 +318,7 @@
       </nav>
     {/each}
 
-    <p class="bc-about--credit">{t('about.copyright', { year: '2026', name: AUTHOR })} {t('about.credit')}</p>
+    <p class="bc-about--credit">{t('about.copyright', { year: '2027', name: AUTHOR })} {t('about.credit')}</p>
   {/if}
 </Page>
 {/snippet}
