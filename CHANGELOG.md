@@ -8,6 +8,15 @@ in fewer words.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-31
+
+First stable release. The app is the same as 1.0.0-rc.2; the app's « Nouveautés » keep the lines of 1.0.0-rc.2.
+
+### Changed
+
+- About: copyright year 2027 (the public site's footer too).
+- Public site: `robots.txt` lets every robot index the site (`SITE_INDEX` removed).
+
 ## [1.0.0-rc.2] - 2026-12-30
 
 Second release candidate of 1.0.0.

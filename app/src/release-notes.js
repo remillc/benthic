@@ -38,7 +38,7 @@ export const PLUS_FIRST = new Map([
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
   next: [],
-  '1.0.0-rc.2': [
+  '1.0.0': [
     {
       title: OTHER,
       lines: [
