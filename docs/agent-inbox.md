@@ -13577,3 +13577,44 @@ Use the theme roles (`primaryContainer` / `onPrimaryContainer` in Compose, the m
 - [ ] Every FAB has the primary container colour and an `#114477` icon (and label on extended FABs).
 - [ ] No FAB left with the grey `#EBEAE5` container.
 - [ ] In the dark theme, the FAB uses the dark primary container.
+
+## [ ] 2027-01-01-699 Google Play graphics: nine phone and nine tablet screenshots and a new feature graphic, after the App Store sets; new caption for scene 4
+
+Christian approved new Google Play graphics on 1 January 2027 (`docs/mockups/google-play`, README there). They follow the App Store sets of task 686: same nine scenes, same order, same captions, same look, with the Android interface. `site/screenshots/store.mjs` (the Play store, its default) keeps making them from the app, in every Play language; French is the reference.
+
+**1. The sets** (`capture-android-N`, `capture-tablette-android-N`):
+
+| # | Phone | Tablet | Caption (fr) | Pill |
+| --- | --- | --- | --- | --- |
+| 1 | Download in progress (`ecran-android-telechargement`) | Logbook with a dive beside it (`ecran-android-tablette-carnet`) | Toutes vos plongées, téléchargées en un geste | |
+| 2 | Dive detail (`ecran-android-detail`) | Dive detail with its tabs (`ecran-android-tablette-detail`) | Revoyez chaque minute sous l’eau | |
+| 3 | Trip page (`ecran-android-voyage`) | same (`ecran-android-tablette-voyage`) | Revivez chaque voyage de plongée | Benthic+ |
+| 4 | Species page, Baliste picasso, without « Vos photos » (`ecran-android-espece-picasso`) | species list and page (`ecran-android-tablette-espece`) | **Plus de 50 000 espèces dans votre carnet** | Benthic+ |
+| 5 | Sites (`ecran-android-sites`) | same (`ecran-android-tablette-sites`) | Retrouvez vos meilleurs sites | |
+| 6 | Statistics (`ecran-android-stats`) | same (`ecran-android-tablette-stats`) | Votre progression, en chiffres | |
+| 7 | Planner (`ecran-android-planificateur`) | same (`ecran-android-tablette-planificateur`) | Planifiez votre prochaine plongée | |
+| 8 | Service (`ecran-android-entretien`) | same (`ecran-android-tablette-entretien`) | Ne manquez plus un entretien | Benthic+ |
+| 9 | Sync: a Windows computer (`ecran-bureau-carnet`), an Android tablet and an Android phone showing the same logbook, joined by dotted lines to a sync badge | same composition, landscape | Votre carnet sur tous vos appareils | Benthic+ |
+
+**2. The look:** the App Store background, halo, rays, caption (Outfit 700, white, centred) and « Benthic+ » pill of task 686, scaled to the Play sizes.
+- Phone: 1236 × 2472; the 390 × 844 screen at 2.2 ×, in a dark frame (#0A2440) with a punch-hole camera, starting at y 560 and cut by the bottom edge.
+- Tablet: 2560 × 1600; the 1280 × 800 screen at 1.45 ×, starting below the caption and cut by the bottom edge.
+- Scene 9 keeps its three devices whole. On Google Play a Windows computer is fine (the App Store one stays a Mac).
+- No price, no « gratuit » or « payant »; « Benthic+ » is never translated.
+
+**3. The feature graphic** (`image-presentation-google-play`, 1024 × 500, no alpha): the same blue background; on the left, the round logo (132 px), « Benthic » (Outfit 700, 68 px) and « Votre carnet de plongée, sur tous vos appareils. » (26 px); on the right, a tablet showing the logbook and, in front of it, a phone showing the Baliste picasso species page (as on App Store scene 4). Keep the right third free of text (Google may lay its play button over it). This replaces the current feature graphic (round logo, name and headline only).
+
+**4. Data and photos:** use the demo logbook of task 686 (`appstore-logbook.mjs`) so both stores show the same logbook; the dive and trip values drawn in the Android mock-ups come from the Android canvas and only show the layout. What must show:
+- the trip page with its cover and photo grid, and the species thumbnails with photos (`docs/mockups/app-store/images/`);
+- on tablet scene 4, the Baliste picasso selected, every row with a photo;
+- a plausible logbook in the tablet list: several dives per year, not one.
+
+**5. Caption 4 on the App Store too:** « Les espèces de toutes les mers, dans votre carnet » becomes « Plus de 50 000 espèces dans votre carnet » (`appstore-text.json`, all eight languages, and `docs/mockups/app-store/capture-iphone-4` / `capture-ipad-4`). Keep « 50 000 » on one line (no-break space, or the language's thousands separator). Regenerate the App Store sets' scene 4.
+
+**6. Files:** `build/store/` as today (phone, tablet and feature per language), in the order above; `tools/dev/play-publish.mjs` uploads them. Send the captions of every language in the report for Christian to check.
+
+**Check:**
+- [ ] Nine phone (1236 × 2472) and nine tablet (2560 × 1600) PNGs without alpha per language, in the order above; each file under 8 MB.
+- [ ] The feature graphic is 1024 × 500, without alpha, with the tablet and the Baliste picasso phone.
+- [ ] The French sets match the mock-ups; photos on the trip and species scenes, no placeholder icons.
+- [ ] Caption 4 reads « Plus de 50 000 espèces dans votre carnet » on both stores, « 50 000 » on one line.
