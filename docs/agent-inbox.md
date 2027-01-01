@@ -13619,7 +13619,7 @@ Christian approved new Google Play graphics on 1 January 2027 (`docs/mockups/goo
 - [x] The French sets match the mock-ups; photos on the trip and species scenes, no placeholder icons.
 - [x] Caption 4 reads « Plus de 50 000 espèces dans votre carnet » on both stores, « 50 000 » on one line.
 
-## [ ] 2027-01-01-700 Microsoft Store graphics: six 4K desktop screenshots, a Super hero art and the tile icon, after the other stores' sets
+## [x] 2027-01-01-700 Microsoft Store graphics: six 4K desktop screenshots, a Super hero art and the tile icon, after the other stores' sets
 
 Christian approved new Microsoft Store graphics for Benthic Desktop on 1 January 2027 (`docs/mockups/microsoft-store`, README there). They replace the nine bare 1920 × 1080 windows that `site/screenshots/store.mjs --store microsoft` makes today. They take the look of the App Store and Google Play sets (tasks 686 and 699), within Microsoft's rules (learn.microsoft.com/windows/apps/publish/publish-your-app/msix/screenshots-and-images):
 - PNG, 1366 × 768 or more (4K 3840 × 2160 supported), under 50 MB, at most 10 desktop screenshots (4 or more recommended);
@@ -13661,7 +13661,7 @@ The values drawn in the mock-ups only show the layout. The trip and species scen
 - The captions of the eight languages go into `docs/store-listing.md` (Microsoft Store section) and into the task's report for Christian to check.
 
 **Check:**
-- [ ] Six 3840 × 2160 PNGs without alpha per language, in the order above, each under 50 MB.
-- [ ] No text, logo or pill drawn on the screenshots; captions in `docs/store-listing.md`, 200 characters at most.
-- [ ] The Super hero art has no text, UI or device, and its bottom third is free; the tile icon is 300 × 300.
-- [ ] The French set matches the mock-ups; metric units; photos on the trip and species scenes.
+- [x] Six 3840 × 2160 PNGs without alpha per language, in the order above, each under 50 MB.
+- [x] No text, logo or pill drawn on the screenshots; captions in `docs/store-listing.md`, 200 characters at most.
+- [x] The Super hero art has no text, UI or device, and its bottom third is free; the tile icon is 300 × 300.
+- [x] The French set matches the mock-ups; metric units; photos on the trip and species scenes.

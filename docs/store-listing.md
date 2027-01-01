@@ -1022,7 +1022,7 @@ Benthic Dive Log
 
 ## Microsoft Store (Benthic Desktop, product 9MT6W7P35G9W)
 
-The Microsoft Store listing of the desktop app, as typed in Partner Center. English is the source (rewritten on 28 December 2026, task 2026-12-28-688, after the Benthic Desktop carousel of the site: pay once, your logbook belongs to you, each dive in detail, Bluetooth download, technical planning). Benthic downloads by Bluetooth only: name no other way to connect a dive computer, and no comparison of dives or profiles (the app has none). Fields: description (10,000 characters), product features (up to 20, 200 characters each), short description (270 recommended), « Copyright and trademark info » « © 2027 Christian Rémillard. GPL-2.0. », « Developed by » « Christian Rémillard » (the same in every language). One desktop screenshot per language. The number of import formats is the app's own (`IMPORT_FORMAT_COUNT`, app/src/lib/import-formats.js): 21.
+The Microsoft Store listing of the desktop app, as typed in Partner Center. English is the source (rewritten on 28 December 2026, task 2026-12-28-688, after the Benthic Desktop carousel of the site: pay once, your logbook belongs to you, each dive in detail, Bluetooth download, technical planning). Benthic downloads by Bluetooth only: name no other way to connect a dive computer, and no comparison of dives or profiles (the app has none). Fields: description (10,000 characters), product features (up to 20, 200 characters each), short description (270 recommended), « Copyright and trademark info » « © 2027 Christian Rémillard. GPL-2.0. », « Developed by » « Christian Rémillard » (the same in every language). Six desktop screenshots per language (task 2027-01-01-700: `site/screenshots/store.mjs --store microsoft`, `build/store/microsoft/<lang>/01-logbook` to `06-service`, 3840 × 2160, no text on the pictures), each with its caption in the Store's caption field (200 characters at most, one line per screenshot below); the Super hero art (`super-hero.png`) and the 1:1 tile icon (`tile-300.png`) are the same in every language. The number of import formats is the app's own (`IMPORT_FORMAT_COUNT`, app/src/lib/import-formats.js): 21.
 
 ### English (en-us, source)
 
@@ -1067,6 +1067,17 @@ Short description:
 
 ```text
 A full dive log on your computer, bought once: your logbook stays yours, every dive in detail, downloads by Bluetooth and a technical dive planner.
+```
+
+Screenshot captions (01 to 06):
+
+```text
+Your whole dive log, clear and quick to browse
+All your dives, downloaded in one step from your dive computer
+Relive every dive trip: sites, photos, species and buddies (Benthic+)
+Over 50,000 species in your logbook, with photo and description (Benthic+)
+Your progress, in numbers
+Never miss a service again: due dates and history of your gear (Benthic+)
 ```
 
 ### French (fr-ca, fr-fr)
@@ -1114,6 +1125,17 @@ Short description:
 Un carnet de plongée complet sur votre ordinateur, acheté une fois : votre carnet reste à vous, chaque plongée en détail, téléchargement en Bluetooth et planificateur de plongées techniques.
 ```
 
+Screenshot captions (01 to 06):
+
+```text
+Tout votre carnet de plongée, clair et rapide à parcourir
+Toutes vos plongées, téléchargées en un geste depuis votre ordinateur de plongée
+Revivez chaque voyage de plongée : sites, photos, espèces et compagnons (Benthic+)
+Plus de 50 000 espèces dans votre carnet, avec photo et description (Benthic+)
+Votre progression, en chiffres
+Ne manquez plus un entretien : échéances et historique de votre équipement (Benthic+)
+```
+
 ### German (de-de)
 
 Description:
@@ -1157,6 +1179,17 @@ Short description:
 
 ```text
 Ein vollständiges Tauchlogbuch auf deinem Computer, einmal gekauft: Dein Logbuch bleibt deins, jeder Tauchgang im Detail, Download per Bluetooth und ein Planer für technische Tauchgänge.
+```
+
+Screenshot captions (01 to 06):
+
+```text
+Dein ganzes Tauchlogbuch, übersichtlich und schnell durchsucht
+Alle Tauchgänge in einem Schritt von deinem Tauchcomputer geladen
+Jede Tauchreise neu erleben: Tauchplätze, Fotos, Arten und Buddys (Benthic+)
+Über 50.000 Arten in deinem Logbuch, mit Foto und Beschreibung (Benthic+)
+Dein Fortschritt in Zahlen
+Keine Wartung mehr verpassen: Termine und Verlauf deiner Ausrüstung (Benthic+)
 ```
 
 ### Spanish (es-es, es-mx)
@@ -1204,6 +1237,17 @@ Short description:
 Un diario de buceo completo en tu ordenador, con un solo pago: tu diario sigue siendo tuyo, cada inmersión en detalle, descarga por Bluetooth y un planificador de inmersiones técnicas.
 ```
 
+Screenshot captions (01 to 06):
+
+```text
+Todo tu diario de buceo, claro y rápido de recorrer
+Todas tus inmersiones, descargadas en un paso desde tu ordenador de buceo
+Revive cada viaje de buceo: sitios, fotos, especies y compañeros (Benthic+)
+Más de 50.000 especies en tu diario, con foto y descripción (Benthic+)
+Tu progreso, en cifras
+No vuelvas a olvidar un mantenimiento: fechas y historial de tu equipo (Benthic+)
+```
+
 ### Japanese (ja-jp)
 
 Description:
@@ -1247,6 +1291,17 @@ Short description:
 
 ```text
 買い切りで使える、パソコンの本格的なダイブログ。ログブックはあなたのもの。どのダイブも詳しく表示し、Bluetooth でダウンロードし、テクニカルダイブを計画できます。
+```
+
+Screenshot captions (01 to 06):
+
+```text
+ログブック全体を、見やすくすばやく閲覧
+ダイブコンピューターから、すべてのダイビングをひと手間で取り込み
+ダイビング旅行をもう一度：ポイント、写真、生き物、バディ（Benthic+）
+5万種以上の生き物をログブックに。写真と解説つき（Benthic+）
+上達ぶりを数字で
+器材のメンテナンスを忘れない：期限と履歴をひと目で（Benthic+）
 ```
 
 ### Italian (it-it)
@@ -1294,6 +1349,17 @@ Short description:
 Un logbook completo sul tuo computer, acquistato una volta: il logbook resta tuo, ogni immersione nei dettagli, download via Bluetooth e un pianificatore per immersioni tecniche.
 ```
 
+Screenshot captions (01 to 06):
+
+```text
+Tutto il tuo logbook, chiaro e veloce da consultare
+Tutte le immersioni, scaricate in un solo passo dal tuo computer subacqueo
+Rivivi ogni viaggio di immersione: siti, foto, specie e compagni (Benthic+)
+Oltre 50.000 specie nel tuo logbook, con foto e descrizione (Benthic+)
+I tuoi progressi, in cifre
+Non saltare più una manutenzione: scadenze e storico della tua attrezzatura (Benthic+)
+```
+
 ### Korean (ko-kr)
 
 Description:
@@ -1339,6 +1405,17 @@ Short description:
 한 번 구매로 쓰는 컴퓨터용 완전한 다이빙 로그: 로그북은 내 것, 모든 다이빙을 자세히, Bluetooth로 내려받기, 테크니컬 다이빙 플래너.
 ```
 
+Screenshot captions (01 to 06):
+
+```text
+로그북 전체를 한눈에, 빠르게 살펴보기
+다이브 컴퓨터에서 모든 다이빙을 한 번에 다운로드
+다이빙 여행을 다시 떠올리기: 포인트, 사진, 생물, 버디 (Benthic+)
+5만 종 이상의 생물을 로그북에, 사진과 설명까지 (Benthic+)
+숫자로 보는 나의 성장
+장비 점검을 놓치지 않기: 점검일과 장비 이력 (Benthic+)
+```
+
 ### Simplified Chinese (zh-cn)
 
 Description:
@@ -1382,4 +1459,15 @@ Short description:
 
 ```text
 一次购买即可使用的电脑版完整潜水日志：日志始终属于你，每次潜水详细呈现，通过蓝牙下载，并可计划技术潜水。
+```
+
+Screenshot captions (01 to 06):
+
+```text
+你的整本潜水日志，清晰易览
+从潜水电脑表一步下载你的所有潜水
+重温每一次潜水旅行：潜点、照片、物种和潜伴（Benthic+）
+超过 5 万个物种尽在你的日志，附照片和介绍（Benthic+）
+用数字看见你的进步
+不再错过任何保养：装备的到期日和保养记录（Benthic+）
 ```

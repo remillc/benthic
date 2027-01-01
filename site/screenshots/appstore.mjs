@@ -6,8 +6,9 @@
 //   node site/screenshots/appstore.mjs --lang fr --play [--only phone|tablet] [--scene 1,2] [--frames-only]
 //   (Google Play, task 2027-01-01-699: the same nine scenes in the Android look, see « Google Play » below;
 //   site/screenshots/store.mjs, the Play store, runs it once per language)
-//   node site/screenshots/appstore.mjs --lang fr --microsoft   (Benthic Desktop on Windows, 1920 × 1080: the Microsoft Store's
-//   07-profile, 08-species and 09-trip, see windowsScreens; site/screenshots/store.mjs --store microsoft runs it once per language)
+//   node site/screenshots/appstore.mjs --lang fr --microsoft [--scene 1,2] [--frames-only]   (Benthic Desktop on Windows: the
+//   Microsoft Store's six 3840 × 2160 screenshots, see windowsScreens; site/screenshots/store.mjs --store microsoft runs it
+//   once per language)
 //
 // Nine scenes on each device, in the order of the mock-ups (docs/mockups/app-store, capture-iphone-N and capture-ipad-N):
 //   1 download (iPhone: a download in progress; iPad: the logbook with dive N° 64 and the « Avion dans … » banner),
@@ -54,7 +55,7 @@ const { values: opt } = parseArgs({
 });
 const lang = opt.lang;
 if (!TEXT.captions[lang]) throw new Error(`unknown language ${lang}`);
-const scenes = opt.scene ? opt.scene.split(',').map(Number) : [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const scenes = opt.scene ? opt.scene.split(',').map(Number) : opt.microsoft ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const PLAY = opt.play;
 const want = (device) => !opt.only || opt.only === device;
 const outDir = PLAY ? path.join(root, 'build/store') : path.join(root, 'build/store/appstore', lang);
@@ -75,13 +76,17 @@ const PHONE = PLAY ? ANDROID_PHONE : IPHONE;
 const TABLET = PLAY ? ANDROID_TABLET : IPAD;
 /** The devices' names: in the options (--only), the shots and the frames. */
 const [PHONE_NAME, TABLET_NAME] = PLAY ? ['phone', 'tablet'] : ['iphone', 'ipad'];
-/** The Microsoft Store's window (--microsoft): Benthic Desktop on Windows, as site/screenshots/store.mjs captures 01 to 07. */
-const WINDOWS = { width: 1920, height: 1080, scale: 1 };
+/** The Microsoft Store's window (--microsoft): Benthic Desktop on Windows, 1440 × 900 at 2.3 (the boards' scale), and its scenes. */
+const WINDOWS = { width: 1440, height: 900, scale: 2.3 };
+const WINDOWS_SCENES = ['logbook', 'download', 'trip', 'species', 'statistics', 'service'];
 /** The app's language: French is the app's Canadian French (the mock-ups' « 10 h 40 »); its dates ISO, as in the mock-ups. */
-const APP_LANG = opt.microsoft ? {} : { fr: 'fr-CA' };
-const DATE_FORMAT = opt.microsoft ? {} : { fr: 'iso' };
-/** The pictures' clock: Monday 2026-12-21, 18 h 22, local time (the last dive « today », the flight banner « 17 h 05 »). */
-const CLOCK = "(()=>{const D=Date;const at=new D('2026-12-21T18:22:00').getTime();const t0=D.now();class FakeDate extends D{constructor(...a){if(a.length)super(...a);else super(D.now()-t0+at+(window.__bcShift||0));}static now(){return D.now()-t0+at+(window.__bcShift||0);}}window.Date=FakeDate;})()";
+const APP_LANG = { fr: 'fr-CA' };
+const DATE_FORMAT = { fr: 'iso' };
+/**
+ * The pictures' clock: Monday 2026-12-21, 18 h 22, local time (the last dive « today », the flight banner « 17 h 05 »). The
+ * Microsoft Store's set two days later: no flight banner over its logbook, the two dives read in its download new ones.
+ */
+const CLOCK = "(()=>{const D=Date;const at=new D('" + (opt.microsoft ? '2026-12-23T18:22:00' : '2026-12-21T18:22:00') + "').getTime();const t0=D.now();class FakeDate extends D{constructor(...a){if(a.length)super(...a);else super(D.now()-t0+at+(window.__bcShift||0));}static now(){return D.now()-t0+at+(window.__bcShift||0);}}window.Date=FakeDate;})()";
 
 // A picture given to the store has no debug overlay and no development account button.
 process.env.VITE_SHOW_ROUTE = '';
@@ -299,108 +304,177 @@ async function macScreen() {
 }
 
 /**
- * --microsoft: Benthic Desktop's window on Windows (its menu bar), 1920 × 1080, the tips off, two scenes of this demo logbook
- * added to the Microsoft Store's set of site/screenshots/store.mjs: build/store/microsoft/<lang>/07-profile.png (three
- * certification cards and a medical certificate seeded into the profile), 08-species.png (Baliste
- * picasso's page beside « Espèces observées ») and 09-trip.png (the Bonaire trip, its map and photos), without alpha.
+ * --microsoft: the Microsoft Store's six screenshots of Benthic Desktop (task 2027-01-01-700, docs/mockups/microsoft-store):
+ * the window on Windows (its menu bar), 1440 × 900 captured at 2.3, the tips off, put into its mock-up's board
+ * (capture-microsoft-N.dc.html: the App Store's background, halo and rays, the window at 240, 200 cut by the bottom edge),
+ * 3840 × 2160 without alpha, into build/store/microsoft/<lang>/NN-<scene>.png. No caption, logo or pill on the pictures
+ * (Microsoft's rules): the captions go into the Store's field (docs/store-listing.md).
  */
 async function windowsScreens() {
-  const tab = await appTab(WINDOWS, { desktop: true, platform: 'win32' });
   const dir = path.join(root, 'build/store/microsoft', lang);
+  // The folder holds only this set (the nine 1920 × 1080 windows of earlier runs removed).
+  if (!opt.scene) rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
-  try {
-    await tab.run(async () => {
-      (await import('/src/lib/tips.svelte.js')).setTipsEnabled(false);
-      return 1;
-    });
-    // 07: the diver profile's certifications and medical certificate, seeded into Valérie's profile.
-    await home(tab);
-    await seedProfile(tab, lang);
-    await toProfileCerts(tab);
-    // The demo logbook, not another one still loaded: its 64 dives and Bonaire trip in the Profil list, else no picture.
-    await waitFor(tab, () => /\b64\b/.test(document.querySelector('.bc-profile-nav')?.innerText ?? '') && /Bonaire/.test(document.querySelector('.bc-profile-nav')?.innerText ?? ''), 'the demo logbook in the profile', 30000);
-    await windowsShot(tab, 7, '07-profile', dir);
-    for (const [n, name] of [[4, '08-species'], [3, '09-trip']]) {
+  const raw = {};
+  if (opt['frames-only']) {
+    for (const n of scenes) raw[n] = path.join(rawDir, `windows-${n}.png`);
+  } else {
+    const tab = await appTab(WINDOWS, { desktop: true, platform: 'win32' });
+    try {
+      await tab.run(async () => {
+        (await import('/src/lib/tips.svelte.js')).setTipsEnabled(false);
+        return 1;
+      });
+      // The demo logbook, not another one still loaded: its 64 dives and Bonaire trip in the Profil list, else no picture.
       await home(tab);
-      if (n === 4) await openSpecies(tab, true);
-      if (n === 4 && !(await ready(tab, n))) { await home(tab); await openSpecies(tab, true); }
-      if (n === 3) await openTrip(tab);
-      // The trip's map (WebGL) drawn before the picture.
-      if (n === 3) await waitFor(tab, () => [...document.querySelectorAll('canvas')].some((c) => c.getClientRects().length && c.width > 0), 'the map').catch(() => console.log('  no map canvas'));
-      await windowsShot(tab, n, name, dir);
+      await section(tab, 'profile');
+      await waitFor(tab, () => /\b64\b/.test(document.querySelector('.bc-profile-nav')?.innerText ?? '') && /Bonaire/.test(document.querySelector('.bc-profile-nav')?.innerText ?? ''), 'the demo logbook in the profile', 30000).catch(async (e) => {
+        console.log('  profile:', await tab.run(() => document.querySelector('.bc-profile-nav')?.innerText ?? '(no profile list)'));
+        throw e;
+      });
+      // MapLibre loaded once before the pictures. The development server optimises it on first sight and the page's import of
+      // it then fails (« Failed to fetch dynamically imported module »): the page is loaded again, the data stays.
+      await home(tab);
+      await openTrip(tab);
+      if (!(await mapDrawn(tab, 30000))) {
+        console.log('  no map yet: the page loaded again');
+        await tab.send('Page.reload', { ignoreCache: false });
+        await sleep(3000);
+        await prepare(tab);
+        await tab.run(async () => {
+          (await import('/src/lib/tips.svelte.js')).setTipsEnabled(false);
+          return 1;
+        });
+        await home(tab);
+        await openTrip(tab);
+        if (!(await mapDrawn(tab, 60000))) console.log('  no map after the reload');
+      }
+      // The download last: its dialog stays over the window.
+      for (const n of [...scenes.filter((x) => x !== 2), ...scenes.filter((x) => x === 2)]) {
+        await home(tab);
+        try {
+          if (n === 1 || n === 2) await selectDive64(tab);
+          if (n === 2) await download(tab);
+          if (n === 2) await dialogOverLogbook(tab);
+          if (n === 3) await openTrip(tab);
+          if (n === 4) await openSpecies(tab, true);
+          if (n === 4 && !(await ready(tab, n))) { console.log('  Windows scene 4: again'); await home(tab); await openSpecies(tab, true); }
+          // The trip's map (WebGL) drawn before the picture; on a cold development server MapLibre's first load can leave it
+          // empty: the trip opened again.
+          if (n === 3 && !(await mapDrawn(tab))) { console.log('  Windows scene 3: again'); await home(tab); await openTrip(tab); if (!(await mapDrawn(tab))) console.log('  no map canvas'); }
+          if (n === 5) await diveYears(tab);
+          if (n === 6) await openService(tab, true);
+        } catch (e) {
+          console.log(`  Windows scene ${n} failed: ${e.message}`);
+        }
+        raw[n] = await windowsShot(tab, n);
+      }
+    } finally {
+      tab.ws.close();
     }
-  } finally {
-    tab.ws.close();
   }
+  for (const n of scenes) await composeWindows(n, raw[n], dir);
 }
 
-/** One picture of the Windows set: the images loaded, captured raw, flattened into build/store/microsoft/<lang>/<name>.png. */
-async function windowsShot(tab, n, name, dir) {
+/** Whether a map (WebGL) is drawn on screen, waited for `ms`. */
+async function mapDrawn(tab, ms = 20000) {
+  return waitFor(tab, () => [...document.querySelectorAll('.maplibregl-map canvas')].some((c) => c.getClientRects().length && c.width > 0), 'the map', ms).then(() => true, () => false);
+}
+
+/**
+ * The download dialog over the logbook, as the Microsoft Store mock-up draws it (capture-microsoft-2): the app's desktop
+ * dialog page shows a scrim over a plain background; for this picture its page is see-through and the logbook under it
+ * stays on screen.
+ */
+async function dialogOverLogbook(tab) {
+  await tab.run(() => {
+    const style = document.createElement('style');
+    style.textContent = '.page.bc-download--desktop, .bc-download--desktop .page-content { background: transparent !important; } '
+      + '.page-previous { display: block !important; transform: none !important; opacity: 1 !important; visibility: visible !important; }';
+    document.head.append(style);
+    return 1;
+  });
+  await sleep(800);
+}
+
+/** The logbook's table with dive N° 64 (Les Escoumins, the newest) selected, its detail beside it, Température on. */
+async function selectDive64(tab) {
+  await tab.run(() => {
+    const row = [...document.querySelectorAll('.bc-desktop-logbook--row')].find((r) => /Escoumins/.test(r.textContent));
+    row?.click();
+    return 1;
+  });
+  await waitFor(tab, () => !!document.querySelector('.bc-dive-detail .bc-dive-profile--filter'), 'the dive beside the table', 20000).catch(() => console.log('  no dive detail'));
+  await sleep(1500);
+  await layers(tab, ['temperature']);
+}
+
+/** Statistiques: « Plongées par année » in the pane, the pointer's label over the newest year (as the mock-up draws it). */
+async function diveYears(tab) {
+  await section(tab, 'statistics');
+  const key = 'byYear';
+  await waitFor(tab, (k) => !!document.querySelector(`.bc-desktop-statistics--item[data-stat="${k}"]`), 'the statistics list', 20000, key);
+  await tab.run((k) => {
+    /** @type {HTMLElement} */ (document.querySelector(`.bc-desktop-statistics--item[data-stat="${k}"]`)).click();
+    return 1;
+  }, key);
+  await waitFor(tab, (k) => document.querySelector(`.bc-desktop-statistics--item[data-stat="${k}"]`)?.getAttribute('aria-current') === 'true', 'the statistic', 20000, key);
+  await sleep(2500);
+}
+
+/** One screen of the Windows set: the images loaded, captured raw into build/store/appstore-raw/<lang>/windows-N.png. */
+async function windowsShot(tab, n) {
   // The menu bar's logo loaded (one the development server failed to serve under load is asked again).
   await tab.run(() => {
     for (const i of document.images) if (i.getClientRects().length && i.complete && !i.naturalWidth && i.getAttribute('src')) i.src = i.src;
     return 1;
   });
   await waitFor(tab, () => [...document.images].every((i) => !i.getClientRects().length || (i.complete && i.naturalWidth > 0)), 'the images', 15000).catch(() => console.log('  an image did not load'));
+  // Réduire, Agrandir and Fermer, as Windows draws them over the app's title bar (titleBarOverlay, desktop/windows.cjs;
+  // tests/visual/compare.mjs draws them the same way): 46 × 36 px each.
+  await tab.run(() => {
+    if (document.querySelector('.bc-store-caption-buttons')) return 1;
+    const el = document.createElement('div');
+    el.className = 'bc-store-caption-buttons';
+    el.style.cssText = `position:fixed;right:0;top:0;height:36px;z-index:2147483647;display:flex;pointer-events:none;color:${getComputedStyle(document.body).color}`;
+    for (const d of ['M0 5.5h10', 'M.5 .5h9v9h-9z', 'M0 0l10 10M10 0L0 10'])
+      el.insertAdjacentHTML('beforeend', `<svg width="46" height="36" viewBox="-18 -13 46 36" fill="none" stroke="currentColor"><path d="${d}"/></svg>`);
+    document.documentElement.append(el);
+    return 1;
+  });
   await sleep(2500);
-  const raw = await shot(tab, `windows-${n}`, WINDOWS);
-  const file = path.join(dir, `${name}.png`);
-  magick([raw, '-background', '#FFFFFF', '-alpha', 'remove', '-alpha', 'off', '-strip', 'PNG24:' + file]);
-  console.log(`${path.relative(root, file)}`);
-}
-
-/** The diver's certifications, medical certificate and informations, per language (the diver's own words). */
-function profileTexts(lang) {
-  return {
-    en: { relation: 'Partner', doctor: 'Dr. Martin', notes: 'Fit to dive' },
-    fr: { relation: 'Conjointe', doctor: 'Dre Martin', notes: 'Apte à la plongée' },
-    de: { relation: 'Partnerin', doctor: 'Dr. Martin', notes: 'Tauchtauglich' },
-    es: { relation: 'Pareja', doctor: 'Dra. Martin', notes: 'Apto para bucear' },
-    ja: { relation: '配偶者', doctor: 'マーティン医師', notes: 'ダイビング可' },
-    it: { relation: 'Compagna', doctor: 'Dott.ssa Martin', notes: 'Idoneo all’immersione' },
-    ko: { relation: '배우자', doctor: '마틴 의사', notes: '다이빙 가능' },
-    zh: { relation: '配偶', doctor: '马丁医生', notes: '适合潜水' },
-  }[lang];
+  return shot(tab, `windows-${n}`, WINDOWS);
 }
 
 /**
- * Writes the diver profile through the app's own profile store (lib/profile.svelte.js, as « Mon profil » saves it): three
- * certification cards, a medical certificate valid for another year and the informations (date of birth, emergency contact,
- * blood group). What an earlier run left is removed first.
+ * One Microsoft Store picture: the mock-up's board (docs/mockups/microsoft-store/capture-microsoft-N.dc.html) with the drawn
+ * window replaced by the app's capture, rendered at 3840 × 2160 and flattened. No text is added.
  */
-async function seedProfile(tab, lang) {
-  await tab.run(async ([words, today]) => {
-    const { changeProfile, diver, loadProfile } = await import('/src/lib/profile.svelte.js');
-    await loadProfile();
-    for (const c of [...diver.certs]) await changeProfile((p) => p.deleteCertification(c.id));
-    const shift = (months) => {
-      const d = new Date(today);
-      d.setMonth(d.getMonth() + months);
-      return d.toISOString().slice(0, 10);
-    };
-    await changeProfile(async (p) => {
-      await p.saveCertification({ agency: 'PADI', level: 'Open Water Diver', number: '1803K22874', issuedOn: '2019-07-14', instructor: 'Alex' });
-      await p.saveCertification({ agency: 'PADI', level: 'Advanced Open Water Diver', number: '2006L41592', issuedOn: '2020-06-21' });
-      await p.saveCertification({ agency: 'TDI', level: 'Advanced Nitrox Diver', number: 'TDI-58213', issuedOn: '2024-05-18' });
-      await p.saveDocument({ kind: 'medical', startsOn: shift(-2), expiresOn: shift(10), doctor: words.doctor, notes: words.notes });
-      await p.saveInfo({ fullName: '', dateOfBirth: '1984-03-09', emergency: { name: 'Sam Tremblay', relation: words.relation, phone: { country: 'CA', number: '4185550142' } }, bloodGroup: 'O+' });
-    });
-    return 1;
-  }, [profileTexts(lang), new Date().toISOString().slice(0, 10)]);
-  await sleep(1000);
-}
-
-/** The certifications and documents of the diver profile (Benthic+), in the Profil section's pane. */
-async function toProfileCerts(tab) {
-  await tab.run(async () => {
-    (await import('/src/lib/navigation.svelte.js')).openProfilePath('/profile/certs/');
-    return 1;
-  });
-  await waitFor(tab, () => /PADI/.test(/** @type {HTMLElement} */ (document.querySelector('#view-profile'))?.innerText ?? ''), 'the certifications', 40000).catch(async (e) => {
-    await shot(tab, 'windows-certs-failed', WINDOWS);
-    throw e;
-  });
-  await sleep(2500);
+async function composeWindows(n, screen, dir) {
+  const board = readFileSync(path.join(root, 'docs/mockups/microsoft-store', `capture-microsoft-${n}.dc.html`), 'utf8');
+  const W = 3840, H = 2160;
+  const html = board
+    .replace(/<script src="\.\/support\.js"><\/script>/, '')
+    .replace(/<script type="text\/x-dc"[\s\S]*?<\/script>/, '')
+    .replace(/<dc-import name="[^"]+" hint-size="(\d+)px,(\d+)px"><\/dc-import>/, (m, w, h) => `<img src="${pathToFileURL(screen).href}" style="display: block; width: ${w}px; height: ${h}px">`)
+    .replace('<head>', '<head><style>helmet { display: none; }</style>');
+  const page = path.join(tmpdir(), `bc-microsoft-${lang}-${n}.html`);
+  writeFileSync(page, html);
+  const tab = await blankTab();
+  try {
+    await tab.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+    await tab.send('Page.navigate', { url: pathToFileURL(page).href });
+    await sleep(1500);
+    const { data } = await tab.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: W, height: H, scale: 1 } });
+    const file = path.join(dir, `${String(n).padStart(2, '0')}-${WINDOWS_SCENES[n - 1]}.png`);
+    writeFileSync(file, Buffer.from(data, 'base64'));
+    magick([file, '-background', '#072A4D', '-alpha', 'remove', '-alpha', 'off', '-strip', 'PNG24:' + file]);
+    const size = spawnSync('magick', ['identify', '-format', '%w × %h %[channels]', file], { encoding: 'utf8' }).stdout.trim();
+    console.log(`${path.relative(root, file)}: ${size}, ${Math.round(statSync(file).size / 1024)} KB`);
+  } finally {
+    tab.ws.close();
+    rmSync(page, { force: true });
+  }
 }
 
 /** Back to the logbook, nothing open over it. */
@@ -742,15 +816,15 @@ async function download(tab) {
     return b ? 1 : 0;
   });
   await sleep(600);
-  await tab.run(() => {
+  await tab.run((later) => {
     const dive = (date, depth, minutes) => ({ date, maxDepthMm: depth, durationSeconds: minutes * 60, profile: [0, 0, 180, depth * 0.95, 900, depth * 0.85, 1500, depth * 0.7, 2100, 6000, minutes * 60, 0] });
     // 50 s after the start, two dives in (the newest first on the computer: N° 64, then N° 63), 42 % read.
     window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.05, dives: 0, newDives: [] });
     window.__bcShift = 50000;
-    window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.3, dives: 1, newDives: [dive('2026-12-13T11:15:00', 22100, 41)] });
-    window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.42, dives: 2, newDives: [dive('2026-12-21T10:40:00', 30200, 47)] });
+    window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.3, dives: 1, newDives: [later ? dive('2026-12-22T14:05:00', 27700, 44) : dive('2026-12-13T11:15:00', 22100, 41)] });
+    window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.42, dives: 2, newDives: [later ? dive('2026-12-23T10:42:00', 18000, 51) : dive('2026-12-21T10:40:00', 30200, 47)] });
     return 1;
-  });
+  }, opt.microsoft);
   await sleep(1500);
 }
 
