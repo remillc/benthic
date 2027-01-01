@@ -13618,3 +13618,50 @@ Christian approved new Google Play graphics on 1 January 2027 (`docs/mockups/goo
 - [ ] The feature graphic is 1024 × 500, without alpha, with the tablet and the Baliste picasso phone.
 - [ ] The French sets match the mock-ups; photos on the trip and species scenes, no placeholder icons.
 - [ ] Caption 4 reads « Plus de 50 000 espèces dans votre carnet » on both stores, « 50 000 » on one line.
+
+## [ ] 2027-01-01-700 Microsoft Store graphics: six 4K desktop screenshots, a Super hero art and the tile icon, after the other stores' sets
+
+Christian approved new Microsoft Store graphics for Benthic Desktop on 1 January 2027 (`docs/mockups/microsoft-store`, README there). They replace the nine bare 1920 × 1080 windows that `site/screenshots/store.mjs --store microsoft` makes today. They take the look of the App Store and Google Play sets (tasks 686 and 699), within Microsoft's rules (learn.microsoft.com/windows/apps/publish/publish-your-app/msix/screenshots-and-images):
+- PNG, 1366 × 768 or more (4K 3840 × 2160 supported), under 50 MB, at most 10 desktop screenshots (4 or more recommended);
+- critical content in the top two thirds;
+- **no logos, icons or marketing messages** on the screenshots. So, unlike the other stores, there is no caption and no « Benthic+ » pill on the picture: the captions go into the Store's caption field (200 characters at most).
+
+**1. The screenshots** (`capture-microsoft-N`, 3840 × 2160, in this order):
+
+| # | Window (`dc-import`) | Caption (fr, Store field) |
+| --- | --- | --- |
+| 1 | Logbook: the table with recent dives, one dive's detail beside it (`ecran-bureau-carnet`) | Tout votre carnet de plongée, clair et rapide à parcourir |
+| 2 | Download in progress by Bluetooth, dialog over the logbook (`ecran-bureau-telechargement`) | Toutes vos plongées, téléchargées en un geste depuis votre ordinateur de plongée |
+| 3 | A trip's page in Profil: cover, sites, photos, species (`ecran-bureau-voyage`) | Revivez chaque voyage de plongée : sites, photos, espèces et compagnons (Benthic+) |
+| 4 | « Espèces observées », Baliste picasso selected, no « Vos photos » (`ecran-bureau-especes`) | Plus de 50 000 espèces dans votre carnet, avec photo et description (Benthic+) |
+| 5 | Statistics, « Plongées par année » (`ecran-bureau-stats`) | Votre progression, en chiffres |
+| 6 | Service: due dates and a piece's page (`ecran-bureau-entretien`) | Ne manquez plus un entretien : échéances et historique de votre équipement (Benthic+) |
+
+**2. The look:**
+- The App Store background (`linear-gradient(180deg, #2A6FB0 0%, #1F5C99 24%, #0C3866 72%, #072A4D 100%)`), the halo at the top right and the faint rays.
+- The window: Benthic Desktop's 1440 × 900 window at 2.3 ×, at left 240 px and top 200 px, radius 20 px, a thin dark edge and a soft shadow, cut by the bottom edge.
+- The Windows look of the window (its menu bar and buttons), no macOS.
+- No price, no « gratuit » or « payant »; no mock-up annotation (the red « B+ », circles), no pointer, no snackbar.
+
+**3. Data:** the App Store's demo logbook (`appstore.mjs --microsoft`, as today for the species and trip scenes), metric units, with a plausible logbook:
+- several dives per year in the table;
+- the statistics over every year;
+- the same dive count in the logbook, the statistics and the profile.
+
+The values drawn in the mock-ups only show the layout. The trip and species scenes show photos (`docs/mockups/app-store/images/`).
+
+**4. The other pictures:**
+- `super-hero-microsoft-store`: 16:9 Super hero art, 1920 × 1080, no alpha. Microsoft allows no text, no app UI and no device on it, wants key details centred and the bottom third free. The background, a light halo, the rays, two dark swells at the bottom, and the round logo (300 px) centred in the top half. The same picture in every language.
+- `icone-microsoft-store`: 1:1 app tile icon, 300 × 300, the round logo on a transparent background (it takes priority over the package's icon).
+- No 2:3 poster art or 1:1 box art (Microsoft keeps them for games).
+
+**5. Files:**
+- `build/store/microsoft/<lang>/NN-<scene>.png`: 01-logbook, 02-download, 03-trip, 04-species, 05-statistics, 06-service.
+- `build/store/microsoft/super-hero.png` and `build/store/microsoft/tile-300.png`.
+- The captions of the eight languages go into `docs/store-listing.md` (Microsoft Store section) and into the task's report for Christian to check.
+
+**Check:**
+- [ ] Six 3840 × 2160 PNGs without alpha per language, in the order above, each under 50 MB.
+- [ ] No text, logo or pill drawn on the screenshots; captions in `docs/store-listing.md`, 200 characters at most.
+- [ ] The Super hero art has no text, UI or device, and its bottom third is free; the tile icon is 300 × 300.
+- [ ] The French set matches the mock-ups; metric units; photos on the trip and species scenes.
