@@ -328,7 +328,10 @@ async function windowsScreens() {
       // The demo logbook, not another one still loaded: its 64 dives and Bonaire trip in the Profil list, else no picture.
       await home(tab);
       await section(tab, 'profile');
-      await waitFor(tab, () => /\b64\b/.test(document.querySelector('.bc-profile-nav')?.innerText ?? '') && /Bonaire/.test(document.querySelector('.bc-profile-nav')?.innerText ?? ''), 'the demo logbook in the profile', 30000);
+      await waitFor(tab, () => /\b64\b/.test(document.querySelector('.bc-profile-nav')?.innerText ?? '') && /Bonaire/.test(document.querySelector('.bc-profile-nav')?.innerText ?? ''), 'the demo logbook in the profile', 30000).catch(async (e) => {
+        console.log('  profile:', await tab.run(() => document.querySelector('.bc-profile-nav')?.innerText ?? '(no profile list)'));
+        throw e;
+      });
       // MapLibre loaded once before the pictures. The development server optimises it on first sight and the page's import of
       // it then fails (« Failed to fetch dynamically imported module »): the page is loaded again, the data stays.
       await home(tab);

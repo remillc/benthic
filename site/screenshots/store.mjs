@@ -89,9 +89,15 @@ try {
 // The App Store's iPhone and iPad sets: site/screenshots/appstore.mjs, one process per language (its demo logbook is in the
 // language), after this harness has stopped (it uses the same development server's port).
 // The Microsoft Store's six screenshots use the App Store's demo logbook: appstore.mjs --microsoft, the same way.
+// A language is run a second time when it stops: right after another language the host may still hold that one's logbook
+// (appstore.mjs then refuses to take pictures).
 if (microsoft) {
   for (const lang of langs) {
-    const run = spawnSync(process.execPath, [path.join(here, 'appstore.mjs'), '--lang', lang, '--microsoft'], { stdio: 'inherit' });
+    let run = spawnSync(process.execPath, [path.join(here, 'appstore.mjs'), '--lang', lang, '--microsoft'], { stdio: 'inherit' });
+    if (run.status !== 0) {
+      console.log(`${lang}: again`);
+      run = spawnSync(process.execPath, [path.join(here, 'appstore.mjs'), '--lang', lang, '--microsoft'], { stdio: 'inherit' });
+    }
     if (run.status !== 0) process.exit(run.status ?? 1);
   }
 }
