@@ -13560,7 +13560,7 @@ The thumbnails of « Vos photos » on the species page open the same series at t
 - [x] Swiping or « Suivante » reaches the diver's photos, with their usual actions.
 - [x] A « Vos photos » thumbnail opens the viewer at that photo.
 
-## [ ] 2026-12-31-696 FAB: primary container colour (Material 3)
+## [x] 2026-12-31-696 FAB: primary container colour (Material 3)
 
 The floating action buttons use a neutral grey container (`#EBEAE5`, icon `#1F2124`). That is the M3 « Surface » FAB style, deprecated by M3 Expressive. The default FAB colour is **primary container**.
 
