@@ -26,7 +26,7 @@
    */
   function choose(e, go) {
     e.preventDefault();
-    // iPad: the sidebar folds once a row is chosen (task 2026-12-01-470).
+    // iPad: the sidebar folds once a row is chosen (task 2026-12-01-470); from 1180 pt it stays open (to-do #431).
     if (ios) closeSidebar();
     go();
   }
@@ -78,7 +78,8 @@
 {/snippet}
 
 {#if ios}
-  <!-- iPad (task 2026-12-01-470): folded behind the sidebar button of the list pane (MenuButton.svelte), it opens over the list. -->
+  <!-- iPad (task 2026-12-01-470): folded behind the sidebar button of the list pane (MenuButton.svelte), it opens over the list;
+       from 1180 pt wide it stays open beside the views (to-do #431, html.bc-sidebar-docked). -->
   <Panel id="bc-sidebar" class="bc-nav-rail--panel" left cover swipe swipeOnlyClose aria-label={t('menu.title')} onPanelOpen={() => sidebarShown(true)} onPanelClose={() => sidebarShown(false)} onPanelClosed={restoreFocus}>
     {@render rail()}
   </Panel>
@@ -212,6 +213,15 @@
         position: absolute;
         width: 100%;
       }
+    }
+
+    /* iPad from 1180 pt (to-do #431): the panel stays open beside the views, as the Android rail, without its shadow; Framework7
+       never opens it, so no backdrop, no swipe and the screens stay reachable. */
+    :global(html.bc-sidebar-docked .panel.bc-nav-rail--panel) {
+      display: block;
+      transform: none;
+      transition: none;
+      box-shadow: none;
     }
 
     /* iPad: sidebar with 44 pt rows and a rounded highlight. */

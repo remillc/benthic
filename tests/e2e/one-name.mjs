@@ -49,9 +49,13 @@ export async function oneNameFlows(h) {
   /** Opens or closes the account sheet; on the iPad the popover opens from the sidebar's account row, as a touch does. */
   const openSheet = async (tab, open, ipad = false) => {
     if (ipad && open) {
-      await tab.run(() => ([...document.querySelectorAll('.view.tab-active .bc-sidebar-button')].find((x) => x.getBoundingClientRect().width > 0)?.click(), 1));
-      await waitFor(tab, () => !!document.querySelector('#bc-sidebar.panel-in'));
-      await sleep(300);
+      // From 1180 pt the sidebar stays open, with no button (to-do #431).
+      const folded = await tab.run(() => !document.documentElement.classList.contains('bc-sidebar-docked'));
+      if (folded) {
+        await tab.run(() => ([...document.querySelectorAll('.view.tab-active .bc-sidebar-button')].find((x) => x.getBoundingClientRect().width > 0)?.click(), 1));
+        await waitFor(tab, () => !!document.querySelector('#bc-sidebar.panel-in'));
+        await sleep(300);
+      }
       await tab.run(() => (/** @type {HTMLElement} */ (document.querySelector('#bc-sidebar .bc-nav-rail-account'))?.click(), 1));
       await waitFor(tab, () => !!document.querySelector('.popover.bc-account-popover.modal-in'));
       await sleep(500);

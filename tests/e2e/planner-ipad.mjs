@@ -122,9 +122,12 @@ export async function plannerIpadFlows(h) {
     await tab.send('Page.bringToFront');
     await waitFor(tab, () => !!document.querySelector('#view-logbook > .page-master a[href^="/dives/"]'));
     await sleep(1200);
-    await tab.run(() => ([...document.querySelectorAll('.view.tab-active .bc-sidebar-button')].find((x) => x.getBoundingClientRect().width > 0)?.click(), 1));
-    await waitFor(tab, () => !!document.querySelector('#bc-sidebar.panel-in'));
-    await sleep(400);
+    // From 1180 pt the sidebar stays open, with no button (to-do #431).
+    if (width < 1180) {
+      await tab.run(() => ([...document.querySelectorAll('.view.tab-active .bc-sidebar-button')].find((x) => x.getBoundingClientRect().width > 0)?.click(), 1));
+      await waitFor(tab, () => !!document.querySelector('#bc-sidebar.panel-in'));
+      await sleep(400);
+    }
     await tab.run(() => (document.querySelector('#bc-sidebar a[href="#tools"]')?.click(), 1));
     await waitFor(tab, () => !document.querySelector('#bc-sidebar.panel-in'));
     await waitFor(tab, () => !!document.querySelector('#view-tools .bc-planner-reading--disclaimer'));

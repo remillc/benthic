@@ -44,6 +44,18 @@ export const RELEASE_NOTES = {
         {
           label: 'improved',
           only: 'mobile',
+          fr: 'Sur un grand iPad en paysage, la barre latérale reste ouverte.',
+          en: 'On a large iPad in landscape, the sidebar stays open.',
+          de: 'Auf einem großen iPad im Querformat bleibt die Seitenleiste geöffnet.',
+          es: 'En un iPad grande en horizontal, la barra lateral queda abierta.',
+          ja: '大きな iPad を横向きにすると、サイドバーが開いたままになります。',
+          it: 'Su un iPad grande in orizzontale, la barra laterale resta aperta.',
+          ko: '큰 iPad를 가로로 두면 사이드바가 열린 채로 유지됩니다.',
+          zh: '在大尺寸 iPad 横屏时，侧边栏保持打开。',
+        },
+        {
+          label: 'improved',
+          only: 'mobile',
           fr: 'L’offre Benthic+ à vie n’affiche plus « Meilleure valeur ».',
           en: 'The lifetime Benthic+ offer no longer shows « Best value ».',
           de: 'Das lebenslange Benthic+-Angebot zeigt nicht mehr « Bester Preis ».',

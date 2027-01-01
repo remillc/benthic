@@ -2,7 +2,8 @@
 // iPad (task 2026-12-01-470, with points 3 and 4 of task 2026-12-01-469), run by tests/e2e/navigation.mjs (`--ipad-reading-only`):
 //  - every iPad screen opens with the sidebar folded behind a glass button at the top left of the list pane, which never covers
 //    the pane's title; the button opens the sidebar over the list, with the mock-ups' line icons; the account popover opens
-//    from the open sidebar; Back closes them;
+//    from the open sidebar; Back closes them; from 1180 pt wide (to-do #431) the sidebar stays open beside the views, with
+//    no button, and the account popover opens from it;
 //  - Carnet, Sites, Statistiques and Outils open with the blue header (gradient, grain, faint profile, wave): the title white
 //    34 pt, the summary in #D4E2F2, the search field white 40 pt with 12 pt corners (Carnet, Sites); « ⋯ + » on the blue in the
 //    bars' tint; Réglages has no blue header;
@@ -204,9 +205,9 @@ export async function ipadReadingFlows(h) {
     await waitFor(tab, () => !!document.querySelector('#bc-sidebar.panel-in'));
     await sleep(500);
   };
-  /** Opens a section from the sidebar. */
-  const section = async (tab, id) => {
-    await openSidebar(tab);
+  /** Opens a section from the sidebar, open first unless it stays open (`docked`, to-do #431). */
+  const section = async (tab, id, docked = false) => {
+    if (!docked) await openSidebar(tab);
     await tab.run((x) => (document.querySelector(`#bc-sidebar a[href="#${x}"]`)?.click(), 1), id);
     await waitFor(tab, () => !document.querySelector('#bc-sidebar.panel-in'));
     await sleep(1500);
@@ -217,7 +218,10 @@ export async function ipadReadingFlows(h) {
     ['portrait', 820, 1180],
     ['mini', 1133, 744],
   ]) {
-    console.log(`iPad ${name}, ${width}x${height}: reading style, folded sidebar, blue headers`);
+    // From 1180 pt the sidebar stays open beside the views (to-do #431): the landscape size; portrait and the mini fold it.
+    const docked = width >= 1180;
+    const nav = docked ? 220 : 0;
+    console.log(`iPad ${name}, ${width}x${height}: reading style, ${docked ? 'sidebar open beside the views' : 'folded sidebar'}, blue headers`);
     const tab = await openTab(width, height, true, false, false, { theme: 'ios' });
     await closeOtherTabs?.(tab.targetId);
     await tab.send('Page.bringToFront');
@@ -226,7 +230,8 @@ export async function ipadReadingFlows(h) {
 
     // --- Carnet: the folded sidebar, the blue header, the list.
     let s = await tab.run(sidebar);
-    expect(`${name}: the sidebar folded, the views from the left edge, its round button at the top left of the list, not over the title`, { ipadClass: true, open: false, shown: false, viewsLeft: 0, button: true, buttonTopLeft: true, buttonRound: true, covers: false }, s);
+    if (docked) expect(`${name}: the sidebar open beside the views, not over them, no sidebar button, the mock-ups' line icons`, { ipadClass: true, open: false, shown: true, viewsLeft: 220, button: false, thinIcons: 6 }, s);
+    else expect(`${name}: the sidebar folded, the views from the left edge, its round button at the top left of the list, not over the title`, { ipadClass: true, open: false, shown: false, viewsLeft: 0, button: true, buttonTopLeft: true, buttonRound: true, covers: false }, s);
     let b = await tab.run(header);
     expect(`${name}: Carnet's blue header (gradient, grain, profile, wave), the title white 34 pt bold, the summary #D4E2F2, the white 40 pt search field with 12 pt corners, « ⋯ + » on the blue in the bars' tint`, { band: true, gradient: true, grain: true, profile: true, wave: true, title: 'Carnet', titleSize: '34px', titleWeight: '700', titleColour: 'rgb(255, 255, 255)', summaryColour: 'rgb(212, 226, 242)', field: true, fieldHeight: 40, fieldRadius: '12px', fieldWhite: true, buttonsTint: 'rgb(17, 68, 119)', buttonsOnBlue: true }, b);
     expect(`${name}: each year a grey title with the year only, one white group with 12 pt corners, the trips rows of their year's group`, { yearOnly: true, yearGrey: true, groupRadius: '12px', groupWhite: true, tripsInGroups: true, tripsWhite: true }, await tab.run(list));
@@ -238,23 +243,31 @@ export async function ipadReadingFlows(h) {
     await scrollList(tab, '#view-logbook > .page-master .page-content', 0);
 
     // --- The sidebar over the list, its icons, the account popover from it, Back.
-    await openSidebar(tab);
-    s = await tab.run(sidebar);
-    expect(`${name}: the button opens the sidebar over the list, the views stay where they are, the mock-ups' line icons`, { open: true, shown: true, viewsLeft: 0, thinIcons: 6 }, s);
-    await snap(tab, `${name}-sidebar`);
+    if (!docked) {
+      await openSidebar(tab);
+      s = await tab.run(sidebar);
+      expect(`${name}: the button opens the sidebar over the list, the views stay where they are, the mock-ups' line icons`, { open: true, shown: true, viewsLeft: 0, thinIcons: 6 }, s);
+      await snap(tab, `${name}-sidebar`);
+    }
     await tab.run(() => (/** @type {HTMLElement} */ (document.querySelector('#bc-sidebar .bc-nav-rail-account'))?.click(), 1));
     await waitFor(tab, () => !!document.querySelector('.popover.bc-account-popover.modal-in'));
     await sleep(500);
     const pop = await tab.run(() => ({ popover: !!document.querySelector('.popover.bc-account-popover.modal-in'), open: !!document.querySelector('#bc-sidebar.panel-in') }));
-    expect(`${name}: the account popover opens from the open sidebar`, { popover: true, open: true }, pop);
+    expect(`${name}: the account popover opens from the open sidebar`, { popover: true, open: !docked }, pop);
     await snap(tab, `${name}-account`);
     await hardwareBack(tab);
     await sleep(500);
-    await hardwareBack(tab);
-    await waitFor(tab, () => !document.querySelector('#bc-sidebar.panel-in'));
-    await sleep(500);
-    s = await tab.run(sidebar);
-    expect(`${name}: Back closes the popover, then the sidebar`, { open: false, shown: false }, s);
+    if (docked) {
+      s = await tab.run(sidebar);
+      const gone = await tab.run(() => !document.querySelector('.popover.bc-account-popover.modal-in'));
+      expect(`${name}: Back closes the popover, the sidebar stays open`, { gone: true, open: false, shown: true }, { gone, open: s.open, shown: s.shown });
+    } else {
+      await hardwareBack(tab);
+      await waitFor(tab, () => !document.querySelector('#bc-sidebar.panel-in'));
+      await sleep(500);
+      s = await tab.run(sidebar);
+      expect(`${name}: Back closes the popover, then the sidebar`, { open: false, shown: false }, s);
+    }
 
     // --- The dive page in reading style.
     await tab.run(() => ([...document.querySelectorAll('#view-logbook > .page-master a[href^="/dives/"]')].find((a) => /Memphr/.test(a.textContent))?.click(), 1));
@@ -268,7 +281,7 @@ export async function ipadReadingFlows(h) {
       return { list: Math.round(list?.width ?? -1), diveLeft: Math.round(page?.left ?? -1), diveWidth: Math.round(page?.width ?? -1) };
     });
     const listWidth = height > width ? 320 : 442;
-    expect(`${name}: the list ${listWidth} pt wide, the dive the rest`, { list: listWidth, diveLeft: listWidth, diveWidth: width - listWidth }, panes);
+    expect(`${name}: the list ${listWidth} pt wide, the dive the rest`, { list: listWidth, diveLeft: nav + listWidth, diveWidth: width - nav - listWidth }, panes);
     await goTab(tab, 'info');
     await scrollDive(tab, 0);
     const d = await tab.run(dive);
@@ -382,9 +395,10 @@ export async function ipadReadingFlows(h) {
       ['statistics', 'Statistiques', false],
       ['tools', 'Outils', false],
     ]) {
-      await section(tab, id);
+      await section(tab, id, docked);
       s = await tab.run(sidebar);
-      expect(`${name}, ${title}: the sidebar folded, its button at the top left, not over the title`, { open: false, button: true, buttonTopLeft: true, covers: false }, s);
+      if (docked) expect(`${name}, ${title}: the sidebar open beside the views, no sidebar button`, { open: false, shown: true, viewsLeft: 220, button: false }, s);
+      else expect(`${name}, ${title}: the sidebar folded, its button at the top left, not over the title`, { open: false, button: true, buttonTopLeft: true, covers: false }, s);
       b = await tab.run(header);
       expect(`${name}, ${title}: the blue header, the title white 34 pt, the summary #D4E2F2${field ? ', the white 40 pt search field with 12 pt corners' : ''}`, { band: true, gradient: true, wave: true, title, titleSize: '34px', titleColour: 'rgb(255, 255, 255)', summaryColour: 'rgb(212, 226, 242)', ...(field ? { field: true, fieldHeight: 40, fieldRadius: '12px', fieldWhite: true } : {}) }, b);
       await snap(tab, `${name}-${id}`);
@@ -440,19 +454,21 @@ export async function ipadReadingFlows(h) {
       }
     }
     // À propos: a section like Réglages, the sidebar button and no back arrow.
-    await section(tab, 'about');
+    await section(tab, 'about', docked);
     s = await tab.run(sidebar);
     const about = await tab.run(() => {
       const page = [...document.querySelectorAll('.page.bc-about')].find((x) => x.getBoundingClientRect().width > 0 && /page-current/.test(x.className));
       const back = page?.querySelector('.navbar .left a.back');
       return { about: !!page, back: !!back && back.getBoundingClientRect().width > 0, button: !!page?.querySelector('.navbar .bc-sidebar-button') };
     });
-    expect(`${name}, À propos: the sidebar button at the top left, no back arrow`, { about: true, back: false, button: true }, about);
-    expect(`${name}, À propos: the sidebar folded, its button not over the title`, { open: false, covers: false }, s);
+    expect(`${name}, À propos: ${docked ? 'no sidebar button' : 'the sidebar button at the top left'}, no back arrow`, { about: true, back: false, button: !docked }, about);
+    if (docked) expect(`${name}, À propos: the sidebar open beside the views`, { open: false, shown: true }, s);
+    else expect(`${name}, À propos: the sidebar folded, its button not over the title`, { open: false, covers: false }, s);
     await snap(tab, `${name}-about`);
-    await section(tab, 'settings');
+    await section(tab, 'settings', docked);
     s = await tab.run(sidebar);
-    expect(`${name}, Réglages: the sidebar folded, its button at the top left, not over the title`, { open: false, button: true, buttonTopLeft: true, covers: false }, s);
+    if (docked) expect(`${name}, Réglages: the sidebar open beside the views, no sidebar button`, { open: false, shown: true, button: false }, s);
+    else expect(`${name}, Réglages: the sidebar folded, its button at the top left, not over the title`, { open: false, button: true, buttonTopLeft: true, covers: false }, s);
     expect(`${name}, Réglages: no blue header`, { band: false }, await tab.run(header));
     await snap(tab, `${name}-settings`);
     tab.ws.close();
