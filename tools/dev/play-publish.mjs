@@ -103,9 +103,16 @@ const jwt = `${unsigned}.${createSign('RSA-SHA256').update(unsigned).sign(sa.pri
 const tok = await (await fetch(sa.token_uri, { method: 'POST', body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }) })).json();
 if (!tok.access_token) throw new Error(`no token: ${tok.error ?? 'unknown error'}`);
 
+// Google Play answers a 500 now and then to an upload that succeeds when sent again: up to 4 tries on a 5xx.
 async function call(method, url, body, type = 'application/json') {
-  const res = await fetch(url, { method, headers: { authorization: `Bearer ${tok.access_token}`, ...(body ? { 'content-type': type } : {}) }, body: body && type === 'application/json' ? JSON.stringify(body) : body });
-  const text = await res.text();
+  let res, text;
+  for (let attempt = 1; ; attempt++) {
+    res = await fetch(url, { method, headers: { authorization: `Bearer ${tok.access_token}`, ...(body ? { 'content-type': type } : {}) }, body: body && type === 'application/json' ? JSON.stringify(body) : body });
+    text = await res.text();
+    if (res.status < 500 || attempt === 4) break;
+    console.log(`${method} ${url.replace(/^https:\/\/[^/]+/, '').split('?')[0]}: ${res.status}, try ${attempt + 1}`);
+    await new Promise((r) => setTimeout(r, 3000 * attempt));
+  }
   if (!res.ok) throw new Error(`${method} ${url.replace(/^https:\/\/[^/]+/, '')}: ${res.status} ${text.slice(0, 400)}`);
   return text ? JSON.parse(text) : {};
 }
