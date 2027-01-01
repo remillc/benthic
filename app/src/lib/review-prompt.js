@@ -6,20 +6,16 @@ import { deviceStore } from './device-store.js';
 import { BenthicCore } from 'benthic-core';
 
 /** The logbook holds at least this many dives. */
-export const MIN_DIVES = 5;
-/** The app was first opened at least this many days ago. */
-export const MIN_AGE_DAYS = 7;
+export const MIN_DIVES = 1;
 /** At most one request every this many days. */
-export const MIN_INTERVAL_DAYS = 120;
+export const MIN_INTERVAL_DAYS = 40;
 
 const DAY = 86400000;
-const FIRST_OPEN_KEY = 'bc.firstOpen';
 const LAST_REVIEW_KEY = 'bc.lastReviewRequest';
 
 /**
  * @typedef {Object} ReviewState
  * @property {number} now ms since the epoch
- * @property {number|null} firstOpen ms of the first launch, null when unknown
  * @property {number|null} lastRequest ms of the last request, null when none
  * @property {number} dives dives in the logbook
  * @property {boolean} storeBuild installed from Google Play or the App Store
@@ -35,9 +31,6 @@ const LAST_REVIEW_KEY = 'bc.lastReviewRequest';
 export function shouldAskReview(s) {
   if (!s.storeBuild || !s.downloadOk || s.error || s.conflict) return false;
   if (s.dives < MIN_DIVES) return false;
-  // Never on the first launch: no first-open date yet, or one in the future.
-  if (s.firstOpen == null || s.firstOpen > s.now) return false;
-  if (s.now - s.firstOpen < MIN_AGE_DAYS * DAY) return false;
   if (s.lastRequest != null && s.now - s.lastRequest < MIN_INTERVAL_DAYS * DAY) return false;
   return true;
 }
@@ -55,15 +48,6 @@ function readDate(key) {
   }
 }
 
-/** Stores the first-open date, once: called at every launch. */
-export function noteFirstOpen() {
-  try {
-    if (readDate(FIRST_OPEN_KEY) == null) deviceStore.setItem(FIRST_OPEN_KEY, String(Date.now()));
-  } catch {
-    // Storage unavailable: the review is simply never asked.
-  }
-}
-
 /**
  * After a successful dive-computer download, back on the logbook: asks the system
  * for its review dialog when the conditions hold. The store may still show nothing.
@@ -75,7 +59,6 @@ export async function askReviewAfterDownload(context) {
     const { store } = await BenthicCore.installSource();
     const ask = shouldAskReview({
       now: Date.now(),
-      firstOpen: readDate(FIRST_OPEN_KEY),
       lastRequest: readDate(LAST_REVIEW_KEY),
       dives: context.dives,
       storeBuild: store === true,
