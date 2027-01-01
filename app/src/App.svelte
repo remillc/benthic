@@ -81,7 +81,7 @@
   import DesktopUpdateNotice from './components/DesktopUpdateNotice.svelte';
   import { watchUpdates } from './lib/desktop-updates.svelte.js';
   import { accountGuard } from './lib/demo.svelte.js';
-  import { layout, ios, listWidth, masterDetailWidth, bottomNav, ipad, desktopApp, desktopMac, profileWindow, sideWindow } from './lib/layout.svelte.js';
+  import { layout, ios, listWidth, masterDetailWidth, bottomNav, ipad, sidebarDocked, desktopApp, desktopMac, profileWindow, sideWindow } from './lib/layout.svelte.js';
   import { deviceStore } from './lib/device-store.js';
   import { logbooks, noLogbook, enableLogbookCommands, renameLogbook, renameNote, renameRefusal, renameFailure, replaceWithEmpty, runAfterOpen, loadTransition, refreshRecent, exportBeforeNew, newDialogClosed } from './lib/desktop-logbooks.svelte.js';
   import { displayName } from './lib/desktop-logbooks.js';
@@ -90,7 +90,7 @@
   import { startDesktopShell } from './lib/desktop-shell.js';
   import { navigation } from './lib/navigation.svelte.js';
   import { enableRouterGuard } from './lib/router-guard.js';
-  import { trackSection, enableSectionSwipes, showSection } from './lib/navigation.svelte.js';
+  import { trackSection, enableSectionSwipes, showSection, closeSidebar } from './lib/navigation.svelte.js';
   import { enableSwipeBack } from './lib/swipe-back.js';
   import { enablePageOrder } from './lib/page-order.js';
   import { startNavHealth, watchNavigation } from './lib/nav-health.js';
@@ -502,6 +502,13 @@
   $effect(() => {
     document.documentElement.classList.toggle('bc-ipad', ipad());
   });
+  // iPad from 1180 pt (to-do #431): the sidebar stays open beside the views (NavRail.svelte); one open over the list when the
+  // window grows (turned to landscape, Stage Manager) is folded first, which gives the screens behind back.
+  $effect(() => {
+    const docked = sidebarDocked();
+    if (docked) untrack(closeSidebar);
+    document.documentElement.classList.toggle('bc-sidebar-docked', docked);
+  });
 
   // The Profil section exists for a Benthic+ account only; when the subscription ends while it is shown, the logbook comes back.
   $effect(() => {
@@ -746,6 +753,12 @@
       --f7-safe-area-left: var(--bc-safe-left);
       margin-left: 0;
       width: 100%;
+    }
+    /* iPad from 1180 pt (to-do #431): the sidebar stays open, the views beside it, as beside the Android rail. */
+    :global(html.bc-ipad.bc-sidebar-docked .views.bc-tablet) {
+      --f7-safe-area-left: 0px;
+      margin-left: calc(var(--bc-nav-width) + var(--bc-safe-left));
+      width: calc(100% - var(--bc-nav-width) - var(--bc-safe-left));
     }
     /* iPad: the Carnet's list 320 pt wide in portrait (tablette-plongee-lecture-portrait); 340 in landscape on a phone held sideways
        with the iOS tablet layout; 442 on an iPad in landscape (below, Christian, 15 December 2026; tablette-carnet draws 340). */

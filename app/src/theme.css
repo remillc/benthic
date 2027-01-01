@@ -1966,6 +1966,10 @@ html.ios .navbar:not(.bc-band-bar) .right .link.icon-only {
 html.bc-ipad {
   --bc-rail-room: 0px;
 }
+/* iPad from 1180 pt (to-do #431): the sidebar stays open beside the views. */
+html.bc-ipad.bc-sidebar-docked {
+  --bc-rail-room: var(--bc-nav-width);
+}
 
 /* iPad (task 2026-12-01-470, tablette-carnet and the other iPad mock-ups): the bar over the blue header of a list pane. Its
    gradient has the band's fixed height (SectionBand.svelte), so the two join; the sidebar button and the « ⋯ + » capsule keep
@@ -1991,6 +1995,15 @@ html.bc-ipad .navbar.bc-band-bar {
 
   &[data-bc-band-title='shown'] .title {
     opacity: 1;
+  }
+
+  /* The sidebar open beside the views (to-do #431): no sidebar button on the left, so Framework7's centring, which weighs the
+     two sides, shifts the title; it is centred on the bar instead. */
+  html.bc-sidebar-docked & .title {
+    position: absolute;
+    left: 50% !important;
+    margin: 0;
+    transform: translateX(-50%) !important;
   }
 
   & :is(.left, .right) .link.icon-only {

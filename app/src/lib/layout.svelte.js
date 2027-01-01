@@ -130,6 +130,14 @@ const portraitQuery = typeof matchMedia === 'function' ? matchMedia('(orientatio
 const desktopQuery = desktopApp && typeof matchMedia === 'function' ? matchMedia(`(min-width: ${desktopBreakpoint}px)`) : null;
 const tripPanesQuery = desktopApp && typeof matchMedia === 'function' ? matchMedia(`(min-width: ${tripPanesBreakpoint}px)`) : null;
 
+/**
+ * iPad (to-do #431, Christian, 1 January 2027): from this width the sidebar stays open beside the views, as the rail of the
+ * Android tablets in landscape; below it, it is folded behind its button (task 2026-12-01-470). 1180 pt: an 11-inch iPad in
+ * landscape and wider; the iPad mini in landscape (1133) and every iPad in portrait keep the folded sidebar.
+ */
+export const sidebarDockBreakpoint = 1180;
+const dockQuery = ios && !desktopApp && typeof matchMedia === 'function' ? matchMedia(`(min-width: ${sidebarDockBreakpoint}px)`) : null;
+
 export const layout = $state({
   phone: query ? query.matches : true,
   /**
@@ -150,6 +158,11 @@ export const layout = $state({
   desktop: desktopQuery ? desktopQuery.matches : false,
   /** Desktop app, wide enough for the trips' list beside the trip. */
   tripPanes: tripPanesQuery ? tripPanesQuery.matches : false,
+  /** iOS, at least `sidebarDockBreakpoint` wide (see `sidebarDocked`). */
+  dockWide: dockQuery ? dockQuery.matches : false,
+});
+dockQuery?.addEventListener('change', (e) => {
+  layout.dockWide = e.matches;
 });
 
 query?.addEventListener('change', (e) => {
@@ -181,6 +194,13 @@ export const bottomNav = () => layout.phone;
  * @returns {boolean}
  */
 export const ipad = () => ios && !desktopApp && !layout.phone;
+
+/**
+ * iPad at least `sidebarDockBreakpoint` wide: the sidebar stays open beside the views, with no sidebar button (to-do #431;
+ * html.bc-sidebar-docked, set by App.svelte).
+ * @returns {boolean}
+ */
+export const sidebarDocked = () => ipad() && layout.dockWide;
 
 /**
  * An Android tablet in landscape with the tablet layout (task 2026-12-19-629): the site maps are 320 dp high there, and
