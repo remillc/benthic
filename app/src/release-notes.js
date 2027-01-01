@@ -37,7 +37,25 @@ export const PLUS_FIRST = new Map([
 
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
-  next: [],
+  next: [
+    {
+      title: OTHER,
+      lines: [
+        {
+          label: 'improved',
+          only: 'mobile',
+          fr: 'L’offre Benthic+ à vie n’affiche plus « Meilleure valeur ».',
+          en: 'The lifetime Benthic+ offer no longer shows « Best value ».',
+          de: 'Das lebenslange Benthic+-Angebot zeigt nicht mehr « Bester Preis ».',
+          es: 'La oferta de Benthic+ de por vida ya no muestra « Mejor precio ».',
+          ja: 'Benthic+ 永久版のオファーに「お得」の表示がなくなりました。',
+          it: 'L’offerta Benthic+ a vita non mostra più « Più conveniente ».',
+          ko: 'Benthic+ 평생 이용권 오퍼에 「최고의 가치」 표시가 없어졌어요.',
+          zh: 'Benthic+ 终身版不再显示「最超值」。',
+        },
+      ],
+    },
+  ],
   '1.0.1': [
     {
       title: OTHER,

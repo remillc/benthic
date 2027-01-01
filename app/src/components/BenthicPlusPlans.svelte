@@ -4,8 +4,8 @@
   // android-btplus-offres-abonne, tablette-btplus-offre): « Par an » (selected by default: the yearly offer stays the one we want)
   // and « À vie », a radio group of two cards, then the line under them, which follows the card: « Résiliable en tout temps » for
   // the yearly offer, « Paiement unique, pour toute la durée du service Benthic » for the lifetime one.
-  // `current`: a yearly subscriber who opened « Voir les offres » (subscriber mode): the yearly card says « Votre offre » and the
-  // lifetime card loses « Meilleure valeur » (lifetime is offered, never pushed to subscribers).
+  // `current`: a yearly subscriber who opened « Voir les offres » (subscriber mode): the yearly card says « Votre offre ».
+  // No « Meilleure valeur » on the lifetime card (to-do #432, Christian, 1 January 2027: it departs from the mock-ups).
   // `compact`: a tablet's column, with less room (tighter cards and gaps).
   // The prices are the app's own texts, never the store's (Christian, 8 December 2026).
   // `discount` (task 2026-12-22-651; no mock-up: the « À vie » card as drawn, with two additions): the account owns Benthic Desktop, so
@@ -39,8 +39,6 @@
       <button type="button" role="radio" aria-checked={on} tabindex={on ? 0 : -1} data-plan={card.id} class="bc-plus-plans--card" class:bc-plus-plans--card-on={on} onclick={() => (plan = card.id)}>
         {#if card.id === 'yearly' && current}
           <span class="bc-plus-plans--pill bc-plus-plans--pill-current">{t('benthicPlus.plans.current')}</span>
-        {:else if card.id === 'lifetime' && !current}
-          <span class="bc-plus-plans--pill bc-plus-plans--pill-best">{t('benthicPlus.plans.best')}</span>
         {/if}
         <span class="bc-plus-plans--radio" aria-hidden="true">{#if on}<span class="bc-plus-plans--dot"></span>{/if}</span>
         <span class="bc-plus-plans--title">{t(card.title)}</span>
@@ -137,11 +135,6 @@
       line-height: 22px;
       font-weight: 600;
       white-space: nowrap;
-    }
-
-    .bc-plus-plans--pill-best {
-      background: var(--bc-plan-choice-best);
-      color: var(--bc-plan-choice-best-text);
     }
 
     .bc-plus-plans--pill-current {
