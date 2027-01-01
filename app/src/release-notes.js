@@ -37,10 +37,23 @@ export const PLUS_FIRST = new Map([
 
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
-  next: [
+  next: [],
+  '1.0.2': [
     {
       title: OTHER,
       lines: [
+        {
+          label: 'improved',
+          only: 'mobile',
+          fr: 'Sur Android, le bouton « + » prend la couleur du thème.',
+          en: 'On Android, the « + » button takes the theme’s colour.',
+          de: 'Unter Android hat die Schaltfläche « + » die Farbe des Designs.',
+          es: 'En Android, el botón « + » toma el color del tema.',
+          ja: 'Android では「+」ボタンがテーマの色になりました。',
+          it: 'Su Android, il pulsante « + » prende il colore del tema.',
+          ko: 'Android에서 「+」 버튼이 테마 색상을 따릅니다.',
+          zh: '在 Android 上，「+」按钮采用主题颜色。',
+        },
         {
           label: 'improved',
           only: 'mobile',
@@ -64,24 +77,6 @@ export const RELEASE_NOTES = {
           it: 'L’offerta Benthic+ a vita non mostra più « Più conveniente ».',
           ko: 'Benthic+ 평생 이용권 오퍼에 「최고의 가치」 표시가 없어졌어요.',
           zh: 'Benthic+ 终身版不再显示「最超值」。',
-        },
-      ],
-    },
-  ],
-  '1.0.1': [
-    {
-      title: OTHER,
-      lines: [
-        {
-          label: 'improved',
-          fr: 'Le bouton « Feedback » de la bêta est retiré.',
-          en: 'The beta’s « Feedback » button is removed.',
-          de: 'Die Schaltfläche « Feedback » der Beta ist entfernt.',
-          es: 'Se quitó el botón « Feedback » de la beta.',
-          ja: 'ベータ版の「Feedback」ボタンを削除しました。',
-          it: 'Il pulsante « Feedback » della beta è stato rimosso.',
-          ko: '베타의 「Feedback」 버튼을 없앴어요.',
-          zh: '移除了测试版的「Feedback」按钮。',
         },
       ],
     },

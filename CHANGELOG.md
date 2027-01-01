@@ -8,6 +8,16 @@ in fewer words.
 
 ## [Unreleased]
 
+## [1.0.2] - 2027-01-01
+
+### Changed
+
+- iPad: from 1180 pt wide (an 11-inch iPad in landscape and wider) the sidebar stays open beside the views, with no sidebar
+  button, as the Android rail; narrower windows keep it folded (to-do #431).
+- The lifetime Benthic+ offer no longer shows the « Meilleure valeur » badge (to-do #432).
+- Android: the floating « + » button takes Material 3's primary container colour (task 696).
+- The review request comes after one dive, at most every 40 days, with no wait after the first opening.
+
 ## [1.0.1] - 2026-12-31
 
 ### Changed
