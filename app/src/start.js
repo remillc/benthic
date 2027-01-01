@@ -8,7 +8,6 @@ import App from './App.svelte';
 import { mark, observePaints } from './lib/perf.js';
 import { boot, logbook } from './lib/logbook.svelte.js';
 import { benthicPlusSubscriber } from './lib/benthic-plus-state.svelte.js';
-import { noteFirstOpen } from './lib/review-prompt.js';
 import { releaseLaunchScreen } from './lib/launch.js';
 import { deviceStore } from './lib/device-store.js';
 import { installRippleFix } from './lib/ripple-fix.js';
@@ -22,7 +21,8 @@ mark('main');
 // built: the settings of this device first, then the account and the device's
 // copy of the log (on a first launch, nothing is loaded until a choice).
 // The Mac's profile window shows the profile only: the main window owns the logbook.
-if (!sideWindow) noteFirstOpen();
+// The first-open date once asked for by the review request is no longer used (1 January 2027).
+deviceStore.removeItem('bc.firstOpen');
 // The paper grain trial's choice (task 2026-11-13-108): the grain is now always on (task 109).
 deviceStore.removeItem('bc.paperGrain');
 if (!sideWindow) boot();
