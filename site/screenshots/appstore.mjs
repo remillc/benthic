@@ -3,6 +3,9 @@
 //
 //   node site/screenshots/appstore.mjs --lang fr [--only iphone|ipad] [--scene 1,2] [--keep-raw] [--frames-only]
 //   (site/screenshots/store.mjs --store apple runs it once per language, after the header images)
+//   node site/screenshots/appstore.mjs --lang fr --play [--only phone|tablet] [--scene 1,2] [--frames-only]
+//   (Google Play, task 2027-01-01-699: the same nine scenes in the Android look, see « Google Play » below;
+//   site/screenshots/store.mjs, the Play store, runs it once per language)
 //   node site/screenshots/appstore.mjs --lang fr --microsoft   (Benthic Desktop on Windows, 1920 × 1080: the Microsoft Store's
 //   07-profile, 08-species and 09-trip, see windowsScreens; site/screenshots/store.mjs --store microsoft runs it once per language)
 //
@@ -20,6 +23,15 @@
 // (appstore-text.json), rendered at 1320 × 2868 (iPhone) or 2752 × 2064 (iPad), without alpha, into
 // build/store/appstore/<lang>/{iphone,ipad}/NN-<scene>.png. French uses the app's Canadian French with ISO dates, as the
 // mock-ups do; the other languages the app's own texts and the language's date format.
+//
+// Google Play (--play, docs/mockups/google-play, capture-android-N and capture-tablette-android-N): the same scenes, captions
+// and demo data in the Android look (Material), the phone at 390 × 844 dp with its 32 dp status band (the board draws the
+// punch-hole camera), the tablet at 1280 × 800 dp under a 24 dp status bar (the time, Wi-Fi and battery). What differs from
+// the iPad: tablet scene 2 is the dive's page with its tab row (Informations), scene 6 the statistics as they open (the pane
+// beside them empty), and scene 9 shows a Windows computer (Benthic Desktop's window, 1440 × 900) instead of the Mac. The
+// pictures go to build/store/phone-<lang>-N.png (1236 × 2472) and tablet10-<lang>-N.png (2560 × 1600), without alpha, and the
+// feature graphic to build/store/feature-<lang>.png (1024 × 500, image-presentation-google-play: the logo, « Benthic », the
+// site's headline, the tablet's logbook and the phone's Baliste picasso).
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -31,20 +43,22 @@ import { appstoreLogbook, WORDS } from './appstore-logbook.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
 const MOCKUPS = path.join(root, 'docs/mockups/app-store');
+const PLAY_MOCKUPS = path.join(root, 'docs/mockups/google-play');
 const TEXT = JSON.parse(readFileSync(path.join(here, 'appstore-text.json'), 'utf8'));
 const { values: opt } = parseArgs({
   options: {
     lang: { type: 'string', default: 'fr' }, only: { type: 'string' }, scene: { type: 'string' },
     'keep-raw': { type: 'boolean', default: false }, 'frames-only': { type: 'boolean', default: false },
-    microsoft: { type: 'boolean', default: false },
+    microsoft: { type: 'boolean', default: false }, play: { type: 'boolean', default: false },
   },
 });
 const lang = opt.lang;
 if (!TEXT.captions[lang]) throw new Error(`unknown language ${lang}`);
 const scenes = opt.scene ? opt.scene.split(',').map(Number) : [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const PLAY = opt.play;
 const want = (device) => !opt.only || opt.only === device;
-const outDir = path.join(root, 'build/store/appstore', lang);
-const rawDir = path.join(root, 'build/store/appstore-raw', lang);
+const outDir = PLAY ? path.join(root, 'build/store') : path.join(root, 'build/store/appstore', lang);
+const rawDir = path.join(root, PLAY ? 'build/store/play-raw' : 'build/store/appstore-raw', lang);
 mkdirSync(rawDir, { recursive: true });
 
 const IPHONE_SCENES = ['download', 'dive', 'trip', 'species', 'sites', 'statistics', 'planner', 'service', 'sync'];
@@ -53,6 +67,14 @@ const IPAD_SCENES = ['logbook', 'dive', 'trip', 'species', 'sites', 'statistics'
 const IPHONE = { width: 390, height: 844, scale: 3, top: 54, bottom: 34, mobile: true };
 const IPAD = { width: 1180, height: 820, scale: 2.5, top: 24, bottom: 20, mobile: false };
 const MAC = { width: 1440, height: 900, scale: 1.5 };
+/** Google Play's devices (--play): an Android phone and a 10-inch tablet in the Material look, the status bar's height as
+ * the top safe area (the tablet's drawn: androidStatusBar); Benthic Desktop's window on Windows for scene 9. */
+const ANDROID_PHONE = { width: 390, height: 844, scale: 3, top: 32, bottom: 0, mobile: true, theme: 'md' };
+const ANDROID_TABLET = { width: 1280, height: 800, scale: 2, top: 24, bottom: 0, mobile: false, theme: 'md', statusBar: true };
+const PHONE = PLAY ? ANDROID_PHONE : IPHONE;
+const TABLET = PLAY ? ANDROID_TABLET : IPAD;
+/** The devices' names: in the options (--only), the shots and the frames. */
+const [PHONE_NAME, TABLET_NAME] = PLAY ? ['phone', 'tablet'] : ['iphone', 'ipad'];
 /** The Microsoft Store's window (--microsoft): Benthic Desktop on Windows, as site/screenshots/store.mjs captures 01 to 07. */
 const WINDOWS = { width: 1920, height: 1080, scale: 1 };
 /** The app's language: French is the app's Canadian French (the mock-ups' « 10 h 40 »); its dates ISO, as in the mock-ups. */
@@ -82,20 +104,25 @@ try {
   } else if (opt['frames-only']) {
     // --frames-only: the screens of an earlier run (kept with --keep-raw) put into their frames again.
     const raw = (name) => Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [n, path.join(rawDir, `${name}-${n}.png`)]));
-    for (const d of ['iphone', 'ipad']) if (want(d)) shots[d] = raw(d);
+    for (const d of [PHONE_NAME, TABLET_NAME]) shots[d] = raw(d);
     shots.mac = raw('mac');
   } else {
-    if (want('iphone')) shots.iphone = await phoneScreens();
-    if (want('ipad')) shots.ipad = await tabletScreens();
+    if (want(PHONE_NAME)) shots[PHONE_NAME] = await phoneScreens();
+    if (want(TABLET_NAME)) shots[TABLET_NAME] = await tabletScreens();
     if (scenes.includes(9)) shots.mac = await macScreen();
   }
-  for (const device of ['iphone', 'ipad']) {
-    if (!shots[device]) continue;
-    const dir = path.join(outDir, device);
-    if (!opt.scene) rmSync(dir, { recursive: true, force: true });
+  for (const device of [PHONE_NAME, TABLET_NAME]) {
+    if (!shots[device] || !want(device)) continue;
+    const dir = PLAY ? outDir : path.join(outDir, device);
+    if (!opt.scene) {
+      if (PLAY) for (const f of readdirSync(dir).filter((f) => new RegExp(`^${device === 'phone' ? 'phone' : 'tablet10'}-${lang}-\\d+\\.png$`).test(f))) rmSync(path.join(dir, f));
+      else rmSync(dir, { recursive: true, force: true });
+    }
     mkdirSync(dir, { recursive: true });
     for (const n of scenes) await compose(device, n, shots, dir);
   }
+  // The feature graphic: the tablet's logbook (scene 1) and the phone's Baliste picasso (scene 4).
+  if (PLAY && !opt.only && existsSync(String(shots.phone?.[4])) && existsSync(String(shots.tablet?.[1]))) await feature(shots);
 } finally {
   cleanup();
 }
@@ -106,7 +133,7 @@ process.exit(0);
 /** Opens the app on a device, as Valérie's Benthic+ account in the language, its data written. */
 async function appTab(device, extra = {}) {
   const tab = await openTab(device.width, device.height, device.mobile ?? false, false, !!extra.desktop, {
-    theme: extra.desktop ? 'md' : 'ios', scale: device.scale, plus: true, initScript: CLOCK, platform: extra.platform, mouse: !!extra.desktop,
+    theme: extra.desktop ? 'md' : device.theme ?? 'ios', scale: device.scale, plus: true, initScript: CLOCK, platform: extra.platform, mouse: !!extra.desktop,
   });
   // A change of language reloads the page: the language first, then the logbook again, then the other settings.
   const changed = await tab.run(async (l) => {
@@ -119,6 +146,8 @@ async function appTab(device, extra = {}) {
   if (changed) await waitFor(tab, () => !window.__bcOldPage, 'the page in its language', 30000).catch(() => {});
   await sleep(2000);
   await waitFor(tab, () => !!document.querySelector('a[href^="/dives/"], .bc-desktop-logbook--row'), 'the logbook', 60000);
+  // The demo logbook, not another one (a logbook an earlier run left loaded): its 64 dives, else no picture.
+  await waitFor(tab, async () => (await import('/src/lib/logbook.svelte.js')).logbook.dives.length === 64, 'the demo logbook (64 dives)', 30000);
   await tab.run(async (dateFormat) => {
     const S = await import('/src/lib/settings.svelte.js');
     await S.setAppSetting('dateFormat', dateFormat);
@@ -153,6 +182,27 @@ async function prepare(tab) {
     window.__bcPrepared = true;
     return 1;
   }, [device.top ?? null, device.bottom ?? null]);
+  if (device.statusBar) await androidStatusBar(tab);
+}
+
+/**
+ * The Android tablet's status bar over its 24 dp top band, as the mock-ups draw it: the time on the left (the pictures'
+ * clock, in the app's language: « 18 h 22 » in French), Wi-Fi and a full battery on the right, in ink (the band shows the
+ * page's background under it).
+ */
+async function androidStatusBar(tab) {
+  await tab.run((locale) => {
+    document.querySelector('.bc-store-status-bar')?.remove();
+    const bar = document.createElement('div');
+    bar.className = 'bc-store-status-bar';
+    bar.style.cssText = 'position: fixed; z-index: 20000; inset: 0 0 auto; height: 24px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; box-sizing: border-box; pointer-events: none; color: #1F2124; font: 500 14px/1 Roboto, system-ui, sans-serif;';
+    const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(new Date());
+    bar.innerHTML = `<span>${time}</span><span style="display: flex; gap: 6px; align-items: center">`
+      + '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21 0.6 7.6A17.5 17.5 0 0 1 12 3.5c4.3 0 8.3 1.5 11.4 4.1Z"/></svg>'
+      + '<svg width="9" height="16" viewBox="0 0 9 16" fill="currentColor"><rect x="2.5" y="0" width="4" height="2" rx="0.5"/><rect x="0" y="1.5" width="9" height="14.5" rx="1.5"/></svg></span>';
+    document.body.append(bar);
+    return 1;
+  }, APP_LANG[lang] ?? lang);
 }
 
 /** Polls the page until `check` is true. */
@@ -175,7 +225,7 @@ async function shot(tab, name, device) {
 }
 
 async function phoneScreens() {
-  const tab = await appTab(IPHONE);
+  const tab = await appTab(PHONE);
   const out = {};
   try {
     // The download last: its page stays over the views.
@@ -186,15 +236,15 @@ async function phoneScreens() {
       if (n === 2) await openDive64(tab, false);
       if (n === 3) await openTrip(tab);
       if (n === 4) await openSpecies(tab, false);
-      if (!(await ready(tab, n))) { console.log(`  iPhone scene ${n}: again`); await home(tab); if (n === 4) await openSpecies(tab, false); }
+      if (!(await ready(tab, n))) { console.log(`  ${PHONE_NAME} scene ${n}: again`); await home(tab); if (n === 4) await openSpecies(tab, false); }
       if (n === 5) await openSites(tab);
       if (n === 6) await section(tab, 'statistics');
       if (n === 7) await openPlanner(tab);
       if (n === 8) await openService(tab, false);
       } catch (e) {
-        console.log(`  iPhone scene ${n} failed: ${e.message}`);
+        console.log(`  ${PHONE_NAME} scene ${n} failed: ${e.message}`);
       }
-      out[n] = await shot(tab, `iphone-${n}`, IPHONE);
+      out[n] = await shot(tab, `${PHONE_NAME}-${n}`, PHONE);
     }
   } finally {
     tab.ws.close();
@@ -203,25 +253,25 @@ async function phoneScreens() {
 }
 
 async function tabletScreens() {
-  const tab = await appTab(IPAD);
+  const tab = await appTab(TABLET);
   const out = {};
   try {
     for (const n of [...scenes.filter((x) => x !== 2), ...scenes.filter((x) => x === 2)]) {
       await home(tab);
       try {
       if (n === 1 || n === 9) await openDive64(tab, false);
-      if (n === 2) await fullProfile(tab);
+      if (n === 2) await (PLAY ? diveTabs(tab) : fullProfile(tab));
       if (n === 3) await openTrip(tab);
       if (n === 4) await openSpecies(tab, true);
-      if (!(await ready(tab, n))) { console.log(`  iPad scene ${n}: again`); await home(tab); if (n === 4) await openSpecies(tab, true); }
+      if (!(await ready(tab, n))) { console.log(`  ${TABLET_NAME} scene ${n}: again`); await home(tab); if (n === 4) await openSpecies(tab, true); }
       if (n === 5) await openSites(tab);
-      if (n === 6) await openSuitStatistic(tab);
+      if (n === 6) await (PLAY ? section(tab, 'statistics') : openSuitStatistic(tab));
       if (n === 7) await openPlanner(tab);
       if (n === 8) await openService(tab, true);
       } catch (e) {
-        console.log(`  iPad scene ${n} failed: ${e.message}`);
+        console.log(`  ${TABLET_NAME} scene ${n} failed: ${e.message}`);
       }
-      out[n] = await shot(tab, `ipad-${n}`, IPAD);
+      out[n] = await shot(tab, `${TABLET_NAME}-${n}`, TABLET);
     }
   } finally {
     tab.ws.close();
@@ -229,10 +279,13 @@ async function tabletScreens() {
   return out;
 }
 
-/** The Mac: the desktop app on macOS (menu bar, ⌘ shortcuts), the logbook with dive N° 64 selected. */
+/** The Mac: the desktop app on macOS (menu bar, ⌘ shortcuts), the logbook with dive N° 64 selected; for Google Play, the
+ * same window on Windows (its menu bar in the window). */
 async function macScreen() {
-  const tab = await appTab(MAC, { desktop: true, platform: 'darwin' });
+  const tab = await appTab(MAC, { desktop: true, platform: PLAY ? 'win32' : 'darwin' });
   try {
+    // No first-run tip over the profile (« Survolez … ») on Google Play's computer.
+    if (PLAY) await tab.run(async () => { (await import('/src/lib/tips.svelte.js')).setTipsEnabled(false); return 1; });
     await tab.run(() => {
       const row = [...document.querySelectorAll('.bc-desktop-logbook--row')].find((r) => /Escoumins/.test(r.textContent));
       row?.click();
@@ -482,6 +535,32 @@ async function fullProfile(tab) {
   await sleep(1200);
 }
 
+/**
+ * Google Play's tablet scene 2: dive N° 64 beside the list, its page scrolled until its tab row (Informations, Équipement,
+ * Gaz, Notes, Carte) is at the top of the pane, Informations chosen, its cards under it.
+ */
+async function diveTabs(tab) {
+  await openDive64(tab);
+  await tab.run(() => {
+    const row = [...document.querySelectorAll('.bc-dive-detail [role="tab"][data-tab="info"]')].find((x) => x.getBoundingClientRect().width > 0);
+    row?.click();
+    return 1;
+  });
+  await sleep(1200);
+  for (let i = 0; i < 2; i++) {
+    await tab.run(() => {
+      const button = [...document.querySelectorAll('.bc-dive-detail [role="tab"][data-tab="info"]')].find((x) => x.getBoundingClientRect().width > 0);
+      const bar = button.parentElement;
+      const content = button.closest('.page-content');
+      // Once scrolled the page's bar may stick at the top: measured again, the row placed right under what covers it.
+      const top = Math.max(content.getBoundingClientRect().top, ...[...content.closest('.page').querySelectorAll('.navbar')].filter((n) => n.getClientRects().length).map((n) => n.getBoundingClientRect().bottom));
+      content.scrollTop += bar.getBoundingClientRect().top - top;
+      return 1;
+    });
+    await sleep(800);
+  }
+}
+
 /** The Bonaire trip's page. */
 async function openTrip(tab) {
   const key = await tab.run(async () => (await import('/src/lib/trips.svelte.js')).logTrips().find((t) => t.start.startsWith('2026-10-10'))?.key);
@@ -558,9 +637,19 @@ async function openPlanner(tab) {
     await section(tab, 'tools');
     await navigate(tab, `/plan/${param}`, 5000);
   }
+  // Google Play's phone (capture-android-7): the plan as it opens from the dive, its top (the dive, its profile, the gases).
+  if (PLAY && tab.device.mobile) {
+    await tab.run(() => {
+      const content = document.querySelector('#view-tools .page-current .page-content');
+      if (content) content.scrollTop = 0;
+      return 1;
+    });
+    await sleep(800);
+    return;
+  }
   // The dive's profile brought to a few levels, then one level of 28 m for 30 min, typed as a diver would.
   await tab.run(() => {
-    document.querySelector('#view-tools .page-current .bc-planner-reading--action, #view-tools .page-current .bc-planner--simplify')?.click();
+    document.querySelector('#view-tools .page-current .bc-planner-reading--action, #view-tools .page-current .bc-planner--simplify, #view-tools .page-current .bc-planner--edit-profile')?.click();
     return 1;
   });
   await sleep(2500);
@@ -586,6 +675,15 @@ async function openPlanner(tab) {
   }
   await tab.run(() => { document.activeElement?.blur(); return 1; });
   await sleep(6000);
+  // Google Play's tablet (capture-tablette-android-7): the page from its top, the plan's levels beside its profile and result.
+  if (PLAY) {
+    await tab.run(() => {
+      for (const c of document.querySelectorAll('#view-tools .page-current .page-content')) c.scrollTop = 0;
+      return 1;
+    });
+    await sleep(800);
+    return;
+  }
   await tab.run(() => {
     const head = [...document.querySelectorAll('#view-tools .page-current h2, #view-tools .page-current .bc-planner-reading--heading')].find((h) => h.getClientRects().length && h.nextElementSibling?.querySelector?.('input'));
     const content = document.querySelector('#view-tools .page-current .page-content');
@@ -800,15 +898,16 @@ async function seed(tab) {
  * and the caption in the language, rendered at the store's size and flattened.
  */
 async function compose(device, n, shots, dir) {
-  const board = readFileSync(path.join(MOCKUPS, `capture-${device}-${n}.dc.html`), 'utf8');
+  const phone = device === PHONE_NAME;
+  const board = readFileSync(PLAY ? path.join(PLAY_MOCKUPS, `capture-${phone ? 'android' : 'tablette-android'}-${n}.dc.html`) : path.join(MOCKUPS, `capture-${device}-${n}.dc.html`), 'utf8');
   const caption = TEXT.captions[lang][n - 1];
-  const W = device === 'iphone' ? 1290 : 2752;
-  const H = device === 'iphone' ? 2796 : 2064;
-  const outW = device === 'iphone' ? 1320 : 2752;
-  const outH = device === 'iphone' ? 2868 : 2064;
+  // The board's size, and the picture's (Google Play's boards are drawn at the picture's size).
+  const [W, H, outW, outH] = PLAY ? (phone ? [1236, 2472, 1236, 2472] : [2560, 1600, 2560, 1600]) : phone ? [1290, 2796, 1320, 2868] : [2752, 2064, 2752, 2064];
   const k = outW / W;
-  const screens = { 'ecran-bureau-carnet-macos': shots.mac?.[9], 'ecran-ipad-carnet': n === 9 ? shots.ipad?.[9] ?? shots.ipad?.[1] : shots.ipad?.[n], 'ecran-ios-carnet': shots.iphone?.[9] };
-  const ownScreen = device === 'iphone' ? shots.iphone[n] : shots.ipad[n];
+  const screens = PLAY
+    ? { 'ecran-bureau-carnet': shots.mac?.[9], 'ecran-android-tablette-carnet': shots.tablet?.[9] ?? shots.tablet?.[1], 'ecran-android-carnet': shots.phone?.[9] }
+    : { 'ecran-bureau-carnet-macos': shots.mac?.[9], 'ecran-ipad-carnet': n === 9 ? shots.ipad?.[9] ?? shots.ipad?.[1] : shots.ipad?.[n], 'ecran-ios-carnet': shots.iphone?.[9] };
+  const ownScreen = shots[device][n];
   let html = board
     .replace(/<script src="\.\/support\.js"><\/script>/, '')
     .replace(/<script type="text\/x-dc"[\s\S]*?<\/script>/, '')
@@ -826,20 +925,20 @@ async function compose(device, n, shots, dir) {
   html = html.replace('<head>', `<head><style>
 @font-face { font-family: 'Outfit'; font-weight: 100 900; src: url('${fonts}/outfit-latin-variable.woff2') format('woff2'); }
 h1, h1 + div span, div > span { font-family: Outfit, ${cjk}system-ui, sans-serif !important; }
-h1 { text-wrap: balance; word-break: keep-all; }
+h1 { ${PLAY && !cjk ? '' : 'text-wrap: balance; '}word-break: keep-all; }
 helmet { display: none; }
 </style>`).replace('<html lang="fr">', `<html lang="${lang === 'zh' ? 'zh-CN' : lang}">`);
-  const page = path.join(tmpdir(), `bc-appstore-${lang}-${device}-${n}.html`);
+  const page = path.join(tmpdir(), `bc-${PLAY ? 'play' : 'appstore'}-${lang}-${device}-${n}.html`);
   writeFileSync(page, html);
   const tab = await blankTab();
   try {
     await tab.send('Emulation.setDeviceMetricsOverride', { width: W, height: Math.ceil(outH / k), deviceScaleFactor: k, mobile: false });
     await tab.send('Page.navigate', { url: pathToFileURL(page).href });
     await sleep(1500);
-    // The caption: at most two lines on the iPhone, one on the iPad; smaller type until it fits.
+    // The caption: at most two lines on the phone, one on the tablet; smaller type until it fits.
     const lines = await tab.run((max) => {
       const h1 = document.querySelector('h1');
-      let size = 100;
+      let size = parseFloat(getComputedStyle(h1).fontSize);
       const count = () => Math.round(h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight));
       while ((count() > max || h1.scrollWidth > h1.clientWidth + 1) && size > 60) {
         size -= 4;
@@ -847,13 +946,60 @@ helmet { display: none; }
         h1.style.lineHeight = `${Math.round(size * 1.12)}px`;
       }
       return `${count()} line(s) at ${size}px`;
-    }, device === 'iphone' ? 2 : 1);
+    }, phone ? 2 : 1);
     const { data } = await tab.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: W, height: outH / k, scale: 1 } });
-    const file = path.join(dir, `${String(n).padStart(2, '0')}-${(device === 'iphone' ? IPHONE_SCENES : IPAD_SCENES)[n - 1]}.png`);
+    const file = PLAY
+      ? path.join(dir, `${phone ? 'phone' : 'tablet10'}-${lang}-${n}.png`)
+      : path.join(dir, `${String(n).padStart(2, '0')}-${(phone ? IPHONE_SCENES : IPAD_SCENES)[n - 1]}.png`);
     writeFileSync(file, Buffer.from(data, 'base64'));
     magick([file, '-background', '#072A4D', '-alpha', 'remove', '-alpha', 'off', '-resize', `${outW}x${outH}!`, '-strip', 'PNG24:' + file]);
     const size = spawnSync('magick', ['identify', '-format', '%w × %h %[channels]', file], { encoding: 'utf8' }).stdout.trim();
-    console.log(`${path.relative(root, file)}: ${size}, ${Math.round(statSync(file).size / 1024)} KB, caption ${lines}`);
+    const kb = Math.round(statSync(file).size / 1024);
+    console.log(`${path.relative(root, file)}: ${size}, ${kb} KB${kb >= 8 * 1024 ? ' (over 8 MB)' : ''}, caption ${lines}`);
+  } finally {
+    tab.ws.close();
+    rmSync(page, { force: true });
+  }
+}
+
+/**
+ * Google Play's feature graphic, build/store/feature-<lang>.png, 1024 × 500 without alpha (image-presentation-google-play):
+ * the round logo, « Benthic » and the site's headline in the language on the left, the tablet's logbook (scene 1) and the
+ * phone's Baliste picasso (scene 4) on the right. Drawn at 2 and brought down to 1024 × 500.
+ */
+async function feature(shots) {
+  const screens = { 'ecran-android-tablette-carnet': shots.tablet[1], 'ecran-android-espece-picasso': shots.phone[4] };
+  let html = readFileSync(path.join(PLAY_MOCKUPS, 'image-presentation-google-play.dc.html'), 'utf8')
+    .replace(/<script src="\.\/support\.js"><\/script>/, '')
+    .replace(/<script type="text\/x-dc"[\s\S]*?<\/script>/, '')
+    .replace(/<link[^>]*fonts\.googleapis[^>]*>/g, '')
+    .replace(/<dc-import name="([^"]+)" hint-size="(\d+)px,(\d+)px"><\/dc-import>/g, (m, name, w, h) => {
+      if (!screens[name]) throw new Error(`feature graphic: no screen for ${name}`);
+      return `<img src="${pathToFileURL(screens[name]).href}" style="display: block; width: ${w}px; height: ${h}px">`;
+    })
+    .replace('>Votre carnet de plongée, sur tous vos appareils.<', `>${TEXT.headline[lang].replace(/&/g, '&amp;')}<`);
+  if (!html.includes(TEXT.headline[lang])) throw new Error('feature graphic: no headline');
+  const fonts = pathToFileURL(path.join(root, 'docs/brand/fonts')).href;
+  const cjk = { ja: "'Yu Gothic UI', 'Yu Gothic', Meiryo, ", ko: "'Malgun Gothic', ", zh: "'Microsoft YaHei UI', 'Microsoft YaHei', " }[lang] ?? '';
+  html = html.replace('<head>', `<head><style>
+@font-face { font-family: 'Outfit'; font-weight: 100 900; src: url('${fonts}/outfit-latin-variable.woff2') format('woff2'); }
+@font-face { font-family: 'Source Sans 3'; font-weight: 400; src: url('${fonts}/source-sans-3-latin-400-normal.woff2') format('woff2'); }
+[style*="Source Sans 3"] { font-family: 'Source Sans 3', Roboto, ${cjk}system-ui, sans-serif !important; ${cjk ? 'text-wrap: balance; ' : ''}word-break: keep-all; }
+helmet { display: none; }
+</style>`).replace('<html lang="fr">', `<html lang="${lang === 'zh' ? 'zh-CN' : lang}">`);
+  const page = path.join(tmpdir(), `bc-play-feature-${lang}.html`);
+  writeFileSync(page, html);
+  const tab = await blankTab();
+  try {
+    await tab.send('Emulation.setDeviceMetricsOverride', { width: 1024, height: 500, deviceScaleFactor: 2, mobile: false });
+    await tab.send('Page.navigate', { url: pathToFileURL(page).href });
+    await sleep(1500);
+    const { data } = await tab.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: 1024, height: 500, scale: 1 } });
+    const file = path.join(outDir, `feature-${lang}.png`);
+    writeFileSync(file, Buffer.from(data, 'base64'));
+    magick([file, '-background', '#072A4D', '-alpha', 'remove', '-alpha', 'off', '-filter', 'Lanczos', '-resize', '1024x500!', '-strip', 'PNG24:' + file]);
+    const size = spawnSync('magick', ['identify', '-format', '%w × %h %[channels]', file], { encoding: 'utf8' }).stdout.trim();
+    console.log(`${path.relative(root, file)}: ${size}, ${Math.round(statSync(file).size / 1024)} KB`);
   } finally {
     tab.ws.close();
     rmSync(page, { force: true });
@@ -864,4 +1010,3 @@ function magick(args) {
   const r = spawnSync('magick', args, { encoding: 'utf8' });
   if (r.status !== 0) throw new Error(`magick: ${r.stderr}`);
 }
-void existsSync; void readdirSync;
