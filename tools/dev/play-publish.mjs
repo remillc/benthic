@@ -59,11 +59,13 @@ const releaseNotesOf = [['fr-CA', 'fr'], ['en-US', 'en']].map(([language, lang])
 /** --images: the listing languages of each language's graphics, and the graphics (Google Play's image types). */
 const LISTINGS = { en: ['en-US'], fr: ['fr-CA', 'fr-FR'], de: ['de-DE'], es: ['es-ES'], ja: ['ja-JP'], it: ['it-IT'], ko: ['ko-KR'], zh: ['zh-CN'] };
 const STORE = new URL('../../build/store/', import.meta.url);
+// Google Play takes at most 8 screenshots per device type: the statistics scene (6) is left out (Christian, 1 January 2027).
+const PLAY_SCENES = [1, 2, 3, 4, 5, 7, 8, 9];
 const GRAPHICS = [
   { part: 'icon', type: 'icon', width: 512, height: 512, files: () => ['icon-512.png'] },
   { part: 'feature', type: 'featureGraphic', width: 1024, height: 500, files: (l) => [`feature-${l}.png`] },
-  { part: 'phone', type: 'phoneScreenshots', width: 1236, height: 2472, files: (l) => [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `phone-${l}-${n}.png`) },
-  { part: 'tablet', type: 'tenInchScreenshots', width: 2560, height: 1600, files: (l) => [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `tablet10-${l}-${n}.png`) },
+  { part: 'phone', type: 'phoneScreenshots', width: 1236, height: 2472, files: (l) => PLAY_SCENES.map((n) => `phone-${l}-${n}.png`) },
+  { part: 'tablet', type: 'tenInchScreenshots', width: 2560, height: 1600, files: (l) => PLAY_SCENES.map((n) => `tablet10-${l}-${n}.png`) },
 ].filter((g) => !opt.only || opt.only === g.part);
 /** A PNG of the expected size, without alpha, under 8 MB. */
 function graphic(name, g) {
