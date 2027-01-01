@@ -68,7 +68,6 @@ export const RELEASE_NOTES = {
         },
         {
           label: 'improved',
-          only: 'mobile',
           fr: 'L’offre Benthic+ à vie n’affiche plus « Meilleure valeur ».',
           en: 'The lifetime Benthic+ offer no longer shows « Best value ».',
           de: 'Das lebenslange Benthic+-Angebot zeigt nicht mehr « Bester Preis ».',
