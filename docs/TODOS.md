@@ -126,3 +126,4 @@ Next number: 427
 - #429 [code] À faire au lancement : Microsoft Store, rendre Benthic Desktop public (soumission avec l’audience « Public audience » et « available and discoverable » ; aujourd’hui réservé au groupe privé « Bêta Windows »), avec les nouvelles images de la tâche 700. Noté le 1er janv. 2027.
 - #430 [code] À faire au lancement : App Store, vérifier que la 1.0.1 (build 228, soumise le 1er janv. 2027, sortie automatique à l’approbation) est approuvée et visible ; la fiche demande un compte de démonstration que nous n’avons pas fourni (risque de refus 2.1). Noté le 1er janv. 2027.
 - #431 [code] iPad grande résolution : afficher la barre latérale de gauche en permanence (aujourd’hui repliable). Demandé par Christian le 1er janv. 2027.
+- #432 [code] Offre Benthic+ : enlever l’étiquette « Meilleure valeur » au-dessus de la carte « À vie ». Demandé par Christian le 1er janv. 2027.
