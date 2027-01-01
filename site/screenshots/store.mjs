@@ -3,30 +3,20 @@
 // Spanish, Japanese, Italian, Korean and Simplified Chinese: Google Play's (the default), the App Store's (`--store apple`)
 // and the Microsoft Store's, for Benthic Desktop (`--store microsoft`).
 //
-//   node site/screenshots/store.mjs [--store play|apple] [--lang en,fr,de,es,ja,it,ko,zh] [--only icon|feature|phone|tablet]
+//   node site/screenshots/store.mjs [--store play] [--lang en,fr,de,es,ja,it,ko,zh] [--only icon|phone|tablet]
 //   node site/screenshots/store.mjs --store apple [--lang en,fr,de,es,ja,it,ko,zh] [--only iphone|ipad|header]
 //   node site/screenshots/store.mjs --store microsoft [--lang en,fr,de,es,ja,it,ko,zh]
 //
-// For Google Play it writes into build/store/ (not in git):
-//   - icon-512.png                 512 × 512, 32-bit PNG with transparent corners: the Benthic logo, the wave on its round
-//                                  badge (docs/brand/benthic-logo-1024.png);
-//   - feature-<lang>.png           1024 × 500, no transparency: the round logo, the name and the site's headline, rendered from a
-//                                  small HTML page in headless Chrome (the theme's ink, white and ocean-night blue);
-//   - phone-<lang>-<n>.png         1236 × 2472 (412 × 824 CSS pixels at 3, ratio 2:1), the Android phone look (Material):
-//                                  1 the logbook, 2 the Kinghorn dive's details with its profile (temperature, tissues and
-//                                  ceiling on), 3 its Équipement (the kit, the computer, the suit), 4 the service reminders
-//                                  (« Entretien »: the cylinder's inspection due next month, its own page), 5 the statistics, 6 the planner's result (30 m for
-//                                  30 min on air), 7 the gas tools (best mix);
-//   - tablet10-<lang>-<n>.png      2560 × 1600 (1280 × 800 dp at 2), the Android tablet look with two panes. No 7-inch
-//                                  set: a 7-inch tablet is under the two panes' 840 × 680 dp, and Google does not require it: 1 the logbook with the Kinghorn dive beside it, 2 its Équipement tab, 3 the
-//                                  service reminders with the cylinder's inspection due next month opened beside them, 4 the statistics with the
-//                                  « dives per year » chart in the pane, 5 the planner (30 m for 30 min on air) and its result.
-//   - service-overdue-<device>-<lang>.png (device: phone, tablet10) and service-list-phone-<lang>.png, outside the
-//                                  set, for reference: the overdue reminder opened (in red), and on the phone the list of
-//                                  reminders (one overdue, one due soon).
-// No enlarged profile: the app enlarges it only in the desktop layout (DiveDetail.svelte, `onenlarge`).
-// The equipment is Benthic+: the app runs as a Benthic+ account (the harness's `plus`) and seedEquipment() writes the pieces,
-// the kit and the reminders into its inventory before the pictures.
+// For Google Play it writes into build/store/ (not in git), every file a PNG without alpha:
+//   - icon-512.png                 512 × 512: the app's icon full bleed (docs/brand/benthic-icon-dark-fullbleed.svg), the
+//                                  ocean-night blue to the edges and the white wave in the middle, no corners drawn: Google
+//                                  applies its own rounded mask (on its search results a round badge showed as a small disc
+//                                  in a white tile, 1 January 2027);
+//   - phone-<lang>-<n>.png, tablet10-<lang>-<n>.png and feature-<lang>.png: the nine phone (1236 × 2472) and nine tablet
+//                                  (2560 × 1600) screenshots and the feature graphic (1024 × 500) of docs/mockups/google-play
+//                                  (task 2027-01-01-699), made by site/screenshots/appstore.mjs --play, which this script runs
+//                                  for each language (see it): the App Store's scenes, captions and demo logbook in the
+//                                  Android look.
 // Google's rules: each side 320–3840 px, the long side at most twice the short one, each file under 8 MB (printed).
 //
 // For the App Store it writes into build/store/appstore/<lang>/ (French serves fr-FR and fr-CA), every file a PNG without alpha
@@ -39,8 +29,7 @@
 //
 // For the Microsoft Store it writes into build/store/microsoft/<lang>/, every file a PNG without alpha:
 //   - NN-<scene>.png               1920 × 1080 (CSS pixels at 1), Benthic Desktop's window in the desktop layout as the
-//                                  Windows build shows it (its menu bar, no system title bar), the scenes of the Play
-//                                  tablet set: 01-logbook the logbook's table with the Kinghorn dive beside it (temperature,
+//                                  Windows build shows it (its menu bar, no system title bar): 01-logbook the logbook's table with the Kinghorn dive beside it (temperature,
 //                                  tissues and computed ceiling on), 02-equipment its Équipement tab, 03-service the
 //                                  reminders (« Entretien », in the Profil section) with the cylinder's inspection due next
 //                                  month opened, 04-statistics « dives per year » in the pane, 05-planner 30 m for 30 min on
@@ -59,7 +48,7 @@
 // BENTHIC_HOST of the desktop build holding the sample logbook, Chrome, CHROME; see that file), without the development
 // switches of app/.env.local (route badge, performance overlay, development accounts), like site/screenshots/capture.mjs.
 // In a worktree, run tools/dev/worktree-setup.sh and `npm ci` in app/ first. ImageMagick 7 (`magick`) checks the sizes
-// and flattens the feature graphic. No map screen: CDP screenshots do not render the WebGL maps.
+// and flattens the pictures.
 
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, statSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
@@ -82,40 +71,11 @@ const want = (part) => !only || only === part;
 const outDir = path.join(root, 'build', 'store');
 mkdirSync(outDir, { recursive: true });
 
-const PHONE = { width: 412, height: 824, scale: 3 };
-const TABLETS = [
-  { name: 'tablet10', width: 1280, height: 800, scale: 2 },
-];
-/** The App Store's devices: the screen in points, its scale, and the safe area its status bar and home indicator take. */
-const IPHONE = { name: 'iphone', width: 440, height: 956, scale: 3, top: 62, bottom: 34 };
-const IPAD = { name: 'ipad', width: 1376, height: 1032, scale: 2, top: 24, bottom: 20 };
-/** The scenes' file names of the App Store sets, in the order of the Play sets. */
-const PHONE_SCENES = ['logbook', 'dive', 'equipment', 'service', 'statistics', 'planner', 'best-mix'];
-const TABLET_SCENES = ['logbook', 'equipment', 'service', 'statistics', 'planner'];
 /** The Microsoft Store's set: Benthic Desktop's window (the desktop layout, Windows), in CSS pixels at `scale`. */
 const DESKTOP = { width: 1920, height: 1080, scale: 1 };
 const DESKTOP_SCENES = ['logbook', 'equipment', 'service', 'statistics', 'planner', 'best-mix'];
 /** The planner's level fields: Material's text fields, the iOS reading layout's inline ones, the desktop's boxes (depth and bottom time first). */
 const LEVEL_FIELDS = '#view-tools .page-current .bc-planner--pair input, #view-tools .page-current .bc-planner-reading--levels input, #view-tools .bc-desktop-planner .bc-desktop-field--box input';
-/** The site's headline, per language (site/build.mjs). */
-const HEADLINE = {
-  en: 'Your dive log, on all your devices.',
-  fr: 'Votre carnet de plongée, sur tous vos appareils.',
-  de: 'Dein Tauchlogbuch, auf all deinen Geräten.',
-  es: 'Tu diario de buceo, en todos tus dispositivos.',
-  ja: 'あなたのダイブログを、すべての端末で。',
-  it: 'Il tuo logbook delle immersioni, su tutti i tuoi dispositivi.',
-  ko: '모든 기기에서 만나는 다이빙 로그.',
-  zh: '你的潜水日志，在你的所有设备上。',
-};
-/** The system's CJK fonts after the brand's (Windows, macOS, Linux), so a Japanese, Korean or Chinese headline is never tofu. */
-const CJK_FONTS = {
-  ja: "'Yu Gothic UI', 'Yu Gothic', Meiryo, 'Hiragino Sans', 'Noto Sans CJK JP', ",
-  ko: "'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans CJK KR', ",
-  zh: "'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', ",
-};
-/** @param {string} lang */
-const fontStack = (lang) => `'Source Sans 3', Roboto, ${CJK_FONTS[/** @type {keyof typeof CJK_FONTS} */ (lang)] ?? ''}system-ui, sans-serif`;
 /** The page's lang: Simplified Chinese as zh-CN, so that the browser picks mainland glyphs. @param {string} lang */
 const htmlLang = (lang) => (lang === 'zh' ? 'zh-CN' : lang);
 
@@ -135,9 +95,6 @@ try {
     for (const lang of langs) await desktop(lang);
   } else {
     if (want('icon')) await icon();
-    for (const lang of want('feature') ? langs : []) await feature(lang);
-    for (const lang of want('phone') ? langs : []) await phone(lang);
-    for (const lang of want('tablet') ? langs : []) for (const t of TABLETS) await tablet(lang, t);
   }
 } finally {
   cleanup();
@@ -151,6 +108,13 @@ if (microsoft) {
     if (run.status !== 0) process.exit(run.status ?? 1);
   }
 }
+// Google Play's sets and feature graphic: appstore.mjs --play, the same way.
+if (!apple && !microsoft && only !== 'icon') {
+  for (const lang of langs) {
+    const run = spawnSync(process.execPath, [path.join(here, 'appstore.mjs'), '--lang', lang, '--play', ...(only ? ['--only', only] : [])], { stdio: 'inherit' });
+    if (run.status !== 0) process.exit(run.status ?? 1);
+  }
+}
 if (apple && (want('iphone') || want('ipad'))) {
   for (const lang of langs) {
     const run = spawnSync(process.execPath, [path.join(here, 'appstore.mjs'), '--lang', lang, ...(only ? ['--only', only] : [])], { stdio: 'inherit' });
@@ -161,17 +125,14 @@ process.exit(0);
 
 // --- The pictures -------------------------------------------------------------------------------------------------
 
-/** icon-512.png: the Benthic logo, the wave on a round badge (docs/brand/benthic-logo-1024.png), at 512 px, as a
- * 32-bit PNG (RGBA) with its transparent corners. */
+/**
+ * icon-512.png: the app's icon full bleed (docs/brand/benthic-icon-dark-fullbleed.svg: the blue gradient to the edges, the
+ * white wave at the brand file's size and place), drawn in headless Chrome at 512 × 512, without alpha. No rounded corners:
+ * Google Play masks the icon itself.
+ */
 async function icon() {
-  const file = path.join(outDir, 'icon-512.png');
-  magick([path.join(root, 'docs/brand/benthic-logo-1024.png'), '-filter', 'Lanczos', '-resize', '512x512', '-strip', 'PNG32:' + file]);
-  report(file);
-}
-
-/** feature-<lang>.png: 1024 × 500, rendered from an HTML page, flattened (no alpha). */
-async function feature(lang) {
-  const file = await render(`feature-${lang}`, 1024, 500, featureHtml(lang));
+  const svg = readFileSync(path.join(root, 'docs/brand/benthic-icon-dark-fullbleed.svg'), 'utf8').replace('width="108" height="108"', 'width="512" height="512"');
+  const file = await render('icon-512', 512, 512, `<!DOCTYPE html><html><head><style>html, body { margin: 0; width: 512px; height: 512px; overflow: hidden; } svg { display: block; }</style></head><body>${svg}</body></html>`);
   flatten(file);
   report(file);
 }
@@ -203,28 +164,6 @@ async function render(name, width, height, html, scale = 1) {
   }
 }
 
-/** The feature graphic's page: the blue band of the app's header with its light rays, the icon, the name and the headline. */
-function featureHtml(lang) {
-  const iconSvg = readFileSync(path.join(root, 'docs/brand/benthic-logo.svg'), 'utf8');
-  const font = pathToFileURL(path.join(root, 'docs/brand/fonts')).href;
-  return `<!DOCTYPE html><html lang="${htmlLang(lang)}"><head><meta charset="utf-8"><style>
-${fontFaces(font)}
-html, body { margin: 0; width: 1024px; height: 500px; overflow: hidden; }
-/* The site's hero (site/site.css, --bc-hero): the brand's ocean-night blue. */
-body { background: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 30%, #0C3866 100%); color: #FFFFFF; font-family: ${fontStack(lang)}; display: flex; align-items: center; justify-content: center; position: relative; }
-/* The site's light rays (site/build.mjs, HELP_RAYS; site/site.css, .bc-help-contact--rays): the app's drawing scaled by
-   the width / 390 from the top left, the sun far beyond the top right corner, blurred 2 px, fading out at 65 %. */
-.bc-store-feature--rays { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(2px); mask-image: linear-gradient(180deg, #000 0, transparent 65%); }
-.bc-store-feature { display: flex; align-items: center; gap: 48px; padding: 0 96px; position: relative; }
-.bc-store-feature--icon { width: 168px; height: 168px; flex: none; }
-.bc-store-feature--icon svg { width: 100%; height: 100%; display: block; }
-.bc-store-feature--name { font-family: 'Outfit', ${fontStack(lang)}; font-size: 72px; font-weight: 600; letter-spacing: -0.5px; margin: 0 0 14px; line-height: 1; }
-.bc-store-feature--headline { font-size: 32px; font-weight: 400; line-height: 1.25; margin: 0; max-width: 560px; color: #E3ECF6; }
-</style></head><body>${rays()}<div class="bc-store-feature">
-<div class="bc-store-feature--icon">${iconSvg}</div>
-<div><p class="bc-store-feature--name">Benthic</p><p class="bc-store-feature--headline">${HEADLINE[lang]}</p></div>
-</div></body></html>`;
-}
 /**
  * The App Store header's page, 2622 × 1475 CSS pixels (drawn at 2), after the mock-up docs/mockups/app-store/entete-app-store
  * (« Benthic — Captures des stores »): the ocean-night blue with a glow at the top right, soft light rays fading out at
@@ -253,86 +192,11 @@ body { background: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 24%, #0C3866 72%,
 <div class="bc-store-header"><svg class="bc-store-header--logo" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="hl1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F5C99"/><stop offset="1" stop-color="#0C3866"/></linearGradient><linearGradient id="hl2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.45" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><circle cx="12" cy="12" r="11" fill="url(#hl1)"/><circle cx="12" cy="12" r="10.7" fill="none" stroke="url(#hl2)" stroke-width="0.6"/><path d="M5 14.1q3.5-3 7 0t7 0" fill="none" stroke="#072A4D" stroke-opacity="0.35" stroke-width="2.2" stroke-linecap="round"/><path d="M5 13q3.5-3 7 0t7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
 <span class="bc-store-header--text"><span class="bc-store-header--name">Benthic</span><span class="bc-store-header--tagline">DIVE LOG</span></span></div></body></html>`;
 }
-/** The rays, copied from site/build.mjs (HELP_RAYS). */
-function rays() { return '<svg class="bc-store-feature--rays" aria-hidden="true" viewBox="0 0 390 1000" preserveAspectRatio="xMinYMin slice"><g fill="#fff"><polygon points="760,-900 -414,1000 -591.6,1000" fill-opacity="0.05"/><polygon points="760,-900 -190,1000 -290.4,1000" fill-opacity="0.045"/><polygon points="760,-900 72.6,1000 -112.8,1000" fill-opacity="0.06"/><polygon points="760,-900 188.5,1000 10.8,1000" fill-opacity="0.05"/></g></svg>'; }
 /** The brand's fonts (docs/brand/fonts): Outfit for the wordmark, Source Sans 3 for the text. @param {string} base */
 function fontFaces(base) {
   return `@font-face { font-family: 'Outfit'; font-weight: 100 900; src: url('${base}/outfit-latin-variable.woff2') format('woff2'); }
 @font-face { font-family: 'Source Sans 3'; font-weight: 400; src: url('${base}/source-sans-3-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Source Sans 3'; font-weight: 600; src: url('${base}/source-sans-3-latin-600-normal.woff2') format('woff2'); }`;
-}
-
-/** phone-<lang>-<n>.png: seven screens of the Android phone look; with `device` (IPHONE), the iPhone's in the iOS look. */
-async function phone(lang, device) {
-  const { width, height, scale } = device ?? PHONE;
-  const tab = await storeTab(width, height, true, scale, device);
-  const save = (n) => capture(tab, device ? appleName(lang, device, n, PHONE_SCENES) : `phone-${lang}-${n}`, width, height);
-  try {
-    await setLanguage(tab, lang);
-    await waitFor(tab, () => document.querySelectorAll('.bc-dive-row--link').length > 3);
-    await seedEquipment(tab, lang);
-    await sleep(800);
-    await save(1);
-    await openDive(tab);
-    await save(2);
-    await toEquipmentTab(tab, true);
-    await save(3);
-    await backToList(tab);
-    await toMaintenance(tab);
-    // For reference (not in the numbered set, nor in the App Store's): the list of reminders and the overdue reminder's page.
-    if (!device) {
-      await capture(tab, `service-list-phone-${lang}`, width, height);
-      await openReminder(tab, 0);
-      await capture(tab, `service-overdue-phone-${lang}`, width, height);
-      await backToReminders(tab);
-    }
-    // 4: the cylinder's inspection due next month, its own page (Christian's choice over the overdue one).
-    await openReminder(tab, 1);
-    await save(4);
-    await backToReminders(tab);
-    await toTab(tab, 'statistics');
-    await save(5);
-    await toPlanner(tab, true);
-    await save(6);
-    await toGasTool(tab);
-    await save(7);
-  } finally {
-    tab.ws.close();
-  }
-}
-
-/** tablet<size>-<lang>-<n>.png: five screens of the Android tablet look; for IPAD, the iPad's in the iOS look. */
-async function tablet(lang, device) {
-  const { name, width, height, scale } = device;
-  const ios = device === IPAD;
-  const tab = await storeTab(width, height, false, scale, ios ? device : undefined);
-  const save = (n) => capture(tab, ios ? appleName(lang, device, n, TABLET_SCENES) : `${name}-${lang}-${n}`, width, height);
-  try {
-    await setLanguage(tab, lang);
-    await waitFor(tab, () => document.querySelectorAll('.bc-dive-row--link').length > 3);
-    await seedEquipment(tab, lang);
-    await openDive(tab);
-    await save(1);
-    await toEquipmentTab(tab, false);
-    await save(2);
-    await toMaintenance(tab);
-    // The reminders with one opened beside them: the overdue one (an extra picture, for reference), then the one due soon
-    // (the cylinder's inspection next month), the set's.
-    if (!ios) {
-      await openReminder(tab, 0);
-      await capture(tab, `service-overdue-${name}-${lang}`, width, height);
-    }
-    await openReminder(tab, 1);
-    await save(3);
-    await toTab(tab, 'statistics');
-    await openChart(tab);
-    await save(4);
-    // The iPad shows the planner in one column (the reading layout): scrolled to the result, as on the phone.
-    await toPlanner(tab, ios);
-    await save(5);
-  } finally {
-    tab.ws.close();
-  }
 }
 
 /**
@@ -341,7 +205,7 @@ async function tablet(lang, device) {
  */
 async function desktop(lang) {
   const { width, height, scale } = DESKTOP;
-  const tab = await storeTab(width, height, false, scale, undefined, true);
+  const tab = await storeTab(width, height, false, scale, true);
   const save = (n) => capture(tab, `microsoft/${lang}/${String(n).padStart(2, '0')}-${DESKTOP_SCENES[n - 1]}`, width, height);
   try {
     await setLanguage(tab, lang);
@@ -386,85 +250,17 @@ async function desktop(lang) {
   }
 }
 
-/**
- * Opens the app for the pictures, as a Benthic+ account, without the « Feedback » tab (no store picture shows it). With an
- * App Store `device`, in the iOS look, its safe area set as an iPhone's or an iPad's and an iOS status bar drawn over it.
- */
-async function storeTab(width, height, mobile, scale, device, desk = false) {
-  const tab = await openTab(width, height, mobile, false, desk, { theme: device ? 'ios' : 'md', scale, plus: true, ...(desk ? { platform: 'win32', mouse: true } : {}) });
-  await tab.run(([top, bottom, statusBar]) => {
+/** Opens the app for the pictures, as a Benthic+ account, without the « Feedback » tab (no store picture shows it). */
+async function storeTab(width, height, mobile, scale, desk = false) {
+  const tab = await openTab(width, height, mobile, false, desk, { theme: 'md', scale, plus: true, ...(desk ? { platform: 'win32', mouse: true } : {}) });
+  await tab.run(() => {
     const style = document.createElement('style');
     style.textContent = '.bc-feedback-tab { display: none !important; }';
     document.head.append(style);
-    if (!statusBar) return 1;
-    // The safe area as the system gives it (lib/safe-area.js sets the same variables inline on Android).
-    document.documentElement.style.setProperty('--bc-safe-top', `${top}px`);
-    document.documentElement.style.setProperty('--bc-safe-bottom', `${bottom}px`);
-    const bar = document.createElement('div');
-    bar.className = 'bc-store-status-bar';
-    bar.innerHTML = statusBar;
-    document.body.append(bar);
     return 1;
-  }, [device?.top, device?.bottom, device ? statusBarHtml(device) : '']);
+  });
   await sleep(500);
   return tab;
-}
-
-/**
- * The iOS status bar over the top safe area, at 9:41 with full signal, Wi-Fi and battery, as Apple's own pictures show it:
- * on the iPhone the time and the icons either side of the Dynamic Island (not drawn: a device's screenshot has none), on
- * the iPad at the corners. Its colour follows what is under it (white over the blue header band, ink over a light page),
- * set before each picture (statusBarColour).
- */
-function statusBarHtml({ name, top }) {
-  const phone = name === 'iphone';
-  const signal = '<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="7.5" width="3.2" height="4.5" rx="1"/><rect x="4.8" y="5" width="3.2" height="7" rx="1"/><rect x="9.6" y="2.5" width="3.2" height="9.5" rx="1"/><rect x="14.4" y="0" width="3.2" height="12" rx="1"/></svg>';
-  const wifi = '<svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.3c2.4 0 4.6.9 6.3 2.5L15.5 3.6A10.3 10.3 0 0 0 8 .5 10.3 10.3 0 0 0 .5 3.6l1.2 1.2A8.9 8.9 0 0 1 8 2.3Zm0 3.5c1.5 0 2.8.5 3.8 1.4L13 6A7 7 0 0 0 3 6l1.2 1.2C5.2 6.3 6.5 5.8 8 5.8Zm-2 2.9L8 11l2-2.3a2.9 2.9 0 0 0-4 0Z"/></svg>';
-  const battery = '<svg width="28" height="13" viewBox="0 0 28 13"><rect x="0.5" y="0.5" width="24" height="12" rx="3.8" fill="none" stroke="currentColor" stroke-opacity="0.4"/><rect x="2" y="2" width="21" height="9" rx="2.5"/><path d="M26 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fill-opacity="0.4"/></svg>';
-  const css = `.bc-store-status-bar { position: fixed; z-index: 20000; inset: 0 0 auto; height: ${top}px; display: flex; align-items: center;
-    justify-content: space-between; pointer-events: none; color: #000; font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
-    font-weight: 600; font-size: ${phone ? 17 : 13}px; letter-spacing: -0.2px; padding: ${phone ? '2px 0 0' : '0 20px'}; box-sizing: border-box; }
-  .bc-store-status-bar--time { ${phone ? 'width: 156px; text-align: center;' : ''} }
-  .bc-store-status-bar--icons { display: flex; gap: ${phone ? 7 : 6}px; align-items: center; ${phone ? 'width: 156px; justify-content: center;' : ''} }
-  .bc-store-status-bar svg { fill: currentColor; display: block; }`;
-  return `<style>${css}</style><span class="bc-store-status-bar--time">9:41</span><span class="bc-store-status-bar--icons">${signal}${wifi}${battery}</span>`;
-}
-
-/**
- * Before an App Store picture: the status bar's colours, the time and the icons each white over a dark background under
- * them (the blue header band, the iPad's sidebar band), else black, as the app's status bar style would set them for that
- * pane, read from the pixels under them.
- */
-async function statusBarColour(tab) {
-  const parts = await tab.run(() => {
-    const bar = document.querySelector('.bc-store-status-bar');
-    if (!bar) return null;
-    bar.style.visibility = 'hidden';
-    return [...bar.querySelectorAll('.bc-store-status-bar--time, .bc-store-status-bar--icons')].map((n) => {
-      const r = n.getBoundingClientRect();
-      return { x: r.left, y: r.top, width: Math.max(1, r.width), height: Math.max(1, r.height) };
-    });
-  });
-  if (!parts) return;
-  const colours = [];
-  for (const clip of parts) {
-    const { data } = await tab.send('Page.captureScreenshot', { format: 'png', clip: { ...clip, scale: 1 } });
-    const file = path.join(tmpdir(), 'bc-store-status.png');
-    writeFileSync(file, Buffer.from(data, 'base64'));
-    const mean = Number(spawnSync('magick', [file, '-colorspace', 'Gray', '-format', '%[fx:mean]', 'info:'], { encoding: 'utf8' }).stdout);
-    colours.push(mean < 0.55 ? '#FFFFFF' : '#000000');
-  }
-  await tab.run((list) => {
-    const bar = document.querySelector('.bc-store-status-bar');
-    [...bar.querySelectorAll('.bc-store-status-bar--time, .bc-store-status-bar--icons')].forEach((n, i) => (/** @type {HTMLElement} */ (n).style.color = list[i]));
-    bar.style.visibility = '';
-    return 1;
-  }, colours);
-}
-
-/** An App Store picture's name: appstore/<lang>/<device>/NN-<scene>. */
-function appleName(lang, device, n, scenes) {
-  return `appstore/${lang}/${device.name}/${String(n).padStart(2, '0')}-${scenes[n - 1]}`;
 }
 
 // --- The store's logbook -----------------------------------------------------------------------------------------
@@ -725,46 +521,10 @@ async function openReminder(tab, index) {
   await sleep(2000);
 }
 
-/** Back from a reminder's page to the list, on the phone. */
-async function backToReminders(tab) {
-  await tab.run(() => {
-    document.querySelector('#view-profile').f7View.router.back();
-    return 1;
-  });
-  await waitFor(tab, () => [...document.querySelectorAll('.page-current .bc-maintenance-page--row')].some((n) => n.getClientRects().length), undefined, 'the reminders');
-  await sleep(1000);
-}
-
 /** Shows one of the main views (logbook, statistics, tools), as a tap on the navigation bar or the rail does. */
 async function toTab(tab, which) {
   await tab.run(async (w) => (await import('/src/lib/navigation.svelte.js')).showSection(w), which);
   await sleep(2000);
-}
-
-/** The tablet's statistics: the first chart card (dives per year) opened larger in the pane beside the list. */
-async function openChart(tab) {
-  await waitFor(tab, () => !!document.querySelector('.page-master a.bc-statistics--chart-link'), undefined, 'the chart cards');
-  // Tapped again while the pane stays empty (a page change still running drops it, lib/router-guard.js).
-  const shown = () => !!document.querySelector('.bc-statistics-chart .bc-bar-chart--value');
-  for (let attempt = 0; attempt < 4 && !(await tab.run(shown)); attempt++) {
-    await tab.run(() => {
-      /** @type {HTMLElement} */ (document.querySelector('.page-master a.bc-statistics--chart-link')).click();
-      return 1;
-    });
-    await sleep(2500);
-  }
-  await waitFor(tab, shown, undefined, 'the chart in the pane');
-  await sleep(1500);
-}
-
-/** Back to the logbook's list on the phone, where the navigation bar shows. */
-async function backToList(tab) {
-  await tab.run(() => {
-    document.querySelector('#view-logbook').f7View.router.back();
-    return 1;
-  });
-  await waitFor(tab, () => document.querySelector('#view-logbook').f7View.router.history.length <= 1, undefined, 'the logbook list');
-  await sleep(800);
 }
 
 /**
@@ -844,41 +604,10 @@ async function openDesktopTool(tab, id) {
   await sleep(2500);
 }
 
-/** The gas tools: best mix. */
-async function toGasTool(tab) {
-  await toTab(tab, 'tools');
-  // Back to the Tools home first (the planner left on top refuses the change at times), then the tool; asked again while the
-  // router drops it (a page change still running, lib/router-guard.js).
-  await tab.run(() => {
-    const router = document.querySelector('#view-tools').f7View.router;
-    if (router.history.length > 1) router.back();
-    return 1;
-  });
-  await waitFor(tab, () => document.querySelector('#view-tools').f7View.router.history.length <= 1, undefined, 'the Tools home');
-  await sleep(1000);
-  const shown = () => !!document.querySelector('#view-tools .page-current.bc-gas-best-mix');
-  for (let attempt = 0; attempt < 6 && !(await tab.run(shown)); attempt++) {
-    // The router's call, then in turn a tap on the tool's row of the Tools home.
-    await tab.run((n) => {
-      const row = [...document.querySelectorAll('#view-tools .page-current a[href="/tools/best-mix"]')].find((r) => r.getClientRects().length);
-      if (n % 2 && row) /** @type {HTMLElement} */ (row).click();
-      else document.querySelector('#view-tools').f7View.router.navigate('/tools/best-mix');
-      return 1;
-    }, attempt);
-    await sleep(2500);
-  }
-  if (!(await tab.run(shown))) {
-    const { data } = await tab.send('Page.captureScreenshot', { format: 'png' });
-    writeFileSync(path.join(outDir, 'best-mix-failed.png'), Buffer.from(data, 'base64'));
-    throw new Error('the best mix tool did not open: ' + (await tab.run(() => document.querySelector('#view-tools').f7View.router.history.join(' > '))));
-  }
-}
-
 // --- Files --------------------------------------------------------------------------------------------------------
 
-/** A screenshot, flattened (no alpha: the App Store refuses it, Google Play takes either). */
+/** A screenshot, flattened (no alpha: the stores take it so). */
 async function capture(tab, name, width, height) {
-  await statusBarColour(tab);
   // The pictures the page shows (the Windows menu bar's logo) loaded: one still loading is drawn as a broken image. One the
   // development server failed to serve at the first start is asked again.
   await tab.run(() => {

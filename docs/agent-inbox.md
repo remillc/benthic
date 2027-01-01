@@ -13578,7 +13578,7 @@ Use the theme roles (`primaryContainer` / `onPrimaryContainer` in Compose, the m
 - [ ] No FAB left with the grey `#EBEAE5` container.
 - [ ] In the dark theme, the FAB uses the dark primary container.
 
-## [ ] 2027-01-01-699 Google Play graphics: nine phone and nine tablet screenshots and a new feature graphic, after the App Store sets; new caption for scene 4
+## [x] 2027-01-01-699 Google Play graphics: nine phone and nine tablet screenshots and a new feature graphic, after the App Store sets; new caption for scene 4
 
 Christian approved new Google Play graphics on 1 January 2027 (`docs/mockups/google-play`, README there). They follow the App Store sets of task 686: same nine scenes, same order, same captions, same look, with the Android interface. `site/screenshots/store.mjs` (the Play store, its default) keeps making them from the app, in every Play language; French is the reference.
 
@@ -13614,10 +13614,10 @@ Christian approved new Google Play graphics on 1 January 2027 (`docs/mockups/goo
 **6. Files:** `build/store/` as today (phone, tablet and feature per language), in the order above; `tools/dev/play-publish.mjs` uploads them. Send the captions of every language in the report for Christian to check.
 
 **Check:**
-- [ ] Nine phone (1236 × 2472) and nine tablet (2560 × 1600) PNGs without alpha per language, in the order above; each file under 8 MB.
-- [ ] The feature graphic is 1024 × 500, without alpha, with the tablet and the Baliste picasso phone.
-- [ ] The French sets match the mock-ups; photos on the trip and species scenes, no placeholder icons.
-- [ ] Caption 4 reads « Plus de 50 000 espèces dans votre carnet » on both stores, « 50 000 » on one line.
+- [x] Nine phone (1236 × 2472) and nine tablet (2560 × 1600) PNGs without alpha per language, in the order above; each file under 8 MB.
+- [x] The feature graphic is 1024 × 500, without alpha, with the tablet and the Baliste picasso phone.
+- [x] The French sets match the mock-ups; photos on the trip and species scenes, no placeholder icons.
+- [x] Caption 4 reads « Plus de 50 000 espèces dans votre carnet » on both stores, « 50 000 » on one line.
 
 ## [ ] 2027-01-01-700 Microsoft Store graphics: six 4K desktop screenshots, a Super hero art and the tile icon, after the other stores' sets
 
