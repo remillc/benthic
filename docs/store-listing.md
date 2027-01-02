@@ -88,7 +88,7 @@ Download your dives over Bluetooth, replay every minute underwater and plan the 
 scuba,diving,dive log,dive computer,logbook,planner,nitrox,decompression,dive sites,uddf,freediving
 ```
 
-#### Description (2080)
+#### Description (2128)
 
 ```text
 On the boat, on the way home, back at your desk: your dive log goes with you. Benthic downloads your dive computer over Bluetooth, redraws every minute underwater and keeps your whole logbook in your pocket, even offline.
@@ -129,6 +129,8 @@ WITH BENTHIC+
 
 YOUR LOGBOOK IS YOURS
 The app is free, with no account: your logbook stays on your device. Open format, full export, public source code. No ads, no data sold.
+
+Terms of use: https://benthicdivelog.app/terms
 ```
 
 ## French (fr)
@@ -215,7 +217,7 @@ Téléchargez vos plongées en Bluetooth, revoyez chaque minute sous l’eau et 
 plongée,carnet,ordinateur de plongée,planificateur,nitrox,décompression,sites,uddf,scuba,apnée
 ```
 
-#### Description (2350)
+#### Description (2414)
 
 ```text
 Sur le bateau, au retour, à la maison : votre carnet de plongée vous suit. Benthic télécharge votre ordinateur de plongée en Bluetooth, redessine chaque minute sous l’eau et garde tout votre carnet dans votre poche, même sans réseau.
@@ -256,6 +258,8 @@ AVEC BENTHIC+
 
 VOTRE CARNET VOUS APPARTIENT
 L’app est gratuite, sans compte : votre carnet reste sur votre appareil. Format ouvert, export complet, code source public. Pas de publicité, aucune donnée vendue.
+
+Conditions d’utilisation : https://benthicdivelog.app/fr/terms
 ```
 
 ## German (de)
@@ -342,7 +346,7 @@ Lade deine Tauchgänge per Bluetooth, erlebe jede Minute unter Wasser noch einma
 tauchen,logbuch,tauchcomputer,tauchplaner,nitrox,dekompression,tauchplätze,uddf,scuba,apnoe
 ```
 
-#### Description (2314)
+#### Description (2372)
 
 ```text
 Auf dem Boot, auf dem Heimweg, zu Hause: Dein Tauchlogbuch ist immer dabei. Benthic liest deinen Tauchcomputer per Bluetooth aus, zeichnet jede Minute unter Wasser nach und hat dein ganzes Logbuch in der Tasche, auch ohne Netz.
@@ -383,6 +387,8 @@ MIT BENTHIC+
 
 DEIN LOGBUCH GEHÖRT DIR
 Die App ist kostenlos, ohne Konto: Dein Logbuch bleibt auf deinem Gerät. Offenes Format, vollständiger Export, öffentlicher Quellcode. Keine Werbung, keine verkauften Daten.
+
+Nutzungsbedingungen: https://benthicdivelog.app/de/terms
 ```
 
 ## Spanish (es)
@@ -469,7 +475,7 @@ Descarga tus inmersiones por Bluetooth, revive cada minuto bajo el agua y planif
 buceo,bitácora,ordenador de buceo,planificador,nitrox,descompresión,sitios de buceo,uddf,scuba,apnea
 ```
 
-#### Description (2303)
+#### Description (2360)
 
 ```text
 En el barco, de vuelta, en casa: tu bitácora de buceo va contigo. Benthic descarga tu ordenador de buceo por Bluetooth, redibuja cada minuto bajo el agua y lleva toda tu bitácora en el bolsillo, incluso sin cobertura.
@@ -510,6 +516,8 @@ CON BENTHIC+
 
 TU BITÁCORA ES TUYA
 La app es gratuita, sin cuenta: tu bitácora se queda en tu dispositivo. Formato abierto, exportación completa, código fuente público. Sin publicidad, ningún dato vendido.
+
+Condiciones de uso: https://benthicdivelog.app/es/terms
 ```
 
 ## Japanese (ja)
@@ -596,7 +604,7 @@ Bluetoothでダイブを取り込み、水中の1分1分を振り返り、次の
 ダイブログ,ダイビング,ダイブ,潜水,スキューバ,プロファイル,統計,プランナー,減圧,UDDF,ダイブサイト,バディ,器材,リブリーザー,Bluetooth
 ```
 
-#### Description (1135)
+#### Description (1177)
 
 ```text
 ボートの上でも、帰り道でも、家でも、ダイブログはいつも一緒。Benthic はダイブコンピューターから Bluetooth でデータを取り込み、水中の1分1分を描き出し、圏外でもログブック全体をポケットに入れておけます。
@@ -637,6 +645,8 @@ Bluetoothでダイブを取り込み、水中の1分1分を振り返り、次の
 
 ■ ログブックはあなたのもの
 アプリは無料、アカウント不要。ログブックはお使いのデバイスに保存されます。オープンな形式、完全なエクスポート、ソースコード公開。広告なし、データの販売なし。
+
+利用規約：https://benthicdivelog.app/ja/terms
 ```
 
 ## Italian (it)
@@ -723,7 +733,7 @@ Scarica le tue immersioni via Bluetooth, rivivi ogni minuto sott’acqua e piani
 subacqueo,scuba,diving,profili,statistiche,pianificatore,decompressione,bombole,gas,Bluetooth,mappa
 ```
 
-#### Description (2229)
+#### Description (2284)
 
 ```text
 In barca, al ritorno, a casa: il tuo logbook di immersioni ti segue. Benthic scarica il tuo computer subacqueo via Bluetooth, ridisegna ogni minuto sott’acqua e tiene tutto il logbook in tasca, anche senza rete.
@@ -764,6 +774,8 @@ CON BENTHIC+
 
 IL TUO LOGBOOK È TUO
 L’app è gratuita, senza account: il tuo logbook resta sul tuo dispositivo. Formato aperto, esportazione completa, codice sorgente pubblico. Niente pubblicità, nessun dato venduto.
+
+Condizioni d’uso: https://benthicdivelog.app/it/terms
 ```
 
 ## Korean (ko)
@@ -850,7 +862,7 @@ Benthic Dive Log
 다이빙로그,다이브로그,스쿠버,다이빙일지,감압,플래너,통계,프로파일,버디,다이브사이트,UDDF,가스,Bluetooth,나이트록스
 ```
 
-#### Description (1174)
+#### Description (1218)
 
 ```text
 보트 위에서도, 돌아오는 길에도, 집에서도 다이빙 로그북이 함께해요. Benthic은 다이브 컴퓨터를 블루투스로 내려받고, 물속의 매 순간을 그려 내고, 네트워크가 없어도 로그북 전체를 주머니에 담아 둬요.
@@ -891,6 +903,8 @@ Benthic Dive Log
 
 ■ 로그북은 당신의 것
 앱은 무료이고 계정이 필요 없어요. 로그북은 기기에 저장돼요. 개방형 형식, 전체 내보내기, 공개 소스 코드. 광고 없음, 데이터 판매 없음.
+
+이용 약관: https://benthicdivelog.app/ko/terms
 ```
 
 ## Simplified Chinese (zh)
@@ -977,7 +991,7 @@ Benthic Dive Log
 水肺,潜水员,减压,计划器,气体,潜伴,潜点,统计,蓝牙,装备,导出,剖面,记录,同步,备份,证书
 ```
 
-#### Description (918)
+#### Description (960)
 
 ```text
 在船上、在回程路上、在家里，你的潜水日志一路相随。Benthic 通过蓝牙下载潜水电脑表的数据，重绘水下的每一分钟，即使没有网络，整本日志也在你的口袋里。
@@ -1018,6 +1032,8 @@ Benthic Dive Log
 
 【你的日志属于你】
 应用免费，无需账户：你的日志保存在你的设备上。开放格式、完整导出、公开源代码。没有广告，不出售任何数据。
+
+使用条款：https://benthicdivelog.app/zh/terms
 ```
 
 ## Microsoft Store (Benthic Desktop, product 9MT6W7P35G9W)
