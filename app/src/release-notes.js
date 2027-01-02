@@ -37,7 +37,24 @@ export const PLUS_FIRST = new Map([
 
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
-  next: [],
+  next: [
+    {
+      title: OTHER,
+      lines: [
+        {
+          label: 'fixed',
+          fr: 'Sur Android et sur ordinateur, les boutons « + » flottants sont bleus, comme prévu.',
+          en: 'On Android and on the computer, the floating « + » buttons are blue, as intended.',
+          de: 'Unter Android und am Computer sind die schwebenden « + »-Schaltflächen blau, wie vorgesehen.',
+          es: 'En Android y en el ordenador, los botones flotantes « + » son azules, como estaba previsto.',
+          ja: 'Android とパソコンで、フローティングの「+」ボタンが本来の青色になりました。',
+          it: 'Su Android e sul computer, i pulsanti mobili « + » sono blu, come previsto.',
+          ko: 'Android와 컴퓨터에서 떠 있는 « + » 버튼이 원래대로 파란색입니다.',
+          zh: '在 Android 和电脑上，悬浮的“+”按钮现在是预期的蓝色。',
+        },
+      ],
+    },
+  ],
   '1.0.3': [
     {
       title: OTHER,

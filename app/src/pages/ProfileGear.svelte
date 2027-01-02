@@ -653,10 +653,8 @@
       color: var(--bc-text-2);
     }
 
-    /* « Ajouter une pièce »: extended FAB in the secondary container (56 dp, 16 dp corners, 16 / 600 label). */
+    /* « Ajouter une pièce »: extended FAB in the FAB container colour (56 dp, 16 dp corners, 16 / 600 label). */
     :global(.bc-gear-page .bc-fab-add) {
-      --f7-fab-bg-color: var(--bc-secondary-container);
-      --f7-fab-text-color: var(--bc-secondary);
       --f7-fab-extended-text-font-size: 16px;
       --f7-fab-extended-text-font-weight: 600;
       --f7-fab-extended-text-padding: 0 20px 0 0;

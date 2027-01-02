@@ -1,0 +1,5 @@
+[
+ {"mockup":"docs/mockups/android-carnet.dc.html","device":"phone","route":"/","name":"android-carnet","direct":true,"setup":[{"eval":"(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"}]},
+ {"mockup":"docs/mockups/android-tablette-accueil-paysage.dc.html","device":"tablet","route":"/","name":"android-tablette-accueil-paysage","direct":true,"setup":[{"eval":"(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"}]},
+ {"mockup":"docs/mockups/bureau-carnet-avion.dc.html","device":"desktop","route":"/","name":"bureau-carnet-avion","direct":true,"setup":[{"eval":"(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"}]}
+]

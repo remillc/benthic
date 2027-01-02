@@ -85,10 +85,8 @@
 
 <style>
   @layer bc.components {
-    /* « Ajouter un type »: extended FAB in the secondary container, 24 dp above the bottom (reglages2-lest-android). */
+    /* « Ajouter un type »: extended FAB, 24 dp above the bottom (reglages2-lest-android). */
     :global(.md .bc-weight-types .bc-fab-add) {
-      --f7-fab-bg-color: var(--bc-secondary-container);
-      --f7-fab-text-color: var(--bc-on-secondary-container);
       bottom: calc(24px + var(--f7-safe-area-bottom, 0px));
     }
 

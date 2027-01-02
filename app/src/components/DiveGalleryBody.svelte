@@ -679,8 +679,8 @@
       height: 56px;
       border: 0;
       border-radius: 16px;
-      background: var(--bc-media-fab);
-      color: var(--bc-text);
+      background: var(--bc-fab-container);
+      color: var(--bc-on-fab-container);
       box-shadow:
         0 1px 3px rgb(0 0 0 / 30%),
         0 4px 8px 3px rgb(0 0 0 / 15%);
