@@ -8,6 +8,14 @@ in fewer words.
 
 ## [Unreleased]
 
+## [1.0.3] - 2027-01-02
+
+### Changed
+
+- iPhone and iPad: the Benthic+ purchase screens end their renewal terms with links to the terms of use and the privacy
+  policy, in the app's language (App Store guideline 3.1.2, review of 1.0.1).
+- App Store: each description ends with a link to the terms of use.
+
 ## [1.0.2] - 2027-01-01
 
 ### Changed

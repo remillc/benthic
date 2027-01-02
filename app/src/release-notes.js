@@ -37,7 +37,8 @@ export const PLUS_FIRST = new Map([
 
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
-  next: [
+  next: [],
+  '1.0.3': [
     {
       title: OTHER,
       lines: [
@@ -51,48 +52,6 @@ export const RELEASE_NOTES = {
           it: 'Su iPhone e iPad, la schermata di acquisto di Benthic+ rimanda alle condizioni d’uso e alla privacy.',
           ko: 'iPhone과 iPad의 Benthic+ 구매 화면에 이용 약관과 개인정보 보호 링크가 생겼어요.',
           zh: '在 iPhone 和 iPad 上，Benthic+ 购买页面提供使用条款和隐私政策的链接。',
-        },
-      ],
-    },
-  ],
-  '1.0.2': [
-    {
-      title: OTHER,
-      lines: [
-        {
-          label: 'improved',
-          only: 'mobile',
-          fr: 'Sur Android, le bouton « + » prend la couleur du thème.',
-          en: 'On Android, the « + » button takes the theme’s colour.',
-          de: 'Unter Android hat die Schaltfläche « + » die Farbe des Designs.',
-          es: 'En Android, el botón « + » toma el color del tema.',
-          ja: 'Android では「+」ボタンがテーマの色になりました。',
-          it: 'Su Android, il pulsante « + » prende il colore del tema.',
-          ko: 'Android에서 「+」 버튼이 테마 색상을 따릅니다.',
-          zh: '在 Android 上，「+」按钮采用主题颜色。',
-        },
-        {
-          label: 'improved',
-          only: 'mobile',
-          fr: 'Sur un grand iPad en paysage, la barre latérale reste ouverte.',
-          en: 'On a large iPad in landscape, the sidebar stays open.',
-          de: 'Auf einem großen iPad im Querformat bleibt die Seitenleiste geöffnet.',
-          es: 'En un iPad grande en horizontal, la barra lateral queda abierta.',
-          ja: '大きな iPad を横向きにすると、サイドバーが開いたままになります。',
-          it: 'Su un iPad grande in orizzontale, la barra laterale resta aperta.',
-          ko: '큰 iPad를 가로로 두면 사이드바가 열린 채로 유지됩니다.',
-          zh: '在大尺寸 iPad 横屏时，侧边栏保持打开。',
-        },
-        {
-          label: 'improved',
-          fr: 'L’offre Benthic+ à vie n’affiche plus « Meilleure valeur ».',
-          en: 'The lifetime Benthic+ offer no longer shows « Best value ».',
-          de: 'Das lebenslange Benthic+-Angebot zeigt nicht mehr « Bester Preis ».',
-          es: 'La oferta de Benthic+ de por vida ya no muestra « Mejor precio ».',
-          ja: 'Benthic+ 永久版のオファーに「お得」の表示がなくなりました。',
-          it: 'L’offerta Benthic+ a vita non mostra più « Più conveniente ».',
-          ko: 'Benthic+ 평생 이용권 오퍼에 「최고의 가치」 표시가 없어졌어요.',
-          zh: 'Benthic+ 终身版不再显示「最超值」。',
         },
       ],
     },
