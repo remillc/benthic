@@ -283,8 +283,8 @@ export async function diveMediaFlows(h) {
     const withDepth = g.depths.filter(Boolean);
     check(`${name}: the depth of the profile is drawn on the picture taken inside the dive, and only on it`, { n: 1, ok: true }, { n: withDepth.length, ok: /^\d+[,.]\d/.test(withDepth[0] ?? ''), depths: g.depths });
     {
-      // Android: the FAB, 56 dp, 16 dp corners, #EBEAE5.
-      if (!ios && !c.desktop) check(`${name}: the « Ajouter » FAB is 56 dp with 16 dp corners and the tonal colour`, { w: 56, h: 56, radius: '16px', bg: 'rgb(235, 234, 229)' }, g.fab ?? {});
+      // Android: the FAB, 56 dp, 16 dp corners, #D4E2F2 (the FAB container colour, task 696; was #EBEAE5).
+      if (!ios && !c.desktop) check(`${name}: the « Ajouter » FAB is 56 dp with 16 dp corners and the FAB container colour`, { w: 56, h: 56, radius: '16px', bg: 'rgb(212, 226, 242)' }, g.fab ?? {});
     }
     if (c.desktop) {
       check(`${name}: the header holds « + Ajouter » and ✕; the hint is under the grid`, { head: ['Ajouter', 'Fermer (Échap)'], hint: 'Double-clic pour ouvrir · Ctrl+clic pour sélectionner plusieurs éléments' }, { head: g.headButtons, hint: g.hint });

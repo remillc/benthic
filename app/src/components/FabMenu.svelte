@@ -293,8 +293,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: var(--bc-primary-container);
-      color: var(--bc-on-primary-container);
+      background: var(--bc-fab-container);
+      color: var(--bc-on-fab-container);
       box-shadow: 0 1px 3px rgb(0 0 0 / 0.3), 0 4px 8px 3px rgb(0 0 0 / 0.15);
       transition:
         border-radius var(--bc-fab-spatial-ms) var(--bc-fab-spatial),

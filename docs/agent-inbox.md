@@ -13574,9 +13574,9 @@ Use the theme roles (`primaryContainer` / `onPrimaryContainer` in Compose, the m
 **Mock-ups** (`docs/mockups`, 358 updated): every Android, Android tablet and desktop mock-up with a FAB, e.g. `android-carnet`, `android-tablette-accueil-paysage`, `bureau-carnet-avion`.
 
 **Check:**
-- [ ] Every FAB has the primary container colour and an `#114477` icon (and label on extended FABs).
-- [ ] No FAB left with the grey `#EBEAE5` container.
-- [ ] In the dark theme, the FAB uses the dark primary container.
+- [x] Every FAB has the primary container colour and an `#114477` icon (and label on extended FABs).
+- [x] No FAB left with the grey `#EBEAE5` container.
+- [x] In the dark theme, the FAB uses the dark primary container.
 
 ## [x] 2027-01-01-699 Google Play graphics: nine phone and nine tablet screenshots and a new feature graphic, after the App Store sets; new caption for scene 4
 
