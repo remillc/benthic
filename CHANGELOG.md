@@ -8,6 +8,14 @@ in fewer words.
 
 ## [Unreleased]
 
+## [1.0.4] - 2027-01-02
+
+### Fixed
+
+- Android and desktop: every floating action button (the logbook's « + », the gear, weight-type, cylinder-type,
+  plan, trip, certification and site lists, the dive gallery) has the Material 3 primary container colour, #D4E2F2
+  with a #114477 icon (dark theme: #1E3552 with #D4E2F2), as task 696 asked; they had kept the grey #EBEAE5.
+
 ## [1.0.3] - 2027-01-02
 
 ### Changed
