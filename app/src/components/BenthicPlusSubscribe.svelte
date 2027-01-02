@@ -9,6 +9,7 @@
   // button is « C’est votre offre actuelle », disabled, until « À vie » is picked; no sign-in link, no « Continuer sans abonnement ».
   import Icon from './Icon.svelte';
   import BenthicPlusPlans from './BenthicPlusPlans.svelte';
+  import BenthicPlusLegal from './BenthicPlusLegal.svelte';
   import { t } from '../lib/i18n.js';
 
   /**
@@ -47,7 +48,7 @@
   {#if !current}<button type="button" class="bc-plus-subscribe--without" onclick={onwithout}>{t('benthicPlus.offer.without')}</button>{/if}
   {#if onrestore}
     <!-- App Store requirements (task 289): the renewal terms and « Restaurer les achats », as on the iPhone. -->
-    <p class="bc-plus-subscribe--terms">{t(chosen === 'lifetime' ? 'benthicPlus.plans.termsLifetime' : 'benthicPlus.offer.termsPhone')} <button type="button" class="bc-plus-subscribe--terms-link" onclick={onrestore}>{t('benthicPlus.offer.restore')}</button></p>
+    <p class="bc-plus-subscribe--terms">{t(chosen === 'lifetime' ? 'benthicPlus.plans.termsLifetime' : 'benthicPlus.offer.termsPhone')} <button type="button" class="bc-plus-subscribe--terms-link" onclick={onrestore}>{t('benthicPlus.offer.restore')}</button><BenthicPlusLegal /></p>
   {/if}
 </div>
 

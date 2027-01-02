@@ -37,7 +37,24 @@ export const PLUS_FIRST = new Map([
 
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
-  next: [],
+  next: [
+    {
+      title: OTHER,
+      lines: [
+        {
+          label: 'improved',
+          fr: 'Sur iPhone et iPad, l’écran d’achat de Benthic+ a des liens vers les conditions d’utilisation et la confidentialité.',
+          en: 'On iPhone and iPad, the Benthic+ purchase screen links to the terms of use and the privacy policy.',
+          de: 'Auf iPhone und iPad verlinkt der Kaufbildschirm von Benthic+ auf die Nutzungsbedingungen und den Datenschutz.',
+          es: 'En iPhone y iPad, la pantalla de compra de Benthic+ enlaza con las condiciones de uso y la privacidad.',
+          ja: 'iPhone と iPad の Benthic+ 購入画面に、利用規約とプライバシーへのリンクを追加しました。',
+          it: 'Su iPhone e iPad, la schermata di acquisto di Benthic+ rimanda alle condizioni d’uso e alla privacy.',
+          ko: 'iPhone과 iPad의 Benthic+ 구매 화면에 이용 약관과 개인정보 보호 링크가 생겼어요.',
+          zh: '在 iPhone 和 iPad 上，Benthic+ 购买页面提供使用条款和隐私政策的链接。',
+        },
+      ],
+    },
+  ],
   '1.0.2': [
     {
       title: OTHER,

@@ -6149,6 +6149,8 @@
       "subscribe": "订阅",
       "without": "不订阅，继续",
       "restore": "恢复购买",
+      "termsOfUse": "使用条款",
+      "privacy": "隐私",
       "termsPhone": "通过你的Apple账户付款。自动续订；请在期满前至少24小时在App Store中取消。",
       "terms": "订阅每年以{price}自动续订，除非在期满前至少24小时取消。确认购买时，款项将从你的Apple账户扣除。你可在“设置 › 你的姓名 › 订阅”中管理或取消订阅。",
       "already": "已订阅？",
