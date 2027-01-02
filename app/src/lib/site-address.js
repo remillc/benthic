@@ -11,19 +11,19 @@ const SITE = 'https://benthicdivelog.app';
 
 /** Each site language's path of each page. English is the fallback. */
 const SITE_PAGES = {
-  en: { home: '/', desktop: '/desktop', compare: '/compare', help: '/help' },
-  fr: { home: '/fr/', desktop: '/fr/bureau', compare: '/fr/comparer', help: '/fr/aide' },
-  de: { home: '/de/', desktop: '/de/desktop', compare: '/de/vergleich', help: '/de/hilfe' },
-  es: { home: '/es/', desktop: '/es/escritorio', compare: '/es/comparar', help: '/es/ayuda' },
-  ja: { home: '/ja/', desktop: '/ja/desktop', compare: '/ja/compare', help: '/ja/help' },
-  it: { home: '/it/', desktop: '/it/desktop', compare: '/it/confronta', help: '/it/aiuto' },
-  ko: { home: '/ko/', desktop: '/ko/desktop', compare: '/ko/compare', help: '/ko/help' },
-  zh: { home: '/zh/', desktop: '/zh/desktop', compare: '/zh/compare', help: '/zh/help' },
+  en: { home: '/', desktop: '/desktop', compare: '/compare', help: '/help', terms: '/terms', privacy: '/privacy' },
+  fr: { home: '/fr/', desktop: '/fr/bureau', compare: '/fr/comparer', help: '/fr/aide', terms: '/fr/terms', privacy: '/fr/privacy' },
+  de: { home: '/de/', desktop: '/de/desktop', compare: '/de/vergleich', help: '/de/hilfe', terms: '/de/terms', privacy: '/de/datenschutz' },
+  es: { home: '/es/', desktop: '/es/escritorio', compare: '/es/comparar', help: '/es/ayuda', terms: '/es/terms', privacy: '/es/privacidad' },
+  ja: { home: '/ja/', desktop: '/ja/desktop', compare: '/ja/compare', help: '/ja/help', terms: '/ja/terms', privacy: '/ja/privacy' },
+  it: { home: '/it/', desktop: '/it/desktop', compare: '/it/confronta', help: '/it/aiuto', terms: '/it/terms', privacy: '/it/informativa-privacy' },
+  ko: { home: '/ko/', desktop: '/ko/desktop', compare: '/ko/compare', help: '/ko/help', terms: '/ko/terms', privacy: '/ko/privacy' },
+  zh: { home: '/zh/', desktop: '/zh/desktop', compare: '/zh/compare', help: '/zh/help', terms: '/zh/terms', privacy: '/zh/privacy' },
 };
 
 /**
  * @param {string} [language] the app's language (`fr`, `fr-CA`, `en`, `de`…)
- * @param {'home'|'desktop'|'compare'|'help'} [page]
+ * @param {'home'|'desktop'|'compare'|'help'|'terms'|'privacy'} [page] (terms: Benthic+'s terms of use)
  * @param {string} [section] the part of the page to show (`webdav`)
  * @returns {string}
  */

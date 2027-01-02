@@ -6368,6 +6368,8 @@
       "subscribe": "Suscribirse",
       "without": "Continuar sin suscribirse",
       "restore": "Restaurar compras",
+      "termsOfUse": "Condiciones de uso",
+      "privacy": "Privacidad",
       "termsPhone": "Pagado con tu cuenta de Apple. Se renueva automáticamente; cancela en el App Store al menos 24 h antes del fin del periodo.",
       "terms": "La suscripción se renueva automáticamente cada año a {price}, salvo que se cancele al menos 24 horas antes del fin del periodo. El pago se carga a tu cuenta de Apple al confirmar la compra. Gestiona o cancela la suscripción en Ajustes › tu nombre › Suscripciones.",
       "already": "¿Ya estás suscrito?",

@@ -6149,6 +6149,8 @@
       "subscribe": "Abbonati",
       "without": "Continua senza abbonarti",
       "restore": "Ripristina acquisti",
+      "termsOfUse": "Condizioni d’uso",
+      "privacy": "Privacy",
       "termsPhone": "Pagato con il tuo account Apple. Si rinnova automaticamente; annulla nell’App Store almeno 24 ore prima della fine del periodo.",
       "terms": "L’abbonamento si rinnova automaticamente ogni anno a {price}, a meno che non venga annullato almeno 24 ore prima della fine del periodo. Il pagamento viene addebitato al tuo account Apple alla conferma dell’acquisto. Gestisci o annulla l’abbonamento in Impostazioni › il tuo nome › Abbonamenti.",
       "already": "Già abbonato?",

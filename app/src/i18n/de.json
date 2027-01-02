@@ -6149,6 +6149,8 @@
       "subscribe": "Abonnieren",
       "without": "Ohne Abo fortfahren",
       "restore": "Käufe wiederherstellen",
+      "termsOfUse": "Nutzungsbedingungen",
+      "privacy": "Datenschutz",
       "termsPhone": "Bezahlt mit deiner Apple-ID. Verlängert sich automatisch; im App Store mindestens 24 Std. vor Ende des Zeitraums kündigen.",
       "terms": "Das Abo verlängert sich jedes Jahr automatisch zu {price}, außer es wird mindestens 24 Stunden vor Ende des Zeitraums gekündigt. Die Zahlung wird bei Kaufbestätigung deiner Apple-ID belastet. Das Abo verwaltest oder kündigst du unter Einstellungen › dein Name › Abos.",
       "already": "Schon abonniert?",

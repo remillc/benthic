@@ -12,6 +12,7 @@
   import BenthicPlusChip from './BenthicPlusChip.svelte';
   import BenthicPlusSubscribe from './BenthicPlusSubscribe.svelte';
   import BenthicPlusPlans from './BenthicPlusPlans.svelte';
+  import BenthicPlusLegal from './BenthicPlusLegal.svelte';
   import FirstLaunchRays from './FirstLaunchRays.svelte';
   import BrandLockup from './BrandLockup.svelte';
   import { BAND_PROFILE as BAND_CURVE } from '../lib/band-profile.js';
@@ -450,7 +451,7 @@
       {/if}
       {#if ios}
         <!-- iPhone (ios-btplus-offre, ios-btplus-offre-a-vie): the terms of the offer chosen, « Restaurer les achats » at their end. -->
-        <p class="bc-plus--terms bc-plus--terms-phone">{t(plan === 'lifetime' ? 'benthicPlus.plans.termsLifetime' : 'benthicPlus.offer.termsPhone')} <button type="button" class="bc-plus--terms-link" onclick={restore}>{t('benthicPlus.offer.restore')}</button></p>
+        <p class="bc-plus--terms bc-plus--terms-phone">{t(plan === 'lifetime' ? 'benthicPlus.plans.termsLifetime' : 'benthicPlus.offer.termsPhone')} <button type="button" class="bc-plus--terms-link" onclick={restore}>{t('benthicPlus.offer.restore')}</button><BenthicPlusLegal /></p>
       {/if}
     {:else}
       {@render priceBlock()}
@@ -458,12 +459,12 @@
       {#if ios && !phoneOffer}
         <!-- App Store requirements (task 289): restoring purchases, and the terms of the automatic renewal. -->
         <button type="button" class="bc-plus--text bc-plus--text-centre" onclick={restore}>{t('benthicPlus.offer.restore')}</button>
-        <p class="bc-plus--terms">{t('benthicPlus.offer.terms', { price: offerPrice })}</p>
+        <p class="bc-plus--terms">{t('benthicPlus.offer.terms', { price: offerPrice })}<BenthicPlusLegal /></p>
       {/if}
       <button type="button" class="bc-plus--text bc-plus--text-centre" onclick={() => { rememberOfferSession(null); onwithout(); }}>{t('benthicPlus.offer.without')}</button>
       {#if ios && phoneOffer}
         <!-- iPhone (ios-btplus-offre): the renewal terms with « Restaurer les achats » as a link at their end, between « Continuer sans abonnement » and « Déjà abonné ? ». -->
-        <p class="bc-plus--terms bc-plus--terms-phone">{t('benthicPlus.offer.termsPhone')} <button type="button" class="bc-plus--terms-link" onclick={restore}>{t('benthicPlus.offer.restore')}</button></p>
+        <p class="bc-plus--terms bc-plus--terms-phone">{t('benthicPlus.offer.termsPhone')} <button type="button" class="bc-plus--terms-link" onclick={restore}>{t('benthicPlus.offer.restore')}</button><BenthicPlusLegal /></p>
       {/if}
       {#if offerShowsSignIn(flow.stack)}
         <!-- « Déjà abonné ? Se connecter » (task 2026-11-18-281): hidden right after a sign-in, where the diver is already in. -->
